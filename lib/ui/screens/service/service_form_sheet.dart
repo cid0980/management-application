@@ -661,6 +661,43 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     });
   }
 
+  /// Steps whose Next was pressed: their boxes say what is missing from
+  /// then on, as after Save.
+  final _tried = <int>{};
+
+  /// Next: this step's own required boxes are checked the way Save checks
+  /// them, and the form stays on the step, at the first box missing, until
+  /// they are filled (owner, 2026-12-25: Next went on with no customer).
+  Future<void> _next() async {
+    final result = _check(_asOrder());
+    final here = [
+      for (final k in result.errors.keys)
+        if (_stepOf(k) == _step &&
+            // Boxes the laptop is still to fill are not what to ask for now.
+            (!_laptopToFill || k != 'brand' && k != 'model'))
+          k,
+    ];
+    setState(() {
+      _result = result;
+      _tried.add(_step);
+      if (here.any((k) => k.startsWith('customer') || k == 'condition')) {
+        _whoLine = false;
+      }
+    });
+    if (here.isEmpty) {
+      _goTo(_step + 1);
+      return;
+    }
+    // The condition is asked first, so it is the first to go back to.
+    if (here.remove('condition')) here.insert(0, 'condition');
+    final messenger = ScaffoldMessenger.of(context);
+    final firstError = ruleText(context, result.errors[here.first]!);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final jumped = await jumpToFirstError(context, here.map(_errorKey));
+    if (!jumped) messenger.showSnackBar(SnackBar(content: Text(firstError)));
+  }
+
   /// The step a rule's field is on, so a save that is refused opens the step
   /// with the problem.
   static int _stepOf(String rule) => switch (rule) {
@@ -1681,7 +1718,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     final order = _asOrder();
     final errors = _submitted
         ? ruleTexts(context, _result.errors)
-        : <String, String>{};
+        : {
+            for (final e in ruleTexts(context, _result.errors).entries)
+              if (_tried.contains(_stepOf(e.key))) e.key: e.value,
+          };
 
     final labels = [
       context.l10n.repStepCustomer,
@@ -1694,8 +1734,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       context.l10n.repToldQ,
     ];
     final problems = {
-      if (_submitted)
-        for (final k in _result.errors.keys) _stepOf(k),
+      for (final k in _result.errors.keys)
+        if (_submitted || _tried.contains(_stepOf(k))) _stepOf(k),
     };
     final steps = <List<Widget>>[
       [
@@ -2644,7 +2684,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(56),
                       ),
-                      onPressed: () => _goTo(_step + 1),
+                      onPressed: _next,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

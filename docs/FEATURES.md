@@ -507,6 +507,20 @@ was made without them. The same kind of skip was closed everywhere:
   advance was given back or kept.
 - **Salary:** Mark paid waits until days without a punch out are settled.
 
+### Next checks the step first (25 December 2026)
+
+The owner found that Take in a repair let Next go on with no customer, and
+said only at Save. Now Next checks the boxes of the step on screen the way
+Save does, stays on the step, scrolls to the first box missing and says what
+it needs under it. Back always goes back. The step names at the top still
+open any step to look at, as in Buy phone; Save still checks every step.
+
+- **Take in a repair:** Whose phone (customer, works or not, brand, model,
+  IMEI) and Lock & issues (lock code, an issue, photos where asked).
+- **New sale:** the Bill step (a customer, something on the bill).
+- Buy phone, the repair hand-over and a supplier purchase already checked at
+  Next; a rating's Next already waits for the stars.
+
 ## 5. Newest changes (not on GitHub yet)
 
 These are finished on the computer but **not pushed**. They are not in the APK
@@ -669,8 +683,8 @@ checked again since**. Steps for each one are in
 
 **Can stop or confuse someone**
 
-- **2, 7.** New sale and Take in a repair let you go to the next step with
-  nothing filled in.
+- **2, 7.** ~~New sale and Take in a repair let you go to the next step with
+  nothing filled in.~~ Fixed 25 December: Next checks the step first.
 - **8, 30, 32.** The "bill done" message stays on screen and covers buttons.
 - **9, 18.** The Add button can be hidden, or two show at once.
 - **13.** The + menu stays open when you change page.

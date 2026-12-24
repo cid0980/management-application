@@ -2811,4 +2811,33 @@ void main() {
       expect(find.textContaining('Repair SO-r2'), findsNothing);
     });
   });
+
+  group('the bill step\'s Next checks it first (owner, 2026-12-25)', () {
+    testWidgets('an empty bill: Next stays on the bill and says what is '
+        'missing', (tester) async {
+      await pumpSales(tester, const SaleForm());
+      expect(find.textContaining('Step 1 of 2'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('sale-next')));
+      await tester.tap(find.byKey(const Key('sale-next')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Step 1 of 2'), findsOneWidget);
+      expect(find.text('Nothing on the bill yet'), findsOneWidget);
+      expect(find.byKey(const Key('sale-paid')), findsNothing);
+    });
+
+    testWidgets('with a customer and a phone on it, Next goes to the payment', (
+      tester,
+    ) async {
+      await pumpSales(tester, const SaleForm());
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await pickCustomer(tester, 'sale', '98765', 'c-1');
+      await tester.ensureVisible(find.byKey(const Key('sale-next')));
+      await tester.tap(find.byKey(const Key('sale-next')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Step 2 of 2'), findsOneWidget);
+    });
+  });
 }

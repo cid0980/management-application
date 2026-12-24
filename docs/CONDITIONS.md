@@ -201,6 +201,11 @@ condition changes an old one, change the old one too.
   now". Owner and staff both hear. A closed enquiry gets nothing, and nobody
   is told twice about the same enquiry and phone.
 
+- **Next checks its own step** (25 December): a form in steps does not move
+  on while a needed box on the step on screen is empty. It stays, goes to the
+  first box missing and says what it needs, with the same rules and words as
+  Save. Back is never stopped.
+
 ## 6. Languages
 
 - Every new word on the screen goes in **English, Tamil and Hindi**.
