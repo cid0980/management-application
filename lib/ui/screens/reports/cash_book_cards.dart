@@ -35,6 +35,7 @@ String cashSourceLabel(AppLocalizations l10n, CashEntry e) =>
       CashSource.phoneSold => l10n.cashSourcePhoneSold,
       CashSource.supplier => l10n.cashSourceSupplier,
       CashSource.outsideLabour => l10n.cashSourceOutsideLabour,
+      CashSource.walletIn => l10n.cashSourceWalletIn,
     };
 
 String _signed(num v) => v < 0 ? '− ${rupees(-v)}' : rupees(v);

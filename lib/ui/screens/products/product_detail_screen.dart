@@ -6,7 +6,7 @@ import '../../../domain/settings/shop_settings.dart';
 import '../../../data/supplier_repository.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../l10n/value_labels.dart';
-import '../suppliers/suppliers_screen.dart' show PurchaseDraft;
+import '../suppliers/suppliers_screen.dart' show PurchaseDraft, addSupplierPurchase;
 import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../data/settings_repository.dart';
 import '../../widgets/supplier_message.dart';
@@ -489,6 +489,19 @@ class _Actions extends StatelessWidget {
   Future<void> _move(BuildContext context, StockMoveKind kind) async {
     final repo = context.read<ProductRepository>();
     final messenger = ScaffoldMessenger.of(context);
+
+    // The owner's delivery is a purchase: the Suppliers page's one purchase
+    // sheet, with this product picked. It moves the stock, sets the cost
+    // and asks what was paid, tapped (flow review #10). Staff count it in
+    // with no cost, as before.
+    if (kind == StockMoveKind.received && _ownerWithSuppliers(context)) {
+      await addSupplierPurchase(
+        context,
+        supplier: product.supplier,
+        product: product.title,
+      );
+      return;
+    }
 
     final picked = await showInputSheet<_MoveResult>(
       context: context,
@@ -1073,5 +1086,16 @@ class _AskSupplier extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The owner, with the supplier ledger here: a delivery goes through the
+/// supplier purchase sheet (flow review #10).
+bool _ownerWithSuppliers(BuildContext context) {
+  try {
+    context.read<SupplierRepository>();
+    return context.read<AuthState>().isAdmin;
+  } on ProviderNotFoundException {
+    return false;
   }
 }

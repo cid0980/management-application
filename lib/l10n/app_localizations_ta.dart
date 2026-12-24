@@ -13044,4 +13044,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get stkSwitchTitle => 'சேமிக்காமல் வேறு வடிவத்தைத் திறக்கவா?';
+
+  @override
+  String get walletCreditHowCame => 'எப்படி வந்தது?';
+
+  @override
+  String get walletCreditFree => 'இலவசம், பணம் இல்லை';
+
+  @override
+  String get cashSourceWalletIn => 'வாலெட்டில் செலுத்தியது';
 }

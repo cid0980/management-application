@@ -158,8 +158,16 @@ class InMemoryCustomerStore extends ChangeNotifier
     if (previous != null && previous.signed == move.signed) return result;
 
     final index = _customers.indexWhere((c) => c.id == id);
+    final at = move.at ?? DateTime.now();
     _customers[index] = customer.copyWith(
       walletBalance: result.newBalance,
+      // Money paid in, for the cash book (flow review #2).
+      walletPaidIn: move.kind == WalletMoveKind.credit && move.paidIn.isNotEmpty
+          ? [
+              ...customer.walletPaidIn,
+              WalletPaidIn(amount: move.amount, method: move.paidIn, at: at),
+            ]
+          : null,
       // Every move stamps this. It is how the other till learns.
       updatedAt: DateTime.now(),
     );
@@ -167,8 +175,9 @@ class InMemoryCustomerStore extends ChangeNotifier
       kind: move.kind,
       amount: move.amount,
       reason: move.reason,
+      paidIn: move.paidIn,
       reference: move.reference,
-      at: move.at ?? DateTime.now(),
+      at: at,
       // Who did it, on every line (report 2 #13): a bill moving points
       // names nobody, so whoever is signed in did it.
       by: (move.by ?? '').isNotEmpty

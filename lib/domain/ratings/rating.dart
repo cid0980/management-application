@@ -59,7 +59,33 @@ class Rating {
     this.offered,
     this.partStars = const {},
     this.picked = const [],
+    this.atCounter = false,
   });
+
+  /// Answered on the shop's own phone, handed over at the counter: shown,
+  /// but it earns nobody a reward (flow review #8). Not stored on the
+  /// rating; the shop keeps its own list (`counterRatings`).
+  final bool atCounter;
+
+  /// The same rating, marked as answered at the counter.
+  Rating markedAtCounter() => Rating(
+    token: token,
+    shopId: shopId,
+    orderId: orderId,
+    orderNumber: orderNumber,
+    shopName: shopName,
+    device: device,
+    customerFirstName: customerFirstName,
+    createdAt: createdAt,
+    stars: stars,
+    comment: comment,
+    ratedAt: ratedAt,
+    saleId: saleId,
+    offered: offered,
+    partStars: partStars,
+    picked: picked,
+    atCounter: true,
+  );
 
   /// The unguessable id in the link, and the document id.
   final String token;
@@ -175,6 +201,7 @@ class Rating {
     offered: offered,
     partStars: partStars,
     picked: picked,
+    atCounter: atCounter,
   );
 }
 

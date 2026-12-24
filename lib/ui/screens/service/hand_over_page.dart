@@ -326,6 +326,21 @@ class _HandOverPageState extends State<HandOverPage>
     // The bill: the repair as a line, the customer filled in. Completing it
     // hands the phone back.
     final job = repo.byId(order.id) ?? order;
+    // Already on a bill, or on one waiting for the internet: a second bill
+    // would charge it twice (flow review #5). The New sale picker's check.
+    if (_billWaiting(order.id) || job.onBill || job.closed) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            _billWaiting(order.id)
+                ? context.l10n.handOverBillWaiting
+                : context.l10n.repairScanOnBill(job.orderNumber),
+          ),
+        ),
+      );
+      navigator.pop(false);
+      return;
+    }
     await openSaleSheet(
       context,
       initialItems: [repairSaleLine(job)],

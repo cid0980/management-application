@@ -63,15 +63,39 @@ void main() {
       orders: const [],
       stock: const [],
     );
-    expect(book.moneyIn, 1000 + 1000 + 2000 + 20000);
+    // The finance company's 17000 has not come yet: not money in until
+    // Received (flow review #3).
+    expect(book.moneyIn, 1000 + 1000 + 2000 + 3000);
     expect(book.moneyOut, 0);
     expect(book.flowOf('Cash').moneyIn, 1000 + 600 + 500 + 3000);
     expect(book.flowOf('UPI').moneyIn, 400 + 1500);
-    expect(book.flowOf('Bajaj Finance').moneyIn, 17000);
-    expect(book.financeShare, 17000);
+    expect(book.flowOf('Bajaj Finance').moneyIn, 0);
+    expect(book.financeShare, 0);
     // The collection is the 20th's money, not the 10th's.
     final twentieth = book.byDay.firstWhere((d) => d.day.day == 20);
     expect(twentieth.moneyIn, 1500);
+  });
+
+  test('the finance share counts on the day Received was pressed, by the way '
+      'it came (flow review #3)', () {
+    final sale = _bill(
+      'f',
+      'Bajaj Finance',
+      20000,
+      paid: 3000,
+      paidBy: {'Cash': 3000},
+    ).copyWith(financeReceivedAt: _d(25), financeReceivedMethod: 'UPI');
+    final book = buildCashBook(
+      range: _range,
+      sales: [sale],
+      orders: const [],
+      stock: const [],
+    );
+    expect(book.moneyIn, 20000);
+    expect(book.flowOf('UPI').moneyIn, 17000);
+    expect(book.byDay.firstWhere((d) => d.day.day == 25).moneyIn, 17000);
+    expect(book.byDay.firstWhere((d) => d.day.day == 10).moneyIn, 3000);
+    expect(sale.financeToReceive, 0);
   });
 
   test('a split refund goes back the ways it all came in, the balance '

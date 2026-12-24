@@ -111,9 +111,13 @@ abstract class SalesRepository extends ChangeNotifier {
   /// 'Wallet' to leave it on their wallet). [reason] is required.
   /// [refundAmount], when given, is what goes back (at most what was paid
   /// at the counter); the rest is kept by the shop and stays in its takings.
+  /// A finished bill is cancelled by the owner only ([isAdmin]), like
+  /// Collect: a cancel gives money back and puts phones back in stock
+  /// (flow review #1). A draft can be cancelled by anyone.
   Future<Sale> cancelSale(
     String id, {
     required String reason,
+    required bool isAdmin,
     String refundMethod = 'Cash',
     num? refundAmount,
   });
@@ -121,7 +125,13 @@ abstract class SalesRepository extends ChangeNotifier {
   /// The finance company's share of a financed bill reached the shop
   /// (owner, 2026-12-24: "Finance to receive"). Only that one field is
   /// written.
-  Future<Sale> markFinanceReceived(String id, {DateTime? at});
+  /// [method] is how it came ('Cash', 'UPI', 'Card'); the cash book counts
+  /// it that day, by that way (flow review #3).
+  Future<Sale> markFinanceReceived(
+    String id, {
+    required String method,
+    DateTime? at,
+  });
 }
 
 /// A line that cannot be sold, and why.
@@ -551,10 +561,17 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
   }
 
   @override
-  Future<Sale> markFinanceReceived(String id, {DateTime? at}) async {
+  Future<Sale> markFinanceReceived(
+    String id, {
+    required String method,
+    DateTime? at,
+  }) async {
     final sale = byId(id);
     if (sale == null) throw NoSuchSale(id);
-    final received = sale.copyWith(financeReceivedAt: at ?? DateTime.now());
+    final received = sale.copyWith(
+      financeReceivedAt: at ?? DateTime.now(),
+      financeReceivedMethod: method,
+    );
     _put(received);
     return received;
   }
@@ -563,6 +580,7 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
   Future<Sale> cancelSale(
     String id, {
     required String reason,
+    required bool isAdmin,
     String refundMethod = 'Cash',
     num? refundAmount,
   }) async {
@@ -582,6 +600,9 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
       _put(cancelled);
       return cancelled;
     }
+
+    // Only the owner cancels a finished bill (flow review #1).
+    if (!isAdmin) throw 'Only the owner can cancel a finished bill';
 
     // A sold phone brought back: the shop may keep some of what was paid
     // (a deduction for wear or a missing box). Never more than was paid.

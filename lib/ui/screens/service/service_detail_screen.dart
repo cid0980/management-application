@@ -44,6 +44,7 @@ import '../../widgets/fact_icons.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
 import '../../theme/app_theme.dart';
+import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
@@ -645,7 +646,19 @@ Future<void> _openHandOver(BuildContext context, ServiceOrder order) async {
       ),
     );
   } else if (done) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.handedBackPrintBill)));
+    final now = context.mounted
+        ? context.read<ServiceRepository>().byId(order.id)
+        : null;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          // On a sale bill: that bill is the paper (flow review #6).
+          now != null && now.onBill
+              ? l10n.repairOnBill(now.saleNumber)
+              : l10n.handedBackPrintBill,
+        ),
+      ),
+    );
     // One tap, never automatic (fix prompt 108, B3).
     if (context.mounted) await _offerRepairMessage(context, order, back: true);
   }
@@ -744,6 +757,14 @@ class _Actions extends StatelessWidget {
                   ? l10n.stockDoChecks
                   : l10n.handThePhoneBack,
               onTap: () => _openHandOver(context, order),
+            ),
+            // Handed back on a sale bill: the bill holds its money, so the
+            // main button opens it (flow review #6).
+            RepairStepKind.printBill when order.onBill => StepAction(
+              key: 'open-the-bill',
+              icon: Icons.receipt_long_outlined,
+              label: l10n.shdOpenBill,
+              onTap: () => openPage(context, '/sales/${order.saleId}'),
             ),
             RepairStepKind.printBill => StepAction(
               key: 'print-final-bill',
@@ -1783,9 +1804,12 @@ class _RepairMoney extends StatelessWidget {
                     ? l10n.ledgerStillDue
                     : l10n.ledgerStillToCollect,
                 // Open: what they pay at hand-over. Handed back: what was
-                // left on their account and has not been collected.
+                // left on their account and has not been collected. On a
+                // sale bill, what that bill still has owing (flow review #6).
                 remaining: order.closed
-                    ? repairBalanceDue(order)
+                    ? order.onBill
+                          ? _billOwing(context, order) ?? repairBalanceDue(order)
+                          : repairBalanceDue(order)
                     : order.toCollect,
                 emptyText: l10n.ledgerNothingYet,
               ),
@@ -3156,5 +3180,15 @@ class _HistoryCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// What the sale bill a repair was handed back on still has owing, or null
+/// when that bill is not on this phone (flow review #6).
+num? _billOwing(BuildContext context, ServiceOrder order) {
+  try {
+    return context.watch<SalesRepository>().byId(order.saleId)?.balanceDue;
+  } on ProviderNotFoundException {
+    return null;
   }
 }

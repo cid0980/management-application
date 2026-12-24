@@ -14654,5 +14654,8 @@
   "stkNotPrinted": "sticker not printed",
   "stkForEveryoneToPick": "Every phone in the shop can pick this design",
   "stkSavedPick": "Saved. Every phone can now pick this design.",
-  "stkSwitchTitle": "Open another design without saving?"
+  "stkSwitchTitle": "Open another design without saving?",
+  "walletCreditHowCame": "How did it come in?",
+  "walletCreditFree": "Free, no money",
+  "cashSourceWalletIn": "Paid into wallet"
 }

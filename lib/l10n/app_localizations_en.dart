@@ -13099,4 +13099,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stkSwitchTitle => 'Open another design without saving?';
+
+  @override
+  String get walletCreditHowCame => 'How did it come in?';
+
+  @override
+  String get walletCreditFree => 'Free, no money';
+
+  @override
+  String get cashSourceWalletIn => 'Paid into wallet';
 }

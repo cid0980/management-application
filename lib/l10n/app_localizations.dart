@@ -21907,6 +21907,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open another design without saving?'**
   String get stkSwitchTitle;
+
+  /// No description provided for @walletCreditHowCame.
+  ///
+  /// In en, this message translates to:
+  /// **'How did it come in?'**
+  String get walletCreditHowCame;
+
+  /// No description provided for @walletCreditFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free, no money'**
+  String get walletCreditFree;
+
+  /// No description provided for @cashSourceWalletIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid into wallet'**
+  String get cashSourceWalletIn;
 }
 
 class _AppLocalizationsDelegate

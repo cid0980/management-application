@@ -83,6 +83,13 @@ void main() {
       expect(rewardForRating(_rated('d', 'o1', 1), _rates), 0);
     });
 
+    test('a rating answered on the shop phone earns nothing '
+        '(flow review #8)', () {
+      final r = _rated('a', 'o1', 5).markedAtCounter();
+      expect(r.answered, isTrue);
+      expect(rewardForRating(r, _rates), 0);
+    });
+
     test('stars alone are enough: no extra answer is needed', () {
       final r = _rated('a', 'o1', 5);
       expect(r.picked, isEmpty);

@@ -3625,5 +3625,8 @@
   "stkNotPrinted": "स्टिकर प्रिंट नहीं हुआ",
   "stkForEveryoneToPick": "दुकान का हर फ़ोन यह डिज़ाइन चुन सकता है",
   "stkSavedPick": "सेव हो गया। हर फ़ोन अब यह डिज़ाइन चुन सकता है।",
-  "stkSwitchTitle": "बिना सेव किए दूसरा डिज़ाइन खोलें?"
+  "stkSwitchTitle": "बिना सेव किए दूसरा डिज़ाइन खोलें?",
+  "walletCreditHowCame": "कैसे आया?",
+  "walletCreditFree": "मुफ़्त, पैसा नहीं",
+  "cashSourceWalletIn": "वॉलेट में जमा"
 }

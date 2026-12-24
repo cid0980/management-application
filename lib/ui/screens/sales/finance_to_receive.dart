@@ -9,7 +9,10 @@ import '../../../domain/common/money.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../../../l10n/value_labels.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/pay_fields.dart';
+import '../../widgets/shop_ui.dart';
 import '../../widgets/page_buttons.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/total_box.dart' show SoftIcon;
@@ -48,21 +51,18 @@ class FinanceToReceiveCard extends StatelessWidget {
   }
 
   Future<void> _received(BuildContext context, Sale sale) async {
-    final l10n = context.l10n;
     final repo = context.read<SalesRepository>();
-    final sure = await confirmSheet(
-      context,
-      title: l10n.financeReceivedQuestion(
-        rupees(sale.financeToReceive),
-        sale.paymentMethod,
-      ),
-      yes: l10n.financeReceived,
-      no: l10n.cancel,
-      yesKey: const Key('finance-received-yes'),
-      destructive: false,
+    // How it came is tapped, nothing picked (owner, 2026-12-24): the cash
+    // book counts it that day, by that way (flow review #3).
+    final method = await showInputSheet<String>(
+      context: context,
+      builder: (_) => _ReceivedSheet(sale: sale),
     );
-    if (!sure || !context.mounted) return;
-    await guardRun(context, () => repo.markFinanceReceived(sale.id));
+    if (method == null || !context.mounted) return;
+    await guardRun(
+      context,
+      () => repo.markFinanceReceived(sale.id, method: method),
+    );
   }
 
   @override
@@ -150,6 +150,69 @@ class FinanceToReceiveCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Did the finance company's share come, and how: Cash, UPI or Card, tapped.
+class _ReceivedSheet extends StatefulWidget {
+  const _ReceivedSheet({required this.sale});
+
+  final Sale sale;
+
+  @override
+  State<_ReceivedSheet> createState() => _ReceivedSheetState();
+}
+
+class _ReceivedSheetState extends State<_ReceivedSheet> {
+  String? _method;
+  String? _error;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(
+        l10n.financeReceivedQuestion(
+          rupees(widget.sale.financeToReceive),
+          widget.sale.paymentMethod,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChoiceRow<String>(
+            values: const ['Cash', 'UPI', 'Card'],
+            selected: _method,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('finance-received-$m'),
+            onPicked: (m) => setState(() {
+              _method = m;
+              _error = null;
+            }),
+          ),
+          PickError(_error),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('finance-received-yes'),
+          onPressed: () {
+            final m = _method;
+            if (m == null) {
+              setState(() => _error = l10n.pickHowPaid);
+              return;
+            }
+            Navigator.of(context).pop(m);
+          },
+          child: Text(l10n.financeReceived),
+        ),
+      ],
     );
   }
 }

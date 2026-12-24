@@ -518,6 +518,7 @@ Future<void> addSupplierPurchase(
   BuildContext context, {
   String supplier = '',
   String productName = '',
+  String product = '',
 }) async {
   final repo = context.read<SupplierRepository>();
   final l10n = context.l10n;
@@ -546,7 +547,11 @@ Future<void> addSupplierPurchase(
     enableDrag: false,
     builder: (_) => SafeArea(
       top: false,
-      child: PurchaseSheet(supplier: supplier, productName: productName),
+      child: PurchaseSheet(
+        supplier: supplier,
+        productName: productName,
+        product: product,
+      ),
     ),
   );
   if (draft == null || !context.mounted) return;
@@ -597,6 +602,16 @@ Future<void> addSupplierPurchase(
         by: who.isEmpty ? null : who,
       ),
     );
+    // What one piece cost on this purchase is the product's cost from now
+    // on, so a bill's profit and the product page say what was really paid
+    // (flow review #10).
+    final had = products.byId(id);
+    if (had != null &&
+        draft.productId.isNotEmpty &&
+        draft.unitCost > 0 &&
+        had.costPrice != draft.unitCost) {
+      await products.save(had.copyWith(costPrice: draft.unitCost));
+    }
     messenger.showSnackBar(
       SnackBar(
         content: Text(
@@ -706,10 +721,19 @@ class PurchaseDraft {
 }
 
 class PurchaseSheet extends StatefulWidget {
-  const PurchaseSheet({super.key, this.supplier = '', this.productName = ''});
+  const PurchaseSheet({
+    super.key,
+    this.supplier = '',
+    this.productName = '',
+    this.product = '',
+  });
 
   final String supplier;
   final String productName;
+
+  /// A product picked already (Stock in on the product's page, flow review
+  /// #10): its title, so the stock goes into it.
+  final String product;
 
   @override
   State<PurchaseSheet> createState() => _PurchaseSheetState();
@@ -742,7 +766,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
 
   /// The product it was paid for: the title of one the shop has, or the name
   /// of one to be made (then it is not in the list).
-  String _product = '';
+  late String _product = widget.product;
   String? _quantityError;
   String? _sellingError;
   String? _supplierError;

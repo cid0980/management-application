@@ -12847,4 +12847,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stkSwitchTitle => 'बिना सेव किए दूसरा डिज़ाइन खोलें?';
+
+  @override
+  String get walletCreditHowCame => 'कैसे आया?';
+
+  @override
+  String get walletCreditFree => 'मुफ़्त, पैसा नहीं';
+
+  @override
+  String get cashSourceWalletIn => 'वॉलेट में जमा';
 }

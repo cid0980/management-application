@@ -26,6 +26,7 @@ import '../../../l10n/display_labels.dart';
 import '../../widgets/barcode_scan.dart';
 import '../../shell/plus_room.dart';
 import '../../widgets/page_buttons.dart';
+import '../second_hand/send_stock_to_repair.dart';
 
 /// THE SCANNER
 ///
@@ -330,6 +331,10 @@ class _Result extends StatelessWidget {
             result: outcome as ScanIsImei,
             mode: mode,
             inShop: match.inShop != null,
+            inShopDevice: match.inShop,
+            openRepair: match.repairs
+                .where((o) => !o.closed)
+                .fold<ServiceOrder?>(null, (first, o) => first ?? o),
             shopModel: shopModelFor(match),
           ),
         ],
@@ -433,8 +438,18 @@ class _ImeiResult extends StatelessWidget {
     required this.result,
     required this.mode,
     this.inShop = false,
+    this.inShopDevice,
+    this.openRepair,
     this.shopModel,
   });
+
+  /// The shop's own phone with this IMEI, when it is in the shop: it goes to
+  /// the bench through the one Send to repair step, never as a customer job
+  /// (flow review #9).
+  final SecondHandDevice? inShopDevice;
+
+  /// An open repair on this IMEI: opened, not made a second time.
+  final ServiceOrder? openRepair;
 
   final ScanIsImei result;
   final ScannerMode mode;
@@ -508,12 +523,27 @@ class _ImeiResult extends StatelessWidget {
               ),
               const SizedBox(height: ButtonGap.between),
             ],
-            WideButton(
-              key: const Key('scan-intake-service'),
-              onPressed: () => context.go('/service$_query'),
-              icon: SolarIconsOutline.sledgehammer,
-              label: context.l10n.startARepair,
-            ),
+            if (openRepair case final job?)
+              WideButton(
+                key: const Key('open-repair-job'),
+                onPressed: () => context.go('/service/${job.id}'),
+                icon: SolarIconsOutline.squareArrowRightUp,
+                label: context.l10n.benchOpenJob,
+              )
+            else if (inShopDevice case final phone?)
+              WideButton(
+                key: const Key('make-repair-job'),
+                onPressed: () => sendStockToRepair(context, phone),
+                icon: SolarIconsOutline.addCircle,
+                label: context.l10n.benchMakeJob,
+              )
+            else
+              WideButton(
+                key: const Key('scan-intake-service'),
+                onPressed: () => context.go('/service$_query'),
+                icon: SolarIconsOutline.sledgehammer,
+                label: context.l10n.startARepair,
+              ),
           ],
         ),
       ),

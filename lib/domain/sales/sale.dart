@@ -61,6 +61,7 @@ class Sale {
     this.soldByUid = '',
     this.financeRef = '',
     this.financeReceivedAt,
+    this.financeReceivedMethod = '',
     this.billDiscount = 0,
     this.billDiscountReason = '',
     this.billDiscountBy = '',
@@ -141,6 +142,11 @@ class Sale {
   /// "Finance to receive"). Null: still to come. Written only by the Received
   /// button, so a saved bill never clears it.
   final DateTime? financeReceivedAt;
+
+  /// How the finance company's share came in ('Cash', 'UPI', 'Card'), said
+  /// when Received is pressed (flow review #3). Empty on older bills. Written
+  /// only by the Received button, like [financeReceivedAt].
+  final String financeReceivedMethod;
 
   /// What the finance company still owes the shop on this bill: the total
   /// less the down payment, on a finished, financed bill not yet received.
@@ -378,6 +384,7 @@ class Sale {
     String? soldByUid,
     String? financeRef,
     DateTime? financeReceivedAt,
+    String? financeReceivedMethod,
     num? billDiscount,
     String? billDiscountReason,
     String? billDiscountBy,
@@ -413,6 +420,7 @@ class Sale {
     soldByUid: soldByUid ?? this.soldByUid,
     financeRef: financeRef ?? this.financeRef,
     financeReceivedAt: financeReceivedAt ?? this.financeReceivedAt,
+    financeReceivedMethod: financeReceivedMethod ?? this.financeReceivedMethod,
     billDiscount: billDiscount ?? this.billDiscount,
     billDiscountReason: billDiscountReason ?? this.billDiscountReason,
     billDiscountBy: billDiscountBy ?? this.billDiscountBy,
@@ -477,6 +485,7 @@ class Sale {
     soldByUid: (map['soldByUid'] ?? '').toString(),
     financeRef: (map['financeRef'] ?? '').toString().trim(),
     financeReceivedAt: normalizeDate(map['financeReceivedAt']),
+    financeReceivedMethod: (map['financeReceivedMethod'] ?? '').toString(),
     billDiscount: map['billDiscount'] is num ? map['billDiscount'] as num : 0,
     billDiscountReason: (map['billDiscountReason'] ?? '').toString(),
     billDiscountBy: (map['billDiscountBy'] ?? '').toString(),
@@ -521,6 +530,10 @@ class Sale {
     'soldBy': soldBy,
     'soldByUid': soldByUid,
     'financeRef': financeRef,
+    // A finished financed bill whose company has not paid yet: the live
+    // list keeps it whatever its age, so it never drops off Finance to
+    // receive after 90 days (flow review #3). Received writes false.
+    if (financeToReceive > 0) 'financeOpen': true,
     // Always written: a merged save must be able to take it off again.
     'billDiscount': billDiscount,
     'billDiscountReason': billDiscountReason,

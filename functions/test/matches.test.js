@@ -92,10 +92,18 @@ test('no budget and never sold: only a maybe', () => {
   assert.equal(x.callNow, false);
 });
 
-test('a phone with no price yet is a maybe, unless it is the same model', () => {
-  assert.equal(m.matchesFor(phone({ askingPrice: 0 }), [enquiry({ budget: 10000 })], [])[0].callNow, false);
+test('a phone that cannot be sold yet is not matched until it can (flow review #25)', () => {
+  assert.deepEqual(m.matchesFor(phone({ askingPrice: 0 }), [enquiry({ budget: 10000 })], []), []);
+  assert.deepEqual(
+    m.matchesFor(phone({ model: 'M30', askingPrice: 0 }), [enquiry({ budget: 10000 })], []),
+    [],
+  );
+  assert.deepEqual(
+    m.matchesFor(phone({ model: 'M30', status: 'repairing' }), [enquiry({ budget: 10000 })], []),
+    [],
+  );
   assert.equal(
-    m.matchesFor(phone({ model: 'M30', askingPrice: 0 }), [enquiry({ budget: 10000 })], [])[0].callNow,
+    m.matchesFor(phone({ model: 'M30' }), [enquiry({ budget: 10000 })], [])[0].callNow,
     true,
   );
 });

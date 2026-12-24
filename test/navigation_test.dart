@@ -1500,7 +1500,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(locationOf(router), '/scanner');
       // The answer is there without another tap.
-      expect(find.byKey(const Key('scan-intake-service')), findsOneWidget);
+      expect(find.text('IMEI 354879104523681'), findsOneWidget);
       await reveal(tester, find.byType(BackButton));
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();

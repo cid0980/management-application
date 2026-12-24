@@ -6,9 +6,36 @@
 /// stays editable on the form; this only fills it in.
 library;
 
+import '../inventory/second_hand_device.dart';
 import '../labels/intake_prefill.dart';
 import '../sales/sale_item.dart';
 import 'enquiry.dart';
+import 'stock_match.dart';
+
+/// The phone in stock that came in for this enquiry and can be sold now:
+/// the best "call now" match, the very model first (flow review #4). Make a
+/// bill puts this phone on the bill, so the stock phone is sold and cannot
+/// be sold again. Null: nothing in stock fits, and the typed line is used.
+SecondHandDevice? stockPhoneFor(
+  Enquiry enquiry,
+  Iterable<SecondHandDevice> stock,
+  DateTime now,
+) {
+  final matches = [
+    for (final m in stockMatches(
+      enquiries: [enquiry],
+      stock: stock,
+      now: now,
+    ))
+      if (m.callNow && m.device.isSellable) m,
+  ];
+  if (matches.isEmpty) return null;
+  matches.sort((a, b) {
+    if (a.sameModel != b.sameModel) return a.sameModel ? -1 : 1;
+    return 0;
+  });
+  return matches.first.device;
+}
 
 /// The bill line for what they asked about, at the price quoted: a typed-in
 /// line (it touches no stock), built as the bill's own "other item" is.

@@ -43,7 +43,9 @@ import '../domain/customers/wallet.dart';
 import '../domain/labels/label_entry.dart';
 import '../domain/sales/due_payments.dart';
 import '../domain/sales/sale.dart';
+import '../domain/sales/repair_line.dart';
 import '../domain/sales/sale_item.dart';
+import '../domain/service/service_order.dart';
 import 'customer_repository.dart';
 import 'firestore_counter.dart';
 import 'firestore_errors.dart';
@@ -116,6 +118,8 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       queries: [
         scope.sales.where('status', isEqualTo: SaleStatus.draft.name),
         scope.sales.where('balanceDue', isGreaterThan: 0),
+        // Finance companies' shares not yet received, of any age (#3).
+        scope.sales.where('financeOpen', isEqualTo: true),
         scope.sales.where('updatedAt', isGreaterThanOrEqualTo: since.iso),
         scope.sales.where('updatedAt', isGreaterThanOrEqualTo: since.ts),
       ],
@@ -250,6 +254,20 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     final wanted = productQuantities(sale);
     for (final line in repeatedHandsets(sale)) {
       unavailable.add(UnavailableLine(line, 'on this bill twice'));
+    }
+    // A repair line is checked like a phone line (flow review #5): the job
+    // read fresh, and refused when it was handed back or is on another
+    // bill. A bill that waited for the internet is checked here too.
+    for (final line in sale.repairLines) {
+      final id = line.recordId ?? '';
+      final data = id.isEmpty
+          ? null
+          : (await scope.serviceOrders.doc(id).get()).data();
+      final problem = repairLineProblem(
+        data == null ? null : ServiceOrder.fromMap(id, data),
+        sale.id,
+      );
+      if (problem != null) unavailable.add(UnavailableLine(line, problem));
     }
     for (final line in sale.stockLines) {
       switch (line.source) {
@@ -505,7 +523,11 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
   }
 
   @override
-  Future<Sale> markFinanceReceived(String id, {DateTime? at}) async {
+  Future<Sale> markFinanceReceived(
+    String id, {
+    required String method,
+    DateTime? at,
+  }) async {
     final sale = byId(id) ?? await _stored(id);
     if (sale == null) throw NoSuchSale(id);
     final when = at ?? DateTime.now();
@@ -514,16 +536,22 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     await localWrite(
       scope.sales.doc(id).set({
         'financeReceivedAt': when.toIso8601String(),
+        'financeReceivedMethod': method,
+        'financeOpen': false,
         'updatedAt': when.toIso8601String(),
       }, SetOptions(merge: true)),
     );
-    return sale.copyWith(financeReceivedAt: when);
+    return sale.copyWith(
+      financeReceivedAt: when,
+      financeReceivedMethod: method,
+    );
   }
 
   @override
   Future<Sale> cancelSale(
     String id, {
     required String reason,
+    required bool isAdmin,
     String refundMethod = 'Cash',
     num? refundAmount,
   }) async {
@@ -544,6 +572,9 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       await _write(cancelled, isNew: false);
       return cancelled;
     }
+
+    // Only the owner cancels a finished bill (flow review #1).
+    if (!isAdmin) throw 'Only the owner can cancel a finished bill';
 
     // A sold phone brought back: the shop may keep some of what was paid
     // (a deduction for wear or a missing box). Never more than was paid.

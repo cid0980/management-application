@@ -6,6 +6,7 @@ import '../more.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
@@ -29,6 +30,7 @@ Future<Stores> pumpCustomers(
   List<Customer>? seed,
   DraftStore? drafts,
   bool openAll = true,
+  Role role = Role.admin,
 }) async {
   tester.view.physicalSize = const Size(500, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -38,10 +40,13 @@ Future<Stores> pumpCustomers(
   final secondHand = InMemorySecondHandStore();
   addTearDown(customers.dispose);
   addTearDown(secondHand.dispose);
+  final auth = AuthState();
+  await auth.signInLocally(email: 'o@shop.in', role: role);
 
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider<AuthState>.value(value: auth),
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         ChangeNotifierProvider<SecondHandRepository>.value(value: secondHand),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
@@ -170,6 +175,44 @@ void main() {
   });
 
   group('the wallet', () {
+    testWidgets('staff are not offered Add credit or Spend (flow review #2)', (
+      tester,
+    ) async {
+      await pumpCustomers(
+        tester,
+        const CustomerDetailScreen(id: 'c-1'),
+        role: Role.staff,
+      );
+      await openMore(tester, 'customer-more');
+      expect(find.byKey(const Key('wallet-add')), findsNothing);
+      expect(find.byKey(const Key('wallet-spend')), findsNothing);
+    });
+
+    testWidgets('money paid into the wallet is counted as money in', (
+      tester,
+    ) async {
+      final stores = await pumpCustomers(
+        tester,
+        const CustomerDetailScreen(id: 'c-1'),
+      );
+      await tapMoreRow(tester, 'customer-more', 'wallet-add');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('wallet-amount')), '500');
+      await tester.enterText(find.byKey(const Key('wallet-reason')), 'Advance');
+      // Nothing picked: asked.
+      await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+      await tester.pumpAndSettle();
+      expect(stores.customers.byId('c-1')!.walletBalance, 0);
+      await tester.tap(find.byKey(const Key('wallet-how-UPI')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+      await tester.pumpAndSettle();
+      final c = stores.customers.byId('c-1')!;
+      expect(c.walletBalance, 500);
+      expect(c.walletPaidIn.single.method, 'UPI');
+      expect(c.walletPaidIn.single.amount, 500);
+    });
+
     testWidgets('credit goes in through the repository', (tester) async {
       final stores = await pumpCustomers(
         tester,
@@ -183,6 +226,8 @@ void main() {
         find.byKey(const Key('wallet-reason')),
         'Refund left on account',
       );
+      await tester.tap(find.byKey(const Key('wallet-how-free')));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
       await tester.pumpAndSettle();
 
@@ -215,6 +260,8 @@ void main() {
         find.byKey(const Key('wallet-reason')),
         'Against a bill',
       );
+      await tester.tap(find.byKey(const Key('wallet-how-none')));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
       await tester.pumpAndSettle();
 
