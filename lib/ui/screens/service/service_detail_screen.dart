@@ -559,7 +559,15 @@ class _ChecklistCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         // Closed: nothing left to tick, the card only says it was done.
-        onTap: order.closed ? null : () => _openHandOver(context, order),
+        // Not Ready yet: Mark ready comes first, with its price question,
+        // so the job is never billed at the estimate (flow review #13).
+        onTap: order.closed
+            ? null
+            : isReady(order.status) || order.isShopStock
+            ? () => _openHandOver(context, order)
+            : () => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.handOverReadyFirst)),
+              ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(

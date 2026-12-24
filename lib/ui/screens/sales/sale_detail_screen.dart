@@ -25,6 +25,7 @@ import '../../widgets/empty_state.dart';
 import '../../../data/bill_repairs.dart';
 import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
+import '../../../domain/service/service_order.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/phone.dart';
@@ -283,7 +284,16 @@ class _Actions extends StatelessWidget {
             ),
         ],
         // A finished bill: ask the customer for a rating, as on a repair.
-        extra: [if (canRateSale(sale)) RatingButton.sale(sale: sale)],
+        // A bill with a repair on it: the repair's one request, with the
+        // repair's questions, rewarding the technician, the same as the
+        // repair page's button (flow review #12). One visit, one rating.
+        extra: [
+          if (canRateSale(sale))
+            if (_repairOnBill(context, sale) case final job?)
+              RatingButton(order: job)
+            else
+              RatingButton.sale(sale: sale),
+        ],
       ),
     );
   }
@@ -961,4 +971,19 @@ class _SaleHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The first repair handed back on [sale], when this phone has it.
+ServiceOrder? _repairOnBill(BuildContext context, Sale sale) {
+  if (sale.repairLines.isEmpty) return null;
+  try {
+    final repo = context.read<ServiceRepository>();
+    for (final l in sale.repairLines) {
+      final job = repo.byId(l.recordId ?? '');
+      if (job != null && job.closed) return job;
+    }
+  } on ProviderNotFoundException {
+    return null;
+  }
+  return null;
 }
