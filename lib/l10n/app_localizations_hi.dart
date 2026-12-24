@@ -12724,4 +12724,60 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lockCustomerWontSay => 'कोड नहीं, या ग्राहक नहीं बताएगा';
+
+  @override
+  String get pickRepairTitle => 'मरम्मत चुनें';
+
+  @override
+  String get pickRepairNone => 'यहाँ कोई मरम्मत नहीं';
+
+  @override
+  String get pickRepairHandOver => 'सौंपें';
+
+  @override
+  String get pickRepairMakeReady => 'तैयार करें';
+
+  @override
+  String get pickRepairCannot => 'इस बिल पर नहीं जुड़ सकती';
+
+  @override
+  String repairScanNothing(String code) {
+    return 'कोड $code वाली कोई मरम्मत नहीं';
+  }
+
+  @override
+  String repairScanClosed(String number) {
+    return '$number पहले ही वापस दी जा चुकी है';
+  }
+
+  @override
+  String repairScanOnBill(String number) {
+    return '$number पहले से दूसरे बिल पर है';
+  }
+
+  @override
+  String get repairOnWaitingBill => 'इंटरनेट का इंतज़ार कर रहे बिल पर है';
+
+  @override
+  String get repairShopPhoneNoBill => 'दुकान के अपने फ़ोन का बिल नहीं बनता';
+
+  @override
+  String repairAddedToBill(String number) {
+    return '$number बिल पर जुड़ गई';
+  }
+
+  @override
+  String get handOverAddToBill => 'बिल में जोड़ें';
+
+  @override
+  String get handOverAddHint => 'यह आपकी चल रही बिक्री में जुड़ेगी। कीमत, छूट और भुगतान वहीं तय होंगे।';
+
+  @override
+  String get repairForBillTitle => 'बिल के लिए तैयार करें';
+
+  @override
+  String get repairForBillNote => 'आपकी बिक्री वैसी ही रखी है। इस मरम्मत को तैयार करें, फिर फ़ोन वापस दें पर टैप करें। जाँच और खर्च के बाद यह बिक्री में जुड़ जाएगी।';
+
+  @override
+  String get backToSale => 'बिक्री पर वापस';
 }

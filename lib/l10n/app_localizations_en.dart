@@ -12976,4 +12976,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockCustomerWontSay => 'No code, or the customer won\'t say';
+
+  @override
+  String get pickRepairTitle => 'Pick a repair';
+
+  @override
+  String get pickRepairNone => 'No repairs here';
+
+  @override
+  String get pickRepairHandOver => 'Hand over';
+
+  @override
+  String get pickRepairMakeReady => 'Make ready';
+
+  @override
+  String get pickRepairCannot => 'Can\'t go on this bill';
+
+  @override
+  String repairScanNothing(String code) {
+    return 'No repair has the code $code';
+  }
+
+  @override
+  String repairScanClosed(String number) {
+    return '$number was already handed back';
+  }
+
+  @override
+  String repairScanOnBill(String number) {
+    return '$number is already on another bill';
+  }
+
+  @override
+  String get repairOnWaitingBill => 'On a bill waiting for the internet';
+
+  @override
+  String get repairShopPhoneNoBill => 'The shop\'s own phone is not billed';
+
+  @override
+  String repairAddedToBill(String number) {
+    return '$number is on the bill';
+  }
+
+  @override
+  String get handOverAddToBill => 'Add to the bill';
+
+  @override
+  String get handOverAddHint => 'It goes on the sale you are making. The price, discount and payment are set there.';
+
+  @override
+  String get repairForBillTitle => 'Get it ready for the bill';
+
+  @override
+  String get repairForBillNote => 'Your sale is kept as you left it. Make this repair ready, then tap Hand the phone back. After the checks and costs it goes on the sale.';
+
+  @override
+  String get backToSale => 'Back to the sale';
 }

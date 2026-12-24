@@ -20,6 +20,7 @@ import '../service/technician_picker.dart';
 
 import '../../widgets/input_rules.dart';
 import '../../../l10n/value_labels.dart';
+import '../../../l10n/display_labels.dart' show serviceStatusLabel;
 
 import 'package:provider/provider.dart';
 
@@ -53,6 +54,14 @@ import '../../../data/last_payment_method.dart';
 import '../../../domain/sales/card_charge.dart';
 import '../../widgets/card_charge_text.dart';
 import '../../../domain/sales/repair_line.dart';
+import '../../../data/label_repository.dart';
+import '../../../domain/labels/label_target.dart';
+import '../../../domain/service/order_state.dart';
+import '../../../domain/service/repair_for_bill.dart';
+import '../../../domain/service/service_order.dart';
+import '../../widgets/barcode_scan.dart';
+import '../service/hand_over_page.dart' show openHandOver;
+import '../service/repair_for_bill_page.dart' show openRepairForBill;
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../../../l10n/l10n.dart';
@@ -1702,6 +1711,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                     label: context.l10n.tileProduct,
                     onTap: _addProduct,
                   ),
+                  // A repair, picked like a phone or a product (owner,
+                  // 2026-12-24). Only where the repairs are to hand.
+                  if (_repairsOrNull() != null)
+                    ActionTile(
+                      key: const Key('sale-add-repair'),
+                      icon: SolarIconsOutline.sledgehammer,
+                      label: context.l10n.tileRepair,
+                      onTap: _addRepair,
+                    ),
                   ActionTile(
                     key: const Key('sale-add-line'),
                     icon: SolarIconsOutline.addCircle,
@@ -2600,6 +2618,158 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
   }
 
+  /// A REPAIR ON THE BILL (owner, 2026-12-24)
+  ///
+  /// Picked from the open repairs, with a search, the repair list's
+  /// filters and a scan. A Ready one goes through the hand-over steps
+  /// (checks, then costs), the same as from its own page; one not ready
+  /// opens its page over this form to be made ready and handed over. Only
+  /// then does its line go on, so the checks and costs are never skipped.
+  /// This form stays open underneath the whole time, as it was filled.
+  Future<void> _addRepair() async {
+    final repo = _repairsOrNull();
+    if (repo == null) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    var scan = false;
+    final picked = await showModalBottomSheet<ServiceOrder>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => ChangeNotifierProvider<ServiceRepository>.value(
+        value: repo,
+        child: _RepairPicker(
+          onBill: _repairIdsOnBill,
+          waiting: _repairsOnWaitingBills(),
+          onScan: () {
+            scan = true;
+            Navigator.of(sheet).pop();
+          },
+        ),
+      ),
+    );
+    if (!mounted) return;
+    var job = picked;
+    if (scan) job = await _scanRepair(repo);
+    if (job == null || !mounted) return;
+    await _readyAndAdd(repo, job);
+  }
+
+  /// The jobs already on this bill.
+  Set<String> get _repairIdsOnBill => {
+    for (final i in _items)
+      if (i.isRepair) ?i.recordId,
+  };
+
+  /// The jobs on bills waiting on this phone for the internet.
+  Set<String> _repairsOnWaitingBills() =>
+      _readOr<SalesRepository, Set<String>>(
+        (r) => {
+          for (final s in r.sales)
+            if (s.pendingCompletion && s.id != widget.existing?.id)
+              for (final l in s.repairLines) ?l.recordId,
+        },
+        const {},
+      );
+
+  /// One code from the camera: the repair's sticker, its job number or the
+  /// phone's IMEI. Null, with the reason said, when it cannot go on.
+  Future<ServiceOrder?> _scanRepair(ServiceRepository repo) async {
+    final code = await scanOneBarcode(context);
+    if (code == null || code.trim().isEmpty || !mounted) return null;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    // A repair's sticker carries its label number: the registry says which
+    // job it is on.
+    String? labelId;
+    final number = int.tryParse(code.trim());
+    final labels = _readOr<LabelRepository, LabelRepository?>((r) => r, null);
+    if (number != null && labels != null) {
+      try {
+        final entry =
+            labels.byNumber(number) ??
+            await labels.fetch(number).timeout(const Duration(seconds: 6));
+        if (entry != null && entry.kind == LabelTargetKind.service) {
+          labelId = entry.recordId;
+        }
+      } catch (_) {
+        // Not reachable: the job number and IMEI still answer.
+      }
+    }
+    if (!mounted) return null;
+    final found = findRepairForBill(code, repo.orders, labelRecordId: labelId);
+    switch (found) {
+      case RepairScanNothing(:final code):
+        messenger?.showSnackBar(
+          SnackBar(content: Text(l10n.repairScanNothing(code))),
+        );
+        return null;
+      case RepairScanFound(:final order):
+        final why = repairBillBlock(
+          order,
+          onThisBill: _repairIdsOnBill,
+          waiting: _repairsOnWaitingBills(),
+        );
+        if (why == null) return order;
+        messenger?.showSnackBar(
+          SnackBar(content: Text(_repairBlockWords(why, order))),
+        );
+        return null;
+    }
+  }
+
+  String _repairBlockWords(RepairBillBlock why, ServiceOrder o) {
+    final l10n = context.l10n;
+    return switch (why) {
+      RepairBillBlock.closed => l10n.repairScanClosed(o.orderNumber),
+      RepairBillBlock.shopStock => l10n.repairShopPhoneNoBill,
+      RepairBillBlock.onAnotherBill => l10n.repairScanOnBill(o.orderNumber),
+      RepairBillBlock.billWaiting => l10n.repairOnWaitingBill,
+      RepairBillBlock.onThisBill => l10n.alreadyOnBill,
+    };
+  }
+
+  /// [job] through the hand-over steps, then onto this bill.
+  Future<void> _readyAndAdd(ServiceRepository repo, ServiceOrder job) async {
+    final done = isReady(job.status)
+        ? await openHandOver(context, job.id, forBill: true)
+        : await openRepairForBill(context, job.id);
+    if (!done || !mounted) return;
+    final now = repo.byId(job.id) ?? job;
+    // Gone out another way meanwhile (on another phone): said, not added.
+    final why = repairBillBlock(
+      now,
+      onThisBill: _repairIdsOnBill,
+      waiting: _repairsOnWaitingBills(),
+    );
+    if (why != null) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(_repairBlockWords(why, now))));
+      return;
+    }
+    // The bill was for nobody yet: it is the repair's customer.
+    if (_isWalkIn && now.customerPhone.trim().isNotEmpty) {
+      final known = _readOr<CustomerRepository, Customer?>(
+        (r) => findByPhone(r.customers, now.customerPhone),
+        null,
+      );
+      if (known != null) {
+        _pickCustomer(known);
+      } else {
+        setState(() {
+          _phone.text = now.customerPhone;
+          _name.text = now.customerName;
+        });
+      }
+    }
+    setState(() => _addLine(repairSaleLine(now)));
+    _linesChanged();
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(context.l10n.repairAddedToBill(now.orderNumber))),
+    );
+  }
+
   Future<void> _addManual() async {
     final item = await showInputSheet<SaleItem>(
       context: context,
@@ -2712,6 +2882,151 @@ class _StockPickerState extends State<_StockPicker> {
                   : d.needsPrice && !d.isBeingRepaired
                   ? context.l10n.waitsForPrice
                   : context.l10n.onBenchNotReady,
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// THE REPAIR PICKER (owner, 2026-12-24)
+///
+/// The repairs still in the shop, newest first, with the repair list's
+/// filters (Open, Ready, Late, each status) and a scan at the end of the
+/// search box. A Ready job says "Hand over": its checks and costs come
+/// next, then it is on the bill. One not ready says "Make ready": its page
+/// opens over the bill. One that cannot go on this bill is still listed,
+/// greyed, and says why.
+class _RepairPicker extends StatefulWidget {
+  const _RepairPicker({
+    this.onBill = const {},
+    this.waiting = const {},
+    this.onScan,
+  });
+
+  /// Jobs already on this bill.
+  final Set<String> onBill;
+
+  /// Jobs on bills waiting for the internet.
+  final Set<String> waiting;
+
+  final VoidCallback? onScan;
+
+  @override
+  State<_RepairPicker> createState() => _RepairPickerState();
+}
+
+class _RepairPickerState extends State<_RepairPicker> {
+  String _query = '';
+
+  /// Ready first when there are any: those are the ones to bill.
+  String? _tab;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final all = context.watch<ServiceRepository>().orders;
+    final now = DateTime.now();
+    final counts = billRepairCounts(all, query: _query, now: now);
+    final tab = _tab ?? ((counts['Ready'] ?? 0) > 0 ? 'Ready' : 'Open');
+    final rows = repairsForBill(all, tab: tab, query: _query, now: now);
+    String chip(String t) {
+      final name = switch (t) {
+        'Overdue' => l10n.chipLate,
+        'Ready' => l10n.chipReady,
+        'Awaiting Customer Approval' => l10n.chipWaitingOk,
+        'Parts Awaiting' => l10n.chipPartsAwaiting,
+        _ => serviceStatusLabel(context, t),
+      };
+      return '$name ${counts[t] ?? 0}';
+    }
+
+    final free = <ServiceOrder>[];
+    final blocked = <(ServiceOrder, RepairBillBlock)>[];
+    for (final o in rows) {
+      final why = repairBillBlock(
+        o,
+        onThisBill: widget.onBill,
+        waiting: widget.waiting,
+      );
+      why == null ? free.add(o) : blocked.add((o, why));
+    }
+    String about(ServiceOrder o) => [
+      o.orderNumber,
+      if (o.customerName.trim().isNotEmpty) o.customerName.trim(),
+      serviceStatusLabel(context, o.status),
+    ].join(' · ');
+    String title(ServiceOrder o) {
+      final what = o.complaints.where((c) => c.trim().isNotEmpty).join(', ');
+      final device = o.device.isEmpty ? o.title : o.device;
+      return what.isEmpty ? device : '$device ($what)';
+    }
+
+    return _PickerFrame(
+      title: l10n.pickRepairTitle,
+      searchKey: const Key('pick-repair-search'),
+      searchHint: l10n.searchServiceOrders,
+      onScan: widget.onScan,
+      scanKey: const Key('pick-repair-scan'),
+      onSearch: (q) => setState(() => _query = q),
+      filters: ChoiceRow<String>(
+        values: kBillRepairTabs,
+        selected: tab,
+        labelOf: chip,
+        keyOf: (t) => Key('pick-repair-tab-$t'),
+        onPicked: (t) => setState(() => _tab = t),
+      ),
+      children: [
+        if (free.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              _query.trim().isEmpty
+                  ? l10n.pickRepairNone
+                  : l10n.noMatchFor(_query.trim()),
+              key: const Key('pick-repair-empty'),
+            ),
+          )
+        else
+          for (final o in free)
+            PickTile(
+              key: Key('pick-repair-${o.id}'),
+              icon: SolarIconsOutline.sledgehammer,
+              title: title(o),
+              price: rupees(o.chargeBeforeDiscount),
+              subtitle: about(o),
+              actionLabel: isReady(o.status)
+                  ? l10n.pickRepairHandOver
+                  : l10n.pickRepairMakeReady,
+              actionIcon: isReady(o.status)
+                  ? SolarIconsOutline.checkCircle
+                  : SolarIconsOutline.altArrowRight,
+              onTap: () => Navigator.of(context).pop(o),
+            ),
+        if (blocked.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            l10n.pickRepairCannot,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const Divider(),
+          for (final (o, why) in blocked)
+            PickTile(
+              key: Key('pick-repair-${o.id}'),
+              icon: SolarIconsOutline.sledgehammer,
+              title: title(o),
+              subtitle: switch (why) {
+                RepairBillBlock.onAnotherBill => l10n.repairScanOnBill(
+                  o.orderNumber,
+                ),
+                RepairBillBlock.closed => l10n.repairScanClosed(o.orderNumber),
+                RepairBillBlock.onThisBill =>
+                  '${o.orderNumber} · ${l10n.alreadyOnBill}',
+                RepairBillBlock.billWaiting =>
+                  '${o.orderNumber} · ${l10n.repairOnWaitingBill}',
+                RepairBillBlock.shopStock =>
+                  '${o.orderNumber} · ${l10n.repairShopPhoneNoBill}',
+              },
             ),
         ],
       ],
@@ -3204,29 +3519,47 @@ class _AddRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!small) return ActionTileRow(tiles: tiles);
-    return Row(
+    // Each button keeps its own icon, as on the big tiles (owner,
+    // 2026-12-24: the small ones only had a plus). Four go two to a row,
+    // so their words stay whole.
+    Widget button(ActionTile t) => OutlinedButton(
+      key: t.key,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
+      onPressed: t.onTap,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          spacing: 6,
+          children: [
+            Icon(t.icon, size: 18),
+            Text(t.label, style: const TextStyle(fontSize: 13)),
+          ],
+        ),
+      ),
+    );
+    final perRow = tiles.length > 3 ? 2 : tiles.length;
+    final rows = <List<ActionTile>>[
+      for (var i = 0; i < tiles.length; i += perRow)
+        tiles.sublist(
+          i,
+          i + perRow > tiles.length ? tiles.length : i + perRow,
+        ),
+    ];
+    return Column(
       spacing: 8,
       children: [
-        for (final t in tiles)
-          Expanded(
-            child: OutlinedButton(
-              key: t.key,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 44),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              onPressed: t.onTap,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  spacing: 4,
-                  children: [
-                    const Icon(Icons.add, size: 16),
-                    Text(t.label, style: const TextStyle(fontSize: 13)),
-                  ],
-                ),
-              ),
-            ),
+        for (final row in rows)
+          Row(
+            spacing: 8,
+            children: [
+              for (final t in row) Expanded(child: button(t)),
+              // A short last row keeps its buttons the same width.
+              for (var k = row.length; k < perRow; k++)
+                const Expanded(child: SizedBox()),
+            ],
           ),
       ],
     );

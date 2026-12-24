@@ -30,13 +30,21 @@ import 'service_detail_screen.dart' show OutsidePersonRow;
 /// Opens the hand-over page for [orderId] over the whole app.
 ///
 /// Answers true when the phone was handed back.
-Future<bool> openHandOver(BuildContext context, String orderId) async {
+///
+/// [forBill]: opened from a sale being made (owner, 2026-12-24). The same
+/// checks and costs, but the last button adds the repair to that sale
+/// instead of opening a new bill, and answers true once both are saved.
+Future<bool> openHandOver(
+  BuildContext context,
+  String orderId, {
+  bool forBill = false,
+}) async {
   final repo = context.read<ServiceRepository>();
   final done = await Navigator.of(context, rootNavigator: true).push<bool>(
     MaterialPageRoute(
       builder: (_) => ChangeNotifierProvider<ServiceRepository>.value(
         value: repo,
-        child: HandOverPage(orderId: orderId),
+        child: HandOverPage(orderId: orderId, forBill: forBill),
       ),
     ),
   );
@@ -67,9 +75,13 @@ Future<bool> openHandOver(BuildContext context, String orderId) async {
 /// the first unticked one and marks it red, rather than refusing from a
 /// distance.
 class HandOverPage extends StatefulWidget {
-  const HandOverPage({super.key, required this.orderId});
+  const HandOverPage({super.key, required this.orderId, this.forBill = false});
 
   final String orderId;
+
+  /// Opened from a sale being made: the last button puts the repair on
+  /// that sale (the page closes with true) rather than opening a new bill.
+  final bool forBill;
 
   @override
   State<HandOverPage> createState() => _HandOverPageState();
@@ -302,6 +314,12 @@ class _HandOverPageState extends State<HandOverPage>
       ).ignore();
     }
     if (stock) {
+      navigator.pop(true);
+      return;
+    }
+    // From a sale being made: the checks and costs are done, the repair
+    // goes on that sale (its form adds the line).
+    if (widget.forBill) {
       navigator.pop(true);
       return;
     }
@@ -579,7 +597,9 @@ class _HandOverPageState extends State<HandOverPage>
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      l10n.handOverBillHint,
+                      widget.forBill
+                          ? l10n.handOverAddHint
+                          : l10n.handOverBillHint,
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
@@ -606,7 +626,9 @@ class _HandOverPageState extends State<HandOverPage>
                   ? SolarIconsOutline.altArrowRight
                   : SolarIconsOutline.checkCircle,
               label: costs
-                  ? l10n.handOverMakeBill
+                  ? widget.forBill
+                        ? l10n.handOverAddToBill
+                        : l10n.handOverMakeBill
                   : allTicked
                   ? order.isShopStock
                         ? l10n.stockChecksDone

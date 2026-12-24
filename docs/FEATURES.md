@@ -147,6 +147,8 @@ and dates.
   Back goes back to the checks.
 - The owner can change a job's costs from More > Add or change costs at any
   time, after the bill too.
+- A repair can also be added from a new sale (Sales > New sale > Repair):
+  the same two steps, then **Add to the bill** puts it on that sale.
 - Then **Make the bill**: the bill opens with the repair as a line and the
   customer filled in. The price, a discount, the wallet and how it was paid
   are set on the bill, and phones or products can go on the same bill. The
@@ -164,7 +166,20 @@ and dates.
 
 **New sale** has 2 steps: Bill and Payment.
 
-- Sell a phone from stock, a product, or anything else you type.
+- Sell a phone from stock, a product, a repair, or anything else you type.
+- **Repair** (24 Dec): the repairs still in the shop, newest first, with a
+  search, the repair list's filters (Open, Ready, Late, each status) and a
+  scan (the repair's sticker, its job number or the phone's IMEI). A Ready
+  one says Hand over: its checks, then its costs, then it is on the bill.
+  One not ready says Make ready: its page opens over the sale, which stays
+  as it was filled; Mark ready, Hand the phone back, the same checks and
+  costs, then it comes back onto the same sale. The customer is filled in
+  when the bill had nobody yet. A repair already on a bill, handed back, on
+  a bill waiting for the internet, or the shop's own phone is listed greyed
+  with the reason. Completing the bill hands the phone back, as from the
+  hand-over page.
+- Once the bill has a line, the small add buttons keep their own icons
+  (Phone, Product, Repair, Other item), two to a row.
 - Scan to add items: the camera stays open, every phone or product scanned
   goes onto the bill (the same product again is one more piece, never past
   the shelf), what was added is listed under the camera, and Done on the

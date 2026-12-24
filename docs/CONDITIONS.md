@@ -58,6 +58,9 @@ condition changes an old one, change the old one too.
   Buttons say what they do in a short verb.
 - Forms, lists and questions open from the bottom of the screen, not in the
   middle. They slide in.
+- **A form stays open while you finish something elsewhere** (24 December):
+  making a repair ready from a new sale opens the repair over the sale, and
+  the sale keeps everything that was filled in.
 - Choices sit in one row that slides sideways. No drop-down lists.
 - Only a picked card has a green outline. A box also turns green while you type
   in it.

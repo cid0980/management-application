@@ -37,6 +37,8 @@ import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/ui/screens/sales/due_payments_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_detail_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
+import 'package:fm_shop/ui/screens/service/hand_over_page.dart';
+import 'package:solar_icons/solar_icons.dart';
 import 'package:fm_shop/data/last_payment_method.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
@@ -2704,5 +2706,109 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const Key('print-share')), findsOneWidget);
+  });
+
+  group('a repair on a new sale (owner, 2026-12-24)', () {
+    ServiceOrder job(String id, String status) => ServiceOrder(
+      id: id,
+      orderNumber: 'SO-$id',
+      customerName: 'Asen',
+      customerPhone: '9952703183',
+      brand: 'Xiaomi',
+      model: '9 Power',
+      complaints: const ['Display broken'],
+      estimatedPrice: 200,
+      finalPrice: status == 'Ready' ? 200 : null,
+      status: status,
+      receivedAt: DateTime(2026, 3, 1),
+      createdAt: DateTime(2026, 3, 1),
+      expectedCompletionAt: DateTime(2026, 3, 9),
+    );
+
+    Future<void> tapKey(WidgetTester tester, String key) async {
+      final f = find.byKey(Key(key));
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the small add buttons keep their own icons', (tester) async {
+      await pumpSales(
+        tester,
+        const SaleForm(
+          initialItems: [SaleItem(description: 'Cover', unitPrice: 200)],
+        ),
+      );
+      for (final key in const [
+        'sale-add-stock',
+        'sale-add-product',
+        'sale-add-repair',
+        'sale-add-line',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byIcon(Icons.add),
+          ),
+          findsNothing,
+          reason: key,
+        );
+      }
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('sale-add-stock')),
+          matching: find.byIcon(SolarIconsOutline.smartphone),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a Ready repair goes through the checks and costs, then onto '
+        'the same sale with its customer', (tester) async {
+      await pumpSales(tester, const SaleForm(), repairs: [job('r1', 'Ready')]);
+      await tapKey(tester, 'sale-add-repair');
+      expect(find.byKey(const Key('pick-repair-r1')), findsOneWidget);
+      expect(find.text('Hand over'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pick-repair-r1')));
+      await tester.pumpAndSettle();
+      // The hand-over steps, not straight onto the bill.
+      expect(find.byType(HandOverPage), findsOneWidget);
+      await tapKey(tester, 'handover-confirm');
+      await tapKey(tester, 'handover-raw-none');
+      await tapKey(tester, 'handover-outside-none');
+      expect(find.text('Add to the bill'), findsOneWidget);
+      await tapKey(tester, 'handover-confirm');
+      expect(find.byType(HandOverPage), findsNothing);
+      expect(find.byType(SaleForm), findsOneWidget);
+      expect(find.textContaining('Repair SO-r1'), findsOneWidget);
+      expect(find.text('Asen'), findsWidgets);
+      // On the bill once: listed greyed, with the reason, not offered again.
+      await tapKey(tester, 'sale-add-repair');
+      expect(find.textContaining('Already on this bill'), findsOneWidget);
+      expect(find.text('Hand over'), findsNothing);
+    });
+
+    testWidgets('a repair not ready opens its page over the sale, and the '
+        'sale keeps what was filled', (tester) async {
+      await pumpSales(
+        tester,
+        const SaleForm(
+          initialItems: [SaleItem(description: 'Cover', unitPrice: 200)],
+        ),
+        repairs: [job('r2', 'In Progress')],
+      );
+      await tapKey(tester, 'sale-add-repair');
+      expect(find.text('Make ready'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pick-repair-r2')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('repair-for-bill-note')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('repair-for-bill-back')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('repair-for-bill-note')), findsNothing);
+      expect(find.byType(SaleForm), findsOneWidget);
+      expect(find.text('Cover'), findsOneWidget);
+      expect(find.textContaining('Repair SO-r2'), findsNothing);
+    });
   });
 }

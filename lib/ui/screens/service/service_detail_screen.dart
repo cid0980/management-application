@@ -59,6 +59,7 @@ import '../../../domain/service/order_validation.dart';
 import '../../../domain/service/repair_history.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/service/service_order.dart';
+import 'repair_for_bill_page.dart' show RepairForBill;
 import 'hand_over_page.dart';
 import 'intake_parts.dart';
 import 'missing_details.dart';
@@ -616,6 +617,14 @@ Future<void> handOverFromAssistant(BuildContext context, ServiceOrder order) =>
 
 /// The hand-over page, and what it means when it comes back done.
 Future<void> _openHandOver(BuildContext context, ServiceOrder order) async {
+  // Opened from a sale being made (owner, 2026-12-24): the same checks and
+  // costs, then this page closes and the repair goes on that sale.
+  if (RepairForBill.isOn(context) && !order.isShopStock) {
+    final navigator = Navigator.of(context);
+    final done = await openHandOver(context, order.id, forBill: true);
+    if (done && navigator.mounted) navigator.pop(true);
+    return;
+  }
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   // Only an admin sets the selling price (owner, 2026-12-21).

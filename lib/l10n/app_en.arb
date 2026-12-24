@@ -14516,5 +14516,89 @@
   "productsMissingCostHint": "Their whole selling price counts as profit until the cost is set.",
   "outsideCostNotKnownYet": "Not known yet",
   "imeiCannotRead": "Can't read the IMEI",
-  "lockCustomerWontSay": "No code, or the customer won't say"
+  "lockCustomerWontSay": "No code, or the customer won't say",
+  "pickRepairTitle": "Pick a repair",
+  "@pickRepairTitle": {
+    "description": "Title of the repair picker on a new sale"
+  },
+  "pickRepairNone": "No repairs here",
+  "@pickRepairNone": {
+    "description": "Repair picker: nothing under this filter"
+  },
+  "pickRepairHandOver": "Hand over",
+  "@pickRepairHandOver": {
+    "description": "Repair picker button on a Ready repair"
+  },
+  "pickRepairMakeReady": "Make ready",
+  "@pickRepairMakeReady": {
+    "description": "Repair picker button on a repair not ready yet"
+  },
+  "pickRepairCannot": "Can't go on this bill",
+  "@pickRepairCannot": {
+    "description": "Repair picker: heading over repairs that cannot be picked"
+  },
+  "repairScanNothing": "No repair has the code {code}",
+  "@repairScanNothing": {
+    "description": "A scan in the repair picker found nothing",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "repairScanClosed": "{number} was already handed back",
+  "@repairScanClosed": {
+    "description": "The repair was already handed back",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "repairScanOnBill": "{number} is already on another bill",
+  "@repairScanOnBill": {
+    "description": "The repair is on another bill",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "repairOnWaitingBill": "On a bill waiting for the internet",
+  "@repairOnWaitingBill": {
+    "description": "The repair is on a bill waiting for the internet"
+  },
+  "repairShopPhoneNoBill": "The shop's own phone is not billed",
+  "@repairShopPhoneNoBill": {
+    "description": "A shop phone's repair cannot go on a bill"
+  },
+  "repairAddedToBill": "{number} is on the bill",
+  "@repairAddedToBill": {
+    "description": "A repair was added to the sale",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "handOverAddToBill": "Add to the bill",
+  "@handOverAddToBill": {
+    "description": "Last hand-over button when opened from a sale"
+  },
+  "handOverAddHint": "It goes on the sale you are making. The price, discount and payment are set there.",
+  "@handOverAddHint": {
+    "description": "Hand-over hint when opened from a sale"
+  },
+  "repairForBillTitle": "Get it ready for the bill",
+  "@repairForBillTitle": {
+    "description": "Title of a repair page opened from a sale"
+  },
+  "repairForBillNote": "Your sale is kept as you left it. Make this repair ready, then tap Hand the phone back. After the checks and costs it goes on the sale.",
+  "@repairForBillNote": {
+    "description": "Note on a repair page opened from a sale"
+  },
+  "backToSale": "Back to the sale",
+  "@backToSale": {
+    "description": "Back button on a repair page opened from a sale"
+  }
 }

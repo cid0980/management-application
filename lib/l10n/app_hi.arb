@@ -3590,5 +3590,21 @@
   "productsMissingCostHint": "लागत डालने तक इनकी पूरी बिक्री कीमत मुनाफ़ा गिनी जाती है।",
   "outsideCostNotKnownYet": "अभी पता नहीं",
   "imeiCannotRead": "IMEI पढ़ा नहीं जा सकता",
-  "lockCustomerWontSay": "कोड नहीं, या ग्राहक नहीं बताएगा"
+  "lockCustomerWontSay": "कोड नहीं, या ग्राहक नहीं बताएगा",
+  "pickRepairTitle": "मरम्मत चुनें",
+  "pickRepairNone": "यहाँ कोई मरम्मत नहीं",
+  "pickRepairHandOver": "सौंपें",
+  "pickRepairMakeReady": "तैयार करें",
+  "pickRepairCannot": "इस बिल पर नहीं जुड़ सकती",
+  "repairScanNothing": "कोड {code} वाली कोई मरम्मत नहीं",
+  "repairScanClosed": "{number} पहले ही वापस दी जा चुकी है",
+  "repairScanOnBill": "{number} पहले से दूसरे बिल पर है",
+  "repairOnWaitingBill": "इंटरनेट का इंतज़ार कर रहे बिल पर है",
+  "repairShopPhoneNoBill": "दुकान के अपने फ़ोन का बिल नहीं बनता",
+  "repairAddedToBill": "{number} बिल पर जुड़ गई",
+  "handOverAddToBill": "बिल में जोड़ें",
+  "handOverAddHint": "यह आपकी चल रही बिक्री में जुड़ेगी। कीमत, छूट और भुगतान वहीं तय होंगे।",
+  "repairForBillTitle": "बिल के लिए तैयार करें",
+  "repairForBillNote": "आपकी बिक्री वैसी ही रखी है। इस मरम्मत को तैयार करें, फिर फ़ोन वापस दें पर टैप करें। जाँच और खर्च के बाद यह बिक्री में जुड़ जाएगी।",
+  "backToSale": "बिक्री पर वापस"
 }

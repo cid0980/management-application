@@ -1697,12 +1697,19 @@ class PickTile extends StatelessWidget {
     required this.subtitle,
     this.price,
     this.onTap,
+    this.actionLabel,
+    this.actionIcon,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final String? price;
+
+  /// The button's words and icon: "Add" with a plus unless given (a repair
+  /// says "Hand over" or "Make ready").
+  final String? actionLabel;
+  final IconData? actionIcon;
 
   /// Null: shown, but not pickable.
   final VoidCallback? onTap;
@@ -1785,8 +1792,11 @@ class PickTile extends StatelessWidget {
                       visualDensity: VisualDensity.compact,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                     ),
-                    icon: const Icon(SolarIconsOutline.addCircle, size: 18),
-                    label: Text(context.l10n.add),
+                    icon: Icon(
+                      actionIcon ?? SolarIconsOutline.addCircle,
+                      size: 18,
+                    ),
+                    label: Text(actionLabel ?? context.l10n.add),
                   ),
                 ],
               ],

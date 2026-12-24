@@ -12921,4 +12921,60 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get lockCustomerWontSay => 'குறியீடு இல்லை, அல்லது வாடிக்கையாளர் சொல்லவில்லை';
+
+  @override
+  String get pickRepairTitle => 'பழுதைத் தேர்வு செய்';
+
+  @override
+  String get pickRepairNone => 'இங்கே பழுதுகள் இல்லை';
+
+  @override
+  String get pickRepairHandOver => 'ஒப்படை';
+
+  @override
+  String get pickRepairMakeReady => 'தயார் செய்';
+
+  @override
+  String get pickRepairCannot => 'இந்த பில்லில் சேர்க்க முடியாது';
+
+  @override
+  String repairScanNothing(String code) {
+    return '$code குறியீட்டில் பழுது இல்லை';
+  }
+
+  @override
+  String repairScanClosed(String number) {
+    return '$number ஏற்கனவே ஒப்படைக்கப்பட்டது';
+  }
+
+  @override
+  String repairScanOnBill(String number) {
+    return '$number ஏற்கனவே வேறு பில்லில் உள்ளது';
+  }
+
+  @override
+  String get repairOnWaitingBill => 'இணையத்துக்காக காத்திருக்கும் பில்லில் உள்ளது';
+
+  @override
+  String get repairShopPhoneNoBill => 'கடையின் சொந்த போனுக்கு பில் இல்லை';
+
+  @override
+  String repairAddedToBill(String number) {
+    return '$number பில்லில் சேர்ந்தது';
+  }
+
+  @override
+  String get handOverAddToBill => 'பில்லில் சேர்';
+
+  @override
+  String get handOverAddHint => 'நீங்கள் போடும் விற்பனையில் இது சேரும். விலை, தள்ளுபடி, கட்டணம் அங்கே.';
+
+  @override
+  String get repairForBillTitle => 'பில்லுக்குத் தயார் செய்';
+
+  @override
+  String get repairForBillNote => 'உங்கள் விற்பனை அப்படியே இருக்கிறது. இந்த பழுதைத் தயார் செய்து, பின் போனை ஒப்படை என்பதைத் தட்டவும். சோதனைகளும் செலவுகளும் முடிந்ததும் அது விற்பனையில் சேரும்.';
+
+  @override
+  String get backToSale => 'விற்பனைக்குத் திரும்பு';
 }

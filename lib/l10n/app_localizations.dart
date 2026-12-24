@@ -21697,6 +21697,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No code, or the customer won't say'**
   String get lockCustomerWontSay;
+
+  /// Title of the repair picker on a new sale
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a repair'**
+  String get pickRepairTitle;
+
+  /// Repair picker: nothing under this filter
+  ///
+  /// In en, this message translates to:
+  /// **'No repairs here'**
+  String get pickRepairNone;
+
+  /// Repair picker button on a Ready repair
+  ///
+  /// In en, this message translates to:
+  /// **'Hand over'**
+  String get pickRepairHandOver;
+
+  /// Repair picker button on a repair not ready yet
+  ///
+  /// In en, this message translates to:
+  /// **'Make ready'**
+  String get pickRepairMakeReady;
+
+  /// Repair picker: heading over repairs that cannot be picked
+  ///
+  /// In en, this message translates to:
+  /// **'Can't go on this bill'**
+  String get pickRepairCannot;
+
+  /// A scan in the repair picker found nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No repair has the code {code}'**
+  String repairScanNothing(String code);
+
+  /// The repair was already handed back
+  ///
+  /// In en, this message translates to:
+  /// **'{number} was already handed back'**
+  String repairScanClosed(String number);
+
+  /// The repair is on another bill
+  ///
+  /// In en, this message translates to:
+  /// **'{number} is already on another bill'**
+  String repairScanOnBill(String number);
+
+  /// The repair is on a bill waiting for the internet
+  ///
+  /// In en, this message translates to:
+  /// **'On a bill waiting for the internet'**
+  String get repairOnWaitingBill;
+
+  /// A shop phone's repair cannot go on a bill
+  ///
+  /// In en, this message translates to:
+  /// **'The shop's own phone is not billed'**
+  String get repairShopPhoneNoBill;
+
+  /// A repair was added to the sale
+  ///
+  /// In en, this message translates to:
+  /// **'{number} is on the bill'**
+  String repairAddedToBill(String number);
+
+  /// Last hand-over button when opened from a sale
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the bill'**
+  String get handOverAddToBill;
+
+  /// Hand-over hint when opened from a sale
+  ///
+  /// In en, this message translates to:
+  /// **'It goes on the sale you are making. The price, discount and payment are set there.'**
+  String get handOverAddHint;
+
+  /// Title of a repair page opened from a sale
+  ///
+  /// In en, this message translates to:
+  /// **'Get it ready for the bill'**
+  String get repairForBillTitle;
+
+  /// Note on a repair page opened from a sale
+  ///
+  /// In en, this message translates to:
+  /// **'Your sale is kept as you left it. Make this repair ready, then tap Hand the phone back. After the checks and costs it goes on the sale.'**
+  String get repairForBillNote;
+
+  /// Back button on a repair page opened from a sale
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the sale'**
+  String get backToSale;
 }
 
 class _AppLocalizationsDelegate
