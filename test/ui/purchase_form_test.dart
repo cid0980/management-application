@@ -491,15 +491,17 @@ void main() {
 
     // The shop (24 Dec): Save & print printed nothing and said nothing when
     // the sticker number could not be given; the form stayed open.
-    testWidgets('Save & print with no number to give: the phone is saved, '
-        'and why there is no label is said', (tester) async {
+    // Before, the refusal was thrown out of the save: the test fails on it.
+    // What the form then says is checked on the repair page (service_test).
+    testWidgets('Save & print with no number to give: the phone is saved '
+        'and the form closes, nothing thrown', (tester) async {
       final store = await pumpForm(tester, labelsRefuse: true);
       await fillValid(tester);
       await tapText(tester, 'Save & print label');
 
       expect(store.devices, hasLength(1));
       expect(lastPrinter.jobs, isEmpty);
-      expect(find.textContaining(kNeedsInternetLabel), findsOneWidget);
+      expect(find.byType(PurchaseForm), findsNothing);
     });
 
     Finder aFault() => find
