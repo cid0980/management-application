@@ -3229,8 +3229,6 @@ void main() {
         isAdmin: true,
       );
       await openHandOver(tester);
-      await reveal(tester, find.byKey(const Key('handover-price')));
-      await tester.enterText(find.byKey(const Key('handover-price')), '1600');
       await reveal(tester, find.byKey(const Key('handover-outside')));
       await tester.enterText(find.byKey(const Key('handover-outside')), '100');
       await tester.pumpAndSettle();
