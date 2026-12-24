@@ -209,7 +209,8 @@ void main() {
     await tester.pumpAndSettle();
     final draft = (await drafts.read(_repairDraft))!;
     expect(draft.values['scannedIdText'], '');
-    expect(draft.values['payMethod'], 'Cash');
+    // Nothing picked again (owner, 2026-12-24): it used to start on Cash.
+    expect(draft.values['payMethod'], '');
     expect(draft.values['sellerName'], 'Selvi P');
   });
 

@@ -596,8 +596,24 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   String _technicianUid = '';
   String _advanceMethod = 'Cash';
 
-  /// The advance by card: which card, for the card charge.
-  String _cardKind = kCardKinds.first;
+  /// How the advance was paid was tapped (owner, 2026-12-24): a new job no
+  /// longer starts on the last repair's way. [_advanceMethod] is only a
+  /// stand-in for the sums until then; Save waits for a tap when an advance
+  /// is taken.
+  bool _advanceMethodPicked = false;
+
+  /// The advance by card: which card, for the card charge. Nothing picked
+  /// until tapped (owner, 2026-12-24).
+  String? _cardKind;
+
+  /// Ticked on a new job (owner, 2026-12-24): the customer would not give
+  /// the lock code, and the IMEI could not be read. Each is a tap, so
+  /// neither is skipped by accident.
+  bool _noLockCode = false;
+  bool _imeiUnreadable = false;
+
+  /// The outside person's charge is not known yet: ticked, not assumed.
+  bool _outsideCostUnknown = false;
 
   /// How the money went back when an edit brings the advance down: asked
   /// on the form, the advance's own way to start with.
@@ -705,8 +721,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           _advanceNow,
           _advanceKept,
           now,
-          cardKind: _cardKind,
-          cardChargePct: shopSettingsOf(context)?.cardPct(_cardKind) ?? 0,
+          cardKind: _cardKind ?? '',
+          cardChargePct: _cardKind == null
+              ? 0
+              : shopSettingsOf(context)?.cardPct(_cardKind!) ?? 0,
           refundMethod: _advanceBack > 0 ? _refundMethod : '',
         );
 
@@ -786,6 +804,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _backPhoto = e.backPhoto;
       _lockType = e.lockType;
       _advanceMethod = e.advanceMethod;
+      _advanceMethodPicked = true;
       if (_refundWays.contains(e.advanceMethod)) {
         _refundMethod = e.advanceMethod;
       }
@@ -805,8 +824,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       final now = DateTime.now();
       _receivedAt = now;
       _expectedAt = DateTime(now.year, now.month, now.day + 3, 18);
-      // Where the last advance on this phone was paid (owner, 2026-12-14).
-      _advanceMethod = LastPaymentMethod.of(LastPaymentMethod.advance);
+      // Nothing picked (owner, 2026-12-24); it used to start on where the
+      // last advance on this phone was paid (2026-12-14). Who is on the job
+      // is in sight, not folded away.
+      _open.add('technician');
       _applyIncoming();
       _watch = checkupWatchOf(context)
         ?..addListener(_onLaptop)
@@ -962,6 +983,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       // Cash (it put UPI money in the cash figure).
       _advanceMethod = (draft.values['advanceMethod'] ?? _advanceMethod)
           .toString();
+      _advanceMethodPicked = draft.values['advanceMethodPicked'] == true;
+      _noLockCode = draft.values['noLockCode'] == true;
+      _imeiUnreadable = draft.values['imeiUnreadable'] == true;
+      _outsideCostUnknown = draft.values['outsideCostUnknown'] == true;
       if (draft.values['refundMethod'] case final String m
           when _refundWays.contains(m)) {
         _refundMethod = m;
@@ -1035,8 +1060,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'photosNeeded': _photosNeeded,
     'autoIssue': _autoIssue ?? '',
     'advanceMethod': _advanceMethod,
+    'advanceMethodPicked': _advanceMethodPicked,
+    'noLockCode': _noLockCode,
+    'imeiUnreadable': _imeiUnreadable,
+    'outsideCostUnknown': _outsideCostUnknown,
     'refundMethod': _refundMethod,
-    'cardKind': _cardKind,
+    'cardKind': _cardKind ?? '',
     'technicianUid': _technicianUid,
     'outsideLabourBy': _outsideBy,
     'receivedAt': _receivedAt?.toIso8601String() ?? '',
@@ -1296,14 +1325,65 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   /// "Save" and "Save & print" ask the same (validateJobCard is
   /// validateOrder).
-  OrderValidation _check(ServiceOrder order) =>
-      validateOrder(
-        order,
-        intake: _asksCondition,
-        photosNeeded: _photosNeeded,
-        // A phone back under the shop's warranty may be taken in at 0.
-        warrantyReturn: _warrantyReturn(order),
-      );
+  OrderValidation _check(ServiceOrder order) => _withFormChecks(
+    order,
+    validateOrder(
+      order,
+      intake: _asksCondition,
+      photosNeeded: _photosNeeded,
+      // A phone back under the shop's warranty may be taken in at 0.
+      warrantyReturn: _warrantyReturn(order),
+    ),
+  );
+
+  /// What only this form can ask (owner, 2026-12-24): on a new job the lock
+  /// code and the IMEI are typed or ticked as not given, and an advance says
+  /// how it was paid; with an outside person picked, what they charge is
+  /// typed or ticked as not known yet. Said under each box, and Save waits.
+  OrderValidation _withFormChecks(ServiceOrder order, OrderValidation base) {
+    final errors = {...base.errors};
+    final warnings = {...base.warnings};
+    final fresh = widget.existing == null;
+    final locked =
+        order.lockType != 'None' &&
+        order.lockType != kLockUnchecked &&
+        order.lockType.trim().isNotEmpty;
+    if (fresh && locked && order.lockValue.trim().isEmpty) {
+      warnings.remove('lockValue');
+      if (!_noLockCode) errors.putIfAbsent('lockValue', () => _kLockOrTick);
+    }
+    // While the laptop is still to bring it, the IMEI is not asked for.
+    if (fresh && order.imei.isEmpty && !_untestable && !_laptopToFill) {
+      warnings.remove('imei');
+      if (!_imeiUnreadable) errors.putIfAbsent('imei', () => _kImeiOrTick);
+    }
+    if (fresh && _advanceAdded > 0) {
+      if (!_advanceMethodPicked) {
+        errors.putIfAbsent('advanceMethod', () => _kAdvanceHow);
+      } else if (_advanceMethod == 'Card' &&
+          (shopSettingsOf(context)?.chargesForCards ?? false) &&
+          _cardKind == null) {
+        errors.putIfAbsent('advanceMethod', () => _kAdvanceCard);
+      }
+    }
+    final costsShown = canSeeMargins(context, listen: false) || fresh;
+    if (costsShown &&
+        _outsideBy.trim().isNotEmpty &&
+        _c['outsideLabourCost']!.text.trim().isEmpty &&
+        !_outsideCostUnknown) {
+      errors.putIfAbsent('outsideLabourCost', () => _kOutsideCostOrTick);
+    }
+    return OrderValidation(errors, warnings);
+  }
+
+  /// Said in the shop's language through rule_messages.dart.
+  static const _kLockOrTick =
+      "Type the code, or tick that the customer won't say";
+  static const _kImeiOrTick = "Type the IMEI, or tick that it can't be read";
+  static const _kAdvanceHow = 'Pick how the advance was paid';
+  static const _kAdvanceCard = 'Pick which card the advance was paid by';
+  static const _kOutsideCostOrTick =
+      'Type what the outside person charges, or tick Not known yet';
 
   bool _warrantyReturn(ServiceOrder order) {
     try {
@@ -1325,7 +1405,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _submitted = true;
       _result = result;
       // A problem inside a closed line is not left hidden.
-      if (result.errors.containsKey('costs')) _open.add('costs');
+      if (result.errors.containsKey('costs') ||
+          result.errors.containsKey('outsideLabourCost')) {
+        _open.add('costs');
+      }
       if (result.errors.containsKey('receivedAt')) _open.add('cameIn');
     });
     if (_laptopToFill &&
@@ -1794,6 +1877,21 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   onScanned: (first, _) => _scanned(first),
                 ),
               ),
+            if (widget.existing == null &&
+                !_untestable &&
+                _c['imei']!.text.trim().isEmpty)
+              CheckboxListTile(
+                key: const Key('imei-unreadable'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                dense: true,
+                value: _imeiUnreadable,
+                title: Text(context.l10n.imeiCannotRead),
+                onChanged: (v) {
+                  setState(() => _imeiUnreadable = v ?? false);
+                  _recompute();
+                },
+              ),
             if (_showsSpecs) ...[
               _pair(
                 _field('ram', 'RAM', errors),
@@ -1975,6 +2073,22 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   : context.l10n.code,
               errors,
             ),
+          if (widget.existing == null &&
+              _lockType != 'None' &&
+              _lockType != kLockUnchecked &&
+              _c['lockValue']!.text.trim().isEmpty)
+            CheckboxListTile(
+              key: const Key('lock-no-code'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              dense: true,
+              value: _noLockCode,
+              title: Text(context.l10n.lockCustomerWontSay),
+              onChanged: (v) {
+                setState(() => _noLockCode = v ?? false);
+                _recompute();
+              },
+            ),
           Text(
             context.l10n.leftWithTheDevice,
             style: Theme.of(context).textTheme.titleSmall,
@@ -2130,7 +2244,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   'Card',
                   if (widget.existing == null) 'Split',
                 ],
-                selected: _advanceMethod,
+                selected: _advanceMethodPicked ? _advanceMethod : null,
                 labelOf: (m) => shopValue(context, m),
                 keyOf: (m) => Key('advance-$m'),
                 onPicked: (m) {
@@ -2148,11 +2262,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                       _c['advancePaid']!.text = sum > 0 ? _money(sum) : '';
                     }
                     _advanceMethod = m;
+                    _advanceMethodPicked = true;
                   });
                   _recompute();
                 },
               ),
             ),
+            if (errors['advanceMethod'] case final e?)
+              KeyedSubtree(
+                key: const Key('service-advanceMethod'),
+                child: _ErrorText(e),
+              ),
             if (_advanceMethod == 'Card' && _advanceAdded > 0)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -2294,6 +2414,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   onOutsidePicked: (name) {
                     _outsideBy = name;
                     _fillUsualPrice();
+                    // What they charge is shown, not filled out of sight
+                    // (owner, 2026-12-24).
+                    _open.add('costs');
                     _recompute();
                   },
                 ),
@@ -2355,6 +2478,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                     ),
                     // Their usual price for this problem, and a tick to
                     // keep a new one (owner, 2026-12-22).
+                    if (_outsideBy.trim().isNotEmpty &&
+                        _c['outsideLabourCost']!.text.trim().isEmpty)
+                      CheckboxListTile(
+                        key: const Key('outside-cost-unknown'),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        dense: true,
+                        value: _outsideCostUnknown,
+                        title: Text(context.l10n.outsideCostNotKnownYet),
+                        onChanged: (v) {
+                          setState(() => _outsideCostUnknown = v ?? false);
+                          _recompute();
+                        },
+                      ),
                     UsualPriceBox(
                       person: _outsideBy,
                       problems: _complaints,

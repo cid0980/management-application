@@ -12828,4 +12828,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handOverCostNeeded => 'Type the cost, or tap No cost';
+
+  @override
+  String get pickHowPaid => 'Pick how it was paid';
+
+  @override
+  String get pickWhichCard => 'Pick which card';
+
+  @override
+  String fillAllAmount(String amount) {
+    return 'All $amount';
+  }
+
+  @override
+  String get paidNowQuestion => 'Paid now?';
+
+  @override
+  String get paidNowNothing => 'Nothing';
+
+  @override
+  String get paidNowAll => 'All of it';
+
+  @override
+  String get paidNowPart => 'Part';
+
+  @override
+  String get pickPaidNow => 'Pick how much was paid now';
+
+  @override
+  String get paidNowPartLabel => 'Amount paid now';
+
+  @override
+  String useEstimateAmount(String amount) {
+    return 'Estimate $amount';
+  }
+
+  @override
+  String get pickAdvanceBackOrKept => 'Pick whether the advance was given back or kept';
+
+  @override
+  String get costNoneTap => 'No cost';
+
+  @override
+  String get costNeededOrNone => 'Type what it cost, or tap No cost';
+
+  @override
+  String get soldPriceNeeded => 'Type what it was sold for';
+
+  @override
+  String get sellerHasNoId => 'Seller has no ID';
+
+  @override
+  String get paidNowPartHelp => 'What was handed over now. The rest stays owed and is paid from the phone\'s page.';
+
+  @override
+  String get sellerNoIdBadge => 'No ID';
+
+  @override
+  String get sellerNoIdLine => 'The seller had no ID';
+
+  @override
+  String buyExtraPaidTitle(String amount) {
+    return 'The price went up by $amount. Was it paid to the seller?';
+  }
+
+  @override
+  String get buyExtraPaidYes => 'Paid now';
+
+  @override
+  String get buyExtraStillOwed => 'Still owed';
+
+  @override
+  String partOwedTitle(String amount) {
+    return '$amount stays owed';
+  }
+
+  @override
+  String partOwedBody(String amount) {
+    return 'The customer paid less than the bill. Save $amount as owed by the customer?';
+  }
+
+  @override
+  String financeToReceiveTitle(String amount) {
+    return 'Finance to receive: $amount';
+  }
+
+  @override
+  String get financeToReceiveHint => 'What finance companies still owe the shop on financed bills. The customers owe nothing on these.';
+
+  @override
+  String financeLoanNumber(String number) {
+    return 'Loan $number';
+  }
+
+  @override
+  String get financeNoLoanNumber => 'No loan number';
+
+  @override
+  String get financeReceived => 'Received';
+
+  @override
+  String financeReceivedQuestion(String amount, String company) {
+    return 'Did $amount from $company reach the shop?';
+  }
+
+  @override
+  String get financeRefNeeded => 'Type the loan number, or tick No number yet';
+
+  @override
+  String get financeNoRefYet => 'No number yet';
+
+  @override
+  String financeWaitingSince(String date) {
+    return 'since $date';
+  }
+
+  @override
+  String productCostQuestion(String product) {
+    return 'What did one $product cost the shop?';
+  }
+
+  @override
+  String get productCostWhy => 'It has no cost price, so its profit is not known.';
+
+  @override
+  String get productCostLabel => 'Cost of one';
+
+  @override
+  String get productCostUnknown => 'Unknown';
+
+  @override
+  String get productCostSet => 'Set cost';
+
+  @override
+  String productsMissingCost(int count) {
+    return 'Products with no cost price: $count';
+  }
+
+  @override
+  String get productsMissingCostHint => 'Their whole selling price counts as profit until the cost is set.';
+
+  @override
+  String get outsideCostNotKnownYet => 'Not known yet';
+
+  @override
+  String get imeiCannotRead => 'Can\'t read the IMEI';
+
+  @override
+  String get lockCustomerWontSay => 'No code, or the customer won\'t say';
 }

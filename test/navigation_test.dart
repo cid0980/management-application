@@ -186,6 +186,17 @@ class _MemoryTourPrefs extends TourPrefs {
   Future<void> markOffered() async => wasOffered = true;
 }
 
+/// No IMEI typed on a new repair: ticked as not readable (owner,
+/// 2026-12-24). Through the tick's own callback: on a small test screen it
+/// can sit under the sheet's buttons.
+Future<void> noImei(WidgetTester tester) async {
+  final f = find.byKey(const Key('imei-unreadable'));
+  if (f.evaluate().isEmpty) await reveal(tester, f);
+  if (f.evaluate().isEmpty) return;
+  tester.widget<CheckboxListTile>(f).onChanged!(true);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('the tour is not offered before login — only once signed in '
       'to a shop', (tester) async {
@@ -1014,6 +1025,11 @@ void main() {
       // And it can be pressed while the message is there.
       await tester.tap(ready);
       await tester.pumpAndSettle();
+      // What is charged is asked at Ready (owner, 2026-12-24).
+      await tester.enterText(find.byKey(const Key('charge-amount')), '1500');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('charge-set')));
+      await tester.pumpAndSettle();
       expect(repo.byId('m1')!.status, 'Ready');
       // Gone: the buttons are back down.
       await tester.pump(const Duration(seconds: 12));
@@ -1123,6 +1139,7 @@ void main() {
         '1500',
       );
       await tester.pumpAndSettle();
+      await noImei(tester);
       final save = find.widgetWithText(FilledButton, 'Save');
       await reveal(tester, save);
       await tester.ensureVisible(save);
@@ -2433,6 +2450,7 @@ void main() {
       '1500',
     );
     await tester.pumpAndSettle();
+    await noImei(tester);
     await reveal(tester, find.widgetWithText(FilledButton, 'Save'));
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();

@@ -220,6 +220,18 @@ Future<void> moreRow(WidgetTester tester, String key) async {
 Future<void> tapTab(WidgetTester tester, String label) =>
     tapChip(tester, label);
 
+/// No IMEI typed on a new repair: ticked as not readable (owner,
+/// 2026-12-24), as the counter now has to.
+Future<void> noImei(WidgetTester tester) async {
+  final f = find.byKey(const Key('imei-unreadable'));
+  if (f.evaluate().isEmpty) await reveal(tester, f);
+  if (f.evaluate().isEmpty) return;
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('the job page starts folded, like the handset page', (
     tester,
@@ -1200,6 +1212,13 @@ void main() {
       await tester.tap(find.byKey(const Key('repair-pay-outside')));
       await tester.pumpAndSettle();
       expect(find.text('Raju Chip Works'), findsWidgets);
+      // Nothing is filled in for them (owner, 2026-12-24): "All" and Cash.
+      await reveal(tester, find.byKey(const Key('outside-pay-fill')));
+      await tester.tap(find.byKey(const Key('outside-pay-fill')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('outside-pay-method-Cash')));
+      await tester.tap(find.byKey(const Key('outside-pay-method-Cash')));
+      await tester.pumpAndSettle();
       await reveal(tester, find.byKey(const Key('outside-pay-save')));
       await tester.tap(find.byKey(const Key('outside-pay-save')));
       await tester.pumpAndSettle();
@@ -1493,7 +1512,9 @@ void main() {
       expect(find.text('Nothing paid yet'), findsOneWidget);
     });
 
-    testWidgets('Take advance adds one more payment, by the method last used', (
+    // The owner, 2026-12-24: nothing is picked for them, the last way of
+    // paying included; Save waits for a tap.
+    testWidgets('Take advance adds one more payment, by the method tapped', (
       tester,
     ) async {
       // Not awaited: the phone's store does not answer in a widget test.
@@ -1519,6 +1540,12 @@ void main() {
         find.byKey(const Key('take-advance-amount')),
         '300',
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('take-advance-save')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.advancePaid, 500);
+      expect(find.text('Pick how it was paid'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('take-advance-UPI')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('take-advance-save')));
       await tester.pumpAndSettle();
@@ -1553,6 +1580,8 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('take-advance-Card')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('take-advance-card-Debit')));
+      await tester.pumpAndSettle();
       expect(find.text('+ ₹10'), findsOneWidget);
       expect(find.text('₹410'), findsOneWidget);
       await tester.tap(find.byKey(const Key('take-advance-save')));
@@ -1564,6 +1593,9 @@ void main() {
       expect(find.text('Card charge (Debit card 2.5%)'), findsOneWidget);
       // Returned: the sheet says what goes back, charge and all.
       await moreRow(tester, 'more-return');
+      // Given back or kept is tapped (owner, 2026-12-24).
+      await tester.tap(find.byKey(const Key('advance-refund')));
+      await tester.pumpAndSettle();
       expect(find.text('₹410 goes back, card charge included'), findsOneWidget);
       await tester.enterText(
         find.byKey(const Key('return-reason')),
@@ -1704,6 +1736,8 @@ void main() {
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
       await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
+      await tester.pumpAndSettle();
+      await noImei(tester);
       await tester.pumpAndSettle();
 
       // Typed into the find box, as at the counter: the row is one line.
@@ -1849,6 +1883,8 @@ void main() {
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
       await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
+      await tester.pumpAndSettle();
+      await noImei(tester);
       await tester.pumpAndSettle();
 
       await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
@@ -2039,6 +2075,8 @@ void main() {
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
       await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
+      await tester.pumpAndSettle();
+      await noImei(tester);
       await reveal(tester, find.byKey(const Key('service-complaintFind')));
       await tester.enterText(
         find.byKey(const Key('service-complaintFind')),
@@ -2087,6 +2125,8 @@ void main() {
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
       await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
+      await tester.pumpAndSettle();
+      await noImei(tester);
       await reveal(tester, find.byKey(const Key('service-complaintFind')));
       await tester.enterText(
         find.byKey(const Key('service-complaintFind')),
@@ -2328,9 +2368,9 @@ void main() {
     expect(find.byKey(const Key('service-advancePaid')), findsNothing);
   });
 
-  // The owner, 2026-12-14: a new repair's advance starts at the method used
-  // last time on this phone, not always at Cash.
-  testWidgets('a new repair\'s advance starts at the method remembered', (
+  // The owner, 2026-12-24: a new repair's advance no longer starts at the
+  // method used last time (2026-12-14): nothing is picked, and Save waits.
+  testWidgets('a new repair\'s advance starts with nothing picked', (
     tester,
   ) async {
     // Not awaited: the phone's store does not answer in a widget test;
@@ -2344,7 +2384,7 @@ void main() {
       of: find.byKey(const Key('advance-UPI')),
       matching: find.byWidgetPredicate((w) => w is ChoiceRow),
     );
-    expect((tester.widget(row.first) as ChoiceRow).selected, 'UPI');
+    expect((tester.widget(row.first) as ChoiceRow).selected, isNull);
   });
 
   group('several phones in one visit', () {
@@ -2362,6 +2402,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), model);
       await tester.pumpAndSettle();
+      await noImei(tester);
       await reveal(tester, find.byKey(const Key('service-complaintFind')));
       await tester.enterText(
         find.byKey(const Key('service-complaintFind')),
@@ -2517,6 +2558,10 @@ void main() {
       await tester.pumpAndSettle();
       await reveal(tester, find.byKey(const Key('advance-Card')));
       await tester.tap(find.byKey(const Key('advance-Card')));
+      await tester.pumpAndSettle();
+      // Which card is tapped too (owner, 2026-12-24).
+      await reveal(tester, find.byKey(const Key('advance-card-Debit')));
+      await tester.tap(find.byKey(const Key('advance-card-Debit')));
       await tester.pumpAndSettle();
       expect(find.text('+ ₹10'), findsOneWidget);
       await save();
@@ -2977,6 +3022,12 @@ void main() {
 
       await reveal(tester, find.byKey(const Key('collect-due')));
       await tester.tap(find.byKey(const Key('collect-due')));
+      await tester.pumpAndSettle();
+      // The rest: "All" and Cash, tapped (owner, 2026-12-24).
+      await reveal(tester, find.byKey(const Key('collect-due-fill')));
+      await tester.tap(find.byKey(const Key('collect-due-fill')));
+      await reveal(tester, find.byKey(const Key('collect-due-Cash')));
+      await tester.tap(find.byKey(const Key('collect-due-Cash')));
       await tester.pumpAndSettle();
       await reveal(tester, find.byKey(const Key('collect-due-save')));
       await tester.tap(find.byKey(const Key('collect-due-save')));

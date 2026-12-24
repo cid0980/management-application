@@ -31,7 +31,6 @@ import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/ratings/rating.dart' show canRateSale;
-import '../../../domain/sales/card_charge.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/sales/sale.dart';
@@ -42,6 +41,7 @@ import '../../../l10n/l10n.dart';
 import 'bill_print.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/pay_fields.dart';
 import '../../widgets/loading.dart';
 
 /// ONE BILL
@@ -428,14 +428,17 @@ class _CollectDialog extends StatefulWidget {
 }
 
 class _CollectDialogState extends State<_CollectDialog> {
-  late final _controller = TextEditingController(text: widget.owed.toString());
+  /// Empty: "All ₹X" under it fills the whole balance (owner, 2026-12-24).
+  final _controller = TextEditingController();
 
   /// How it came in, so Reports can count it against the drawer or the bank.
-  String _method = 'Cash';
-  String _cardKind = kCardKinds.first;
+  /// Nothing picked until tapped (owner, 2026-12-24).
+  String? _method;
+  String? _cardKind;
 
   /// Said in the sheet, with what was typed kept (FM #52).
   String? _error;
+  String? _methodError;
 
   @override
   void dispose() {
@@ -450,7 +453,12 @@ class _CollectDialogState extends State<_CollectDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
+        AmountWithAll(
+          amount: widget.owed,
+          controller: _controller,
+          allKey: const Key('collect-fill'),
+          onFilled: () => setState(() => _error = null),
+          field: TextField(
           textInputAction: TextInputAction.next,
           key: const Key('collect-amount'),
           inputFormatters: moneyInput(),
@@ -469,21 +477,28 @@ class _CollectDialogState extends State<_CollectDialog> {
             setState(() => _error = null);
           },
         ),
-        const SizedBox(height: 12),
+        ),
         ChoiceRow(
           values: const ['Cash', 'UPI', 'Card'],
           selected: _method,
           labelOf: (m) => shopValue(context, m),
           keyOf: (m) => Key('collect-method-$m'),
-          onPicked: (m) => setState(() => _method = m),
+          onPicked: (m) => setState(() {
+            _method = m;
+            _methodError = null;
+          }),
         ),
+        PickError(_methodError),
         if (_method == 'Card')
           CardChargePicker(
             name: 'collect',
             settings: widget.settings,
             kind: _cardKind,
             amount: asAmount(_controller.text),
-            onKind: (k) => setState(() => _cardKind = k),
+            onKind: (k) => setState(() {
+              _cardKind = k;
+              _methodError = null;
+            }),
           ),
       ],
     ),
@@ -507,8 +522,18 @@ class _CollectDialogState extends State<_CollectDialog> {
             );
             return;
           }
+          final howPaid = howPaidError(
+            context,
+            method: _method,
+            cardKind: _cardKind,
+            settings: widget.settings,
+          );
+          if (howPaid != null) {
+            setState(() => _methodError = howPaid);
+            return;
+          }
           Navigator.of(context)
-              .pop(moneyTaken(amount, _method, _cardKind, widget.settings));
+              .pop(moneyTaken(amount, _method!, _cardKind, widget.settings));
         },
         child: Text(context.l10n.collect),
       ),

@@ -15,6 +15,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart' show ruleTextIn;
 import '../../../l10n/value_labels.dart';
+import '../../widgets/pay_fields.dart';
+import '../../widgets/card_charge_picker.dart' show howPaidError;
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
@@ -48,14 +50,11 @@ Future<void> showRewardPaySheet(
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final lang = Localizations.localeOf(context).languageCode;
-  final amount = TextEditingController(
-    // Plain digits: what the box itself would take.
-    text: wallet.due > 0
-        ? (wallet.due % 1 == 0 ? wallet.due.toInt() : wallet.due).toString()
-        : '',
-  );
-  var method = 'Cash';
+  // Empty, with "All ₹X" under it, and nothing picked (owner, 2026-12-24).
+  final amount = TextEditingController();
+  String? method;
   String? err;
+  String? methodErr;
   final paid = payoutsTo(wallet.key, repo.payouts);
   final result = await showInputSheet<Object>(
     context: context,
@@ -72,25 +71,35 @@ Future<void> showRewardPaySheet(
             ),
             const SizedBox(height: 12),
             if (wallet.due > 0) ...[
-              TextField(
-                key: const Key('reward-amount'),
+              AmountWithAll(
+                amount: wallet.due,
                 controller: amount,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                decoration: InputDecoration(
-                  label: FieldLabel(sheet.l10n.amount, required: true),
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  errorText: err,
+                allKey: const Key('reward-fill'),
+                onFilled: () => set(() => err = null),
+                field: TextField(
+                  key: const Key('reward-amount'),
+                  controller: amount,
+                  keyboardType: moneyKeyboard,
+                  inputFormatters: moneyInput(),
+                  decoration: InputDecoration(
+                    label: FieldLabel(sheet.l10n.amount, required: true),
+                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                    errorText: err,
+                  ),
+                  onChanged: (_) => set(() => err = null),
                 ),
-                onChanged: (_) => set(() => err = null),
               ),
-              const SizedBox(height: 12),
               ChoiceRow<String>(
                 values: kExpenseMethods,
                 selected: method,
                 labelOf: (m) => shopValue(sheet, m),
-                onPicked: (m) => set(() => method = m),
+                keyOf: (m) => Key('reward-method-$m'),
+                onPicked: (m) => set(() {
+                  method = m;
+                  methodErr = null;
+                }),
               ),
+              PickError(methodErr),
             ] else
               Text(sheet.l10n.rewardNothingDue),
             if (paid.isNotEmpty) ...[
@@ -130,6 +139,11 @@ Future<void> showRewardPaySheet(
                         ? sheet.l10n.amountNeeded
                         : sheet.l10n.rewardMoreThanDue(rupees(wallet.due)),
                   );
+                  return;
+                }
+                final howPaid = howPaidError(sheet, method: method);
+                if (howPaid != null) {
+                  set(() => methodErr = howPaid);
                   return;
                 }
                 Navigator.of(sheet).pop(true);
@@ -172,7 +186,7 @@ Future<void> showRewardPaySheet(
         staffName: name,
         amount: asAmount(amount.text),
         at: DateTime.now(),
-        method: method,
+        method: method!,
         by: actor.name,
       ),
       earned: wallet.earned,

@@ -12,7 +12,7 @@ import 'package:fm_shop/ui/widgets/signature_pad.dart';
 
 import '../checkup_server.dart';
 import 'purchase_form_test.dart'
-    show fill, pickSeller, pumpForm, sign, step, tapKey, tapText;
+    show fill, payInFull, pickSeller, pumpForm, sign, step, tapKey, tapText;
 
 late CheckupServer server;
 
@@ -124,6 +124,7 @@ void main() {
     expect(find.text('Measured'), findsNWidgets(6));
 
     await fill(tester, 'purchasePrice', '6000');
+    await payInFull(tester);
     await fill(tester, 'askingPrice', '9000');
     await tapKey(tester, 'photo-front');
     await sign(tester);
@@ -232,6 +233,7 @@ void main() {
       await tap(tester, '$f-not-sure');
     }
     await fill(tester, 'purchasePrice', '900');
+    await payInFull(tester);
     await fill(tester, 'askingPrice', '1500');
     await tapKey(tester, 'photo-front');
     await sign(tester);
@@ -260,6 +262,7 @@ void main() {
     await tap(tester, 'intake-works');
     await tap(tester, 'laptop-carry-on');
     await fill(tester, 'purchasePrice', '6000');
+    await payInFull(tester);
     await fill(tester, 'askingPrice', '9000');
     await tapKey(tester, 'photo-front');
     await sign(tester);

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../widgets/pay_fields.dart';
 import '../../widgets/card_charge_picker.dart';
 import '../../widgets/card_charge_text.dart';
 import '../../widgets/cost_check.dart';
@@ -55,7 +56,6 @@ import '../../../domain/service/checklist.dart';
 import '../../../domain/service/order_state.dart';
 import '../../../domain/service/order_validation.dart';
 import '../../../domain/service/repair_history.dart';
-import '../../../domain/sales/card_charge.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/service/service_order.dart';
 import 'hand_over_page.dart';
@@ -384,12 +384,31 @@ Future<void> _setRepairStatus(
   required bool isAdmin,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
+  final repo = context.read<ServiceRepository>();
   if (status == kReadyStatus) {
     final go = await askBeforeReady(context, order);
     if (!go || !context.mounted) return;
+    // What is charged is asked at Ready (owner, 2026-12-24): the "ready,
+    // please pay" message used the estimate when nobody set the price, so
+    // the customer heard a lower figure than the bill.
+    if (order.finalPrice == null && !order.isShopStock) {
+      final price = await showInputSheet<num>(
+        context: context,
+        builder: (_) => _ChargeDialog(estimate: order.estimatedPrice),
+      );
+      if (price == null || !context.mounted) return;
+      if (!await guardRun(
+        context,
+        () => repo.setFinalPrice(order.id, price),
+      )) {
+        return;
+      }
+      if (!context.mounted) return;
+      order = order.copyWith(finalPrice: price);
+    }
   }
   try {
-    await context.read<ServiceRepository>().setStatus(
+    await repo.setStatus(
       order.id,
       status,
       isAdmin: isAdmin,
@@ -1097,8 +1116,10 @@ class _Actions extends StatelessWidget {
     final price = await showInputSheet<num>(
       context: context,
       builder: (_) => _ChargeDialog(
-        // What was already set, or the estimate until something is.
-        estimate: order.finalPrice ?? order.estimatedPrice,
+        // What was already set fills the box; the estimate is one tap under
+        // it, never typed in for them (owner, 2026-12-24).
+        estimate: order.estimatedPrice,
+        current: order.finalPrice,
       ),
     );
     if (price == null) {
@@ -1159,17 +1180,22 @@ class _Actions extends StatelessWidget {
 /// Owns its controller, because the dialog's widgets keep rebuilding while the
 /// route animates out.
 class _ChargeDialog extends StatefulWidget {
-  const _ChargeDialog({required this.estimate});
+  const _ChargeDialog({required this.estimate, this.current});
 
   final num estimate;
+
+  /// What is already set, if anything: it fills the box.
+  final num? current;
 
   @override
   State<_ChargeDialog> createState() => _ChargeDialogState();
 }
 
 class _ChargeDialogState extends State<_ChargeDialog> {
+  /// Empty until a price is set: pressing Set at once used to save the
+  /// estimate even when more parts went in (owner, 2026-12-24).
   late final _controller = TextEditingController(
-    text: widget.estimate == 0 ? '' : widget.estimate.toString(),
+    text: widget.current == null ? '' : formatIndianNumber(widget.current!),
   );
 
   /// Shown under the box when Set is pressed with nothing in it. The sheet
@@ -1185,7 +1211,23 @@ class _ChargeDialogState extends State<_ChargeDialog> {
   @override
   Widget build(BuildContext context) => InputSheet(
     title: Text(context.l10n.whatIsBeingCharged),
-    content: TextField(
+    content: UnderBox(
+      after: 0,
+      action: widget.estimate > 0
+          ? BoxAction(
+              key: const Key('charge-use-estimate'),
+              label: context.l10n.useEstimateAmount(rupees(widget.estimate)),
+              onPressed: () => setState(() {
+                final text = formatIndianNumber(widget.estimate);
+                _controller.value = TextEditingValue(
+                  text: text,
+                  selection: TextSelection.collapsed(offset: text.length),
+                );
+                _error = null;
+              }),
+            )
+          : null,
+      child: TextField(
       textInputAction: TextInputAction.next,
       key: const Key('charge-amount'),
       inputFormatters: moneyInput(),
@@ -1203,12 +1245,14 @@ class _ChargeDialogState extends State<_ChargeDialog> {
         if (_error != null) setState(() => _error = null);
       },
     ),
+    ),
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
         child: Text(context.l10n.cancel),
       ),
       FilledButton(
+        key: const Key('charge-set'),
         onPressed: () {
           // Empty is not zero: say "0" for a free repair.
           if (_controller.text.trim().isEmpty) {
@@ -1245,7 +1289,11 @@ class _ReturnDialog extends StatefulWidget {
 
 class _ReturnDialogState extends State<_ReturnDialog> {
   final _controller = TextEditingController();
-  bool _refund = true;
+
+  /// Given back or kept as the fee: tapped, never assumed (owner,
+  /// 2026-12-24). Null until then.
+  bool? _refund;
+  String? _refundError;
   late String _method =
       const ['Cash', 'UPI', 'Card'].contains(widget.advanceMethod)
       ? widget.advanceMethod
@@ -1311,11 +1359,15 @@ class _ReturnDialogState extends State<_ReturnDialog> {
                 ? context.l10n.advanceGivenBack
                 : context.l10n.advanceKeptAsFee,
             keyOf: (r) => Key(r ? 'advance-refund' : 'advance-keep'),
-            onPicked: (r) => setState(() => _refund = r),
+            onPicked: (r) => setState(() {
+              _refund = r;
+              _refundError = null;
+            }),
           ),
+          PickError(_refundError),
           // Given back: asked how, as the hand-over asks for change
           // (report 2 #2, the same question here).
-          if (_refund) ...[
+          if (_refund == true) ...[
             const SizedBox(height: 10),
             Text(
               context.l10n.advanceHowBack,
@@ -1356,8 +1408,12 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             setState(() => _error = context.l10n.returnNeedReason);
             return;
           }
+          if (widget.advance > 0 && _refund == null) {
+            setState(() => _refundError = context.l10n.pickAdvanceBackOrKept);
+            return;
+          }
           Navigator.of(context)
-              .pop((_controller.text.trim(), _refund, _method));
+              .pop((_controller.text.trim(), _refund ?? false, _method));
         },
         child: Text(context.l10n.returnIt),
       ),
@@ -1449,16 +1505,12 @@ class _CollectDueSheet extends StatefulWidget {
 }
 
 class _CollectDueSheetState extends State<_CollectDueSheet> {
-  late final _amount = TextEditingController(
-    text: widget.owed == widget.owed.round()
-        ? '${widget.owed.round()}'
-        : '${widget.owed}',
-  );
-
-  /// Where this phone's counter last took a repair's money, not always Cash.
-  String _method = LastPaymentMethod.of(LastPaymentMethod.repairPay);
-  String _cardKind = kCardKinds.first;
+  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24).
+  final _amount = TextEditingController();
+  String? _method;
+  String? _cardKind;
   String? _error;
+  String? _methodError;
 
   @override
   void dispose() {
@@ -1475,7 +1527,12 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
+          AmountWithAll(
+            amount: widget.owed,
+            controller: _amount,
+            allKey: const Key('collect-due-fill'),
+            onFilled: () => setState(() => _error = null),
+            field: TextField(
             key: const Key('collect-due-amount'),
             controller: _amount,
             keyboardType: moneyKeyboard,
@@ -1488,22 +1545,29 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
               helperText: l10n.handOverLeftDue(rupees(widget.owed)),
             ),
           ),
-          const SizedBox(height: 10),
+          ),
           ChoiceRow<String>(
             key: const Key('collect-due-method'),
             values: const ['Cash', 'UPI', 'Card'],
             selected: _method,
             labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('collect-due-$m'),
-            onPicked: (m) => setState(() => _method = m),
+            onPicked: (m) => setState(() {
+              _method = m;
+              _methodError = null;
+            }),
           ),
+          PickError(_methodError),
           if (_method == 'Card')
             CardChargePicker(
               name: 'collect-due',
               settings: widget.settings,
               kind: _cardKind,
               amount: asAmount(_amount.text),
-              onKind: (k) => setState(() => _cardKind = k),
+              onKind: (k) => setState(() {
+                _cardKind = k;
+                _methodError = null;
+              }),
             ),
         ],
       ),
@@ -1520,8 +1584,18 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
               setState(() => _error = l10n.handOverPaidTooMuch);
               return;
             }
+            final howPaid = howPaidError(
+              context,
+              method: _method,
+              cardKind: _cardKind,
+              settings: widget.settings,
+            );
+            if (howPaid != null) {
+              setState(() => _methodError = howPaid);
+              return;
+            }
             Navigator.of(context)
-                .pop(moneyTaken(amount, _method, _cardKind, widget.settings));
+                .pop(moneyTaken(amount, _method!, _cardKind, widget.settings));
           },
           icon: const Icon(SolarIconsOutline.banknote),
           label: Text(l10n.collectDueTitle),
@@ -1892,9 +1966,13 @@ class _TakeAdvanceSheet extends StatefulWidget {
 
 class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
   final _amount = TextEditingController();
-  String _method = LastPaymentMethod.of(LastPaymentMethod.advance);
-  String _cardKind = kCardKinds.first;
+
+  /// Nothing picked until tapped (owner, 2026-12-24): the last repair's
+  /// way of paying is not this customer's.
+  String? _method;
+  String? _cardKind;
   String? _error;
+  String? _methodError;
 
   @override
   void dispose() {
@@ -1934,15 +2012,22 @@ class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
             selected: _method,
             labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('take-advance-$m'),
-            onPicked: (m) => setState(() => _method = m),
+            onPicked: (m) => setState(() {
+              _method = m;
+              _methodError = null;
+            }),
           ),
+          PickError(_methodError),
           if (_method == 'Card')
             CardChargePicker(
               name: 'take-advance',
               settings: widget.settings,
               kind: _cardKind,
               amount: asAmount(_amount.text),
-              onKind: (k) => setState(() => _cardKind = k),
+              onKind: (k) => setState(() {
+                _cardKind = k;
+                _methodError = null;
+              }),
             ),
         ],
       ),
@@ -1955,8 +2040,18 @@ class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
               setState(() => _error = l10n.amountNeeded);
               return;
             }
+            final howPaid = howPaidError(
+              context,
+              method: _method,
+              cardKind: _cardKind,
+              settings: widget.settings,
+            );
+            if (howPaid != null) {
+              setState(() => _methodError = howPaid);
+              return;
+            }
             Navigator.of(context)
-                .pop(moneyTaken(amount, _method, _cardKind, widget.settings));
+                .pop(moneyTaken(amount, _method!, _cardKind, widget.settings));
           },
           icon: const Icon(SolarIconsOutline.banknote),
           label: Text(l10n.repairsTakeAdvance),
@@ -2242,12 +2337,13 @@ class _PayOutsideSheet extends StatefulWidget {
 
 class _PayOutsideSheetState extends State<_PayOutsideSheet> {
   late String _by = widget.order.outsideLabourBy;
-  late final _amount = TextEditingController(
-    text: '${widget.order.outsideLabourOwed}',
-  );
-  String _method = 'Cash';
+
+  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24).
+  final _amount = TextEditingController();
+  String? _method;
   String? _byError;
   String? _amountError;
+  String? _methodError;
 
   @override
   void dispose() {
@@ -2285,7 +2381,12 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
               ),
             ),
           const SizedBox(height: 6),
-          TextField(
+          AmountWithAll(
+            amount: widget.order.outsideLabourOwed,
+            controller: _amount,
+            allKey: const Key('outside-pay-fill'),
+            onFilled: () => setState(() => _amountError = null),
+            field: TextField(
             key: const Key('outside-pay-amount'),
             controller: _amount,
             keyboardType: moneyKeyboard,
@@ -2299,15 +2400,19 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
               if (_amountError != null) setState(() => _amountError = null);
             },
           ),
-          const SizedBox(height: 10),
+          ),
           ChoiceRow<String>(
             key: const Key('outside-pay-method'),
             values: const ['Cash', 'UPI', 'Card'],
             selected: _method,
             labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('outside-pay-method-$m'),
-            onPicked: (m) => setState(() => _method = m),
+            onPicked: (m) => setState(() {
+              _method = m;
+              _methodError = null;
+            }),
           ),
+          PickError(_methodError),
         ],
       ),
       actions: [
@@ -2328,9 +2433,12 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
               _amountError = problem == null
                   ? null
                   : ruleText(context, problem);
+              _methodError = howPaidError(context, method: _method);
             });
-            if (_byError != null || problem != null) return;
-            Navigator.of(context).pop(_OutsidePay(_by.trim(), amount, _method));
+            if (_byError != null || problem != null || _methodError != null) {
+              return;
+            }
+            Navigator.of(context).pop(_OutsidePay(_by.trim(), amount, _method!));
           },
           child: Text(l10n.save),
         ),

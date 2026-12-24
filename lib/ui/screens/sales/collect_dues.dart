@@ -18,6 +18,7 @@ import '../../../l10n/value_labels.dart';
 import '../../widgets/card_charge_picker.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/pay_fields.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
 
@@ -151,14 +152,17 @@ class CollectAllSheet extends StatefulWidget {
 }
 
 class _CollectAllSheetState extends State<CollectAllSheet> {
-  late final _controller = TextEditingController(text: widget.owed.toString());
+  /// Empty: "All ₹X" under it fills the whole balance (owner, 2026-12-24).
+  final _controller = TextEditingController();
 
   /// How it came in, so Reports can count it against the drawer or the bank.
-  String _method = 'Cash';
-  String _cardKind = kCardKinds.first;
+  /// Nothing picked until tapped (owner, 2026-12-24).
+  String? _method;
+  String? _cardKind;
 
   /// Said in the sheet, with what was typed kept.
   String? _error;
+  String? _methodError;
 
   @override
   void dispose() {
@@ -174,7 +178,12 @@ class _CollectAllSheetState extends State<CollectAllSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
+        AmountWithAll(
+          amount: widget.owed,
+          controller: _controller,
+          allKey: const Key('collect-all-fill'),
+          onFilled: () => setState(() => _error = null),
+          field: TextField(
           textInputAction: TextInputAction.next,
           key: const Key('collect-all-amount'),
           inputFormatters: moneyInput(),
@@ -191,14 +200,18 @@ class _CollectAllSheetState extends State<CollectAllSheet> {
             setState(() => _error = null);
           },
         ),
-        const SizedBox(height: 12),
+        ),
         ChoiceRow(
           values: const ['Cash', 'UPI', 'Card'],
           selected: _method,
           labelOf: (m) => shopValue(context, m),
           keyOf: (m) => Key('collect-all-method-$m'),
-          onPicked: (m) => setState(() => _method = m),
+          onPicked: (m) => setState(() {
+            _method = m;
+            _methodError = null;
+          }),
         ),
+        PickError(_methodError),
         if (_method == 'Card')
           CardChargePicker(
             name: 'collect-all',
@@ -208,7 +221,10 @@ class _CollectAllSheetState extends State<CollectAllSheet> {
             chargeOf: widget.chargeOf == null
                 ? null
                 : (pct) => widget.chargeOf!(asAmount(_controller.text), pct),
-            onKind: (k) => setState(() => _cardKind = k),
+            onKind: (k) => setState(() {
+              _cardKind = k;
+              _methodError = null;
+            }),
           ),
       ],
     ),
@@ -234,8 +250,18 @@ class _CollectAllSheetState extends State<CollectAllSheet> {
             setState(() => _error = context.l10n.billsCollectTooMuch);
             return;
           }
+          final howPaid = howPaidError(
+            context,
+            method: _method,
+            cardKind: _cardKind,
+            settings: widget.settings,
+          );
+          if (howPaid != null) {
+            setState(() => _methodError = howPaid);
+            return;
+          }
           Navigator.of(context)
-              .pop(moneyTaken(amount, _method, _cardKind, widget.settings));
+              .pop(moneyTaken(amount, _method!, _cardKind, widget.settings));
         },
         child: Text(context.l10n.collect),
       ),

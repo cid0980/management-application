@@ -23,6 +23,8 @@ import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../l10n/l10n.dart';
 import '../../../data/printing/documents.dart';
 import '../../printing/print_sheet.dart';
+import '../../widgets/pay_fields.dart';
+import '../../widgets/card_charge_picker.dart' show howPaidError;
 import '../../widgets/busy_button.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
@@ -534,7 +536,9 @@ class _SalaryCardState extends State<SalaryCard> {
     if (_busy) return;
     final amount = TextEditingController();
     String? err;
-    var method = 'Cash';
+    // Nothing picked until tapped (owner, 2026-12-24).
+    String? method;
+    String? methodErr;
     final expenses = context.read<ExpenseRepository>();
     final actor = _actor();
     final ok = await showInputSheet<bool>(
@@ -562,8 +566,13 @@ class _SalaryCardState extends State<SalaryCard> {
                 values: kExpenseMethods,
                 selected: method,
                 labelOf: (m) => shopValue(context, m),
-                onPicked: (m) => set(() => method = m),
+                keyOf: (m) => Key('advance-method-$m'),
+                onPicked: (m) => set(() {
+                  method = m;
+                  methodErr = null;
+                }),
               ),
+              PickError(methodErr),
             ],
           ),
           actions: [
@@ -573,6 +582,11 @@ class _SalaryCardState extends State<SalaryCard> {
                 // Said, not refused in silence (sweep after report 2).
                 if (asAmount(amount.text) <= 0) {
                   set(() => err = sheet.l10n.amountNeeded);
+                  return;
+                }
+                final howPaid = howPaidError(sheet, method: method);
+                if (howPaid != null) {
+                  set(() => methodErr = howPaid);
                   return;
                 }
                 Navigator.of(sheet).pop(true);
@@ -597,7 +611,7 @@ class _SalaryCardState extends State<SalaryCard> {
           uid: widget.uid,
           amount: asAmount(amount.text),
           at: inMonth,
-          method: method,
+          method: method!,
           by: actor.uid,
         ),
         name: widget.name,
@@ -693,7 +707,12 @@ class _SalaryCardState extends State<SalaryCard> {
   /// and never "pays" a month that ends owing: that is carried (A4).
   Future<void> _markPaid(SalaryRepository repo, SalaryMonth month) async {
     if (_busy) return;
-    var method = 'Cash';
+    // Nothing picked until tapped (owner, 2026-12-24).
+    String? method;
+    String? methodErr;
+    // Days without a punch out are not paid, so the month is not closed
+    // while any is open (owner, 2026-12-24): settle them first.
+    final openDays = widget.summary.openDays;
     final expenses = context.read<ExpenseRepository>();
     final actor = _actor();
     final monthName = _monthName(month.year, month.month);
@@ -728,14 +747,27 @@ class _SalaryCardState extends State<SalaryCard> {
                     style: warn,
                   ),
                 ],
+                if (openDays > 0) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.salOpenDays(openDays),
+                    key: const Key('salary-open-days-block'),
+                    style: warn,
+                  ),
+                ],
                 if (!owes) ...[
                   const SizedBox(height: 10),
                   ChoiceRow<String>(
                     values: kExpenseMethods,
                     selected: method,
                     labelOf: (m) => shopValue(context, m),
-                    onPicked: (m) => set(() => method = m),
+                    keyOf: (m) => Key('salary-method-$m'),
+                    onPicked: (m) => set(() {
+                      method = m;
+                      methodErr = null;
+                    }),
                   ),
+                  PickError(methodErr),
                 ],
               ],
             ),
@@ -746,7 +778,18 @@ class _SalaryCardState extends State<SalaryCard> {
               ),
               FilledButton(
                 key: const Key('salary-pay-confirm'),
-                onPressed: () => Navigator.of(sheet).pop(true),
+                onPressed: openDays > 0
+                    ? null
+                    : () {
+                        if (!owes) {
+                          final howPaid = howPaidError(sheet, method: method);
+                          if (howPaid != null) {
+                            set(() => methodErr = howPaid);
+                            return;
+                          }
+                        }
+                        Navigator.of(sheet).pop(true);
+                      },
                 child: Text(owes ? l10n.salCarry : l10n.salMarkPaid),
               ),
             ],
@@ -759,7 +802,7 @@ class _SalaryCardState extends State<SalaryCard> {
     await _write(
       () => repo.markPaid(
         month,
-        method: method,
+        method: method ?? 'Cash',
         name: widget.name,
         expenses: expenses,
         actor: actor,

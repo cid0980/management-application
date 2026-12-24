@@ -8,6 +8,7 @@ import 'package:fm_shop/ui/widgets/scan_many.dart';
 
 import '../folds.dart';
 import '../form_steps.dart';
+import '../sale_steps.dart';
 
 import '../customer_pick.dart';
 
@@ -425,6 +426,8 @@ void main() {
       await tester.tap(find.byTooltip('Change price or discount'));
       await tester.pumpAndSettle();
       await write(tester, 'line-edit-price', '10000');
+      // A price brought down says why (owner, 2026-12-24).
+      await write(tester, 'line-edit-why', 'Bargained');
       await press(tester, 'line-edit-save');
       expect(barTotal(tester), '₹9,000');
       await press(tester, 'sale-group-discount-remove');
@@ -728,14 +731,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       expect(h.sales.sales.single.paymentMethod, 'UPI');
       expect(LastPaymentMethod.of(LastPaymentMethod.sale), 'UPI');
     });
 
-    testWidgets('a new bill starts at the method remembered', (tester) async {
+    // The owner, 2026-12-24: a new bill no longer starts at the method
+    // remembered; nothing is picked, so a cash customer never gets the last
+    // card bill's charge. Complete waits for a tap.
+    testWidgets('a new bill starts with nothing picked, even with a method '
+        'remembered', (tester) async {
       // Not awaited: the phone's store does not answer in a widget test;
       // the method is remembered at once, the store only keeps it.
       LastPaymentMethod.remember(LastPaymentMethod.sale, 'UPI').ignore();
@@ -745,8 +751,37 @@ void main() {
         tester
             .widget<ChoiceRow<String>>(find.byKey(const Key('sale-method')))
             .selected,
-        'UPI',
+        isNull,
       );
+    });
+
+    testWidgets('Complete waits for Paid by to be tapped', (tester) async {
+      final h = await pumpSales(tester, const SaleForm());
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.where((s) => s.completed), isEmpty);
+      expect(find.text('Pick how it was paid'), findsWidgets);
+      final upi = find.byKey(const Key('sale-method-UPI'));
+      await reveal(tester, upi);
+      await tester.ensureVisible(upi);
+      await tester.tap(upi);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.single.paymentMethod, 'UPI');
     });
 
     test('Split and the finance companies are never the starting point', () {
@@ -758,16 +793,15 @@ void main() {
       expect(LastPaymentMethod.of(LastPaymentMethod.advance), 'Cash');
     });
 
-    testWidgets('a new bill starts at Cash when nothing was used yet', (
-      tester,
-    ) async {
+    testWidgets('a new bill starts with nothing picked when nothing was '
+        'used yet', (tester) async {
       await pumpSales(tester, const SaleForm());
       await reveal(tester, find.byKey(const Key('sale-method')));
       expect(
         tester
             .widget<ChoiceRow<String>>(find.byKey(const Key('sale-method')))
             .selected,
-        'Cash',
+        isNull,
       );
     });
   });
@@ -820,8 +854,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
 
       expect(h.stock.byId('sh-1')!.isSold, isTrue);
@@ -845,16 +878,14 @@ void main() {
       final box = find.byKey(const Key('sale-paid'));
       String typed() => tester.widget<TextField>(box).controller!.text;
       expect(typed(), '0');
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('sale-owed-yes')), findsOneWidget);
       expect(h.stock.byId('sh-1')!.isSold, isFalse);
       await tester.tap(find.text('Go back'));
       await tester.pumpAndSettle();
       expect(h.stock.byId('sh-1')!.isSold, isFalse);
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('sale-owed-yes')));
       await tester.pumpAndSettle();
@@ -880,8 +911,7 @@ void main() {
       await tester.tap(find.byKey(const Key('sale-fill-exact')));
       await tester.pumpAndSettle();
       expect(typed(), '18500');
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('sale-owed-yes')), findsNothing);
       expect(h.sales.sales.single.balanceDue, 0);
@@ -909,8 +939,11 @@ void main() {
       await tester.enterText(box, '9000');
       await tester.pumpAndSettle();
       expect(typed(), '9000');
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
+      await tester.pumpAndSettle();
+      // What stays owed is asked about (owner, 2026-12-24).
+      expect(find.text('₹9,500 stays owed'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sale-short-yes')));
       await tester.pumpAndSettle();
       expect(h.sales.sales.single.balanceDue, 9500);
     });
@@ -973,8 +1006,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
 
       // One sheet, and no message at the foot beside it (owner, 2026-12-20).
@@ -1052,14 +1084,19 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('sale-quantity-add')));
       await tester.pumpAndSettle();
+      // It has no cost price: the owner is asked once (owner, 2026-12-24).
+      final unknown = find.byKey(const Key('product-cost-unknown'));
+      if (unknown.evaluate().isNotEmpty) {
+        await tester.tap(unknown);
+        await tester.pumpAndSettle();
+      }
     }
 
     Future<void> payAndComplete(WidgetTester tester, String amount) async {
       await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), amount);
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
     }
 
@@ -1249,8 +1286,7 @@ void main() {
 
     testWidgets('an empty bill cannot be completed', (tester) async {
       final h = await pumpSales(tester, const SaleForm());
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       expect(h.sales.sales, isEmpty);
       expect(find.text('Nothing on the bill yet'), findsWidgets);
@@ -1292,6 +1328,14 @@ void main() {
       await tester.ensureVisible(card);
       await tester.tap(card);
       await tester.pumpAndSettle();
+      // Which card is tapped too (owner, 2026-12-24); none in a shop that
+      // charges nothing for cards.
+      final debit = find.byKey(const Key('sale-card-Debit'));
+      if (debit.evaluate().isNotEmpty) {
+        await tester.ensureVisible(debit);
+        await tester.tap(debit);
+        await tester.pumpAndSettle();
+      }
     }
 
     testWidgets('paid in full by debit card: 2.5% on top, saved on the bill', (
@@ -1329,8 +1373,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       final sale = h.sales.sales.single;
       expect(sale.cardCharge, 462.5);
@@ -1352,8 +1395,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Change to give back'), findsNothing);
       expect(find.text('+ ₹462.50'), findsOneWidget);
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       final sale = h.sales.sales.single;
       expect(sale.amountPaid, 18500);
@@ -1383,8 +1425,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Which card?'), findsNothing);
       expect(find.byKey(const Key('sale-card-charge')), findsNothing);
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       final sale = h.sales.sales.single;
       expect(sale.cardCharge, 0);
@@ -1417,8 +1458,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('+ ₹250'), findsOneWidget);
       expect(find.byKey(const Key('sale-card-change')), findsNothing);
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       final sale = h.sales.sales.single;
       expect(sale.cardCharge, 250);
@@ -1447,8 +1487,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('On the card machine: ₹10,250'), findsOneWidget);
       expect(find.text('Change to give back'), findsNothing);
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       final sale = h.sales.sales.single;
       expect(sale.paidBy, {'Cash': 8500, 'Card': 10000});
@@ -1479,8 +1518,7 @@ void main() {
       expect(find.text('Which card?'), findsOneWidget);
       expect(find.text('+ ₹100'), findsOneWidget);
       expect(find.text('On the card machine: ₹4,100'), findsOneWidget);
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       final sale = h.sales.sales.single;
       expect(sale.paidBy, {'Card': 4000});
@@ -1544,8 +1582,7 @@ void main() {
       await tapKey(tester, 'sale-method-Cash');
       expect(find.byKey(const Key('sale-sum-finance')), findsNothing);
       await tapKey(tester, 'sale-method-Finance');
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       final sale = h.sales.sales.single;
       expect(sale.paymentMethod, 'Samsung Finance');
@@ -1582,8 +1619,7 @@ void main() {
       await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
       await tester.pumpAndSettle();
       expect(find.textContaining('Bajaj Finance pays ₹0.'), findsOneWidget);
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       expect(h.sales.sales.single.paymentMethod, 'Bajaj Finance');
     });
@@ -1642,6 +1678,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('collect-amount')), '400');
       await tester.tap(find.byKey(const Key('collect-method-Card')));
+      await tester.pumpAndSettle();
+      // Which card is tapped (owner, 2026-12-24): no charge until then.
+      expect(find.text('+ ₹10'), findsNothing);
+      await tester.tap(find.byKey(const Key('collect-card-Debit')));
       await tester.pumpAndSettle();
       expect(find.text('+ ₹10'), findsOneWidget);
       await tester.tap(find.byKey(const Key('collect-card-Credit')));
@@ -1708,8 +1748,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('sale-fill-exact')));
       await tester.tap(find.byKey(const Key('sale-fill-exact')));
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
       final saved = h.sales.sales.single;
       expect(saved.paymentMethod, 'Cash');
@@ -1740,8 +1779,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), '200');
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
 
       expect(h.sales.sales.single.completed, isTrue);
@@ -2056,8 +2094,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), '597');
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
+      await completeSale(tester);
       await tester.pumpAndSettle();
 
       expect(h.products.byId('p-1')!.stockCount, 7);
@@ -2262,6 +2299,9 @@ void main() {
       await tester.pumpAndSettle();
       await reveal(tester, find.byKey(const Key('collect-amount')));
       await tester.enterText(find.byKey(const Key('collect-amount')), '200');
+      // How it came in is tapped (owner, 2026-12-24).
+      await tester.tap(find.byKey(const Key('collect-method-Cash')));
+      await tester.pumpAndSettle();
       await reveal(tester, find.widgetWithText(FilledButton, 'Collect'));
       await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
       await tester.pumpAndSettle();
@@ -2303,8 +2343,16 @@ void main() {
         const DuePaymentsScreen(),
         seed: [_completed(total: 18500, paid: 0, method: 'Bajaj Finance')],
       );
-      expect(find.text('Nothing is owed'), findsOneWidget);
-      expect(find.textContaining('owe the shop nothing'), findsOneWidget);
+      // No customer card: the customer owes nothing. What the finance
+      // company owes is its own card (owner, 2026-12-24).
+      expect(
+        find.byWidgetPredicate(
+          (w) => '${w.key}'.contains('due-person-'),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('finance-to-receive')), findsOneWidget);
+      expect(find.textContaining('Finance to receive'), findsOneWidget);
     });
 
     testWidgets('one customer with two bills is one row', (tester) async {
@@ -2469,6 +2517,8 @@ void main() {
         find.byKey(const Key('collect-all-amount')),
         '1200',
       );
+      await tester.tap(find.byKey(const Key('collect-all-method-Cash')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('collect-all-confirm')));
       await tester.pumpAndSettle();
       // The bill and the repair are from the same day: the bill first.
@@ -2503,6 +2553,8 @@ void main() {
         '1200',
       );
       await tester.tap(find.byKey(const Key('collect-all-method-Card')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('collect-all-card-Debit')));
       await tester.pumpAndSettle();
       expect(find.text('+ ₹30'), findsOneWidget);
       expect(find.text('₹1,230'), findsOneWidget);

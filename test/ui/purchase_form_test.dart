@@ -196,6 +196,14 @@ Future<void> addSeller(
   }
   await tester.tap(find.byKey(const Key('new-customer-save')));
   await tester.pumpAndSettle();
+  // A new seller has no ID on file: said with the tick (owner, 2026-12-24).
+  // A test that types an ID still can; the ID then counts.
+  final noId = find.byKey(const Key('purchase-no-id'));
+  if (noId.evaluate().isNotEmpty) {
+    await tester.ensureVisible(noId);
+    await tester.tap(noId);
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> step(WidgetTester tester, int n) async {
@@ -225,8 +233,16 @@ Future<void> fillValid(
   await fill(tester, 'imei', '490154203237518');
   await fill(tester, 'purchasePrice', '6000');
   if (askingPrice.isNotEmpty) await fill(tester, 'askingPrice', askingPrice);
+  await payInFull(tester);
   await tapKey(tester, 'photo-front');
   await sign(tester);
+}
+
+/// How the seller was paid and whether all of it was paid now: tapped, as
+/// the counter has to (owner, 2026-12-24).
+Future<void> payInFull(WidgetTester tester, {String method = 'Cash'}) async {
+  await tapKey(tester, 'purchase-pay-$method');
+  if (method != 'Split') await tapKey(tester, 'purchase-paid-all');
 }
 
 /// A 1x1 PNG, as the signing page would hand back.
@@ -538,6 +554,8 @@ void main() {
     ) async {
       await pumpForm(tester);
       const words = 'Paid now cannot be more than the price';
+      // Part paid: the box to say how much (owner, 2026-12-24).
+      await tapKey(tester, 'purchase-paid-part');
       await fill(tester, 'paidNow', '5000');
       // No price yet: nothing to compare it with.
       expect(find.text(words), findsNothing);
@@ -1378,6 +1396,7 @@ void main() {
       await fill(tester, 'imei', '490154203237518');
       await fill(tester, 'purchasePrice', '4000');
       await fill(tester, 'askingPrice', '6000');
+      await payInFull(tester);
       await tapKey(tester, 'photo-front');
       await sign(tester);
       await tapText(tester, 'Save');
@@ -1736,6 +1755,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(lastCustomers.byId('c-ramesh')!.idNumber, isEmpty);
+      // No ID now: said with the tick (owner, 2026-12-24).
+      await tapKey(tester, 'purchase-no-id');
 
       await fill(tester, 'brand', 'Vivo');
       await fill(tester, 'model', 'Y21');
@@ -1744,6 +1765,7 @@ void main() {
       await fill(tester, 'imei', '490154203237518');
       await fill(tester, 'purchasePrice', '4000');
       await fill(tester, 'askingPrice', '6000');
+      await payInFull(tester);
       await tapKey(tester, 'photo-front');
       await sign(tester);
       await tapText(tester, 'Save');
@@ -2625,6 +2647,7 @@ void main() {
       await fill(tester, 'imei', '356938035643809');
       await fill(tester, 'purchasePrice', '3000');
       await fill(tester, 'askingPrice', '5000');
+      await payInFull(tester);
       await tapKey(tester, 'photo-front');
       await tapText(tester, 'Save');
 
@@ -2781,6 +2804,8 @@ void main() {
         ),
       );
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
+      // Saved again without an ID number: the tick says so.
+      await tapKey(tester, 'purchase-no-id');
       await tapText(tester, 'Save');
       await tester.pumpAndSettle();
       expect(store.devices.single.sellerAddress, '5 Temple Street, Erode');
@@ -2823,6 +2848,8 @@ void main() {
       await fill(tester, 'ram', '8GB');
       await fill(tester, 'rom', '128GB');
       await fill(tester, 'purchasePrice', '6000');
+      await tapKey(tester, 'purchase-pay-Cash');
+      await tapKey(tester, 'purchase-paid-part');
       await fill(tester, 'paidNow', '4000');
       await fill(tester, 'askingPrice', '9000');
       await tapKey(tester, 'photo-front');

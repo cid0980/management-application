@@ -171,6 +171,14 @@ condition changes an old one, change the old one too.
 - Show errors in plain words, never in code words.
 - Password boxes have a show / hide button.
 - Show time as 12-hour, like 5:30 PM.
+- **Nothing about money is picked or typed for them** (owner, 24 December):
+  a pay or collect box starts empty with an "All ₹X" button, the way it was
+  paid is tapped, a cost is typed or "No cost" tapped, and anything that
+  could be skipped (an ID, a lock code, an IMEI, a loan number) is typed or
+  ticked as not given. A main button never saves money boxes nobody saw.
+  The bill no longer starts on the last bill's way of paying (this replaces
+  the 14 December rule). Who is on a new job still starts as the person
+  signed in (23 December), shown open on the form.
 
 - Repairs are paid on the bill (owner, 24 December). The hand-over page keeps
   the tick list: every check is ticked before the bill opens. The price,

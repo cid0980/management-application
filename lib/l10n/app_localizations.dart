@@ -21445,6 +21445,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type the cost, or tap No cost'**
   String get handOverCostNeeded;
+
+  /// No description provided for @pickHowPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick how it was paid'**
+  String get pickHowPaid;
+
+  /// No description provided for @pickWhichCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick which card'**
+  String get pickWhichCard;
+
+  /// No description provided for @fillAllAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'All {amount}'**
+  String fillAllAmount(String amount);
+
+  /// No description provided for @paidNowQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid now?'**
+  String get paidNowQuestion;
+
+  /// No description provided for @paidNowNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing'**
+  String get paidNowNothing;
+
+  /// No description provided for @paidNowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All of it'**
+  String get paidNowAll;
+
+  /// No description provided for @paidNowPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Part'**
+  String get paidNowPart;
+
+  /// No description provided for @pickPaidNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick how much was paid now'**
+  String get pickPaidNow;
+
+  /// No description provided for @paidNowPartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid now'**
+  String get paidNowPartLabel;
+
+  /// No description provided for @useEstimateAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate {amount}'**
+  String useEstimateAmount(String amount);
+
+  /// No description provided for @pickAdvanceBackOrKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick whether the advance was given back or kept'**
+  String get pickAdvanceBackOrKept;
+
+  /// No description provided for @costNoneTap.
+  ///
+  /// In en, this message translates to:
+  /// **'No cost'**
+  String get costNoneTap;
+
+  /// No description provided for @costNeededOrNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Type what it cost, or tap No cost'**
+  String get costNeededOrNone;
+
+  /// No description provided for @soldPriceNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Type what it was sold for'**
+  String get soldPriceNeeded;
+
+  /// No description provided for @sellerHasNoId.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller has no ID'**
+  String get sellerHasNoId;
+
+  /// No description provided for @paidNowPartHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What was handed over now. The rest stays owed and is paid from the phone's page.'**
+  String get paidNowPartHelp;
+
+  /// No description provided for @sellerNoIdBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'No ID'**
+  String get sellerNoIdBadge;
+
+  /// No description provided for @sellerNoIdLine.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller had no ID'**
+  String get sellerNoIdLine;
+
+  /// No description provided for @buyExtraPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The price went up by {amount}. Was it paid to the seller?'**
+  String buyExtraPaidTitle(String amount);
+
+  /// No description provided for @buyExtraPaidYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid now'**
+  String get buyExtraPaidYes;
+
+  /// No description provided for @buyExtraStillOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get buyExtraStillOwed;
+
+  /// No description provided for @partOwedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} stays owed'**
+  String partOwedTitle(String amount);
+
+  /// No description provided for @partOwedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer paid less than the bill. Save {amount} as owed by the customer?'**
+  String partOwedBody(String amount);
+
+  /// No description provided for @financeToReceiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance to receive: {amount}'**
+  String financeToReceiveTitle(String amount);
+
+  /// No description provided for @financeToReceiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What finance companies still owe the shop on financed bills. The customers owe nothing on these.'**
+  String get financeToReceiveHint;
+
+  /// No description provided for @financeLoanNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan {number}'**
+  String financeLoanNumber(String number);
+
+  /// No description provided for @financeNoLoanNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'No loan number'**
+  String get financeNoLoanNumber;
+
+  /// No description provided for @financeReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get financeReceived;
+
+  /// No description provided for @financeReceivedQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Did {amount} from {company} reach the shop?'**
+  String financeReceivedQuestion(String amount, String company);
+
+  /// No description provided for @financeRefNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the loan number, or tick No number yet'**
+  String get financeRefNeeded;
+
+  /// No description provided for @financeNoRefYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No number yet'**
+  String get financeNoRefYet;
+
+  /// No description provided for @financeWaitingSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {date}'**
+  String financeWaitingSince(String date);
+
+  /// No description provided for @productCostQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What did one {product} cost the shop?'**
+  String productCostQuestion(String product);
+
+  /// No description provided for @productCostWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'It has no cost price, so its profit is not known.'**
+  String get productCostWhy;
+
+  /// No description provided for @productCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of one'**
+  String get productCostLabel;
+
+  /// No description provided for @productCostUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get productCostUnknown;
+
+  /// No description provided for @productCostSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set cost'**
+  String get productCostSet;
+
+  /// No description provided for @productsMissingCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Products with no cost price: {count}'**
+  String productsMissingCost(int count);
+
+  /// No description provided for @productsMissingCostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Their whole selling price counts as profit until the cost is set.'**
+  String get productsMissingCostHint;
+
+  /// No description provided for @outsideCostNotKnownYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known yet'**
+  String get outsideCostNotKnownYet;
+
+  /// No description provided for @imeiCannotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Can't read the IMEI'**
+  String get imeiCannotRead;
+
+  /// No description provided for @lockCustomerWontSay.
+  ///
+  /// In en, this message translates to:
+  /// **'No code, or the customer won't say'**
+  String get lockCustomerWontSay;
 }
 
 class _AppLocalizationsDelegate

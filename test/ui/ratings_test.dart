@@ -777,13 +777,18 @@ void main() {
 
       await tester.tap(find.byKey(const Key('reward-pay-uid:u1')));
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<TextField>(find.byKey(const Key('reward-amount')))
-            .controller!
-            .text,
-        '50',
-      );
+      // Empty, with "All ₹50" under it; how it is paid is tapped (owner,
+      // 2026-12-24).
+      String typed() => tester
+          .widget<TextField>(find.byKey(const Key('reward-amount')))
+          .controller!
+          .text;
+      expect(typed(), '');
+      await tester.tap(find.byKey(const Key('reward-fill')));
+      await tester.pumpAndSettle();
+      expect(typed(), '50');
+      await tester.tap(find.byKey(const Key('reward-method-Cash')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('reward-pay')));
       await tester.pumpAndSettle();
       expect(store.payouts.single.amount, 50);
@@ -903,6 +908,8 @@ void main() {
       await tester.tap(find.byKey(const Key('wallet-pay')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('reward-amount')), '30');
+      await tester.tap(find.byKey(const Key('reward-method-Cash')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('reward-pay')));
       await tester.pumpAndSettle();
       expect(words(tester, 'wallet-due'), '₹40');

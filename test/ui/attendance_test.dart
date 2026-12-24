@@ -362,6 +362,9 @@ void main() {
     await tapMoreRow(tester, 'salary-more', 'salary-advance');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('advance-amount')), '200');
+    // How it is paid is tapped (owner, 2026-12-24).
+    await tester.tap(find.byKey(const Key('advance-method-Cash')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('advance-save')));
     await tester.pumpAndSettle();
     expect(expenses.expenses.single.kind, 'Salary');
@@ -370,6 +373,8 @@ void main() {
     // One day at 600, less the 200 advance.
     expect(find.text('₹400'), findsOneWidget);
     await tester.tap(find.text('Mark paid'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('salary-method-Cash')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('salary-pay-confirm')));
     await tester.pumpAndSettle();

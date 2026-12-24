@@ -26,6 +26,7 @@ import '../../widgets/total_box.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/green_white.dart';
 import 'collect_dues.dart';
+import 'finance_to_receive.dart';
 import '../../shell/plus_room.dart';
 
 /// DUE PAYMENTS
@@ -66,8 +67,11 @@ class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
     final owed = combinedDues(accounts, repairs);
     final total = owed.total;
     final now = DateTime.now();
+    // What finance companies still owe the shop: its own card, as no
+    // customer owes it (owner, 2026-12-24).
+    final finance = financeToReceive(repo.sales);
 
-    if (accounts.isEmpty && repairs.isEmpty) {
+    if (accounts.isEmpty && repairs.isEmpty && finance.isEmpty) {
       return EmptyState(
         icon: SolarIconsOutline.checkCircle,
         title: context.l10n.nothingOutstanding,
@@ -118,7 +122,11 @@ class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
                 helpBody: context.l10n.financedNotHere,
               ),
               const SizedBox(height: 14),
-              if (shown.isEmpty)
+              if (finance.isNotEmpty) ...[
+                FinanceToReceiveCard(sales: finance, now: now),
+                const SizedBox(height: 14),
+              ],
+              if (shown.isEmpty && _query.trim().isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(

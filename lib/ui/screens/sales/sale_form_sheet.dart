@@ -3,6 +3,7 @@ import '../../widgets/field_help.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/shop_picture.dart';
 import '../../widgets/margins.dart';
+import '../products/missing_cost.dart' show askProductCost;
 import '../../widgets/discard_guard.dart';
 
 import 'dart:async';
@@ -321,6 +322,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// The finance company's loan / application number (B10).
   final _financeRef = TextEditingController();
 
+  /// "No number yet" ticked: the loan number is not skipped by accident
+  /// (owner, 2026-12-24); without it the company's payment cannot be
+  /// matched on Finance to receive.
+  bool _noFinanceRef = false;
+
   /// Split: how much came in by each way.
   final _split = {
     for (final m in const ['Cash', 'UPI', 'Card']) m: TextEditingController(),
@@ -330,7 +336,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   String _downMethod = 'Cash';
 
   /// The kind of card paid with, for the card charge: 'Debit' or 'Credit'.
-  String _cardKind = 'Debit';
+  /// Nothing picked until tapped (owner, 2026-12-24): a credit card swiped
+  /// with Debit left on was charged at the debit rate.
+  String? _cardKind;
   final _items = <SaleItem>[];
 
   /// Who made the sale: whoever is signed in, unless another is picked.
@@ -409,6 +417,41 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   void _addLine(SaleItem item) {
     _ownDiscount.add(item.discount);
     _items.add(_discounted(item));
+    // A product with no cost price: the owner is asked for it once, as it
+    // goes on the bill (owner, 2026-12-24), or its whole price counts as
+    // profit. Staff cannot see cost; theirs wait on the Products page.
+    final id = item.recordId ?? '';
+    if (item.source == LineSource.product &&
+        id.isNotEmpty &&
+        item.costPrice <= 0 &&
+        !_costAsked.contains(id) &&
+        canSeeMargins(context, listen: false)) {
+      _costAsked.add(id);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _askLineCost(id));
+    }
+  }
+
+  /// Products already asked about on this bill: asked once each.
+  final _costAsked = <String>{};
+
+  Future<void> _askLineCost(String productId) async {
+    if (!mounted) return;
+    final product = _readOr<ProductRepository, Product?>(
+      (r) => r.byId(productId),
+      null,
+    );
+    if (product == null || product.costPrice > 0) return;
+    final cost = await askProductCost(context, product);
+    if (!mounted || cost == null || cost <= 0) return;
+    setState(() {
+      for (var i = 0; i < _items.length; i++) {
+        final line = _items[i];
+        if (line.source == LineSource.product && line.recordId == productId) {
+          _items[i] = line.withCostPrice(cost);
+        }
+      }
+    });
+    _recompute();
   }
 
   void _pickDiscount(String? type) {
@@ -426,6 +469,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// What is typed in the customer search box and not picked yet.
   final _customerQuery = TextEditingController();
   String _method = 'Cash';
+
+  /// "Paid by" was tapped (owner, 2026-12-24): a new bill no longer copies
+  /// the last bill's way, so a cash customer is never given the card charge
+  /// of the bill before. Complete waits for a tap. [_method] is only a
+  /// stand-in for the sums until then.
+  bool _methodPicked = false;
 
   /// A customer in another state: GST prints as IGST. Asked only when the
   /// shop charges GST at all ([_shopChargesGst]).
@@ -621,6 +670,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       }
       _wallet.text = e.walletUsed == 0 ? '' : e.walletUsed.toString();
       _method = e.paymentMethod;
+      _methodPicked = true;
       if (isFinanceMethod(_method)) _company = _method;
       if (kCardKinds.contains(e.cardKind)) _cardKind = e.cardKind;
       _interState = e.interState;
@@ -677,9 +727,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _ownDiscount.addAll(widget.initialItems.map((i) => i.discount));
       _phone.text = widget.initialPhone;
       _name.text = widget.initialName;
-      // Where the last bill on this phone was paid (owner, 2026-12-14).
-      _method = LastPaymentMethod.of(LastPaymentMethod.sale);
-      if (isFinanceMethod(_method)) _company = _method;
+      // Nothing picked (owner, 2026-12-24): it used to start on where the
+      // last bill on this phone was paid (2026-12-14).
     }
     // A customer the book already has (opened from their page or an
     // enquiry): their address, when the bill has none (S3).
@@ -828,7 +877,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     cardCharge: _cardCharge,
     // The card picked is kept while its question is asked, a draft with
     // nothing paid yet too: it reopened as Debit.
-    cardKind: _cardCharge > 0 || _asksCard ? _cardKind : '',
+    cardKind: _cardCharge > 0 || _asksCard ? _cardKind ?? '' : '',
     cardChargePct: _cardCharge > 0 ? _cardPct : 0,
   );
 
@@ -853,7 +902,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     if (e != null && e.cardKind == _cardKind && e.cardChargePct > 0) {
       return e.cardChargePct;
     }
-    return _settings?.cardPct(_cardKind) ?? 0;
+    final kind = _cardKind;
+    if (kind == null) return 0;
+    return _settings?.cardPct(kind) ?? 0;
   }
 
   /// "Which card?" is asked: money by card and a rate set (or this bill
@@ -912,6 +963,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           _recompute();
         },
       ),
+      if (_submitted && _asksCard && _cardKind == null)
+        KeyedSubtree(
+          key: const Key('sale-cardKind'),
+          child: _ErrorText(context.l10n.pickWhichCard),
+        ),
       const SizedBox(height: 10),
     ],
   ];
@@ -973,7 +1029,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   static const _finance = 'Finance';
 
   void _pickMethod(String method) {
-    setState(() => _method = method);
+    setState(() {
+      _method = method;
+      _methodPicked = true;
+    });
     _fitPaidBox();
     _recompute();
   }
@@ -1039,6 +1098,18 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     _walletFor = owner;
     final checked = validateSale(_asSale());
     final errors = {...checked.errors};
+    // How they pay is tapped, never assumed (owner, 2026-12-24); by card,
+    // which card too.
+    if (!_methodPicked) errors['paymentMethod'] = '#pickMethod';
+    if (_methodPicked && _asksCard && _cardKind == null) {
+      errors['cardKind'] = '#pickCard';
+    }
+    if (_methodPicked &&
+        isFinanceMethod(_method) &&
+        _financeRef.text.trim().isEmpty &&
+        !_noFinanceRef) {
+      errors['financeRef'] = '#financeRef';
+    }
     // The wallet box against what this customer's wallet holds.
     final holds = _bookMatch?.walletBalance ?? 0;
     if (asAmount(_wallet.text) > holds) {
@@ -1063,6 +1134,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   String _worded(String code) {
     final l10n = context.l10n;
     if (code == '#split') return l10n.splitSayHowMuch;
+    if (code == '#pickMethod') return l10n.pickHowPaid;
+    if (code == '#pickCard') return l10n.pickWhichCard;
+    if (code == '#financeRef') return l10n.financeRefNeeded;
     if (code.startsWith(kWalkInCode)) {
       return switch (code.substring(kWalkInCode.length)) {
         'owed' => l10n.billsWalkInOwed,
@@ -1225,6 +1299,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             'customer' => 'sale-customerSearch',
             'amountPaid' => 'sale-paid',
             'walletUsed' => 'sale-wallet',
+            'financeRef' => 'sale-finance-ref',
             _ => 'sale-$rule',
           }),
         ),
@@ -1244,6 +1319,20 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         yes: context.l10n.nothingPaidYes,
         no: context.l10n.nothingPaidNo,
         yesKey: const Key('sale-owed-yes'),
+        destructive: false,
+      );
+      if (!yes || !mounted) return;
+    } else if (sale.balanceDue > 0) {
+      // Part paid, by any way, a split too (owner, 2026-12-24): what stays
+      // owed is asked about, not left to a note under the button.
+      final owed = rupees(sale.balanceDue);
+      final yes = await confirmSheet(
+        context,
+        title: context.l10n.partOwedTitle(owed),
+        body: context.l10n.partOwedBody(owed),
+        yes: context.l10n.nothingPaidYes,
+        no: context.l10n.nothingPaidNo,
+        yesKey: const Key('sale-short-yes'),
         destructive: false,
       );
       if (!yes || !mounted) return;
@@ -1650,11 +1739,20 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           ChoiceRow<String>(
             key: const Key('sale-method'),
             values: const [...kDirectPaymentMethods, _finance],
-            selected: isFinanceMethod(_method) ? _finance : _method,
+            selected: !_methodPicked
+                ? null
+                : isFinanceMethod(_method)
+                ? _finance
+                : _method,
             labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('sale-method-$m'),
             onPicked: (m) => _pickMethod(m == _finance ? _company : m),
           ),
+          if (errors['paymentMethod'] case final e?)
+            KeyedSubtree(
+              key: const Key('sale-paymentMethod'),
+              child: _ErrorText(e),
+            ),
           const SizedBox(height: 14),
           if (isFinanceMethod(_method)) ...[
             _heading(context.l10n.financeCompany),
@@ -1831,6 +1929,24 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 key: const Key('sale-finance-ref'),
                 controller: _financeRef,
                 textCapitalization: TextCapitalization.characters,
+                onChanged: (_) => _recompute(),
+                decoration: InputDecoration(
+                  errorText: _financeRef.text.trim().isEmpty
+                      ? errors['financeRef']
+                      : null,
+                ),
+              ),
+              CheckboxListTile(
+                key: const Key('sale-finance-no-ref'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                dense: true,
+                value: _noFinanceRef,
+                title: Text(context.l10n.financeNoRefYet),
+                onChanged: (v) {
+                  setState(() => _noFinanceRef = v ?? false);
+                  _recompute();
+                },
               ),
             ],
           ],
@@ -3144,9 +3260,14 @@ class _EditLineSheetState extends State<_EditLineSheet> {
   late final _quantity = TextEditingController(
     text: '${widget.item.effectiveQuantity}',
   );
+
+  /// Why the price came down or a discount went on (owner, 2026-12-24),
+  /// as the bill-wide discount asks.
+  late final _why = TextEditingController(text: widget.item.discountReason);
   String? _priceError;
   String? _discountError;
   String? _qtyError;
+  String? _whyError;
 
   bool get _hasQuantity =>
       widget.item.source != LineSource.secondHand && !widget.item.isRepair;
@@ -3156,8 +3277,14 @@ class _EditLineSheetState extends State<_EditLineSheet> {
     _price.dispose();
     _discount.dispose();
     _quantity.dispose();
+    _why.dispose();
     super.dispose();
   }
+
+  /// The price was lowered or a discount was put on: a reason is asked.
+  bool _needsWhy(num price, num discount) =>
+      price < widget.item.unitPrice ||
+      (discount > 0 && discount != widget.item.discount);
 
   @override
   Widget build(BuildContext context) {
@@ -3216,6 +3343,33 @@ class _EditLineSheetState extends State<_EditLineSheet> {
               errorText: _discountError,
             ),
           ),
+          if (_needsWhy(price, discount) ||
+              _why.text.trim().isNotEmpty) ...[
+            TextField(
+              key: const Key('line-edit-why'),
+              controller: _why,
+              onChanged: (_) {
+                if (_whyError != null) setState(() => _whyError = null);
+              },
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.billDiscountWhy, required: true),
+                errorText: _whyError,
+              ),
+            ),
+            PickRow(
+              keyPrefix: 'line-edit-why',
+              typed: _why.text,
+              values: [
+                l10n.reasonRegularCustomer,
+                l10n.reasonBargained,
+                l10n.reasonRoundOff,
+              ],
+              onPicked: (v) => setState(() {
+                _why.text = v;
+                _whyError = null;
+              }),
+            ),
+          ],
           Text(
             l10n.lineTotalIs(rupees(total < 0 ? 0 : total)),
             style: Theme.of(context).textTheme.titleSmall,
@@ -3240,10 +3394,15 @@ class _EditLineSheetState extends State<_EditLineSheet> {
                       'The discount cannot be more than the line',
                     )
                   : null;
+              _whyError =
+                  _needsWhy(price, discount) && _why.text.trim().isEmpty
+                  ? l10n.billDiscountNeedWhy
+                  : null;
             });
             if (_priceError != null ||
                 _discountError != null ||
-                _qtyError != null) {
+                _qtyError != null ||
+                _whyError != null) {
               return;
             }
             Navigator.of(context).pop(
@@ -3251,6 +3410,7 @@ class _EditLineSheetState extends State<_EditLineSheet> {
                 unitPrice: price,
                 discount: discount,
                 quantity: _hasQuantity ? qty : null,
+                discountReason: _why.text.trim(),
               ),
             );
           },

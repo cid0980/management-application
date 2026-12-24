@@ -569,6 +569,16 @@ class _StockCard extends StatelessWidget {
                               // state (being repaired) is said in words.
                               if (device.stockState != kAvailable)
                                 StateChip(status: device.status),
+                              // Bought with "Seller has no ID" tapped
+                              // (owner, 2026-12-24).
+                              if (device.sellerHadNoId && !device.hasIdProof)
+                                StatusPill(
+                                  l10n.sellerNoIdBadge,
+                                  key: Key('no-id-${device.id}'),
+                                  color: colours.wait,
+                                  soft: colours.waitSoft,
+                                  icon: SolarIconsOutline.userCross,
+                                ),
                               if (days != null)
                                 StatusPill(
                                   l10n.stockDays(days),

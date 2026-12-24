@@ -12576,4 +12576,152 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get handOverCostNeeded => 'ख़र्च लिखें, या कोई ख़र्च नहीं दबाएँ';
+
+  @override
+  String get pickHowPaid => 'भुगतान कैसे हुआ, यह चुनें';
+
+  @override
+  String get pickWhichCard => 'कौन सा कार्ड, यह चुनें';
+
+  @override
+  String fillAllAmount(String amount) {
+    return 'पूरा $amount';
+  }
+
+  @override
+  String get paidNowQuestion => 'अभी कितना दिया?';
+
+  @override
+  String get paidNowNothing => 'कुछ नहीं';
+
+  @override
+  String get paidNowAll => 'पूरा';
+
+  @override
+  String get paidNowPart => 'कुछ हिस्सा';
+
+  @override
+  String get pickPaidNow => 'अभी कितना दिया, यह चुनें';
+
+  @override
+  String get paidNowPartLabel => 'अभी दी गई रकम';
+
+  @override
+  String useEstimateAmount(String amount) {
+    return 'अनुमान $amount';
+  }
+
+  @override
+  String get pickAdvanceBackOrKept => 'अग्रिम वापस दिया या रखा, यह चुनें';
+
+  @override
+  String get costNoneTap => 'कोई खर्च नहीं';
+
+  @override
+  String get costNeededOrNone => 'खर्च लिखें, या कोई खर्च नहीं दबाएँ';
+
+  @override
+  String get soldPriceNeeded => 'किस दाम पर बिका, यह लिखें';
+
+  @override
+  String get sellerHasNoId => 'बेचने वाले के पास आईडी नहीं';
+
+  @override
+  String get paidNowPartHelp => 'अभी जो दिया गया। बाक़ी बकाया रहेगा और फ़ोन के पेज से चुकाया जाएगा।';
+
+  @override
+  String get sellerNoIdBadge => 'आईडी नहीं';
+
+  @override
+  String get sellerNoIdLine => 'बेचने वाले के पास आईडी नहीं थी';
+
+  @override
+  String buyExtraPaidTitle(String amount) {
+    return 'कीमत $amount बढ़ी। क्या यह बेचने वाले को दिया गया?';
+  }
+
+  @override
+  String get buyExtraPaidYes => 'अभी दिया';
+
+  @override
+  String get buyExtraStillOwed => 'अभी बाक़ी है';
+
+  @override
+  String partOwedTitle(String amount) {
+    return '$amount बकाया रहेगा';
+  }
+
+  @override
+  String partOwedBody(String amount) {
+    return 'ग्राहक ने बिल से कम दिया। $amount ग्राहक पर बकाया के रूप में सहेजें?';
+  }
+
+  @override
+  String financeToReceiveTitle(String amount) {
+    return 'फ़ाइनेंस से आना बाक़ी: $amount';
+  }
+
+  @override
+  String get financeToReceiveHint => 'फ़ाइनेंस वाले बिलों पर कंपनियों को दुकान को अभी जो देना है। इन पर ग्राहकों पर कुछ बकाया नहीं।';
+
+  @override
+  String financeLoanNumber(String number) {
+    return 'लोन $number';
+  }
+
+  @override
+  String get financeNoLoanNumber => 'लोन नंबर नहीं';
+
+  @override
+  String get financeReceived => 'मिल गया';
+
+  @override
+  String financeReceivedQuestion(String amount, String company) {
+    return 'क्या $company से $amount दुकान को मिला?';
+  }
+
+  @override
+  String get financeRefNeeded => 'लोन नंबर लिखें, या अभी नंबर नहीं पर टिक करें';
+
+  @override
+  String get financeNoRefYet => 'अभी नंबर नहीं';
+
+  @override
+  String financeWaitingSince(String date) {
+    return '$date से';
+  }
+
+  @override
+  String productCostQuestion(String product) {
+    return 'एक $product दुकान को कितने का पड़ा?';
+  }
+
+  @override
+  String get productCostWhy => 'इसकी लागत कीमत नहीं है, इसलिए मुनाफ़ा पता नहीं।';
+
+  @override
+  String get productCostLabel => 'एक की लागत';
+
+  @override
+  String get productCostUnknown => 'पता नहीं';
+
+  @override
+  String get productCostSet => 'लागत डालें';
+
+  @override
+  String productsMissingCost(int count) {
+    return 'बिना लागत कीमत वाले सामान: $count';
+  }
+
+  @override
+  String get productsMissingCostHint => 'लागत डालने तक इनकी पूरी बिक्री कीमत मुनाफ़ा गिनी जाती है।';
+
+  @override
+  String get outsideCostNotKnownYet => 'अभी पता नहीं';
+
+  @override
+  String get imeiCannotRead => 'IMEI पढ़ा नहीं जा सकता';
+
+  @override
+  String get lockCustomerWontSay => 'कोड नहीं, या ग्राहक नहीं बताएगा';
 }

@@ -232,6 +232,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('pay-seller-amount')), findsOneWidget);
     await tester.enterText(find.byKey(const Key('pay-seller-amount')), '500');
+    // How it was paid is tapped (owner, 2026-12-24).
+    await tester.tap(find.byKey(const Key('pay-seller-method-Cash')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pay-seller-save')));
     await tester.pumpAndSettle();
     expect(stock.byId('sh-1')!.owedToSeller, 1500);
@@ -244,6 +247,9 @@ void main() {
     final stock = _NoInternetStore(seed: [_owing()]);
     await _pumpList(tester, stock);
     await tester.tap(find.byKey(const Key('owed-pay-sh-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-seller-fill')));
+    await tester.tap(find.byKey(const Key('pay-seller-method-Cash')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pay-seller-save')));
     await tester.pumpAndSettle();

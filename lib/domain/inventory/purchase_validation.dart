@@ -231,3 +231,18 @@ ValidationResult withoutOldProblems(
         e.key: e.value,
   }, now.warnings);
 }
+
+/// A price raised on an edit (owner, 2026-12-24): the payments stay as they
+/// were, so the rise quietly became money owed to the seller, and money
+/// actually handed over was never written down. This is how much of the
+/// rise is now owed, to ask "Was the extra paid?" about. Zero when the
+/// price did not go up, or on a record from before payments were kept
+/// (it was paid its price, whatever the price becomes).
+num extraOwedAfterEdit(SecondHandDevice stored, SecondHandDevice edited) {
+  if (stored.sellerPayments == null) return 0;
+  final rise = edited.purchasePrice - stored.purchasePrice;
+  if (rise <= 0) return 0;
+  final owedNow = edited.purchasePrice - stored.paidToSeller;
+  final extra = rise < owedNow ? rise : owedNow;
+  return extra > 0 ? extra : 0;
+}

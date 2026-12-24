@@ -217,6 +217,8 @@ void main() {
     await tap(tester, 'still-type');
     await type(tester, 'service-brand', 'Vivo');
     await type(tester, 'service-model', 'Y21');
+    // No IMEI typed: ticked as not readable (owner, 2026-12-24).
+    await tap(tester, 'imei-unreadable');
     await tap(tester, 'step-2');
     await tap(tester, 'service-save');
     expect(orders().single.model, 'Y21');
@@ -320,6 +322,9 @@ void main() {
     );
     await tap(tester, 'option-fill-lock-None');
     await tap(tester, 'fill-save');
+    // What is charged is asked at Ready (owner, 2026-12-24).
+    await type(tester, 'charge-amount', '1500');
+    await tap(tester, 'charge-set');
     final o = store.byId('a')!;
     expect(
       (o.status, o.imei, o.storage, o.checkupId),

@@ -12773,4 +12773,152 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get handOverCostNeeded => 'செலவைத் தட்டச்சு செய்யவும், அல்லது செலவு இல்லை என்பதைத் தட்டவும்';
+
+  @override
+  String get pickHowPaid => 'எப்படி செலுத்தப்பட்டது என்பதைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get pickWhichCard => 'எந்த கார்டு என்பதைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String fillAllAmount(String amount) {
+    return 'முழுவதும் $amount';
+  }
+
+  @override
+  String get paidNowQuestion => 'இப்போது செலுத்தியது?';
+
+  @override
+  String get paidNowNothing => 'எதுவும் இல்லை';
+
+  @override
+  String get paidNowAll => 'முழுவதும்';
+
+  @override
+  String get paidNowPart => 'ஒரு பகுதி';
+
+  @override
+  String get pickPaidNow => 'இப்போது எவ்வளவு செலுத்தப்பட்டது என்பதைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get paidNowPartLabel => 'இப்போது செலுத்திய தொகை';
+
+  @override
+  String useEstimateAmount(String amount) {
+    return 'மதிப்பீடு $amount';
+  }
+
+  @override
+  String get pickAdvanceBackOrKept => 'முன்பணம் திருப்பித் தரப்பட்டதா அல்லது வைத்துக்கொள்ளப்பட்டதா என்பதைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get costNoneTap => 'செலவு இல்லை';
+
+  @override
+  String get costNeededOrNone => 'செலவைத் தட்டச்சு செய்யவும், அல்லது செலவு இல்லை என்பதைத் தட்டவும்';
+
+  @override
+  String get soldPriceNeeded => 'எந்த விலைக்கு விற்கப்பட்டது என்பதைத் தட்டச்சு செய்யவும்';
+
+  @override
+  String get sellerHasNoId => 'விற்பவரிடம் அடையாள அட்டை இல்லை';
+
+  @override
+  String get paidNowPartHelp => 'இப்போது கொடுத்தது. மீதி நிலுவையில் இருக்கும், போனின் பக்கத்திலிருந்து செலுத்தலாம்.';
+
+  @override
+  String get sellerNoIdBadge => 'அடையாள அட்டை இல்லை';
+
+  @override
+  String get sellerNoIdLine => 'விற்பவரிடம் அடையாள அட்டை இல்லை';
+
+  @override
+  String buyExtraPaidTitle(String amount) {
+    return 'விலை $amount உயர்ந்தது. அது விற்பவருக்குக் கொடுக்கப்பட்டதா?';
+  }
+
+  @override
+  String get buyExtraPaidYes => 'இப்போது கொடுக்கப்பட்டது';
+
+  @override
+  String get buyExtraStillOwed => 'இன்னும் கொடுக்க வேண்டும்';
+
+  @override
+  String partOwedTitle(String amount) {
+    return '$amount நிலுவையில் இருக்கும்';
+  }
+
+  @override
+  String partOwedBody(String amount) {
+    return 'வாடிக்கையாளர் பில்லை விடக் குறைவாகச் செலுத்தினார். $amount வாடிக்கையாளர் தர வேண்டியதாகச் சேமிக்கவா?';
+  }
+
+  @override
+  String financeToReceiveTitle(String amount) {
+    return 'ஃபைனான்ஸிடமிருந்து வர வேண்டியது: $amount';
+  }
+
+  @override
+  String get financeToReceiveHint => 'ஃபைனான்ஸ் பில்களில் நிறுவனங்கள் கடைக்கு இன்னும் தர வேண்டியது. இவற்றில் வாடிக்கையாளர்கள் எதுவும் தர வேண்டியதில்லை.';
+
+  @override
+  String financeLoanNumber(String number) {
+    return 'கடன் எண் $number';
+  }
+
+  @override
+  String get financeNoLoanNumber => 'கடன் எண் இல்லை';
+
+  @override
+  String get financeReceived => 'பெறப்பட்டது';
+
+  @override
+  String financeReceivedQuestion(String amount, String company) {
+    return '$company இடமிருந்து $amount கடைக்கு வந்ததா?';
+  }
+
+  @override
+  String get financeRefNeeded => 'கடன் எண்ணைத் தட்டச்சு செய்யவும், அல்லது இன்னும் எண் இல்லை என்பதை டிக் செய்யவும்';
+
+  @override
+  String get financeNoRefYet => 'இன்னும் எண் இல்லை';
+
+  @override
+  String financeWaitingSince(String date) {
+    return '$date முதல்';
+  }
+
+  @override
+  String productCostQuestion(String product) {
+    return 'ஒரு $product கடைக்கு எவ்வளவு செலவானது?';
+  }
+
+  @override
+  String get productCostWhy => 'இதற்கு அடக்க விலை இல்லை, அதனால் லாபம் தெரியவில்லை.';
+
+  @override
+  String get productCostLabel => 'ஒன்றின் அடக்க விலை';
+
+  @override
+  String get productCostUnknown => 'தெரியாது';
+
+  @override
+  String get productCostSet => 'விலை இடு';
+
+  @override
+  String productsMissingCost(int count) {
+    return 'அடக்க விலை இல்லாத பொருட்கள்: $count';
+  }
+
+  @override
+  String get productsMissingCostHint => 'அடக்க விலை இடும் வரை அவற்றின் முழு விற்பனை விலையும் லாபமாகக் கணக்கிடப்படும்.';
+
+  @override
+  String get outsideCostNotKnownYet => 'இன்னும் தெரியாது';
+
+  @override
+  String get imeiCannotRead => 'IMEI-ஐப் படிக்க முடியவில்லை';
+
+  @override
+  String get lockCustomerWontSay => 'குறியீடு இல்லை, அல்லது வாடிக்கையாளர் சொல்லவில்லை';
 }

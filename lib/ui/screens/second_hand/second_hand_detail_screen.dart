@@ -63,6 +63,8 @@ import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../widgets/page_buttons.dart';
+import '../../widgets/pay_fields.dart';
+import '../../widgets/card_charge_picker.dart' show howPaidError;
 
 /// ONE PURCHASE RECORD
 ///
@@ -229,6 +231,8 @@ class SecondHandDetailScreen extends StatelessWidget {
                       ? device.sellerIdProof
                       : device.hasIdProof
                       ? context.l10n.idProofPhotosOnly
+                      : device.sellerHadNoId
+                      ? context.l10n.sellerNoIdLine
                       : context.l10n.notRecorded,
                   // Who at the shop bought it in (P11).
                   if (device.addedByName.isNotEmpty)
@@ -846,12 +850,17 @@ class _SoldPriceDialog extends StatefulWidget {
 }
 
 class _SoldPriceDialogState extends State<_SoldPriceDialog> {
+  /// The asking price to start, when there is one; never 0 (owner,
+  /// 2026-12-24: a sale saved at ₹0 counted the whole cost as a loss).
   late final _controller = TextEditingController(
-    text: widget.askingPrice.toString(),
+    text: widget.askingPrice > 0 ? formatIndianNumber(widget.askingPrice) : '',
   );
 
-  /// How the money came in: it is money in on the Reports page.
-  String _method = 'Cash';
+  /// How the money came in: it is money in on the Reports page. Nothing
+  /// picked until tapped (owner, 2026-12-24).
+  String? _method;
+  String? _priceError;
+  String? _methodError;
 
   @override
   void dispose() {
@@ -874,7 +883,13 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
             inputFormatters: moneyInput(),
             controller: _controller,
             keyboardType: moneyKeyboard,
-            decoration: InputDecoration(labelText: context.l10n.soldPrice),
+            onChanged: (_) {
+              if (_priceError != null) setState(() => _priceError = null);
+            },
+            decoration: InputDecoration(
+              labelText: context.l10n.soldPrice,
+              errorText: _priceError,
+            ),
           ),
           Text(
             context.l10n.soldHowPaid,
@@ -887,8 +902,12 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
             selected: _method,
             labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('sold-how-$m'),
-            onPicked: (m) => setState(() => _method = m),
+            onPicked: (m) => setState(() {
+              _method = m;
+              _methodError = null;
+            }),
           ),
+          if (_methodError != null) PickError(_methodError),
         ],
       ),
       actions: [
@@ -899,8 +918,16 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
         FilledButton(
           // The asking price is only the default. What it actually went out at
           // is the figure Reports may use, so it is asked for every time.
-          onPressed: () =>
-              Navigator.of(context).pop((asAmount(_controller.text), _method)),
+          key: const Key('sold-confirm'),
+          onPressed: () {
+            final price = asAmount(_controller.text);
+            setState(() {
+              _priceError = price <= 0 ? context.l10n.soldPriceNeeded : null;
+              _methodError = howPaidError(context, method: _method);
+            });
+            if (_priceError != null || _methodError != null) return;
+            Navigator.of(context).pop((price, _method!));
+          },
           child: Text(context.l10n.markSold),
         ),
       ],
@@ -1269,6 +1296,13 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
   String? _whatError;
   String? _priceError;
 
+  /// The cost is never skipped by accident (owner, 2026-12-24): when the
+  /// repair job put no cost on the phone, the box must be filled, or "No
+  /// cost" tapped (it puts 0). These jobs do not go through the hand-over
+  /// page, so this is where their cost is asked.
+  String? _costError;
+  bool get _costRequired => _jobCost <= 0;
+
   static String _money(num v) => v == 0 ? '' : v.toString();
 
   @override
@@ -1280,7 +1314,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
 
   void _costChanged(String _) {
     if (!_priceTouched) _price.text = _followedPrice();
-    setState(() {});
+    setState(() => _costError = null);
   }
 
   Future<void> _save() async {
@@ -1288,6 +1322,9 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
     final cost = asAmount(_cost.text);
     final price = asAmount(_price.text);
     setState(() {
+      _costError = _costRequired && _cost.text.trim().isEmpty
+          ? l10n.costNeededOrNone
+          : null;
       _whatError = cost > 0 && _what.isEmpty ? l10n.repairDoneWhatNeeded : null;
       // A phone that had a price keeps needing one; one still waiting for
       // its price may stay waiting. Staff are never asked.
@@ -1295,7 +1332,9 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
           ? l10n.repairDonePriceNeeded
           : null;
     });
-    if (_whatError != null || _priceError != null) return;
+    if (_costError != null || _whatError != null || _priceError != null) {
+      return;
+    }
     // A repair as big as what the phone cost is asked about first.
     if (!await confirmCostIfBig(
       context,
@@ -1351,7 +1390,19 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
                 key: const Key('repair-done-from-job'),
               ),
             ),
-          TextField(
+          UnderBox(
+            after: 0,
+            action: _costRequired
+                ? BoxAction(
+                    key: const Key('repair-done-no-cost'),
+                    label: l10n.costNoneTap,
+                    onPressed: () {
+                      _cost.text = '0';
+                      _costChanged('0');
+                    },
+                  )
+                : null,
+            child: TextField(
             key: const Key('repair-done-cost'),
             controller: _cost,
             keyboardType: keyboardFor('askingPrice'),
@@ -1364,7 +1415,9 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
                   : l10n.repairDoneOtherCost,
               prefixIcon: boxIcon(const Icon(SolarIconsOutline.bill)),
               prefixText: '₹ ',
+              errorText: _costError,
             ),
+          ),
           ),
           if (widget.showMargins)
             Padding(

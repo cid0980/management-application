@@ -60,6 +60,7 @@ class Sale {
     this.soldBy = '',
     this.soldByUid = '',
     this.financeRef = '',
+    this.financeReceivedAt,
     this.billDiscount = 0,
     this.billDiscountReason = '',
     this.billDiscountBy = '',
@@ -135,6 +136,19 @@ class Sale {
   /// The finance company's loan / application number (Bajaj and the like),
   /// printed on the invoice with the down payment and what is financed.
   final String financeRef;
+
+  /// When the finance company's share reached the shop (owner, 2026-12-24:
+  /// "Finance to receive"). Null: still to come. Written only by the Received
+  /// button, so a saved bill never clears it.
+  final DateTime? financeReceivedAt;
+
+  /// What the finance company still owes the shop on this bill: the total
+  /// less the down payment, on a finished, financed bill not yet received.
+  num get financeToReceive {
+    if (!isFinanced || !completed || financeReceivedAt != null) return 0;
+    final rest = total - amountPaid;
+    return rest > 0 ? rest : 0;
+  }
 
   /// A discount on the whole bill, in rupees, with why and who gave it
   /// (fix prompt 108, B8). Part of [totals]: the invoice, the balance and
@@ -363,6 +377,7 @@ class Sale {
     String? soldBy,
     String? soldByUid,
     String? financeRef,
+    DateTime? financeReceivedAt,
     num? billDiscount,
     String? billDiscountReason,
     String? billDiscountBy,
@@ -397,6 +412,7 @@ class Sale {
     soldBy: soldBy ?? this.soldBy,
     soldByUid: soldByUid ?? this.soldByUid,
     financeRef: financeRef ?? this.financeRef,
+    financeReceivedAt: financeReceivedAt ?? this.financeReceivedAt,
     billDiscount: billDiscount ?? this.billDiscount,
     billDiscountReason: billDiscountReason ?? this.billDiscountReason,
     billDiscountBy: billDiscountBy ?? this.billDiscountBy,
@@ -460,6 +476,7 @@ class Sale {
     soldBy: (map['soldBy'] ?? '').toString().trim(),
     soldByUid: (map['soldByUid'] ?? '').toString(),
     financeRef: (map['financeRef'] ?? '').toString().trim(),
+    financeReceivedAt: normalizeDate(map['financeReceivedAt']),
     billDiscount: map['billDiscount'] is num ? map['billDiscount'] as num : 0,
     billDiscountReason: (map['billDiscountReason'] ?? '').toString(),
     billDiscountBy: (map['billDiscountBy'] ?? '').toString(),

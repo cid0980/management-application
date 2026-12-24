@@ -23,6 +23,8 @@ import '../../../l10n/value_labels.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/pay_fields.dart';
+import '../../widgets/card_charge_picker.dart' show howPaidError;
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
@@ -416,13 +418,11 @@ class _PaySheet extends StatefulWidget {
 }
 
 class _PaySheetState extends State<_PaySheet> {
-  late final _amount = TextEditingController(
-    text: widget.purchase.due == widget.purchase.due.roundToDouble()
-        ? '${widget.purchase.due.round()}'
-        : '${widget.purchase.due}',
-  );
-  String _method = 'Cash';
+  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24).
+  final _amount = TextEditingController();
+  String? _method;
   String? _error;
+  String? _methodError;
 
   @override
   void dispose() {
@@ -446,7 +446,12 @@ class _PaySheetState extends State<_PaySheet> {
             ),
           ),
           const SizedBox(height: 12),
-          TextField(
+          AmountWithAll(
+            amount: widget.purchase.due,
+            controller: _amount,
+            allKey: const Key('pay-fill'),
+            onFilled: () => setState(() => _error = null),
+            field: TextField(
             key: const Key('pay-amount'),
             controller: _amount,
             autofocus: true,
@@ -461,15 +466,19 @@ class _PaySheetState extends State<_PaySheet> {
               if (_error != null) setState(() => _error = null);
             },
           ),
-          const SizedBox(height: 12),
+          ),
           ChoiceRow<String>(
             key: const Key('pay-method'),
             values: _kMethods,
             selected: _method,
             labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('pay-method-$m'),
-            onPicked: (m) => setState(() => _method = m),
+            onPicked: (m) => setState(() {
+              _method = m;
+              _methodError = null;
+            }),
           ),
+          PickError(_methodError),
         ],
       ),
       actions: [
@@ -490,7 +499,12 @@ class _PaySheetState extends State<_PaySheet> {
               );
               return;
             }
-            Navigator.of(context).pop((a, _method));
+            final howPaid = howPaidError(context, method: _method);
+            if (howPaid != null) {
+              setState(() => _methodError = howPaid);
+              return;
+            }
+            Navigator.of(context).pop((a, _method!));
           },
           child: Text(l10n.save),
         ),
@@ -709,7 +723,19 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
   final _quantity = TextEditingController();
   final _selling = TextEditingController();
   final _note = TextEditingController();
-  String _method = 'Cash';
+
+  /// Two steps (owner, 2026-12-24): what was bought, then what was paid.
+  /// Paid now, how and the day sat under the pinned Save, so a purchase
+  /// could be saved as all owed without anyone seeing them.
+  int _step = 0;
+
+  /// 'none', 'all' or 'part': tapped, never assumed.
+  String? _paidChoice;
+  String? _paidChoiceError;
+
+  /// Nothing picked until tapped (owner, 2026-12-24).
+  String? _method;
+  String? _methodError;
 
   /// The day it was bought; today unless changed (U14).
   DateTime _boughtOn = DateTime.now();
@@ -956,6 +982,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             ],
             const SizedBox(height: 12),
           ],
+          if (_step == 0) ...[
           TextField(
             key: const Key('purchase-amount'),
             controller: _amount,
@@ -972,43 +999,9 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
           ),
           const SizedBox(height: 10),
           TextField(
-            key: const Key('purchase-paid'),
-            controller: _paid,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              labelText: l10n.purchasePaidNow,
-              helperText: l10n.purchasePaidNowHelp,
-              helperMaxLines: 3,
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _paidError,
-            ),
-            onChanged: (_) {
-              if (_paidError != null) setState(() => _paidError = null);
-            },
-          ),
-          const SizedBox(height: 10),
-          ChoiceRow<String>(
-            key: const Key('purchase-method'),
-            values: _kMethods,
-            selected: _method,
-            labelOf: (m) => shopValue(context, m),
-            keyOf: (m) => Key('purchase-method-$m'),
-            onPicked: (m) => setState(() => _method = m),
-          ),
-          const SizedBox(height: 10),
-          TextField(
             key: const Key('purchase-invoice'),
             controller: _invoice,
             decoration: InputDecoration(labelText: l10n.purchaseInvoice),
-          ),
-          const SizedBox(height: 10),
-          // The day it was bought: today, or the day on an older bill.
-          OutlinedButton.icon(
-            key: const Key('purchase-date'),
-            onPressed: _pickDay,
-            icon: const Icon(SolarIconsOutline.calendar),
-            label: Text('${l10n.purchaseDate}: ${formatDay(_boughtOn)}'),
           ),
           const SizedBox(height: 10),
           TextField(
@@ -1019,37 +1012,134 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             minLines: 1,
             decoration: InputDecoration(labelText: l10n.notes),
           ),
+          ] else ...[
+          // Step 2: what was paid. The amount comes first, so the choices
+          // below can be checked against it.
+          Text(
+            '${l10n.purchaseAmount}: ${rupees(asAmount(_amount.text))}',
+            key: const Key('purchase-amount-line'),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.paidNowQuestion,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          ChoiceRow<String>(
+            key: const Key('purchase-paid-choice'),
+            values: const ['none', 'all', 'part'],
+            selected: _paidChoice,
+            labelOf: (c) => switch (c) {
+              'none' => l10n.paidNowNothing,
+              'all' => l10n.paidNowAll,
+              _ => l10n.paidNowPart,
+            },
+            keyOf: (c) => Key('purchase-paid-$c'),
+            onPicked: (c) => setState(() {
+              _paidChoice = c;
+              _paidChoiceError = null;
+              _paidError = null;
+            }),
+          ),
+          PickError(_paidChoiceError),
+          if (_paidChoice == 'part') ...[
+            const SizedBox(height: 10),
+            TextField(
+              key: const Key('purchase-paid'),
+              controller: _paid,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.paidNowPartLabel, required: true),
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _paidError,
+              ),
+              onChanged: (_) {
+                if (_paidError != null) setState(() => _paidError = null);
+              },
+            ),
+          ],
+          if (_paidChoice == 'all' || _paidChoice == 'part') ...[
+            const SizedBox(height: 10),
+            ChoiceRow<String>(
+              key: const Key('purchase-method'),
+              values: _kMethods,
+              selected: _method,
+              labelOf: (m) => shopValue(context, m),
+              keyOf: (m) => Key('purchase-method-$m'),
+              onPicked: (m) => setState(() {
+                _method = m;
+                _methodError = null;
+              }),
+            ),
+            PickError(_methodError),
+          ],
+          const SizedBox(height: 12),
+          // The day it was bought: today, or the day on an older bill.
+          OutlinedButton.icon(
+            key: const Key('purchase-date'),
+            onPressed: _pickDay,
+            icon: const Icon(SolarIconsOutline.calendar),
+            label: Text('${l10n.purchaseDate}: ${formatDay(_boughtOn)}'),
+          ),
+          ],
         ],
       ),
       actions: [
+        if (_step == 1)
+          TextButton(
+            key: const Key('purchase-back'),
+            onPressed: () => setState(() => _step = 0),
+            child: Text(l10n.wizBack),
+          ),
         FilledButton(
-          key: const Key('purchase-save'),
+          key: Key(_step == 0 ? 'purchase-next' : 'purchase-save'),
           onPressed: () {
             final amount = asAmount(_amount.text);
-            final paid = asAmount(_paid.text);
             final qty = int.tryParse(_quantity.text.trim()) ?? 0;
             final sell = asAmount(_selling.text);
             final forStock = showProduct && _product.isNotEmpty;
+            if (_step == 0) {
+              setState(() {
+                _quantityError = forStock && qty < 1
+                    ? l10n.purchaseNeedQuantity
+                    : null;
+                _sellingError = forStock && isNew && sell <= 0
+                    ? l10n.purchaseNeedSelling
+                    : null;
+                _supplierError = _supplier.trim().isEmpty
+                    ? l10n.purchaseNeedSupplier
+                    : null;
+                _amountError = amount <= 0 ? l10n.amountNeeded : null;
+                if (_supplierError == null &&
+                    _amountError == null &&
+                    _quantityError == null &&
+                    _sellingError == null) {
+                  _step = 1;
+                }
+              });
+              return;
+            }
+            final paid = switch (_paidChoice) {
+              'all' => amount,
+              'part' => asAmount(_paid.text),
+              _ => 0,
+            };
             setState(() {
-              _quantityError = forStock && qty < 1
-                  ? l10n.purchaseNeedQuantity
-                  : null;
-              _sellingError = forStock && isNew && sell <= 0
-                  ? l10n.purchaseNeedSelling
-                  : null;
-              _supplierError = _supplier.trim().isEmpty
-                  ? l10n.purchaseNeedSupplier
-                  : null;
-              _amountError = amount <= 0 ? l10n.amountNeeded : null;
-              _paidError = paid > amount && amount > 0
+              _paidChoiceError = _paidChoice == null ? l10n.pickPaidNow : null;
+              _paidError = _paidChoice == 'part' && paid <= 0
+                  ? l10n.amountNeeded
+                  : paid > amount
                   ? l10n.purchasePaidTooMuch
                   : null;
+              _methodError = paid > 0 && _method == null
+                  ? l10n.pickHowPaid
+                  : null;
             });
-            if (_supplierError != null ||
-                _amountError != null ||
+            if (_paidChoiceError != null ||
                 _paidError != null ||
-                _quantityError != null ||
-                _sellingError != null) {
+                _methodError != null) {
               return;
             }
             Navigator.of(context).pop(
@@ -1057,7 +1147,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                 supplier: _supplier.trim(),
                 amount: amount,
                 paidNow: paid,
-                method: _method,
+                method: _method ?? '',
                 invoiceNo: _invoice.text.trim(),
                 note: _note.text.trim(),
                 boughtAt: _boughtOn,
@@ -1069,7 +1159,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
               ),
             );
           },
-          child: Text(l10n.purchaseSave),
+          child: Text(_step == 0 ? l10n.wizNext : l10n.purchaseSave),
         ),
       ],
     );

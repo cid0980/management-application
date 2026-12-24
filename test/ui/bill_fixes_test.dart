@@ -191,6 +191,8 @@ void main() {
         ),
         findsOneWidget,
       );
+      // How it is paid is tapped first (owner, 2026-12-24).
+      await press(tester, 'sale-method-Cash');
       await press(tester, 'sale-complete');
       expect(find.text('This bill comes to ₹0'), findsOneWidget);
       await tester.tap(find.text('Go back').last);

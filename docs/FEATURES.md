@@ -436,6 +436,43 @@ later day is signed again; the Buy phone thank-you says what is still owed;
 Again? never offers salary, advance, staff reward or wallet refund; a new
 task starts with the person signed in; Reports' line covers the whole range.
 
+### Money is tapped, never assumed (24 December 2026)
+
+The owner found the repair hand-over's cost boxes under the button, so a bill
+was made without them. The same kind of skip was closed everywhere:
+
+- **Pay and collect sheets** (customer dues, a bill's or a repair's balance,
+  pay seller, pay supplier, pay outside labour, staff reward, salary advance,
+  salary Mark paid): the amount starts empty with an "All ₹X" button under
+  it, and Cash, UPI or Card has to be tapped. By card, which card too.
+- **Buy phone:** "How" and "Paid now?" (All of it / Part) are tapped; an
+  empty box is no longer paid in full. "Seller has no ID" is ticked when
+  there is no ID; the phone's page and the Mobiles list say "No ID". An edit
+  that raises the price asks "Was it paid to the seller?" (Paid now with how,
+  or Still owed).
+- **New supplier purchase:** two steps; step 2 asks Paid now? Nothing / All
+  of it / Part, how, and the day.
+- **Repair done on a shop phone** (from the phone's page): the cost is typed
+  or "No cost" tapped when the job carried none.
+- **Sold elsewhere:** the price must be above 0 and how it was paid tapped.
+- **New bill:** Paid by starts with nothing picked (it no longer copies the
+  last bill), by card which card, a financed bill's loan number or "No number
+  yet", a part payment of any kind asks "₹X stays owed", a product with no
+  cost asks the owner for it, and a line made cheaper asks why.
+- **Due payments:** "Finance to receive" lists what finance companies still
+  owe the shop, with the loan number; Received marks it (admins).
+- **Products:** "Products with no cost price" for those who see cost; each
+  one tapped asks its cost.
+- **New repair:** a lock with no code, or no IMEI, is typed or ticked (No
+  code / Can't read the IMEI); the advance's way of paying is tapped; who is
+  on the job is shown open; picking an outside person opens the costs, and
+  what they charge is typed or "Not known yet" ticked.
+- **Repair page:** Set what is charged opens empty with an "Estimate ₹X"
+  button; Mark Ready asks the price when none is set, so the message to the
+  customer has the real figure; Returned without repair asks whether the
+  advance was given back or kept.
+- **Salary:** Mark paid waits until days without a punch out are settled.
+
 ## 5. Newest changes (not on GitHub yet)
 
 These are finished on the computer but **not pushed**. They are not in the APK

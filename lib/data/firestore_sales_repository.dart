@@ -505,6 +505,22 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
   }
 
   @override
+  Future<Sale> markFinanceReceived(String id, {DateTime? at}) async {
+    final sale = byId(id) ?? await _stored(id);
+    if (sale == null) throw NoSuchSale(id);
+    final when = at ?? DateTime.now();
+    // Only the one field (and when it changed): nothing else on the bill is
+    // touched, and a saved bill never writes it (sale.dart).
+    await localWrite(
+      scope.sales.doc(id).set({
+        'financeReceivedAt': when.toIso8601String(),
+        'updatedAt': when.toIso8601String(),
+      }, SetOptions(merge: true)),
+    );
+    return sale.copyWith(financeReceivedAt: when);
+  }
+
+  @override
   Future<Sale> cancelSale(
     String id, {
     required String reason,

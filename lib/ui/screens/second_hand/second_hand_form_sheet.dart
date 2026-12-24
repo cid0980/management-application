@@ -1,4 +1,5 @@
 import '../../../domain/inventory/cost_check.dart';
+import '../../widgets/pay_fields.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/cost_check.dart';
 import '../../widgets/photo_progress.dart';
@@ -727,7 +728,16 @@ class _PurchaseFormState extends State<PurchaseForm>
   bool _idVerified = false;
 
   /// How the seller was paid now (the rest, if any, is paid later).
-  String _payMethod = 'Cash';
+  /// Nothing picked until tapped (owner, 2026-12-24).
+  String? _payMethod;
+
+  /// "Paid now?": 'all' or 'part', tapped, never assumed (owner,
+  /// 2026-12-24). An empty "Paid now" box used to mean paid in full, so a
+  /// ₹2,000 advance on a ₹10,000 phone was saved with nothing owed.
+  String? _paidChoice;
+
+  /// "Seller has no ID" was tapped (owner, 2026-12-24).
+  bool _noId = false;
 
   /// The tick was tried without the ID card photos: they are asked for
   /// right under it.
@@ -830,6 +840,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     _kPrice: {
       'purchasePrice',
       'paidNow',
+      'payMethod',
       'askingPrice',
       'purchasedAt',
       'supplier',
@@ -1053,6 +1064,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _gradeOverride = e.gradeOverridden ? e.grade : null;
       _signature = e.sellerSignature;
       _idVerified = e.sellerIdVerified;
+      _noId = e.sellerHadNoId;
       _agreedAt = e.agreementAcceptedAt;
       _sellerCustomerId = e.sellerCustomerId;
       _purchasedAt = e.purchasedAt ?? _today();
@@ -1257,7 +1269,11 @@ class _PurchaseFormState extends State<PurchaseForm>
       }
       final grade = '${draft.values['gradeOverride'] ?? ''}';
       _gradeOverride = grade.isEmpty ? null : grade;
-      _payMethod = '${draft.values['payMethod'] ?? _payMethod}';
+      final method = draft.values['payMethod'];
+      if (method is String && method.isNotEmpty) _payMethod = method;
+      final choice = draft.values['paidChoice'];
+      if (choice is String && choice.isNotEmpty) _paidChoice = choice;
+      _noId = draft.values['sellerHadNoId'] == true;
       _askingCleared = draft.values['askingCleared'] == true;
       _cameIn = '${draft.values['cameIn'] ?? ''}';
       final unsure = draft.values['notSure'];
@@ -1366,7 +1382,9 @@ class _PurchaseFormState extends State<PurchaseForm>
     'scannedIdText': _scannedIdText,
     'repairs': [for (final c in _repairs) c.toMap()],
     'gradeOverride': _gradeOverride ?? '',
-    'payMethod': _payMethod,
+    'payMethod': _payMethod ?? '',
+    'paidChoice': _paidChoice ?? '',
+    'sellerHadNoId': _noId,
     'askingCleared': _askingCleared,
     'cameIn': _cameIn,
     'notSure': _notSure.toList(),
@@ -1473,6 +1491,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       sellerIdProof: _c['sellerIdProof']!.text.trim(),
       sellerSignature: _signature,
       sellerIdVerified: _idVerified,
+      sellerHadNoId: _noId,
       agreementAcceptedAt: _agreedAt,
       labelNumber: widget.existing?.labelNumber,
       notes: _c['notes']!.text.trim(),
@@ -1497,9 +1516,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// cash and the UPI together.
   num get _paidNow => _split
       ? asAmount(_c['splitCash']!.text) + asAmount(_c['splitUpi']!.text)
-      : _c['paidNow']!.text.trim().isEmpty
-      ? asAmount(_c['purchasePrice']!.text)
-      : asAmount(_c['paidNow']!.text);
+      : switch (_paidChoice) {
+          'all' => asAmount(_c['purchasePrice']!.text),
+          'part' => asAmount(_c['paidNow']!.text),
+          _ => 0,
+        };
 
   /// Paid now partly in cash and partly by UPI.
   bool get _split => _payMethod == 'Split';
@@ -1517,8 +1538,8 @@ class _PurchaseFormState extends State<PurchaseForm>
             method: method,
             at: _purchasedAt,
           ),
-    if (!_split && _paidNow > 0)
-      SellerPayment(amount: _paidNow, method: _payMethod, at: _purchasedAt),
+    if (!_split && _paidNow > 0 && _payMethod != null)
+      SellerPayment(amount: _paidNow, method: _payMethod!, at: _purchasedAt),
   ];
 
   /// What a grade asks to be said about it — the warranty and accessories of
@@ -1567,7 +1588,25 @@ class _PurchaseFormState extends State<PurchaseForm>
             ...checked.errors,
             'paidNow': 'Say how much was paid each way',
           }, checked.warnings)
+        // Nothing is assumed about the money (owner, 2026-12-24): how the
+        // seller was paid, and whether all of it was paid now, are tapped.
+        : widget.existing == null && !_split && _paidChoice == null
+        ? ValidationResult({
+            ...checked.errors,
+            'paidNow': _kPaidChoiceNeeded,
+          }, checked.warnings)
+        : widget.existing == null && _paidChoice == 'part' && _paidNow <= 0
+        ? ValidationResult({
+            ...checked.errors,
+            'paidNow': _kPaidPartNeeded,
+          }, checked.warnings)
         : checked;
+    final methodCheck = widget.existing == null && _payMethod == null
+        ? ValidationResult({
+            ...paidCheck.errors,
+            'payMethod': _kPayMethodNeeded,
+          }, paidCheck.warnings)
+        : paidCheck;
     // An edit: the price cannot go below what the seller was already handed
     // (their payments stay as they are), or the shop would be owed money by
     // the seller with nothing to say so (bug review 2026-12-23, #34). A
@@ -1575,10 +1614,10 @@ class _PurchaseFormState extends State<PurchaseForm>
     // the price becomes, so it is never caught by this.
     final priceCheck = widget.existing != null && priceBelowPaid(device)
         ? ValidationResult({
-            ...paidCheck.errors,
+            ...methodCheck.errors,
             'purchasePrice': _kPriceBelowPaid,
-          }, paidCheck.warnings)
-        : paidCheck;
+          }, methodCheck.warnings)
+        : methodCheck;
     // A new purchase is a declaration the seller signs; an old record from
     // before signing was asked for can still be corrected.
     final base = widget.existing == null && (_signature ?? '').isEmpty
@@ -1591,12 +1630,20 @@ class _PurchaseFormState extends State<PurchaseForm>
     // Bought from a repair customer (Buy this phone; owner, 2026-12-13):
     // their ID is needed before the phone is bought, its number or photos
     // of both sides. Other purchases keep it optional at save, as before.
+    // Every new purchase now (owner, 2026-12-24): the ID, or "Seller has
+    // no ID" tapped, so it is never skipped by accident. From a repair the
+    // ID itself is still needed.
     final idNeeded =
         widget.existing == null && _fromRepair && !device.hasIdProof
         ? ValidationResult({
             ...base.errors,
             'sellerIdProof':
                 'Add the seller\'s ID: its number, or photos of both sides',
+          }, base.warnings)
+        : widget.existing == null && !device.hasIdProof && !_noId
+        ? ValidationResult({
+            ...base.errors,
+            'sellerIdProof': _kIdOrNoId,
           }, base.warnings)
         : base;
     final withId = _idVerified && !_idPhotosComplete
@@ -1662,6 +1709,83 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// in the shop's language by [_ruleSaid].
   static const _kPriceBelowPaid =
       'The price cannot be less than what was already paid to the seller';
+
+  /// "Was the extra ₹X paid to the seller?" The method it was paid by, ''
+  /// for still owed, null when closed.
+  Future<String?> _askExtraPaid(num extra) {
+    String? choice;
+    String? method;
+    String? error;
+    return showInputSheet<String>(
+      context: context,
+      builder: (sheet) => StatefulBuilder(
+        builder: (sheet, set) {
+          final l10n = sheet.l10n;
+          return InputSheet(
+            title: Text(l10n.buyExtraPaidTitle(rupees(extra))),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ChoiceRow<String>(
+                  key: const Key('extra-paid-choice'),
+                  values: const ['paid', 'owed'],
+                  selected: choice,
+                  labelOf: (c) => c == 'paid'
+                      ? l10n.buyExtraPaidYes
+                      : l10n.buyExtraStillOwed,
+                  keyOf: (c) => Key('extra-$c'),
+                  onPicked: (c) => set(() {
+                    choice = c;
+                    error = null;
+                  }),
+                ),
+                if (choice == 'paid') ...[
+                  const SizedBox(height: 10),
+                  ChoiceRow<String>(
+                    key: const Key('extra-method'),
+                    values: const ['Cash', 'UPI', 'Card'],
+                    selected: method,
+                    labelOf: (m) => shopValue(sheet, m),
+                    keyOf: (m) => Key('extra-method-$m'),
+                    onPicked: (m) => set(() {
+                      method = m;
+                      error = null;
+                    }),
+                  ),
+                ],
+                PickError(error),
+              ],
+            ),
+            actions: [
+              FilledButton(
+                key: const Key('extra-save'),
+                onPressed: () {
+                  if (choice == null) {
+                    set(() => error = l10n.pickPaidNow);
+                    return;
+                  }
+                  if (choice == 'paid' && method == null) {
+                    set(() => error = l10n.pickHowPaid);
+                    return;
+                  }
+                  Navigator.of(sheet).pop(choice == 'paid' ? method : '');
+                },
+                child: Text(l10n.save),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// Said in the shop's language through rule_messages.dart.
+  static const _kPaidChoiceNeeded =
+      'Say whether all of it was paid now, or part';
+  static const _kPaidPartNeeded = 'Type how much was paid now';
+  static const _kPayMethodNeeded = 'Pick how the seller was paid';
+  static const _kIdOrNoId = 'Add the seller\'s ID, or tap Seller has no ID';
 
   /// A rule's message as the worker reads it.
   String _ruleSaid(BuildContext context, String rule) =>
@@ -1730,6 +1854,26 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (!await _checksDone() || !mounted) return;
       device = _asDevice();
     }
+
+    // The price went up on an edit: was the extra handed over, or is it
+    // owed? Asked, never assumed (owner, 2026-12-24).
+    final before = widget.existing;
+    if (before != null) {
+      final extra = extraOwedAfterEdit(before, device);
+      if (extra > 0) {
+        final paid = await _askExtraPaid(extra);
+        if (paid == null || !mounted) return;
+        if (paid.isNotEmpty) {
+          device = device.copyWith(
+            sellerPayments: [
+              ...?before.sellerPayments,
+              SellerPayment(amount: extra, method: paid, at: DateTime.now()),
+            ],
+          );
+        }
+      }
+    }
+    if (!mounted) return;
 
     final repo = context.read<SecondHandRepository>();
     final drafts = context.read<DraftStore>();
@@ -1979,11 +2123,13 @@ class _PurchaseFormState extends State<PurchaseForm>
       _sellerCustomerId = null;
       // The last seller's ID card words and what their record said: gone,
       // or they would be filed on the next customer at save (bug review
-      // 2026-12-23, #30). The pay way starts on Cash again.
+      // 2026-12-23, #30). The pay way starts with nothing picked again.
       _scannedIdText = '';
       _idFromRecord = null;
       _detailsFromRecord = null;
-      _payMethod = 'Cash';
+      _payMethod = null;
+      _paidChoice = null;
+      _noId = false;
       _sellerQuery.clear();
       _sellerFieldsOpen = false;
       _addingCustomer = false;
@@ -2547,6 +2693,21 @@ class _PurchaseFormState extends State<PurchaseForm>
             savedTo: context.l10n.idScanSavesPurchase,
           ),
         ),
+        // No ID at all: said with one tap, so it is never just skipped
+        // (owner, 2026-12-24). The phone's page and list say so.
+        if (widget.existing == null && !_fromRepair)
+          CheckboxListTile(
+            key: const Key('purchase-no-id'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            dense: true,
+            value: _noId,
+            title: Text(context.l10n.sellerHasNoId),
+            onChanged: (v) {
+              setState(() => _noId = v ?? false);
+              _recompute();
+            },
+          ),
         // What the scan read, kept with this purchase until it is saved:
         // every line as a box to correct, and where it goes (owner,
         // 2026-12-17: "not showing where we store").
@@ -3548,18 +3709,9 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         // An advance now and the rest later: only what was handed over.
         if (widget.existing == null) ...[
-          // Split: the two boxes under "How" say it instead.
-          if (!_split)
-            _field(
-              'paidNow',
-              context.l10n.paidNowLabel,
-              context.l10n.paidNowHelp,
-              errors,
-              keyboard: TextInputType.number,
-              money: true,
-            ),
-          // "How" names the Cash / UPI row, as on the board.
-          FieldLabel(context.l10n.wizHow),
+          // "How" names the Cash / UPI row, as on the board. Nothing is
+          // picked for them (owner, 2026-12-24).
+          FieldLabel(context.l10n.wizHow, required: true),
           const SizedBox(height: 6),
           ChoiceRow(
             key: const Key('purchase-pay-method'),
@@ -3573,6 +3725,41 @@ class _PurchaseFormState extends State<PurchaseForm>
               _recompute();
             },
           ),
+          if (errors['payMethod'] case final e?) _ErrorText(e),
+          // Split: the two boxes under "How" say it instead. Otherwise
+          // "Paid now?" is tapped: all of it, or part (owner, 2026-12-24).
+          if (!_split) ...[
+            const SizedBox(height: 12),
+            FieldLabel(context.l10n.paidNowQuestion, required: true),
+            const SizedBox(height: 6),
+            ChoiceRow<String>(
+              key: const Key('purchase-paid-choice'),
+              values: const ['all', 'part'],
+              selected: _paidChoice,
+              labelOf: (c) => c == 'all'
+                  ? context.l10n.paidNowAll
+                  : context.l10n.paidNowPart,
+              keyOf: (c) => Key('purchase-paid-$c'),
+              onPicked: (c) {
+                setState(() => _paidChoice = c);
+                _recompute();
+              },
+            ),
+            if (_paidChoice != 'part')
+              if (errors['paidNow'] case final e?) _ErrorText(e),
+            if (_paidChoice == 'part') ...[
+              const SizedBox(height: 10),
+              _field(
+                'paidNow',
+                context.l10n.paidNowPartLabel,
+                context.l10n.paidNowPartHelp,
+                errors,
+                keyboard: TextInputType.number,
+                money: true,
+                required: true,
+              ),
+            ],
+          ],
           if (_split) ...[
             const SizedBox(height: 10),
             Row(

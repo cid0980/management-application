@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import 'missing_cost.dart';
 import '../../widgets/barcode_scan.dart';
 import '../../widgets/rise_in.dart';
 import '../../../data/settings_repository.dart';
@@ -123,6 +124,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
             TotalPart(context.l10n.retailWord, value: rupees(value.retail)),
           ],
         ),
+        // Products with no cost price, for the owner to fill in (owner,
+        // 2026-12-24): their profit is not known until then.
+        if (canSeeMargins(context) && _query.trim().isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: MissingCostCard(products: productsMissingCost(all)),
+          ),
       ],
     );
 

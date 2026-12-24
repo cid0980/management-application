@@ -94,6 +94,7 @@ class SecondHandDevice {
     this.sellerIdProof = '',
     this.sellerSignature,
     this.sellerIdVerified = false,
+    this.sellerHadNoId = false,
     this.agreementAcceptedAt,
     this.labelNumber,
     this.notes = '',
@@ -228,6 +229,11 @@ class SecondHandDevice {
 
   /// Somebody at the counter looked at the seller's government photo ID.
   final bool sellerIdVerified;
+
+  /// "Seller has no ID" was tapped on Buy phone (owner, 2026-12-24): the ID
+  /// was not skipped by accident, and the phone says so on its page and in
+  /// the list. False on older records.
+  final bool sellerHadNoId;
 
   /// When the seller agreed to the purchase declaration (it was read to
   /// them, and they accepted every line). Null when they have not.
@@ -420,6 +426,7 @@ class SecondHandDevice {
     String? sellerIdProof,
     String? sellerSignature,
     bool? sellerIdVerified,
+    bool? sellerHadNoId,
     DateTime? agreementAcceptedAt,
     int? labelNumber,
     String? notes,
@@ -475,6 +482,7 @@ class SecondHandDevice {
       sellerIdProof: sellerIdProof ?? this.sellerIdProof,
       sellerSignature: sellerSignature ?? this.sellerSignature,
       sellerIdVerified: sellerIdVerified ?? this.sellerIdVerified,
+      sellerHadNoId: sellerHadNoId ?? this.sellerHadNoId,
       agreementAcceptedAt: agreementAcceptedAt ?? this.agreementAcceptedAt,
       labelNumber: labelNumber ?? this.labelNumber,
       notes: notes ?? this.notes,
@@ -546,6 +554,7 @@ class SecondHandDevice {
       sellerSignature: map['sellerSignature'] as String?,
       // The older app wrote `sellerIdVerified` too, so a record from it reads.
       sellerIdVerified: map['sellerIdVerified'] == true,
+      sellerHadNoId: map['sellerHadNoId'] == true,
       agreementAcceptedAt: normalizeDate(map['agreementAcceptedAt']),
       labelNumber: _int(map['labelNumber']),
       notes: _str(map['notes']),
@@ -615,6 +624,7 @@ class SecondHandDevice {
     'sellerIdProof': sellerIdProof,
     'sellerSignature': sellerSignature,
     'sellerIdVerified': sellerIdVerified,
+    'sellerHadNoId': sellerHadNoId,
     'agreementAcceptedAt': agreementAcceptedAt?.toIso8601String(),
     'labelNumber': labelNumber,
     'notes': notes,

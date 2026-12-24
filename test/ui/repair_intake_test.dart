@@ -169,6 +169,16 @@ ServiceOrder deadJob({
   expectedCompletionAt: DateTime.now().add(const Duration(days: 2)),
 );
 
+/// The price asked at Ready when none is set (owner, 2026-12-24).
+Future<void> chargeAtReady(WidgetTester tester) async {
+  final box = find.byKey(const Key('charge-amount'));
+  if (box.evaluate().isEmpty) return;
+  await tester.enterText(box, '1500');
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('charge-set')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('Dead: only that answer stays, with Change; the phone boxes open '
       'with no IMEI, and Change brings the three back', (tester) async {
@@ -401,14 +411,17 @@ void main() {
     await type(tester, 'service-advancePaid', '500');
     expect(tester.widget<Text>(k('service-leftToPay')).data, '₹2,100');
     expect(find.text('How the advance was paid'), findsOneWidget);
-    // Closed until tapped.
+    // Closed until tapped. Who is on a new job is open, in sight (owner,
+    // 2026-12-24).
     expect(k('service-rawMaterialCost'), findsNothing);
-    expect(k('service-technician'), findsNothing);
+    expect(k('service-technician'), findsOneWidget);
     expect(k('service-receivedAt'), findsNothing);
     await tap(tester, 'repair-fold-costs');
     await type(tester, 'service-rawMaterialCost', '1500');
     await tap(tester, 'repair-fold-costs');
     expect(find.text('Costs ₹1,500 · profit ₹1,100'), findsOneWidget);
+    await tap(tester, 'repair-fold-technician');
+    expect(k('service-technician'), findsNothing);
     await tap(tester, 'repair-fold-technician');
     expect(k('service-technician'), findsOneWidget);
     await tap(tester, 'repair-fold-cameIn');
@@ -639,6 +652,8 @@ void main() {
       expect(find.text('Before you mark it Ready'), findsOneWidget);
       expect(store.byId('a')!.status, 'In Progress');
       await tap(tester, 'ready-anyway');
+      // What is charged is asked at Ready (owner, 2026-12-24).
+      await chargeAtReady(tester);
       expect(store.byId('a')!.status, 'Ready');
     });
 
@@ -662,6 +677,7 @@ void main() {
       await type(tester, 'fill-imei', '356789104523871');
       await tap(tester, 'option-fill-lock-None');
       await tap(tester, 'fill-save');
+      await chargeAtReady(tester);
       final o = store.byId('a')!;
       expect(o.status, 'Ready');
       expect(o.imei, '356789104523871');
@@ -685,6 +701,7 @@ void main() {
       expect(k('missing-details'), findsNothing);
       expect(k('found-after'), findsNothing);
       await tap(tester, 'mark-ready');
+      await chargeAtReady(tester);
       expect(other.byId('a')!.status, 'Ready');
     });
 

@@ -147,8 +147,8 @@ void main() {
     await t.tap(find.byKey(const Key('suppliers-new')));
     await t.pumpAndSettle();
 
-    // Nothing filled: the sheet says what is missing and saves nothing.
-    await t.tap(find.byKey(const Key('purchase-save')));
+    // Nothing filled: the sheet says what is missing and goes nowhere.
+    await t.tap(find.byKey(const Key('purchase-next')));
     await t.pumpAndSettle();
     expect(store.purchases, isEmpty);
     expect(find.byKey(const Key('purchase-amount')), findsOneWidget);
@@ -158,9 +158,23 @@ void main() {
     );
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('purchase-amount')), '2000');
-    await t.enterText(find.byKey(const Key('purchase-paid')), '500');
-    await t.tap(find.byKey(const Key('purchase-method-UPI')));
     await t.enterText(find.byKey(const Key('purchase-invoice')), 'KT-77');
+    await t.tap(find.byKey(const Key('purchase-next')));
+    await t.pumpAndSettle();
+    // Step 2 (owner, 2026-12-24): what was paid is tapped, never assumed.
+    await t.tap(find.byKey(const Key('purchase-save')));
+    await t.pumpAndSettle();
+    expect(store.purchases, isEmpty);
+    expect(find.text('Pick how much was paid now'), findsOneWidget);
+    await t.tap(find.byKey(const Key('purchase-paid-part')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('purchase-paid')), '500');
+    await t.tap(find.byKey(const Key('purchase-save')));
+    await t.pumpAndSettle();
+    expect(store.purchases, isEmpty);
+    expect(find.text('Pick how it was paid'), findsOneWidget);
+    await t.tap(find.byKey(const Key('purchase-method-UPI')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('purchase-save')));
     await t.pumpAndSettle();
 
@@ -215,7 +229,12 @@ void main() {
     );
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('purchase-amount')), '1000');
+    await t.tap(find.byKey(const Key('purchase-next')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('purchase-paid-part')));
+    await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('purchase-paid')), '1500');
+    await t.tap(find.byKey(const Key('purchase-method-Cash')));
     await t.tap(find.byKey(const Key('purchase-save')));
     await t.pumpAndSettle();
     expect(store.purchases, isEmpty);
@@ -231,8 +250,12 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('purchase-pay')));
     await t.pumpAndSettle();
-    // Offered the whole of what is left.
+    // Empty, with the whole of what is left one tap away (owner,
+    // 2026-12-24).
     final field = t.widget<TextField>(find.byKey(const Key('pay-amount')));
+    expect(field.controller!.text, '');
+    await t.tap(find.byKey(const Key('pay-fill')));
+    await t.pumpAndSettle();
     expect(field.controller!.text, '600');
     await t.tap(find.byKey(const Key('pay-method-UPI')));
     await t.tap(find.byKey(const Key('pay-save')));
@@ -259,6 +282,16 @@ void main() {
   });
 
   group('paid for what', () {
+    /// Next, then "Nothing" paid now, then Save (owner, 2026-12-24).
+    Future<void> nothingPaid(WidgetTester t) async {
+      await t.tap(find.byKey(const Key('purchase-next')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('purchase-paid-none')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('purchase-save')));
+      await t.pumpAndSettle();
+    }
+
     Future<void> openAndPickSupplier(WidgetTester t) async {
       await t.tap(find.byKey(const Key('suppliers-new')));
       await t.pumpAndSettle();
@@ -291,8 +324,7 @@ void main() {
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('purchase-quantity')), '25');
       await t.enterText(find.byKey(const Key('purchase-amount')), '1250');
-      await t.tap(find.byKey(const Key('purchase-save')));
-      await t.pumpAndSettle();
+      await nothingPaid(t);
 
       final p = store.purchases.single;
       expect(p.productName, 'Gorilla Tempered glass × 25');
@@ -321,7 +353,7 @@ void main() {
 
       // A new product needs its quantity and its selling price.
       await t.enterText(find.byKey(const Key('purchase-amount')), '600');
-      await t.tap(find.byKey(const Key('purchase-save')));
+      await t.tap(find.byKey(const Key('purchase-next')));
       await t.pumpAndSettle();
       expect(store.purchases, isEmpty);
       expect(find.text('Enter how many were bought (1 or more)'), findsOne);
@@ -329,8 +361,7 @@ void main() {
 
       await t.enterText(find.byKey(const Key('purchase-quantity')), '10');
       await t.enterText(find.byKey(const Key('purchase-selling')), '120');
-      await t.tap(find.byKey(const Key('purchase-save')));
-      await t.pumpAndSettle();
+      await nothingPaid(t);
 
       expect(store.purchases.single.productName, 'Type-C cable × 10');
       final made = products.products.single;
@@ -351,8 +382,7 @@ void main() {
       final store = await _pump(t, products: products);
       await openAndPickSupplier(t);
       await t.enterText(find.byKey(const Key('purchase-amount')), '900');
-      await t.tap(find.byKey(const Key('purchase-save')));
-      await t.pumpAndSettle();
+      await nothingPaid(t);
       expect(store.purchases.single.productName, '');
       expect(products.byId('p1')!.stockCount, 0);
     });

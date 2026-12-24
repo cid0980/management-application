@@ -117,6 +117,11 @@ abstract class SalesRepository extends ChangeNotifier {
     String refundMethod = 'Cash',
     num? refundAmount,
   });
+
+  /// The finance company's share of a financed bill reached the shop
+  /// (owner, 2026-12-24: "Finance to receive"). Only that one field is
+  /// written.
+  Future<Sale> markFinanceReceived(String id, {DateTime? at});
 }
 
 /// A line that cannot be sold, and why.
@@ -543,6 +548,15 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
       ),
     );
     return check;
+  }
+
+  @override
+  Future<Sale> markFinanceReceived(String id, {DateTime? at}) async {
+    final sale = byId(id);
+    if (sale == null) throw NoSuchSale(id);
+    final received = sale.copyWith(financeReceivedAt: at ?? DateTime.now());
+    _put(received);
+    return received;
   }
 
   @override

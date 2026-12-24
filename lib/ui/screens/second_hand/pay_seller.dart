@@ -11,6 +11,8 @@ import '../../../domain/inventory/second_hand_device.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../l10n/value_labels.dart';
+import '../../widgets/pay_fields.dart';
+import '../../widgets/card_charge_picker.dart' show howPaidError;
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
@@ -68,11 +70,11 @@ class PaySellerSheet extends StatefulWidget {
 }
 
 class _PaySellerSheetState extends State<PaySellerSheet> {
-  late final _amount = TextEditingController(
-    text: formatIndianNumber(widget.owed),
-  );
-  String _method = 'Cash';
+  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24).
+  final _amount = TextEditingController();
+  String? _method;
   String? _error;
+  String? _methodError;
 
   @override
   void dispose() {
@@ -89,7 +91,12 @@ class _PaySellerSheetState extends State<PaySellerSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
+          AmountWithAll(
+            amount: widget.owed,
+            controller: _amount,
+            allKey: const Key('pay-seller-fill'),
+            onFilled: () => setState(() => _error = null),
+            field: TextField(
             key: const Key('pay-seller-amount'),
             controller: _amount,
             keyboardType: moneyKeyboard,
@@ -102,14 +109,19 @@ class _PaySellerSheetState extends State<PaySellerSheet> {
               helperText: l10n.owedToSellerLine(rupees(widget.owed)),
             ),
           ),
-          const SizedBox(height: 10),
+          ),
           ChoiceRow<String>(
             // Card too, as in Buy phone (owner, 2026-12-22).
             values: const ['Cash', 'UPI', 'Card'],
             selected: _method,
             labelOf: (m) => shopValue(context, m),
-            onPicked: (m) => setState(() => _method = m),
+            keyOf: (m) => Key('pay-seller-method-$m'),
+            onPicked: (m) => setState(() {
+              _method = m;
+              _methodError = null;
+            }),
           ),
+          PickError(_methodError),
         ],
       ),
       actions: [
@@ -127,7 +139,12 @@ class _PaySellerSheetState extends State<PaySellerSheet> {
               );
               return;
             }
-            Navigator.of(context).pop((amount, _method));
+            final howPaid = howPaidError(context, method: _method);
+            if (howPaid != null) {
+              setState(() => _methodError = howPaid);
+              return;
+            }
+            Navigator.of(context).pop((amount, _method!));
           },
           icon: const Icon(SolarIconsOutline.banknote),
           label: Text(l10n.paySeller),

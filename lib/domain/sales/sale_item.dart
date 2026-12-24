@@ -47,6 +47,7 @@ class SaleItem {
     this.costPrice = 0,
     this.ownDiscount,
     this.paidBefore = 0,
+    this.discountReason = '',
   });
 
   final String description;
@@ -92,6 +93,11 @@ class SaleItem {
   /// [Sale.repairAdvance]). 0 on every other line.
   final num paidBefore;
 
+  /// Why this line's price was lowered or a discount put on it, and who
+  /// may ask (owner, 2026-12-24): the bill-wide discount had a reason, a
+  /// line's had none. '' on lines saved before.
+  final String discountReason;
+
   /// This line is a repair job.
   bool get isRepair => source == LineSource.repair;
 
@@ -126,6 +132,7 @@ class SaleItem {
     num? discount,
     String? imei,
     int? labelNumber,
+    String? discountReason,
   }) => SaleItem(
     description: description ?? this.description,
     unitPrice: unitPrice ?? this.unitPrice,
@@ -138,6 +145,7 @@ class SaleItem {
     costPrice: costPrice,
     ownDiscount: ownDiscount,
     paidBefore: paidBefore,
+    discountReason: discountReason ?? this.discountReason,
   );
 
   /// The same line with [cost] as its cost price per piece.
@@ -153,6 +161,7 @@ class SaleItem {
     costPrice: cost,
     ownDiscount: ownDiscount,
     paidBefore: paidBefore,
+    discountReason: discountReason,
   );
 
   /// The same line with [own] as the discount typed on it by hand; null
@@ -169,6 +178,7 @@ class SaleItem {
     costPrice: costPrice,
     ownDiscount: own,
     paidBefore: paidBefore,
+    discountReason: discountReason,
   );
 
   /// The same line with [advance] as what was already paid on its job.
@@ -184,6 +194,7 @@ class SaleItem {
     costPrice: costPrice,
     ownDiscount: ownDiscount,
     paidBefore: advance,
+    discountReason: discountReason,
   );
 
   Map<String, Object?> toMap() => {
@@ -201,6 +212,7 @@ class SaleItem {
     if (ownDiscount != null) 'ownDiscount': ownDiscount,
     // Only on a repair line with an advance.
     if (paidBefore > 0) 'paidBefore': paidBefore,
+    if (discountReason.isNotEmpty) 'discountReason': discountReason,
   };
 
   static SaleItem fromMap(Map<String, Object?> map) => SaleItem(
@@ -224,6 +236,7 @@ class SaleItem {
         ? null
         : asAmount(map['ownDiscount']),
     paidBefore: asAmount(map['paidBefore']),
+    discountReason: (map['discountReason'] ?? '').toString().trim(),
   );
 
   static int? _int(Object? v) {

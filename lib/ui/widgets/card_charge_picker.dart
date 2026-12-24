@@ -23,20 +23,45 @@ typedef MoneyTaken = ({
 MoneyTaken moneyTaken(
   num amount,
   String method,
-  String cardKind,
+  String? cardKind,
   ShopSettings? settings,
 ) {
-  final pct = method == 'Card' ? settings?.cardPct(cardKind) ?? 0 : 0;
+  final pct = method == 'Card' && cardKind != null
+      ? settings?.cardPct(cardKind) ?? 0
+      : 0;
   return (
     amount: amount,
     method: method,
-    cardKind: pct > 0 ? cardKind : '',
+    cardKind: pct > 0 ? cardKind! : '',
     cardChargePct: pct,
   );
 }
 
 /// The shop's settings, or null where there are none (some tests).
 ShopSettings? shopSettingsOf(BuildContext context) {
+  return _settingsOf(context);
+}
+
+/// What stops a money sheet from saving before anything is picked: how it
+/// was paid, and by card which card where the shop charges for cards. Null
+/// when both are picked. Nothing is picked for them (owner, 2026-12-24), so
+/// a UPI payment is never saved as cash by one tap.
+String? howPaidError(
+  BuildContext context, {
+  required String? method,
+  String? cardKind,
+  ShopSettings? settings,
+}) {
+  if (method == null || method.isEmpty) return context.l10n.pickHowPaid;
+  if (method == 'Card' &&
+      (settings?.chargesForCards ?? false) &&
+      cardKind == null) {
+    return context.l10n.pickWhichCard;
+  }
+  return null;
+}
+
+ShopSettings? _settingsOf(BuildContext context) {
   try {
     return context.read<SettingsRepository>().settings;
   } on ProviderNotFoundException {
@@ -48,6 +73,9 @@ ShopSettings? shopSettingsOf(BuildContext context) {
 ///
 /// Debit or credit, each with the shop's rate, then the charge and what the
 /// card machine must take. Nothing at all when the shop charges nothing.
+/// Nothing is picked for them (owner, 2026-12-24): until a card is tapped
+/// ([kind] null) no charge is shown, and the sheet asks for one on save
+/// ([howPaidError]).
 class CardChargePicker extends StatelessWidget {
   const CardChargePicker({
     super.key,
@@ -62,7 +90,7 @@ class CardChargePicker extends StatelessWidget {
   /// Starts the keys: 'collect' gives 'collect-card-Debit'.
   final String name;
   final ShopSettings? settings;
-  final String kind;
+  final String? kind;
 
   /// What is paid by card, without the charge.
   final num amount;
@@ -77,8 +105,11 @@ class CardChargePicker extends StatelessWidget {
     final s = settings;
     if (s == null || !s.chargesForCards) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final pct = s.cardPct(kind);
-    final charge = chargeOf?.call(pct) ?? cardChargeFor(amount, pct);
+    final picked = kind;
+    final pct = picked == null ? 0 : s.cardPct(picked);
+    final charge = picked == null
+        ? 0
+        : chargeOf?.call(pct) ?? cardChargeFor(amount, pct);
     Widget line(String label, String value, Key key, {bool bold = false}) =>
         Padding(
           padding: const EdgeInsets.only(top: 6),
@@ -112,9 +143,9 @@ class CardChargePicker extends StatelessWidget {
             keyOf: (k) => Key('$name-card-$k'),
             onPicked: onKind,
           ),
-          if (charge > 0) ...[
+          if (picked != null && charge > 0) ...[
             line(
-              cardChargeWords(l10n, kind, pct),
+              cardChargeWords(l10n, picked, pct),
               '+ ${rupees(charge)}',
               Key('$name-card-charge'),
             ),

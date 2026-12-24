@@ -102,6 +102,9 @@ void main() {
 
     await tester.tap(find.byKey(const Key('salary-mark-paid')));
     await tester.pumpAndSettle();
+    // How it is paid is tapped (owner, 2026-12-24).
+    await tester.tap(find.byKey(const Key('salary-method-Cash')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('salary-pay-confirm')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
