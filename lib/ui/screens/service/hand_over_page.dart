@@ -508,7 +508,9 @@ class _HandOverPageState extends State<HandOverPage>
               chipKey: const Key('handover-raw-none'),
               picked: _raw.text.trim() == '0',
               onTap: () => setState(() {
-                _raw.text = '0';
+                // A second tap takes it back: the box is empty again and
+                // has to be filled, or No cost tapped again.
+                _raw.text = _raw.text.trim() == '0' ? '' : '0';
                 _rawMissing = false;
               }),
             ),
@@ -535,7 +537,7 @@ class _HandOverPageState extends State<HandOverPage>
               chipKey: const Key('handover-outside-none'),
               picked: _outside.text.trim() == '0',
               onTap: () => setState(() {
-                _outside.text = '0';
+                _outside.text = _outside.text.trim() == '0' ? '' : '0';
                 _outsideMissing = false;
                 _outsideError = null;
               }),
@@ -633,7 +635,8 @@ class _HandOverPageState extends State<HandOverPage>
 }
 
 /// "No cost": one tap sets a cost box to 0, on purpose, so a job with none
-/// is a choice and an empty box is never taken for it.
+/// is a choice and an empty box is never taken for it. Tapped again, it
+/// clears the box, so a wrong tap can be taken back.
 class _NoCost extends StatelessWidget {
   const _NoCost({
     required this.chipKey,
