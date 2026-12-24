@@ -898,6 +898,25 @@ void main() {
       );
     });
 
+    testWidgets('no customer: Next puts the cursor in the customer box, so '
+        'the keyboard opens', (tester) async {
+      final job = deadJob().copyWith(customerName: '', customerPhone: '');
+      await show(
+        tester,
+        GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+        seed: [job],
+      );
+      await tap(tester, 'repair-next');
+      expect(find.textContaining('Step 1 of 3'), findsOneWidget);
+      final box = tester.widget<EditableText>(
+        find.descendant(
+          of: k('service-customerSearch'),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(box.focusNode.hasFocus, isTrue);
+    });
+
     testWidgets('the lock and issues step: Next waits for an issue', (
       tester,
     ) async {
