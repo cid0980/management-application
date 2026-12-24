@@ -350,7 +350,11 @@ class BluetoothLabelPrinter implements PrintServer {
       }
     }
     final copies = job.copies < 1 ? 1 : job.copies;
-    final until = DateTime.now().add(const Duration(seconds: 20));
+    // A few more seconds for each extra copy, so the job is not ended
+    // while copies are still coming out (kept inside the print's wait).
+    final until = DateTime.now().add(
+      Duration(seconds: 20 + 2 * (copies.clamp(1, 10) - 1)),
+    );
     while (DateTime.now().isBefore(until)) {
       final status = await niimbot.send(niimbotStatus());
       if (status != null && niimbotPagesDone(status) >= copies) break;

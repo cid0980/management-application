@@ -57,6 +57,7 @@ class LabelPrintJob {
     this.logo,
     this.jobNumber = '',
     this.more = const {},
+    this.stickerDesign,
   });
 
   /// A second-hand phone's label, with everything its page shows. [title],
@@ -127,6 +128,10 @@ class LabelPrintJob {
   /// Every other detail of the phone or the job, ready to print.
   final Map<StickerField, String> more;
 
+  /// Which of the sticker's four designs to print (0 to 3), picked when
+  /// printing; null: the one the owner marked primary.
+  final int? stickerDesign;
+
   /// The shop's logo, for a sticker with a logo part.
   final Uint8List? logo;
 
@@ -185,6 +190,32 @@ class LabelPrintJob {
     logo: logo ?? this.logo,
     jobNumber: jobNumber,
     more: more,
+    stickerDesign: stickerDesign,
+  );
+
+  /// The design and number of copies picked when printing.
+  LabelPrintJob withChoice(LabelPrintChoice choice) => LabelPrintJob(
+    number: number,
+    title: title,
+    subtitle: subtitle,
+    price: price,
+    copies: choice.safeCopies,
+    design: design,
+    shopName: shopName,
+    imei: imei,
+    grade: grade,
+    shopPhone: shopPhone,
+    sticker: sticker,
+    use: use,
+    customer: customer,
+    customerPhone: customerPhone,
+    device: device,
+    problem: problem,
+    due: due,
+    logo: logo,
+    jobNumber: jobNumber,
+    more: more,
+    stickerDesign: choice.design,
   );
 
   LabelPrintJob withDesign(LabelDesign design, String shopName) =>
@@ -215,6 +246,23 @@ class LabelPrintJob {
     'price': price,
     'copies': copies < 1 ? 1 : copies,
   };
+}
+
+/// What is picked when a sticker is printed from a record (owner,
+/// 2026-12-24): which of the sticker's four designs, and how many copies.
+/// Every copy carries the same label number.
+class LabelPrintChoice {
+  const LabelPrintChoice({this.design, this.copies = 1});
+
+  /// 0 to 3; null: the primary design.
+  final int? design;
+  final int copies;
+
+  /// The most copies one print sends: a long run would outlast the
+  /// printer's wait (see `kBluetoothPrintTimeout`).
+  static const int maxCopies = 10;
+
+  int get safeCopies => copies.clamp(1, maxCopies);
 }
 
 abstract class PrintServer {

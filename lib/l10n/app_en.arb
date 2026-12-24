@@ -14600,5 +14600,59 @@
   "backToSale": "Back to the sale",
   "@backToSale": {
     "description": "Back button on a repair page opened from a sale"
-  }
+  },
+  "stkDesignN": "Design {n}",
+  "@stkDesignN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stkPrimary": "Primary",
+  "stkDesigns": "Designs",
+  "stkMakePrimary": "Make this the primary",
+  "stkPrimaryNote": "Every sticker prints with this design unless you pick another when printing.",
+  "stkNotPrimaryNote": "This one prints only when you pick it. Design {n} is the primary.",
+  "@stkNotPrimaryNote": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stkMadePrimary": "Design {n} is now the primary. Every phone prints it.",
+  "@stkMadePrimary": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stkPrintsWith": "Prints design {n} of 4",
+  "@stkPrintsWith": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stkPrintSheetTitle": "Print sticker",
+  "stkCopies": "Copies",
+  "stkOneCopy": "1 sticker",
+  "stkManyCopies": "{n} stickers, all with the same number",
+  "@stkManyCopies": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stkPrintButton": "Print",
+  "stkOneLess": "One less",
+  "stkOneMore": "One more",
+  "stkNotPrinted": "sticker not printed",
+  "stkForEveryoneToPick": "Every phone in the shop can pick this design",
+  "stkSavedPick": "Saved. Every phone can now pick this design.",
+  "stkSwitchTitle": "Open another design without saving?"
 }

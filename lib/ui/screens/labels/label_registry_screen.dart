@@ -19,6 +19,7 @@ import '../../../l10n/display_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/busy.dart';
+import '../../widgets/label_print_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/total_box.dart';
 import '../../widgets/contact_buttons.dart';
@@ -222,14 +223,31 @@ class _LabelRow extends StatelessWidget {
   }
 
   /// "Printing…" over the screen while the label goes out.
-  Future<void> _reprint(BuildContext context, LabelView? view) => whileBusy(
-    context,
-    _sendReprint(context, view),
-    label: context.l10n.printingNow,
-    onCancel: () {},
-  );
+  /// Which design and how many copies are asked first; closing that sheet
+  /// prints nothing and counts no reprint.
+  Future<void> _reprint(BuildContext context, LabelView? view) async {
+    final choice = await pickLabelPrint(context, _use);
+    if (choice == null || !context.mounted) return;
+    await whileBusy(
+      context,
+      _sendReprint(context, view, choice),
+      label: context.l10n.printingNow,
+      onCancel: () {},
+    );
+  }
 
-  Future<void> _sendReprint(BuildContext context, LabelView? view) async {
+  /// Which of the shop's stickers this label prints with.
+  StickerUse get _use => switch (entry.kind) {
+    LabelTargetKind.secondHand => StickerUse.secondHand,
+    LabelTargetKind.service => StickerUse.repair,
+    _ => StickerUse.product,
+  };
+
+  Future<void> _sendReprint(
+    BuildContext context,
+    LabelView? view,
+    LabelPrintChoice choice,
+  ) async {
     final repo = context.read<LabelRepository>();
     final printer = context.read<PrintServer>();
     final messenger = ScaffoldMessenger.of(context);
@@ -259,15 +277,11 @@ class _LabelRow extends StatelessWidget {
           title: view?.title ?? '',
           subtitle: view?.subtitle ?? '',
           price: view?.price,
-          use: switch (entry.kind) {
-            LabelTargetKind.secondHand => StickerUse.secondHand,
-            LabelTargetKind.service => StickerUse.repair,
-            _ => StickerUse.product,
-          },
+          use: _use,
         );
     if (!context.mounted) return;
     final printL10n = context.l10n;
-    final result = await printer.printLabel(job);
+    final result = await printer.printLabel(job.withChoice(choice));
     if (!context.mounted) return;
     messenger.showSnackBar(
       SnackBar(

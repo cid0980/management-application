@@ -12780,4 +12780,71 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get backToSale => 'बिक्री पर वापस';
+
+  @override
+  String stkDesignN(String n) {
+    return 'डिज़ाइन $n';
+  }
+
+  @override
+  String get stkPrimary => 'मुख्य';
+
+  @override
+  String get stkDesigns => 'डिज़ाइन';
+
+  @override
+  String get stkMakePrimary => 'इसे मुख्य बनाएँ';
+
+  @override
+  String get stkPrimaryNote => 'प्रिंट करते समय दूसरा न चुनें तो हर स्टिकर इसी डिज़ाइन में छपता है।';
+
+  @override
+  String stkNotPrimaryNote(String n) {
+    return 'यह सिर्फ़ चुनने पर छपता है। डिज़ाइन $n मुख्य है।';
+  }
+
+  @override
+  String stkMadePrimary(String n) {
+    return 'डिज़ाइन $n अब मुख्य है। हर फ़ोन इसे छापेगा।';
+  }
+
+  @override
+  String stkPrintsWith(String n) {
+    return '4 में से डिज़ाइन $n छपता है';
+  }
+
+  @override
+  String get stkPrintSheetTitle => 'स्टिकर प्रिंट करें';
+
+  @override
+  String get stkCopies => 'कॉपी';
+
+  @override
+  String get stkOneCopy => '1 स्टिकर';
+
+  @override
+  String stkManyCopies(String n) {
+    return '$n स्टिकर, सब पर एक ही नंबर';
+  }
+
+  @override
+  String get stkPrintButton => 'प्रिंट करें';
+
+  @override
+  String get stkOneLess => 'एक कम';
+
+  @override
+  String get stkOneMore => 'एक और';
+
+  @override
+  String get stkNotPrinted => 'स्टिकर प्रिंट नहीं हुआ';
+
+  @override
+  String get stkForEveryoneToPick => 'दुकान का हर फ़ोन यह डिज़ाइन चुन सकता है';
+
+  @override
+  String get stkSavedPick => 'सेव हो गया। हर फ़ोन अब यह डिज़ाइन चुन सकता है।';
+
+  @override
+  String get stkSwitchTitle => 'बिना सेव किए दूसरा डिज़ाइन खोलें?';
 }

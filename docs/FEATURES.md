@@ -323,7 +323,7 @@ and dates.
 - **Scanning an IMEI in a form fills brand and model:** on Take in a repair and
   in Buy phone's IMEI box, from the shop's own records first, then the model
   table, into empty boxes only.
-- **Sticker editor:** a design each for products, used phones and repairs. Add
+- **Sticker editor:** four designs each for products, used phones and repairs. Add
   text, barcode, QR code, lines, boxes and the shop's logo.
 - **Label printers:** Bluetooth printers, including Seznik PSF-20, Seznik Josh
   and NIIMBOT B1.
@@ -338,6 +338,19 @@ and dates.
   says why; a failed reprint count never stops the sticker; on a slow line a
   number kept on the phone is used after 6 seconds, and the shop's phone
   number and logo are waited for 4 seconds at most.
+- **Four designs for each sticker, and copies (24 Dec):** the product,
+  second-hand phone and repair stickers each have four designs. Design 1 is
+  the sticker the shop already had; designs 2 to 4 start as ready layouts the
+  same size, and each is changed and saved on its own in Settings › Sticker
+  label design (the row of four on top of the editor). One is marked
+  Primary ("Make this the primary"); the list shows "Prints design N of 4".
+  Every place that prints a record's sticker (repair page, phone page,
+  product page, Buy phone's Save & print, the labels list) first opens a
+  sheet: the four designs with the primary already picked, and Copies (1 to
+  10, with − and +). Print straight away prints the primary once, as before.
+  Every copy has the same sticker number. Closing the sheet prints nothing
+  (on Save & print the phone is still saved). The printer test and the
+  editor's test print stay one copy of what is shown.
 
 ### Printing
 

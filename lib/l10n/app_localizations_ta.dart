@@ -12977,4 +12977,71 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get backToSale => 'விற்பனைக்குத் திரும்பு';
+
+  @override
+  String stkDesignN(String n) {
+    return 'வடிவம் $n';
+  }
+
+  @override
+  String get stkPrimary => 'முதன்மை';
+
+  @override
+  String get stkDesigns => 'வடிவங்கள்';
+
+  @override
+  String get stkMakePrimary => 'இதை முதன்மையாக்கு';
+
+  @override
+  String get stkPrimaryNote => 'அச்சிடும்போது வேறொன்றைத் தேர்ந்தெடுக்காவிட்டால் ஒவ்வொரு ஸ்டிக்கரும் இந்த வடிவத்தில் அச்சாகும்.';
+
+  @override
+  String stkNotPrimaryNote(String n) {
+    return 'தேர்ந்தெடுத்தால் மட்டுமே இது அச்சாகும். வடிவம் $n முதன்மை.';
+  }
+
+  @override
+  String stkMadePrimary(String n) {
+    return 'வடிவம் $n இப்போது முதன்மை. ஒவ்வொரு போனும் இதை அச்சிடும்.';
+  }
+
+  @override
+  String stkPrintsWith(String n) {
+    return '4-இல் வடிவம் $n அச்சாகிறது';
+  }
+
+  @override
+  String get stkPrintSheetTitle => 'ஸ்டிக்கர் அச்சிடு';
+
+  @override
+  String get stkCopies => 'நகல்கள்';
+
+  @override
+  String get stkOneCopy => '1 ஸ்டிக்கர்';
+
+  @override
+  String stkManyCopies(String n) {
+    return '$n ஸ்டிக்கர்கள், எல்லாம் ஒரே எண்ணுடன்';
+  }
+
+  @override
+  String get stkPrintButton => 'அச்சிடு';
+
+  @override
+  String get stkOneLess => 'ஒன்று குறை';
+
+  @override
+  String get stkOneMore => 'ஒன்று கூட்டு';
+
+  @override
+  String get stkNotPrinted => 'ஸ்டிக்கர் அச்சிடவில்லை';
+
+  @override
+  String get stkForEveryoneToPick => 'கடையின் ஒவ்வொரு போனும் இந்த வடிவத்தைத் தேர்ந்தெடுக்கலாம்';
+
+  @override
+  String get stkSavedPick => 'சேமித்தது. ஒவ்வொரு போனும் இப்போது இந்த வடிவத்தைத் தேர்ந்தெடுக்கலாம்.';
+
+  @override
+  String get stkSwitchTitle => 'சேமிக்காமல் வேறு வடிவத்தைத் திறக்கவா?';
 }

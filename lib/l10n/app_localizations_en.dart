@@ -13032,4 +13032,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backToSale => 'Back to the sale';
+
+  @override
+  String stkDesignN(String n) {
+    return 'Design $n';
+  }
+
+  @override
+  String get stkPrimary => 'Primary';
+
+  @override
+  String get stkDesigns => 'Designs';
+
+  @override
+  String get stkMakePrimary => 'Make this the primary';
+
+  @override
+  String get stkPrimaryNote => 'Every sticker prints with this design unless you pick another when printing.';
+
+  @override
+  String stkNotPrimaryNote(String n) {
+    return 'This one prints only when you pick it. Design $n is the primary.';
+  }
+
+  @override
+  String stkMadePrimary(String n) {
+    return 'Design $n is now the primary. Every phone prints it.';
+  }
+
+  @override
+  String stkPrintsWith(String n) {
+    return 'Prints design $n of 4';
+  }
+
+  @override
+  String get stkPrintSheetTitle => 'Print sticker';
+
+  @override
+  String get stkCopies => 'Copies';
+
+  @override
+  String get stkOneCopy => '1 sticker';
+
+  @override
+  String stkManyCopies(String n) {
+    return '$n stickers, all with the same number';
+  }
+
+  @override
+  String get stkPrintButton => 'Print';
+
+  @override
+  String get stkOneLess => 'One less';
+
+  @override
+  String get stkOneMore => 'One more';
+
+  @override
+  String get stkNotPrinted => 'sticker not printed';
+
+  @override
+  String get stkForEveryoneToPick => 'Every phone in the shop can pick this design';
+
+  @override
+  String get stkSavedPick => 'Saved. Every phone can now pick this design.';
+
+  @override
+  String get stkSwitchTitle => 'Open another design without saving?';
 }

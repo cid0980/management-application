@@ -13,6 +13,10 @@
 /// (owner, 2026-12-24: the shop said page prints do not work, test prints
 /// do). Every outcome now comes back as something the page says.
 ///
+/// **Which design, how many copies** (owner, 2026-12-24): [choice], asked
+/// first on the page (`label_print_sheet.dart`). Every copy has the same
+/// number.
+///
 /// **The reprint count never holds up the sticker.** It is bookkeeping; it
 /// is sent after the sticker, and a refusal is only logged.
 library;
@@ -63,6 +67,7 @@ Future<RecordLabelResult> sendRecordLabel({
   required String recordId,
   required String lang,
   required LabelPrintJob Function(LabelEntry entry, LabelView? view) job,
+  LabelPrintChoice choice = const LabelPrintChoice(),
 }) async {
   final LabelAssignment assignment;
   try {
@@ -87,7 +92,7 @@ Future<RecordLabelResult> sendRecordLabel({
   PrintResult? result;
   if (printer != null) {
     try {
-      result = await printer.printLabel(job(entry, view));
+      result = await printer.printLabel(job(entry, view).withChoice(choice));
     } catch (e) {
       debugPrint('label ${entry.number} print: $e');
       result = PrintResult.failed(ruleTextIn(lang, plainError(e)));

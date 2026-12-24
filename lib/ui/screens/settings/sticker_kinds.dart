@@ -3,7 +3,9 @@
 /// Settings › Sticker label design opens on a list: the product sticker, the
 /// second-hand phone sticker and the repair sticker, each with a small
 /// picture of how it prints now. Tapping one opens its own editor
-/// (`sticker_editor.dart`); each is designed and saved on its own.
+/// (`sticker_editor.dart`); each is designed and saved on its own. Each has
+/// four designs; the small picture is the primary one, the one every print
+/// uses unless another is picked (`label_print_sheet.dart`).
 library;
 
 import 'dart:ui' as ui;
@@ -22,6 +24,7 @@ import '../../../domain/printing/sticker_layout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/green_white.dart';
 
 /// Where the editor for [use] lives.
 String stickerEditorPath(StickerUse use) =>
@@ -223,6 +226,19 @@ class _StickerKindsPageState extends State<StickerKindsPage> {
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppTheme.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    // Which of the four designs every print uses.
+                    Text(
+                      l10n.stkPrintsWith(
+                        '${(store?.stickerPrimary(use) ?? 0) + 1}',
+                      ),
+                      key: Key('stk-kind-primary-${use.name}'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: GreenWhite.greenInk,
                       ),
                     ),
                   ],

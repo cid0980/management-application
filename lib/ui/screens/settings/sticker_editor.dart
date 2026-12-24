@@ -5,6 +5,11 @@
 /// dark bar over the picked part. "+ Add" brings text filled in at printing,
 /// the owner's own words, a barcode or QR code, lines and boxes.
 ///
+/// Each sticker has four designs (owner, 2026-12-24): the row on top opens
+/// one, each is saved on its own, and "Make this the primary" sets the one
+/// every print uses unless another is picked when printing
+/// (`label_print_sheet.dart`). The page opens on the primary.
+///
 /// Nothing reaches the other phones until "Save for everyone". The picture
 /// here is drawn by the same code as the printed sticker
 /// (`sticker_render.dart`), so it is exactly what every printer prints.
@@ -40,6 +45,7 @@ import '../../widgets/busy.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/page_buttons.dart';
+import '../../widgets/label_print_sheet.dart' show StickerDesignStrip;
 
 const _sel = Color(0xFF3D9A1F);
 const _guide = Color(0xFFE0457B);
@@ -83,6 +89,11 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   String? _selId;
   bool _saving = false;
   bool _ready = false;
+
+  /// Which of the sticker's four designs is open (0 to 3); the primary at
+  /// first.
+  int _design = 0;
+  bool _designSet = false;
 
   // A drag in progress.
   _Drag _drag = _Drag.none;
@@ -184,8 +195,13 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   }
 
   void _load() {
+    final store = _store;
+    if (!_designSet && store != null) {
+      _designSet = true;
+      _design = store.stickerPrimary(widget.use);
+    }
     final layout =
-        _store?.sticker(widget.use) ??
+        store?.stickerDesign(widget.use, _design) ??
         (widget.use == StickerUse.repair
             ? StickerLayout.standardRepair()
             : StickerLayout.standard());
@@ -248,17 +264,113 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     try {
-      await store.saveSticker(_draft, use: widget.use);
+      await store.saveSticker(_draft, use: widget.use, design: _design);
       if (!mounted) return;
       setState(() {
         _saved = _draft;
         _undo.clear();
         _redo.clear();
       });
-      messenger.showSnackBar(SnackBar(content: Text(l10n.stkSaved)));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(_isPrimary ? l10n.stkSaved : l10n.stkSavedPick),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  bool get _isPrimary =>
+      _store == null || _store!.stickerPrimary(widget.use) == _design;
+
+  /// Opens design [i]; unsaved changes to the open one are thrown away only
+  /// when the owner says so.
+  Future<void> _openDesign(int i) async {
+    if (i == _design || _saving) return;
+    if (_dirty) {
+      final l10n = context.l10n;
+      final go = await confirmSheet(
+        context,
+        title: l10n.stkSwitchTitle,
+        body: l10n.stkLeaveBody,
+        yes: l10n.stkThrowAway,
+        no: l10n.stkKeepEditing,
+      );
+      if (!go || !mounted) return;
+    }
+    setState(() {
+      _design = i;
+      _undo.clear();
+      _redo.clear();
+      _selId = null;
+      _load();
+    });
+  }
+
+  /// Every print uses the open design from now on, on every phone.
+  Future<void> _makePrimary() async {
+    final store = _store;
+    if (store == null || _saving) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await store.setStickerPrimary(widget.use, _design);
+    if (!mounted) return;
+    setState(() {});
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.stkMadePrimary('${_design + 1}'))),
+    );
+  }
+
+  /// The four designs on top, the open one outlined, and what the open one
+  /// is for: the primary prints every time, the others when picked.
+  List<Widget> _designs(AppLocalizations l10n) {
+    final store = _store;
+    if (store == null) return const [];
+    final primary = store.stickerPrimary(widget.use);
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
+        child: Text(
+          l10n.stkDesigns,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ),
+      StickerDesignStrip(
+        key: const Key('stk-designs'),
+        store: store,
+        use: widget.use,
+        picked: _design,
+        onPicked: _openDesign,
+        shopName: _shopName(),
+        drafts: _dirty ? {_design: _draft} : const {},
+      ),
+      const SizedBox(height: 8),
+      UnderBox(
+        after: 12,
+        action: _isPrimary
+            ? null
+            : BoxAction(
+                key: const Key('stk-make-primary'),
+                icon: SolarIconsOutline.checkCircle,
+                label: l10n.stkMakePrimary,
+                onPressed: _makePrimary,
+              ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text(
+            _isPrimary
+                ? l10n.stkPrimaryNote
+                : l10n.stkNotPrimaryNote('${primary + 1}'),
+            key: const Key('stk-design-note'),
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 
   Future<void> _printTest() async {
@@ -892,6 +1004,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
     physics: _scrollPhysics,
     children: [
+      ..._designs(l10n),
       _topRow(l10n),
       const SizedBox(height: 6),
       _canvas(l10n, maxStickerH: (box.maxHeight * 0.36).clamp(140, 320)),
@@ -940,7 +1053,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       else
         Expanded(
           child: Text(
-            l10n.stkForEveryone,
+            _isPrimary ? l10n.stkForEveryone : l10n.stkForEveryoneToPick,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),

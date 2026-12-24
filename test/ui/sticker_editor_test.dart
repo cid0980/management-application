@@ -380,4 +380,71 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // Owner, 2026-12-24: four designs for each sticker, one the primary.
+  testWidgets('the editor opens the primary, and each design saves apart', (
+    tester,
+  ) async {
+    final store = await _pump(
+      tester,
+      page: const StickerEditorPage(use: StickerUse.repair),
+    );
+    for (var i = 0; i < kStickerDesigns; i++) {
+      expect(find.byKey(Key('stk-design-$i')), findsOneWidget);
+    }
+    expect(find.text('Primary'), findsOneWidget);
+    expect(find.byKey(const Key('stk-make-primary')), findsNothing);
+    final first = store.sticker(StickerUse.repair).encode();
+
+    await _tap(tester, const Key('stk-design-2'));
+    expect(find.byKey(const Key('stk-make-primary')), findsOneWidget);
+    expect(
+      find.text(
+        'This one prints only when you pick it. Design 1 is the primary.',
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-customerPhone'));
+    await _tap(tester, const Key('stk-save'));
+    expect(store.stickerSavedFor(StickerUse.repair, design: 2), isTrue);
+    expect(store.stickerSavedFor(StickerUse.repair), isFalse);
+    // Design 1 still prints.
+    expect(store.sticker(StickerUse.repair).encode(), first);
+
+    await _tap(tester, const Key('stk-make-primary'));
+    expect(store.stickerPrimary(StickerUse.repair), 2);
+    expect(
+      store.sticker(StickerUse.repair).items.map((i) => i.field),
+      contains(StickerField.customerPhone),
+    );
+    expect(find.byKey(const Key('stk-make-primary')), findsNothing);
+  });
+
+  testWidgets('opening another design with changes asks first', (
+    tester,
+  ) async {
+    final store = await _pump(tester);
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-qr'));
+    await _tap(tester, const Key('stk-design-1'));
+    expect(find.text('Open another design without saving?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('stk-unsaved')), findsOneWidget);
+    await _tap(tester, const Key('stk-design-1'));
+    await tester.tap(find.text('Throw away changes'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('stk-unsaved')), findsNothing);
+    expect(find.byKey(const Key('stk-make-primary')), findsOneWidget);
+    expect(store.stickerSaved, isFalse);
+  });
+
+  testWidgets('the sticker list says which design prints', (tester) async {
+    final store = await _pump(tester, page: const StickerKindsPage());
+    expect(find.text('Prints design 1 of 4'), findsNWidgets(3));
+    await store.setStickerPrimary(StickerUse.secondHand, 3);
+    await tester.pumpAndSettle();
+    expect(find.text('Prints design 4 of 4'), findsOneWidget);
+  });
 }

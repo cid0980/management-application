@@ -75,6 +75,8 @@ import '../../../data/label_repository.dart';
 import '../../../data/print_server.dart';
 import '../../../domain/labels/label_target.dart';
 import '../../widgets/busy.dart';
+import '../../widgets/label_print_sheet.dart';
+import '../../../domain/printing/sticker_layout.dart';
 import '../../../data/settings_repository.dart';
 import '../../widgets/contact_buttons.dart';
 import '../ratings/rating_button.dart';
@@ -937,14 +939,23 @@ class _Actions extends StatelessWidget {
 
   /// The repair sticker: the job keeps one label number, so printing again
   /// reprints the same sticker rather than taking a new number.
-  Future<void> _sticker(BuildContext context) => whileBusy(
-    context,
-    _sendSticker(context),
-    label: context.l10n.printingNow,
-    onCancel: () {},
-  );
+  /// Which design and how many copies are asked first; closing that sheet
+  /// prints nothing.
+  Future<void> _sticker(BuildContext context) async {
+    final choice = await pickLabelPrint(context, StickerUse.repair);
+    if (choice == null || !context.mounted) return;
+    await whileBusy(
+      context,
+      _sendSticker(context, choice),
+      label: context.l10n.printingNow,
+      onCancel: () {},
+    );
+  }
 
-  Future<void> _sendSticker(BuildContext context) async {
+  Future<void> _sendSticker(
+    BuildContext context,
+    LabelPrintChoice choice,
+  ) async {
     final labels = context.read<LabelRepository>();
     final printer = context.read<PrintServer>();
     final messenger = ScaffoldMessenger.of(context);
@@ -958,6 +969,7 @@ class _Actions extends StatelessWidget {
       recordId: order.id,
       lang: lang,
       job: (entry, _) => LabelPrintJob.repair(order, number: entry.number),
+      choice: choice,
     );
     messenger.showSnackBar(
       SnackBar(content: Text(recordLabelMessage(l10n, result))),

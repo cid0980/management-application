@@ -4,7 +4,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/print_server.dart';
+import 'package:fm_shop/domain/labels/label_target.dart';
+import 'package:fm_shop/ui/widgets/record_label.dart';
 import 'package:fm_shop/data/printing/label_printer_prefs.dart';
 import 'package:fm_shop/data/printing/print_look_store.dart';
 import 'package:fm_shop/data/printing/sticker_render.dart';
@@ -96,6 +99,155 @@ void main() {
       expect(store.sticker(StickerUse.repair).widthMm, 40);
       expect(store.stickerSavedAt(StickerUse.repair), at);
       expect(store.stickerSavedAt(), isNull);
+    });
+  });
+
+  // Owner, 2026-12-24: four designs for each sticker, one marked primary,
+  // and copies when printing.
+  group('four designs for each sticker', () {
+    test('a saved sticker becomes design 1, the primary', () async {
+      final store = await _store();
+      await store.saveSticker(
+        StickerLayout.standardRepair(40, 30),
+        use: StickerUse.repair,
+      );
+      expect(store.stickerPrimary(StickerUse.repair), 0);
+      expect(
+        store.stickerDesign(StickerUse.repair, 0).encode(),
+        store.sticker(StickerUse.repair).encode(),
+      );
+      expect(store.sticker(StickerUse.repair).widthMm, 40);
+    });
+
+    test('designs 2 to 4 start ready, the size of design 1, and scan', () async {
+      final store = await _store();
+      await store.saveSticker(StickerLayout.standard(50, 25));
+      for (final use in StickerUse.values) {
+        final first = store.stickerDesign(use, 0);
+        final seen = <String>{first.encode()};
+        for (var d = 1; d < kStickerDesigns; d++) {
+          final l = store.stickerDesign(use, d);
+          expect(l.widthMm, first.widthMm, reason: '${use.name} $d');
+          expect(l.heightMm, first.heightMm, reason: '${use.name} $d');
+          expect(
+            l.drawn.any((i) => i.isCode),
+            isTrue,
+            reason: '${use.name} design ${d + 1} has a code to scan',
+          );
+          for (final i in l.items) {
+            expect(i.x + i.w, lessThanOrEqualTo(l.widthMm + 0.01));
+            expect(i.y + i.h, lessThanOrEqualTo(l.heightMm + 0.01));
+          }
+          expect(seen.add(l.encode()), isTrue, reason: 'all four differ');
+        }
+      }
+    });
+
+    test('saving design 3 leaves design 1 printing', () async {
+      final store = await _store();
+      final before = store.sticker(StickerUse.secondHand).encode();
+      await store.saveSticker(
+        StickerLayout.standard(58, 40),
+        use: StickerUse.secondHand,
+        design: 2,
+      );
+      expect(store.stickerSavedFor(StickerUse.secondHand, design: 2), isTrue);
+      expect(store.stickerSavedFor(StickerUse.secondHand), isFalse);
+      expect(store.sticker(StickerUse.secondHand).encode(), before);
+      expect(store.stickerDesign(StickerUse.secondHand, 2).widthMm, 58);
+    });
+
+    test('the primary is what every print uses, with its own date', () async {
+      final store = await _store();
+      final at = DateTime(2026, 12, 24, 9);
+      await store.saveSticker(
+        StickerLayout.standard(58, 40),
+        use: StickerUse.product,
+        design: 1,
+        now: at,
+      );
+      expect(store.stickerSavedAt(StickerUse.product), isNull);
+      await store.setStickerPrimary(StickerUse.product, 1);
+      expect(store.stickerPrimary(StickerUse.product), 1);
+      expect(store.sticker().widthMm, 58);
+      expect(store.stickerSavedAt(StickerUse.product), at);
+      // The other stickers keep their own primary.
+      expect(store.stickerPrimary(StickerUse.repair), 0);
+    });
+
+    test('a primary out of range falls back to design 1', () async {
+      SharedPreferences.setMockInitialValues({'print.sticker.primary': 9});
+      final store = PrintLookStore(await SharedPreferences.getInstance());
+      expect(store.stickerPrimary(StickerUse.product), 0);
+    });
+
+    test('a print prints the picked design, in copies, one number', () async {
+      final bt = RecordingPrintServer();
+      final printer = ShopPrintServer(
+        prefs: await _prefs(),
+        bluetooth: bt,
+        sticker: (_) => StickerLayout.standard(50, 25),
+        stickerDesign: (use, d) => StickerLayout.standard(40 + d * 4, 30),
+      );
+      await printer.printLabel(
+        const LabelPrintJob(
+          number: 7,
+          title: 'x',
+        ).withChoice(const LabelPrintChoice(design: 2, copies: 3)),
+      );
+      await printer.printLabel(
+        const LabelPrintJob(
+          number: 8,
+          title: 'y',
+        ).withChoice(const LabelPrintChoice()),
+      );
+      expect(bt.jobs[0].layout.widthMm, 48);
+      expect(bt.jobs[0].copies, 3);
+      expect(bt.jobs[0].number, 7);
+      expect(bt.jobs[0].toJson()['copies'], 3);
+      // Nothing picked: the primary, once.
+      expect(bt.jobs[1].layout.widthMm, 50);
+      expect(bt.jobs[1].copies, 1);
+    });
+
+    test('a record\'s sticker: copies of one number, the picked design', () async {
+      final labels = InMemoryLabelStore(
+        targets: {
+          LabelTargetKind.product: LabelTargetBinding(
+            snapshot: (_) => const {},
+            attach: (_, _) async => null,
+          ),
+        },
+      );
+      addTearDown(labels.dispose);
+      final bt = RecordingPrintServer();
+      final r = await sendRecordLabel(
+        labels: labels,
+        printer: bt,
+        kind: LabelTargetKind.product,
+        recordId: 'p1',
+        lang: 'en',
+        job: (entry, _) => LabelPrintJob(number: entry.number, title: 'x'),
+        choice: const LabelPrintChoice(design: 1, copies: 4),
+      );
+      expect(r.sent, isTrue);
+      expect(bt.jobs.single.number, r.number);
+      expect(bt.jobs.single.copies, 4);
+      expect(bt.jobs.single.stickerDesign, 1);
+      // One label in the registry, not four.
+      expect(labels.entries, hasLength(1));
+    });
+
+    test('copies stay between 1 and 10', () {
+      expect(const LabelPrintChoice(copies: 0).safeCopies, 1);
+      expect(const LabelPrintChoice(copies: 40).safeCopies, 10);
+      final job = const LabelPrintJob(
+        number: 1,
+        title: 'x',
+        use: StickerUse.repair,
+      ).withChoice(const LabelPrintChoice(copies: 40));
+      expect(job.copies, 10);
+      expect(job.use, StickerUse.repair);
     });
   });
 

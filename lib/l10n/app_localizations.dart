@@ -21793,6 +21793,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the sale'**
   String get backToSale;
+
+  /// No description provided for @stkDesignN.
+  ///
+  /// In en, this message translates to:
+  /// **'Design {n}'**
+  String stkDesignN(String n);
+
+  /// No description provided for @stkPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get stkPrimary;
+
+  /// No description provided for @stkDesigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Designs'**
+  String get stkDesigns;
+
+  /// No description provided for @stkMakePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this the primary'**
+  String get stkMakePrimary;
+
+  /// No description provided for @stkPrimaryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every sticker prints with this design unless you pick another when printing.'**
+  String get stkPrimaryNote;
+
+  /// No description provided for @stkNotPrimaryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This one prints only when you pick it. Design {n} is the primary.'**
+  String stkNotPrimaryNote(String n);
+
+  /// No description provided for @stkMadePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Design {n} is now the primary. Every phone prints it.'**
+  String stkMadePrimary(String n);
+
+  /// No description provided for @stkPrintsWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints design {n} of 4'**
+  String stkPrintsWith(String n);
+
+  /// No description provided for @stkPrintSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Print sticker'**
+  String get stkPrintSheetTitle;
+
+  /// No description provided for @stkCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies'**
+  String get stkCopies;
+
+  /// No description provided for @stkOneCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'1 sticker'**
+  String get stkOneCopy;
+
+  /// No description provided for @stkManyCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} stickers, all with the same number'**
+  String stkManyCopies(String n);
+
+  /// No description provided for @stkPrintButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get stkPrintButton;
+
+  /// No description provided for @stkOneLess.
+  ///
+  /// In en, this message translates to:
+  /// **'One less'**
+  String get stkOneLess;
+
+  /// No description provided for @stkOneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One more'**
+  String get stkOneMore;
+
+  /// No description provided for @stkNotPrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'sticker not printed'**
+  String get stkNotPrinted;
+
+  /// No description provided for @stkForEveryoneToPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Every phone in the shop can pick this design'**
+  String get stkForEveryoneToPick;
+
+  /// No description provided for @stkSavedPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Every phone can now pick this design.'**
+  String get stkSavedPick;
+
+  /// No description provided for @stkSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open another design without saving?'**
+  String get stkSwitchTitle;
 }
 
 class _AppLocalizationsDelegate

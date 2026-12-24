@@ -109,6 +109,8 @@ import '../../../domain/settings/model_choices.dart';
 import '../../widgets/model_records.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
+import '../../widgets/label_print_sheet.dart';
+import '../../../domain/printing/sticker_layout.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/date_sheet.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
@@ -1980,8 +1982,18 @@ class _PurchaseFormState extends State<PurchaseForm>
 
     if (!mounted) return;
     var said = l10n.savedNamed(stored.title);
+    // Which design and how many copies, asked once the phone is saved.
+    // Closing that sheet keeps the phone saved and prints nothing; the
+    // sticker can be printed from the phone's page.
+    LabelPrintChoice? choice;
     if (printLabel && labels != null) {
+      choice = await pickLabelPrint(context, StickerUse.secondHand);
+      if (!mounted) return;
+      if (choice == null) said = '$said · ${l10n.stkNotPrinted}';
+    }
+    if (printLabel && labels != null && choice != null) {
       final lang = Localizations.localeOf(context).languageCode;
+      final picked = choice;
       // "Printing…" over the form while the number is minted and sent.
       said = await whileBusy(
         context,
@@ -1997,6 +2009,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             lang: lang,
             job: (entry, _) =>
                 LabelPrintJob.phone(stored, number: entry.number),
+            choice: picked,
           );
           final number = r.number;
           if (number == null) return '$said · ${r.refused}';

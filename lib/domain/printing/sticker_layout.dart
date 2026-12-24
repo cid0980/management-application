@@ -646,6 +646,113 @@ class StickerLayout {
   }
 }
 
+/// HOW MANY DESIGNS EACH STICKER HAS (owner, 2026-12-24: "four design that
+/// can be used inside each one. And default is primary one and we can choose
+/// the other three"). Design 1 is what each sticker always had, so a shop's
+/// saved sticker stays as it was; whichever is marked primary prints unless
+/// another is picked when printing.
+const int kStickerDesigns = 4;
+
+/// Design [design] (1 to 3) of [use]'s sticker before the owner changes it:
+/// a different arrangement of the same parts, [w] x [h] mm like design 1 so
+/// it fits the roll already in the printer. Every one keeps the label
+/// number in a barcode or QR code, so a printed sticker always scans.
+StickerLayout readyStickerDesign(
+  StickerUse use,
+  int design,
+  double w,
+  double h,
+) {
+  if (use == StickerUse.repair) {
+    return switch (design) {
+      1 => StickerLayout.stacked(w, h, [
+        StickerField.number,
+        StickerField.customer,
+        StickerField.customerPhone,
+        null,
+      ]),
+      2 => StickerLayout.stacked(w, h, [
+        StickerField.device,
+        StickerField.problem,
+        null,
+        StickerField.due,
+      ]),
+      _ => _textBesideQr(w, h, [
+        (StickerField.number, 1.4, true),
+        (StickerField.customer, 1, true),
+        (StickerField.device, 1, false),
+        (StickerField.due, 0.9, false),
+      ]),
+    };
+  }
+  return switch (design) {
+    1 => StickerLayout.stacked(w, h, [
+      StickerField.title,
+      StickerField.price,
+      null,
+    ], big: true),
+    2 => StickerLayout.stacked(w, h, [
+      null,
+      StickerField.number,
+      StickerField.title,
+      StickerField.price,
+    ]),
+    _ => _textBesideQr(w, h, [
+      (StickerField.title, 1.3, true),
+      (StickerField.subtitle, 0.9, false),
+      (StickerField.price, 1.5, true),
+      (StickerField.number, 0.8, false),
+    ]),
+  };
+}
+
+/// Writing in a column on the left, one under the other by its share of
+/// the room, and a QR code of the label number on the right.
+StickerLayout _textBesideQr(
+  double w,
+  double h,
+  List<(StickerField, double, bool)> parts,
+) {
+  const margin = 1.5;
+  var qr = h - margin * 2;
+  if (qr > w * 0.42) qr = w * 0.42;
+  final textW = w - qr - margin * 3;
+  final total = parts.fold<double>(0, (s, p) => s + p.$2);
+  final unit = (h - margin * 2) / (total == 0 ? 1 : total);
+  final items = <StickerItem>[];
+  var y = margin;
+  var n = 0;
+  for (final (field, share, bold) in parts) {
+    n++;
+    final room = unit * share;
+    items.add(
+      StickerItem(
+        id: 'i$n',
+        kind: StickerKind.field,
+        field: field,
+        x: margin,
+        y: y,
+        w: textW,
+        h: room,
+        fontPt: room * 0.78 / kMmPerPt,
+        bold: bold,
+      ),
+    );
+    y += room;
+  }
+  items.add(
+    StickerItem(
+      id: 'i${n + 1}',
+      kind: StickerKind.qr,
+      x: w - margin - qr,
+      y: (h - qr) / 2,
+      w: qr,
+      h: qr,
+    ),
+  );
+  return StickerLayout(widthMm: w, heightMm: h, items: items);
+}
+
 /// What one label is filled with.
 class StickerData {
   const StickerData({

@@ -503,6 +503,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     _printer = ShopPrintServer(
       prefs: _labelPrinter,
       sticker: _looks.sticker,
+      stickerDesign: _looks.stickerDesign,
       shopName: () => widget.shopName,
       // The shop's own phone number and logo, for stickers that show them.
       loadShopPhone: () async {

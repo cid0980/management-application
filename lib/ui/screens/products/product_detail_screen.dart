@@ -55,6 +55,8 @@ import '../../../l10n/display_labels.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
+import '../../widgets/label_print_sheet.dart';
+import '../../../domain/printing/sticker_layout.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/page_buttons.dart';
 
@@ -603,14 +605,20 @@ class _Actions extends StatelessWidget {
 
   /// Through the registry, which is the only thing that mints a number.
   /// "Printing…" over the screen while the label goes out.
-  Future<void> _label(BuildContext context) => whileBusy(
-    context,
-    _sendLabel(context),
-    label: context.l10n.printingNow,
-    onCancel: () {},
-  );
+  /// Which design and how many copies are asked first; closing that sheet
+  /// prints nothing.
+  Future<void> _label(BuildContext context) async {
+    final choice = await pickLabelPrint(context, StickerUse.product);
+    if (choice == null || !context.mounted) return;
+    await whileBusy(
+      context,
+      _sendLabel(context, choice),
+      label: context.l10n.printingNow,
+      onCancel: () {},
+    );
+  }
 
-  Future<void> _sendLabel(BuildContext context) async {
+  Future<void> _sendLabel(BuildContext context, LabelPrintChoice choice) async {
     final labels = context.read<LabelRepository>();
     final printer = context.read<PrintServer>();
     final messenger = ScaffoldMessenger.of(context);
@@ -629,6 +637,7 @@ class _Actions extends StatelessWidget {
         subtitle: view?.subtitle ?? '',
         price: view?.price ?? product.sellingPrice,
       ),
+      choice: choice,
     );
     messenger.showSnackBar(
       SnackBar(content: Text(recordLabelMessage(l10n, result))),

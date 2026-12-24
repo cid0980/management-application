@@ -28,6 +28,7 @@ class ShopPrintServer implements PrintServer {
     PrintServer? bluetooth,
     this.design,
     this.sticker,
+    this.stickerDesign,
     this.shopName,
     this.shopPhone,
     this.loadShopPhone,
@@ -43,6 +44,10 @@ class ShopPrintServer implements PrintServer {
   /// time.
   final LabelDesign Function()? design;
   final StickerLayout Function(StickerUse use)? sticker;
+
+  /// One of a kind's four designs, for a print that picked one other than
+  /// the primary ([LabelPrintJob.stickerDesign]).
+  final StickerLayout Function(StickerUse use, int design)? stickerDesign;
   final String Function()? shopName;
   final String Function()? shopPhone;
 
@@ -101,7 +106,10 @@ class ShopPrintServer implements PrintServer {
     var shaped = job;
     final d = design?.call();
     if (d != null) shaped = shaped.withDesign(d, shopName?.call() ?? '');
-    final s = sticker?.call(job.use);
+    final picked = job.stickerDesign;
+    final s = picked != null && stickerDesign != null
+        ? stickerDesign!(job.use, picked)
+        : sticker?.call(job.use);
     if (s != null) {
       shaped = shaped.withSticker(s, shopName: shopName?.call() ?? '');
     }
