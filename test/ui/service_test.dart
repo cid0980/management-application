@@ -1111,6 +1111,43 @@ void main() {
       expect(find.byType(SaleForm), findsOneWidget);
     });
 
+    testWidgets('No cost tapped again is taken back: the box is empty and '
+        'the bill waits for it again', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800).copyWith(rawMaterialCost: 0)],
+      );
+      await openHandOver(tester);
+      await toCosts(tester);
+      final none = find.byKey(const Key('handover-raw-none'));
+      final raw = find.byKey(const Key('handover-raw'));
+      await reveal(tester, none);
+      await tester.tap(none);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(none).selected, isTrue);
+      expect(tester.widget<TextField>(raw).controller!.text, '0');
+      // Second tap: undone.
+      await tester.tap(none);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(none).selected, isFalse);
+      expect(tester.widget<TextField>(raw).controller!.text, '');
+      await reveal(tester, find.byKey(const Key('handover-outside-none')));
+      await tester.tap(find.byKey(const Key('handover-outside-none')));
+      await tester.pumpAndSettle();
+      await pressConfirm(tester);
+      expect(find.text('Type the cost, or tap No cost'), findsOneWidget);
+      expect(find.byType(SaleForm), findsNothing);
+      // Typed now: the bill opens.
+      await reveal(tester, raw);
+      await tester.enterText(raw, '90');
+      await tester.pumpAndSettle();
+      await pressConfirm(tester);
+      expect(store.byId('a')!.rawMaterialCost, 90);
+      expect(store.byId('a')!.outsideLabourCost, 0);
+      expect(find.byType(SaleForm), findsOneWidget);
+    });
+
     testWidgets('Back on the costs goes back to the checks', (tester) async {
       await pumpService(
         tester,

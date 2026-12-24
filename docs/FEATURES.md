@@ -143,8 +143,8 @@ and dates.
   Scan checkup ticks what passed.
 - Step 2 (own screen, after Next): what the job cost, raw material and
   outside labour, typed by whoever hands it back, staff too (never the
-  profit). Both boxes are needed; "No cost" sets one to 0 on purpose.
-  Back goes back to the checks.
+  profit). Both boxes are needed; "No cost" sets one to 0 on purpose, and
+  tapped again it clears the box. Back goes back to the checks.
 - The owner can change a job's costs from More > Add or change costs at any
   time, after the bill too.
 - A repair can also be added from a new sale (Sales > New sale > Repair):

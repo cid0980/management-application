@@ -190,8 +190,9 @@ condition changes an old one, change the old one too.
   before keep their own money.
 - Hand-over costs are their own step after the checks, for everyone, staff
   included (never the profit). Make the bill waits until raw material and
-  outside labour are both filled; "No cost" sets 0 on purpose. The owner can
-  change costs later from the repair page (owner, 24 December).
+  outside labour are both filled; "No cost" sets 0 on purpose, and a second
+  tap takes it back (box empty again). The owner can change costs later
+  from the repair page (owner, 24 December).
 
 - **A phone came in that somebody asked for** (24 December): match on brand
   and series, never brand alone. About ₹2,000 either side of the budget; no
