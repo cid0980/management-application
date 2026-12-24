@@ -275,6 +275,14 @@ const Map<String, (String, String)> kRuleTranslations = {
     'முழு பில்லை விட வாலட்டிலிருந்து அதிகம்',
     'पूरे बिल से ज़्यादा वॉलेट से',
   ),
+  'The wallet and the advance come to more than the bill': (
+    'வாலட்டும் முன்பணமும் சேர்ந்து பில்லை விட அதிகம்',
+    'वॉलेट और अग्रिम मिलकर बिल से ज़्यादा हैं',
+  ),
+  'A repair on this bill is gone': (
+    'இந்த பில்லில் உள்ள ஒரு பழுது இப்போது இல்லை',
+    'इस बिल की एक मरम्मत अब नहीं है',
+  ),
   'A phone number is needed — it is how the shop finds them': (
     'போன் எண் தேவை — கடை அவர்களைக் கண்டுபிடிப்பது அதன் மூலமே',
     'फ़ोन नंबर चाहिए — दुकान इसी से उन्हें ढूँढती है',
