@@ -18,6 +18,10 @@ import 'bluetooth_label_printer.dart';
 import 'label_printer_prefs.dart';
 import '../../domain/printing/sticker_layout.dart';
 
+/// How long a sticker waits for the shop's phone number or logo before it
+/// prints with what it last had (or without them).
+const Duration kShopBitsWait = Duration(seconds: 4);
+
 class ShopPrintServer implements PrintServer {
   ShopPrintServer({
     required this.prefs,
@@ -67,7 +71,9 @@ class ShopPrintServer implements PrintServer {
     if (now.isNotEmpty || loadShopPhone == null) return now;
     if (_fresh(_phone?.$1)) return _phone!.$2;
     try {
-      final v = await loadShopPhone!();
+      // Never long: a test print does not ask, and a page print must not
+      // sit on "Printing…" over a slow line for a phone number.
+      final v = await loadShopPhone!().timeout(kShopBitsWait);
       _phone = (_clock(), v);
       return v;
     } catch (_) {
@@ -80,7 +86,7 @@ class ShopPrintServer implements PrintServer {
     if (loadLogo == null) return null;
     if (_fresh(_logo?.$1)) return _logo!.$2;
     try {
-      final v = await loadLogo!();
+      final v = await loadLogo!().timeout(kShopBitsWait);
       _logo = (_clock(), v);
       return v;
     } catch (_) {

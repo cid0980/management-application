@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -227,6 +228,32 @@ void main() {
         const LabelPrintJob(number: 1, title: 'x'),
       );
       expect(r.sent, isTrue);
+      expect(bt.jobs.single.data().shopPhone, '');
+    });
+
+    // Page prints ask for the shop's phone and logo; test prints do not. On
+    // a slow line the ask never ended and the page sat on "Printing…"
+    // (owner, 2026-12-24).
+    testWidgets('a phone number or logo that never comes: the label prints '
+        'anyway, soon', (tester) async {
+      final bt = RecordingPrintServer();
+      final printer = ShopPrintServer(
+        prefs: await _prefs(),
+        bluetooth: bt,
+        sticker: (_) =>
+            StickerLayout.standard().added(_phonePart).added(_logoPart),
+        loadShopPhone: () => Completer<String>().future,
+        loadLogo: () => Completer<Uint8List?>().future,
+      );
+      PrintResult? r;
+      unawaited(
+        printer
+            .printLabel(const LabelPrintJob(number: 1, title: 'x'))
+            .then((v) => r = v),
+      );
+      await tester.pump(kShopBitsWait * 2 + const Duration(seconds: 1));
+      expect(r?.sent, isTrue);
+      expect(bt.jobs.single.number, 1);
       expect(bt.jobs.single.data().shopPhone, '');
     });
   });

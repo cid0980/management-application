@@ -10,6 +10,7 @@ import 'package:fm_shop/app/checkup_watch.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
+import 'package:fm_shop/data/offline_write.dart';
 import 'package:fm_shop/data/photo_uploader.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/settings_repository.dart';
@@ -55,6 +56,7 @@ Future<InMemorySecondHandStore> pumpForm(
   CheckupWatch? laptop,
   Locale? locale,
   Role role = Role.admin,
+  bool labelsRefuse = false,
 }) async {
   // Tall enough that a whole step is laid out at once. The ListView builds
   // lazily, so scrolling between fields would only test the scroll.
@@ -81,14 +83,15 @@ Future<InMemorySecondHandStore> pumpForm(
   );
   addTearDown(customers.dispose);
   lastCustomers = customers;
-  final labels = InMemoryLabelStore(
-    targets: {
-      LabelTargetKind.secondHand: LabelTargetBinding(
-        snapshot: store.labelSnapshot,
-        attach: (id, number) => store.attachLabel(id, number),
-      ),
-    },
-  );
+  final targets = {
+    LabelTargetKind.secondHand: LabelTargetBinding(
+      snapshot: store.labelSnapshot,
+      attach: (id, number) => store.attachLabel(id, number),
+    ),
+  };
+  final labels = labelsRefuse
+      ? _NoNumberLabels(targets: targets)
+      : InMemoryLabelStore(targets: targets);
   addTearDown(labels.dispose);
   lastPrinter = RecordingPrintServer();
   final service = InMemoryServiceStore(seed: const []);
@@ -484,6 +487,19 @@ void main() {
       expect(store.devices.single.labelNumber, isNotNull);
       expect(lastPrinter.jobs, hasLength(1));
       expect(lastPrinter.jobs.single.number, store.devices.single.labelNumber);
+    });
+
+    // The shop (24 Dec): Save & print printed nothing and said nothing when
+    // the sticker number could not be given; the form stayed open.
+    testWidgets('Save & print with no number to give: the phone is saved, '
+        'and why there is no label is said', (tester) async {
+      final store = await pumpForm(tester, labelsRefuse: true);
+      await fillValid(tester);
+      await tapText(tester, 'Save & print label');
+
+      expect(store.devices, hasLength(1));
+      expect(lastPrinter.jobs, isEmpty);
+      expect(find.textContaining(kNeedsInternetLabel), findsOneWidget);
     });
 
     Finder aFault() => find
@@ -3020,4 +3036,14 @@ void main() {
       .controller!
       .text;
   return (text('line'), text('city'), text('pincode'));
+}
+
+/// A label registry with no number to give: no internet, none kept on the
+/// phone.
+class _NoNumberLabels extends InMemoryLabelStore {
+  _NoNumberLabels({required super.targets});
+
+  @override
+  Future<LabelAssignment> assign(LabelTargetKind kind, String recordId) async =>
+      throw const NeedsInternet(kNeedsInternetLabel);
 }

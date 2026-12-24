@@ -30,9 +30,9 @@ import '../../../app/nav.dart';
 import '../../../data/label_repository.dart';
 import '../../widgets/fact_icons.dart';
 import '../../widgets/more_sheet.dart';
+import '../../widgets/record_label.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../domain/inventory/stock_list.dart';
-import '../../widgets/print_errors.dart';
 import '../../widgets/empty_state.dart';
 import '../../../data/print_server.dart';
 import '../../../data/second_hand_repository.dart';
@@ -753,32 +753,16 @@ class _Actions extends StatelessWidget {
     final labels = context.read<LabelRepository>();
     final printer = context.read<PrintServer>();
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
-
-    final LabelAssignment assignment;
-    try {
-      assignment = await labels.assign(LabelTargetKind.secondHand, device.id);
-    } on NeedsInternet catch (e) {
-      // No label numbers kept on this phone and no internet to get one.
-      messenger.showSnackBar(
-        SnackBar(content: Text(ruleTextIn(lang, e.message))),
-      );
-      return;
-    }
-    if (!assignment.ok) {
-      messenger.showSnackBar(SnackBar(content: Text(assignment.error!)));
-      return;
-    }
-    final entry = assignment.entry!;
-    if (assignment.alreadyLabelled) {
-      await labels.markReprinted(entry.number);
-    }
-
-    final view = labels.resolve(entry.number);
-    if (!context.mounted) return;
-    final printL10n = context.l10n;
-    final result = await printer.printLabel(
-      LabelPrintJob.phone(
+    // Never silent: a number that could not be given is said (record_label).
+    final result = await sendRecordLabel(
+      labels: labels,
+      printer: printer,
+      kind: LabelTargetKind.secondHand,
+      recordId: device.id,
+      lang: lang,
+      job: (entry, view) => LabelPrintJob.phone(
         device,
         number: entry.number,
         title: view?.title,
@@ -786,22 +770,8 @@ class _Actions extends StatelessWidget {
         price: view?.price,
       ),
     );
-
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          result.sent
-              ? assignment.alreadyLabelled
-                    ? printL10n.labelSentAgain('${entry.number}')
-                    : printL10n.labelAssignedSent('${entry.number}')
-              // The number is assigned either way: a failed print is not a failed
-              // assignment, and reassigning would burn a second number.
-              : printL10n.labelStillIs(
-                  printErrorText(printL10n, result.error!),
-                  '${entry.number}',
-                ),
-        ),
-      ),
+      SnackBar(content: Text(recordLabelMessage(l10n, result))),
     );
   }
 

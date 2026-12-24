@@ -26,6 +26,8 @@ import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
+import 'package:fm_shop/data/offline_write.dart';
+import 'package:fm_shop/domain/labels/label_entry.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/domain/printing/sticker_layout.dart';
@@ -128,6 +130,7 @@ Future<InMemoryServiceStore> pumpService(
   List<SecondHandDevice> stock = const [],
   bool openAll = true,
   InMemoryServiceStore? store,
+  LabelRepository Function(InMemoryServiceStore service)? labels,
 }) async {
   tester.view.physicalSize = const Size(520, 3200);
   tester.view.devicePixelRatio = 1.0;
@@ -182,14 +185,16 @@ Future<InMemoryServiceStore> pumpService(
         ChangeNotifierProvider<SalesRepository>.value(value: sales),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
         ChangeNotifierProvider<LabelRepository>.value(
-          value: InMemoryLabelStore(
-            targets: {
-              LabelTargetKind.service: LabelTargetBinding(
-                snapshot: service.labelSnapshot,
-                attach: (_, _) async => null,
+          value:
+              labels?.call(service) ??
+              InMemoryLabelStore(
+                targets: {
+                  LabelTargetKind.service: LabelTargetBinding(
+                    snapshot: service.labelSnapshot,
+                    attach: (_, _) async => null,
+                  ),
+                },
               ),
-            },
-          ),
         ),
         Provider<PrintServer>.value(
           value: lastPrinter = RecordingPrintServer(),
@@ -679,6 +684,38 @@ void main() {
       await printIt();
       expect(lastPrinter.jobs, hasLength(2));
       expect(lastPrinter.jobs.last.number, job.number);
+    });
+
+    // The shop (24 Dec): test prints worked, the repair page's did not.
+    // Getting the number failed and nothing was said.
+    testWidgets('a sticker number that cannot be given is said, not dropped', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+        labels: (service) => _RefusingLabels(service),
+      );
+      await moreRow(tester, 'print-sticker');
+      expect(lastPrinter.jobs, isEmpty);
+      expect(find.text(kNeedsInternetLabel), findsOneWidget);
+    });
+
+    testWidgets('a reprint count that fails does not stop the sticker', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+        labels: (service) => _RefusingLabels(service, refuseNumber: false),
+      );
+      for (var i = 0; i < 2; i++) {
+        await moreRow(tester, 'print-sticker');
+      }
+      expect(lastPrinter.jobs, hasLength(2));
+      expect(lastPrinter.jobs.last.number, lastPrinter.jobs.first.number);
     });
 
     testWidgets('a handed-back repair: print the final bill, rating in More', (
@@ -3400,4 +3437,30 @@ void main() {
       expect(find.textContaining('To pay someone else'), findsOneWidget);
     });
   });
+}
+
+/// A label registry that cannot give a number (no internet and none kept on
+/// the phone), or whose reprint count is refused.
+class _RefusingLabels extends InMemoryLabelStore {
+  _RefusingLabels(InMemoryServiceStore service, {this.refuseNumber = true})
+    : super(
+        targets: {
+          LabelTargetKind.service: LabelTargetBinding(
+            snapshot: service.labelSnapshot,
+            attach: (_, _) async => null,
+          ),
+        },
+      );
+
+  final bool refuseNumber;
+
+  @override
+  Future<LabelAssignment> assign(LabelTargetKind kind, String recordId) {
+    if (refuseNumber) throw const NeedsInternet(kNeedsInternetLabel);
+    return super.assign(kind, recordId);
+  }
+
+  @override
+  Future<LabelEntry> markReprinted(int number) async =>
+      throw NoSuchLabel(number);
 }

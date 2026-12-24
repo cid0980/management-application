@@ -35,7 +35,7 @@ import '../../widgets/record_refs.dart';
 
 import '../../../data/label_repository.dart';
 import '../../widgets/save_guard.dart';
-import '../../widgets/print_errors.dart';
+import '../../widgets/record_label.dart';
 import '../../widgets/more_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
@@ -614,22 +614,16 @@ class _Actions extends StatelessWidget {
     final labels = context.read<LabelRepository>();
     final printer = context.read<PrintServer>();
     final messenger = ScaffoldMessenger.of(context);
-
-    final assignment = await labels.assign(LabelTargetKind.product, product.id);
-    if (!assignment.ok) {
-      messenger.showSnackBar(SnackBar(content: Text(assignment.error!)));
-      return;
-    }
-    final entry = assignment.entry!;
-    if (assignment.alreadyLabelled) {
-      await labels.markReprinted(entry.number);
-    }
-
-    final view = labels.resolve(entry.number);
-    if (!context.mounted) return;
-    final printL10n = context.l10n;
-    final result = await printer.printLabel(
-      LabelPrintJob(
+    final l10n = context.l10n;
+    final lang = Localizations.localeOf(context).languageCode;
+    // Never silent: a number that could not be given is said (record_label).
+    final result = await sendRecordLabel(
+      labels: labels,
+      printer: printer,
+      kind: LabelTargetKind.product,
+      recordId: product.id,
+      lang: lang,
+      job: (entry, view) => LabelPrintJob(
         number: entry.number,
         title: view?.title ?? product.title,
         subtitle: view?.subtitle ?? '',
@@ -637,20 +631,7 @@ class _Actions extends StatelessWidget {
       ),
     );
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          result.sent
-              ? assignment.alreadyLabelled
-                    ? printL10n.labelSentAgain('${entry.number}')
-                    : printL10n.labelAssignedSent('${entry.number}')
-              // The number is assigned either way: reassigning after a failed
-              // print would burn a second one.
-              : printL10n.labelStillIs(
-                  printErrorText(printL10n, result.error!),
-                  '${entry.number}',
-                ),
-        ),
-      ),
+      SnackBar(content: Text(recordLabelMessage(l10n, result))),
     );
   }
 }

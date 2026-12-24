@@ -228,6 +228,13 @@ The bugs found on 18 December by using the app like a shop worker are in
 
 ## Fixed
 
+### R-136: the sticker printed from the test buttons but not from the record pages
+- **Found:** 24 Dec 2026, reported by the shop through the owner ("works in test print", not from the repair page or Buy phone's Save & print)
+- **Where:** repair page and phone page (Print sticker), Buy phone (Save & print label), product page, labels list (`lib/ui/widgets/record_label.dart`, `firestore_label_repository.dart`, `firestore_second_hand_repository.dart` `attachLabel`, `system_print_server.dart`)
+- **Seen:** "Printing…" and then nothing came out and nothing was said. The printer code had not changed since 19 Dec. A test print needs no sticker number; a page print first gets one from the label registry, and on the repair page and in Buy phone a failure there was thrown away. Buy phone also stayed open on a phone that was already saved.
+- **Cause (from the code; the phone's own screen was not seen):** any of these stopped the page print without a word: no internet and no numbers kept on the phone; Save & print on a slow line, where the phone just saved was not on the server yet so the step that puts the number on it found nothing; a reprint whose label the server did not have yet. A slow counter step, or a slow ask for the shop's phone number or logo, also kept "Printing…" up for a long time.
+- **Fixed:** 24 Dec 2026. All five pages print a record's sticker through one shared step that never fails silently: what went wrong is said. The reprint count no longer holds up or stops the sticker. A phone saved a moment ago gets its number on the phone's own copy. After 6 seconds waiting for the counter a number kept on the phone is used. The shop's phone number and logo are waited for 4 seconds at most. Tests: `service_test.dart` (a number that cannot be given is said; a failed reprint count still prints), `purchase_form_test.dart` (Save & print with no number), `server_within_test.dart`, `sticker_kinds_test.dart` (phone number and logo that never come). **Not tried on a phone.**
+
 ### R-42 to R-97: the form-by-form bug review of 23 December 2026 (owner: "Fix all 56")
 - **Found:** 23 Dec 2026, a review of every form, the owner asked for the fixes
 - **Tested:** analyze and every test in CI; new tests for each money and data fix. Not tried on a phone yet.

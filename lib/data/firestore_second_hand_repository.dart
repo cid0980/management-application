@@ -423,7 +423,7 @@ class FirestoreSecondHandStore extends ChangeNotifier
 
   @override
   Future<SecondHandDevice> attachLabel(String id, int number) async {
-    return _transact(id, (device) {
+    Map<String, Object?> change(SecondHandDevice device) {
       // A record that already has a label keeps it: a second number for one
       // handset is a second sticker resolving somewhere the first did not.
       if (device.labelNumber != null) return const {};
@@ -431,7 +431,24 @@ class FirestoreSecondHandStore extends ChangeNotifier
         'labelNumber': number,
         'updatedAt': DateTime.now().toIso8601String(),
       };
-    });
+    }
+
+    try {
+      return await _transact(id, change);
+    } on NoSuchDevice {
+      // Save & print on a slow line: the phone was saved a moment ago and is
+      // on this phone, but the server has not got it yet, so the step on the
+      // server finds nothing. The number goes on this phone's copy and is
+      // sent with the phone (offline_write.dart).
+      final ref = _collection.doc(id);
+      final data = await cachedData(ref);
+      if (data == null) rethrow;
+      final current = SecondHandDevice.fromMap(id, data);
+      final updates = change(current);
+      if (updates.isEmpty) return current;
+      await writeOffline(ref, data, updates);
+      return _landed(id, data, updates);
+    }
   }
 
   @override

@@ -48,6 +48,10 @@ const int kLiveLabels = 300;
 /// How many label numbers each phone keeps for printing without internet.
 const int kLabelReserve = 20;
 
+/// How long a label waits for the shop's counter before it takes a number
+/// kept on this phone (see `_mint` below).
+const Duration kLabelServerWait = Duration(seconds: 6);
+
 class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   FirestoreLabelStore({
     required this.scope,
@@ -261,9 +265,19 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
 
   /// A new label number: off the shop's counter when online, or from the
   /// numbers this phone keeps for printing without internet.
+  ///
+  /// On a slow line the counter's step can take a long time, while a test
+  /// print (no number) comes out at once: after [kLabelServerWait] a number
+  /// this phone keeps is used instead, so the sticker is not held up. If the
+  /// counter's step lands later its number is simply never printed (a gap,
+  /// never a duplicate). With no number kept it keeps waiting, as before.
   Future<int> _mint() => onlineOrOffline(
     online: () async {
-      final number = await _counter.next('labels', start: _floor());
+      final number = await serverWithin(
+        _counter.next('labels', start: _floor()),
+        wait: kLabelServerWait,
+        instead: _takeReserved,
+      );
       unawaited(_topUpReserve());
       return number;
     },
@@ -349,7 +363,9 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
     try {
       return await _markReprintedOnline(ref, number);
     } catch (e) {
-      if (!isOfflineError(e)) rethrow;
+      // NoSuchLabel online: a label given a moment ago (or without internet)
+      // that the server has not got yet. This phone's copy has it.
+      if (!isOfflineError(e) && e is! NoSuchLabel) rethrow;
       return _markReprintedOffline(ref, number);
     }
   }

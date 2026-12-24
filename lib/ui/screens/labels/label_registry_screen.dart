@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
@@ -236,14 +238,24 @@ class _LabelRow extends StatelessWidget {
     // that resolves somewhere the first one did not.
     final phones = context.read<SecondHandRepository?>();
     final repairs = context.read<ServiceRepository?>();
-    final updated = await repo.markReprinted(entry.number);
+    // The reprint count is bookkeeping: sent alongside, and a refusal never
+    // stops the sticker (record_label.dart).
+    unawaited(
+      repo
+          .markReprinted(entry.number)
+          .then<void>(
+            (_) {},
+            onError: (Object e) =>
+                debugPrint('label ${entry.number} reprint count: $e'),
+          ),
+    );
     // The same sticker as from the record's own page, with its IMEI, RAM,
     // customer and the rest; a record that cannot be read prints what the
     // label itself kept.
     final job =
-        await _fullJob(updated.number, view, phones, repairs) ??
+        await _fullJob(entry.number, view, phones, repairs) ??
         LabelPrintJob(
-          number: updated.number,
+          number: entry.number,
           title: view?.title ?? '',
           subtitle: view?.subtitle ?? '',
           price: view?.price,
@@ -261,7 +273,7 @@ class _LabelRow extends StatelessWidget {
       SnackBar(
         content: Text(
           result.sent
-              ? context.l10n.labelSentToPrinter('${updated.number}')
+              ? context.l10n.labelSentToPrinter('${entry.number}')
               // A failed print is not a failed anything else.
               : printErrorText(printL10n, result.error!),
         ),

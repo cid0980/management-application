@@ -1,5 +1,6 @@
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/pay_fields.dart';
+import '../../widgets/record_label.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/cost_check.dart';
 import '../../widgets/photo_progress.dart';
@@ -1980,22 +1981,28 @@ class _PurchaseFormState extends State<PurchaseForm>
     if (!mounted) return;
     var said = l10n.savedNamed(stored.title);
     if (printLabel && labels != null) {
+      final lang = Localizations.localeOf(context).languageCode;
       // "Printing…" over the form while the number is minted and sent.
       said = await whileBusy(
         context,
         () async {
-          // Through the registry, which is the only thing that mints a number.
-          final assignment = await labels.assign(
-            LabelTargetKind.secondHand,
-            stored.id,
+          // Through the registry, which is the only thing that mints a
+          // number. Never silent: a number that could not be given is said,
+          // and the form still closes on the saved phone (record_label).
+          final r = await sendRecordLabel(
+            labels: labels,
+            printer: printer,
+            kind: LabelTargetKind.secondHand,
+            recordId: stored.id,
+            lang: lang,
+            job: (entry, _) =>
+                LabelPrintJob.phone(stored, number: entry.number),
           );
-          if (!assignment.ok) return assignment.error!;
-          final number = assignment.entry!.number;
-          final sent = await printer?.printLabel(
-            LabelPrintJob.phone(stored, number: number),
-          );
+          final number = r.number;
+          if (number == null) return '$said · ${r.refused}';
           // The number is assigned either way: a failed print is not a failed
           // assignment, and the label can be reprinted from the phone's page.
+          final sent = r.print;
           return sent == null || sent.sent
               ? l10n.labelPrinted('$number')
               : '${printErrorText(l10n, sent.error!)} — label $number';

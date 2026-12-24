@@ -30,6 +30,8 @@
 /// in plain words.
 library;
 
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
@@ -94,6 +96,27 @@ Future<T> onlineOrOffline<T>({
   } catch (e) {
     if (!isOfflineError(e)) rethrow;
     return offline();
+  }
+}
+
+/// [server]'s answer, or, when it has not come within [wait], what
+/// [instead] gives (null: nothing to give, so [server] is waited for after
+/// all). A late answer from [server] is then dropped, errors too.
+///
+/// Only for a step whose late landing costs nothing, such as a label number
+/// taken off the counter and never printed.
+Future<T> serverWithin<T>(
+  Future<T> server, {
+  required Duration wait,
+  required Future<T?> Function() instead,
+}) async {
+  try {
+    return await server.timeout(wait);
+  } on TimeoutException {
+    final other = await instead();
+    if (other == null) return server;
+    server.ignore();
+    return other;
   }
 }
 

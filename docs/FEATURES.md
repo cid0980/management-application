@@ -317,6 +317,12 @@ and dates.
   put away. A phone that finds the printer busy keeps trying for about 20
   seconds, then says another phone may be using it.
 - A list of all labels made, with print again.
+- **A sticker from a record's page always says what happened (24 Dec):** the
+  repair page, phone page, product page, Buy phone's Save & print and the
+  labels list print through one step. If no sticker number could be given it
+  says why; a failed reprint count never stops the sticker; on a slow line a
+  number kept on the phone is used after 6 seconds, and the shop's phone
+  number and logo are waited for 4 seconds at most.
 
 ### Printing
 
