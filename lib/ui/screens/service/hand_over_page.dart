@@ -505,7 +505,7 @@ class _HandOverPageState extends State<HandOverPage>
               ),
             ),
             _NoCost(
-              key: const Key('handover-raw-none'),
+              chipKey: const Key('handover-raw-none'),
               picked: _raw.text.trim() == '0',
               onTap: () => setState(() {
                 _raw.text = '0';
@@ -532,7 +532,7 @@ class _HandOverPageState extends State<HandOverPage>
               ),
             ),
             _NoCost(
-              key: const Key('handover-outside-none'),
+              chipKey: const Key('handover-outside-none'),
               picked: _outside.text.trim() == '0',
               onTap: () => setState(() {
                 _outside.text = '0';
@@ -635,8 +635,14 @@ class _HandOverPageState extends State<HandOverPage>
 /// "No cost": one tap sets a cost box to 0, on purpose, so a job with none
 /// is a choice and an empty box is never taken for it.
 class _NoCost extends StatelessWidget {
-  const _NoCost({super.key, required this.picked, required this.onTap});
+  const _NoCost({
+    required this.chipKey,
+    required this.picked,
+    required this.onTap,
+  });
 
+  /// On the chip itself, so a tap finds it.
+  final Key chipKey;
   final bool picked;
   final VoidCallback onTap;
 
@@ -646,6 +652,7 @@ class _NoCost extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.only(top: 6),
       child: ChoiceChip(
+        key: chipKey,
         label: Text(context.l10n.handOverNoCost),
         selected: picked,
         onSelected: (_) => onTap(),
