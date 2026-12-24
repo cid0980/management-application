@@ -54,3 +54,4 @@ Paused by the owner on 25 Dec, about 01:10 IST, to save usage. Start here to car
 - Other work running on 25 Dec: Next checks on step forms, and the bottom bar with More and Settings. Both are on main now.
 - Commits are authored by Asen <asencid07@gmail.com>, with no AI name.
 - No Flutter in the cloud session: check a branch by running the "Build APK" workflow on it (workflow_dispatch). Publishing happens from main only.
+- Step forms (Next checks its step): done for Take in a repair and New sale (main 6722934); Buy phone, hand-over, supplier purchase already checked; nothing left. Not tried on a phone.
