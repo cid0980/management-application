@@ -2348,6 +2348,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buyThisHandset => 'Buy this handset';
 
   @override
+  String get scanInShop => 'This phone is in your shop';
+
+  @override
+  String get scanOpenPhone => 'Open this phone';
+
+  @override
+  String get scanHadBefore => 'Your shop had this phone before';
+
+  @override
+  String get scanRepairsBefore => 'Repairs on this phone';
+
+  @override
+  String get scanNotInShop => 'This phone is not in your shop.';
+
+  @override
+  String get scanProductFound => 'This product is in your shop';
+
+  @override
+  String get scanOpenProduct => 'Open this product';
+
+  @override
   String get printDeclaration => 'Print declaration';
 
   @override
@@ -9299,6 +9320,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String saleScanNothing(String code) {
     return 'Nothing in the shop has the code $code';
+  }
+
+  @override
+  String saleScanAdded(String name) {
+    return '$name is on the bill';
+  }
+
+  @override
+  String get saleScanNext => 'Scan the next item, or tap Done';
+
+  @override
+  String saleScanCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items added',
+      one: '1 item added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleScanNoneLeft(String name) {
+    return 'No more $name on the shelf';
   }
 
   @override

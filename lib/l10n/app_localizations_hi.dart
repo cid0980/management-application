@@ -2250,6 +2250,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get buyThisHandset => 'यह मोबाइल ख़रीदें';
 
   @override
+  String get scanInShop => 'यह मोबाइल आपकी दुकान में है';
+
+  @override
+  String get scanOpenPhone => 'यह मोबाइल खोलें';
+
+  @override
+  String get scanHadBefore => 'यह मोबाइल पहले आपकी दुकान में था';
+
+  @override
+  String get scanRepairsBefore => 'इस मोबाइल की मरम्मत';
+
+  @override
+  String get scanNotInShop => 'यह मोबाइल आपकी दुकान में नहीं है।';
+
+  @override
+  String get scanProductFound => 'यह सामान आपकी दुकान में है';
+
+  @override
+  String get scanOpenProduct => 'यह सामान खोलें';
+
+  @override
   String get printDeclaration => 'घोषणा प्रिंट करें';
 
   @override
@@ -9094,6 +9115,24 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String saleScanNothing(String code) {
     return 'दुकान में $code कोड वाला कुछ नहीं है';
+  }
+
+  @override
+  String saleScanAdded(String name) {
+    return '$name बिल में जुड़ गया';
+  }
+
+  @override
+  String get saleScanNext => 'अगला स्कैन करें, या हो गया दबाएँ';
+
+  @override
+  String saleScanCount(int count) {
+    return '$count जोड़े गए';
+  }
+
+  @override
+  String saleScanNoneLeft(String name) {
+    return 'शेल्फ़ पर और $name नहीं है';
   }
 
   @override

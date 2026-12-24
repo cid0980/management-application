@@ -2304,6 +2304,27 @@ class AppLocalizationsTa extends AppLocalizations {
   String get buyThisHandset => 'இந்த மொபைலை வாங்கு';
 
   @override
+  String get scanInShop => 'இந்த மொபைல் உங்கள் கடையில் உள்ளது';
+
+  @override
+  String get scanOpenPhone => 'இந்த மொபைலைத் திற';
+
+  @override
+  String get scanHadBefore => 'இந்த மொபைல் முன்பு உங்கள் கடையில் இருந்தது';
+
+  @override
+  String get scanRepairsBefore => 'இந்த மொபைலின் பழுதுபார்ப்புகள்';
+
+  @override
+  String get scanNotInShop => 'இந்த மொபைல் உங்கள் கடையில் இல்லை.';
+
+  @override
+  String get scanProductFound => 'இந்தப் பொருள் உங்கள் கடையில் உள்ளது';
+
+  @override
+  String get scanOpenProduct => 'இந்தப் பொருளைத் திற';
+
+  @override
   String get printDeclaration => 'உறுதிமொழியை அச்சிடு';
 
   @override
@@ -9242,6 +9263,25 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String saleScanNothing(String code) {
     return '$code குறியீடுள்ள எதுவும் கடையில் இல்லை';
+  }
+
+  @override
+  String saleScanAdded(String name) {
+    return '$name பில்லில் சேர்ந்தது';
+  }
+
+  @override
+  String get saleScanNext =>
+      'அடுத்ததை ஸ்கேன் செய்யுங்கள், அல்லது முடிந்தது தட்டுங்கள்';
+
+  @override
+  String saleScanCount(int count) {
+    return '$count சேர்க்கப்பட்டன';
+  }
+
+  @override
+  String saleScanNoneLeft(String name) {
+    return 'அலமாரியில் மேலும் $name இல்லை';
   }
 
   @override

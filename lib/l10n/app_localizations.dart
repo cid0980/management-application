@@ -4006,6 +4006,48 @@ abstract class AppLocalizations {
   /// **'Buy this handset'**
   String get buyThisHandset;
 
+  /// Scanner: a scanned IMEI is on a phone in stock
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is in your shop'**
+  String get scanInShop;
+
+  /// Scanner: button
+  ///
+  /// In en, this message translates to:
+  /// **'Open this phone'**
+  String get scanOpenPhone;
+
+  /// Scanner: earlier sold records of the scanned phone
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop had this phone before'**
+  String get scanHadBefore;
+
+  /// Scanner: repairs with the scanned IMEI
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs on this phone'**
+  String get scanRepairsBefore;
+
+  /// Scanner: nothing in the shop has the scanned IMEI
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is not in your shop.'**
+  String get scanNotInShop;
+
+  /// Scanner: a scanned barcode is a product
+  ///
+  /// In en, this message translates to:
+  /// **'This product is in your shop'**
+  String get scanProductFound;
+
+  /// Scanner: button
+  ///
+  /// In en, this message translates to:
+  /// **'Open this product'**
+  String get scanOpenProduct;
+
   /// Button on a purchase
   ///
   /// In en, this message translates to:
@@ -15668,6 +15710,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing in the shop has the code {code}'**
   String saleScanNothing(String code);
+
+  /// No description provided for @saleScanAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on the bill'**
+  String saleScanAdded(String name);
+
+  /// Sale: the camera that stays open
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the next item, or tap Done'**
+  String get saleScanNext;
+
+  /// No description provided for @saleScanCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item added} other{{count} items added}}'**
+  String saleScanCount(int count);
+
+  /// No description provided for @saleScanNoneLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'No more {name} on the shelf'**
+  String saleScanNoneLeft(String name);
 
   /// No description provided for @saleLinesPieces.
   ///
