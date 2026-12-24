@@ -2825,6 +2825,27 @@ void main() {
       expect(find.byKey(const Key('sale-paid')), findsNothing);
     });
 
+    testWidgets('no customer: Next puts the cursor in the customer box', (
+      tester,
+    ) async {
+      await pumpSales(tester, const SaleForm());
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('sale-next')));
+      await tester.tap(find.byKey(const Key('sale-next')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Step 1 of 2'), findsOneWidget);
+      final box = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(const Key('sale-customerSearch')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(box.focusNode.hasFocus, isTrue);
+    });
+
     testWidgets('with a customer and a phone on it, Next goes to the payment', (
       tester,
     ) async {
