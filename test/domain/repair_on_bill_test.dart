@@ -106,6 +106,8 @@ void main() {
       final bill = _bill([line, _glass]);
       expect(bill.repairAdvance, 300);
       expect(repairAdvanceOf([line, _glass]), 300);
+      // The other 200 goes back in cash.
+      expect(repairChangeOf([line, _glass]), 200);
     });
 
     test('a repaired phone needs its customer on the bill', () {
