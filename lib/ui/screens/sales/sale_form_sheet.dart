@@ -500,6 +500,35 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     setState(() => _step = step);
   }
 
+  /// The bill step's Next was pressed: its boxes say what is missing from
+  /// then on, as after Complete.
+  bool _triedBill = false;
+
+  /// Next: the bill step is checked the way Complete checks it (who it is
+  /// for, what is on it), and the form stays on it, at the first thing
+  /// missing, until it is filled (owner, 2026-12-25).
+  Future<void> _next() async {
+    _recompute();
+    final here = [
+      for (final k in _result.errors.keys)
+        if (_stepOf(k) == 0) k,
+    ];
+    setState(() => _triedBill = true);
+    if (here.isEmpty) {
+      _goTo(1);
+      return;
+    }
+    final said = ScaffoldMessenger.of(context);
+    final firstError = _worded(ruleText(context, _result.errors[here.first]!));
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final jumped = await jumpToFirstError(context, [
+      for (final k in here)
+        Key(k == 'customer' ? 'sale-customerSearch' : 'sale-$k'),
+    ]);
+    if (!jumped) said.showSnackBar(SnackBar(content: Text(firstError)));
+  }
+
   /// The step a rule's field is on: who and what on the bill, the rest on
   /// the payment.
   static int _stepOf(String rule) =>
@@ -1518,12 +1547,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final financed = roundMoney(
       sale.amountPaid < sale.total ? sale.total - sale.amountPaid : 0,
     );
-    final errors = _submitted
-        ? {
-            for (final e in ruleTexts(context, _result.errors).entries)
-              e.key: _worded(e.value),
-          }
-        : <String, String>{};
+    final errors = {
+      for (final e in ruleTexts(context, _result.errors).entries)
+        if (_submitted || _triedBill && _stepOf(e.key) == 0)
+          e.key: _worded(e.value),
+    };
     // The wallet box is checked as it is typed, not only on Complete.
     final walletProblem = _result.errors['walletUsed'];
     if (walletProblem != null && walletProblem.startsWith('#')) {
@@ -1535,8 +1563,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final labels = [context.l10n.saleStepBill, context.l10n.saleStepPayment];
     final titles = [context.l10n.saleStepBillQ, context.l10n.saleStepPaymentQ];
     final problems = {
-      if (_submitted)
-        for (final k in _result.errors.keys) _stepOf(k),
+      for (final k in _result.errors.keys)
+        if (_submitted || _triedBill && _stepOf(k) == 0) _stepOf(k),
     };
     final steps = <List<Widget>>[
       [
@@ -2273,7 +2301,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                     child: FilledButton(
                       key: const Key('sale-next'),
                       style: wide,
-                      onPressed: () => _goTo(1),
+                      onPressed: _next,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

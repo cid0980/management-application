@@ -24,6 +24,7 @@ import 'package:fm_shop/ui/screens/service/service_detail_screen.dart';
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
 import 'package:fm_shop/ui/shell/phone_read_notice.dart';
 import 'package:fm_shop/ui/theme/form_look.dart';
+import 'package:fm_shop/ui/widgets/form_steps.dart' show FormBackCircle;
 import 'package:fm_shop/ui/widgets/typing_to_top.dart' show kRoomAboveBox;
 import 'package:provider/provider.dart';
 
@@ -875,5 +876,75 @@ void main() {
     expect(k('service-lockValue'), findsNothing);
     await tap(tester, 'option-lock-None');
     expect(k('service-lockValue'), findsNothing);
+  });
+
+  group('Next checks its own step first (owner, 2026-12-25)', () {
+    testWidgets('a new repair: Next with nothing filled stays on the first '
+        'step and says what is missing', (tester) async {
+      await show(tester, form);
+      expect(find.textContaining('Step 1 of 3'), findsOneWidget);
+      await tap(tester, 'repair-next');
+      expect(find.textContaining('Step 1 of 3'), findsOneWidget);
+      expect(k('repair-step-title-1'), findsNothing);
+      expect(find.text('Say whether the phone works'), findsOneWidget);
+      expect(
+        find.text('A customer is needed — pick one or add them'),
+        findsOneWidget,
+      );
+      // What is missing on later steps is not said yet.
+      expect(
+        find.text('Say what is wrong with it — at least one complaint'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the lock and issues step: Next waits for an issue', (
+      tester,
+    ) async {
+      final job = deadJob().copyWith(complaints: const []);
+      await show(
+        tester,
+        GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+        seed: [job],
+      );
+      await tap(tester, 'repair-next');
+      expect(find.textContaining('Step 2 of 3'), findsOneWidget);
+      await tap(tester, 'repair-next');
+      expect(find.textContaining('Step 2 of 3'), findsOneWidget);
+      expect(
+        find.text('Say what is wrong with it — at least one complaint'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a job with every step filled goes through with Next', (
+      tester,
+    ) async {
+      final job = deadJob();
+      await show(
+        tester,
+        GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+        seed: [job],
+      );
+      await tap(tester, 'repair-next');
+      expect(find.textContaining('Step 2 of 3'), findsOneWidget);
+      await tap(tester, 'repair-next');
+      expect(find.textContaining('Step 3 of 3'), findsOneWidget);
+      expect(k('service-save'), findsOneWidget);
+    });
+
+    testWidgets('Back still goes back with nothing filled', (tester) async {
+      final job = deadJob();
+      await show(
+        tester,
+        GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+        seed: [job],
+      );
+      await tap(tester, 'repair-next');
+      expect(find.textContaining('Step 2 of 3'), findsOneWidget);
+      await tester.tap(find.byType(FormBackCircle).first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Step 1 of 3'), findsOneWidget);
+    });
   });
 }
