@@ -865,6 +865,19 @@ num repairAdvanceOf(Iterable<SaleItem> items, {num billDiscount = 0}) {
   return roundMoney(sum);
 }
 
+/// What goes back to the customer from the advances on the repair lines
+/// among [items]: the part of each job's advance above what its line goes
+/// out at (recorded on the job as change given back in cash).
+num repairChangeOf(Iterable<SaleItem> items, {num billDiscount = 0}) {
+  final list = items.toList();
+  final before = list.fold<num>(
+    0,
+    (t, l) => t + (l.isRepair && l.paidBefore > 0 ? l.paidBefore : 0),
+  );
+  final back = before - repairAdvanceOf(list, billDiscount: billDiscount);
+  return back > 0 ? roundMoney(back) : 0;
+}
+
 /// Handset lines that repeat an earlier line's handset: one phone cannot be
 /// sold twice on the same bill.
 List<SaleItem> repeatedHandsets(Sale sale) {

@@ -1986,6 +1986,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   '− ${rupees(sale.repairAdvance)}',
                   key: const Key('sale-repair-advance'),
                 ),
+              // An advance bigger than the repair's charge: the rest goes
+              // back to the customer in cash.
+              if (repairChangeOf(_items, billDiscount: _billDiscount) > 0)
+                _SummaryRow(
+                  context.l10n.changeGiveBack,
+                  rupees(repairChangeOf(_items, billDiscount: _billDiscount)),
+                  key: const Key('sale-repair-change'),
+                  bold: true,
+                ),
               // More handed over than the bill: the difference goes back and
               // is not counted as takings.
               if (payment.change > 0)
