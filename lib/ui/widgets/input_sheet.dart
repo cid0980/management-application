@@ -62,63 +62,98 @@ class InputSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final head = [
+      if (picture case final picture?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Center(child: picture),
+        ),
+      if (title != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: SheetTitle(
+            title: title!,
+            subtitle: subtitle,
+            closable: closable,
+          ),
+        ),
+      ?content,
+    ];
+    final buttons = actions.isEmpty
+        ? null
+        : TextButtonTheme(
+            data: TextButtonThemeData(style: theme.outlinedButtonTheme.style),
+            // Two buttons sit side by side. Three or more would be
+            // crushed into thin strips (and cut in Tamil), so they are
+            // stacked at full width, the last one - the main action - on
+            // top, the way the Cancel-then-Save order reads upwards.
+            child: actions.length <= 2
+                ? Row(
+                    children: [
+                      for (var i = 0; i < actions.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        Expanded(child: actions[i]),
+                      ],
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = actions.length - 1; i >= 0; i--) ...[
+                        if (i < actions.length - 1) const SizedBox(height: 10),
+                        actions[i],
+                      ],
+                    ],
+                  ),
+          );
     return Padding(
       // Clear of the keyboard.
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (picture case final picture?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Center(child: picture),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // ONE HAND (owner, 2026-12-24): one or two buttons stay at the
+          // bottom of the sheet, where the thumb is, and only the boxes
+          // above them scroll. A long sheet (New purchase, Invite) or one
+          // with the keyboard up used to scroll Save out of reach. Three
+          // or more stacked buttons are a list of choices: they scroll with
+          // the rest, so the boxes keep their room on a small phone.
+          final pinned =
+              buttons != null && actions.length <= 2 && box.hasBoundedHeight;
+          if (!pinned) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ...head,
+                  if (buttons != null) ...[const SizedBox(height: 24), buttons],
+                ],
               ),
-            if (title != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: SheetTitle(
-                  title: title!,
-                  subtitle: subtitle,
-                  closable: closable,
+            );
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: head,
+                  ),
                 ),
               ),
-            ?content,
-            if (actions.isNotEmpty) ...[
-              const SizedBox(height: 24),
-              TextButtonTheme(
-                data: TextButtonThemeData(
-                  style: theme.outlinedButtonTheme.style,
-                ),
-                // Two buttons sit side by side. Three or more would be
-                // crushed into thin strips (and cut in Tamil), so they are
-                // stacked at full width, the last one - the main action - on
-                // top, the way the Cancel-then-Save order reads upwards.
-                child: actions.length <= 2
-                    ? Row(
-                        children: [
-                          for (var i = 0; i < actions.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 12),
-                            Expanded(child: actions[i]),
-                          ],
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var i = actions.length - 1; i >= 0; i--) ...[
-                            if (i < actions.length - 1)
-                              const SizedBox(height: 10),
-                            actions[i],
-                          ],
-                        ],
-                      ),
+              Padding(
+                key: const Key('sheet-buttons'),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: buttons,
               ),
             ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }

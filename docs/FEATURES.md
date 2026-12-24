@@ -330,6 +330,12 @@ and dates.
   width at the end, a second one full width under it or under the list it
   acts on, and a box's own small act (Tick all, Clear the hours, Change
   number) is a small green button at the box's right end, just under it.
+- **One hand** (24 December): a sheet's one or two buttons (Save, Pay, Add)
+  stay at the bottom of the sheet and only the boxes above them scroll, so a
+  long sheet or the keyboard never pushes Save out of reach. Import contacts
+  keeps "Add" at the foot of the page. Buy phone's check answers, the photo
+  tiles' small Retake and Remove, and Home's small links are bigger to tap.
+  The page-by-page check is in [ONE_HAND_REVIEW.md](ONE_HAND_REVIEW.md).
 - **App tour:** shows how each page works. Skip it, or start it again later.
 - **The small ⓘ:** explains a box in simple words.
 - **Forms remember:** half-filled repair, sale and buy forms are kept as drafts.

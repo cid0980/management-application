@@ -5612,15 +5612,17 @@ class _CheckTile extends StatelessWidget {
         color: on
             ? (forGood ? context.look.picked : c.stop)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
           key: on ? null : Key('check-${item.key}-${forGood ? 'yes' : 'no'}'),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           onTap: on ? null : () => onChanged(forGood),
+          // 36 high, not 28: each phone check is answered with one thumb,
+          // two dozen times a phone (one hand, owner 2026-12-24).
           child: Container(
-            height: 28,
+            height: 36,
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
               text,
               style: TextStyle(
@@ -5656,7 +5658,7 @@ class _CheckTile extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: context.look.track,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(21),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -5688,8 +5690,8 @@ class _CheckTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: LayoutBuilder(
         builder: (context, box) {
-          // Each answer has 10 a side; the grey track 3 all round.
-          final trackWidth = wordsWidth(good) + wordsWidth(bad) + 4 * 10 + 6;
+          // Each answer has 12 a side; the grey track 3 all round.
+          final trackWidth = wordsWidth(good) + wordsWidth(bad) + 4 * 12 + 6;
           if (box.maxWidth - trackWidth - 8 >= 120) {
             return Row(
               children: [
@@ -6346,10 +6348,12 @@ class _PhotoGridState extends State<_PhotoGrid> {
             onTap: onTap,
             child: Tooltip(
               message: tip,
+              // 34 on every tile: 28 was too small for a thumb, beside
+              // Retake (one hand, owner 2026-12-24).
               child: SizedBox(
-                width: small ? 28 : 34,
-                height: small ? 28 : 34,
-                child: Icon(icon, size: small ? 15 : 18, color: c.stop),
+                width: 34,
+                height: 34,
+                child: Icon(icon, size: small ? 16 : 18, color: c.stop),
               ),
             ),
           ),

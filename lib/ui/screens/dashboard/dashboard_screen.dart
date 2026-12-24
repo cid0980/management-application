@@ -1050,7 +1050,7 @@ class _TillCard extends StatelessWidget {
                 key: const Key('home-hide-money'),
                 tooltip: hidden ? l10n.homeShowAmounts : l10n.homeHideAmounts,
                 onTap: onToggleHidden,
-                size: 32,
+                size: 36,
                 color: GreenWhite.nightRaised,
                 ink: GreenWhite.onNight,
                 child: Icon(
@@ -1065,7 +1065,7 @@ class _TillCard extends StatelessWidget {
                   onTap: onOpen,
                   borderRadius: BorderRadius.circular(8),
                   child: SizedBox(
-                    height: 32,
+                    height: 36,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1343,8 +1343,9 @@ class _AllLink extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     borderRadius: BorderRadius.circular(8),
+    // 36 to tap, not 29 (one hand, owner 2026-12-24).
     child: SizedBox(
-      height: 29,
+      height: 36,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

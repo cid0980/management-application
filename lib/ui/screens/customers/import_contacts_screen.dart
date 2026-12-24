@@ -243,8 +243,34 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
         if (!_unticked.contains(c.phone)) c,
     ];
 
-    return ListView(
-      padding: PlusRoom.under(context, const EdgeInsets.all(16)),
+    // ONE HAND (owner, 2026-12-24): "Add" stays at the foot of the page,
+    // where the thumb is, instead of after the last of hundreds of
+    // contacts. It keeps clear of the shell's + at the right.
+    final addBar = ticked.isEmpty
+        ? null
+        : Padding(
+            key: const Key('import-add-bar'),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              16,
+              8,
+              // The + is 56 wide, 16 from the edge (action_dial.dart).
+              PlusRoom.of(context) > 0 ? 16 + 56 + 12 : 16,
+              12,
+            ),
+            child: FilledButton.icon(
+              key: const Key('import-add'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+              ),
+              onPressed: _adding ? null : () => _add(ticked),
+              icon: const Icon(SolarIconsOutline.checkCircle),
+              label: Text(l10n.importAddAll(ticked.length)),
+            ),
+          );
+    final list = ListView(
+      padding: addBar == null
+          ? PlusRoom.under(context, const EdgeInsets.all(16))
+          : const EdgeInsets.fromLTRB(16, 16, 16, 8),
       children: [
         HelpTitle(
           icon: SolarIconsOutline.userRounded,
@@ -358,19 +384,15 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
               title: Text(c.name.isEmpty ? l10n.noNameGiven : c.name),
               subtitle: Text(formatPhone(c.phone)),
             ),
-          if (ticked.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              key: const Key('import-add'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-              ),
-              onPressed: _adding ? null : () => _add(ticked),
-              icon: const Icon(SolarIconsOutline.checkCircle),
-              label: Text(l10n.importAddAll(ticked.length)),
-            ),
-          ],
         ],
+      ],
+    );
+    if (addBar == null) return list;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: list),
+        addBar,
       ],
     );
   }

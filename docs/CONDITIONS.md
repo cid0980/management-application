@@ -1,6 +1,6 @@
 # The owner's conditions
 
-Last updated: 22 December 2026.
+Last updated: 24 December 2026.
 
 These are the conditions the owner gave for working on Shop Manager. Anyone who
 works on this app, a person or an AI, must read this first and follow it.
@@ -133,6 +133,10 @@ condition changes an old one, change the old one too.
 - **Bottom bar:** Home, Mobiles, Repairs, Sales, and Settings for the owner.
 - **Signing page:** Cancel, undo and Done on top, white paper, nothing at the
   bottom. No pens, colours or eraser.
+- **One hand** (24 December): every page must work with one thumb. The main
+  buttons sit in the bottom half, nothing needs two hands, and small things
+  to tap are at least 34 high. A sheet's one or two buttons stay at its
+  bottom while the boxes scroll (`InputSheet`).
 - **The ⓘ help icon:** in Buy phone it is small, at the right end of the name
   line, outside the box. In other forms it stays inside the box until the owner
   says to change it.
