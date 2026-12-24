@@ -150,7 +150,11 @@ and dates.
 **New sale** has 2 steps: Bill and Payment.
 
 - Sell a phone from stock, a product, or anything else you type.
-- Scan to add an item.
+- Scan to add items: the camera stays open, every phone or product scanned
+  goes onto the bill (the same product again is one more piece, never past
+  the shelf), what was added is listed under the camera, and Done on the
+  right closes it. The From stock and Product lists have a scan button in
+  their search box too (24 Dec).
 - One discount line on the bill: Family / Friends / Regular, or an own amount in
   rupees, percent or as the final price agreed, with the profit left for those who
   may see it. An item can have its own discount too.
@@ -268,6 +272,15 @@ and dates.
 
 - **Scan** opens a full-screen camera at once, with torch, zoom, a photo from
   the gallery, and a box to type the number.
+- **A scanned IMEI asks the shop first (24 Dec):** a phone in stock shows and
+  opens its own page, and Buy is not offered; a phone the shop sold before and
+  repairs on that IMEI are listed and open; only a phone the shop does not have
+  gets Buy as the main button. Both IMEI slots count. A product's barcode
+  opens the product. The model table's guess comes after, and the brand and
+  model sent to the form come from the shop's own record first.
+- **Scanning an IMEI in a form fills brand and model:** on Take in a repair and
+  in Buy phone's IMEI box, from the shop's own records first, then the model
+  table, into empty boxes only.
 - **Sticker editor:** a design each for products, used phones and repairs. Add
   text, barcode, QR code, lines, boxes and the shop's logo.
 - **Label printers:** Bluetooth printers, including Seznik PSF-20, Seznik Josh
