@@ -3271,7 +3271,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourNavBody =>
-      'Home, Mobiles, Repairs and Sales sit here on every page. The owner has Settings too.';
+      'Home, Mobiles, Repairs, Sales and More sit here on every page. Settings is inside More.';
 
   @override
   String get tourStockTitle => 'Phones in stock';

@@ -491,17 +491,19 @@ class _BottomBar extends StatelessWidget {
   final String location;
   final bool isAdmin;
 
-  /// The dock's tabs, in order: More is not one of them any more — it is
-  /// reached from the avatar on Home and the menu button on each tab.
+  /// The dock's tabs, in order, More last (owner, 2026-12-24).
   List<BottomDestination> get _tabs => [
     for (final d in kBottomNav)
-      if (d.path != kMorePath && (isAdmin || !d.adminOnly)) d,
+      if (isAdmin || !d.adminOnly) d,
   ];
 
   @override
   Widget build(BuildContext context) {
     final tabs = _tabs;
-    final own = tabs.indexWhere((d) => AppShell._isActive(location, d.path));
+    // The tab of the page showing, or of the page it was opened over:
+    // Settings, Customers or a profile opened from More keep More lit.
+    final lit = tabOf(GoRouter.of(context));
+    final own = tabs.indexWhere((d) => d.path == lit);
     // A white bar joined to the bottom edge, each icon with its name under
     // it (the owner's own drawing, 2026-12-15): the open tab's are green.
     return Container(

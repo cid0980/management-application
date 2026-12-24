@@ -543,9 +543,8 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.staff);
     final router = await pumpApp(tester, auth, size: const Size(400, 1800));
-    // More left the dock (2026-12-07): Home's avatar opens it.
-    await reveal(tester, find.byTooltip('More'));
-    await tester.tap(find.byTooltip('More'));
+    // More is the last tab, for the owner and staff (2026-12-24).
+    await tester.tap(find.byKey(const Key('nav-/more')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/more');
     expect(find.text('Settings'), findsNothing);
@@ -568,12 +567,11 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     await pumpApp(tester, auth, size: const Size(400, 1800));
-    // More left the dock (2026-12-07): Home's avatar opens it.
-    await reveal(tester, find.byTooltip('More'));
-    await tester.tap(find.byTooltip('More'));
+    // More is the last tab, for the owner and staff (2026-12-24).
+    await tester.tap(find.byKey(const Key('nav-/more')));
     await tester.pumpAndSettle();
-    // On the bar and in More.
-    expect(find.text('Settings'), findsNWidgets(2));
+    // Only in More: it left the owner's bar for More (2026-12-24).
+    expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Reports'), findsOneWidget);
     expect(find.text('Staff'), findsOneWidget);
   });
@@ -598,6 +596,7 @@ void main() {
         '/products',
         '/admin/staff',
         '/reports',
+        '/admin/settings',
       ]) {
         expect(backTarget(path), kMorePath, reason: path);
       }
@@ -609,7 +608,6 @@ void main() {
         '/scanner',
         '/service',
         '/sales',
-        '/admin/settings',
         kMorePath,
       ]) {
         expect(backTarget(path), '/dashboard', reason: path);
@@ -659,24 +657,45 @@ void main() {
       expect(locationOf(router), '/service');
     });
 
-    testWidgets('Settings is on the bar for the owner, not for staff', (
-      tester,
-    ) async {
+    testWidgets('More is on the bar for the owner and staff, and Settings '
+        'is inside More for the owner only', (tester) async {
       final auth = AuthState();
       await auth.signInLocally(email: 'a@b.c', role: Role.admin);
-      final router = await pumpApp(tester, auth);
-      await tester.tap(find.byKey(const Key('nav-/admin/settings')));
+      final router = await pumpApp(tester, auth, size: const Size(400, 1800));
+      expect(find.byKey(const Key('nav-/admin/settings')), findsNothing);
+      await tester.tap(find.byKey(const Key('nav-/more')));
+      await tester.pumpAndSettle();
+      expect(locationOf(router), kMorePath);
+      // Settings opened from More keeps More lit, and Back returns to More.
+      await tester.tap(find.byKey(const Key('more-/admin/settings')));
       await tester.pumpAndSettle();
       expect(locationOf(router), '/admin/settings');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(locationOf(router), '/dashboard');
+      expect(locationOf(router), kMorePath);
 
       final staff = AuthState();
       await staff.signInLocally(email: 's@b.c', role: Role.staff);
-      await pumpApp(tester, staff);
+      await pumpApp(tester, staff, size: const Size(400, 1800));
       expect(find.byKey(const Key('nav-/sales')), findsOneWidget);
+      expect(find.byKey(const Key('nav-/more')), findsOneWidget);
       expect(find.byKey(const Key('nav-/admin/settings')), findsNothing);
+      await tester.tap(find.byKey(const Key('nav-/more')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('more-/admin/settings')), findsNothing);
+    });
+
+    testWidgets('the picture on Home opens the profile, and Back returns '
+        'Home', (tester) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      await tester.tap(find.byKey(const Key('home-profile')));
+      await tester.pumpAndSettle();
+      expect(locationOf(router), kProfilePath);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(locationOf(router), '/dashboard');
     });
 
     testWidgets('a list comes back where it was left, with its filter', (
@@ -1061,9 +1080,8 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.staff);
     final router = await pumpApp(tester, auth, size: const Size(400, 1800));
-    // More left the dock (2026-12-07): Home's avatar opens it.
-    await reveal(tester, find.byTooltip('More'));
-    await tester.tap(find.byTooltip('More'));
+    // More is the last tab, for the owner and staff (2026-12-24).
+    await tester.tap(find.byKey(const Key('nav-/more')));
     await tester.pumpAndSettle();
     await reveal(tester, find.text('Logout'));
     await tester.tap(find.text('Logout'));

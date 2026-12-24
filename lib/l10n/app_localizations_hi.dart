@@ -3171,7 +3171,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourNavBody =>
-      'होम, मोबाइल, रिपेयर और बिक्री हर पेज पर यहीं रहते हैं। मालिक के लिए सेटिंग्स भी हैं।';
+      'होम, मोबाइल, रिपेयर, बिक्री और "और" हर पेज पर यहीं रहते हैं। सेटिंग्स "और" के अंदर है।';
 
   @override
   String get tourStockTitle => 'स्टॉक में फ़ोन';

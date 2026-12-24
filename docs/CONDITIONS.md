@@ -133,7 +133,10 @@ condition changes an old one, change the old one too.
   saved together or not at all. Every page takes its sums from
   `reward_wallets.dart`. A repair done only by outside labour earns nobody
   anything. Staff see their own under More, My wallet, with no customer name.
-- **Bottom bar:** Home, Mobiles, Repairs, Sales, and Settings for the owner.
+- **Bottom bar** (owner, 2026-12-24: "replace that settings buttons with the
+  more options"): Home, Mobiles, Repairs, Sales and More, for the owner and
+  staff. Settings is used only when needed, so it is the first row in More.
+  The picture on Home opens the person's profile, not More.
 - **Signing page:** Cancel, undo and Done on top, white paper, nothing at the
   bottom. No pens, colours or eraser.
 - **One hand** (24 December): every page must work with one thumb. The main

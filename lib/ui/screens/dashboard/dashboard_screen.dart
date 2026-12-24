@@ -669,9 +669,12 @@ class _TopBar extends StatelessWidget {
                   child: const Icon(SolarIconsOutline.questionCircle, size: 22),
                 ),
                 const SizedBox(width: 11),
+                // Your picture opens your profile; More is on the bar
+                // (owner, 2026-12-24).
                 _RoundButton(
-                  tooltip: l10n.tabMore,
-                  onTap: () => openMorePage(context),
+                  key: const Key('home-profile'),
+                  tooltip: l10n.profileTitle,
+                  onTap: () => openPage(context, kProfilePath),
                   color: GreenWhite.green,
                   ink: GreenWhite.onGreen,
                   child: Text(

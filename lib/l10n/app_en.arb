@@ -3624,7 +3624,7 @@
   "@tourNavTitle": {
     "description": "App tour"
   },
-  "tourNavBody": "Home, Mobiles, Repairs and Sales sit here on every page. The owner has Settings too.",
+  "tourNavBody": "Home, Mobiles, Repairs, Sales and More sit here on every page. Settings is inside More.",
   "@tourNavBody": {
     "description": "App tour"
   },

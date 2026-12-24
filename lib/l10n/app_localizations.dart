@@ -5665,7 +5665,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Home, Mobiles, Repairs and Sales sit here on every page. The owner has Settings too.'**
+  /// **'Home, Mobiles, Repairs, Sales and More sit here on every page. Settings is inside More.'**
   String get tourNavBody;
 
   /// App tour

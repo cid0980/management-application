@@ -47,7 +47,8 @@ there because the owner asked for it that way, so they were not changed.
    Home and of each tab. The bottom bar is Home, Mobiles, Repairs, Sales and
    Settings (owner's rule). Idea: put More in the bottom bar, in place of
    Settings for the owner (Settings is inside More too) and as the fifth for
-   staff. Needs the owner's yes.
+   staff. **Done 2026-12-24 on the owner's word:** the bar is Home, Mobiles,
+   Repairs, Sales, More for everyone, and Settings is the first row in More.
 2. **Search boxes** are at the top of every list ("The search box stays put on
    top"). Typing brings the keyboard up anyway, so the thumb has to reach up
    once.

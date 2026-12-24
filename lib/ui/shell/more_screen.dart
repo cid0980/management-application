@@ -49,11 +49,8 @@ class _MoreScreenState extends State<MoreScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
-    // Settings is on the owner's bar and here too: nobody has to look for it.
-    final onBar = {
-      for (final d in kBottomNav)
-        if (d.path != '/admin/settings') d.path,
-    };
+    // The tabs are on the bar; Settings is not, so it is here, first.
+    final onBar = {for (final d in kBottomNav) d.path};
     final items = kNavItems
         .where((i) => i.visibleTo(isAdmin: auth.isAdmin))
         .where((i) => !onBar.contains(i.path))
@@ -84,6 +81,9 @@ class _MoreScreenState extends State<MoreScreen> {
     // by what it is about. An area not named here still shows, under Other.
     final l10n = context.l10n;
     final sections = <(String?, List<String>)>[
+      // First, now that it has left the owner's bar (owner, 2026-12-24).
+      // Staff do not see it.
+      (null, ['/admin/settings']),
       (
         l10n.moreGroupMoney,
         [
@@ -112,7 +112,6 @@ class _MoreScreenState extends State<MoreScreen> {
           '/my-wallet',
         ],
       ),
-      (null, ['/admin/settings']),
     ];
     final named = {for (final (_, paths) in sections) ...paths};
     final others = items.where((i) => !named.contains(i.path)).toList();

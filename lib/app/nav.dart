@@ -141,8 +141,8 @@ const List<NavItem> kNavItems = [
 
 /// BOTTOM TAB BAR
 ///
-/// Home, Mobiles, Repairs, Sales and, for the owner, Settings. More is
-/// opened from the top of each page. Scan
+/// Home, Mobiles, Repairs, Sales and More, the same five for the owner and
+/// staff. Settings is inside More (owner, 2026-12-24). Scan
 /// is not a tab — it is the button at the end of Home's search box, where
 /// the thing being looked for is typed or scanned.
 ///
@@ -158,7 +158,8 @@ class BottomDestination {
     this.adminOnly = false,
   });
 
-  /// Settings is the owner's: staff have four tabs.
+  /// A tab only the owner sees. None is today: owner and staff have the
+  /// same five.
   final bool adminOnly;
 
   /// The English label, and the key this item is translated by.
@@ -181,7 +182,6 @@ class BottomDestination {
     '/scanner' => l10n.tabScan,
     '/service' => l10n.tabRepairs,
     '/sales' => l10n.navSales,
-    '/admin/settings' => l10n.navSettings,
     kMorePath => l10n.tabMore,
     _ => label,
   };
@@ -202,13 +202,9 @@ const List<BottomDestination> kBottomNav = [
   ),
   BottomDestination('Repairs', '/service', SolarIconsOutline.sledgehammer),
   BottomDestination('Sales', '/sales', SolarIconsOutline.billList),
-  // After Sales (owner, 2026-12-22). It keeps its row in More too.
-  BottomDestination(
-    'Settings',
-    '/admin/settings',
-    SolarIconsOutline.settings,
-    adminOnly: true,
-  ),
+  // More is the last tab, for the owner and staff (owner, 2026-12-24:
+  // "replace that settings buttons with the more options"). Settings is the
+  // first row inside More.
   BottomDestination('More', kMorePath, SolarIconsOutline.hamburgerMenu),
 ];
 
@@ -259,8 +255,7 @@ String? backTarget(String location) {
 /// Home or More, whichever it was opened from.
 void openPage(BuildContext context, String route) {
   final path = Uri.parse(route).path;
-  // Settings from More opens over More, as before it had a tab.
-  if (path != '/admin/settings' && kBottomNav.any((d) => d.path == path)) {
+  if (kBottomNav.any((d) => d.path == path)) {
     GoRouter.of(context).go(route);
   } else {
     GoRouter.of(context).push(route);
@@ -273,6 +268,49 @@ void openMorePage(BuildContext context) {
   final router = GoRouter.of(context);
   if (currentUri(router).path == kMorePath) return;
   router.push(kMorePath);
+}
+
+/// Which bottom-bar tab the page showing belongs to, or null for none.
+///
+/// The pages open, top first, are asked in turn: the first that is a tab,
+/// or under one (`/service/abc`), names it. So Settings or Customers opened
+/// over More lights More, and the profile opened from Home's picture lights
+/// Home. A page reached on its own, with nothing under it, goes up a level
+/// at a time ([backTarget]) until it reaches a tab.
+String? tabOf(GoRouter router) {
+  final config = router.routerDelegate.currentConfiguration;
+  final open = <String>[config.uri.path];
+  void walk(List<RouteMatchBase> matches) {
+    for (final m in matches) {
+      if (m is ImperativeRouteMatch) {
+        open.add(m.matches.uri.path);
+      } else if (m is ShellRouteMatch) {
+        walk(m.matches);
+      }
+    }
+  }
+
+  walk(config.matches);
+  String? tabFor(String location) {
+    for (final d in kBottomNav) {
+      if (location == d.path || location.startsWith('${d.path}/')) {
+        return d.path;
+      }
+    }
+    return null;
+  }
+
+  for (final location in open.reversed) {
+    final tab = tabFor(location);
+    if (tab != null) return tab;
+  }
+  String? up = open.last;
+  for (var i = 0; i < 6 && up != null; i++) {
+    final tab = tabFor(up);
+    if (tab != null) return tab;
+    up = backTarget(up);
+  }
+  return null;
 }
 
 /// Whether the page showing was opened on top of another ([openPage]), so

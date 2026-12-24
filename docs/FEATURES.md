@@ -409,7 +409,10 @@ and dates.
   reminder for everything they owe.
 - **More:** a search box finds any page or setting. The profile card opens
   Shop details.
-- **Bottom bar:** Home, Mobiles, Repairs, Sales, and Settings (owner only).
+- **Bottom bar:** Home, Mobiles, Repairs, Sales and More, for the owner and
+  staff (2026-12-24). Settings is the first row in More (owner only). A page
+  opened from More keeps More lit in the bar.
+- **Your picture** at the top right of Home opens your profile (2026-12-24).
 - **Lists come back as you left them:** same place, same search, same filter.
   The search box stays on top. The newest is first.
 - **ABC / 123** in the customer and seller boxes switches the keyboard. It
