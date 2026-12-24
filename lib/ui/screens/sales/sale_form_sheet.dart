@@ -2949,7 +2949,11 @@ class _RepairPickerState extends State<_RepairPicker> {
         onThisBill: widget.onBill,
         waiting: widget.waiting,
       );
-      why == null ? free.add(o) : blocked.add((o, why));
+      if (why == null) {
+        free.add(o);
+      } else {
+        blocked.add((o, why));
+      }
     }
     String about(ServiceOrder o) => [
       o.orderNumber,
