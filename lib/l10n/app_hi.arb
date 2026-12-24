@@ -3525,5 +3525,11 @@
   "openingStockNotAdded": "{what} सेव हो गया, पर शुरुआती स्टॉक नहीं जुड़ा। उसके पेज पर स्टॉक दर्ज करके जोड़ें।",
   "pickKnownCustomer": "इसके बदले {name} चुनें",
   "importSomeFailed": "{added} जोड़े गए। {failed} सेव नहीं हो सके। फिर से कोशिश करने के लिए जोड़ें दबाएँ।",
-  "setDiscountNameTaken": "{name} नाम की छूट पहले से है। कोई दूसरा नाम चुनें।"
+  "setDiscountNameTaken": "{name} नाम की छूट पहले से है। कोई दूसरा नाम चुनें।",
+  "handOverMakeBill": "बिल बनाएँ",
+  "handOverTicksFirst": "बिल बनाने के लिए हर जाँच पर टिक करें",
+  "handOverBillHint": "कीमत, छूट, वॉलेट और भुगतान बिल पर तय होते हैं। फ़ोन और सामान उसी बिल पर जोड़ सकते हैं।",
+  "handOverBillWaiting": "बिल इंटरनेट का इंतज़ार कर रहा है। पूरा होते ही फ़ोन वापस दिया गया दिखेगा।",
+  "repairAdvancePaid": "मरम्मत पर दिया गया अग्रिम",
+  "repairOnBill": "बिल {number} पर वापस दिया गया"
 }

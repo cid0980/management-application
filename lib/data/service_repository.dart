@@ -165,7 +165,18 @@ abstract class ServiceRepository extends ChangeNotifier {
     // Paid in two ways ([method] 'Split'): the cash part; the rest of what
     // is paid now is UPI (pickupSplitParts).
     num splitCash = 0,
+    // Handed back on a bill (owner, 2026-12-24): the bill's id and number.
+    // The bill holds the money, so nothing is taken here: no pickup
+    // payment, nothing left due, no wallet or card charge. The checks were
+    // ticked before the bill was made.
+    String saleId = '',
+    String saleNumber = '',
   });
+
+  /// A bill a job was handed back on was cancelled: the job is open again,
+  /// ready to hand back, with its advance as it was. Only when it is still
+  /// on bill [saleId].
+  Future<void> reopenFromBill(String id, {required String saleId});
 
   /// Money collected, after hand-over, against what was left due. Recorded
   /// with its day and method, so Reports counts it on the day it came in.
@@ -566,22 +577,30 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String cardKind = '',
     num cardChargePct = 0,
     num splitCash = 0,
+    String saleId = '',
+    String saleNumber = '',
   }) async {
     final stored = byId(id);
     if (stored == null) throw NoSuchOrder(id);
+    final billed = saleId.isNotEmpty;
     if (finalPrice != null) checkChargeable(finalPrice);
     // The price goes on with the hand-over, not before it.
     final order = finalPrice == null
         ? stored
         : stored.copyWith(finalPrice: finalPrice);
 
-    final check = canComplete(order, checklistItems: _checklist);
+    final check = canComplete(
+      order,
+      checklistItems: billed ? const [] : _checklist,
+    );
     if (!check.allowed) return check;
 
     final now = DateTime.now();
     final first = order.completedAt == null;
-    final split = handOverSplit(order, paidNow, wallet: first ? walletUsed : 0);
-    final parts = method == 'Split'
+    final ({num paidNow, num creditLeft}) split = billed
+        ? (paidNow: 0, creditLeft: 0)
+        : handOverSplit(order, paidNow, wallet: first ? walletUsed : 0);
+    final parts = !billed && method == 'Split'
         ? pickupSplitParts(paidNow: split.paidNow, cash: splitCash, at: now)
         : const <Collection>[];
     final kept = pickupKeptMethod(parts, method);
@@ -589,7 +608,9 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     _replace(
       order.copyWith(
         status: 'Completed',
-        walletUsed: first ? walletUsed : null,
+        saleId: billed ? saleId : null,
+        saleNumber: billed ? saleNumber : null,
+        walletUsed: first && !billed ? walletUsed : null,
         discount: first ? discount : null,
         discountReason: first ? discountReason.trim() : null,
         discountBy: first ? discountBy : null,
@@ -686,6 +707,13 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
         updatedAt: now,
       ),
     );
+  }
+
+  @override
+  Future<void> reopenFromBill(String id, {required String saleId}) async {
+    final order = byId(id);
+    if (order == null || order.saleId != saleId || saleId.isEmpty) return;
+    _replace(reopenedFromBill(order, DateTime.now()));
   }
 
   @override

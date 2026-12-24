@@ -45,7 +45,8 @@ List<DayTakings> dailyTakings(
     if (!sale.completed || !range.contains(at)) continue;
     final day = DateTime(at!.year, at.month, at.day);
     final (amount, bills) = totals[day] ?? (0, 0);
-    totals[day] = (amount + sale.total, bills + 1);
+    // Repair lines count with repairs, as on the report's totals.
+    totals[day] = (amount + sale.goodsTotal, bills + 1);
   }
   final days = <DayTakings>[];
   var day = DateTime(range.end.year, range.end.month, range.end.day);
@@ -80,6 +81,8 @@ List<ItemSales> topSellers(
   for (final sale in sales) {
     if (!sale.completed || !range.contains(sale.completedAt)) continue;
     for (final item in sale.items) {
+      // A repair is not a thing sold: it counts with repairs.
+      if (item.isRepair) continue;
       final name = item.description.trim();
       if (name.isEmpty) continue;
       final key = name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');

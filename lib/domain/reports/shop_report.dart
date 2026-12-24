@@ -218,7 +218,8 @@ ShopReport buildReport({
 
   return ShopReport(
     range: range,
-    takings: settled.fold<num>(0, (sum, s) => sum + s.total),
+    // Repair lines are counted with repairs (serviceRevenue), from the job.
+    takings: settled.fold<num>(0, (sum, s) => sum + s.goodsTotal),
     serviceRevenue: finished.fold<num>(0, (sum, o) => sum + o.finalPrice!),
     handsetMargin: handsetRevenue - handsetCost,
     handsetRevenue: handsetRevenue,

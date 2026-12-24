@@ -12680,4 +12680,24 @@ class AppLocalizationsTa extends AppLocalizations {
   String setDiscountNameTaken(String name) {
     return '$name என்ற பெயரில் ஏற்கெனவே ஒரு தள்ளுபடி உள்ளது. வேறு பெயரைத் தேர்ந்தெடுக்கவும்.';
   }
+
+  @override
+  String get handOverMakeBill => 'பில் போடு';
+
+  @override
+  String get handOverTicksFirst => 'பில் போட எல்லா சோதனைகளையும் டிக் செய்யவும்';
+
+  @override
+  String get handOverBillHint => 'விலை, தள்ளுபடி, வாலெட், கட்டணம் எல்லாம் பில்லில். போன்களும் பொருட்களும் அதே பில்லில் சேர்க்கலாம்.';
+
+  @override
+  String get handOverBillWaiting => 'பில் இணையத்துக்காக காத்திருக்கிறது. அது முடிந்ததும் போன் ஒப்படைக்கப்பட்டதாகக் காட்டும்.';
+
+  @override
+  String get repairAdvancePaid => 'பழுதுக்கு செலுத்திய முன்பணம்';
+
+  @override
+  String repairOnBill(String number) {
+    return 'பில் $number இல் ஒப்படைக்கப்பட்டது';
+  }
 }

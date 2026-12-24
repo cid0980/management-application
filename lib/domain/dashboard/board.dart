@@ -271,7 +271,8 @@ Board buildBoard({
 /// yesterday evening and settled this morning was taken this morning.
 num takingsOn(Iterable<Sale> all, DateTime day) => all
     .where((s) => s.completed && isSameDay(s.completedAt, day))
-    .fold<num>(0, (sum, s) => sum + s.total);
+    // A repair's advance was counted with the repairs on the day it came.
+    .fold<num>(0, (sum, s) => sum + s.takings);
 
 /// How many bills were completed on [day]: the same bills [takingsOn] adds
 /// up, so the count and the amount on Home never disagree.

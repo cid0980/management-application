@@ -12735,4 +12735,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String setDiscountNameTaken(String name) {
     return 'There is already a discount called $name. Pick another name.';
   }
+
+  @override
+  String get handOverMakeBill => 'Make the bill';
+
+  @override
+  String get handOverTicksFirst => 'Tick every check to make the bill';
+
+  @override
+  String get handOverBillHint => 'The price, discount, wallet and payment are set on the bill. Phones and products can go on the same bill.';
+
+  @override
+  String get handOverBillWaiting => 'The bill waits for the internet. The phone shows as handed back once it goes through.';
+
+  @override
+  String get repairAdvancePaid => 'Advance paid on the repair';
+
+  @override
+  String repairOnBill(String number) {
+    return 'Handed back on bill $number';
+  }
 }

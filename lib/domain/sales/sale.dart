@@ -213,13 +213,48 @@ class Sale {
   /// What the customer paid at the counter, collections included — not the
   /// wallet part.
   num get counterPaid {
-    final p = amountPaid - walletUsed;
+    final p = amountPaid - walletUsed - repairAdvance;
     return p < 0 ? 0 : p;
   }
 
   BillTotals get totals => billTotals(items, billDiscount: billDiscount);
 
   num get total => totals.total;
+
+  /// REPAIRS HANDED BACK ON THIS BILL (owner, 2026-12-24)
+  ///
+  /// A repair job is a line like a handset or a product: its charge is in
+  /// [total], so the customer pays it with everything else. The advance
+  /// already taken on the job is in [amountPaid] (like the wallet part) and
+  /// never in the counter money, because the cash book counted it on the
+  /// day it was taken. What the job made is counted with repairs, from the
+  /// job ([ServiceOrder.realisedProfit]), so the bill's takings for Reports
+  /// leave the repair lines out ([goodsTotal]).
+  List<SaleItem> get repairLines => [
+    for (final i in items)
+      if (i.isRepair) i,
+  ];
+
+  /// What the repair lines went out at, after their share of a discount on
+  /// the whole bill.
+  num get repairCharged => roundMoney(
+    repairLines.fold<num>(0, (t, l) => t + lineNetOfBillDiscount(this, l)),
+  );
+
+  /// The advance already paid on the repairs on this bill: each job's, up to
+  /// what its line went out at (an advance bigger than the charge was given
+  /// back on the job, not taken off the rest of the bill).
+  num get repairAdvance =>
+      repairAdvanceOf(items, billDiscount: billDiscount);
+
+  /// The bill without its repair lines: the goods sold. Reports count this
+  /// as the bill's takings, beside what repairs earned.
+  num get goodsTotal => roundMoney(total - repairCharged);
+
+  /// What the bill brought in on the day it was finished: the whole bill
+  /// less the advance taken earlier on its repairs (Home counts that with
+  /// the repairs, on its own day).
+  num get takings => roundMoney(total - repairAdvance);
 
   bool get isFinanced => isFinanceMethod(paymentMethod);
 
@@ -559,6 +594,9 @@ SaleValidation validateSale(Sale sale) {
   }
   if (sale.walletUsed > sale.total) {
     errors['walletUsed'] = 'More from the wallet than the whole bill';
+  } else if (sale.walletUsed + sale.repairAdvance > sale.total) {
+    errors['walletUsed'] = 'The wallet and the advance come to more than '
+        'the bill';
   }
 
   if (sale.amountPaid > sale.total && !sale.isFinanced) {
@@ -593,9 +631,12 @@ enum WalkInRefusal { owed, handset, wallet, financed }
 WalkInRefusal? walkInRefusal(Sale sale) {
   if (sale.isFinanced) return WalkInRefusal.financed;
   if (sale.walletUsed > 0) return WalkInRefusal.wallet;
+  // A repaired phone goes back to its owner, who is on the job.
   final handset = sale.items.any(
     (i) =>
-        i.source == LineSource.secondHand || (i.imei ?? '').trim().isNotEmpty,
+        i.source == LineSource.secondHand ||
+        i.isRepair ||
+        (i.imei ?? '').trim().isNotEmpty,
   );
   if (handset) return WalkInRefusal.handset;
   if (sale.balanceDue > 0) return WalkInRefusal.owed;
@@ -801,6 +842,27 @@ num lineNetOfBillDiscount(Sale sale, SaleItem line) {
   final whole = sale.totals.discount - (sale.totals.gross - linesTotal);
   if (whole <= 0 || linesTotal <= 0) return line.total;
   return roundMoney(line.total - whole * line.total / linesTotal);
+}
+
+/// The advance already paid on the repair lines among [items]: each job's,
+/// up to what its line goes out at after its share of [billDiscount]. The
+/// same share as [lineNetOfBillDiscount], for the bill form, which has
+/// lines before it has a bill.
+num repairAdvanceOf(Iterable<SaleItem> items, {num billDiscount = 0}) {
+  final list = items.toList();
+  final totals = billTotals(list, billDiscount: billDiscount);
+  final linesTotal = list.fold<num>(0, (t, i) => t + i.total);
+  final whole = totals.discount - (totals.gross - linesTotal);
+  num sum = 0;
+  for (final line in list) {
+    if (!line.isRepair) continue;
+    final net = whole <= 0 || linesTotal <= 0
+        ? line.total
+        : roundMoney(line.total - whole * line.total / linesTotal);
+    final before = line.paidBefore < 0 ? 0 : line.paidBefore;
+    sum += before > net ? net : before;
+  }
+  return roundMoney(sum);
 }
 
 /// Handset lines that repeat an earlier line's handset: one phone cannot be

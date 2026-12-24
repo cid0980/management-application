@@ -1658,6 +1658,31 @@ class _RepairMoney extends StatelessWidget {
                     if (order.discountBy.isNotEmpty) order.discountBy,
                   ].join(' · '),
                 ),
+              // Handed back on a bill, which holds its money: one tap opens
+              // it (owner, 2026-12-24).
+              if (order.onBill)
+                InkWell(
+                  key: const Key('repair-on-bill'),
+                  onTap: () => openPage(context, '/sales/${order.saleId}'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.receipt_long_outlined, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.repairOnBill(order.saleNumber),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, size: 20),
+                      ],
+                    ),
+                  ),
+                ),
               const Divider(height: 18),
               MoneyLedger(
                 title: l10n.ledgerPaid,
