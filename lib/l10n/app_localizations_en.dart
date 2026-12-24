@@ -7462,6 +7462,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String newsMatchTitle(String customer) {
+    return 'A phone came in for $customer';
+  }
+
+  @override
+  String newsMatchBody(String phone, String asked) {
+    return '$phone · they asked about a $asked. Give them a call.';
+  }
+
+  @override
+  String newsMaybeTitle(String customer) {
+    return 'A phone may suit $customer';
+  }
+
+  @override
+  String newsMaybeBody(String phone, String asked) {
+    return '$phone · they asked about a $asked. Have a look first.';
+  }
+
+  @override
   String newsBillTitle(String invoice) {
     return 'New bill $invoice';
   }
@@ -11951,6 +11971,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String asstCallBackMany(String count) {
     return '$count people are waiting for a call back today.';
   }
+
+  @override
+  String asstMatchSame(String who, String what) {
+    return '$who asked for a $what, and one just came in. Give them a call.';
+  }
+
+  @override
+  String asstMatchNear(String phone, String what, String who) {
+    return 'A $phone just came in. It is close to the $what $who asked for, and in their price. Give them a call.';
+  }
+
+  @override
+  String asstMatchMaybe(String phone, String who, String what) {
+    return 'A $phone just came in. $who asked for a $what, so it may suit them.';
+  }
+
+  @override
+  String asstMatchMany(String count) {
+    return '$count phones came in that customers asked for.';
+  }
+
+  @override
+  String asstMetaMatchPrice(String amount) {
+    return 'Price $amount';
+  }
+
+  @override
+  String get asstMetaMatchNoPrice => 'No price yet';
+
+  @override
+  String asstMetaMatchBudget(String amount) {
+    return 'They said $amount';
+  }
+
+  @override
+  String asstMetaMatchLastSold(String amount) {
+    return 'Last sold at $amount';
+  }
+
+  @override
+  String get asstMetaMatchNoCheck => 'Price not checked';
 
   @override
   String asstOwes(String who, String amount) {

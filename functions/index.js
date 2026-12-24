@@ -20,6 +20,7 @@ const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 const news = require('./news');
+const matches = require('./matches');
 const { makeDeliver } = require('./deliver');
 
 const REGION = process.env.FM_REGION || 'asia-south1';
@@ -46,3 +47,31 @@ exports.pushRepairs = watch('service_orders', news.repairNews);
 exports.pushHandsets = watch('second_hand_mobiles', news.handsetNews);
 exports.pushBills = watch('sales', news.saleNews);
 exports.pushPunchRequests = watch('punchRequests', news.requestNews);
+
+// A phone came into stock: every open enquiry it may suit is told to the
+// whole shop, owner and staff, once (matches.js). Only on a new phone; the
+// enquiries and the phones of that brand already sold (for "last sold at")
+// are read here, a shop's worth, no index needed.
+exports.pushEnquiryMatches = onDocumentWritten(
+  'shops/{shopId}/second_hand_mobiles/{docId}',
+  async (event) => {
+    const { before, after } = event.data;
+    const device = dataOf(after);
+    if (dataOf(before) || !device) return;
+    const shopId = event.params.shopId;
+    const shop = db.collection('shops').doc(shopId);
+    const enquiries = (await shop.collection('enquiries').get()).docs.map((d) => ({
+      id: d.id,
+      ...d.data(),
+    }));
+    if (enquiries.length === 0) return;
+    const brand = String(device.brand || '').trim();
+    const spellings = [...new Set([brand, brand.toLowerCase(), brand.toUpperCase(),
+      brand.charAt(0).toUpperCase() + brand.slice(1).toLowerCase()])].filter(Boolean);
+    const sold = spellings.length === 0
+      ? []
+      : (await shop.collection('second_hand_mobiles').where('brand', 'in', spellings).get())
+          .docs.map((d) => ({ id: d.id, ...d.data() }));
+    await deliver(shopId, matches.matchNews(device, enquiries, sold));
+  },
+);

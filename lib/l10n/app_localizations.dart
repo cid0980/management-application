@@ -12469,6 +12469,30 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'A phone came in for {customer}'**
+  String newsMatchTitle(String customer);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{phone} · they asked about a {asked}. Give them a call.'**
+  String newsMatchBody(String phone, String asked);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'A phone may suit {customer}'**
+  String newsMaybeTitle(String customer);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{phone} · they asked about a {asked}. Have a look first.'**
+  String newsMaybeBody(String phone, String asked);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'New bill {invoice}'**
   String newsBillTitle(String invoice);
 
@@ -20108,6 +20132,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} people are waiting for a call back today.'**
   String asstCallBackMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} asked for a {what}, and one just came in. Give them a call.'**
+  String asstMatchSame(String who, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'A {phone} just came in. It is close to the {what} {who} asked for, and in their price. Give them a call.'**
+  String asstMatchNear(String phone, String what, String who);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'A {phone} just came in. {who} asked for a {what}, so it may suit them.'**
+  String asstMatchMaybe(String phone, String who, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} phones came in that customers asked for.'**
+  String asstMatchMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Price {amount}'**
+  String asstMetaMatchPrice(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'No price yet'**
+  String get asstMetaMatchNoPrice;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'They said {amount}'**
+  String asstMetaMatchBudget(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Last sold at {amount}'**
+  String asstMetaMatchLastSold(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Price not checked'**
+  String get asstMetaMatchNoCheck;
 
   /// Assistant
   ///

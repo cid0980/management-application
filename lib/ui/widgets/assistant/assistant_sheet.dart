@@ -438,6 +438,9 @@ IconData iconFor(Need need) => switch (need) {
   Need.withOutside => SolarIconsOutline.routing,
   Need.dueToday => SolarIconsOutline.calendar,
   Need.callBack || Need.callBacks => SolarIconsOutline.phoneCalling,
+  Need.stockMatch ||
+  Need.stockMaybe ||
+  Need.stockMatches => SolarIconsOutline.smartphone,
   Need.customerOwes || Need.moreCustomersOwe => SolarIconsOutline.walletMoney,
   Need.sellerOwed || Need.moreSellersOwed => SolarIconsOutline.handMoney,
   Need.labourOwed => SolarIconsOutline.sledgehammer,

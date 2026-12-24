@@ -178,6 +178,13 @@ condition changes an old one, change the old one too.
   products too. The advance shows as already paid. Repairs handed back
   before keep their own money.
 
+- **A phone came in that somebody asked for** (24 December): match on brand
+  and series, never brand alone. About ₹2,000 either side of the budget; no
+  budget, the last price that model sold at; never sold, only "maybe". Inside
+  the window "call now", outside it "maybe". The same model is always "call
+  now". Owner and staff both hear. A closed enquiry gets nothing, and nobody
+  is told twice about the same enquiry and phone.
+
 ## 6. Languages
 
 - Every new word on the screen goes in **English, Tamil and Hindi**.
