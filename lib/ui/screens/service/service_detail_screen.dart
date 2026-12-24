@@ -772,6 +772,15 @@ class _Actions extends StatelessWidget {
               : l10n.chargedAmount(formatIndianNumber(order.finalPrice!)),
           onTap: () => _charge(context),
         ),
+      // The owner can put a job's costs right at any time, a repair
+      // already handed back on a bill included (owner, 2026-12-24).
+      if (isAdmin)
+        MoreAction(
+          key: 'more-costs',
+          icon: SolarIconsOutline.pen,
+          label: l10n.editCosts,
+          onTap: () => _editCosts(context, order),
+        ),
       if (open)
         MoreAction(
           key: 'use-part',

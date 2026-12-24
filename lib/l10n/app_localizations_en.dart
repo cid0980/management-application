@@ -12755,4 +12755,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String repairOnBill(String number) {
     return 'Handed back on bill $number';
   }
+
+  @override
+  String get handOverNextCosts => 'Next: costs';
+
+  @override
+  String get handOverCostsAll => 'What this job cost the shop. Tap No cost when there was none.';
+
+  @override
+  String get handOverNoCost => 'No cost';
+
+  @override
+  String get handOverCostNeeded => 'Type the cost, or tap No cost';
 }

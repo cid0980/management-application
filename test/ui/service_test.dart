@@ -841,6 +841,21 @@ void main() {
       }
     }
 
+    /// All ticked, then Next: the costs step.
+    Future<void> toCosts(WidgetTester tester) async {
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Step 2 of 2'), findsOneWidget);
+    }
+
+    Future<void> pressConfirm(WidgetTester tester) async {
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('the button opens its own page; a missed check is pointed at', (
       tester,
     ) async {
@@ -934,6 +949,10 @@ void main() {
         isAdmin: true,
       );
       await openHandOver(tester);
+      // The costs are their own step, after the checks.
+      expect(find.byKey(const Key('handover-raw')), findsNothing);
+      expect(find.text('Step 1 of 2'), findsOneWidget);
+      await toCosts(tester);
       await reveal(tester, find.byKey(const Key('handover-raw')));
       await tester.enterText(find.byKey(const Key('handover-raw')), '300');
       await reveal(tester, find.byKey(const Key('handover-outside')));
@@ -942,10 +961,7 @@ void main() {
       // The money is on the bill now: no price or profit here.
       expect(find.byKey(const Key('handover-price')), findsNothing);
       expect(find.byKey(const Key('handover-bill-hint')), findsOneWidget);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
+      await pressConfirm(tester);
       expect(store.byId('a')!.rawMaterialCost, 300);
       expect(store.byId('a')!.outsideLabourCost, 200);
       // The bill opened with the repair as a line; nothing is handed back
@@ -966,6 +982,7 @@ void main() {
       await lastSettings.addOption(OptionKind.outsideLabour, 'Raju Chip Works');
       await tester.pumpAndSettle();
       await openHandOver(tester);
+      await toCosts(tester);
       await reveal(tester, find.byKey(const Key('handover-outside')));
       await tester.enterText(find.byKey(const Key('handover-outside')), '200');
       await tester.pumpAndSettle();
@@ -975,10 +992,11 @@ void main() {
       await reveal(tester, chip);
       await tester.tap(chip);
       await tester.pumpAndSettle();
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await reveal(tester, find.byKey(const Key('handover-raw-none')));
+      await tester.tap(find.byKey(const Key('handover-raw-none')));
       await tester.pumpAndSettle();
+      await pressConfirm(tester);
+      expect(store.byId('a')!.rawMaterialCost, 0);
       expect(store.byId('a')!.outsideLabourCost, 200);
       expect(store.byId('a')!.outsideLabourBy, 'Raju Chip Works');
       expect(store.byId('a')!.outsideLabourPayments, isEmpty);
@@ -999,6 +1017,7 @@ void main() {
         isAdmin: true,
       );
       await openHandOver(tester);
+      await toCosts(tester);
       await reveal(tester, find.byKey(const Key('outside-person-picked')));
       expect(
         tester
@@ -1006,24 +1025,73 @@ void main() {
             .data,
         'Raju',
       );
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await reveal(tester, find.byKey(const Key('handover-raw-none')));
+      await tester.tap(find.byKey(const Key('handover-raw-none')));
       await tester.pumpAndSettle();
+      await pressConfirm(tester);
       expect(store.byId('a')!.outsideLabourBy, 'Raju');
       expect(find.byType(SaleForm), findsOneWidget);
     });
 
-    testWidgets('staff are not shown the shop\'s costs on the hand-over page', (
-      tester,
-    ) async {
+    testWidgets('staff type the costs too, never see the profit, and both '
+        'boxes are needed before the bill', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        // No cost typed on the job yet: both boxes start empty.
+        seed: [_o('a', finalPrice: 1800).copyWith(rawMaterialCost: 0)],
+      );
+      await openHandOver(tester);
+      await toCosts(tester);
+      expect(find.byKey(const Key('handover-raw')), findsOneWidget);
+      expect(find.byKey(const Key('handover-outside')), findsOneWidget);
+      expect(find.byKey(const Key('handover-profit')), findsNothing);
+      // Both empty: Make the bill says what is missing and opens nothing.
+      await pressConfirm(tester);
+      expect(find.text('Type the cost, or tap No cost'), findsNWidgets(2));
+      expect(find.byType(SaleForm), findsNothing);
+      // One typed, one "No cost": the bill opens.
+      await reveal(tester, find.byKey(const Key('handover-raw')));
+      await tester.enterText(find.byKey(const Key('handover-raw')), '150');
+      await reveal(tester, find.byKey(const Key('handover-outside-none')));
+      await tester.tap(find.byKey(const Key('handover-outside-none')));
+      await tester.pumpAndSettle();
+      await pressConfirm(tester);
+      expect(store.byId('a')!.rawMaterialCost, 150);
+      expect(store.byId('a')!.outsideLabourCost, 0);
+      expect(find.byType(SaleForm), findsOneWidget);
+    });
+
+    testWidgets('Back on the costs goes back to the checks', (tester) async {
       await pumpService(
         tester,
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a', finalPrice: 1800)],
       );
       await openHandOver(tester);
-      expect(find.byKey(const Key('handover-raw')), findsNothing);
+      await toCosts(tester);
+      await tester.tap(find.byKey(const Key('form-close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(HandOverPage), findsOneWidget);
+      expect(find.text('Step 1 of 2'), findsOneWidget);
+    });
+
+    testWidgets('the owner can change the costs of a repair already handed '
+        'back on a bill, from More', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a', status: 'Completed', finalPrice: 1800).copyWith(
+            saleId: 'bill-1',
+            saleNumber: 'INV-1',
+          ),
+        ],
+        isAdmin: true,
+      );
+      expect(find.text('Handed back on bill INV-1'), findsOneWidget);
+      await moreRow(tester, 'more-costs');
+      expect(find.byKey(const Key('costs-raw')), findsOneWidget);
     });
 
     testWidgets('the repair page has a one-tap "Add or change costs" for the '
@@ -3229,10 +3297,16 @@ void main() {
         isAdmin: true,
       );
       await openHandOver(tester);
+      // The checks, then Next to the costs.
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
       await reveal(tester, find.byKey(const Key('handover-outside')));
       await tester.enterText(find.byKey(const Key('handover-outside')), '100');
+      await reveal(tester, find.byKey(const Key('handover-raw-none')));
+      await tester.tap(find.byKey(const Key('handover-raw-none')));
       await tester.pumpAndSettle();
-      await tickAll(tester);
       await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();

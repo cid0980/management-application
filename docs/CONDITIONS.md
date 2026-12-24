@@ -177,6 +177,10 @@ condition changes an old one, change the old one too.
   discount, wallet and payment are set on the bill, which can hold phones and
   products too. The advance shows as already paid. Repairs handed back
   before keep their own money.
+- Hand-over costs are their own step after the checks, for everyone, staff
+  included (never the profit). Make the bill waits until raw material and
+  outside labour are both filled; "No cost" sets 0 on purpose. The owner can
+  change costs later from the repair page (owner, 24 December).
 
 ## 6. Languages
 

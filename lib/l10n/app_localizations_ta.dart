@@ -12700,4 +12700,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String repairOnBill(String number) {
     return 'பில் $number இல் ஒப்படைக்கப்பட்டது';
   }
+
+  @override
+  String get handOverNextCosts => 'அடுத்து: செலவுகள்';
+
+  @override
+  String get handOverCostsAll => 'இந்த வேலைக்கு கடைக்கு ஆன செலவு. செலவு இல்லையென்றால் செலவு இல்லை என்பதைத் தட்டவும்.';
+
+  @override
+  String get handOverNoCost => 'செலவு இல்லை';
+
+  @override
+  String get handOverCostNeeded => 'செலவைத் தட்டச்சு செய்யவும், அல்லது செலவு இல்லை என்பதைத் தட்டவும்';
 }

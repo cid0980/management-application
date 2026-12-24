@@ -12503,4 +12503,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String repairOnBill(String number) {
     return 'बिल $number पर वापस दिया गया';
   }
+
+  @override
+  String get handOverNextCosts => 'आगे: ख़र्च';
+
+  @override
+  String get handOverCostsAll => 'इस काम में दुकान का कितना ख़र्च हुआ। ख़र्च न हो तो कोई ख़र्च नहीं दबाएँ।';
+
+  @override
+  String get handOverNoCost => 'कोई ख़र्च नहीं';
+
+  @override
+  String get handOverCostNeeded => 'ख़र्च लिखें, या कोई ख़र्च नहीं दबाएँ';
 }

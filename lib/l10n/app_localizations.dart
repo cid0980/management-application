@@ -21343,6 +21343,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Handed back on bill {number}'**
   String repairOnBill(String number);
+
+  /// No description provided for @handOverNextCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: costs'**
+  String get handOverNextCosts;
+
+  /// No description provided for @handOverCostsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'What this job cost the shop. Tap No cost when there was none.'**
+  String get handOverCostsAll;
+
+  /// No description provided for @handOverNoCost.
+  ///
+  /// In en, this message translates to:
+  /// **'No cost'**
+  String get handOverNoCost;
+
+  /// No description provided for @handOverCostNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the cost, or tap No cost'**
+  String get handOverCostNeeded;
 }
 
 class _AppLocalizationsDelegate

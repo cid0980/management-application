@@ -141,7 +141,12 @@ and dates.
 
 - A checklist must be done first. Tick all and Untick all are there, and
   Scan checkup ticks what passed.
-- The owner types what the job cost (raw material, outside labour).
+- Step 2 (own screen, after Next): what the job cost, raw material and
+  outside labour, typed by whoever hands it back, staff too (never the
+  profit). Both boxes are needed; "No cost" sets one to 0 on purpose.
+  Back goes back to the checks.
+- The owner can change a job's costs from More > Add or change costs at any
+  time, after the bill too.
 - Then **Make the bill**: the bill opens with the repair as a line and the
   customer filled in. The price, a discount, the wallet and how it was paid
   are set on the bill, and phones or products can go on the same bill. The

@@ -21,7 +21,6 @@ import '../../widgets/checkup_scan.dart';
 import '../../widgets/discard_guard.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/input_rules.dart';
-import '../../widgets/margins.dart';
 import '../../widgets/page_buttons.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/usual_price.dart';
@@ -44,14 +43,18 @@ Future<bool> openHandOver(BuildContext context, String orderId) async {
   return done == true;
 }
 
-/// HANDING THE PHONE BACK — CHECK IT, THEN BILL IT
+/// HANDING THE PHONE BACK — CHECK IT, COST IT, THEN BILL IT
 ///
-/// The page is the hand-over in the order it happens at the counter:
+/// Two steps, one screen each, in the order it happens at the counter
+/// (owner, 2026-12-24: the costs sat under the checks and Make the bill was
+/// pressed without seeing them):
 ///
 /// 1. **Check the phone** — every pre-delivery check, big rows, a count.
-///    Every one has to be ticked before anything else (owner, 2026-12-24).
-/// 2. **What the job cost** — raw material and outside labour, for the
-///    people who see costs, so the job's profit is right.
+///    Every one has to be ticked before Next.
+/// 2. **What the job cost** — raw material and outside labour, for
+///    everyone who hands a phone back (a technician may have bought the
+///    part), never the profit. Both boxes are needed: a job with none is
+///    one tap on "No cost", so a cost is never skipped by accident.
 /// 3. **Make the bill** — the bill form opens with the repair on it as a
 ///    line and the customer filled in. The price, a discount, the wallet
 ///    and how it was paid are all the bill's, and phones or products can go
@@ -137,8 +140,12 @@ class _HandOverPageState extends State<HandOverPage>
   bool _showMissing = false;
   bool _busy = false;
 
-  /// Whether this person sees costs; read while building (it watches).
-  bool _margins = true;
+  /// 0: the checks; 1: the costs (not for the shop's own phone).
+  int _step = 0;
+
+  /// A cost box left empty when Make the bill was pressed.
+  bool _rawMissing = false;
+  bool _outsideMissing = false;
 
   @override
   void initState() {
@@ -200,23 +207,49 @@ class _HandOverPageState extends State<HandOverPage>
     final repo = context.read<ServiceRepository>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final margins = _margins;
     final unticked = [
       for (final e in entries)
         if (order.checklist[e.key] != true) e,
     ];
     // The shop's own phone: checks only, nothing is charged.
     final stock = order.isShopStock;
-    setState(() => _showMissing = unticked.isNotEmpty);
+    setState(() {
+      _showMissing = unticked.isNotEmpty;
+      // A check cleared meanwhile (on another phone) sends it back to them.
+      if (unticked.isNotEmpty) _step = 0;
+    });
     if (unticked.isNotEmpty) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
       await jumpToFirstError(context, [
         for (final e in unticked) Key('handover-${e.key}'),
       ]);
       return;
     }
+    // The checks are done: on to the costs.
+    if (!stock && _step == 0) {
+      setState(() => _step = 1);
+      return;
+    }
+    // Both costs are needed, "No cost" (0) included.
+    if (!stock) {
+      final rawEmpty = _raw.text.trim().isEmpty;
+      final outsideEmpty = _outside.text.trim().isEmpty;
+      setState(() {
+        _rawMissing = rawEmpty;
+        _outsideMissing = outsideEmpty;
+      });
+      if (rawEmpty || outsideEmpty) {
+        await jumpToFirstError(context, [
+          if (rawEmpty) const Key('handover-raw'),
+          if (outsideEmpty) const Key('handover-outside'),
+        ]);
+        return;
+      }
+    }
     // Not less than the outside person was already paid, asked before
     // anything is written (as the Costs sheet does).
-    if (!stock && margins && asAmount(_outside.text) < order.outsideLabourPaid) {
+    if (!stock && asAmount(_outside.text) < order.outsideLabourPaid) {
       setState(
         () => _outsideError = ruleText(
           context,
@@ -229,8 +262,8 @@ class _HandOverPageState extends State<HandOverPage>
     final settings = settingsOrNull(context);
     setState(() => _busy = true);
     final saved = await guardSave(context, () async {
-      // Only the people who see costs are shown (and so change) them.
-      if (!stock && margins) {
+      // Everyone who hands the phone back types the costs.
+      if (!stock) {
         final raw = asAmount(_raw.text);
         final outside = asAmount(_outside.text);
         final byChanged = _outsideBy.trim() != order.outsideLabourBy;
@@ -259,7 +292,7 @@ class _HandOverPageState extends State<HandOverPage>
     if (saved != true) return;
     // The outside person's usual price for this problem, when the tick
     // says so; nothing waits on it.
-    if (!stock && margins) {
+    if (!stock) {
       keepUsualPriceIfTicked(
         settings,
         person: _outsideBy,
@@ -294,7 +327,6 @@ class _HandOverPageState extends State<HandOverPage>
 
   @override
   Widget build(BuildContext context) {
-    _margins = canSeeMargins(context);
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final repo = context.watch<ServiceRepository>();
@@ -307,6 +339,8 @@ class _HandOverPageState extends State<HandOverPage>
     final ticked = entries.where((e) => order.checklist[e.key] == true).length;
     final allTicked = ticked == entries.length;
     final error = theme.colorScheme.error;
+    // The second step: what the job cost (never for the shop's own phone).
+    final costs = _step == 1 && !order.isShopStock;
 
     Widget step(int n, String title, {Widget? trailing}) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
@@ -337,13 +371,23 @@ class _HandOverPageState extends State<HandOverPage>
           key: const Key('form-close'),
           icon: const Icon(SolarIconsOutline.arrowLeft),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: closeForm,
+          // On the costs, back is back to the checks.
+          onPressed: costs ? () => setState(() => _step = 0) : closeForm,
         ),
         title: Text(l10n.handThePhoneBack),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
+          if (!order.isShopStock)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+              child: Text(
+                l10n.wizStepOf(costs ? '2' : '1', '2'),
+                key: const Key('handover-step'),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
           // Which phone, and whose.
           Card(
             child: ListTile(
@@ -362,6 +406,7 @@ class _HandOverPageState extends State<HandOverPage>
             ),
           ),
 
+          if (!costs) ...[
           step(
             1,
             l10n.handOverCheck,
@@ -438,37 +483,62 @@ class _HandOverPageState extends State<HandOverPage>
               ),
             ),
 
-          // What the job cost the shop, before the bill: the owner's
-          // profit on it is right whatever the bill charges.
-          if (!order.isShopStock && _margins) ...[
+          ],
+
+          // What the job cost the shop, its own step before the bill, for
+          // everyone who hands a phone back; never the profit.
+          if (costs) ...[
             step(2, l10n.ledgerCosts),
-            Text(l10n.handOverCostsHint, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
+            Text(l10n.handOverCostsAll, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 10),
             TextField(
               key: const Key('handover-raw'),
               controller: _raw,
               keyboardType: moneyKeyboard,
               inputFormatters: moneyInput(),
               textInputAction: TextInputAction.next,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(() => _rawMissing = false),
               decoration: InputDecoration(
                 labelText: l10n.rawMaterial,
                 prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _rawMissing ? l10n.handOverCostNeeded : null,
               ),
             ),
-            const SizedBox(height: 10),
+            _NoCost(
+              key: const Key('handover-raw-none'),
+              picked: _raw.text.trim() == '0',
+              onTap: () => setState(() {
+                _raw.text = '0';
+                _rawMissing = false;
+              }),
+            ),
+            const SizedBox(height: 4),
             TextField(
               key: const Key('handover-outside'),
               controller: _outside,
               keyboardType: moneyKeyboard,
               inputFormatters: moneyInput(),
-              onChanged: (_) => setState(() => _outsideError = null),
+              onChanged: (_) => setState(() {
+                _outsideError = null;
+                _outsideMissing = false;
+              }),
               decoration: InputDecoration(
                 labelText: l10n.outsideLabour,
                 prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                errorText: _outsideError,
+                errorText:
+                    _outsideError ??
+                    (_outsideMissing ? l10n.handOverCostNeeded : null),
                 errorMaxLines: 2,
               ),
+            ),
+            _NoCost(
+              key: const Key('handover-outside-none'),
+              picked: _outside.text.trim() == '0',
+              onTap: () => setState(() {
+                _outside.text = '0';
+                _outsideMissing = false;
+                _outsideError = null;
+              }),
             ),
             const SizedBox(height: 8),
             OutsidePersonRow(
@@ -494,7 +564,7 @@ class _HandOverPageState extends State<HandOverPage>
           ],
 
           // The money is on the bill now.
-          if (!order.isShopStock)
+          if (costs)
             Padding(
               key: const Key('handover-bill-hint'),
               padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
@@ -530,21 +600,58 @@ class _HandOverPageState extends State<HandOverPage>
               busy: _busy,
               busyLabel: l10n.savingNow,
               onPressed: () => _handOver(order, entries),
-              icon: allTicked && !order.isShopStock
+              icon: costs
                   ? SolarIconsOutline.bill
+                  : allTicked && !order.isShopStock
+                  ? SolarIconsOutline.altArrowRight
                   : SolarIconsOutline.checkCircle,
-              label: allTicked
+              label: costs
+                  ? l10n.handOverMakeBill
+                  : allTicked
                   ? order.isShopStock
                         ? l10n.stockChecksDone
-                        : l10n.handOverMakeBill
+                        : l10n.handOverNextCosts
                   : l10n.handOverChecksLeft(entries.length - ticked),
             ),
           ),
         ),
       ),
     );
+    // On the costs, Back goes back to the checks, not out of the page.
+    if (costs) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop || !mounted) return;
+          setState(() => _step = 0);
+        },
+        child: wholeForm,
+      );
+    }
     return guardClose(wholeForm, onClose: closeForm);
   }
+}
+
+/// "No cost": one tap sets a cost box to 0, on purpose, so a job with none
+/// is a choice and an empty box is never taken for it.
+class _NoCost extends StatelessWidget {
+  const _NoCost({super.key, required this.picked, required this.onTap});
+
+  final bool picked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: ChoiceChip(
+        label: Text(context.l10n.handOverNoCost),
+        selected: picked,
+        onSelected: (_) => onTap(),
+      ),
+    ),
+  );
 }
 
 /// One check: a big row, the whole width taps it. Red when it was missed.

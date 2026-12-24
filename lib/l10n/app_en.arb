@@ -14331,5 +14331,9 @@
   "handOverBillWaiting": "The bill waits for the internet. The phone shows as handed back once it goes through.",
   "repairAdvancePaid": "Advance paid on the repair",
   "repairOnBill": "Handed back on bill {number}",
-  "@repairOnBill": {"placeholders": {"number": {"type": "String"}}}
+  "@repairOnBill": {"placeholders": {"number": {"type": "String"}}},
+  "handOverNextCosts": "Next: costs",
+  "handOverCostsAll": "What this job cost the shop. Tap No cost when there was none.",
+  "handOverNoCost": "No cost",
+  "handOverCostNeeded": "Type the cost, or tap No cost"
 }
