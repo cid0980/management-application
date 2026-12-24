@@ -1,0 +1,27 @@
+# Temporary: checks the skip-fields branch (analyze + tests only). Not for main.
+name: Skip check
+on:
+  push:
+    branches: [skip-fields]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze
+        continue-on-error: true
+        run: flutter analyze --no-fatal-infos 2>&1 | tail -80
+      - name: Analyze strict
+        id: strict
+        continue-on-error: true
+        run: flutter analyze
+      - name: Test
+        run: flutter test --reporter=failures-only 2>&1 | tail -400
