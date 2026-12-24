@@ -96,6 +96,7 @@ const String kPayrollExpenses = 'payrollExpenses';
 /// Rating rewards paid to staff (owner, 2026-12-22): one record per payout,
 /// the owner's alone (firestore.rules). What was earned is worked out from
 /// the ratings, never stored.
+const String kCounterRatings = 'counterRatings';
 const String kRatingRewardPayouts = 'ratingRewardPayouts';
 const String kLabelRegistry = 'label_registry';
 const String kCounters = 'counters';
@@ -176,6 +177,11 @@ class ShopScope {
   /// Rating rewards paid out to staff.
   CollectionReference<Map<String, dynamic>> get ratingRewardPayouts =>
       collection(kRatingRewardPayouts);
+
+  /// Ratings answered on the shop's own phone, one document per rating
+  /// token (flow review #8): they earn no reward.
+  CollectionReference<Map<String, dynamic>> get counterRatings =>
+      collection(kCounterRatings);
 
   /// This shop's ratings: the top-level collection, filtered to this shop.
   /// The filter is not optional — `firestore.rules` refuses a list without it.

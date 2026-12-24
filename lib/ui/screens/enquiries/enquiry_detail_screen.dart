@@ -35,6 +35,7 @@ import '../../widgets/detail_layout.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../domain/enquiries/enquiry_handoff.dart';
+import '../../../data/second_hand_repository.dart';
 import 'enquiry_won.dart';
 import '../service/service_form_sheet.dart';
 import '../../widgets/input_sheet.dart';
@@ -317,9 +318,19 @@ class EnquiryDetailScreen extends StatelessWidget {
     final repo = context.read<EnquiryRepository>();
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
+    // The phone that came in for them, from stock, when there is one: sold
+    // through the bill, it leaves stock (flow review #4). Otherwise the
+    // typed line at the quoted price, as before.
+    final phone = stockPhoneFor(
+      enquiry,
+      context.read<SecondHandRepository>().devices,
+      DateTime.now(),
+    );
     final sale = await openSaleSheet(
       context,
-      initialItems: enquiryBillLines(enquiry),
+      initialItems: phone != null
+          ? [handsetLine(phone)]
+          : enquiryBillLines(enquiry),
       initialPhone: enquiry.customerPhone,
       initialName: enquiry.customerName,
     );

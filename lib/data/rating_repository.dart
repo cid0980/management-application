@@ -145,6 +145,7 @@ abstract class PublicRatings {
     String comment, {
     Map<RatingPart, int> partStars = const {},
     List<String> picked = const [],
+    bool atCounter = false,
   });
 }
 
@@ -327,6 +328,7 @@ class InMemoryRatingStore extends ChangeNotifier
     String comment, {
     Map<RatingPart, int> partStars = const {},
     List<String> picked = const [],
+    bool atCounter = false,
   }) async {
     final i = _ratings.indexWhere((r) => r.token == token);
     if (i < 0) return RatingRefusal.notFound;
@@ -340,6 +342,8 @@ class InMemoryRatingStore extends ChangeNotifier
         partStars: {...partStars},
         picked: [...picked],
       );
+    // Answered at the counter: earns nothing (flow review #8).
+    if (atCounter) _ratings[i] = _ratings[i].markedAtCounter();
     notifyListeners();
     return null;
   }
@@ -359,11 +363,13 @@ class _InMemoryPublic implements PublicRatings {
     String comment, {
     Map<RatingPart, int> partStars = const {},
     List<String> picked = const [],
+    bool atCounter = false,
   }) => _store.answer(
     token,
     stars,
     comment,
     partStars: partStars,
     picked: picked,
+    atCounter: atCounter,
   );
 }

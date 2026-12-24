@@ -64,6 +64,15 @@ function phoneKey(brand, model) {
 
 const isSold = (d) => text(d.status).toLowerCase() === 'sold';
 
+// Can go on a bill today: not sold, not on the bench, and priced (the app's
+// isSellable). Only such a phone is matched (flow review #25): a phone on
+// the bench or waiting for its price waits, and is told once it is ready.
+function isSellable(d) {
+  const s = text(d.status).toLowerCase();
+  return s !== 'sold' && s !== 'repairing' && s !== 'being repaired' &&
+    amount(d.askingPrice) > 0;
+}
+
 function dateOf(v) {
   if (!v) return null;
   if (typeof v.toDate === 'function') return v.toDate();
@@ -147,7 +156,7 @@ function matchOne(e, asked, device, sold) {
 
 // The enquiries a phone that just came in may suit, the best match for each.
 function matchesFor(device, enquiries, sold) {
-  if (!device || isSold(device)) return [];
+  if (!device || !isSellable(device)) return [];
   const at = cameInAt(device);
   const out = [];
   for (const e of enquiries) {
@@ -188,4 +197,6 @@ function matchNews(device, enquiries, sold) {
   }));
 }
 
-module.exports = { phoneKey, seriesOf, matchesFor, matchNews, matchKey, lastSoldPrice, WINDOW };
+module.exports = {
+  phoneKey, seriesOf, matchesFor, matchNews, matchKey, lastSoldPrice, isSellable, WINDOW,
+};

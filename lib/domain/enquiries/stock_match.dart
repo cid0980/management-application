@@ -268,8 +268,10 @@ List<StockMatch> stockMatches({
   required DateTime now,
 }) {
   final fresh = [
+    // Only a phone the bill could sell today: one on the bench or waiting
+    // for its price is told once it is ready (flow review #25).
     for (final d in stock)
-      if (!d.isSold &&
+      if (d.isSellable &&
           cameInAt(d) != null &&
           !cameInAt(d)!.isBefore(now.subtract(kMatchFresh)))
         d,

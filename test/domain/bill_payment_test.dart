@@ -103,7 +103,8 @@ void main() {
       ], day);
       expect(row(s, 'Cash'), 344);
       expect(row(s, 'UPI'), 200);
-      expect(row(s, 'Bajaj Finance'), 455);
+      // The company's 455 is not in until Received (flow review #3).
+      expect(row(s, 'Bajaj Finance'), 0);
       expect(row(s, 'Split'), 0);
     });
 

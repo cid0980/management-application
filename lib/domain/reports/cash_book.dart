@@ -24,6 +24,7 @@ library;
 
 import '../common/dates.dart';
 import '../common/money.dart';
+import '../customers/customer.dart';
 import '../expenses/expense.dart';
 import '../inventory/second_hand_device.dart';
 import '../sales/payment_methods.dart';
@@ -43,6 +44,9 @@ enum CashSource {
   phoneSold,
   supplier,
   outsideLabour,
+
+  /// Money a customer paid into their wallet (flow review #2).
+  walletIn,
 }
 
 /// One movement of money. [amount] is signed: in is plus, out is minus.
@@ -93,11 +97,16 @@ class CashEntry {
     CashSource.phoneSold => 'Phone sold, no bill',
     CashSource.supplier => 'Supplier payment',
     CashSource.outsideLabour => 'Outside labour paid',
+    CashSource.walletIn => 'Paid into wallet',
   };
 
   /// A finance company's share is owed to the shop, not in the drawer or the
   /// bank: it is money in on the books, and said so.
-  bool get isFinanceShare => source == CashSource.financed;
+  /// Only on bills written before `paidBy` (the old reading, counted on the
+  /// bill day by the company's name); a share received since is real money
+  /// that came by cash or UPI (flow review #3).
+  bool get isFinanceShare =>
+      source == CashSource.financed && isFinanceMethod(method);
 }
 
 String _saleTitle(Sale s) {
@@ -133,6 +142,27 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
   // came in, and the refund comes off on the day it went back. (Older
   // cancelled bills, with no refund recorded, are left out as before.)
   final refund = sale.refund;
+
+  // The finance company's share, on the day Received was pressed and by the
+  // way it came (flow review #3). Until then it is owed to the shop, on
+  // Due payments > Finance to receive and in Reports' not settled card,
+  // never money in. Kept on a bill cancelled after it came: it did come in.
+  if (sale.isFinanced &&
+      sale.paidBy != null &&
+      sale.financeReceivedAt != null &&
+      range.contains(sale.financeReceivedAt)) {
+    final share = roundMoney(sale.total - sale.amountPaid);
+    if (share > 0) {
+      yield make(
+        sale.financeReceivedAt,
+        sale.financeReceivedMethod.isEmpty
+            ? sale.paymentMethod.trim()
+            : sale.financeReceivedMethod,
+        share,
+        CashSource.financed,
+      );
+    }
+  }
   if (sale.cancelled && refund != null) {
     final counter = sale.paidBy ?? _oldCounterMoney(sale);
     for (final c in sale.collections) {
@@ -223,14 +253,9 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
         bill: false,
       );
     }
-    if (isFinanceMethod(method)) {
-      yield make(
-        sale.completedAt,
-        method,
-        sale.total - sale.amountPaid,
-        CashSource.financed,
-      );
-    }
+    // The finance company's share is counted on the day it reached the
+    // shop (Received), not on the bill day (flow review #3): see the top of
+    // this function.
   } else {
     // Bills written before paidBy: the old reading.
     final atCounter = isFinanceMethod(method)
@@ -454,8 +479,21 @@ CashBook buildCashBook({
   required Iterable<SecondHandDevice> stock,
   Iterable<Expense> expenses = const [],
   Iterable<SupplierPurchase> suppliers = const [],
+  Iterable<Customer> customers = const [],
 }) {
   final all = <CashEntry>[
+    // Money paid into a wallet, on its day (flow review #2).
+    for (final c in customers)
+      for (final p in c.walletPaidIn)
+        if (range.contains(p.at) && p.amount > 0)
+          CashEntry(
+            at: p.at!,
+            amount: p.amount,
+            method: p.method,
+            source: CashSource.walletIn,
+            title: c.name,
+            refId: c.id,
+          ),
     for (final s in sales) ...saleCashEntries(s, range),
     for (final o in orders) ...repairCashEntries(o, range),
     for (final o in orders) ...outsideLabourCashEntries(o, range),

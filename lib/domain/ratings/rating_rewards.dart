@@ -127,8 +127,10 @@ class RewardWallet {
 }
 
 /// What one rating earns, at the amounts in force when it was answered.
+/// A rating answered on the shop's own phone earns nothing (flow review
+/// #8): anyone holding the phone could tap five stars.
 int rewardForRating(Rating r, List<RatingRewardRates> rates) =>
-    r.answered ? rewardAt(rates, r.personStars, r.ratedAt) : 0;
+    r.answered && !r.atCounter ? rewardAt(rates, r.personStars, r.ratedAt) : 0;
 
 /// Who [r] pays: the repair's technician or the bill's salesperson. Empty
 /// for nobody: no name on it, its record not known yet, or a repair only

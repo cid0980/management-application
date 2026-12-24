@@ -28,6 +28,7 @@ import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/common/dates.dart';
+import '../../../domain/common/money.dart';
 import '../../../domain/reports/shop_report.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/green_white.dart';
@@ -234,6 +235,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       stock: allStock,
       expenses: expenses,
       suppliers: suppliers,
+      customers: customers.withHidden,
     );
     final position = moneyPosition(
       range: range,
@@ -448,7 +450,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
           owedToSellers: position.owedToSellers.amount,
           spent: spent,
         ),
-        NotSettledCard(position: position, financeShare: book.financeShare),
+        NotSettledCard(
+          position: position,
+          // What finance companies still owe, of any day: counted as money
+          // in only once Received (flow review #3).
+          financeShare: roundMoney(
+            allSales.fold<num>(0, (t, s) => t + s.financeToReceive),
+          ),
+        ),
         // Then the few numbers that matter, on one screen, each a tap from
         // where it comes from.
         ReportSummaryCard(

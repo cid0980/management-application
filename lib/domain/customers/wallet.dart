@@ -44,7 +44,13 @@ class WalletMove {
     this.at,
     this.by,
     this.onceKey,
+    this.paidIn = '',
   });
+
+  /// Credit the customer paid for, and how ('Cash', 'UPI', 'Card'): real
+  /// money in, counted in the cash book on the day (flow review #2). Empty:
+  /// free credit (a gift, a goodwill, points) with no money behind it.
+  final String paidIn;
 
   final WalletMoveKind kind;
 
@@ -92,6 +98,7 @@ class WalletMove {
         : (map['reference'] as String).trim(),
     at: normalizeDate(map['at']),
     by: (map['by'] as String?),
+    paidIn: (map['paidIn'] ?? '').toString(),
   );
 
   static num _amount(Object? value) {
@@ -110,8 +117,44 @@ class WalletMove {
     'reference': reference,
     'at': at?.toIso8601String(),
     'by': by,
+    if (paidIn.isNotEmpty) 'paidIn': paidIn,
   };
 }
+
+/// Money a customer paid into their wallet: kept on the customer as a list,
+/// added to only by the wallet move (never by a form's save), so the cash
+/// book can count it (flow review #2).
+class WalletPaidIn {
+  const WalletPaidIn({
+    required this.amount,
+    required this.method,
+    required this.at,
+  });
+
+  final num amount;
+  final String method;
+  final DateTime? at;
+
+  static WalletPaidIn fromMap(Map<String, Object?> map) => WalletPaidIn(
+    amount: map['amount'] is num ? map['amount'] as num : 0,
+    method: (map['method'] ?? '').toString(),
+    at: normalizeDate(map['at']),
+  );
+
+  Map<String, Object?> toMap() => {
+    'amount': amount,
+    'method': method,
+    'at': at?.toIso8601String(),
+  };
+}
+
+/// Reads the customer's `walletPaidIn` list; anything unreadable is skipped.
+List<WalletPaidIn> walletPaidInFrom(Object? value) => value is Iterable
+    ? [
+        for (final e in value)
+          if (e is Map) WalletPaidIn.fromMap(Map<String, Object?>.from(e)),
+      ]
+    : const [];
 
 /// Why a move was refused. The till shows this; it is not a log line.
 enum WalletRefusal {

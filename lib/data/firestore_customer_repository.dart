@@ -346,16 +346,29 @@ class FirestoreCustomerStore extends ChangeNotifier
           roundMoney(result.newBalance - customer.walletBalance),
         ),
         'updatedAt': DateTime.now().toIso8601String(),
+        ...?_paidInField(_stamped(move)),
       })
       ..set(moveRef, _stamped(move).toMap());
     await localWrite(batch.commit());
     return result;
   }
 
+  /// Money paid into the wallet goes on the customer's list too, for the
+  /// cash book (flow review #2).
+  Map<String, Object?>? _paidInField(WalletMove m) =>
+      m.kind == WalletMoveKind.credit && m.paidIn.isNotEmpty
+      ? {
+          'walletPaidIn': FieldValue.arrayUnion([
+            WalletPaidIn(amount: m.amount, method: m.paidIn, at: m.at).toMap(),
+          ]),
+        }
+      : null;
+
   WalletMove _stamped(WalletMove move) => WalletMove(
     kind: move.kind,
     amount: move.amount,
     reason: move.reason,
+    paidIn: move.paidIn,
     reference: move.reference,
     at: move.at ?? DateTime.now(),
     // Who did it, on every line (report 2 #13): a bill moving points
@@ -400,6 +413,7 @@ class FirestoreCustomerStore extends ChangeNotifier
         'walletBalance': result.newBalance,
         // Every move stamps this. It is how the other till learns.
         'updatedAt': DateTime.now().toIso8601String(),
+        ...?_paidInField(stamped),
       });
       transaction.set(moveRef, stamped.toMap());
       return result;

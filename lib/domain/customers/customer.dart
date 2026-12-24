@@ -14,6 +14,7 @@ import '../common/email.dart';
 import '../common/dates.dart';
 import '../common/phone.dart';
 import '../common/search.dart';
+import 'wallet.dart';
 
 class Customer {
   const Customer({
@@ -28,6 +29,7 @@ class Customer {
     this.idDetails = '',
     this.idPhotos = const [],
     this.walletBalance = 0,
+    this.walletPaidIn = const [],
     this.notes = '',
     this.hidden = false,
     this.deleted = false,
@@ -38,6 +40,11 @@ class Customer {
   /// Off the lists and pickers, still open from the bills and repairs it
   /// is on. Set instead of deleting once something points at it.
   final bool hidden;
+
+  /// Money paid into the wallet (flow review #2). Read only: written by the
+  /// wallet move as `arrayUnion`, never by [toMap], so a form open while
+  /// money came in cannot take a line off.
+  final List<WalletPaidIn> walletPaidIn;
 
   /// Deleted by the owner: kept as a marker (not removed) so every phone's
   /// sync sees it go; never shown anywhere.
@@ -103,6 +110,7 @@ class Customer {
     String? idDetails,
     List<String>? idPhotos,
     num? walletBalance,
+    List<WalletPaidIn>? walletPaidIn,
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -122,6 +130,7 @@ class Customer {
     idDetails: idDetails ?? this.idDetails,
     idPhotos: idPhotos ?? this.idPhotos,
     walletBalance: walletBalance ?? this.walletBalance,
+    walletPaidIn: walletPaidIn ?? this.walletPaidIn,
     notes: notes ?? this.notes,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -147,6 +156,7 @@ class Customer {
           ]
         : const [],
     walletBalance: _num(map['walletBalance']),
+    walletPaidIn: walletPaidInFrom(map['walletPaidIn']),
     notes: (map['notes'] ?? '').toString().trim(),
     createdAt: normalizeDate(map['createdAt']),
     updatedAt: normalizeDate(map['updatedAt']),

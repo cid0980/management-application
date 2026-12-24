@@ -176,13 +176,13 @@ void main() {
     await sales.completeSale(bill());
     book.down = true;
     await expectLater(
-      sales.cancelSale('s-1', reason: 'x', refundMethod: 'Wallet'),
+      sales.cancelSale(isAdmin: true, 's-1', reason: 'x', refundMethod: 'Wallet'),
       throwsStateError,
     );
     book.down = false;
     // Sold to somebody else before the cancel was pressed again.
     await stock.markSold('sh-1', soldPrice: 8000, saleId: 's-9');
-    final gone = await sales.cancelSale(
+    final gone = await sales.cancelSale(isAdmin: true,
       's-1',
       reason: 'x',
       refundMethod: 'Wallet',
@@ -233,19 +233,19 @@ void main() {
     expect(wallet('c-1'), 390);
     book.losing = walletPointsBackKey('s-1');
     await expectLater(
-      sales.cancelSale('s-1', reason: 'x', refundMethod: 'Wallet'),
+      sales.cancelSale(isAdmin: true, 's-1', reason: 'x', refundMethod: 'Wallet'),
       throwsStateError,
     );
     expect(wallet('c-1'), 500 + 9000);
     book.losing = null;
-    await sales.cancelSale('s-1', reason: 'x', refundMethod: 'Cash');
+    await sales.cancelSale(isAdmin: true, 's-1', reason: 'x', refundMethod: 'Cash');
     // Only the wallet part of the bill is back; the rest went in cash.
     expect(wallet('c-1'), 500);
   });
 
   test('a bill cancelled on another phone is not completed', () async {
     await sales.saveDraft(bill());
-    await sales.cancelSale('s-1', reason: 'x');
+    await sales.cancelSale(isAdmin: true, 's-1', reason: 'x');
     await expectLater(sales.completeSale(bill()), throwsA(isA<String>()));
     expect(shelf(), 2);
   });

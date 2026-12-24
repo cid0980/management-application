@@ -567,60 +567,11 @@ void main() {
       expect(find.textContaining('Delivery from Chennai'), findsOneWidget);
     });
 
-    testWidgets(
-      'a delivery with its cost is a purchase: part paid, rest owed',
-      (tester) async {
-        final suppliers = InMemorySupplierStore();
-        addTearDown(suppliers.dispose);
-        await pumpProducts(
-          tester,
-          const ProductDetailScreen(id: 'p-1'),
-          admin: true,
-          suppliers: suppliers,
-        );
-        await tester.tap(find.byKey(const Key('product-receive')));
-        await tester.pumpAndSettle();
-        await tester.enterText(find.byKey(const Key('move-quantity')), '20');
-        await tester.enterText(
-          find.byKey(const Key('move-reason')),
-          'Delivery',
-        );
-        await tester.enterText(find.byKey(const Key('move-cost')), '900');
-        await tester.pumpAndSettle();
-        await tester.enterText(find.byKey(const Key('move-paid')), '300');
-        await tester.tap(find.byKey(const Key('move-method-UPI')));
-        // No supplier picked: the sheet says who it was bought from.
-        await tester.tap(find.widgetWithText(FilledButton, 'Record'));
-        await tester.pumpAndSettle();
-        expect(suppliers.purchases, isEmpty);
-
-        await tester.tap(find.byKey(const Key('new-move-supplier')));
-        await tester.pumpAndSettle();
-        await tester.enterText(
-          find.byKey(const Key('new-value')),
-          'Chennai Traders',
-        );
-        await tester.tap(find.byKey(const Key('new-value-save')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, 'Record'));
-        await tester.pumpAndSettle();
-
-        final p = suppliers.purchases.single;
-        expect(p.supplier, 'Chennai Traders');
-        expect(p.amount, 900);
-        expect(p.paid, 300);
-        expect(p.due, 600);
-        expect(p.payments.single.method, 'UPI');
-        expect(p.productName, 'Tempered glass × 20');
-      },
-    );
-
-    testWidgets('a delivery with no cost typed records no purchase', (
-      tester,
-    ) async {
+    testWidgets('the owner\'s delivery opens the one purchase sheet, with '
+        'this product picked (flow review #10)', (tester) async {
       final suppliers = InMemorySupplierStore();
       addTearDown(suppliers.dispose);
-      final h = await pumpProducts(
+      await pumpProducts(
         tester,
         const ProductDetailScreen(id: 'p-1'),
         admin: true,
@@ -628,12 +579,9 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('product-receive')));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('move-quantity')), '5');
-      await tester.enterText(find.byKey(const Key('move-reason')), 'Delivery');
-      await tester.tap(find.widgetWithText(FilledButton, 'Record'));
-      await tester.pumpAndSettle();
-      expect(h.products.byId('p-1')!.stockCount, 15);
-      expect(suppliers.purchases, isEmpty);
+      expect(find.text('New purchase'), findsOneWidget);
+      expect(find.byKey(const Key('move-cost')), findsNothing);
+      expect(find.textContaining('Tempered glass'), findsWidgets);
     });
 
     testWidgets('staff are never asked what a delivery cost', (tester) async {

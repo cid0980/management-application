@@ -1,4 +1,5 @@
 import 'package:solar_icons/solar_icons.dart';
+import '../../widgets/pay_fields.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../widgets/remove_record.dart';
@@ -277,18 +278,24 @@ class CustomerDetailScreen extends StatelessWidget {
               initialName: customer.name,
             ),
           ),
-          MoreAction(
-            key: 'wallet-add',
-            icon: SolarIconsOutline.card,
-            label: context.l10n.addCredit,
-            onTap: () => _Wallet.move(context, customer, WalletMoveKind.credit),
-          ),
-          MoreAction(
-            key: 'wallet-spend',
-            icon: SolarIconsOutline.wallet,
-            label: context.l10n.spend,
-            onTap: () => _Wallet.move(context, customer, WalletMoveKind.debit),
-          ),
+          // Owner only, like Collect (flow review #2): credit can pay a bill
+          // or be taken out as cash.
+          if (_isAdmin(context)) ...[
+            MoreAction(
+              key: 'wallet-add',
+              icon: SolarIconsOutline.card,
+              label: context.l10n.addCredit,
+              onTap: () =>
+                  _Wallet.move(context, customer, WalletMoveKind.credit),
+            ),
+            MoreAction(
+              key: 'wallet-spend',
+              icon: SolarIconsOutline.wallet,
+              label: context.l10n.spend,
+              onTap: () =>
+                  _Wallet.move(context, customer, WalletMoveKind.debit),
+            ),
+          ],
           MoreAction(
             key: 'customer-edit',
             icon: SolarIconsOutline.pen,
@@ -557,7 +564,10 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
   String? _reasonError;
 
   /// Spend: 'none' (used up, nothing handed over), 'Cash' or 'UPI' back.
-  String _how = 'none';
+  /// Add: 'free' (credit the shop gives) or how the money came in.
+  /// Nothing picked until tapped (owner, 2026-12-24; flow review #2).
+  String? _how;
+  String? _howError;
 
   @override
   void dispose() {
@@ -629,13 +639,33 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
             }),
           ),
           const SizedBox(height: 12),
-          if (widget.kind == WalletMoveKind.credit)
-            // Said plainly: nothing here touches the till.
+          if (widget.kind == WalletMoveKind.credit) ...[
+            // Money paid in is money in on the cash book; free credit
+            // touches nothing (flow review #2).
             Text(
-              context.l10n.walletCreditIsFree,
-              style: Theme.of(context).textTheme.bodySmall,
-            )
-          else
+              context.l10n.walletCreditHowCame,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            ChoiceRow<String>(
+              key: const Key('wallet-how'),
+              values: const ['free', 'Cash', 'UPI', 'Card'],
+              selected: _how,
+              labelOf: (m) => m == 'free'
+                  ? context.l10n.walletCreditFree
+                  : shopValue(context, m),
+              keyOf: (m) => Key('wallet-how-$m'),
+              onPicked: (m) => setState(() {
+                _how = m;
+                _howError = null;
+              }),
+            ),
+            if (_how == 'free')
+              // Said plainly: nothing here touches the till.
+              Text(
+                context.l10n.walletCreditIsFree,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ] else
             ChoiceRow<String>(
               key: const Key('wallet-how'),
               values: const ['none', 'Cash', 'UPI'],
@@ -646,8 +676,12 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
                 _ => context.l10n.walletUpiBack,
               },
               keyOf: (m) => Key('wallet-how-$m'),
-              onPicked: (m) => setState(() => _how = m),
+              onPicked: (m) => setState(() {
+                _how = m;
+                _howError = null;
+              }),
             ),
+          PickError(_howError),
         ],
       ),
       actions: [
@@ -658,10 +692,17 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
         FilledButton(
           key: const Key('wallet-apply'),
           onPressed: () {
+            final how = _how;
             final move = WalletMove(
               kind: widget.kind,
               amount: asAmount(_amount.text),
               reason: _reason.text.trim(),
+              paidIn:
+                  widget.kind == WalletMoveKind.credit &&
+                      how != null &&
+                      how != 'free'
+                  ? how
+                  : '',
             );
             // The same rules the store applies, asked before closing.
             final check = applyMove(widget.balance, move);
@@ -676,7 +717,11 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
               });
               return;
             }
-            Navigator.of(context).pop((move, _how));
+            if (how == null) {
+              setState(() => _howError = context.l10n.pickHowPaid);
+              return;
+            }
+            Navigator.of(context).pop((move, how));
           },
           child: Text(context.l10n.apply),
         ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/printing/documents.dart';
+import '../../../data/sales_repository.dart';
+import '../sales/bill_print.dart';
 import '../../../data/service_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/printing/print_look.dart';
@@ -19,6 +21,17 @@ import '../../printing/print_sheet.dart';
 /// [context] has to stay on screen while the print sheet is open: the form
 /// calls this from the page it was opened over, after it has closed.
 Future<void> printRepairPaper(BuildContext context, ServiceOrder order) async {
+  // Handed back on a sale bill: that bill is the paper, with what was paid
+  // and what is still owed. The repair's own "final bill" would say FULLY
+  // PAID on a part-paid bill (flow review #6). Jobs handed back before
+  // 24 Dec keep their own final bill.
+  if (order.closed && order.onBill) {
+    final bill = context.read<SalesRepository>().byId(order.saleId);
+    if (bill != null) {
+      await printBill(context, bill);
+      return;
+    }
+  }
   final result = validateJobCard(
     order,
     warrantyReturn: isWarrantyReturn(

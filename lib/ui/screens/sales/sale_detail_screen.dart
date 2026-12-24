@@ -270,7 +270,10 @@ class _Actions extends StatelessWidget {
               label: l10n.printInvoice,
               onTap: print,
             ),
-          if (sale.status != SaleStatus.cancelled)
+          // A finished bill is cancelled by the owner only, like Collect
+          // (flow review #1); a draft by anyone.
+          if (sale.status != SaleStatus.cancelled &&
+              (isAdmin || !sale.completed))
             MoreAction(
               key: 'more-cancel-bill',
               icon: SolarIconsOutline.undoLeft,
@@ -389,6 +392,7 @@ class _Actions extends StatelessWidget {
       () => repo.cancelSale(
         sale.id,
         reason: reason,
+        isAdmin: isAdmin,
         refundMethod: refundMethod,
         refundAmount: refundAmount,
       ),

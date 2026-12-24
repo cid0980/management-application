@@ -288,8 +288,10 @@ void main() {
       expect(find.text('This phone is in your shop'), findsOneWidget);
       expect(find.byKey(const Key('scan-open-phone')), findsOneWidget);
       expect(find.byKey(const Key('scan-intake-purchase')), findsNothing);
-      // A repair can still be started on it.
-      expect(find.byKey(const Key('scan-intake-service')), findsOneWidget);
+      // The shop's own phone goes to the bench through Send to repair,
+      // never as a customer job (flow review #9).
+      expect(find.byKey(const Key('scan-intake-service')), findsNothing);
+      expect(find.byKey(const Key('make-repair-job')), findsOneWidget);
     });
 
     testWidgets('found by its second IMEI too', (tester) async {

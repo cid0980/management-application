@@ -151,19 +151,21 @@ void main() {
       expect(x.callNow, isFalse);
     });
 
-    test('a phone with no price yet is a maybe, unless it is the same model',
-        () {
+    test('a phone that cannot be sold yet is no match until it can '
+        '(flow review #25)', () {
+      expect(_match([_enquiry(budget: 10000)], [_phone(askingPrice: 0)]),
+          isEmpty);
       expect(
-        _match([_enquiry(budget: 10000)], [_phone(askingPrice: 0)])
-            .single
-            .callNow,
-        isFalse,
+        _match([
+          _enquiry(budget: 10000),
+        ], [_phone(model: 'M30', askingPrice: 0)]),
+        isEmpty,
       );
       expect(
         _match([
           _enquiry(budget: 10000),
-        ], [_phone(model: 'M30', askingPrice: 0)]).single.callNow,
-        isTrue,
+        ], [_phone(model: 'M30', status: kRepairing)]),
+        isEmpty,
       );
     });
   });

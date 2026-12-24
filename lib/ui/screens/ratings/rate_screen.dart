@@ -80,6 +80,7 @@ class _RateScreenState extends State<RateScreen> {
         widget.token,
         _stars,
         _comment.text,
+        atCounter: widget.atCounter,
         partStars: _draft.stars,
         picked: [
           // In the order they were offered, whatever order they were tapped.

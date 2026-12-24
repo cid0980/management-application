@@ -150,7 +150,11 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     }
     final current = widget.editing?.kind;
     return [
-      ...listed,
+      // Salary is paid from the salary card, which writes its own expense
+      // and knows it is paid; typed here it was paid twice (flow review
+      // #7). The same for staff rewards and wallet money handed back.
+      for (final k in listed)
+        if (!kWrittenElsewhereKinds.contains(k.trim()) || k == current) k,
       if (current != null && !listed.contains(current)) current,
     ];
   }

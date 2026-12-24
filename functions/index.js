@@ -57,7 +57,12 @@ exports.pushEnquiryMatches = onDocumentWritten(
   async (event) => {
     const { before, after } = event.data;
     const device = dataOf(after);
-    if (dataOf(before) || !device) return;
+    const was = dataOf(before);
+    // A new phone, or one that just became sellable (priced, or back from
+    // the bench): the push waits until the bill could sell it (flow review
+    // #25). Keyed by enquiry and phone, so nobody hears twice.
+    if (!device || !matches.isSellable(device)) return;
+    if (was && matches.isSellable(was)) return;
     const shopId = event.params.shopId;
     const shop = db.collection('shops').doc(shopId);
     const enquiries = (await shop.collection('enquiries').get()).docs.map((d) => ({

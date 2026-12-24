@@ -36,6 +36,12 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
   final ShopScope scope;
 
   List<Rating> _ratings = const [];
+  List<Rating> _raw = const [];
+  Set<String> _counter = const {};
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _counterSub;
+
+  Rating _marked(Rating r) =>
+      _counter.contains(r.token) ? r.markedAtCounter() : r;
   bool _loading = true;
   String? _error;
   bool _listening = false;
@@ -61,11 +67,19 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
   Future<void> load() async {
     if (_listening) return;
     _listening = true;
+    // Ratings answered at the counter (flow review #8): marked so they earn
+    // nothing.
+    _counterSub = scope.counterRatings.snapshots().listen((snapshot) {
+      _counter = {for (final d in snapshot.docs) d.id};
+      _ratings = [for (final r in _raw) _marked(r)];
+      notifyListeners();
+    }, onError: (Object _) {});
     _subscription = scope.ratings.snapshots().listen(
       (snapshot) {
-        _ratings = [
+        _raw = [
           for (final doc in snapshot.docs) Rating.fromMap(doc.id, doc.data()),
         ];
+        _ratings = [for (final r in _raw) _marked(r)];
         _loading = false;
         _error = null;
         notifyListeners();
@@ -298,6 +312,7 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
     _subscription?.cancel();
     _payoutSub?.cancel();
     _myPayoutSub?.cancel();
+    _counterSub?.cancel();
     super.dispose();
   }
 }
@@ -321,6 +336,7 @@ class FirestorePublicRatings implements PublicRatings {
     String comment, {
     Map<RatingPart, int> partStars = const {},
     List<String> picked = const [],
+    bool atCounter = false,
   }) {
     final ref = publicRating(firestore, token);
     return firestore.runTransaction((tx) async {
@@ -341,6 +357,19 @@ class FirestorePublicRatings implements PublicRatings {
           'partStars': {for (final e in partStars.entries) e.key.name: e.value},
         if (picked.isNotEmpty) 'picked': picked,
       });
+      // Answered on the shop's own phone: the shop keeps it on its list,
+      // and it earns no reward (flow review #8).
+      final shopId = (data['shopId'] ?? '').toString();
+      if (atCounter && shopId.isNotEmpty) {
+        tx.set(
+          firestore
+              .collection(kShopsCollection)
+              .doc(shopId)
+              .collection(kCounterRatings)
+              .doc(token),
+          {'at': FieldValue.serverTimestamp()},
+        );
+      }
       return null;
     });
   }

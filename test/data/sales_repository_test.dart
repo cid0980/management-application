@@ -406,6 +406,23 @@ void main() {
   });
 
   group('cancelling', () {
+    test('staff cannot cancel a finished bill; the phone stays sold '
+        '(flow review #1)', () async {
+      final f = _Fixture();
+      addTearDown(f.dispose);
+      final outcome = await f.sales.completeSale(_bill());
+      await expectLater(
+        f.sales.cancelSale(
+          outcome.sale!.id,
+          reason: 'Changed their mind',
+          isAdmin: false,
+        ),
+        throwsA('Only the owner can cancel a finished bill'),
+      );
+      expect(f.stock.byId('sh-1')!.isSold, isTrue);
+      expect(f.sales.byId(outcome.sale!.id)!.completed, isTrue);
+    });
+
     test(
       'a completed bill puts the handset back, and keeps the record',
       () async {
@@ -414,7 +431,7 @@ void main() {
         final outcome = await f.sales.completeSale(_bill());
         expect(f.stock.byId('sh-1')!.isSold, isTrue);
 
-        final cancelled = await f.sales.cancelSale(
+        final cancelled = await f.sales.cancelSale(isAdmin: true,
           outcome.sale!.id,
           reason: 'Customer changed their mind',
         );
@@ -444,14 +461,14 @@ void main() {
       final paid = outcome.sale!.counterPaid;
       expect(paid, greaterThan(500));
       await expectLater(
-        f.sales.cancelSale(
+        f.sales.cancelSale(isAdmin: true,
           outcome.sale!.id,
           reason: 'Returned',
           refundAmount: paid + 1,
         ),
         throwsA(anything),
       );
-      final cancelled = await f.sales.cancelSale(
+      final cancelled = await f.sales.cancelSale(isAdmin: true,
         outcome.sale!.id,
         reason: 'Returned',
         refundAmount: paid - 500,
@@ -481,7 +498,7 @@ void main() {
       final outcome = await f.sales.completeSale(_bill());
       final paid = outcome.sale!.counterPaid;
       await expectLater(
-        f.sales.cancelSale(
+        f.sales.cancelSale(isAdmin: true,
           outcome.sale!.id,
           reason: 'Returned',
           refundAmount: paid + 1,
@@ -496,7 +513,7 @@ void main() {
       final f = _Fixture();
       addTearDown(f.dispose);
       final draft = await f.sales.saveDraft(_bill());
-      final cancelled = await f.sales.cancelSale(draft.id, reason: 'Changed');
+      final cancelled = await f.sales.cancelSale(isAdmin: true, draft.id, reason: 'Changed');
       expect(cancelled.status, SaleStatus.cancelled);
       expect(f.stock.byId('sh-1')!.isSellable, isTrue);
     });
@@ -505,7 +522,7 @@ void main() {
       final f = _Fixture();
       addTearDown(f.dispose);
       final first = await f.sales.completeSale(_bill(id: 'a'));
-      await f.sales.cancelSale(first.sale!.id, reason: 'Payment failed');
+      await f.sales.cancelSale(isAdmin: true, first.sale!.id, reason: 'Payment failed');
 
       // Without the one door back from sold, the only way to sell it again
       // was to re-enter it as a new purchase, double-counting stock and
@@ -651,7 +668,7 @@ void main() {
       final outcome = await f.sales.completeSale(productBill(quantity: 3));
       expect(f.products.byId('p-1')!.stockCount, 7);
 
-      await f.sales.cancelSale(outcome.sale!.id, reason: 'Changed their mind');
+      await f.sales.cancelSale(isAdmin: true, outcome.sale!.id, reason: 'Changed their mind');
       expect(f.products.byId('p-1')!.stockCount, 10);
       final move = f.products.history('p-1').first;
       expect(move.kind.name, 'returned');
@@ -693,7 +710,7 @@ void main() {
         expect(f.products.byId('p-1')!.stockCount, 7);
 
         // And cancelling puts back exactly what came off.
-        await f.sales.cancelSale(
+        await f.sales.cancelSale(isAdmin: true,
           outcome.sale!.id,
           reason: 'Changed their mind',
         );
@@ -705,7 +722,7 @@ void main() {
       final f = _Fixture();
       addTearDown(f.dispose);
       final first = await f.sales.completeSale(productBill(id: 'a'));
-      await f.sales.cancelSale(first.sale!.id, reason: 'Payment failed');
+      await f.sales.cancelSale(isAdmin: true, first.sale!.id, reason: 'Payment failed');
       final second = await f.sales.completeSale(productBill(id: 'b'));
       expect(second.completed, isTrue);
       expect(f.products.byId('p-1')!.stockCount, 7);
@@ -729,7 +746,7 @@ void main() {
         _bill(paid: 18500, walletUsed: 2000),
       );
       expect(f.customers.byId('c-1')!.walletBalance, 0);
-      final cancelled = await f.sales.cancelSale(
+      final cancelled = await f.sales.cancelSale(isAdmin: true,
         done.sale!.id,
         reason: 'Changed their mind',
         refundMethod: 'UPI',
@@ -746,7 +763,7 @@ void main() {
       addTearDown(f.dispose);
       final done = await f.sales.completeSale(_bill());
       expect(
-        () => f.sales.cancelSale(done.sale!.id, reason: '  '),
+        () => f.sales.cancelSale(isAdmin: true, done.sale!.id, reason: '  '),
         throwsA(isA<String>()),
       );
       expect(f.sales.byId(done.sale!.id)!.completed, isTrue);
