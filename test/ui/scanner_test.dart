@@ -21,15 +21,24 @@ import 'package:fm_shop/domain/devices/tac_registry.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/labels/label_entry.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
+import 'package:fm_shop/domain/products/product.dart';
 import 'package:fm_shop/ui/screens/labels/label_registry_screen.dart';
 import 'package:fm_shop/ui/screens/labels/public_scan_screen.dart';
 import 'package:fm_shop/ui/screens/scanner/scanner_screen.dart';
 
-SecondHandDevice _device(String id, {num asking = 18500}) => SecondHandDevice(
+// The phone in stock carries another IMEI than the one the tests scan, so a
+// scan of 354879104523681 is a phone the shop does not have (Buy leads).
+SecondHandDevice _device(
+  String id, {
+  num asking = 18500,
+  String imei = '356938035643809',
+  String imei2 = '',
+}) => SecondHandDevice(
   id: id,
   brand: 'Samsung',
   model: 'Galaxy A54',
-  imei: '354879104523681',
+  imei: imei,
+  imei2: imei2,
   grade: 'A',
   askingPrice: asking,
 );
@@ -46,6 +55,7 @@ Future<Harness> pumpScan(
   Widget screen, {
   List<SecondHandDevice>? devices,
   List<LabelEntry>? seed,
+  List<Product>? products,
 }) async {
   tester.view.physicalSize = const Size(520, 2000);
   tester.view.devicePixelRatio = 1.0;
@@ -76,6 +86,10 @@ Future<Harness> pumpScan(
         ChangeNotifierProvider<SettingsRepository>.value(value: settingsStore),
         ChangeNotifierProvider<SecondHandRepository>.value(value: stock),
         ChangeNotifierProvider<LabelRepository>.value(value: labels),
+        if (products != null)
+          ChangeNotifierProvider<ProductRepository>.value(
+            value: InMemoryProductStore(seed: products),
+          ),
         Provider<TacRegistry>.value(value: SeedTacRegistry()),
         Provider<PrintServer>.value(value: printer),
       ],
@@ -258,6 +272,80 @@ void main() {
       await tester.tap(find.byKey(const Key('form-close')));
       await tester.pumpAndSettle();
       expect(find.text('Take in a repair'), findsNothing);
+    });
+  });
+
+  // Owner, 2026-12-24: a phone the shop has opens its own page; Buy is for
+  // a phone the shop does not have.
+  group('the shop is asked first', () {
+    testWidgets('a phone in stock: its page leads, no Buy', (tester) async {
+      await pumpScan(
+        tester,
+        const ScannerScreen(),
+        devices: [_device('sh-9', imei: '354879104523681')],
+      );
+      await scan(tester, '354879104523681');
+      expect(find.text('This phone is in your shop'), findsOneWidget);
+      expect(find.byKey(const Key('scan-open-phone')), findsOneWidget);
+      expect(find.byKey(const Key('scan-intake-purchase')), findsNothing);
+      // A repair can still be started on it.
+      expect(find.byKey(const Key('scan-intake-service')), findsOneWidget);
+    });
+
+    testWidgets('found by its second IMEI too', (tester) async {
+      await pumpScan(
+        tester,
+        const ScannerScreen(),
+        devices: [
+          _device('sh-9', imei: '356938035643809', imei2: '354879104523682'),
+        ],
+      );
+      await scan(tester, '354879104523682');
+      expect(find.byKey(const Key('scan-open-phone')), findsOneWidget);
+    });
+
+    testWidgets('a phone the shop does not have: Buy leads', (tester) async {
+      await pumpScan(tester, const ScannerScreen());
+      await scan(tester, '354879104523681');
+      expect(find.byKey(const Key('scan-not-in-shop')), findsOneWidget);
+      expect(find.byKey(const Key('scan-open-phone')), findsNothing);
+      expect(find.byKey(const Key('scan-intake-purchase')), findsOneWidget);
+      expect(find.byKey(const Key('scan-intake-service')), findsOneWidget);
+    });
+
+    testWidgets('a sold phone is named, and can be bought back', (
+      tester,
+    ) async {
+      await pumpScan(
+        tester,
+        const ScannerScreen(),
+        devices: [
+          _device('sh-9', imei: '354879104523681').copyWith(status: 'sold'),
+        ],
+      );
+      await scan(tester, '354879104523681');
+      expect(find.text('Your shop had this phone before'), findsOneWidget);
+      expect(find.byKey(const Key('scan-had-sh-9')), findsOneWidget);
+      expect(find.byKey(const Key('scan-intake-purchase')), findsOneWidget);
+    });
+
+    testWidgets("a product's barcode opens the product", (tester) async {
+      await pumpScan(
+        tester,
+        const ScannerScreen(),
+        products: const [
+          Product(
+            id: 'p1',
+            name: 'Fast charger',
+            sku: 'CHG-25W',
+            stockCount: 4,
+            sellingPrice: 650,
+          ),
+        ],
+      );
+      await scan(tester, 'CHG-25W');
+      expect(find.text('This product is in your shop'), findsOneWidget);
+      expect(find.byKey(const Key('scan-open-product')), findsOneWidget);
     });
   });
 

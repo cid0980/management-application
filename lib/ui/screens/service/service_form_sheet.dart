@@ -46,7 +46,10 @@ import '../../widgets/form_steps.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/shop_ui.dart';
+import '../../../data/second_hand_repository.dart';
 import '../../../data/service_repository.dart';
+import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/labels/shop_match.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/form_draft.dart';
 import '../../../domain/customers/customer.dart';
@@ -504,6 +507,34 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   Future<void> _scanned(String imei) async {
     _c['imei']!.text = imei;
     _recompute();
+    // The shop's own records first (owner, 2026-12-24): a phone it sold or
+    // fixed before was checked in the hand, so its brand and model are the
+    // best guess. Only empty boxes are filled.
+    final known = _shopModel(imei);
+    if (known != null) {
+      var filled = false;
+      if (_c['brand']!.text.trim().isEmpty && known.brand.isNotEmpty) {
+        _c['brand']!.text = known.brand;
+        filled = true;
+      }
+      if (_c['model']!.text.trim().isEmpty && known.model.isNotEmpty) {
+        _c['model']!.text = known.model;
+        filled = true;
+      }
+      if (filled) {
+        _recompute();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n.imeiTopFound(
+                [known.brand, known.model].where((p) => p.isNotEmpty).join(' '),
+              ),
+            ),
+          ),
+        );
+        return;
+      }
+    }
     final TacRegistry tacs;
     try {
       tacs = context.read<TacRegistry>();
@@ -532,6 +563,27 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ? context.l10n.imeiTopDiffers(entry.device)
               : context.l10n.imeiTopFound(entry.device),
         ),
+      ),
+    );
+  }
+
+  /// The brand and model the shop's phones and repairs give [imei], or null.
+  ({String brand, String model})? _shopModel(String imei) {
+    List<T> read<R, T>(List<T> Function(R) of) {
+      try {
+        return of(context.read<R>());
+      } on ProviderNotFoundException {
+        return const [];
+      }
+    }
+
+    return shopModelFor(
+      findInShop(
+        imei,
+        devices: read<SecondHandRepository, SecondHandDevice>(
+          (r) => r.devices,
+        ),
+        repairs: read<ServiceRepository, ServiceOrder>((r) => r.orders),
       ),
     );
   }

@@ -48,6 +48,9 @@ import '../../widgets/shop_photo_image.dart';
 import '../../widgets/photo_viewer.dart';
 import '../../../data/print_server.dart';
 import '../../../data/second_hand_repository.dart';
+import '../../../data/service_repository.dart';
+import '../../../domain/devices/tac_registry.dart';
+import '../../../domain/labels/shop_match.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/form_draft.dart';
 import '../../../domain/customers/customer.dart';
@@ -3059,6 +3062,9 @@ class _PurchaseFormState extends State<PurchaseForm>
                   _c['imei']!.text = first;
                   if (second != null) _c['imei2']!.text = second;
                   _recompute();
+                  // The model follows the number, as with the scan card
+                  // (owner, 2026-12-24).
+                  unawaited(_fillModelFor(first));
                 },
               ),
             ),
@@ -4260,6 +4266,59 @@ class _PurchaseFormState extends State<PurchaseForm>
         .list(OptionKind.brands)
         .values,
   );
+
+  /// Brand and model for a scanned IMEI, into empty boxes only: the shop's
+  /// own records first (a phone it had or fixed before), then the model
+  /// table.
+  Future<void> _fillModelFor(String imei) async {
+    var repairs = const <ServiceOrder>[];
+    try {
+      repairs = context.read<ServiceRepository>().orders;
+    } on ProviderNotFoundException {
+      // Pumped without repairs: the phones still answer.
+    }
+    final known = shopModelFor(
+      findInShop(
+        imei,
+        devices: context.read<SecondHandRepository>().devices,
+        repairs: repairs,
+      ),
+    );
+    if (known != null) {
+      if (_c['brand']!.text.trim().isEmpty && known.brand.isNotEmpty) {
+        _pick('brand', known.brand);
+      }
+      if (_c['model']!.text.trim().isEmpty && known.model.isNotEmpty) {
+        _pick('model', known.model);
+      }
+      return;
+    }
+    TacRegistry tacs;
+    try {
+      tacs = context.read<TacRegistry>();
+    } on ProviderNotFoundException {
+      return;
+    }
+    TacEntry? entry;
+    try {
+      entry = (await tacs.find(imei)).entry;
+    } catch (_) {
+      return;
+    }
+    if (entry == null || !mounted) return;
+    final fill = planTacFill(
+      entry,
+      brand: _c['brand']!.text,
+      model: _c['model']!.text,
+      shopBrands: context
+          .read<SettingsRepository>()
+          .settings
+          .list(OptionKind.brands)
+          .values,
+    );
+    if (fill.brand != null) _pick('brand', fill.brand!);
+    if (fill.model != null) _pick('model', fill.model!);
+  }
 
   void _pick(String key, String value) {
     // read, not watch: this runs from a tap, outside a build.

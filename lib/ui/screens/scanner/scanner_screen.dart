@@ -8,6 +8,14 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/label_repository.dart';
+import '../../../data/product_repository.dart';
+import '../../../data/second_hand_repository.dart';
+import '../../../data/service_repository.dart';
+import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/labels/shop_match.dart';
+import '../../../domain/products/product.dart';
+import '../../../domain/service/service_order.dart';
+import '../../widgets/shop_ui.dart' show PickTile;
 import '../../../domain/devices/tac_registry.dart';
 import '../../../domain/inventory/imei.dart';
 import '../../../domain/labels/intake_prefill.dart';
@@ -50,6 +58,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
   final _code = TextEditingController();
   ScannerMode _mode = ScannerMode.label;
   ScanOutcome? _outcome;
+
+  /// What the shop's own records have for the code: asked before the model
+  /// table is shown, so a phone that is here opens its page (owner,
+  /// 2026-12-24).
+  ShopMatch? _match;
 
   /// Waiting on the server for an older label or the phone model.
   bool _looking = false;
@@ -127,7 +140,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
       }
       if (!mounted) return;
     }
+    final match = await _inShop(_code.text);
+    if (!mounted) return;
     setState(() {
+      _match = match;
       _outcome = resolveScan(
         _code.text,
         mode: _mode,
@@ -136,6 +152,54 @@ class _ScannerScreenState extends State<ScannerScreen> {
         tacs: tacs,
       );
     });
+  }
+
+  /// A store from above the page, or [fallback] when the page is pumped
+  /// without it (a test).
+  T _readOr<R, T>(T Function(R) read, T fallback) {
+    try {
+      return read(context.read<R>());
+    } on ProviderNotFoundException {
+      return fallback;
+    }
+  }
+
+  /// The shop's phones, repairs and products that answer to [raw]. An older
+  /// phone is asked of the server too; offline, what is on this phone.
+  Future<ShopMatch> _inShop(String raw) async {
+    final devices = <SecondHandDevice>[
+      ..._readOr<SecondHandRepository, Iterable<SecondHandDevice>>(
+        (r) => r.devices,
+        const [],
+      ),
+    ];
+    if (looksLikeImei(raw)) {
+      final stock = _readOr<SecondHandRepository, SecondHandRepository?>(
+        (r) => r,
+        null,
+      );
+      if (stock != null) {
+        try {
+          devices.addAll(
+            await stock.fetchOlder(imei: normalizeImei(raw)).timeout(_patience),
+          );
+        } catch (_) {
+          // Not reachable: what is on this phone answers.
+        }
+      }
+    }
+    return findInShop(
+      raw,
+      devices: devices,
+      repairs: _readOr<ServiceRepository, Iterable<ServiceOrder>>(
+        (r) => r.orders,
+        const [],
+      ),
+      products: _readOr<ProductRepository, Iterable<Product>>(
+        (r) => r.products,
+        const [],
+      ),
+    );
   }
 
   @override
@@ -157,6 +221,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
             _mode = s.first;
             // The previous result belonged to the previous question.
             _outcome = null;
+            _match = null;
           }),
         ),
         const SizedBox(height: 8),
@@ -211,7 +276,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
         if (_outcome != null)
           KeyedSubtree(
             key: _answerKey,
-            child: _Result(outcome: _outcome!, mode: _mode),
+            child: _Result(
+              outcome: _outcome!,
+              mode: _mode,
+              match: _match ?? const ShopMatch(),
+            ),
           ),
       ]),
     );
@@ -219,13 +288,24 @@ class _ScannerScreenState extends State<ScannerScreen> {
 }
 
 class _Result extends StatelessWidget {
-  const _Result({required this.outcome, required this.mode});
+  const _Result({
+    required this.outcome,
+    required this.mode,
+    required this.match,
+  });
 
   final ScanOutcome outcome;
   final ScannerMode mode;
+  final ShopMatch match;
 
   @override
   Widget build(BuildContext context) {
+    // A product's barcode is not a label and not an IMEI: the product
+    // itself answers, instead of "not a number this shop uses".
+    final product = match.product;
+    if (product != null && outcome is! ScanOpensRecord && outcome is! ScanIsImei) {
+      return _ProductFound(product: product);
+    }
     return switch (outcome) {
       ScanOpensRecord(:final view) => _LabelResult(view: view),
       ScanUnknownLabel(:final number) => _Message(
@@ -239,7 +319,21 @@ class _Result extends StatelessWidget {
           child: Text(context.l10n.openTheRegistry),
         ),
       ),
-      ScanIsImei() => _ImeiResult(result: outcome as ScanIsImei, mode: mode),
+      ScanIsImei() => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The shop's own records first: the phone that is here, the one
+          // it had, the repairs on it. The model table comes after.
+          _ShopFound(match: match),
+          const SizedBox(height: 12),
+          _ImeiResult(
+            result: outcome as ScanIsImei,
+            mode: mode,
+            inShop: match.inShop != null,
+            shopModel: shopModelFor(match),
+          ),
+        ],
+      ),
       ScanUnreadable(:final raw) => _Message(
         icon: SolarIconsOutline.forbiddenCircle,
         title: context.l10n.notANumberShopUses,
@@ -335,17 +429,34 @@ class _LabelResult extends StatelessWidget {
 /// An IMEI. In an intake mode this starts the form; in label mode it is the
 /// answer that used to be "not found".
 class _ImeiResult extends StatelessWidget {
-  const _ImeiResult({required this.result, required this.mode});
+  const _ImeiResult({
+    required this.result,
+    required this.mode,
+    this.inShop = false,
+    this.shopModel,
+  });
 
   final ScanIsImei result;
   final ScannerMode mode;
+
+  /// The phone is in the shop now: its page is the main act (above), and
+  /// buying it again is not offered.
+  final bool inShop;
+
+  /// The brand and model the shop's own records give this phone: what was
+  /// checked in the hand, so it goes to the form before the model table's.
+  final ({String brand, String model})? shopModel;
 
   /// What travels to the intake form. A TAC the table does not know sends the
   /// IMEI alone — the form opens either way, just with less filled in.
   String get _query => IntakePrefill.toQuery(
     imei: result.imei,
-    brand: result.device?.brand,
-    model: result.device?.model,
+    brand: (shopModel?.brand ?? '').isNotEmpty
+        ? shopModel!.brand
+        : result.device?.brand,
+    model: (shopModel?.model ?? '').isNotEmpty
+        ? shopModel!.model
+        : result.device?.model,
   );
 
   @override
@@ -383,22 +494,145 @@ class _ImeiResult extends StatelessWidget {
               ),
             const SizedBox(height: 12),
             // Main act full width, the other right under it (owner,
-            // 2026-12-22).
+            // 2026-12-22). Not in the shop: Buy leads. In the shop: the
+            // phone's page (above) leads, and only a repair is offered here.
+            if (!inShop) ...[
+              WideButton(
+                key: const Key('scan-intake-purchase'),
+                filled: true,
+                // The query is built by the module that also reads it, so
+                // the two cannot drift apart.
+                onPressed: () => context.go('/inventory/second-hand$_query'),
+                icon: SolarIconsOutline.smartphone,
+                label: context.l10n.buyThisHandset,
+              ),
+              const SizedBox(height: ButtonGap.between),
+            ],
             WideButton(
               key: const Key('scan-intake-service'),
-              filled: true,
-              // The query is built by the module that also reads it, so
-              // the two cannot drift apart.
               onPressed: () => context.go('/service$_query'),
               icon: SolarIconsOutline.sledgehammer,
               label: context.l10n.startARepair,
             ),
-            const SizedBox(height: ButtonGap.between),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What the shop's own records have for a scanned IMEI.
+class _ShopFound extends StatelessWidget {
+  const _ShopFound({required this.match});
+
+  final ShopMatch match;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final here = match.inShop;
+    if (match.isEmpty) {
+      return Text(
+        l10n.scanNotInShop,
+        key: const Key('scan-not-in-shop'),
+        style: theme.textTheme.titleMedium,
+      );
+    }
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (here != null) ...[
+              Text(l10n.scanInShop, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              PickTile(
+                icon: SolarIconsOutline.smartphone,
+                title: here.title,
+                price: here.askingPrice > 0 ? rupees(here.askingPrice) : null,
+                subtitle: stockStateLabel(context, here.stockState),
+                onTap: () => context.go('/inventory/second-hand/${here.id}'),
+              ),
+              WideButton(
+                key: const Key('scan-open-phone'),
+                filled: true,
+                onPressed: () => context.go('/inventory/second-hand/${here.id}'),
+                icon: SolarIconsOutline.squareArrowRightUp,
+                label: l10n.scanOpenPhone,
+              ),
+            ],
+            if (match.hadBefore.isNotEmpty) ...[
+              if (here != null) const SizedBox(height: 12),
+              Text(l10n.scanHadBefore, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              for (final d in match.hadBefore.take(3))
+                PickTile(
+                  key: Key('scan-had-${d.id}'),
+                  icon: SolarIconsOutline.smartphone,
+                  title: d.title,
+                  subtitle: stockStateLabel(context, d.stockState),
+                  onTap: () => context.go('/inventory/second-hand/${d.id}'),
+                ),
+            ],
+            if (match.repairs.isNotEmpty) ...[
+              if (here != null || match.hadBefore.isNotEmpty)
+                const SizedBox(height: 12),
+              Text(l10n.scanRepairsBefore, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              for (final o in match.repairs.take(3))
+                PickTile(
+                  key: Key('scan-repair-${o.id}'),
+                  icon: SolarIconsOutline.sledgehammer,
+                  title: o.title,
+                  subtitle: [
+                    if (o.customerName.trim().isNotEmpty) o.customerName,
+                    serviceStatusLabel(context, o.status),
+                  ].join(' · '),
+                  onTap: () => context.go('/service/${o.id}'),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A product's barcode: the product, and its page.
+class _ProductFound extends StatelessWidget {
+  const _ProductFound({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.scanProductFound, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            PickTile(
+              icon: SolarIconsOutline.boxMinimalistic,
+              title: product.title,
+              price: rupees(product.sellingPrice),
+              subtitle: l10n.leftCount(product.stockCount),
+              onTap: () => context.go('/products/${product.id}'),
+            ),
             WideButton(
-              key: const Key('scan-intake-purchase'),
-              onPressed: () => context.go('/inventory/second-hand$_query'),
-              icon: SolarIconsOutline.smartphone,
-              label: context.l10n.buyThisHandset,
+              key: const Key('scan-open-product'),
+              filled: true,
+              onPressed: () => context.go('/products/${product.id}'),
+              icon: SolarIconsOutline.squareArrowRightUp,
+              label: l10n.scanOpenProduct,
             ),
           ],
         ),

@@ -2968,6 +2968,34 @@
   "@buyThisHandset": {
     "description": "Button on a scan result"
   },
+  "scanInShop": "This phone is in your shop",
+  "@scanInShop": {
+    "description": "Scanner: a scanned IMEI is on a phone in stock"
+  },
+  "scanOpenPhone": "Open this phone",
+  "@scanOpenPhone": {
+    "description": "Scanner: button"
+  },
+  "scanHadBefore": "Your shop had this phone before",
+  "@scanHadBefore": {
+    "description": "Scanner: earlier sold records of the scanned phone"
+  },
+  "scanRepairsBefore": "Repairs on this phone",
+  "@scanRepairsBefore": {
+    "description": "Scanner: repairs with the scanned IMEI"
+  },
+  "scanNotInShop": "This phone is not in your shop.",
+  "@scanNotInShop": {
+    "description": "Scanner: nothing in the shop has the scanned IMEI"
+  },
+  "scanProductFound": "This product is in your shop",
+  "@scanProductFound": {
+    "description": "Scanner: a scanned barcode is a product"
+  },
+  "scanOpenProduct": "Open this product",
+  "@scanOpenProduct": {
+    "description": "Scanner: button"
+  },
   "printDeclaration": "Print declaration",
   "@printDeclaration": {
     "description": "Button on a purchase"
@@ -10813,6 +10841,34 @@
   "@saleScanNothing": {
     "placeholders": {
       "code": {
+        "type": "String"
+      }
+    }
+  },
+  "saleScanAdded": "{name} is on the bill",
+  "@saleScanAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saleScanNext": "Scan the next item, or tap Done",
+  "@saleScanNext": {
+    "description": "Sale: the camera that stays open"
+  },
+  "saleScanCount": "{count, plural, =1{1 item added} other{{count} items added}}",
+  "@saleScanCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saleScanNoneLeft": "No more {name} on the shelf",
+  "@saleScanNoneLeft": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
