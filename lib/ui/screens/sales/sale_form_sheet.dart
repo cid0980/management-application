@@ -31,7 +31,9 @@ import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../data/offline_write.dart' show NeedsInternet;
+import '../../../data/bill_repairs.dart';
 import '../../../data/sales_repository.dart';
+import '../../../data/service_repository.dart';
 import '../../../data/shop_repository.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/product_repository.dart';
@@ -49,6 +51,7 @@ import '../../../domain/sales/payment_methods.dart';
 import '../../../data/last_payment_method.dart';
 import '../../../domain/sales/card_charge.dart';
 import '../../widgets/card_charge_text.dart';
+import '../../../domain/sales/repair_line.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../../../l10n/l10n.dart';
@@ -99,6 +102,13 @@ Future<Sale?> openSaleSheet(
   } on ProviderNotFoundException {
     settings = null;
   }
+  // Optional: the repairs a bill hands back (owner, 2026-12-24).
+  ServiceRepository? repairs;
+  try {
+    repairs = context.read<ServiceRepository>();
+  } on ProviderNotFoundException {
+    repairs = null;
+  }
   final done = await showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
@@ -120,6 +130,8 @@ Future<Sale?> openSaleSheet(
         Provider<DraftStore>.value(value: drafts),
         if (settings != null)
           ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+        if (repairs != null)
+          ChangeNotifierProvider<ServiceRepository>.value(value: repairs),
       ],
       child: FractionallySizedBox(
         heightFactor: 0.95,
@@ -613,6 +625,20 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       if (kCardKinds.contains(e.cardKind)) _cardKind = e.cardKind;
       _interState = e.interState;
       _items.addAll(e.items);
+      // A repair's advance as it stands now: one taken since the draft was
+      // kept was paid before too.
+      final jobs = _repairsOrNull();
+      if (jobs != null && e.status == SaleStatus.draft) {
+        for (var i = 0; i < _items.length; i++) {
+          final line = _items[i];
+          if (!line.isRepair) continue;
+          final job = jobs.byId(line.recordId ?? '');
+          final now = (job?.advancePaid ?? 0) > 0 ? job!.advancePaid : 0;
+          if (job != null && now != line.paidBefore) {
+            _items[i] = line.withPaidBefore(now);
+          }
+        }
+      }
       // What was typed by hand on each line, kept on the line since 23
       // December (R-41). Older drafts: a line holding just the group's
       // percent was not typed by hand: taken for that, it stayed on when the
@@ -741,7 +767,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// A phone or an IMEI is on the bill, so somebody must be named.
   bool get _needsCustomer => _items.any(
     (i) =>
-        i.source == LineSource.secondHand || (i.imei ?? '').trim().isNotEmpty,
+        i.source == LineSource.secondHand ||
+        i.isRepair ||
+        (i.imei ?? '').trim().isNotEmpty,
   );
 
   /// Still the number the draft was saved with: a changed one is another
@@ -895,6 +923,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// What the typed boxes come to: paid, by method, and any change.
   BillPayment get _payment => settleBill(
     total: billTotals(_items, billDiscount: _billDiscount).total,
+    // The advance on a repair on this bill was paid before: like the
+    // wallet, it is paid but not counter money (repair_line.dart).
     method: _method,
     // A box wiped clean reads as the 0 it started with, never as paid in full.
     typed: _paid.text.trim().isEmpty
@@ -902,7 +932,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         : _method == 'Card'
         ? _cardGoods(_paid.text)
         : _paid.text,
-    wallet: asAmount(_wallet.text),
+    wallet: asAmount(_wallet.text) + _repairAdvance,
     splitTyped: {
       for (final e in _split.entries)
         e.key: e.key == 'Card'
@@ -921,8 +951,22 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   num get _owedAtCounter {
     final owed =
         billTotals(_items, billDiscount: _billDiscount).total -
-        asAmount(_wallet.text);
+        asAmount(_wallet.text) -
+        _repairAdvance;
     return owed < 0 ? 0 : owed;
+  }
+
+  /// The advance already paid on the repairs on this bill.
+  num get _repairAdvance =>
+      repairAdvanceOf(_items, billDiscount: _billDiscount);
+
+  /// The repairs, or null where there are none (some tests).
+  ServiceRepository? _repairsOrNull() {
+    try {
+      return context.read<ServiceRepository>();
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 
   /// The row's word for every finance company.
@@ -1225,6 +1269,24 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final customers = context.read<CustomerRepository>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final repairs = _repairsOrNull();
+
+    // A repair on the bill that went out another way meanwhile (on another
+    // phone, on another bill) is said, and nothing is written.
+    if (repairs != null) {
+      for (final line in sale.repairLines) {
+        final problem = repairLineProblem(
+          repairs.byId(line.recordId ?? ''),
+          sale.id,
+        );
+        if (problem != null) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(ruleText(context, problem))),
+          );
+          return;
+        }
+      }
+    }
 
     // A walk-in who is not in the book joins it now, so the bill carries
     // their record and shows on their page (S5). Someone already in the book
@@ -1308,6 +1370,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
     await drafts.clear(_draftKey);
     _rememberMethod();
+    // The repairs on it go back to their owner now: each job gets its
+    // charge and the bill's number (bill_repairs.dart). One that cannot is
+    // finished by the waiting-bills step as soon as it can.
+    if (repairs != null && outcome.sale!.repairLines.isNotEmpty) {
+      await handBackRepairsOnBill(repairs, outcome.sale!);
+    }
     // Wallet points on what was paid now, for a customer with a record.
     unawaited(
       givePoints(
@@ -1886,7 +1954,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   // Financed: the customer pays the down payment, the
                   // company the rest.
                   rupees(
-                    (sale.isFinanced ? sale.amountPaid : totals.total) +
+                    (sale.isFinanced
+                            ? sale.amountPaid
+                            : totals.total - sale.repairAdvance) +
                         sale.cardCharge,
                   ),
                   bold: true,
@@ -1908,6 +1978,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 _SummaryRow(
                   context.l10n.fromTheWallet,
                   rupees(sale.walletUsed),
+                ),
+              // Paid on the repair before: not taken again.
+              if (sale.repairAdvance > 0)
+                _SummaryRow(
+                  context.l10n.repairAdvancePaid,
+                  '− ${rupees(sale.repairAdvance)}',
+                  key: const Key('sale-repair-advance'),
                 ),
               // More handed over than the bill: the difference goes back and
               // is not counted as takings.
@@ -3062,7 +3139,8 @@ class _EditLineSheetState extends State<_EditLineSheet> {
   String? _discountError;
   String? _qtyError;
 
-  bool get _hasQuantity => widget.item.source != LineSource.secondHand;
+  bool get _hasQuantity =>
+      widget.item.source != LineSource.secondHand && !widget.item.isRepair;
 
   @override
   void dispose() {

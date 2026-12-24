@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../domain/sales/repair_line.dart';
 import '../domain/sales/sale.dart';
 import 'bill_points.dart';
+import 'bill_repairs.dart';
 import 'customer_repository.dart';
 import 'offline_write.dart';
 import 'sales_repository.dart';
+import 'service_repository.dart';
 import 'settings_repository.dart';
 
 /// BILLS WAITING FOR THE INTERNET
@@ -31,6 +34,7 @@ class PendingBillCompleter {
     required this.sales,
     required this.settings,
     this.customers,
+    this.repairs,
   }) {
     sales.addListener(_check);
     settings.addListener(_check);
@@ -42,6 +46,10 @@ class PendingBillCompleter {
 
   /// Where the points go. Absent only in a test that gives none.
   final CustomerRepository? customers;
+
+  /// Where the repairs handed back on a bill are. Absent only in a test
+  /// that gives none.
+  final ServiceRepository? repairs;
   bool _running = false;
 
   /// The bills still waiting.
@@ -53,9 +61,22 @@ class PendingBillCompleter {
   Future<void> _check() async {
     if (_running || settings.offline || sales.loading) return;
     final pending = pendingIn(sales.sales);
-    if (pending.isEmpty) return;
+    final jobs = repairs;
+    // A finished bill whose repair is still open: the phone lost its
+    // connection between the bill and the job (bill_repairs.dart).
+    final open = jobs == null
+        ? const <Sale>[]
+        : [
+            for (final s in sales.sales)
+              if (s.completed && s.repairLines.isNotEmpty)
+                if (repairsToHandBack(s, jobs.byId).isNotEmpty) s,
+          ];
+    if (pending.isEmpty && open.isEmpty) return;
     _running = true;
     try {
+      for (final sale in open) {
+        await handBackRepairsOnBill(jobs!, sale);
+      }
       for (final sale in pending) {
         final SaleCompletion outcome;
         try {
@@ -83,6 +104,9 @@ class PendingBillCompleter {
             // The bill is complete; points that could not be written are
             // not a reason to stop the others.
           }
+        }
+        if (outcome.completed && done != null && jobs != null) {
+          await handBackRepairsOnBill(jobs, done);
         }
         if (!outcome.completed) {
           await sales.saveDraft(

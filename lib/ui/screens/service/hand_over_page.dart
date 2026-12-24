@@ -1,46 +1,32 @@
-import '../../../data/settings_repository.dart';
-import '../../../domain/sales/card_charge.dart';
-import '../../../domain/settings/shop_settings.dart';
-import '../../widgets/card_charge_text.dart';
-
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
-import '../../widgets/busy_button.dart';
-
-import 'package:flutter/material.dart';
-
-import '../../widgets/input_rules.dart';
-
-import 'package:provider/provider.dart';
-
-import '../../../app/auth_state.dart';
-import '../../../data/customer_repository.dart';
-import '../../../data/last_payment_method.dart';
-import '../../../data/offline_write.dart';
+import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
-import '../../../domain/customers/customer.dart';
-import '../../../domain/customers/wallet.dart';
-import '../../../domain/common/money.dart';
-import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../data/settings_repository.dart';
 import '../../../domain/checkup/checkup_code.dart';
+import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/sales/repair_line.dart';
 import '../../../domain/service/checklist.dart';
-import '../../widgets/checkup_scan.dart';
 import '../../../domain/service/service_order.dart';
+import '../../../domain/settings/shop_settings.dart';
 import '../../../l10n/l10n.dart';
-import '../../../l10n/value_labels.dart';
 import '../../../l10n/rule_messages.dart';
-import '../../widgets/form_jump.dart';
-import '../../widgets/discard_guard.dart';
-import '../../widgets/save_guard.dart';
-import '../../widgets/discount_sheet.dart';
-import '../../widgets/input_sheet.dart';
+import '../../../l10n/value_labels.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/shop_ui.dart';
-import '../../widgets/margins.dart';
-import 'service_detail_screen.dart' show OutsidePersonRow;
 import '../../widgets/bar_safe_area.dart';
+import '../../widgets/busy_button.dart';
+import '../../widgets/checkup_scan.dart';
+import '../../widgets/discard_guard.dart';
+import '../../widgets/form_jump.dart';
+import '../../widgets/input_rules.dart';
+import '../../widgets/margins.dart';
 import '../../widgets/page_buttons.dart';
+import '../../widgets/save_guard.dart';
 import '../../widgets/usual_price.dart';
+import '../sales/sale_form_sheet.dart' show openSaleSheet;
+import 'service_detail_screen.dart' show OutsidePersonRow;
 
 /// Opens the hand-over page for [orderId] over the whole app.
 ///
@@ -58,22 +44,25 @@ Future<bool> openHandOver(BuildContext context, String orderId) async {
   return done == true;
 }
 
-/// HANDING THE PHONE BACK — ITS OWN PAGE
+/// HANDING THE PHONE BACK — CHECK IT, THEN BILL IT
 ///
-/// The checklist used to sit at the very bottom of the repair page, under
-/// the money and the dates, where nobody found it; "Hand the phone back"
-/// then refused with a list of what was unticked. Now the button opens this
-/// page, which is the whole hand-over in the order it happens at the
-/// counter:
+/// The page is the hand-over in the order it happens at the counter:
 ///
 /// 1. **Check the phone** — every pre-delivery check, big rows, a count.
-/// 2. **What they pay** — the price (the estimate filled in), the advance
-///    already taken, and what is left to collect.
-/// 3. **How they paid** — Cash, UPI or card, when anything is left to pay.
+///    Every one has to be ticked before anything else (owner, 2026-12-24).
+/// 2. **What the job cost** — raw material and outside labour, for the
+///    people who see costs, so the job's profit is right.
+/// 3. **Make the bill** — the bill form opens with the repair on it as a
+///    line and the customer filled in. The price, a discount, the wallet
+///    and how it was paid are all the bill's, and phones or products can go
+///    on the same bill. The advance already taken shows there as paid
+///    before. Completing the bill hands the phone back (repair_line.dart).
 ///
-/// One button at the bottom. Pressed with something missed, it scrolls to
-/// the first unticked check (or the price) and marks it red, rather than
-/// refusing from a distance.
+/// The shop's own phone is not billed: the checks are all it needs.
+///
+/// One button at the bottom. Pressed with a check missed, it scrolls to
+/// the first unticked one and marks it red, rather than refusing from a
+/// distance.
 class HandOverPage extends StatefulWidget {
   const HandOverPage({super.key, required this.orderId});
 
@@ -85,15 +74,11 @@ class HandOverPage extends StatefulWidget {
 
 class _HandOverPageState extends State<HandOverPage>
     with DiscardGuard<HandOverPage> {
-  // The ticks save as they are tapped; the price and how it was paid do not,
-  // so Back asks before losing them (like report 2 #8).
+  // The ticks save as they are tapped; the costs do not, so Back asks
+  // before losing them.
   @override
-  String formState() =>
-      '${_price.text}|$_method|$_changeMethod|${_raw.text}|${_outside.text}|'
-      '$_outsideBy|$_credit|${_paidNow.text}|$_discount|$_discountReason|'
-      '${_wallet.text}|${_splitCash.text}';
+  String formState() => '${_raw.text}|${_outside.text}|$_outsideBy';
 
-  late final TextEditingController _price;
   late final TextEditingController _raw;
   late final TextEditingController _outside;
 
@@ -106,27 +91,6 @@ class _HandOverPageState extends State<HandOverPage>
   /// The "Keep as usual price" tick: null until touched.
   bool? _keepUsual;
 
-  /// What they pay now when part is left due (blank = nothing now).
-  final _paidNow = TextEditingController();
-
-  /// Paid in two ways (Split): the cash part; the rest is UPI.
-  final _splitCash = TextEditingController();
-  bool _splitError = false;
-
-  /// Part (or none) of the balance is left on their account.
-  bool _credit = false;
-  bool _paidTooMuch = false;
-
-  /// How the balance is paid: where this phone's counter last took a
-  /// repair's money, not always Cash.
-  String _method = LastPaymentMethod.of(LastPaymentMethod.repairPay);
-
-  /// How the change went back (report 2, #2): asked, Cash first.
-  String _changeMethod = 'Cash';
-
-  /// Paid by card: which card, for the card charge (owner, 2026-12-22).
-  String _cardKind = 'Debit';
-
   /// The shop's settings, or null where there are none (some tests).
   ShopSettings? get _shop {
     try {
@@ -135,9 +99,6 @@ class _HandOverPageState extends State<HandOverPage>
       return null;
     }
   }
-
-  /// The card charge rate for what is paid now: only by card.
-  num get _cardPct => _method == 'Card' ? _shop?.cardPct(_cardKind) ?? 0 : 0;
 
   /// The checkup scanned off the phone: it ticks the lines it answers. The
   /// ticks are saved like any other; this is only to say what it found.
@@ -174,19 +135,6 @@ class _HandOverPageState extends State<HandOverPage>
   }
 
   bool _showMissing = false;
-  bool _priceMissing = false;
-
-  /// Taken off the charge, with why (owner, 2026-12-17). The price box is
-  /// the charge before it; what is charged is the two together.
-  num _discount = 0;
-  String _discountReason = '';
-
-  /// The price was lowered below the discount after it was given.
-  bool _discountTooMuch = false;
-
-  /// Paid from the customer's wallet, as on a sale (owner, 2026-12-17).
-  final _wallet = TextEditingController();
-  String? _walletError;
   bool _busy = false;
 
   /// Whether this person sees costs; read while building (it watches).
@@ -196,14 +144,8 @@ class _HandOverPageState extends State<HandOverPage>
   void initState() {
     super.initState();
     final order = context.read<ServiceRepository>().byId(widget.orderId);
-    // The charge before any discount: what was charged and what came off.
-    _discount = order?.discount ?? 0;
-    _discountReason = order?.discountReason ?? '';
-    final p = (order?.finalPrice ?? order?.estimatedPrice ?? 0) + _discount;
-    // A charge below zero (set before the rule existed) is not offered.
-    _price = TextEditingController(text: p <= 0 ? '' : '$p');
-    // What the job cost beyond stock parts: filled in right here, where the
-    // charge is, instead of in the edit form.
+    // What the job cost beyond stock parts: filled in right here, before
+    // the bill, instead of in the edit form.
     _raw = TextEditingController(
       text: (order?.rawMaterialCost ?? 0) <= 0
           ? ''
@@ -219,49 +161,9 @@ class _HandOverPageState extends State<HandOverPage>
 
   @override
   void dispose() {
-    _price.dispose();
     _raw.dispose();
     _outside.dispose();
-    _paidNow.dispose();
-    _splitCash.dispose();
-    _wallet.dispose();
     super.dispose();
-  }
-
-  /// The customer in the book this job belongs to, for their wallet: by the
-  /// record it was filed under, else by the number.
-  Customer? _customerOf(ServiceOrder order) {
-    try {
-      final book = context.read<CustomerRepository>();
-      final id = order.customerId ?? '';
-      return (id.isEmpty ? null : book.byId(id)) ??
-          book.byPhone(order.customerPhone);
-    } on ProviderNotFoundException {
-      return null;
-    }
-  }
-
-  /// Who is handing it over, kept with the discount.
-  String _me() {
-    try {
-      return context.read<AuthState>().user?.label ?? '';
-    } on ProviderNotFoundException {
-      return '';
-    }
-  }
-
-  Future<void> _askDiscount(num charge) async {
-    final title = context.l10n.handOverDiscountTitle;
-    final picked = await showInputSheet<(num, String)>(
-      context: context,
-      builder: (_) => DiscountSheet(max: charge, title: title),
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _discount = picked.$1;
-      _discountReason = picked.$2;
-      _discountTooMuch = false;
-    });
   }
 
   /// "6 passed", "1 not working", "6 to check by hand".
@@ -278,11 +180,17 @@ class _HandOverPageState extends State<HandOverPage>
     ];
   }
 
-  /// What the wallet may pay: nothing on a phone already handed back once,
-  /// or with no customer in the book holding credit.
-  num _walletBalance(ServiceOrder order) {
-    if (order.isShopStock || order.completedAt != null) return 0;
-    return _customerOf(order)?.walletBalance ?? 0;
+  /// A bill with this job on it is waiting for the internet.
+  bool _billWaiting(String orderId) {
+    try {
+      return context.read<SalesRepository>().sales.any(
+        (s) =>
+            s.pendingCompletion &&
+            s.repairLines.any((l) => l.recordId == orderId),
+      );
+    } on ProviderNotFoundException {
+      return false;
+    }
   }
 
   Future<void> _handOver(
@@ -291,68 +199,19 @@ class _HandOverPageState extends State<HandOverPage>
   ) async {
     final repo = context.read<ServiceRepository>();
     final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final margins = _margins;
     final unticked = [
       for (final e in entries)
         if (order.checklist[e.key] != true) e,
     ];
-    final priceText = _price.text.trim();
     // The shop's own phone: checks only, nothing is charged.
     final stock = order.isShopStock;
-    setState(() {
-      _showMissing = unticked.isNotEmpty;
-      _priceMissing = !stock && priceText.isEmpty;
-    });
+    setState(() => _showMissing = unticked.isNotEmpty);
     if (unticked.isNotEmpty) {
       await jumpToFirstError(context, [
         for (final e in unticked) Key('handover-${e.key}'),
       ]);
-      return;
-    }
-    if (!stock && priceText.isEmpty) {
-      await jumpToFirstError(context, const [Key('handover-price')]);
-      return;
-    }
-    final charge = asAmount(priceText);
-    // A discount bigger than the charge, after the charge was lowered.
-    if (!stock && _discount > charge) {
-      setState(() => _discountTooMuch = true);
-      await jumpToFirstError(context, const [Key('handover-discount-line')]);
-      return;
-    }
-    final discount = stock ? 0 : _discount;
-    final price = roundMoney(charge - discount);
-    final owedBefore = (price - order.advancePaid) < 0
-        ? 0
-        : price - order.advancePaid;
-    // Part paid from the customer's wallet, never more than it holds or than
-    // is owed.
-    final balance = _walletBalance(order);
-    final customer = balance > 0 ? _customerOf(order) : null;
-    final num fromWallet = balance > 0 && owedBefore > 0
-        ? asAmount(_wallet.text)
-        : 0;
-    final walletProblem = _walletProblem(fromWallet, balance, owedBefore);
-    if (walletProblem != null) {
-      setState(() => _walletError = walletProblem);
-      await jumpToFirstError(context, const [Key('handover-wallet')]);
-      return;
-    }
-    // What they pay of the balance now; the rest, if any, stays due.
-    final owed = roundMoney(owedBefore - fromWallet);
-    final num? paidNow = _credit && owed > 0 ? asAmount(_paidNow.text) : null;
-    if (paidNow != null && paidNow > owed) {
-      setState(() => _paidTooMuch = true);
-      await jumpToFirstError(context, const [Key('handover-paid-now')]);
-      return;
-    }
-    // Paid in two ways: the cash part must leave something for UPI.
-    final splitting = !stock && _method == 'Split' && (paidNow ?? owed) > 0;
-    final num splitCash = splitting ? asAmount(_splitCash.text) : 0;
-    if (splitting &&
-        pickupSplitParts(paidNow: paidNow ?? owed, cash: splitCash).isEmpty) {
-      setState(() => _splitError = true);
-      await jumpToFirstError(context, const [Key('handover-split-cash')]);
       return;
     }
     // Not less than the outside person was already paid, asked before
@@ -367,33 +226,9 @@ class _HandOverPageState extends State<HandOverPage>
       await jumpToFirstError(context, const [Key('handover-outside')]);
       return;
     }
-    final who = _me();
     final settings = settingsOrNull(context);
-    final customers = fromWallet > 0
-        ? context.read<CustomerRepository>()
-        : null;
     setState(() => _busy = true);
-    final result = await guardSave(context, () async {
-      // Known to be offline: what must wait for internet is refused here,
-      // before the price and the costs are written, so nothing is left
-      // half-saved. Part paid now, the rest left due, goes through.
-      if (ShopOnline.isOffline) {
-        if (fromWallet > 0) {
-          throw kWalletRefusalMessages[WalletRefusal.needsInternet]!;
-        }
-        if (!stock &&
-            handOverClears(
-              order.copyWith(finalPrice: price),
-              paidNow,
-              wallet: fromWallet,
-            )) {
-          throw const NeedsInternet(kNeedsInternetClosingPayment);
-        }
-      }
-      // The price is not written here any more: it goes with the hand-over
-      // (complete), in one write with the discount. Written first, a later
-      // step that failed left the lower price with no discount, and the
-      // discount could be given twice.
+    final saved = await guardSave(context, () async {
       // Only the people who see costs are shown (and so change) them.
       if (!stock && margins) {
         final raw = asAmount(_raw.text);
@@ -408,96 +243,53 @@ class _HandOverPageState extends State<HandOverPage>
             // has it now, not as this page last saw it.
             rawMaterial: raw != order.rawMaterialCost ? raw : null,
             outsideLabour: outside != order.outsideLabourCost ? outside : null,
-            // Only sent when it changed, as before for the two amounts.
             outsideBy: byChanged ? _outsideBy.trim() : null,
           );
         }
       }
-      // The wallet first, as a sale does: it can refuse, and then nothing
-      // is handed back. If the hand-over does not go through after it, the
-      // amount is put back.
-      if (fromWallet > 0) {
-        final moved = await customers!.moveWallet(
-          customer!.id,
-          WalletMove(
-            kind: WalletMoveKind.debit,
-            amount: fromWallet,
-            reason: 'Against this repair',
-            reference: order.id,
-            by: who,
-          ),
-        );
-        if (!moved.allowed) throw moved.refusalMessage!;
+      // The shop's own phone goes back on the checks alone.
+      if (stock) {
+        final check = await repo.complete(order.id);
+        if (!check.allowed) throw check.firstMessage ?? '';
       }
-      Future<void> putBack() async {
-        if (fromWallet <= 0) return;
-        await customers!.moveWallet(
-          customer!.id,
-          WalletMove(
-            kind: WalletMoveKind.credit,
-            amount: fromWallet,
-            reason: 'Repair not handed back, wallet amount put back',
-            reference: order.id,
-            by: who,
-          ),
-        );
-      }
-
-      try {
-        final check = await repo.complete(
-          order.id,
-          finalPrice: stock ? null : price,
-          method: _method,
-          changeMethod: _changeMethod,
-          paidNow: paidNow,
-          walletUsed: fromWallet,
-          discount: discount,
-          discountReason: discount > 0 ? _discountReason : '',
-          discountBy: discount > 0 ? who : '',
-          cardKind: _cardKind,
-          cardChargePct: stock ? 0 : _cardPct,
-          splitCash: splitCash,
-        );
-        if (!check.allowed) await putBack();
-        return check;
-      } catch (_) {
-        await putBack();
-        rethrow;
-      }
+      return true;
     });
     if (!mounted) return;
     setState(() => _busy = false);
-    if (result != null && result.allowed) {
-      // A split is not remembered: the next payment starts on one way.
-      if (!stock && owed > 0 && (paidNow ?? owed) > 0 && _method != 'Split') {
-        LastPaymentMethod.remember(
-          LastPaymentMethod.repairPay,
-          _method,
-        ).ignore();
-      }
-      // The outside person's usual price for this problem, when the tick
-      // says so; nothing waits on it.
-      if (!stock && margins) {
-        keepUsualPriceIfTicked(
-          settings,
-          person: _outsideBy,
-          problems: order.complaints,
-          price: asAmount(_outside.text),
-          keep: _keepUsual,
-        ).ignore();
-      }
+    if (saved != true) return;
+    // The outside person's usual price for this problem, when the tick
+    // says so; nothing waits on it.
+    if (!stock && margins) {
+      keepUsualPriceIfTicked(
+        settings,
+        person: _outsideBy,
+        problems: order.complaints,
+        price: asAmount(_outside.text),
+        keep: _keepUsual,
+      ).ignore();
+    }
+    if (stock) {
       navigator.pop(true);
+      return;
     }
-  }
-
-  /// Why [fromWallet] cannot be taken, or null when it can.
-  String? _walletProblem(num fromWallet, num balance, num owed) {
-    final l10n = context.l10n;
-    if (fromWallet > balance) {
-      return l10n.walletHoldsOnly(formatIndianNumber(balance));
+    // The bill: the repair as a line, the customer filled in. Completing it
+    // hands the phone back.
+    final job = repo.byId(order.id) ?? order;
+    await openSaleSheet(
+      context,
+      initialItems: [repairSaleLine(job)],
+      initialPhone: job.customerPhone,
+      initialName: job.customerName,
+    );
+    if (!mounted) return;
+    if (repo.byId(order.id)?.closed ?? false) {
+      navigator.pop(true);
+    } else if (_billWaiting(order.id)) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(context.l10n.handOverBillWaiting)),
+      );
+      navigator.pop(false);
     }
-    if (fromWallet > owed) return l10n.handOverWalletTooMuch(rupees(owed));
-    return null;
   }
 
   @override
@@ -514,28 +306,6 @@ class _HandOverPageState extends State<HandOverPage>
     }
     final ticked = entries.where((e) => order.checklist[e.key] == true).length;
     final allTicked = ticked == entries.length;
-    final charge = asAmount(_price.text);
-    // What is charged: the charge less the discount.
-    final price = charge - _discount < 0 ? 0 : roundMoney(charge - _discount);
-    final owedBefore = (price - order.advancePaid) < 0
-        ? 0
-        : price - order.advancePaid;
-    final walletBalance = _walletBalance(order);
-    final num fromWallet = walletBalance > 0 && owedBefore > 0
-        ? asAmount(_wallet.text)
-        : 0;
-    final walletError =
-        _walletError ?? _walletProblem(fromWallet, walletBalance, owedBefore);
-    final toCollect = owedBefore - fromWallet < 0
-        ? 0
-        : roundMoney(owedBefore - fromWallet);
-    // Part (or none) paid now: what is left stays due on their account.
-    final paidNowValue = _credit && toCollect > 0
-        ? asAmount(_paidNow.text)
-        : toCollect;
-    final leftDue = toCollect > paidNowValue ? toCollect - paidNowValue : 0;
-    // More was taken in advance than the charge: the difference goes back.
-    final giveBack = order.advancePaid > price ? order.advancePaid - price : 0;
     final error = theme.colorScheme.error;
 
     Widget step(int n, String title, {Widget? trailing}) => Padding(
@@ -668,391 +438,84 @@ class _HandOverPageState extends State<HandOverPage>
               ),
             ),
 
-          if (!order.isShopStock) ...[
-            step(2, l10n.handOverPay),
-            // No internet: say beforehand what will and will not go through,
-            // rather than at the last tap.
-            if (order.completedAt == null)
-              ValueListenableBuilder<bool>(
-                valueListenable: ShopOnline.offline,
-                builder: (context, offline, _) => !offline
-                    ? const SizedBox.shrink()
-                    : Padding(
-                        key: const Key('handover-offline'),
-                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              SolarIconsOutline.cloudCross,
-                              size: 20,
-                              color: error,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                l10n.repairsHandOverOffline,
-                                style: TextStyle(
-                                  color: error,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-              ),
+          // What the job cost the shop, before the bill: the owner's
+          // profit on it is right whatever the bill charges.
+          if (!order.isShopStock && _margins) ...[
+            step(2, l10n.ledgerCosts),
+            Text(l10n.handOverCostsHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
             TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('handover-price'),
-              controller: _price,
+              key: const Key('handover-raw'),
+              controller: _raw,
               keyboardType: moneyKeyboard,
               inputFormatters: moneyInput(),
-              style: theme.textTheme.headlineSmall,
-              onChanged: (_) => setState(() {
-                _priceMissing = false;
-                _discountTooMuch = false;
-              }),
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                label: FieldLabel(
-                  _discount > 0 ? l10n.chargeBeforeDiscount : l10n.finalPrice,
-                  required: true,
-                ),
+                labelText: l10n.rawMaterial,
                 prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                helperText: l10n.zeroIsAllowed,
-                errorText: _priceMissing ? l10n.handOverNeedPrice : null,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              key: const Key('handover-outside'),
+              controller: _outside,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              onChanged: (_) => setState(() => _outsideError = null),
+              decoration: InputDecoration(
+                labelText: l10n.outsideLabour,
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _outsideError,
+                errorMaxLines: 2,
               ),
             ),
             const SizedBox(height: 8),
-            // A discount on the charge, with why, as on a sale's bill.
-            if (_discount > 0) ...[
-              Row(
-                key: const Key('handover-discount-line'),
+            OutsidePersonRow(
+              value: _outsideBy,
+              onChanged: (v) => setState(() {
+                _outsideBy = v;
+                fillUsualPrice(
+                  context,
+                  person: v,
+                  problems: order.complaints,
+                  cost: _outside,
+                );
+              }),
+            ),
+            UsualPriceBox(
+              person: _outsideBy,
+              problems: order.complaints,
+              cost: _outside.text,
+              keep: _keepUsual,
+              onKeepChanged: (v) => setState(() => _keepUsual = v),
+              onUse: (v) => setState(() => _outside.text = formatMoneyInput(v)),
+            ),
+          ],
+
+          // The money is on the bill now.
+          if (!order.isShopStock)
+            Padding(
+              key: const Key('handover-bill-hint'),
+              padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 20,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      l10n.handOverDiscountLine(
-                        rupees(_discount),
-                        _discountReason,
-                      ),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: _discountTooMuch ? error : null,
-                      ),
+                      l10n.handOverBillHint,
+                      style: theme.textTheme.bodyMedium,
                     ),
-                  ),
-                  IconButton(
-                    key: const Key('handover-discount-remove'),
-                    tooltip: l10n.handOverDiscountRemove,
-                    icon: const Icon(SolarIconsOutline.closeCircle),
-                    onPressed: () => setState(() {
-                      _discount = 0;
-                      _discountReason = '';
-                      _discountTooMuch = false;
-                    }),
                   ),
                 ],
               ),
-              if (_discountTooMuch)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    l10n.handOverDiscountTooMuch,
-                    style: TextStyle(color: error, fontWeight: FontWeight.w600),
-                  ),
-                ),
-            ] else if (charge > 0)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: NewChip(
-                  key: const Key('handover-discount'),
-                  icon: SolarIconsOutline.tagPrice,
-                  label: l10n.handOverDiscount,
-                  onPressed: () => _askDiscount(charge),
-                ),
-              ),
-            const SizedBox(height: 8),
-            // What it cost the shop, here beside what is charged: the owner
-            // sees the profit as the two numbers are typed.
-            if (_margins) ...[
-              const SizedBox(height: 4),
-              Text(l10n.handOverCostsHint, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 8),
-              TextField(
-                key: const Key('handover-raw'),
-                controller: _raw,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: l10n.rawMaterial,
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                key: const Key('handover-outside'),
-                controller: _outside,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                onChanged: (_) => setState(() => _outsideError = null),
-                decoration: InputDecoration(
-                  labelText: l10n.outsideLabour,
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  errorText: _outsideError,
-                  errorMaxLines: 2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              OutsidePersonRow(
-                value: _outsideBy,
-                onChanged: (v) => setState(() {
-                  _outsideBy = v;
-                  fillUsualPrice(
-                    context,
-                    person: v,
-                    problems: order.complaints,
-                    cost: _outside,
-                  );
-                }),
-              ),
-              UsualPriceBox(
-                person: _outsideBy,
-                problems: order.complaints,
-                cost: _outside.text,
-                keep: _keepUsual,
-                onKeepChanged: (v) => setState(() => _keepUsual = v),
-                onUse: (v) =>
-                    setState(() => _outside.text = formatMoneyInput(v)),
-              ),
-              const SizedBox(height: 8),
-              _MoneyLine(
-                l10n.profitMade,
-                rupees(
-                  price -
-                      asAmount(_raw.text) -
-                      asAmount(_outside.text) -
-                      order.partsCost,
-                ),
-                key: const Key('handover-profit'),
-                bold: true,
-              ),
-              const SizedBox(height: 8),
-            ],
-            if (_discount > 0)
-              _MoneyLine(
-                l10n.repairDiscount,
-                '- ${rupees(_discount)}',
-                key: const Key('handover-discount-money'),
-              ),
-            if (order.advancePaid > 0)
-              _MoneyLine(l10n.advancePaid, '- ${rupees(order.advancePaid)}'),
-            // Part paid from their wallet, as on a sale: shown only when the
-            // customer has credit and something is owed.
-            if (walletBalance > 0 && owedBefore > 0) ...[
-              const SizedBox(height: 6),
-              TextField(
-                key: const Key('handover-wallet'),
-                controller: _wallet,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                onChanged: (_) => setState(() => _walletError = null),
-                decoration: InputDecoration(
-                  labelText: l10n.ofWhichFromWallet,
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  helperText: l10n.walletCovers(
-                    formatIndianNumber(walletBalance),
-                    formatIndianNumber(
-                      walletCoverage(walletBalance, owedBefore),
-                    ),
-                  ),
-                  errorText: walletError,
-                ),
-              ),
-              const SizedBox(height: 6),
-            ],
-            if (fromWallet > 0 && walletError == null)
-              _MoneyLine(
-                l10n.paidFromWallet,
-                '- ${rupees(fromWallet)}',
-                key: const Key('handover-wallet-money'),
-              ),
-            if (giveBack > 0)
-              _MoneyLine(
-                l10n.changeGiveBack,
-                rupees(giveBack),
-                key: const Key('handover-give-back'),
-                bold: true,
-              )
-            else
-              _MoneyLine(
-                l10n.handOverToCollect,
-                rupees(toCollect),
-                key: const Key('handover-to-collect'),
-                bold: true,
-              ),
-
-            // Change to hand back: asked how, as Cancel does (report 2, #2).
-            if (giveBack > 0) ...[
-              step(3, l10n.changeHowGiven),
-              ChoiceRow<String>(
-                key: const Key('handover-change-method'),
-                values: const ['Cash', 'UPI', 'Card'],
-                selected: _changeMethod,
-                labelOf: (m) => shopValue(context, m),
-                keyOf: (m) => Key('handover-change-$m'),
-                onPicked: (m) => setState(() => _changeMethod = m),
-              ),
-            ],
-            // A shop gives credit: the customer may take the phone and pay
-            // part now and the rest later. It stays on their account, on
-            // Due payments and Home, until it is collected.
-            if (toCollect > 0) ...[
-              const SizedBox(height: 8),
-              ChoiceRow<bool>(
-                key: const Key('handover-credit'),
-                values: const [false, true],
-                selected: _credit,
-                labelOf: (v) =>
-                    v ? l10n.handOverPartDue : l10n.handOverPaidFull,
-                keyOf: (v) => Key(v ? 'handover-part-due' : 'handover-full'),
-                onPicked: (v) => setState(() {
-                  _credit = v;
-                  _paidTooMuch = false;
-                }),
-              ),
-              if (_credit) ...[
-                const SizedBox(height: 10),
-                TextField(
-                  key: const Key('handover-paid-now'),
-                  controller: _paidNow,
-                  keyboardType: moneyKeyboard,
-                  inputFormatters: moneyInput(),
-                  onChanged: (_) => setState(() => _paidTooMuch = false),
-                  decoration: InputDecoration(
-                    labelText: l10n.handOverPayingNow,
-                    hintText: '0',
-                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                    errorText: _paidTooMuch || paidNowValue > toCollect
-                        ? l10n.handOverPaidTooMuch
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                _MoneyLine(
-                  l10n.handOverLeftDue(rupees(leftDue)),
-                  '',
-                  key: const Key('handover-left-due'),
-                  bold: true,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    l10n.handOverLeftDueHint,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ],
-            if (toCollect > 0 && paidNowValue > 0) ...[
-              step(3, l10n.handOverHowPaid),
-              ChoiceRow<String>(
-                key: const Key('handover-method'),
-                // Split: part in cash, the rest by UPI, as an advance can
-                // be (owner, 2026-12-22).
-                values: const ['Cash', 'UPI', 'Card', 'Split'],
-                selected: _method,
-                labelOf: (m) => shopValue(context, m),
-                keyOf: (m) => Key('handover-pay-$m'),
-                onPicked: (m) => setState(() {
-                  _method = m;
-                  _splitError = false;
-                }),
-              ),
-              if (_method == 'Split') ...[
-                const SizedBox(height: 10),
-                TextField(
-                  key: const Key('handover-split-cash'),
-                  controller: _splitCash,
-                  keyboardType: moneyKeyboard,
-                  inputFormatters: moneyInput(),
-                  onChanged: (_) => setState(() => _splitError = false),
-                  decoration: InputDecoration(
-                    labelText: shopValue(context, 'Cash'),
-                    hintText: '0',
-                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                    errorText: _splitError
-                        ? l10n.repairsSplitCashError(rupees(paidNowValue))
-                        : null,
-                    errorMaxLines: 2,
-                  ),
-                ),
-                // Said as one sentence from the two numbers (owner,
-                // 2026-12-22: the app talks, by fixed rules): "₹800 in cash
-                // and ₹400 by UPI." Until the cash part fits, the plain line.
-                Builder(
-                  builder: (context) {
-                    final parts = pickupSplitParts(
-                      paidNow: paidNowValue,
-                      cash: asAmount(_splitCash.text),
-                    );
-                    if (parts.length == 2) {
-                      return _MoneyLine(
-                        l10n.repairsSplitSays(
-                          rupees(parts.first.amount),
-                          rupees(parts.last.amount),
-                        ),
-                        '',
-                        key: const Key('handover-split-upi'),
-                        bold: true,
-                      );
-                    }
-                    final rest = paidNowValue - asAmount(_splitCash.text);
-                    return _MoneyLine(
-                      l10n.repairsSplitUpiRest,
-                      rupees(rest > 0 ? rest : 0),
-                      key: const Key('handover-split-upi'),
-                    );
-                  },
-                ),
-              ],
-              // Card charge (owner, 2026-12-22, look A): which card, then
-              // the charge and what the card pays, on what is paid now.
-              if (_method == 'Card' && (_shop?.chargesForCards ?? false)) ...[
-                const SizedBox(height: 10),
-                Text(l10n.whichCard, style: theme.textTheme.titleSmall),
-                const SizedBox(height: 6),
-                ChoiceRow<String>(
-                  key: const Key('handover-card-kind'),
-                  values: kCardKinds,
-                  selected: _cardKind,
-                  labelOf: (k) => l10n.cardChip(
-                    cardKindName(l10n, k),
-                    pctText(_shop?.cardPct(k) ?? 0),
-                  ),
-                  keyOf: (k) => Key('handover-card-$k'),
-                  onPicked: (k) => setState(() => _cardKind = k),
-                ),
-                if (cardChargeFor(paidNowValue, _cardPct) > 0) ...[
-                  const SizedBox(height: 6),
-                  _MoneyLine(
-                    cardChargeWords(l10n, _cardKind, _cardPct),
-                    '+ ${rupees(cardChargeFor(paidNowValue, _cardPct))}',
-                    key: const Key('handover-card-charge'),
-                  ),
-                  _MoneyLine(
-                    l10n.toPayWithCard,
-                    rupees(
-                      paidNowValue + cardChargeFor(paidNowValue, _cardPct),
-                    ),
-                    key: const Key('handover-card-total'),
-                    bold: true,
-                  ),
-                ],
-              ],
-            ],
-          ],
+            ),
         ],
       ),
       bottomNavigationBar: BarSafeArea(
@@ -1062,32 +525,18 @@ class _HandOverPageState extends State<HandOverPage>
             height: 56,
             child: BusyButton(
               key: const Key('handover-confirm'),
-              // Never greyed out: pressed with something missed, it goes
-              // to it.
+              // Never greyed out: pressed with a check missed, it goes to
+              // it. The bill opens only once every check is ticked.
               busy: _busy,
               busyLabel: l10n.savingNow,
               onPressed: () => _handOver(order, entries),
-              icon: SolarIconsOutline.checkCircle,
+              icon: allTicked && !order.isShopStock
+                  ? SolarIconsOutline.bill
+                  : SolarIconsOutline.checkCircle,
               label: allTicked
                   ? order.isShopStock
                         ? l10n.stockChecksDone
-                        : (toCollect > 0
-                              ? (leftDue > 0
-                                    ? l10n.handOverLeaveDue(rupees(leftDue))
-                                    : l10n.handOverAndCollect(
-                                        // What the card machine must take:
-                                        // the charge is in it.
-                                        rupees(
-                                          paidNowValue +
-                                              (_method == 'Card'
-                                                  ? cardChargeFor(
-                                                      paidNowValue,
-                                                      _cardPct,
-                                                    )
-                                                  : 0),
-                                        ),
-                                      ))
-                              : l10n.handOverButton)
+                        : l10n.handOverMakeBill
                   : l10n.handOverChecksLeft(entries.length - ticked),
             ),
           ),
@@ -1160,25 +609,3 @@ class _CheckRow extends StatelessWidget {
   }
 }
 
-class _MoneyLine extends StatelessWidget {
-  const _MoneyLine(this.label, this.value, {super.key, this.bold = false});
-
-  final String label;
-  final String value;
-  final bool bold;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.titleMedium
-        ?.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w400);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text(value, style: style),
-        ],
-      ),
-    );
-  }
-}

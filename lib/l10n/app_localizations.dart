@@ -21307,6 +21307,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is already a discount called {name}. Pick another name.'**
   String setDiscountNameTaken(String name);
+
+  /// No description provided for @handOverMakeBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the bill'**
+  String get handOverMakeBill;
+
+  /// No description provided for @handOverTicksFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick every check to make the bill'**
+  String get handOverTicksFirst;
+
+  /// No description provided for @handOverBillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The price, discount, wallet and payment are set on the bill. Phones and products can go on the same bill.'**
+  String get handOverBillHint;
+
+  /// No description provided for @handOverBillWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill waits for the internet. The phone shows as handed back once it goes through.'**
+  String get handOverBillWaiting;
+
+  /// No description provided for @repairAdvancePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance paid on the repair'**
+  String get repairAdvancePaid;
+
+  /// No description provided for @repairOnBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed back on bill {number}'**
+  String repairOnBill(String number);
 }
 
 class _AppLocalizationsDelegate

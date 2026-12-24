@@ -137,12 +137,22 @@ and dates.
 - Message the customer on WhatsApp when it is ready.
 - The shop's repair warranty is printed on the bill.
 
-**Give the phone back:**
+**Give the phone back (24 December: paid on the bill):**
 
-- A checklist must be done first. Tick all and Untick all are there.
-- A discount, with the reason and who gave it.
-- Pay from the customer's wallet, in part or in full.
-- Give it back with some money still owed, and collect it later.
+- A checklist must be done first. Tick all and Untick all are there, and
+  Scan checkup ticks what passed.
+- The owner types what the job cost (raw material, outside labour).
+- Then **Make the bill**: the bill opens with the repair as a line and the
+  customer filled in. The price, a discount, the wallet and how it was paid
+  are set on the bill, and phones or products can go on the same bill. The
+  advance shows under the total as already paid.
+- Completing the bill hands the phone back. The repair page shows "Handed
+  back on bill ..." and opens the bill; the bill's repair line opens the
+  repair. Money still owed is on the bill (Due payments).
+- Cancelling that bill opens the repair again, to bill again.
+- The shop's own phone is not billed: the checks are all it needs.
+- Repairs handed back before 24 December keep their money on the repair,
+  and what they still owe is collected from the repair as before.
 - Give it back unrepaired: return the advance, or keep some as a fee.
 
 ### Sales

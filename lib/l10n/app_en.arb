@@ -14324,5 +14324,12 @@
   "importSomeFailed": "{added} added. {failed} could not be saved. Tap Add to try them again.",
   "@importSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
   "setDiscountNameTaken": "There is already a discount called {name}. Pick another name.",
-  "@setDiscountNameTaken": {"placeholders": {"name": {"type": "String"}}}
+  "@setDiscountNameTaken": {"placeholders": {"name": {"type": "String"}}},
+  "handOverMakeBill": "Make the bill",
+  "handOverTicksFirst": "Tick every check to make the bill",
+  "handOverBillHint": "The price, discount, wallet and payment are set on the bill. Phones and products can go on the same bill.",
+  "handOverBillWaiting": "The bill waits for the internet. The phone shows as handed back once it goes through.",
+  "repairAdvancePaid": "Advance paid on the repair",
+  "repairOnBill": "Handed back on bill {number}",
+  "@repairOnBill": {"placeholders": {"number": {"type": "String"}}}
 }

@@ -383,6 +383,7 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
           }
 
         case LineSource.manual:
+        case LineSource.repair:
           break;
       }
     }

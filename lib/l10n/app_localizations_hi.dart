@@ -12483,4 +12483,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String setDiscountNameTaken(String name) {
     return '$name नाम की छूट पहले से है। कोई दूसरा नाम चुनें।';
   }
+
+  @override
+  String get handOverMakeBill => 'बिल बनाएँ';
+
+  @override
+  String get handOverTicksFirst => 'बिल बनाने के लिए हर जाँच पर टिक करें';
+
+  @override
+  String get handOverBillHint => 'कीमत, छूट, वॉलेट और भुगतान बिल पर तय होते हैं। फ़ोन और सामान उसी बिल पर जोड़ सकते हैं।';
+
+  @override
+  String get handOverBillWaiting => 'बिल इंटरनेट का इंतज़ार कर रहा है। पूरा होते ही फ़ोन वापस दिया गया दिखेगा।';
+
+  @override
+  String get repairAdvancePaid => 'मरम्मत पर दिया गया अग्रिम';
+
+  @override
+  String repairOnBill(String number) {
+    return 'बिल $number पर वापस दिया गया';
+  }
 }

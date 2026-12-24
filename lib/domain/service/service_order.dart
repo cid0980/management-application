@@ -88,7 +88,24 @@ class ServiceOrder {
     this.discountReason = '',
     this.discountBy = '',
     this.walletUsed = 0,
+    this.saleId = '',
+    this.saleNumber = '',
   });
+
+  /// THE BILL THIS JOB WAS HANDED BACK ON (owner, 2026-12-24)
+  ///
+  /// Repairs are paid through the bill now: the job is a line on a bill
+  /// with anything else the customer takes, and completing the bill hands
+  /// the phone back. [saleId] is that bill and [saleNumber] its invoice
+  /// number. The money is on the bill (what was paid, what is still owed);
+  /// the job keeps its charge, discount and costs, so its profit is counted
+  /// with repairs. Empty on jobs handed back the old way, which keep their
+  /// pickup payment.
+  final String saleId;
+  final String saleNumber;
+
+  /// Handed back on a bill, which holds its money.
+  bool get onBill => saleId.isNotEmpty;
 
   /// MONEY TAKEN OR GIVEN BACK ON THIS JOB, EACH ON ITS OWN DAY
   ///
@@ -484,6 +501,8 @@ class ServiceOrder {
     String? discountReason,
     String? discountBy,
     num? walletUsed,
+    String? saleId,
+    String? saleNumber,
   }) => ServiceOrder(
     id: id,
     visitId: visitId ?? this.visitId,
@@ -496,6 +515,8 @@ class ServiceOrder {
     discountReason: discountReason ?? this.discountReason,
     discountBy: discountBy ?? this.discountBy,
     walletUsed: walletUsed ?? this.walletUsed,
+    saleId: saleId ?? this.saleId,
+    saleNumber: saleNumber ?? this.saleNumber,
     orderNumber: orderNumber ?? this.orderNumber,
     customerId: customerId ?? this.customerId,
     customerName: customerName ?? this.customerName,
@@ -641,6 +662,8 @@ class ServiceOrder {
     discountReason: _str(map['discountReason']),
     discountBy: _str(map['discountBy']),
     walletUsed: asAmount(map['walletUsed']),
+    saleId: _str(map['saleId']),
+    saleNumber: _str(map['saleNumber']),
     duePayments: map['duePayments'] is Iterable
         ? [
             for (final e in map['duePayments'] as Iterable)
@@ -660,6 +683,8 @@ class ServiceOrder {
     if (discountReason.isNotEmpty) 'discountReason': discountReason,
     if (discountBy.isNotEmpty) 'discountBy': discountBy,
     if (walletUsed > 0) 'walletUsed': walletUsed,
+    if (saleId.isNotEmpty) 'saleId': saleId,
+    if (saleNumber.isNotEmpty) 'saleNumber': saleNumber,
     if (duePayments.isNotEmpty)
       'duePayments': [for (final p in duePayments) p.toMap()],
     // Stored, not read back: what is still owed, so the live list can ask
@@ -1300,3 +1325,16 @@ FormEdit repairEdit({
   }
   return FormEdit(set, edit.cleared);
 }
+
+/// [o] as it is once the bill it was handed back on is cancelled: open
+/// again and ready to hand back, off the bill, with its advance, charge and
+/// costs as they were.
+ServiceOrder reopenedFromBill(ServiceOrder o, DateTime at) =>
+    ServiceOrder.fromMap(o.id, {
+      ...o.toMap(),
+      'status': kReadyStatus,
+      'completedAt': null,
+      'saleId': '',
+      'saleNumber': '',
+      'updatedAt': at.toIso8601String(),
+    });

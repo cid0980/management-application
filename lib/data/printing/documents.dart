@@ -1024,6 +1024,10 @@ List<(String, String)> billPaymentLines(Sale sale) {
     if (atCounter > 0) out.add((sale.paymentMethod, rupees(atCounter)));
   }
   if (sale.walletUsed > 0) out.add(('Wallet', rupees(sale.walletUsed)));
+  // Paid on a repair on this bill before it was handed back.
+  if (sale.repairAdvance > 0) {
+    out.add(('Advance paid on the repair', rupees(sale.repairAdvance)));
+  }
   for (final c in sale.collections) {
     out.add((
       'Paid later',
@@ -1289,6 +1293,11 @@ Future<Uint8List> buildInvoicePdf({
                 ],
                 if (sale.walletUsed > 0)
                   _totalRow('From wallet', rupees(sale.walletUsed)),
+                if (sale.repairAdvance > 0)
+                  _totalRow(
+                    'Advance paid on the repair',
+                    '- ${rupees(sale.repairAdvance)}',
+                  ),
                 ..._gstRows(
                   shop.chargesGst
                       ? gstInclusive(

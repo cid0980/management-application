@@ -20,9 +20,11 @@ import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
-import 'package:fm_shop/domain/customers/wallet.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
+import 'package:fm_shop/data/product_repository.dart';
+import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
@@ -43,7 +45,6 @@ import '../folds.dart';
 
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
 import 'package:fm_shop/data/last_payment_method.dart';
-import 'package:fm_shop/data/offline_write.dart' show ShopOnline;
 import 'package:fm_shop/ui/screens/service/service_list_screen.dart';
 import 'package:fm_shop/ui/screens/service/outside_labour_screen.dart';
 
@@ -159,6 +160,15 @@ Future<InMemoryServiceStore> pumpService(
   // the shop buys it.
   final secondHand = InMemorySecondHandStore(seed: stock);
   addTearDown(secondHand.dispose);
+  // The bill a repair is handed back on (owner, 2026-12-24).
+  final products = InMemoryProductStore(seed: const []);
+  addTearDown(products.dispose);
+  final sales = InMemorySalesStore(
+    stock: secondHand,
+    products: products,
+    customers: customers,
+  );
+  addTearDown(sales.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -168,6 +178,8 @@ Future<InMemoryServiceStore> pumpService(
         ChangeNotifierProvider<ServiceRepository>.value(value: service),
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         ChangeNotifierProvider<SecondHandRepository>.value(value: secondHand),
+        ChangeNotifierProvider<ProductRepository>.value(value: products),
+        ChangeNotifierProvider<SalesRepository>.value(value: sales),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
         ChangeNotifierProvider<LabelRepository>.value(
           value: InMemoryLabelStore(
@@ -913,295 +925,8 @@ void main() {
       expect(find.text('1 passed · 1 to check by hand'), findsOneWidget);
     });
 
-    testWidgets('ticks, the price, UPI: handed back and the page closes', (
-      tester,
-    ) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-      );
-      await openHandOver(tester);
-      await tickAll(tester);
-      expect(find.text('Hand over · collect ₹1,800'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('handover-pay-UPI')));
-      await tester.tap(find.byKey(const Key('handover-pay-UPI')));
-      await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-
-      expect(store.byId('a')!.status, 'Completed');
-      expect(store.byId('a')!.pickupPayment!.method, 'UPI');
-      expect(store.byId('a')!.pickupPayment!.amount, 1800);
-      expect(find.byType(HandOverPage), findsNothing);
-      expect(find.textContaining('Handed back'), findsWidgets);
-    });
-
-    // Owner, 2026-12-22: part in cash, the rest by UPI, said as a sentence.
-    testWidgets('paid in two ways: a cash box, the sentence, two payments', (
-      tester,
-    ) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-      );
-      await openHandOver(tester);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-pay-Split')));
-      await tester.tap(find.byKey(const Key('handover-pay-Split')));
-      await tester.pumpAndSettle();
-      // Nothing typed: saving is refused and the cash box says why.
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-      expect(store.byId('a')!.status, isNot('Completed'));
-      expect(find.textContaining('How much came in cash?'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('handover-split-cash')));
-      await tester.enterText(
-        find.byKey(const Key('handover-split-cash')),
-        '1000',
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('₹1,000 in cash and ₹800 by UPI.'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-      final o = store.byId('a')!;
-      expect(o.status, 'Completed');
-      expect(o.pickupPayment!.amount, 1800);
-      expect(o.pickupPayment!.method, 'Cash');
-      expect(
-        [for (final p in o.pickupParts) (p.method, p.amount)],
-        [('Cash', 1000), ('UPI', 800)],
-      );
-      expect(repairBalanceDue(o), 0);
-    });
-
-    // Owner, 2026-12-22: paid at hand-over by card, the shop's rate on top.
-    testWidgets('paid by credit card: the charge is shown and saved', (
-      tester,
-    ) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-      );
-      await lastSettings.setCardCharges(
-        debitPct: 2.5,
-        creditPct: 1.5,
-        refundOnCancel: true,
-      );
-      await tester.pumpAndSettle();
-      await openHandOver(tester);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-pay-Card')));
-      await tester.tap(find.byKey(const Key('handover-pay-Card')));
-      await tester.pumpAndSettle();
-      expect(find.text('Debit card · 2.5%'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('handover-card-Credit')));
-      await tester.tap(find.byKey(const Key('handover-card-Credit')));
-      await tester.pumpAndSettle();
-      // ₹1,800 × 1.5% = ₹27.
-      expect(find.text('Card charge (Credit card 1.5%)'), findsOneWidget);
-      expect(find.text('+ ₹27'), findsOneWidget);
-      expect(find.text('₹1,827'), findsOneWidget);
-      // The button says what the card machine must take.
-      expect(find.text('Hand over · collect ₹1,827'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-      final o = store.byId('a')!;
-      expect(o.status, 'Completed');
-      expect(o.pickupPayment!.amount, 1800);
-      expect(o.cardCharge, 27);
-      expect(o.cardKind, 'Credit');
-      expect(o.cardChargePct, 1.5);
-      // Nothing is owed because of it.
-      expect(repairBalanceDue(o), 0);
-    });
-
-    testWidgets('paid by UPI: no card question and no charge', (tester) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-      );
-      await lastSettings.setCardCharges(
-        debitPct: 2.5,
-        creditPct: 1.5,
-        refundOnCancel: true,
-      );
-      await openHandOver(tester);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-pay-UPI')));
-      await tester.tap(find.byKey(const Key('handover-pay-UPI')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('handover-card-kind')), findsNothing);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-      expect(store.byId('a')!.cardCharge, 0);
-    });
-
-    testWidgets('the hand-over starts at the method last used on this phone', (
-      tester,
-    ) async {
-      // Not awaited: the phone's store does not answer in a widget test.
-      LastPaymentMethod.remember(LastPaymentMethod.repairPay, 'UPI').ignore();
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-      );
-      await openHandOver(tester);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-      expect(store.byId('a')!.pickupPayment!.method, 'UPI');
-    });
-
-    testWidgets('without internet the page says a full payment waits, and '
-        'nothing is half-saved when it is tried', (tester) async {
-      ShopOnline.offline.value = true;
-      addTearDown(() => ShopOnline.offline.value = false);
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a')],
-      );
-      await openHandOver(tester);
-      expect(find.byKey(const Key('handover-offline')), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('handover-price')));
-      await tester.enterText(find.byKey(const Key('handover-price')), '1600');
-      await tester.pumpAndSettle();
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      // The page's button spins while the refusal is on screen, so the
-      // frames never settle until the message is closed.
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(find.byKey(const Key('message-sheet')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('message-ok')));
-      await tester.pumpAndSettle();
-      // The price was not written ahead of a hand-over that cannot happen.
-      expect(store.byId('a')!.finalPrice, isNull);
-      expect(store.byId('a')!.closed, isFalse);
-    });
-
-    testWidgets('a shop gives credit: part now, the rest stays due on the '
-        'repair', (tester) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-      );
-      await openHandOver(tester);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-part-due')));
-      await tester.ensureVisible(find.byKey(const Key('handover-part-due')));
-      await reveal(tester, find.byKey(const Key('handover-part-due')));
-      await tester.tap(find.byKey(const Key('handover-part-due')));
-      await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const Key('handover-paid-now')));
-      await tester.enterText(find.byKey(const Key('handover-paid-now')), '500');
-      await tester.pumpAndSettle();
-      expect(find.text('Left due: ₹1,300'), findsOneWidget);
-      expect(find.text('Hand over · ₹1,300 left due'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-
-      final o = store.byId('a')!;
-      expect(o.status, 'Completed');
-      expect(o.pickupPayment!.amount, 500);
-      expect(o.creditLeft, 1300);
-      // The page says what is still due.
-      expect(find.text('Still due'), findsOneWidget);
-      expect(find.text('₹1,300'), findsWidgets);
-    });
-
-    testWidgets('nothing paid now is allowed: the whole charge stays due', (
-      tester,
-    ) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-      );
-      await openHandOver(tester);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-part-due')));
-      await tester.ensureVisible(find.byKey(const Key('handover-part-due')));
-      await reveal(tester, find.byKey(const Key('handover-part-due')));
-      await tester.tap(find.byKey(const Key('handover-part-due')));
-      await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-      final o = store.byId('a')!;
-      expect(o.status, 'Completed');
-      expect(o.pickupPayment, isNull);
-      expect(o.creditLeft, 1800);
-    });
-
-    testWidgets('paying more than is owed is refused on the page', (
-      tester,
-    ) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-      );
-      await openHandOver(tester);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-part-due')));
-      await tester.ensureVisible(find.byKey(const Key('handover-part-due')));
-      await reveal(tester, find.byKey(const Key('handover-part-due')));
-      await tester.tap(find.byKey(const Key('handover-part-due')));
-      await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const Key('handover-paid-now')));
-      await tester.enterText(
-        find.byKey(const Key('handover-paid-now')),
-        '2500',
-      );
-      await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-      expect(find.text('That is more than is owed'), findsOneWidget);
-      expect(store.byId('a')!.status, isNot('Completed'));
-    });
-
-    testWidgets(
-      'nothing charged yet: the estimate is filled in and can change',
-      (tester) async {
-        final store = await pumpService(
-          tester,
-          const ServiceDetailScreen(id: 'a'),
-          seed: [_o('a')],
-        );
-        await openHandOver(tester);
-        expect(find.text('1400'), findsOneWidget);
-        await reveal(tester, find.byKey(const Key('handover-price')));
-        await tester.enterText(find.byKey(const Key('handover-price')), '1600');
-        await tester.pumpAndSettle();
-        await tickAll(tester);
-        await reveal(tester, find.byKey(const Key('handover-confirm')));
-        await tester.tap(find.byKey(const Key('handover-confirm')));
-        await tester.pumpAndSettle();
-        expect(store.byId('a')!.finalPrice, 1600);
-        expect(store.byId('a')!.pickupPayment!.method, 'Cash');
-        expect(store.byId('a')!.closed, isTrue);
-      },
-    );
-
-    testWidgets('the owner types the costs on the hand-over page, beside '
-        'what is charged, and sees the profit as they go', (tester) async {
+    testWidgets('the owner types the costs on the hand-over page, then the '
+        'bill opens with the repair on it', (tester) async {
       final store = await pumpService(
         tester,
         const ServiceDetailScreen(id: 'a'),
@@ -1214,20 +939,20 @@ void main() {
       await reveal(tester, find.byKey(const Key('handover-outside')));
       await tester.enterText(find.byKey(const Key('handover-outside')), '200');
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('handover-profit')),
-          matching: find.text('₹1,300'),
-        ),
-        findsOneWidget,
-      );
+      // The money is on the bill now: no price or profit here.
+      expect(find.byKey(const Key('handover-price')), findsNothing);
+      expect(find.byKey(const Key('handover-bill-hint')), findsOneWidget);
       await tickAll(tester);
       await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.rawMaterialCost, 300);
       expect(store.byId('a')!.outsideLabourCost, 200);
-      expect(store.byId('a')!.closed, isTrue);
+      // The bill opened with the repair as a line; nothing is handed back
+      // until it is completed.
+      expect(find.byType(SaleForm), findsOneWidget);
+      expect(find.textContaining('Repair'), findsWidgets);
+      expect(store.byId('a')!.closed, isFalse);
     });
 
     testWidgets('the owner picks who did the outside work on the hand-over '
@@ -1257,168 +982,7 @@ void main() {
       expect(store.byId('a')!.outsideLabourCost, 200);
       expect(store.byId('a')!.outsideLabourBy, 'Raju Chip Works');
       expect(store.byId('a')!.outsideLabourPayments, isEmpty);
-      expect(store.byId('a')!.closed, isTrue);
-    });
-
-    Future<void> handOverNow(WidgetTester tester) async {
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> giveDiscount(WidgetTester tester, String amount) async {
-      await reveal(tester, find.byKey(const Key('handover-discount')));
-      await tester.tap(find.byKey(const Key('handover-discount')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('bill-discount-amount')),
-        amount,
-      );
-      await tester.enterText(
-        find.byKey(const Key('bill-discount-why')),
-        'Regular',
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('bill-discount-save')));
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> withWallet(num amount) async {
-      await lastBook.save(
-        const Customer(id: 'c-1', name: 'Ramesh K', phone: '9876543210'),
-      );
-      await lastBook.moveWallet(
-        'c-1',
-        WalletMove(
-          kind: WalletMoveKind.credit,
-          amount: amount,
-          reason: 'Refund left on account',
-        ),
-      );
-    }
-
-    testWidgets('a discount at hand-over comes off the charge, with why and '
-        'who, and the customer pays the rest', (tester) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-        isAdmin: true,
-      );
-      await openHandOver(tester);
-      await giveDiscount(tester, '300');
-      expect(find.byKey(const Key('handover-discount-line')), findsOneWidget);
-      expect(find.text('₹1,500'), findsWidgets);
-      await handOverNow(tester);
-      final o = store.byId('a')!;
-      expect(o.closed, isTrue);
-      expect(o.finalPrice, 1500);
-      expect(o.discount, 300);
-      expect(o.discountReason, 'Regular');
-      expect(o.chargeBeforeDiscount, 1800);
-      expect(o.pickupPayment!.amount, 1500);
-      expect(repairBalanceDue(o), 0);
-    });
-
-    testWidgets('a discount can be taken off again before hand-over', (
-      tester,
-    ) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-        isAdmin: true,
-      );
-      await openHandOver(tester);
-      await giveDiscount(tester, '300');
-      await reveal(tester, find.byKey(const Key('handover-discount-remove')));
-      await tester.tap(find.byKey(const Key('handover-discount-remove')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('handover-discount-line')), findsNothing);
-      await handOverNow(tester);
-      expect(store.byId('a')!.finalPrice, 1800);
-      expect(store.byId('a')!.discount, 0);
-    });
-
-    testWidgets('a discount more than the charge stops the hand-over', (
-      tester,
-    ) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-        isAdmin: true,
-      );
-      await openHandOver(tester);
-      await giveDiscount(tester, '300');
-      await reveal(tester, find.byKey(const Key('handover-price')));
-      await tester.enterText(find.byKey(const Key('handover-price')), '200');
-      await tester.pumpAndSettle();
-      await handOverNow(tester);
-      expect(store.byId('a')!.closed, isFalse);
-      expect(find.byType(HandOverPage), findsOneWidget);
-    });
-
-    testWidgets('part paid from the customer\'s wallet: it comes out of the '
-        'wallet and off what they pay at the counter', (tester) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-        isAdmin: true,
-      );
-      await withWallet(500);
-      await openHandOver(tester);
-      await reveal(tester, find.byKey(const Key('handover-wallet')));
-      await tester.enterText(find.byKey(const Key('handover-wallet')), '500');
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('handover-wallet-money')), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('handover-to-collect')),
-          matching: find.text('₹1,300'),
-        ),
-        findsOneWidget,
-      );
-      await handOverNow(tester);
-      final o = store.byId('a')!;
-      expect(o.closed, isTrue);
-      expect(o.walletUsed, 500);
-      expect(o.pickupPayment!.amount, 1300);
-      expect(lastBook.byId('c-1')!.walletBalance, 0);
-      expect(lastBook.walletHistory('c-1').first.reference, 'a');
-    });
-
-    testWidgets('the wallet cannot pay more than it holds', (tester) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-        isAdmin: true,
-      );
-      await withWallet(200);
-      await openHandOver(tester);
-      await reveal(tester, find.byKey(const Key('handover-wallet')));
-      await tester.enterText(find.byKey(const Key('handover-wallet')), '500');
-      await tester.pumpAndSettle();
-      expect(find.text('Their wallet holds ₹200'), findsOneWidget);
-      await handOverNow(tester);
-      expect(store.byId('a')!.closed, isFalse);
-      expect(lastBook.byId('c-1')!.walletBalance, 200);
-    });
-
-    testWidgets('no wallet box when the customer has no credit', (
-      tester,
-    ) async {
-      await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a', finalPrice: 1800)],
-        isAdmin: true,
-      );
-      await openHandOver(tester);
-      expect(find.byKey(const Key('handover-wallet')), findsNothing);
+      expect(find.byType(SaleForm), findsOneWidget);
     });
 
     testWidgets('who did the outside work, picked on the form, is already '
@@ -1447,7 +1011,7 @@ void main() {
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.outsideLabourBy, 'Raju');
-      expect(store.byId('a')!.closed, isTrue);
+      expect(find.byType(SaleForm), findsOneWidget);
     });
 
     testWidgets('staff are not shown the shop\'s costs on the hand-over page', (
@@ -1460,7 +1024,6 @@ void main() {
       );
       await openHandOver(tester);
       expect(find.byKey(const Key('handover-raw')), findsNothing);
-      expect(find.byKey(const Key('handover-profit')), findsNothing);
     });
 
     testWidgets('the repair page has a one-tap "Add or change costs" for the '
@@ -1628,25 +1191,6 @@ void main() {
       expect(find.textContaining('Already paid'), findsOneWidget);
     });
 
-    testWidgets('an empty price is pointed at, not handed back', (
-      tester,
-    ) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a')],
-      );
-      await openHandOver(tester);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-price')));
-      await tester.enterText(find.byKey(const Key('handover-price')), '');
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-      expect(store.byId('a')!.closed, isFalse);
-      expect(find.textContaining('Type what is charged'), findsOneWidget);
-    });
-
     testWidgets('the card on the repair page opens the same page', (
       tester,
     ) async {
@@ -1666,34 +1210,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(HandOverPage), findsNothing);
       expect(find.byType(ServiceDetailScreen), findsOneWidget);
-    });
-
-    testWidgets('charging from the sheet fills the hand-over price', (
-      tester,
-    ) async {
-      final store = await pumpService(
-        tester,
-        const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a')],
-      );
-      await moreRow(tester, 'more-charge');
-      // From the bottom, not a box in the middle.
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.byType(AlertDialog), findsNothing);
-      await reveal(tester, find.byKey(const Key('charge-amount')));
-      await tester.enterText(find.byKey(const Key('charge-amount')), '1800');
-      await reveal(tester, find.widgetWithText(FilledButton, 'Set'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Set'));
-      await tester.pumpAndSettle();
-      expect(store.byId('a')!.finalPrice, 1800);
-
-      await openHandOver(tester);
-      expect(find.text('1800'), findsOneWidget);
-      await tickAll(tester);
-      await reveal(tester, find.byKey(const Key('handover-confirm')));
-      await tester.tap(find.byKey(const Key('handover-confirm')));
-      await tester.pumpAndSettle();
-      expect(store.byId('a')!.closed, isTrue);
     });
 
     testWidgets('a closed order offers no checklist and no status change', (

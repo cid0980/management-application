@@ -508,8 +508,12 @@ class FirestoreServiceStore extends ChangeNotifier
     String cardKind = '',
     num cardChargePct = 0,
     num splitCash = 0,
+    String saleId = '',
+    String saleNumber = '',
   }) async {
     if (finalPrice != null) checkChargeable(finalPrice);
+    // Handed back on a bill: the bill took the money.
+    final billed = saleId.isNotEmpty;
     final ref = scope.serviceOrders.doc(id);
     // What the hand-over writes to the job stored as [data]; null updates
     // when the gate refuses. [closing] is true when money taken now clears
@@ -525,20 +529,23 @@ class FirestoreServiceStore extends ChangeNotifier
           : stored.copyWith(finalPrice: finalPrice);
       // The gate. Asked of the record as it stands in Firestore, not as this
       // device last saw it — a tick cleared on the other till has to count.
-      final check = canComplete(order, checklistItems: _checklist);
+      // On a bill the checks were ticked before the bill was made; the
+      // bill is already finished, so the phone goes back with it.
+      final check = canComplete(
+        order,
+        checklistItems: billed ? const [] : _checklist,
+      );
       if (!check.allowed) return (check, null, false);
 
       final now = DateTime.now();
       // Judged on the record as it stands now: what is owed, and so what may
       // be left due.
       final first = order.completedAt == null;
-      final split = handOverSplit(
-        order,
-        paidNow,
-        wallet: first ? walletUsed : 0,
-      );
+      final ({num paidNow, num creditLeft}) split = billed
+          ? (paidNow: 0, creditLeft: 0)
+          : handOverSplit(order, paidNow, wallet: first ? walletUsed : 0);
       // Paid in two ways: one payment per part, kept as its bigger part.
-      final parts = method == 'Split'
+      final parts = !billed && method == 'Split'
           ? pickupSplitParts(paidNow: split.paidNow, cash: splitCash, at: now)
           : const <Collection>[];
       final kept = pickupKeptMethod(parts, method);
@@ -591,8 +598,10 @@ class FirestoreServiceStore extends ChangeNotifier
         // Part left unpaid: owed on their account until collected.
         if (order.completedAt == null && split.creditLeft > 0)
           'creditLeft': split.creditLeft,
+        // The bill it went out on, which holds its money.
+        if (billed) ...{'saleId': saleId, 'saleNumber': saleNumber},
         // Taken from the customer's wallet, and the discount: once.
-        if (first && walletUsed > 0) 'walletUsed': walletUsed,
+        if (first && !billed && walletUsed > 0) 'walletUsed': walletUsed,
         if (first && discount > 0) ...{
           'discount': discount,
           'discountReason': discountReason.trim(),
@@ -618,11 +627,9 @@ class FirestoreServiceStore extends ChangeNotifier
       final after = ServiceOrder.fromMap(id, {...data, ...updates});
       updates[kMoneyMonths] = after.moneyMonths;
       updates[kBalanceDue] = repairBalanceDue(after);
-      final closing = handOverClears(
-        order,
-        paidNow,
-        wallet: first ? walletUsed : 0,
-      );
+      final closing =
+          !billed &&
+          handOverClears(order, paidNow, wallet: first ? walletUsed : 0);
       return (check, updates, closing);
     }
 
@@ -734,6 +741,22 @@ class FirestoreServiceStore extends ChangeNotifier
         return after;
       },
     );
+  }
+
+  @override
+  Future<void> reopenFromBill(String id, {required String saleId}) async {
+    if (saleId.isEmpty) return;
+    await _transact(id, (order) {
+      // Only while it is still on that bill.
+      if (order.saleId != saleId) return const {};
+      return {
+        'status': kReadyStatus,
+        'completedAt': null,
+        'saleId': '',
+        'saleNumber': '',
+        'updatedAt': DateTime.now().toIso8601String(),
+      };
+    });
   }
 
   @override

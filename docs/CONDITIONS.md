@@ -168,6 +168,12 @@ condition changes an old one, change the old one too.
 - Password boxes have a show / hide button.
 - Show time as 12-hour, like 5:30 PM.
 
+- Repairs are paid on the bill (owner, 24 December). The hand-over page keeps
+  the tick list: every check is ticked before the bill opens. The price,
+  discount, wallet and payment are set on the bill, which can hold phones and
+  products too. The advance shows as already paid. Repairs handed back
+  before keep their own money.
+
 ## 6. Languages
 
 - Every new word on the screen goes in **English, Tamil and Hindi**.

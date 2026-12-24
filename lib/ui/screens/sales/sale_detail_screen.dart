@@ -22,7 +22,9 @@ import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
+import '../../../data/bill_repairs.dart';
 import '../../../data/sales_repository.dart';
+import '../../../data/service_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/phone.dart';
@@ -125,6 +127,10 @@ class SaleDetailScreen extends StatelessWidget {
               context.l10n.gross: rupees(totals.gross),
               context.l10n.discount: rupees(totals.discount),
               context.l10n.total: rupees(totals.total),
+              // The advance taken on a repair on this bill, paid before.
+              if (sale.repairAdvance > 0)
+                context.l10n.repairAdvancePaid:
+                    '− ${rupees(sale.repairAdvance)}',
               // Paid by card: the charge on top, and what the card paid.
               if (sale.cardCharge > 0) ...{
                 cardChargeWords(
@@ -199,6 +205,8 @@ String? _lineRoute(SaleItem item) {
   return switch (item.source) {
     LineSource.product => '/products/$id',
     LineSource.secondHand => '/inventory/second-hand/$id',
+    // The repair handed back on this bill.
+    LineSource.repair => '/service/$id',
     LineSource.manual => null,
   };
 }
@@ -338,6 +346,12 @@ class _Actions extends StatelessWidget {
 
   Future<void> _cancel(BuildContext context) async {
     final repo = context.read<SalesRepository>();
+    ServiceRepository? repairs;
+    try {
+      repairs = context.read<ServiceRepository>();
+    } on ProviderNotFoundException {
+      repairs = null;
+    }
     final messenger = ScaffoldMessenger.of(context);
     final picked = await showInputSheet<(String, String, num?)>(
       context: context,
@@ -380,6 +394,10 @@ class _Actions extends StatelessWidget {
       ),
     )) {
       return;
+    }
+    // Repairs handed back on this bill are open again, to go on a new one.
+    if (sale.completed && sale.repairLines.isNotEmpty && repairs != null) {
+      await reopenRepairsOnBill(repairs, sale);
     }
     if (!context.mounted) return;
     messenger.showSnackBar(
@@ -727,6 +745,12 @@ class _BillPayments extends StatelessWidget {
           what: l10n.fromTheWallet,
           amount: sale.walletUsed,
           at: sale.completedAt,
+        ),
+      // Taken on the repair before the bill, on its own day.
+      if (sale.repairAdvance > 0)
+        LedgerEntry(
+          what: l10n.repairAdvancePaid,
+          amount: sale.repairAdvance,
         ),
       for (final c in sale.collections) ...[
         LedgerEntry(

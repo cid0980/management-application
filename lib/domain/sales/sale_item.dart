@@ -26,6 +26,12 @@ enum LineSource {
 
   /// Typed in. Touches no stock.
   manual,
+
+  /// A repair job handed back on this bill (owner, 2026-12-24): its charge
+  /// is the line, [SaleItem.recordId] is the job and [SaleItem.paidBefore]
+  /// the advance already taken on it. Touches no stock; completing the bill
+  /// hands the phone back.
+  repair,
 }
 
 class SaleItem {
@@ -40,6 +46,7 @@ class SaleItem {
     this.labelNumber,
     this.costPrice = 0,
     this.ownDiscount,
+    this.paidBefore = 0,
   });
 
   final String description;
@@ -79,10 +86,21 @@ class SaleItem {
   /// group (there it is [discount]).
   final num? ownDiscount;
 
+  /// A repair line only: the advance the customer already paid on the job,
+  /// copied when the line was put on the bill. It is part of what the bill
+  /// counts as paid, never money taken at the counter again (see
+  /// [Sale.repairAdvance]). 0 on every other line.
+  final num paidBefore;
+
+  /// This line is a repair job.
+  bool get isRepair => source == LineSource.repair;
+
   /// A used handset is one of one. Anything claiming otherwise is a mistake
   /// the line itself can correct.
   int get effectiveQuantity =>
-      source == LineSource.secondHand ? 1 : (quantity < 1 ? 1 : quantity);
+      source == LineSource.secondHand || source == LineSource.repair
+      ? 1
+      : (quantity < 1 ? 1 : quantity);
 
   num get gross => unitPrice * effectiveQuantity;
 
@@ -98,7 +116,8 @@ class SaleItem {
   bool get discountExceedsLine => discount > gross;
 
   /// Whether completing the sale has to write to stock for this line.
-  bool get movesStock => source != LineSource.manual;
+  bool get movesStock =>
+      source == LineSource.secondHand || source == LineSource.product;
 
   SaleItem copyWith({
     String? description,
@@ -118,6 +137,7 @@ class SaleItem {
     labelNumber: labelNumber ?? this.labelNumber,
     costPrice: costPrice,
     ownDiscount: ownDiscount,
+    paidBefore: paidBefore,
   );
 
   /// The same line with [cost] as its cost price per piece.
@@ -132,6 +152,7 @@ class SaleItem {
     labelNumber: labelNumber,
     costPrice: cost,
     ownDiscount: ownDiscount,
+    paidBefore: paidBefore,
   );
 
   /// The same line with [own] as the discount typed on it by hand; null
@@ -147,6 +168,22 @@ class SaleItem {
     labelNumber: labelNumber,
     costPrice: costPrice,
     ownDiscount: own,
+    paidBefore: paidBefore,
+  );
+
+  /// The same line with [advance] as what was already paid on its job.
+  SaleItem withPaidBefore(num advance) => SaleItem(
+    description: description,
+    unitPrice: unitPrice,
+    quantity: quantity,
+    discount: discount,
+    source: source,
+    recordId: recordId,
+    imei: imei,
+    labelNumber: labelNumber,
+    costPrice: costPrice,
+    ownDiscount: ownDiscount,
+    paidBefore: advance,
   );
 
   Map<String, Object?> toMap() => {
@@ -162,6 +199,8 @@ class SaleItem {
     // Only when there is one: the lines of a bill with no group stay as
     // they were written.
     if (ownDiscount != null) 'ownDiscount': ownDiscount,
+    // Only on a repair line with an advance.
+    if (paidBefore > 0) 'paidBefore': paidBefore,
   };
 
   static SaleItem fromMap(Map<String, Object?> map) => SaleItem(
@@ -172,6 +211,7 @@ class SaleItem {
     source: switch ((map['source'] ?? '').toString()) {
       'secondHand' || 'second_hand' => LineSource.secondHand,
       'product' => LineSource.product,
+      'repair' => LineSource.repair,
       _ => LineSource.manual,
     },
     recordId: map['recordId'] as String?,
@@ -183,6 +223,7 @@ class SaleItem {
     ownDiscount: map['ownDiscount'] == null
         ? null
         : asAmount(map['ownDiscount']),
+    paidBefore: asAmount(map['paidBefore']),
   );
 
   static int? _int(Object? v) {
