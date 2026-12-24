@@ -1,0 +1,19 @@
+name: Temp check (next-check)
+on:
+  push:
+    branches: [next-check]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test test/ui/repair_intake_test.dart test/ui/sales_test.dart
+      - run: flutter test
