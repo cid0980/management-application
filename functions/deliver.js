@@ -48,11 +48,15 @@ function makeDeliver({ db, messaging, serverTime, logger }) {
   }
 
   // Every current admin's uid, and (when [uid] is given) that person if they
-  // are still a member.
+  // are still a member, or (when [everyone] is set) every member.
   async function recipients(shopId, to) {
     if (to.uid) {
       const m = await db.doc(`shops/${shopId}/members/${to.uid}`).get();
       return m.exists ? [to.uid] : [];
+    }
+    if (to.everyone) {
+      const all = await db.collection(`shops/${shopId}/members`).get();
+      return all.docs.map((d) => d.id).filter((id) => id !== to.exceptUid);
     }
     const admins = await db
       .collection(`shops/${shopId}/members`)

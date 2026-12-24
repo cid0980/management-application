@@ -7393,6 +7393,26 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String newsMatchTitle(String customer) {
+    return '$customer அவர்களுக்கு ஒரு போன் வந்துள்ளது';
+  }
+
+  @override
+  String newsMatchBody(String phone, String asked) {
+    return '$phone · அவர்கள் $asked கேட்டார்கள். அவர்களை அழைக்கவும்.';
+  }
+
+  @override
+  String newsMaybeTitle(String customer) {
+    return '$customer அவர்களுக்கு ஒரு போன் பொருந்தலாம்';
+  }
+
+  @override
+  String newsMaybeBody(String phone, String asked) {
+    return '$phone · அவர்கள் $asked கேட்டார்கள். முதலில் பார்க்கவும்.';
+  }
+
+  @override
   String newsBillTitle(String invoice) {
     return 'புதிய பில் $invoice';
   }
@@ -11908,6 +11928,47 @@ class AppLocalizationsTa extends AppLocalizations {
   String asstCallBackMany(String count) {
     return 'இன்று $count பேர் திரும்ப அழைப்புக்காகக் காத்திருக்கிறார்கள்.';
   }
+
+  @override
+  String asstMatchSame(String who, String what) {
+    return '$who அவர்கள் $what கேட்டார்கள், இப்போது ஒன்று வந்துள்ளது. அவர்களை அழைக்கவும்.';
+  }
+
+  @override
+  String asstMatchNear(String phone, String what, String who) {
+    return '$phone இப்போது வந்துள்ளது. இது $who அவர்கள் கேட்ட $what போன்றது, அவர்கள் விலைக்குள் உள்ளது. அவர்களை அழைக்கவும்.';
+  }
+
+  @override
+  String asstMatchMaybe(String phone, String who, String what) {
+    return '$phone இப்போது வந்துள்ளது. $who அவர்கள் $what கேட்டார்கள், இது அவர்களுக்குப் பொருந்தலாம்.';
+  }
+
+  @override
+  String asstMatchMany(String count) {
+    return 'வாடிக்கையாளர்கள் கேட்ட $count போன்கள் வந்துள்ளன.';
+  }
+
+  @override
+  String asstMetaMatchPrice(String amount) {
+    return 'விலை $amount';
+  }
+
+  @override
+  String get asstMetaMatchNoPrice => 'இன்னும் விலை இல்லை';
+
+  @override
+  String asstMetaMatchBudget(String amount) {
+    return 'அவர்கள் சொன்னது $amount';
+  }
+
+  @override
+  String asstMetaMatchLastSold(String amount) {
+    return 'கடைசியாக விற்றது $amount';
+  }
+
+  @override
+  String get asstMetaMatchNoCheck => 'விலை சரிபார்க்கப்படவில்லை';
 
   @override
   String asstOwes(String who, String amount) {

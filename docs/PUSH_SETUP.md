@@ -2,7 +2,8 @@
 
 What this does: when something happens in the shop (a repair taken in, a phone
 bought, a bill made, a punch request, a job marked Ready, a job given to a
-technician), the right phones buzz **even if the app is closed**. The app
+technician, a phone came in that a customer asked for), the right phones buzz
+**even if the app is closed**. The app
 already did this while it was open; the server part adds the closed-app case.
 
 It needs the Firebase **Blaze** plan (already on) and the one-time steps below.
@@ -55,6 +56,15 @@ If not: Firebase console → Functions → Logs. Common causes:
 - Phone battery saver on Realme / Oppo / Vivo / Xiaomi killing background
   apps: allow the app to run in the background / auto-start in phone settings.
 - Notification permission denied on Android 13+.
+
+## A phone came in for an enquiry (added 24 December)
+
+`pushEnquiryMatches` watches new phones in Mobiles and tells **everybody in
+the shop, owner and staff**, when one suits an open enquiry
+(`functions/matches.js`). It is a new function: run the deploy in step 2
+again (`firebase deploy --only functions --project fm-shop-dev-71842` is
+enough; the rules did not change). Until then, each phone says it itself
+while the app is open, and the assistant shows the card either way.
 
 ## What happens while push is not set up
 

@@ -1,6 +1,7 @@
 import '../../../domain/assistant/shop_messages.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
+import '../../../domain/enquiries/stock_match.dart' show MatchBasis;
 import '../../../l10n/app_localizations.dart';
 
 /// THE ASSISTANT'S SENTENCES
@@ -66,6 +67,13 @@ List<Part> sentenceOf(
           ? l10n.asstCallBack(_who, _what)
           : l10n.asstCallBackPlain(_who),
     Need.callBacks => l10n.asstCallBackMany(count),
+    Need.stockMatch =>
+      m.match?.sameModel ?? false
+          ? l10n.asstMatchSame(_who, _what)
+          : l10n.asstMatchNear(m.match?.device.title ?? '', _what, _who),
+    Need.stockMaybe =>
+      l10n.asstMatchMaybe(m.match?.device.title ?? '', _who, _what),
+    Need.stockMatches => l10n.asstMatchMany(count),
     Need.customerOwes =>
       m.days >= 2
           ? l10n.asstOwesDays(_who, money, '${m.days}')
@@ -184,6 +192,7 @@ String metaLine(
     Need.sellerOwed ||
     Need.supplierOwed ||
     Need.needsPrice => l10n.asstMetaSince(shortDate(at!)),
+    Need.stockMatch || Need.stockMaybe => matchMeta(l10n, m),
     Need.customerOwes =>
       m.count == 1 ? l10n.asstMetaOwedOnOne : l10n.asstMetaOwedOn('${m.count}'),
     _ => '',
@@ -191,6 +200,25 @@ String metaLine(
   return [
     if (m.ref.isNotEmpty) m.ref,
     if (date.isNotEmpty) date,
+  ].join(' · ');
+}
+
+/// The small line under a phone that came in for an enquiry: its price, and
+/// what that was held against ("Price ₹9,500 · They said ₹10,000").
+String matchMeta(AppLocalizations l10n, ShopMessage m) {
+  final x = m.match;
+  if (x == null) return '';
+  final price = x.device.askingPrice;
+  final basis = switch (x.basis) {
+    MatchBasis.budget => l10n.asstMetaMatchBudget(rupees(x.basisPrice)),
+    MatchBasis.lastSold => l10n.asstMetaMatchLastSold(rupees(x.basisPrice)),
+    MatchBasis.none => x.sameModel ? '' : l10n.asstMetaMatchNoCheck,
+  };
+  return [
+    price > 0
+        ? l10n.asstMetaMatchPrice(rupees(price))
+        : l10n.asstMetaMatchNoPrice,
+    if (basis.isNotEmpty) basis,
   ].join(' · ');
 }
 

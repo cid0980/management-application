@@ -13,6 +13,8 @@
 library;
 
 import '../attendance/punch.dart';
+import '../enquiries/enquiry.dart';
+import '../enquiries/stock_match.dart';
 import '../inventory/second_hand_device.dart';
 import '../sales/sale.dart';
 import '../service/service_order.dart';
@@ -24,6 +26,13 @@ enum TeamNewsKind {
   punchRequest,
   requestApproved,
   requestRefused,
+
+  /// A phone came in that fits a customer's enquiry: ring them.
+  enquiryMatch,
+
+  /// A phone of the series they asked about came in; its price is outside
+  /// what they said, or could not be checked.
+  enquiryMaybe,
 }
 
 class TeamNews {
@@ -35,6 +44,7 @@ class TeamNews {
     required this.detail,
     required this.by,
     required this.route,
+    this.asked = '',
   });
 
   /// Stable per event: told once.
@@ -51,6 +61,9 @@ class TeamNews {
   /// Who did it.
   final String by;
   final String route;
+
+  /// For a phone that came in for an enquiry: what the customer asked for.
+  final String asked;
 }
 
 String _device(ServiceOrder o) => o.device.isEmpty ? o.orderNumber : o.device;
@@ -168,6 +181,41 @@ List<TeamNews> newsForRequester({
         detail: '',
         by: r.decidedBy,
         route: '/attendance',
+      ),
+    );
+  }
+  out.sort((a, b) => a.at.compareTo(b.at));
+  return out;
+}
+
+/// What everybody hears, owner and staff: a phone came in that a customer
+/// asked for (stock_match.dart). The key is the server's push key, so a
+/// phone that heard the push does not say it again.
+List<TeamNews> newsForMatches({
+  required Iterable<Enquiry> enquiries,
+  required Iterable<SecondHandDevice> devices,
+  required Set<String> seen,
+  required DateTime since,
+  required DateTime now,
+}) {
+  final out = <TeamNews>[];
+  for (final m in stockMatches(
+    enquiries: enquiries,
+    stock: devices,
+    now: now,
+  )) {
+    final at = cameInAt(m.device)!;
+    if (!at.isAfter(since) || seen.contains(m.key)) continue;
+    out.add(
+      TeamNews(
+        key: m.key,
+        kind: m.callNow ? TeamNewsKind.enquiryMatch : TeamNewsKind.enquiryMaybe,
+        at: at,
+        subject: _who(m.enquiry.customerName, m.enquiry.customerPhone),
+        detail: m.device.title,
+        by: '',
+        route: '/enquiries/${m.enquiry.id}',
+        asked: m.asked,
       ),
     );
   }

@@ -9,6 +9,8 @@
 //   to: { admins: true, exceptUid }  every owner/admin except the person who
 //                                    did it
 //   to: { uid }                      one person (the technician, the requester)
+//   to: { everyone: true }           every member, owner and staff (a phone
+//                                    came in that a customer asked for)
 
 const READY = 'Ready';
 
@@ -179,6 +181,14 @@ const WORDS = {
       `${n.detail} · due ${when}`,
     ],
     ready: (n, by) => [`Ready: ${n.subject}`, `${n.detail} · made ready by ${by}`],
+    enquiryMatch: (n) => [
+      `A phone came in for ${n.subject}`,
+      `${n.detail} · they asked about a ${n.asked}. Give them a call.`,
+    ],
+    enquiryMaybe: (n) => [
+      `A phone may suit ${n.subject}`,
+      `${n.detail} · they asked about a ${n.asked}. Have a look first.`,
+    ],
   },
   ta: {
     someone: 'ஒருவர்',
@@ -199,6 +209,14 @@ const WORDS = {
       `${n.detail} · கொடுக்கும் நேரம் ${when}`,
     ],
     ready: (n, by) => [`தயார்: ${n.subject}`, `${n.detail} · ${by} தயார் செய்தார்`],
+    enquiryMatch: (n) => [
+      `${n.subject} அவர்களுக்கு ஒரு போன் வந்துள்ளது`,
+      `${n.detail} · அவர்கள் ${n.asked} கேட்டார்கள். அவர்களை அழைக்கவும்.`,
+    ],
+    enquiryMaybe: (n) => [
+      `${n.subject} அவர்களுக்கு ஒரு போன் பொருந்தலாம்`,
+      `${n.detail} · அவர்கள் ${n.asked} கேட்டார்கள். முதலில் பார்க்கவும்.`,
+    ],
   },
   hi: {
     someone: 'कोई',
@@ -219,6 +237,14 @@ const WORDS = {
       `${n.detail} · देना है ${when}`,
     ],
     ready: (n, by) => [`तैयार: ${n.subject}`, `${n.detail} · ${by} ने तैयार किया`],
+    enquiryMatch: (n) => [
+      `${n.subject} के लिए एक फ़ोन आया है`,
+      `${n.detail} · उन्होंने ${n.asked} पूछा था। उन्हें फ़ोन करें।`,
+    ],
+    enquiryMaybe: (n) => [
+      `${n.subject} के लिए एक फ़ोन शायद ठीक हो`,
+      `${n.detail} · उन्होंने ${n.asked} पूछा था। पहले देख लें।`,
+    ],
   },
 };
 

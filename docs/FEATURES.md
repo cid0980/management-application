@@ -202,6 +202,18 @@ and dates.
 
 - Write down what a customer asked for: model, budget, and when to call back.
 - Turn an enquiry into a repair in one tap.
+- **A phone came in that somebody asked for** (24 December): when a phone is
+  added to Mobiles, every open enquiry it may suit is checked. Same brand and
+  series (an M30 enquiry matches other Samsung M phones, not an S24). Within
+  ₹2,000 of the budget, or of the last price the shop sold that model at when
+  no budget was written: "call now". Outside that, no price yet, or nothing to
+  check against: "maybe". The same model is always "call now". Owner and staff
+  get a notification, and the assistant shows a card with Call; the model in
+  the sentence opens the enquiry. Each enquiry hears about each phone once,
+  only for phones that came in after it was asked and in the last 14 days.
+  Closed, repair, accessory and trade-in enquiries are left out. Rules:
+  `lib/domain/enquiries/stock_match.dart`, and `functions/matches.js` for
+  the push when the app is closed.
 
 ### Money
 
@@ -541,6 +553,7 @@ These follow the boards the owner picked on 17 December.
 | 22 Dec | My day card on More, My profile page |
 | 22 Dec | The assistant: a movable round button with today's messages in plain sentences, tappable names, and a button on each |
 | 23 Dec | The assistant's new look: line above the button, grouped chat-bubble messages, the person inside the same sheet, swipe to hide until tomorrow |
+| 24 Dec | A phone that came in for an enquiry: notification to owner and staff, and a Call card in the assistant |
 
 Every change, with its date: `git log`.
 

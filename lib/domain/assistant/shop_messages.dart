@@ -35,6 +35,7 @@ import '../common/dates.dart';
 import '../common/money.dart';
 import '../dashboard/board.dart';
 import '../enquiries/enquiry.dart';
+import '../enquiries/stock_match.dart';
 import '../expenses/expense.dart';
 import '../inventory/second_hand_device.dart';
 import '../inventory/seller_dues.dart';
@@ -65,6 +66,17 @@ enum Need {
   withOutside,
   callBack,
   callBacks,
+
+  /// A phone came in that fits what a customer asked for ([stockMatches]):
+  /// the same model, or the same series inside their price.
+  stockMatch,
+
+  /// A phone of the same series came in, but its price is outside what they
+  /// said, not set, or there was nothing to check it against.
+  stockMaybe,
+
+  /// More than [kOneByOne] of those at once.
+  stockMatches,
   dueToday,
   customerOwes,
   moreCustomersOwe,
@@ -364,6 +376,7 @@ class ShopMessage {
     this.mostly,
     this.ref = '',
     this.at,
+    this.match,
   });
 
   /// Stable while the thing it is about stays the same (`ready-<id>`).
@@ -415,6 +428,10 @@ class ShopMessage {
   /// ready, when a call-back is due, since when money is owed.
   final DateTime? at;
 
+  /// For a phone that came in for an enquiry: the enquiry, the phone and
+  /// what its price was checked against.
+  final StockMatch? match;
+
   /// Which part of the sheet it sits in.
   MessageGroup get group => groupOf(need);
 }
@@ -434,6 +451,9 @@ MessageGroup groupOf(Need need) => switch (need) {
   Need.withOutside ||
   Need.callBack ||
   Need.callBacks ||
+  Need.stockMatch ||
+  Need.stockMaybe ||
+  Need.stockMatches ||
   Need.dueToday => MessageGroup.now,
   Need.customerOwes ||
   Need.moreCustomersOwe ||
@@ -767,6 +787,50 @@ List<ShopMessage> shopMessages({
         rank: 30,
         act: NextAct.open,
         count: calls.length,
+        route: kBoardTileRoutes[BoardTile.openEnquiries]!,
+      ),
+    );
+  }
+
+  // A PHONE CAME IN THAT SOMEBODY ASKED FOR (stock_match.dart): ring
+  // them. Staff see these too: they are the work, not the money.
+  final matches = stockMatches(enquiries: enquiries, stock: stock, now: now);
+  if (matches.length <= kOneByOne) {
+    for (final x in matches) {
+      final e = x.enquiry;
+      out.add(
+        ShopMessage(
+          key: x.key,
+          at: cameInAt(x.device),
+          need: x.callNow ? Need.stockMatch : Need.stockMaybe,
+          rank: x.callNow ? 28 : 33,
+          act: NextAct.call,
+          amount: x.device.askingPrice,
+          who: Mention(
+            kind: MentionKind.customer,
+            label: _nameOr(e.customerName, e.customerPhone),
+            id: e.customerId ?? '',
+            phone: e.customerPhone,
+            key: dueKeyOf(customerId: e.customerId, phone: e.customerPhone),
+          ),
+          what: Mention(
+            kind: MentionKind.enquiry,
+            label: x.asked,
+            id: e.id,
+          ),
+          route: '/enquiries/${e.id}',
+          match: x,
+        ),
+      );
+    }
+  } else {
+    out.add(
+      ShopMessage(
+        key: 'match-all',
+        need: Need.stockMatches,
+        rank: 28,
+        act: NextAct.open,
+        count: matches.length,
         route: kBoardTileRoutes[BoardTile.openEnquiries]!,
       ),
     );

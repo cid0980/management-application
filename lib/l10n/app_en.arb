@@ -8877,6 +8877,48 @@
       }
     }
   },
+  "newsMatchTitle": "A phone came in for {customer}",
+  "@newsMatchTitle": {
+    "description": "UI text",
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "newsMatchBody": "{phone} · they asked about a {asked}. Give them a call.",
+  "@newsMatchBody": {
+    "description": "UI text",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      },
+      "asked": {
+        "type": "String"
+      }
+    }
+  },
+  "newsMaybeTitle": "A phone may suit {customer}",
+  "@newsMaybeTitle": {
+    "description": "UI text",
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "newsMaybeBody": "{phone} · they asked about a {asked}. Have a look first.",
+  "@newsMaybeBody": {
+    "description": "UI text",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      },
+      "asked": {
+        "type": "String"
+      }
+    }
+  },
   "newsBillTitle": "New bill {invoice}",
   "@newsBillTitle": {
     "description": "UI text",
@@ -13482,6 +13524,92 @@
         "type": "String"
       }
     }
+  },
+  "asstMatchSame": "{who} asked for a {what}, and one just came in. Give them a call.",
+  "@asstMatchSame": {
+    "description": "Assistant",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMatchNear": "A {phone} just came in. It is close to the {what} {who} asked for, and in their price. Give them a call.",
+  "@asstMatchNear": {
+    "description": "Assistant",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMatchMaybe": "A {phone} just came in. {who} asked for a {what}, so it may suit them.",
+  "@asstMatchMaybe": {
+    "description": "Assistant",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMatchMany": "{count} phones came in that customers asked for.",
+  "@asstMatchMany": {
+    "description": "Assistant",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMetaMatchPrice": "Price {amount}",
+  "@asstMetaMatchPrice": {
+    "description": "Assistant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMetaMatchNoPrice": "No price yet",
+  "@asstMetaMatchNoPrice": {
+    "description": "Assistant"
+  },
+  "asstMetaMatchBudget": "They said {amount}",
+  "@asstMetaMatchBudget": {
+    "description": "Assistant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMetaMatchLastSold": "Last sold at {amount}",
+  "@asstMetaMatchLastSold": {
+    "description": "Assistant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMetaMatchNoCheck": "Price not checked",
+  "@asstMetaMatchNoCheck": {
+    "description": "Assistant"
   },
   "asstOwes": "{who} still owes {amount}.",
   "@asstOwes": {

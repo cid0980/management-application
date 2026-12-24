@@ -384,6 +384,14 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
         seen: seen,
         since: since,
       ),
+      // Owner and staff alike: a phone came in that a customer asked for.
+      ...newsForMatches(
+        enquiries: _maybe<EnquiryRepository>()?.enquiries ?? const [],
+        devices: _maybe<SecondHandRepository>()?.devices ?? const [],
+        seen: seen,
+        since: since,
+        now: DateTime.now(),
+      ),
     ];
     if (news.isEmpty) return;
     for (final n in quiet ? const <TeamNews>[] : news.take(6)) {
@@ -472,6 +480,14 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     TeamNewsKind.requestRefused => (
       l10n.newsRequestRefused,
       l10n.newsRequestAnswerBody,
+    ),
+    TeamNewsKind.enquiryMatch => (
+      l10n.newsMatchTitle(n.subject),
+      l10n.newsMatchBody(n.detail, n.asked),
+    ),
+    TeamNewsKind.enquiryMaybe => (
+      l10n.newsMaybeTitle(n.subject),
+      l10n.newsMaybeBody(n.detail, n.asked),
     ),
   };
 }
