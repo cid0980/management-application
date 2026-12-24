@@ -338,10 +338,10 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     final router = await pumpApp(tester, auth);
-    // On the bar it is a tab like the others: no arrow.
+    // Settings is under More now (2026-12-24): an arrow back to More.
     router.go('/admin/settings');
     await tester.pumpAndSettle();
-    expect(find.byType(BackButton), findsNothing);
+    expect(find.byType(BackButton), findsOneWidget);
 
     // The menu has grown past one screen: scroll to the row first (the
     // list builds only the rows near the screen).
