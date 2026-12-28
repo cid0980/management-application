@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/attendance/attendance_rules.dart';
 import 'package:fm_shop/domain/attendance/day_sheet.dart';
 import 'package:fm_shop/domain/attendance/punch.dart';
 
@@ -52,5 +53,51 @@ void main() {
       at: DateTime(2026, 12, 6, 9, 0),
     );
     expect(workedToday([y], now), Duration.zero);
+  });
+
+  group('after closing time (flow review 42)', () {
+    const rules = AttendanceRules(opensAt: '10:00', closesAt: '18:00');
+    final punches = [p('a', PunchKind.pin, 10, 4)];
+
+    test('before closing: still in, no punch out from the app', () {
+      final now = DateTime(2026, 12, 7, 17, 0);
+      expect(autoOutToday(punches, rules, now), isNull);
+      expect(inNowAt(punches, rules, now), isTrue);
+    });
+
+    test('past closing: punched out at closing, as Attendance says', () {
+      final now = DateTime(2026, 12, 7, 21, 0);
+      expect(autoOutToday(punches, rules, now), DateTime(2026, 12, 7, 18));
+      expect(inNowAt(punches, rules, now), isFalse);
+      // The last punch is still an "in": a punch out by hand replaces the
+      // one at closing.
+      expect(isInNow(punches, now), isTrue);
+    });
+
+    test('the clock stops at closing', () {
+      final now = DateTime(2026, 12, 7, 21, 0);
+      expect(
+        workedToday(
+          punches,
+          now,
+          until: autoOutToday(punches, rules, now),
+        ),
+        const Duration(hours: 7, minutes: 56),
+      );
+    });
+
+    test('punched out by hand: nothing from the app', () {
+      final now = DateTime(2026, 12, 7, 21, 0);
+      final both = [...punches, p('b', PunchKind.pout, 19, 0)];
+      expect(autoOutToday(both, rules, now), isNull);
+      expect(inNowAt(both, rules, now), isFalse);
+    });
+
+    test('no closing time set: in stays in', () {
+      final now = DateTime(2026, 12, 7, 21, 0);
+      const none = AttendanceRules(opensAt: '10:00');
+      expect(autoOutToday(punches, none, now), isNull);
+      expect(inNowAt(punches, none, now), isTrue);
+    });
   });
 }
