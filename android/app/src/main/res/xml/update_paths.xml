@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one folder the app shares with the phone's installer: its own
+     update download in the cache (AppUpdateLink.kt, app_update.dart). -->
+<paths>
+    <cache-path name="app_update" path="app_update/" />
+</paths>

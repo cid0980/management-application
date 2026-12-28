@@ -113,6 +113,8 @@ jobs:
       # APK. Built from main only, and only with the upload key: a bundle
       # signed with a throw-away key would be refused by the Play Console.
       # The same run number is its version code, so each upload is newer.
+      # SELF_UPDATE=off: a Play app updates through Play, so the in-app
+      # update (lib/data/app_update.dart) stays off in the bundle.
       - name: Build app bundle for Google Play
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -123,7 +125,8 @@ jobs:
             if flutter build appbundle --release \
               --build-number=${{ github.run_number }} \
               --dart-define=BUILD_NUMBER=${{ github.run_number }} \
-              --dart-define=APP_VERSION=$version; then
+              --dart-define=APP_VERSION=$version \
+              --dart-define=SELF_UPDATE=off; then
               exit 0
             fi
             if [ "$attempt" = 3 ]; then exit 1; fi
@@ -189,6 +192,17 @@ jobs:
               --notes "$notes" --target "$GITHUB_SHA" --latest
           fi
           gh release upload latest shop-manager.apk shop-manager.zip --clobber
+          # IN-APP UPDATE (owner, 28 Dec 2026): what the app reads to know a
+          # new build is out (lib/data/app_update.dart). Uploaded after the
+          # APK, so it never names a build whose file is not there yet.
+          #   https://github.com/<repo>/releases/download/latest/version.json
+          version=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')
+          size=$(stat -c %s shop-manager.apk)
+          sha=$(sha256sum shop-manager.apk | cut -d' ' -f1)
+          printf '{"build":%s,"version":"%s","apk":"https://github.com/%s/releases/download/latest/shop-manager.apk","size":%s,"sha256":"%s"}\n' \
+            "${{ github.run_number }}" "$version" "$GITHUB_REPOSITORY" "$size" "$sha" > version.json
+          cat version.json
+          gh release upload latest version.json --clobber
           # The Play Store file, when this run made one (see above):
           #   https://github.com/<repo>/releases/download/latest/shop-manager.aab
           if [ -f build/app/outputs/bundle/release/app-release.aab ]; then

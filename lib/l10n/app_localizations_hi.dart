@@ -5221,6 +5221,104 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get updGroup => 'ऐप अपडेट';
+
+  @override
+  String get updRow => 'अपडेट देखें';
+
+  @override
+  String updYouHave(String build) {
+    return 'आपके पास बिल्ड $build है';
+  }
+
+  @override
+  String get updRowChecking => 'नया बिल्ड देख रहे हैं';
+
+  @override
+  String updRowGetting(String build, String pct) {
+    return 'बिल्ड $build डाउनलोड: $pct%';
+  }
+
+  @override
+  String updRowReady(String build) {
+    return 'बिल्ड $build इंस्टॉल के लिए तैयार';
+  }
+
+  @override
+  String get updRowProblem => 'अपडेट नहीं हुआ। फिर से कोशिश के लिए दबाएँ';
+
+  @override
+  String get updRowOff => 'सिर्फ़ GitHub बिल्ड यहाँ अपडेट होते हैं';
+
+  @override
+  String get updTitle => 'ऐप अपडेट';
+
+  @override
+  String updNewTitle(String build) {
+    return 'नया बिल्ड $build';
+  }
+
+  @override
+  String get updChecking => 'नया बिल्ड देख रहे हैं...';
+
+  @override
+  String updUpToDate(String build) {
+    return 'आपके पास सबसे नया बिल्ड $build है।';
+  }
+
+  @override
+  String updGettingMb(String done, String total) {
+    return '$done / $total MB डाउनलोड हुआ';
+  }
+
+  @override
+  String get updGettingNote => 'इसे बंद कर सकते हैं। ऐप खुला रहने तक डाउनलोड चलता रहेगा।';
+
+  @override
+  String get updReadyBody => 'डाउनलोड और जाँच हो गई। पहले अपना काम सेव करें: इंस्टॉल के समय ऐप बंद होगा। फिर फ़ोन की स्क्रीन पर Update दबाएँ।';
+
+  @override
+  String get updAllowBody => 'फ़ोन एक बार पूछेगा। Shop Manager के लिए "Allow from this source" चालू करें, फिर यहाँ वापस आएँ।';
+
+  @override
+  String get updInstall => 'इंस्टॉल';
+
+  @override
+  String get updLater => 'बाद में';
+
+  @override
+  String get updClose => 'बंद करें';
+
+  @override
+  String get updTryAgain => 'फिर से कोशिश';
+
+  @override
+  String get updOpenSetting => 'सेटिंग खोलें';
+
+  @override
+  String get updNoInternet => 'इंटरनेट नहीं है। इंटरनेट आने पर ऐप फिर से कोशिश करेगा।';
+
+  @override
+  String get updCheckFailed => 'नया बिल्ड नहीं देख सके। थोड़ी देर बाद कोशिश करें।';
+
+  @override
+  String get updDownloadFailed => 'डाउनलोड रुक गया। फिर से कोशिश दबाएँ। जहाँ रुका वहीं से चलेगा।';
+
+  @override
+  String get updBadFile => 'डाउनलोड हुई फ़ाइल ख़राब थी, इसलिए हटा दी गई। फिर से कोशिश दबाएँ।';
+
+  @override
+  String updNoSpace(String mb) {
+    return 'फ़ोन में $mb MB और जगह चाहिए। जगह खाली करें, फिर फिर से कोशिश दबाएँ।';
+  }
+
+  @override
+  String get updInstallFailed => 'फ़ोन की इंस्टॉल स्क्रीन नहीं खुली। फिर से कोशिश दबाएँ।';
+
+  @override
+  String get updOff => 'यह टेस्ट बिल्ड है, GitHub से नहीं, इसलिए यहाँ अपडेट नहीं होता।';
+
+  @override
   String get openSaved => 'खोलें';
 
   @override

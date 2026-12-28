@@ -5329,6 +5329,104 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get updGroup => 'ஆப் அப்டேட்';
+
+  @override
+  String get updRow => 'அப்டேட் உள்ளதா பார்';
+
+  @override
+  String updYouHave(String build) {
+    return 'உங்களிடம் பில்ட் $build உள்ளது';
+  }
+
+  @override
+  String get updRowChecking => 'புதிய பில்ட் தேடுகிறது';
+
+  @override
+  String updRowGetting(String build, String pct) {
+    return 'பில்ட் $build டவுன்லோட்: $pct%';
+  }
+
+  @override
+  String updRowReady(String build) {
+    return 'பில்ட் $build இன்ஸ்டால் செய்ய தயார்';
+  }
+
+  @override
+  String get updRowProblem => 'அப்டேட் ஆகவில்லை. மீண்டும் முயல தட்டவும்';
+
+  @override
+  String get updRowOff => 'GitHub பில்ட் மட்டுமே இங்கே அப்டேட் ஆகும்';
+
+  @override
+  String get updTitle => 'ஆப் அப்டேட்';
+
+  @override
+  String updNewTitle(String build) {
+    return 'புதிய பில்ட் $build';
+  }
+
+  @override
+  String get updChecking => 'புதிய பில்ட் தேடுகிறது...';
+
+  @override
+  String updUpToDate(String build) {
+    return 'உங்களிடம் புதிய பில்ட் $build உள்ளது.';
+  }
+
+  @override
+  String updGettingMb(String done, String total) {
+    return '$done / $total MB டவுன்லோட் ஆனது';
+  }
+
+  @override
+  String get updGettingNote => 'இதை மூடலாம். ஆப் திறந்திருக்கும் வரை டவுன்லோட் தொடரும்.';
+
+  @override
+  String get updReadyBody => 'டவுன்லோட் ஆகி சரிபார்க்கப்பட்டது. முதலில் உங்கள் வேலையை சேமிக்கவும்: இன்ஸ்டால் ஆகும்போது ஆப் மூடும். பிறகு போனின் திரையில் Update தட்டவும்.';
+
+  @override
+  String get updAllowBody => 'போன் ஒருமுறை கேட்கும். Shop Manager க்கு "Allow from this source" ஐ ஆன் செய்து, இங்கே திரும்பி வாருங்கள்.';
+
+  @override
+  String get updInstall => 'இன்ஸ்டால்';
+
+  @override
+  String get updLater => 'பிறகு';
+
+  @override
+  String get updClose => 'மூடு';
+
+  @override
+  String get updTryAgain => 'மீண்டும் முயல்';
+
+  @override
+  String get updOpenSetting => 'செட்டிங் திற';
+
+  @override
+  String get updNoInternet => 'இன்டர்நெட் இல்லை. இன்டர்நெட் வந்ததும் ஆப் மீண்டும் முயலும்.';
+
+  @override
+  String get updCheckFailed => 'புதிய பில்ட் பார்க்க முடியவில்லை. சிறிது நேரம் கழித்து முயலவும்.';
+
+  @override
+  String get updDownloadFailed => 'டவுன்லோட் நின்றது. மீண்டும் முயல் தட்டவும். நின்ற இடத்திலிருந்து தொடரும்.';
+
+  @override
+  String get updBadFile => 'டவுன்லோட் ஆன ஃபைல் சரியில்லை, அதனால் நீக்கப்பட்டது. மீண்டும் முயல் தட்டவும்.';
+
+  @override
+  String updNoSpace(String mb) {
+    return 'போனில் இன்னும் $mb MB இடம் தேவை. இடத்தை காலி செய்து, மீண்டும் முயல் தட்டவும்.';
+  }
+
+  @override
+  String get updInstallFailed => 'போனின் இன்ஸ்டால் திரை திறக்கவில்லை. மீண்டும் முயல் தட்டவும்.';
+
+  @override
+  String get updOff => 'இது சோதனை பில்ட், GitHub இல் இருந்து அல்ல, அதனால் இங்கே அப்டேட் ஆகாது.';
+
+  @override
   String get openSaved => 'திற';
 
   @override

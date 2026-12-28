@@ -69,6 +69,8 @@ import '../../widgets/total_box.dart';
 import 'settings_rows.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../shell/plus_room.dart';
+import '../../shell/app_update_watch.dart';
+import '../../../data/app_update.dart';
 import '../../widgets/page_buttons.dart';
 
 /// THE SHOP'S OWN VOCABULARY
@@ -102,6 +104,25 @@ String _rowWords(Widget row) => switch (row) {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   String _query = '';
+
+  /// The "Check for update" row says how the update stands as it goes.
+  final _updater = AppUpdater.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _updater.addListener(_updated);
+  }
+
+  @override
+  void dispose() {
+    _updater.removeListener(_updated);
+    super.dispose();
+  }
+
+  void _updated() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -426,6 +447,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SolarIconsOutline.star,
             l10n.setRatingAnswers,
             sub: l10n.setRatingAnswersSub,
+          ),
+        ],
+      ),
+      // Last (owner, 28 Dec 2026): looks for a new build now, downloads it
+      // and opens the phone's install screen. The app also does this by
+      // itself, for staff too (app_update_watch.dart).
+      _MenuGroup(
+        title: l10n.updGroup,
+        children: [
+          SettingsRow(
+            key: const Key('settings-update'),
+            icon: SolarIconsOutline.refreshCircle,
+            title: l10n.updRow,
+            subtitle: updateRowLine(l10n, _updater),
+            mark: q,
+            onTap: () => showAppUpdateSheet(context, updater: _updater),
           ),
         ],
       ),

@@ -222,6 +222,13 @@ condition changes an old one, change the old one too.
 - Never build the real APK on a computer. GitHub builds it when work is pushed
   to `main`.
 - Run all the tests before pushing.
+- **The app updates itself** (owner, 28 December): "It should be reliable.
+  Not like it have a download button." It looks for a new build by itself,
+  downloads it inside the app and opens the phone's install screen, for the
+  owner and for staff. "Check for update" is the last row of Settings. It
+  must not leave downloaded files or grow the app's storage: one file at
+  most, in the app's cache, deleted once the new build is installed
+  (`lib/data/app_update.dart`).
 - Never uninstall an app from the owner's phone.
 
 ## 8. Saving and sharing the work

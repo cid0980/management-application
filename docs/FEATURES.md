@@ -394,6 +394,23 @@ and dates.
 
 ## 4. Things that work on every page
 
+- **The app updates itself** (28 December): a few seconds after it opens,
+  each time it comes back to the front (at most every 30 minutes) and when
+  the phone is back online, it looks on GitHub for a newer build
+  (`version.json` on the "latest" release, put there by every build from
+  main). A newer build is downloaded inside the app; a dropped line goes on
+  from where it stopped (four tries, every wait capped at 30 seconds). The
+  file's size and fingerprint (SHA-256) are checked, then a sheet asks
+  Later or Install; Install opens the phone's own install screen. The first
+  time, Android asks to allow installs from Shop Manager; the sheet says
+  which switch, and the install goes on once the person comes back. Later
+  waits 3 hours. Owner and staff both get it. **Settings, last row:** Check
+  for update, with the build on the phone, the download's progress or a
+  problem in plain words. **No files left behind:** one file at most, in
+  the app's cache folder `app_update/`; on every start and before every
+  download everything else there is deleted, the file of a build that is
+  now installed is deleted on the next start, and a file nobody installed
+  goes after 3 days. Off in test builds and in the Play Store bundle.
 - **One look:** green and white, with the same cards, boxes and buttons.
 - **Buttons in the same places** (22 December): the main button is full
   width at the end, a second one full width under it or under the list it

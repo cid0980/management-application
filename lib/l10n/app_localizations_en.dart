@@ -5404,6 +5404,104 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get updGroup => 'App update';
+
+  @override
+  String get updRow => 'Check for update';
+
+  @override
+  String updYouHave(String build) {
+    return 'You have build $build';
+  }
+
+  @override
+  String get updRowChecking => 'Looking for a new build';
+
+  @override
+  String updRowGetting(String build, String pct) {
+    return 'Downloading build $build: $pct%';
+  }
+
+  @override
+  String updRowReady(String build) {
+    return 'Build $build is ready to install';
+  }
+
+  @override
+  String get updRowProblem => 'Could not update. Tap to try again';
+
+  @override
+  String get updRowOff => 'Only builds from GitHub update here';
+
+  @override
+  String get updTitle => 'App update';
+
+  @override
+  String updNewTitle(String build) {
+    return 'New build $build';
+  }
+
+  @override
+  String get updChecking => 'Looking for a new build...';
+
+  @override
+  String updUpToDate(String build) {
+    return 'You have the newest build, $build.';
+  }
+
+  @override
+  String updGettingMb(String done, String total) {
+    return '$done of $total MB downloaded';
+  }
+
+  @override
+  String get updGettingNote => 'You can close this. The download goes on while the app is open.';
+
+  @override
+  String get updReadyBody => 'It is downloaded and checked. Save your work first: the app closes while the phone installs it. Then tap Update on the phone\'s screen.';
+
+  @override
+  String get updAllowBody => 'The phone asks once. Turn on "Allow from this source" for Shop Manager, then come back here.';
+
+  @override
+  String get updInstall => 'Install';
+
+  @override
+  String get updLater => 'Later';
+
+  @override
+  String get updClose => 'Close';
+
+  @override
+  String get updTryAgain => 'Try again';
+
+  @override
+  String get updOpenSetting => 'Open setting';
+
+  @override
+  String get updNoInternet => 'No internet. The app tries again when the phone is back online.';
+
+  @override
+  String get updCheckFailed => 'Could not check for a new build. Try again in a while.';
+
+  @override
+  String get updDownloadFailed => 'The download stopped. Tap Try again. It goes on from where it stopped.';
+
+  @override
+  String get updBadFile => 'The downloaded file was broken, so it was deleted. Tap Try again.';
+
+  @override
+  String updNoSpace(String mb) {
+    return 'The phone needs $mb MB more free space. Free some space, then tap Try again.';
+  }
+
+  @override
+  String get updInstallFailed => 'The phone\'s install screen did not open. Tap Try again.';
+
+  @override
+  String get updOff => 'This is a test build, not from GitHub, so it does not update here.';
+
+  @override
   String get openSaved => 'Open';
 
   @override

@@ -124,3 +124,12 @@ Sources used for the requirements above (check them again on the day):
 Google Play Console Help, "Understanding Google Play's app account deletion
 requirements" (answer 13327111); third-party 2026 guides on API 36 and the
 12-testers / 14-days closed test.
+
+## In-app update (28 Dec 2026)
+
+The APK from GitHub updates itself (`lib/data/app_update.dart`). The Play
+bundle is built with `SELF_UPDATE=off`, so the feature never runs there, but
+the manifest still asks for `REQUEST_INSTALL_PACKAGES`. Play allows that
+permission only for apps whose main job is installing apps: **take it out of
+the manifest for the Play build before the first upload.**
+

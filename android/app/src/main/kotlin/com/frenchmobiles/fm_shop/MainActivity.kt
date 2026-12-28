@@ -51,6 +51,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // In-app update: fingerprint, free space, the install screen.
+        AppUpdateLink(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fm_shop/label_link")
             .setMethodCallHandler { call, result ->
                 fun answer(value: Any?) = main.post { result.success(value) }

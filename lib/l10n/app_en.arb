@@ -5887,6 +5887,159 @@
       }
     }
   },
+  "updGroup": "App update",
+  "@updGroup": {
+    "description": "Settings / app update"
+  },
+  "updRow": "Check for update",
+  "@updRow": {
+    "description": "Settings / app update"
+  },
+  "updYouHave": "You have build {build}",
+  "@updYouHave": {
+    "description": "Settings / app update",
+    "placeholders": {
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "updRowChecking": "Looking for a new build",
+  "@updRowChecking": {
+    "description": "Settings / app update"
+  },
+  "updRowGetting": "Downloading build {build}: {pct}%",
+  "@updRowGetting": {
+    "description": "Settings / app update",
+    "placeholders": {
+      "build": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "updRowReady": "Build {build} is ready to install",
+  "@updRowReady": {
+    "description": "Settings / app update",
+    "placeholders": {
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "updRowProblem": "Could not update. Tap to try again",
+  "@updRowProblem": {
+    "description": "Settings / app update"
+  },
+  "updRowOff": "Only builds from GitHub update here",
+  "@updRowOff": {
+    "description": "Settings / app update"
+  },
+  "updTitle": "App update",
+  "@updTitle": {
+    "description": "Settings / app update"
+  },
+  "updNewTitle": "New build {build}",
+  "@updNewTitle": {
+    "description": "Settings / app update",
+    "placeholders": {
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "updChecking": "Looking for a new build...",
+  "@updChecking": {
+    "description": "Settings / app update"
+  },
+  "updUpToDate": "You have the newest build, {build}.",
+  "@updUpToDate": {
+    "description": "Settings / app update",
+    "placeholders": {
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "updGettingMb": "{done} of {total} MB downloaded",
+  "@updGettingMb": {
+    "description": "Settings / app update",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "updGettingNote": "You can close this. The download goes on while the app is open.",
+  "@updGettingNote": {
+    "description": "Settings / app update"
+  },
+  "updReadyBody": "It is downloaded and checked. Save your work first: the app closes while the phone installs it. Then tap Update on the phone's screen.",
+  "@updReadyBody": {
+    "description": "Settings / app update"
+  },
+  "updAllowBody": "The phone asks once. Turn on \"Allow from this source\" for Shop Manager, then come back here.",
+  "@updAllowBody": {
+    "description": "Settings / app update"
+  },
+  "updInstall": "Install",
+  "@updInstall": {
+    "description": "Settings / app update"
+  },
+  "updLater": "Later",
+  "@updLater": {
+    "description": "Settings / app update"
+  },
+  "updClose": "Close",
+  "@updClose": {
+    "description": "Settings / app update"
+  },
+  "updTryAgain": "Try again",
+  "@updTryAgain": {
+    "description": "Settings / app update"
+  },
+  "updOpenSetting": "Open setting",
+  "@updOpenSetting": {
+    "description": "Settings / app update"
+  },
+  "updNoInternet": "No internet. The app tries again when the phone is back online.",
+  "@updNoInternet": {
+    "description": "Settings / app update"
+  },
+  "updCheckFailed": "Could not check for a new build. Try again in a while.",
+  "@updCheckFailed": {
+    "description": "Settings / app update"
+  },
+  "updDownloadFailed": "The download stopped. Tap Try again. It goes on from where it stopped.",
+  "@updDownloadFailed": {
+    "description": "Settings / app update"
+  },
+  "updBadFile": "The downloaded file was broken, so it was deleted. Tap Try again.",
+  "@updBadFile": {
+    "description": "Settings / app update"
+  },
+  "updNoSpace": "The phone needs {mb} MB more free space. Free some space, then tap Try again.",
+  "@updNoSpace": {
+    "description": "Settings / app update",
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "updInstallFailed": "The phone's install screen did not open. Tap Try again.",
+  "@updInstallFailed": {
+    "description": "Settings / app update"
+  },
+  "updOff": "This is a test build, not from GitHub, so it does not update here.",
+  "@updOff": {
+    "description": "Settings / app update"
+  },
   "openSaved": "Open",
   "@openSaved": {
     "description": "Button on the message after a save: opens the record"

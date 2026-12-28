@@ -9084,6 +9084,174 @@ abstract class AppLocalizations {
   /// **'Test build (not from GitHub) · version {version}'**
   String appBuildLocal(String version);
 
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'App update'**
+  String get updGroup;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Check for update'**
+  String get updRow;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'You have build {build}'**
+  String updYouHave(String build);
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for a new build'**
+  String get updRowChecking;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading build {build}: {pct}%'**
+  String updRowGetting(String build, String pct);
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Build {build} is ready to install'**
+  String updRowReady(String build);
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update. Tap to try again'**
+  String get updRowProblem;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Only builds from GitHub update here'**
+  String get updRowOff;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'App update'**
+  String get updTitle;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'New build {build}'**
+  String updNewTitle(String build);
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for a new build...'**
+  String get updChecking;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'You have the newest build, {build}.'**
+  String updUpToDate(String build);
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} MB downloaded'**
+  String updGettingMb(String done, String total);
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'You can close this. The download goes on while the app is open.'**
+  String get updGettingNote;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **"It is downloaded and checked. Save your work first: the app closes while the phone installs it. Then tap Update on the phone's screen."**
+  String get updReadyBody;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'The phone asks once. Turn on "Allow from this source" for Shop Manager, then come back here.'**
+  String get updAllowBody;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updInstall;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updLater;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get updClose;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get updTryAgain;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Open setting'**
+  String get updOpenSetting;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. The app tries again when the phone is back online.'**
+  String get updNoInternet;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for a new build. Try again in a while.'**
+  String get updCheckFailed;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Tap Try again. It goes on from where it stopped.'**
+  String get updDownloadFailed;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file was broken, so it was deleted. Tap Try again.'**
+  String get updBadFile;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'The phone needs {mb} MB more free space. Free some space, then tap Try again.'**
+  String updNoSpace(String mb);
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **"The phone's install screen did not open. Tap Try again."**
+  String get updInstallFailed;
+
+  /// Settings / app update
+  ///
+  /// In en, this message translates to:
+  /// **'This is a test build, not from GitHub, so it does not update here.'**
+  String get updOff;
+
   /// Button on the message after a save: opens the record
   ///
   /// In en, this message translates to:

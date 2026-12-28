@@ -74,6 +74,7 @@ import 'firebase_options.dart';
 import 'domain/devices/tac_registry.dart';
 import 'domain/labels/label_target.dart';
 import 'ui/shell/keyboard_release.dart';
+import 'ui/shell/app_update_watch.dart';
 import 'ui/shell/phone_read_notice.dart';
 import 'ui/shell/system_bars.dart';
 import 'ui/theme/app_theme.dart';
@@ -360,7 +361,12 @@ class _LocalizedApp extends StatelessWidget {
         child: KeyboardRelease(
           child: PhoneReadNotice(
             page: () => router.routerDelegate.navigatorKey.currentContext,
-            child: child ?? const SizedBox.shrink(),
+            // A new app build: looked for, downloaded and offered by
+            // itself, for owner and staff (app_update_watch.dart).
+            child: AppUpdateWatch(
+              page: () => router.routerDelegate.navigatorKey.currentContext,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),
