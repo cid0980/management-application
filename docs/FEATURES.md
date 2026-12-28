@@ -350,6 +350,15 @@ and dates.
 - **A record that already has its sticker number prints it at once (28 Dec)**,
   with nothing asked of the server, as Test print does. A sticker that did not
   print is said until it is closed.
+- **Kept sticker numbers refill by themselves (28 Dec):** each phone keeps 20
+  numbers for first prints; a fetch that fails or takes over 20 seconds is
+  tried again every 30 seconds until the phone has them again.
+- **A printer that dropped the link is connected again (28 Dec)**, and a print
+  the printer never answered is cut off after its limit, so the next print is
+  not stuck behind it and no late copy comes out.
+- **Designs change one at a time for the whole shop (28 Dec):** saving a
+  sticker or paper design sends only that design, so a phone with an old copy
+  cannot put other designs back as they were.
 - **Stickers print whole across (28 Dec)**: the Seznik Josh prints a 50 mm
   design at its real width; on a 48 mm head (PSF-20 and others) a wider
   design is shrunk to fit, nothing cut at the sides.

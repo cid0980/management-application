@@ -258,6 +258,25 @@ The bugs found on 18 December by using the app like a shop worker are in
 - **Again 28 Dec 2026, a 50 x 30 sticker** (owner's photo: the right side cut off, "speaker lo" and "17/12/202", with blank room on the left; the owner: the printer prints 50 mm): the Seznik Josh was sent rows 48 mm wide and the picture moved 2 mm right, so 3 mm fell off the right. Now the Josh gets the design at its real width: rows of 50 mm (or the picture's width when wider), told so in its start, from the left edge, no move right. Other ESC/POS printers have a 48 mm head (the PSF-20 included): a design wider than that is shrunk evenly to fit, never cut. Test print and page prints alike. Tests: `sticker_render_test.dart`, `shop_print_server_test.dart`. **Not tried on a phone.**
 - **Again 28 Dec 2026, build 372** (owner on a call: a record with a sticker number prints at once; one with no number keeps spinning; Cancel, then print again, and it prints): a first print still asked the server three things before the sticker (the counter, the number on the phone's record, the label list), and on the shop's line each could take seconds. Now a first print uses a number this phone keeps (asking the counter only when it keeps none), puts it on the phone or product's own copy and in the label list at once, and sends both to the server afterwards; a phone or product is not looked up on the server first (its own number says whether it has one). A shop phone number or logo that could not be fetched is not waited for again for 5 minutes. Tests: `mint_label_number_test.dart`. **Not tried on a phone.**
 
+- **Again 28 Dec 2026, build 374** (owner: still stuck on a first print; "sometimes print and sometimes don't", a sticker with a number prints fine; Bluetooth off or no printer chosen is said on the pages): three causes, from the code (the phone's own screen and log were not seen). (1) The numbers each phone keeps for first prints were fetched once when the app opened, by a server step with no time limit; on a slow line it could hang, and a "busy" flag then stopped every later fetch until the app was closed. With none kept, every first print waited up to 15 s for the shop's counter and printed or not depending on the line. (2) A printer that dropped the Bluetooth link (asleep, switched off) still looked connected, so the sticker went into a dead link. (3) A connect or write the printer never answered held the phone's one printer line, so the next print waited behind it after the 45 s limit. **Fixed:** the fetch has a 20 s limit and is tried again every 30 s until the phone holds 20 numbers (`label_reserve.dart`); a dropped link is noticed and the next print connects again; a print past its limit cuts the link at once and sends nothing more, so no late copy comes out (`MainActivity.kt`, `bluetooth_label_printer.dart`). Tests: `label_reserve_test.dart`, `shop_print_server_test.dart`. Not tried on a phone.
+
+### R-138: a sticker or paper design saved on one phone came back as it was
+- **Found:** 28 Dec 2026, the owner ("the design reset after updating")
+- **Where:** Settings, sticker label design and paper designs (`print_look_store.dart`, `setPrintLooks`)
+- **Cause (from the code):** every change to any design sent that phone's whole copy of every design to the shop, replacing what was there. A phone whose copy was old or not loaded yet (just opened, just updated, slow line) put back the designs as it last knew them, wiping another phone's saved ones.
+- **Fixed:** 28 Dec 2026. A change sends only the design it changed; the shop keeps every other one as it is. The whole copy goes up only once, to a shop that has none. Test: `print_look_merge_test.dart`. Not tried on a phone.
+- **Not checked:** the shop's saved designs on the server (no access from here).
+
+### R-139: staff cannot pick a label printer (found while fixing R-136, not fixed)
+- **Found:** 28 Dec 2026
+- **Where:** a record page's Print sticker on a phone with no printer chosen says "Pick one in Settings"; since 25 Dec Settings is for the owner only, so a staff phone cannot pick one.
+- **Proposed (owner to see first):** a printer row in the Print sticker sheet, opening the same paired-printer list as Settings.
+
+### R-140: a phone's first kept numbers may start below labels already filed (found, not fixed)
+- **Found:** 28 Dec 2026, reading the code
+- **Where:** `firestore_label_repository.dart`, the first fetch of kept numbers when the app opens
+- **Cause:** it runs before the label list has loaded, so the lowest allowed number is 26001 and not "above every filed label". Harmless while the shop's counter is above every filed label (the usual case); a shop whose registry was imported with no counter could be given numbers already used.
+
 ### R-42 to R-97: the form-by-form bug review of 23 December 2026 (owner: "Fix all 56")
 - **Found:** 23 Dec 2026, a review of every form, the owner asked for the fixes
 - **Tested:** analyze and every test in CI; new tests for each money and data fix. Not tried on a phone yet.
