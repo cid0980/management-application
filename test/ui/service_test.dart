@@ -1289,6 +1289,143 @@ void main() {
       expect(find.byType(SaleForm), findsOneWidget);
     });
 
+    group('a visit with more phones Ready (flow review 15)', () {
+      // Ramesh's visit: this phone, one more Ready, one still on the bench,
+      // one Ready but already on a bill.
+      List<ServiceOrder> visit() => [
+        _o('a', status: 'Ready', finalPrice: 1800).copyWith(visitId: 'a'),
+        _o('b', status: 'Ready', finalPrice: 900).copyWith(
+          visitId: 'a',
+          orderNumber: 'SO-20260304-002',
+          brand: 'Vivo',
+          model: 'Y21',
+        ),
+        _o('c').copyWith(visitId: 'a', orderNumber: 'SO-20260304-003'),
+        _o('d', status: 'Ready', finalPrice: 500).copyWith(
+          visitId: 'a',
+          orderNumber: 'SO-20260304-004',
+          saleId: 'sale-old',
+          saleNumber: 'INV-1',
+        ),
+      ];
+
+      Finder onBill(String text) => find.descendant(
+        of: find.byType(SaleForm),
+        matching: find.textContaining(text),
+      );
+
+      testWidgets('the costs step says so; nothing is added without the '
+          'tap', (tester) async {
+        final store = await pumpService(
+          tester,
+          const ServiceDetailScreen(id: 'a'),
+          seed: visit(),
+        );
+        await openHandOver(tester);
+        // Not on the checks step.
+        expect(find.byKey(const Key('handover-visit')), findsNothing);
+        await toCosts(tester);
+        await reveal(tester, find.byKey(const Key('handover-visit')));
+        // Only the one that is Ready and on no bill.
+        expect(
+          find.text('1 more phone from this visit is ready.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('SO-20260304-002'), findsOneWidget);
+        expect(find.textContaining('SO-20260304-003'), findsNothing);
+        expect(find.textContaining('SO-20260304-004'), findsNothing);
+        final chip = find.byKey(const Key('handover-visit-add'));
+        expect(tester.widget<ChoiceChip>(chip).selected, isFalse);
+        await reveal(tester, find.byKey(const Key('handover-outside-none')));
+        await tester.tap(find.byKey(const Key('handover-outside-none')));
+        await tester.pumpAndSettle();
+        await pressConfirm(tester);
+        // The bill has this phone only, and no second hand-over opened.
+        expect(find.byType(SaleForm), findsOneWidget);
+        expect(onBill('SO-20260304-001'), findsWidgets);
+        expect(onBill('SO-20260304-002'), findsNothing);
+        expect(
+          tester.widget<HandOverPage>(find.byType(HandOverPage)).orderId,
+          'a',
+        );
+        expect(store.byId('b')!.closed, isFalse);
+      });
+
+      testWidgets('tapped: the other phone goes through its own checks and '
+          'costs, then onto the same bill', (tester) async {
+        final store = await pumpService(
+          tester,
+          const ServiceDetailScreen(id: 'a'),
+          seed: visit(),
+        );
+        await openHandOver(tester);
+        await toCosts(tester);
+        await reveal(tester, find.byKey(const Key('handover-outside-none')));
+        await tester.tap(find.byKey(const Key('handover-outside-none')));
+        await tester.pumpAndSettle();
+        final chip = find.byKey(const Key('handover-visit-add'));
+        await reveal(tester, chip);
+        expect(find.text('Add it to the bill'), findsOneWidget);
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+        expect(tester.widget<ChoiceChip>(chip).selected, isTrue);
+        await pressConfirm(tester);
+
+        // The bill opened, and over it the second phone's hand-over: its
+        // own checks first, nothing on the bill yet.
+        final page = find.byType(HandOverPage);
+        expect(page, findsOneWidget);
+        expect(tester.widget<HandOverPage>(page).orderId, 'b');
+        expect(tester.widget<HandOverPage>(page).forBill, isTrue);
+        await pressConfirm(tester);
+        expect(find.text('2 checks left'), findsWidgets);
+        await toCosts(tester);
+        // Its costs are needed too.
+        await pressConfirm(tester);
+        expect(find.text('Type the cost, or tap No cost'), findsOneWidget);
+        await reveal(tester, find.byKey(const Key('handover-outside-none')));
+        await tester.tap(find.byKey(const Key('handover-outside-none')));
+        await tester.pumpAndSettle();
+        await pressConfirm(tester);
+
+        // Both phones on the one bill; neither handed back until it is
+        // completed.
+        expect(find.byType(SaleForm), findsOneWidget);
+        expect(onBill('SO-20260304-001'), findsWidgets);
+        expect(onBill('SO-20260304-002'), findsWidgets);
+        expect(store.byId('b')!.outsideCostNone, isTrue);
+        expect(store.byId('a')!.closed, isFalse);
+        expect(store.byId('b')!.closed, isFalse);
+      });
+
+      testWidgets('Back on the other phone\'s hand-over leaves it off the '
+          'bill', (tester) async {
+        await pumpService(
+          tester,
+          const ServiceDetailScreen(id: 'a'),
+          seed: visit(),
+        );
+        await openHandOver(tester);
+        await toCosts(tester);
+        await reveal(tester, find.byKey(const Key('handover-outside-none')));
+        await tester.tap(find.byKey(const Key('handover-outside-none')));
+        await tester.pumpAndSettle();
+        await reveal(tester, find.byKey(const Key('handover-visit-add')));
+        await tester.tap(find.byKey(const Key('handover-visit-add')));
+        await tester.pumpAndSettle();
+        await pressConfirm(tester);
+        expect(
+          tester.widget<HandOverPage>(find.byType(HandOverPage)).orderId,
+          'b',
+        );
+        await tester.tap(find.byKey(const Key('form-close')));
+        await tester.pumpAndSettle();
+        expect(find.byType(SaleForm), findsOneWidget);
+        expect(onBill('SO-20260304-001'), findsWidgets);
+        expect(onBill('SO-20260304-002'), findsNothing);
+      });
+    });
+
     testWidgets('Back on the costs goes back to the checks', (tester) async {
       await pumpService(
         tester,
