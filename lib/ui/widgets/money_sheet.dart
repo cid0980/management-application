@@ -54,8 +54,8 @@ class MoneySheet extends StatefulWidget {
     this.initial,
   });
 
-  /// Starts the keys: '<name>-amount', '<name>-fill', '<name>-method-Cash',
-  /// '<name>-split-Cash', '<name>-confirm'.
+  /// Starts the keys: `'<name>-amount'`, `'<name>-fill'`, `'<name>-method-Cash'`,
+  /// `'<name>-split-Cash'`, `'<name>-confirm'`.
   final String name;
   final String title;
   final String? subtitle;

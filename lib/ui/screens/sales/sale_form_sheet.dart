@@ -1098,12 +1098,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
   }
 
-  /// Nothing more is kept for this bill, and the kept one goes.
-  Future<void> _dropKept() async {
-    _draftDone = true;
-    await _drafts?.clear(_draftKey);
-  }
-
   /// "Start fresh": the kept bill goes, and the form is a new bill again.
   Future<void> _startFresh() async {
     await _drafts?.clear(_draftKey);

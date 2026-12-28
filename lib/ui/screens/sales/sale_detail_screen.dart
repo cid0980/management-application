@@ -42,6 +42,7 @@ import 'bill_print.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/money_sheet.dart';
+import '../../widgets/pay_fields.dart';
 import '../../widgets/loading.dart';
 
 /// ONE BILL

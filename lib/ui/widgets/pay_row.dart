@@ -103,8 +103,8 @@ class PayChoice {
 /// again when another way is tapped. [amountError] is said under the two
 /// parts, as it would be under the hidden box.
 ///
-/// Keys start with [name]: '<name>-method-Cash' unless [keyOf] says
-/// otherwise, '<name>-split-Cash' and '<name>-split-UPI' for the two parts,
+/// Keys start with [name]: `'<name>-method-Cash'` unless [keyOf] says
+/// otherwise, `'<name>-split-Cash'` and `'<name>-split-UPI'` for the two parts,
 /// and the card kinds as [CardChargePicker] names them.
 class PayRow extends StatefulWidget {
   const PayRow({
