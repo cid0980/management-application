@@ -13221,4 +13221,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handOverReadyFirst => 'Mark it Ready first, with its price';
+
+  @override
+  String repairReopenLater(String numbers) {
+    return 'Repair ${numbers} is not open again yet. The app will try again by itself.';
+  }
+
+  @override
+  String get changeBackPickWay => 'Tap Cash or UPI for the change';
+
+  @override
+  String get enquiryCameIn => 'Came in';
+
+  @override
+  String enquiryCameInSticker(String number) {
+    return 'Sticker ${number} · tap to open';
+  }
+
+  @override
+  String get enquiryCameInOpen => 'Tap to open';
+
+  @override
+  String repairImeiIsShopPhone(String phone) {
+    return 'This IMEI is the shop\'s own phone (${phone}). Do not make a customer job: open it in Mobiles and send it to repair from there.';
+  }
+
+  @override
+  String saleScanRepairFound(String number) {
+    return 'Repair ${number} found. Its checks come next.';
+  }
+
+  @override
+  String get supplierPhonesTitle => 'Phones from them, still to pay';
+
+  @override
+  String supplierPhonesPart(String amount) {
+    return '${amount} of it is for phones';
+  }
+
+  @override
+  String get customersInBook => 'Customers in the book';
+
+  @override
+  String removeOpenRepairs(String count) {
+    return 'Repairs still on them: ${count}. Give each one to someone else from the repair page.';
+  }
+
+  @override
+  String rewardSumsUnknown(String earned) {
+    return 'Earned ${earned} from ratings. Paid and still to give: –';
+  }
+
+  @override
+  String salRewardPaidMonth(String amount) {
+    return 'Rating reward paid this month: ${amount}. It is paid apart from the salary above.';
+  }
+
+  @override
+  String get saleResumed => 'Carried on from an unfinished bill';
+
+  @override
+  String get homeSalesCounts => 'All bills made today, paid or not';
+
+  @override
+  String get reportTakingsCounts => 'Bills made, paid or not. Repairs are in Service revenue.';
+
+  @override
+  String get cashBookCounts => 'Only money that really came in or went out, on the day it moved';
+
+  @override
+  String get pickFinanceCompany => 'Pick the finance company';
+
+  @override
+  String shopStillOwes(String name, String amount) {
+    return 'We still owe ${name} ${amount}';
+  }
+
+  @override
+  String shopStillOwesThem(String amount) {
+    return 'We still owe them ${amount}';
+  }
 }

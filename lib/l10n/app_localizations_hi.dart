@@ -12969,4 +12969,84 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get handOverReadyFirst => 'पहले कीमत के साथ तैयार करें';
+
+  @override
+  String repairReopenLater(String numbers) {
+    return 'मरम्मत ${numbers} अभी फिर से नहीं खुली। ऐप खुद फिर से कोशिश करेगा।';
+  }
+
+  @override
+  String get changeBackPickWay => 'बाकी पैसे के लिए नकद या UPI दबाएँ';
+
+  @override
+  String get enquiryCameIn => 'आया फ़ोन';
+
+  @override
+  String enquiryCameInSticker(String number) {
+    return 'स्टिकर ${number} · खोलने के लिए दबाएँ';
+  }
+
+  @override
+  String get enquiryCameInOpen => 'खोलने के लिए दबाएँ';
+
+  @override
+  String repairImeiIsShopPhone(String phone) {
+    return 'यह IMEI दुकान का अपना फ़ोन है (${phone})। इसे ग्राहक का काम न बनाएँ: मोबाइल में इसे खोलें और वहीं से रिपेयर में भेजें।';
+  }
+
+  @override
+  String saleScanRepairFound(String number) {
+    return 'रिपेयर ${number} मिला। अब इसकी जाँच होगी।';
+  }
+
+  @override
+  String get supplierPhonesTitle => 'इनसे लिए फ़ोन, अभी पैसे देने हैं';
+
+  @override
+  String supplierPhonesPart(String amount) {
+    return 'इसमें से ${amount} फ़ोन के लिए है';
+  }
+
+  @override
+  String get customersInBook => 'सूची में ग्राहक';
+
+  @override
+  String removeOpenRepairs(String count) {
+    return 'इनके नाम पर अभी खुली रिपेयर: ${count}. हर एक को रिपेयर पेज से किसी और को दें।';
+  }
+
+  @override
+  String rewardSumsUnknown(String earned) {
+    return 'रेटिंग से ${earned} कमाए। दिए गए और अभी देने हैं: –';
+  }
+
+  @override
+  String salRewardPaidMonth(String amount) {
+    return 'इस महीने दिया गया रेटिंग इनाम: ${amount}. यह ऊपर की सैलरी से अलग दिया गया है।';
+  }
+
+  @override
+  String get saleResumed => 'अधूरे बिल से आगे जारी';
+
+  @override
+  String get homeSalesCounts => 'आज बने सारे बिल, पैसा आया हो या नहीं';
+
+  @override
+  String get reportTakingsCounts => 'बने बिल, पैसा आया हो या नहीं. रिपेयर सर्विस की कमाई में हैं.';
+
+  @override
+  String get cashBookCounts => 'सिर्फ़ असल में आया और गया पैसा, जिस दिन आया-गया';
+
+  @override
+  String get pickFinanceCompany => 'फ़ाइनेंस कंपनी चुनें';
+
+  @override
+  String shopStillOwes(String name, String amount) {
+    return '${name} को अभी ${amount} देना बाकी है';
+  }
+
+  @override
+  String shopStillOwesThem(String amount) {
+    return 'उन्हें अभी ${amount} देना बाकी है';
+  }
 }

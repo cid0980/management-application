@@ -13166,4 +13166,84 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get handOverReadyFirst => 'முதலில் விலையுடன் தயார் எனக் குறிக்கவும்';
+
+  @override
+  String repairReopenLater(String numbers) {
+    return 'பழுது ${numbers} இன்னும் மீண்டும் திறக்கப்படவில்லை. ஆப் தானாக மீண்டும் முயலும்.';
+  }
+
+  @override
+  String get changeBackPickWay => 'மீதிப் பணத்திற்கு ரொக்கம் அல்லது UPI-ஐ தட்டவும்';
+
+  @override
+  String get enquiryCameIn => 'வந்த போன்';
+
+  @override
+  String enquiryCameInSticker(String number) {
+    return 'ஸ்டிக்கர் ${number} · திறக்க தட்டவும்';
+  }
+
+  @override
+  String get enquiryCameInOpen => 'திறக்க தட்டவும்';
+
+  @override
+  String repairImeiIsShopPhone(String phone) {
+    return 'இந்த IMEI கடையின் சொந்த போன் (${phone}). வாடிக்கையாளர் வேலையாகச் சேர்க்க வேண்டாம்: மொபைல்-இல் அதைத் திறந்து அங்கிருந்து பழுதுக்கு அனுப்பவும்.';
+  }
+
+  @override
+  String saleScanRepairFound(String number) {
+    return 'பழுது ${number} கிடைத்தது. அடுத்து அதன் சரிபார்ப்புகள்.';
+  }
+
+  @override
+  String get supplierPhonesTitle => 'இவரிடம் வாங்கிய போன்கள், இன்னும் கொடுக்க வேண்டியது';
+
+  @override
+  String supplierPhonesPart(String amount) {
+    return 'இதில் ${amount} போன்களுக்கு';
+  }
+
+  @override
+  String get customersInBook => 'பட்டியலில் உள்ள வாடிக்கையாளர்கள்';
+
+  @override
+  String removeOpenRepairs(String count) {
+    return 'இவர் பெயரில் இன்னும் உள்ள பழுதுகள்: ${count}. ஒவ்வொன்றையும் பழுது பக்கத்தில் வேறு ஒருவருக்குக் கொடுங்கள்.';
+  }
+
+  @override
+  String rewardSumsUnknown(String earned) {
+    return 'மதிப்பீடுகளால் ${earned} ஈட்டினார். கொடுத்தது, இன்னும் கொடுக்க வேண்டியது: –';
+  }
+
+  @override
+  String salRewardPaidMonth(String amount) {
+    return 'இந்த மாதம் கொடுத்த மதிப்பீட்டு வெகுமதி: ${amount}. இது மேலே உள்ள சம்பளத்திலிருந்து தனியாகக் கொடுக்கப்பட்டது.';
+  }
+
+  @override
+  String get saleResumed => 'முடிக்காத பில்லிலிருந்து தொடர்கிறது';
+
+  @override
+  String get homeSalesCounts => 'இன்று போட்ட எல்லா பில்களும், பணம் வந்ததோ இல்லையோ';
+
+  @override
+  String get reportTakingsCounts => 'போட்ட பில்கள், பணம் வந்ததோ இல்லையோ. பழுது வேலைகள் சர்வீஸ் வருமானத்தில் உள்ளன.';
+
+  @override
+  String get cashBookCounts => 'உண்மையில் வந்த, போன பணம் மட்டும், அது நடந்த நாளில்';
+
+  @override
+  String get pickFinanceCompany => 'ஃபைனான்ஸ் நிறுவனத்தைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String shopStillOwes(String name, String amount) {
+    return '${name} அவர்களுக்கு இன்னும் ${amount} தர வேண்டும்';
+  }
+
+  @override
+  String shopStillOwesThem(String amount) {
+    return 'அவர்களுக்கு இன்னும் ${amount} தர வேண்டும்';
+  }
 }

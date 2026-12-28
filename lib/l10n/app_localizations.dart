@@ -22117,6 +22117,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark it Ready first, with its price'**
   String get handOverReadyFirst;
+
+  /// No description provided for @repairReopenLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair {numbers} is not open again yet. The app will try again by itself.'**
+  String repairReopenLater(String numbers);
+
+  /// No description provided for @changeBackPickWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Cash or UPI for the change'**
+  String get changeBackPickWay;
+
+  /// No description provided for @enquiryCameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Came in'**
+  String get enquiryCameIn;
+
+  /// No description provided for @enquiryCameInSticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker {number} · tap to open'**
+  String enquiryCameInSticker(String number);
+
+  /// No description provided for @enquiryCameInOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open'**
+  String get enquiryCameInOpen;
+
+  /// No description provided for @repairImeiIsShopPhone.
+  ///
+  /// In en, this message translates to:
+  /// **"This IMEI is the shop's own phone ({phone}). Do not make a customer job: open it in Mobiles and send it to repair from there."**
+  String repairImeiIsShopPhone(String phone);
+
+  /// No description provided for @saleScanRepairFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair {number} found. Its checks come next.'**
+  String saleScanRepairFound(String number);
+
+  /// No description provided for @supplierPhonesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones from them, still to pay'**
+  String get supplierPhonesTitle;
+
+  /// No description provided for @supplierPhonesPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of it is for phones'**
+  String supplierPhonesPart(String amount);
+
+  /// No description provided for @customersInBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers in the book'**
+  String get customersInBook;
+
+  /// No description provided for @removeOpenRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs still on them: {count}. Give each one to someone else from the repair page.'**
+  String removeOpenRepairs(String count);
+
+  /// No description provided for @rewardSumsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned {earned} from ratings. Paid and still to give: –'**
+  String rewardSumsUnknown(String earned);
+
+  /// No description provided for @salRewardPaidMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating reward paid this month: {amount}. It is paid apart from the salary above.'**
+  String salRewardPaidMonth(String amount);
+
+  /// No description provided for @saleResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Carried on from an unfinished bill'**
+  String get saleResumed;
+
+  /// No description provided for @homeSalesCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'All bills made today, paid or not'**
+  String get homeSalesCounts;
+
+  /// No description provided for @reportTakingsCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills made, paid or not. Repairs are in Service revenue.'**
+  String get reportTakingsCounts;
+
+  /// No description provided for @cashBookCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Only money that really came in or went out, on the day it moved'**
+  String get cashBookCounts;
+
+  /// No description provided for @pickFinanceCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the finance company'**
+  String get pickFinanceCompany;
+
+  /// No description provided for @shopStillOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'We still owe {name} {amount}'**
+  String shopStillOwes(String name, String amount);
+
+  /// No description provided for @shopStillOwesThem.
+  ///
+  /// In en, this message translates to:
+  /// **'We still owe them {amount}'**
+  String shopStillOwesThem(String amount);
 }
 
 class _AppLocalizationsDelegate
