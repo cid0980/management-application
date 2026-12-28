@@ -13146,4 +13146,229 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get stkSwitchTitle => 'சேமிக்காமல் வேறு வடிவத்தைத் திறக்கவா?';
+
+  @override
+  String get roleTechnician => 'டெக்னீஷியன்';
+
+  @override
+  String get staffRoleTechnicianShort => 'டெக்னீஷியன்: பழுது வேலைகளை எடுத்து மாற்றலாம், செலவு சேர்க்கலாம், ஸ்டிக்கர் மீண்டும் அச்சிடலாம்.';
+
+  @override
+  String get makeTechnicianBody => 'அவர் பழுது வேலை மட்டும் செய்வார். வேறு என்ன செய்யலாம் என்பதை ‘யார் என்ன செய்யலாம்’ இல் நீங்கள் தேர்வு செய்யலாம்.';
+
+  @override
+  String get rolesOwnerLine => 'எல்லாம் செய்யலாம். இதை மாற்ற முடியாது.';
+
+  @override
+  String rolesCountOn(String count, String total) {
+    return '$total-இல் $count இயக்கத்தில்';
+  }
+
+  @override
+  String rolesPageTitle(String role) {
+    return '$role செய்யக்கூடியவை';
+  }
+
+  @override
+  String get rolesOnlyOwner => 'இவற்றை உரிமையாளர் மட்டுமே மாற்ற முடியும்.';
+
+  @override
+  String get rolesReset => 'தொடக்க நிலைக்கு மாற்று';
+
+  @override
+  String rolesResetAsk(String role) {
+    return '$role-க்கான எல்லா ஸ்விட்சையும் தொடக்க நிலைக்கு மாற்றவா?';
+  }
+
+  @override
+  String get permNotForYou => 'உங்கள் பங்கிற்கு இது அனுமதி இல்லை. உரிமையாளரிடம் கேளுங்கள்.';
+
+  @override
+  String get permGroupSales => 'விற்பனை & பில்';
+
+  @override
+  String get permGroupRepairs => 'பழுது';
+
+  @override
+  String get permGroupMobiles => 'மொபைல்கள்';
+
+  @override
+  String get permGroupStock => 'ஸ்டாக்';
+
+  @override
+  String get permGroupMoney => 'பணம்';
+
+  @override
+  String get permGroupStaff => 'பணியாளர்கள்';
+
+  @override
+  String get permGroupSettings => 'அமைப்புகள்';
+
+  @override
+  String get permBillMake => 'பில் போடலாம்';
+
+  @override
+  String get permBillMakeHelp => 'புதிய பில் போட்டு முடிக்கலாம்.';
+
+  @override
+  String get permBillDiscount => 'தள்ளுபடி தரலாம்';
+
+  @override
+  String get permBillDiscountHelp => 'பில் அல்லது ஒரு வரியில் பணம் குறைக்கலாம்.';
+
+  @override
+  String get permBillCancel => 'முடிந்த பில்லை ரத்து செய்யலாம்';
+
+  @override
+  String get permBillCancelHelp => 'பணம் திரும்பத் தரப்படும், போன்கள் ஸ்டாக்குக்குத் திரும்பும்.';
+
+  @override
+  String get permCollectDue => 'நிலுவைப் பணம் வசூலிக்கலாம்';
+
+  @override
+  String get permCollectDueHelp => 'பில் அல்லது பழுதில் இன்னும் தர வேண்டிய பணத்தை வாங்கலாம்.';
+
+  @override
+  String get permFinanceReceived => 'ஃபைனான்ஸ் பணம் வந்ததாகக் குறிக்கலாம்';
+
+  @override
+  String get permFinanceReceivedHelp => 'ஃபைனான்ஸ் நிறுவனம் தன் பங்கைக் கட்டியதாகச் சொல்லலாம்.';
+
+  @override
+  String get permWallet => 'வாலெட் பணம் சேர்க்க, செலவிட';
+
+  @override
+  String get permWalletHelp => 'வாடிக்கையாளர் பக்கத்தில் அவர் வாலெட்டில் பணம் சேர்க்கலாம் அல்லது எடுக்கலாம்.';
+
+  @override
+  String get permRepairTake => 'பழுது வேலை எடுத்து மாற்றலாம்';
+
+  @override
+  String get permRepairTakeHelp => 'பழுது வேலை போட்டு, நிலையை மாற்றி, திருப்பித் தரலாம்.';
+
+  @override
+  String get permRepairTechnician => 'வேலை யார் செய்வது என மாற்றலாம்';
+
+  @override
+  String get permRepairTechnicianHelp => 'பழுதுக்கு வேறு நபரையோ வெளி ஆளையோ தேர்வு செய்யலாம்.';
+
+  @override
+  String get permRepairBack => 'வேலையைப் பின்னுக்கு மாற்றலாம்';
+
+  @override
+  String get permRepairBackHelp => 'பழுதை முதல் படிக்குத் திரும்ப வைக்கலாம்.';
+
+  @override
+  String get permRepairCosts => 'திருப்பித் தந்த பின் செலவை மாற்றலாம்';
+
+  @override
+  String get permRepairCostsHelp => 'பழுதின் பாகம், கூலிச் செலவை எப்போதும் திருத்தலாம்.';
+
+  @override
+  String get permPhoneBuy => 'போன் வாங்கலாம்';
+
+  @override
+  String get permPhoneBuyHelp => 'வாடிக்கையாளரிடம் பழைய போன் வாங்கலாம்.';
+
+  @override
+  String get permPhonePrice => 'போனின் விற்பனை விலை வைக்கலாம்';
+
+  @override
+  String get permPhonePriceHelp => 'பழைய போன் என்ன விலைக்கு விற்கும் என முடிவு செய்யலாம்.';
+
+  @override
+  String get permSellersPay => 'விற்றவர்களுக்குத் தர வேண்டியதைப் பார்த்து கட்டலாம்';
+
+  @override
+  String get permSellersPayHelp => 'விற்றவர்களுக்குத் தர வேண்டியது, போன் பக்கத்திலிருந்து அவருக்குப் பணம் கட்டுவது.';
+
+  @override
+  String get permProductEdit => 'பொருள் சேர்க்க, மாற்ற';
+
+  @override
+  String get permProductEditHelp => 'பொருளைச் சேர்த்து விவரங்களை மாற்றலாம்.';
+
+  @override
+  String get permStockInCost => 'செலவுடன் ஸ்டாக் சேர்க்கலாம்';
+
+  @override
+  String get permStockInCostHelp => 'என்ன விலை, சப்ளையருக்கு எவ்வளவு கட்டியது என்பதுடன் ஸ்டாக் சேர்க்கலாம்.';
+
+  @override
+  String get permSuppliersHelp => 'சப்ளையர்களைத் திறக்கலாம்: வாங்கியதும் அவர்களுக்குத் தர வேண்டியதும்.';
+
+  @override
+  String get permDeleteRecords => 'பொருள், வாடிக்கையாளரை நீக்க அல்லது மறைக்க';
+
+  @override
+  String get permDeleteRecordsHelp => 'பொருளையோ வாடிக்கையாளரையோ பட்டியலிலிருந்து எடுக்கலாம்.';
+
+  @override
+  String get permImportContactsHelp => 'போன் தொடர்புகளிலிருந்து வாடிக்கையாளர்களைச் சேர்க்கலாம்.';
+
+  @override
+  String get permSeeCosts => 'அடக்க விலை, லாபம் பார்க்கலாம்';
+
+  @override
+  String get permSeeCostsHelp => 'கடை என்ன கொடுத்தது, என்ன சம்பாதிக்கிறது என்பதைக் காட்டும்.';
+
+  @override
+  String get permExpenseAdd => 'செலவு சேர்க்கலாம்';
+
+  @override
+  String get permExpenseAddHelp => 'செலவழித்த பணத்தை எழுதலாம்.';
+
+  @override
+  String get permExpenseEdit => 'செலவை மாற்ற அல்லது நீக்க';
+
+  @override
+  String get permExpenseEditHelp => 'சேமித்த பின் செலவை மாற்றலாம் அல்லது நீக்கலாம்.';
+
+  @override
+  String get permOutsideLabourHelp => 'வெளி ஆட்களைத் திறந்து அவர்களுக்குப் பணம் கட்டலாம்.';
+
+  @override
+  String get permReportsHelp => 'அறிக்கைகளைத் திறக்கலாம்: வசூல், லாபம், ஏற்றுமதி.';
+
+  @override
+  String get permHomeMoney => 'முகப்பில் பணம்';
+
+  @override
+  String get permHomeMoneyHelp => 'முகப்பிலும் உதவியாளரிலும் நிலுவைகள், காத்திருக்கும் பில்கள், கடை தர வேண்டியவை.';
+
+  @override
+  String get permAttendanceAll => 'எல்லோரின் வருகை';
+
+  @override
+  String get permAttendanceAllHelp => 'எல்லோரின் வருகையைப் பார்த்து, விடுப்பு குறித்து, பஞ்ச் சேர்க்கலாம்.';
+
+  @override
+  String get permSalary => 'சம்பளம் கொடுக்கலாம்';
+
+  @override
+  String get permSalaryHelp => 'சம்பளம் வைத்து, முன்பணம் தந்து, மாதச் சம்பளம் கொடுக்கலாம்.';
+
+  @override
+  String get permRatings => 'மதிப்பீடுகள், பரிசுகள்';
+
+  @override
+  String get permRatingsHelp => 'மதிப்பீடுகளைத் திறந்து பரிசுப் பணம் கொடுக்கலாம்.';
+
+  @override
+  String get permTasksGive => 'வேலைகள் கொடுக்கலாம்';
+
+  @override
+  String get permTasksGiveHelp => 'வேலைகளை எழுதி மற்றவர்களுக்குக் கொடுக்கலாம்.';
+
+  @override
+  String get permStaffManage => 'ஆட்களைச் சேர்க்க அல்லது நீக்க';
+
+  @override
+  String get permStaffManageHelp => 'பணியாளர்களைத் திறக்கலாம்: அழைக்க, நீக்க, பங்கை மாற்ற. ஒருவரை நிர்வாகி ஆக்க உரிமையாளர் அல்லது நிர்வாகி மட்டுமே முடியும்.';
+
+  @override
+  String get permSettingsHelp => 'அமைப்புகளைத் திறக்கலாம்: கடை விவரம், மொழி, தள்ளுபடி, புள்ளிகள், கார்டு கட்டணம், அச்சுப்பொறி.';
+
+  @override
+  String get permLabelsHelp => 'லேபிள்களைத் திறந்து ஸ்டிக்கர் மீண்டும் அச்சிடலாம்.';
 }

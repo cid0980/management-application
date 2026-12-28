@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../data/last_payment_method.dart';
 import '../../widgets/plain_notes.dart';
@@ -102,6 +103,8 @@ Future<ServiceOrder?> openServiceSheet(
   String? draft,
   String enquiryId = '',
 }) async {
+  // Taking repairs is a role switch (permissions.dart).
+  if (!mayOrSay(context, Perm.repairTake)) return null;
   final service = context.read<ServiceRepository>();
   final customers = context.read<CustomerRepository>();
   final settings = context.read<SettingsRepository>();

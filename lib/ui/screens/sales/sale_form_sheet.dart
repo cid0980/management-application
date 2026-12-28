@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import '../../widgets/search_dropdown.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/plain_notes.dart';
@@ -100,6 +101,8 @@ Future<Sale?> openSaleSheet(
   String initialPhone = '',
   String initialName = '',
 }) async {
+  // Making bills is a role switch (permissions.dart).
+  if (!mayOrSay(context, Perm.billMake)) return null;
   final sales = context.read<SalesRepository>();
   final stock = context.read<SecondHandRepository>();
   final productsRepo = context.read<ProductRepository>();
@@ -2589,6 +2592,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// reason, and the person who gave it kept (B8). One kind at a time: the
   /// one picked takes the other's place. Closed, nothing changes.
   Future<void> _askDiscount() async {
+    if (!mayOrSay(context, Perm.billDiscount)) return;
     // A whole-bill discount stands in for the group's percent, so the most
     // it can be is what the lines come to without it.
     num totalWith(String? type) => billTotals([
@@ -3696,6 +3700,7 @@ class _EditLineSheetState extends State<_EditLineSheet> {
                 errorText: _qtyError,
               ),
             ),
+          if (canDo(context, Perm.billDiscount))
           TextField(
             key: const Key('line-edit-discount'),
             controller: _discount,
@@ -3877,6 +3882,7 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
               errorText: _qtyError,
             ),
           ),
+          if (canDo(context, Perm.billDiscount))
           TextField(
             textInputAction: TextInputAction.next,
             key: const Key('line-discount'),

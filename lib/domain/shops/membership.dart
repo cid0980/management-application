@@ -16,12 +16,15 @@ library;
 import '../common/email.dart';
 import '../common/dates.dart';
 
-/// The role inside one shop. The same two the app has always had.
-enum ShopRole { admin, staff }
+/// The role inside one shop. Admin and staff are the two the app has always
+/// had; technician was added with the role switches (owner, 2026-12-28).
+/// What each role may do is in permissions.dart.
+enum ShopRole { admin, staff, technician }
 
 const Map<ShopRole, String> kShopRoleLabels = {
   ShopRole.admin: 'Owner / admin',
   ShopRole.staff: 'Staff',
+  ShopRole.technician: 'Technician',
 };
 
 /// Read a stored role.
@@ -29,8 +32,11 @@ const Map<ShopRole, String> kShopRoleLabels = {
 /// Anything unrecognised reads as **staff**, which is the reading that grants
 /// least. A corrupt or future role value must never quietly hand somebody
 /// admin over a shop's takings.
-ShopRole roleFrom(Object? raw) =>
-    raw?.toString() == 'admin' ? ShopRole.admin : ShopRole.staff;
+ShopRole roleFrom(Object? raw) => switch (raw?.toString()) {
+  'admin' => ShopRole.admin,
+  'technician' => ShopRole.technician,
+  _ => ShopRole.staff,
+};
 
 /// Someone who has left the shop (removed, or deleted their own account).
 /// Only what the owner needs to open their month again and settle their pay.
@@ -193,12 +199,23 @@ const Map<MembershipRefusal, String> kMembershipMessages = {
 };
 
 /// Whether [actor] may invite somebody at [email].
+///
+/// [canManage] is the actor's "Add or remove people" switch; left out, it is
+/// whether they are an admin (as before the switches). [role] is the role
+/// being given: only the owner or an admin makes somebody an admin.
 MembershipRefusal? inviteBlockFor({
   required ShopMember? actor,
   required String email,
   required Iterable<ShopMember> existing,
+  bool? canManage,
+  ShopRole role = ShopRole.staff,
 }) {
-  if (actor == null || !actor.isAdmin) return MembershipRefusal.adminOnly;
+  if (actor == null || !(canManage ?? actor.isAdmin)) {
+    return MembershipRefusal.adminOnly;
+  }
+  if (role == ShopRole.admin && !actor.isAdmin && !actor.isOwner) {
+    return MembershipRefusal.adminOnly;
+  }
   if (!looksLikeEmail(email)) return MembershipRefusal.notAnEmail;
   final key = email.trim().toLowerCase();
   if (existing.any((m) => m.email == key)) {
@@ -212,9 +229,16 @@ MembershipRefusal? removeBlockFor({
   required ShopMember? actor,
   required ShopMember target,
   required Iterable<ShopMember> allMembers,
+  bool? canManage,
 }) {
-  if (actor == null || !actor.isAdmin) return MembershipRefusal.adminOnly;
+  if (actor == null || !(canManage ?? actor.isAdmin)) {
+    return MembershipRefusal.adminOnly;
+  }
   if (target.isOwner) return MembershipRefusal.cannotChangeOwner;
+  // Somebody who is not an admin cannot take an admin off the shop.
+  if (target.isAdmin && !actor.isAdmin && !actor.isOwner) {
+    return MembershipRefusal.adminOnly;
+  }
   if (target.isAdmin && _adminCount(allMembers) <= 1) {
     return MembershipRefusal.lastAdmin;
   }
@@ -258,12 +282,21 @@ MembershipRefusal? roleChangeBlockFor({
   required ShopMember target,
   required ShopRole role,
   required Iterable<ShopMember> allMembers,
+  bool? canManage,
 }) {
-  if (actor == null || !actor.isAdmin) return MembershipRefusal.adminOnly;
+  if (actor == null || !(canManage ?? actor.isAdmin)) {
+    return MembershipRefusal.adminOnly;
+  }
   if (target.isOwner) return MembershipRefusal.cannotChangeOwner;
+  // Only the owner or an admin makes or unmakes an admin, so a switch can
+  // never let somebody give themselves or anyone else more than they have.
+  final actorIsAdmin = actor.isAdmin || actor.isOwner;
+  if ((role == ShopRole.admin || target.isAdmin) && !actorIsAdmin) {
+    return MembershipRefusal.adminOnly;
+  }
   // Demoting the only remaining admin is the same problem as removing them.
   if (target.isAdmin &&
-      role == ShopRole.staff &&
+      role != ShopRole.admin &&
       _adminCount(allMembers) <= 1) {
     return MembershipRefusal.lastAdmin;
   }

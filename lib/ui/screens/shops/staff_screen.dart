@@ -1,3 +1,6 @@
+import 'role_switches_screen.dart' show oldStaffSeeCosts, rolePagePath;
+import '../../../app/nav.dart' show openPage;
+import '../../../domain/shops/permissions.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/rise_in.dart';
@@ -225,13 +228,14 @@ class StaffScreen extends StatelessWidget {
                               shopId: shopId,
                               email: invite.email,
                               actor: me,
+                              canManage: context.read<AuthState>().can(Perm.staffManage),
                             );
                             if (context.mounted) _say(context, result);
                           },
                         ),
                       ),
                     ),
-                if (auth.isAdmin)
+                if (auth.can(Perm.staffManage))
                   _FormerStaff(shopId: shopId, shops: shops, members: members),
               ]),
             );
@@ -294,9 +298,11 @@ class StaffScreen extends StatelessWidget {
               // guess before sending the invite.
               Text(
                 key: const Key('invite-role-help'),
-                role == ShopRole.admin
-                    ? context.l10n.staffRoleAdminShort
-                    : context.l10n.staffRoleStaffShort,
+                switch (role) {
+                  ShopRole.admin => context.l10n.staffRoleAdminShort,
+                  ShopRole.staff => context.l10n.staffRoleStaffShort,
+                  ShopRole.technician => context.l10n.staffRoleTechnicianShort,
+                },
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               if (pay != null) ...[
@@ -343,6 +349,7 @@ class StaffScreen extends StatelessWidget {
               onPressed: () {
                 final block = inviteBlockFor(
                   actor: me,
+                  canManage: context.read<AuthState>().can(Perm.staffManage),
                   email: controller.text,
                   existing: members,
                 );
@@ -390,6 +397,7 @@ class StaffScreen extends StatelessWidget {
         email: controller.text,
         role: role,
         actor: me,
+        canManage: context.read<AuthState>().can(Perm.staffManage),
         existing: members,
         pay: rate,
       ),
@@ -410,6 +418,7 @@ class StaffScreen extends StatelessWidget {
 String roleLabel(BuildContext context, ShopRole role) => switch (role) {
   ShopRole.admin => context.l10n.roleAdmin,
   ShopRole.staff => context.l10n.roleStaff,
+  ShopRole.technician => context.l10n.roleTechnician,
 };
 
 /// The pay side of the staff page: there only while attendance is on and the
@@ -452,8 +461,10 @@ void _say(BuildContext context, MemberResult result, {String? okMessage}) {
   );
 }
 
-/// Two kinds of people, what each can do, and where to change it. The page
-/// used to start with a bare list, so nobody knew what "Admin" meant.
+/// The roles, what each can do, and where to change it. The page used to
+/// start with a bare list, so nobody knew what "Admin" meant. Since the role
+/// switches (owner, 2026-12-28) each role is a row the owner taps to open
+/// its switches; the owner's own row is locked.
 class _RolesCard extends StatelessWidget {
   const _RolesCard();
 
@@ -461,28 +472,49 @@ class _RolesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    Widget row(IconData icon, String title, String body) => Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Row(
-        children: [
-          Icon(icon, size: 22, color: theme.colorScheme.primary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                HelpTitle(
-                  text: title,
-                  help: body,
-                  style: theme.textTheme.titleSmall,
-                  size: 20,
-                  beside: true,
+    final auth = context.watch<AuthState>();
+    final old = oldStaffSeeCosts(context);
+    final total = Perm.values.length;
+    Widget row(IconData icon, String title, String body, {ShopRole? opens}) {
+      final tappable = opens != null && auth.isOwner;
+      return InkWell(
+        key: opens == null ? null : Key('roles-open-${opens.name}'),
+        borderRadius: BorderRadius.circular(10),
+        onTap: tappable ? () => openPage(context, rolePagePath(opens)) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Icon(icon, size: 22, color: theme.colorScheme.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleSmall),
+                    Text(
+                      body,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: GreenWhite.inkMuted,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              if (opens == null)
+                const Icon(SolarIconsOutline.lock, size: 18)
+              else if (tappable)
+                const Icon(SolarIconsOutline.altArrowRight),
+            ],
           ),
-        ],
-      ),
+        ),
+      );
+    }
+
+    String count(ShopRole r) => l10n.rolesCountOn(
+      '${auth.roles.countOn(r, staffSeeCosts: old)}',
+      '$total',
     );
     return Container(
       key: const Key('staff-roles-card'),
@@ -510,15 +542,25 @@ class _RolesCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 4),
+          row(SolarIconsOutline.shop, l10n.owner, l10n.rolesOwnerLine),
           row(
             SolarIconsOutline.shieldUser,
             l10n.roleAdmin,
-            l10n.staffRoleAdminLong,
+            count(ShopRole.admin),
+            opens: ShopRole.admin,
           ),
           row(
             SolarIconsOutline.userId,
             l10n.roleStaff,
-            l10n.staffRoleStaffLong,
+            count(ShopRole.staff),
+            opens: ShopRole.staff,
+          ),
+          row(
+            SolarIconsOutline.sledgehammer,
+            l10n.roleTechnician,
+            count(ShopRole.technician),
+            opens: ShopRole.technician,
           ),
         ],
       ),
@@ -708,6 +750,7 @@ class _MemberCard extends StatelessWidget {
                         builder: (_) {
                           final block = roleChangeBlockFor(
                             actor: me,
+                            canManage: context.read<AuthState>().can(Perm.staffManage),
                             target: member,
                             role: role,
                             allMembers: members,
@@ -738,6 +781,7 @@ class _MemberCard extends StatelessWidget {
                     builder: (_) {
                       final block = removeBlockFor(
                         actor: me,
+                        canManage: context.read<AuthState>().can(Perm.staffManage),
                         target: member,
                         allMembers: members,
                       );
@@ -812,9 +856,7 @@ class _MemberCard extends StatelessWidget {
       return;
     }
     if (choice.startsWith('role:')) {
-      final role = choice == 'role:${ShopRole.admin.name}'
-          ? ShopRole.admin
-          : ShopRole.staff;
+      final role = roleFrom(choice.substring('role:'.length));
       // One tap changed what somebody can see. Asked first (report 2 #7).
       final sure = await confirmSheet(
         context,
@@ -822,9 +864,11 @@ class _MemberCard extends StatelessWidget {
           member.label,
           roleLabel(context, role).toLowerCase(),
         ),
-        body: role == ShopRole.admin
-            ? context.l10n.makeAdminBody
-            : context.l10n.makeStaffBody,
+        body: switch (role) {
+          ShopRole.admin => context.l10n.makeAdminBody,
+          ShopRole.staff => context.l10n.makeStaffBody,
+          ShopRole.technician => context.l10n.makeTechnicianBody,
+        },
         yes: context.l10n.changeRole,
         no: context.l10n.keep,
       );
@@ -836,6 +880,7 @@ class _MemberCard extends StatelessWidget {
           target: member,
           role: role,
           actor: me,
+          canManage: context.read<AuthState>().can(Perm.staffManage),
           allMembers: members,
         ),
       );
@@ -875,6 +920,7 @@ class _MemberCard extends StatelessWidget {
         shopId: shopId,
         target: member,
         actor: me,
+        canManage: context.read<AuthState>().can(Perm.staffManage),
         allMembers: members,
       ),
     );

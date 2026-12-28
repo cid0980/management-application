@@ -1,3 +1,6 @@
+import '../domain/shops/membership.dart' show roleFrom;
+import '../ui/screens/shops/role_switches_screen.dart';
+import '../domain/shops/permissions.dart';
 import 'package:flutter/material.dart';
 
 import '../ui/widgets/keep_place.dart';
@@ -67,15 +70,30 @@ const Set<String> _publicPrefixes = {'/login', '/setup', '/scan', '/rate'};
 bool _isPublic(String location) =>
     _publicPrefixes.any((p) => location == p || location.startsWith('$p/'));
 
-/// Admin-only areas. A staff member who follows a link into one is put back on
-/// the dashboard rather than shown an empty page.
-bool _isAdminOnly(String location) =>
-    location.startsWith('/admin') ||
-    location.startsWith('/reports') ||
-    location.startsWith('/suppliers') ||
-    location.startsWith('/outside-labour') ||
-    // What the shop paid for each phone: Home says "owner only".
-    location.startsWith('/owed-to-sellers');
+/// The switch an area needs (permissions.dart), or null when everybody may
+/// open it. Somebody whose role has it off and follows a link into it is put
+/// back on the dashboard rather than shown an empty page.
+Perm? routePerm(String location) {
+  bool at(String p) => location == p || location.startsWith('$p/');
+  if (at('/admin/labels')) return Perm.labels;
+  if (at('/admin/staff')) return Perm.staffManage;
+  if (at('/admin/ratings')) return Perm.ratings;
+  if (at('/admin/tasks')) return Perm.tasksGive;
+  if (at('/admin/import-contacts')) return Perm.importContacts;
+  if (location.startsWith('/admin')) return Perm.settings;
+  if (at('/reports')) return Perm.reports;
+  if (at('/suppliers')) return Perm.suppliers;
+  if (at('/outside-labour')) return Perm.outsideLabour;
+  // What the shop paid for each phone: Home says "owner only".
+  if (at('/owed-to-sellers')) return Perm.sellersPay;
+  return null;
+}
+
+/// Whether somebody who may do what [can] says may open [location].
+bool routeAllowed(String location, bool Function(Perm) can) {
+  final p = routePerm(location);
+  return p == null || can(p);
+}
 
 GoRouter buildRouter(AuthState auth) {
   return GoRouter(
@@ -114,7 +132,7 @@ GoRouter buildRouter(AuthState auth) {
       if (location == '/login' || location == '/' || location == '/shop/new') {
         return '/dashboard';
       }
-      if (_isAdminOnly(location) && !auth.isAdmin) return '/dashboard';
+      if (!routeAllowed(location, auth.can)) return '/dashboard';
       return null;
     },
     routes: [
@@ -292,6 +310,18 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/admin/staff',
             pageBuilder: (_, s) => _page(s, const StaffScreen()),
+            routes: [
+              // One role's switches (owner, 2026-12-28).
+              GoRoute(
+                path: 'roles/:role',
+                pageBuilder: (_, s) => _page(
+                  s,
+                  RoleSwitchesScreen(
+                    role: roleFrom(s.pathParameters['role']),
+                  ),
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: '/admin/ratings',

@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -41,7 +42,7 @@ class FinanceToReceiveCard extends StatelessWidget {
 
   bool _isAdmin(BuildContext context) {
     try {
-      return context.read<AuthState>().isAdmin;
+      return context.read<AuthState>().can(Perm.financeReceived);
     } on ProviderNotFoundException {
       return false;
     }

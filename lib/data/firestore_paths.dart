@@ -60,6 +60,11 @@ const String kRatings = 'ratings';
 /// The collection names under a shop, named once so a typo cannot quietly
 /// create a second, empty collection.
 const String kMembers = 'members';
+
+/// What each role may do: one document, `roles/current` (permissions.dart).
+/// Read by every member, written only by the owner (firestore.rules).
+const String kRoles = 'roles';
+const String kRolesDoc = 'current';
 const String kInvites = 'invites';
 
 /// Who has left the shop: name and dates, kept so the owner can still open
@@ -191,6 +196,9 @@ class ShopScope {
   /// shared.
   DocumentReference<Map<String, dynamic>> counter(String name) =>
       doc(kCounters, name);
+
+  /// The owner's role switches (permissions.dart).
+  DocumentReference<Map<String, dynamic>> get roles => doc(kRoles, kRolesDoc);
 
   /// This shop's vocabulary, checklist and print server.
   DocumentReference<Map<String, dynamic>> get settings =>

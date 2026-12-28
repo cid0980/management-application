@@ -95,7 +95,7 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
     return [
       ShopMember(
         uid: me.uid,
-        role: me.isAdmin ? ShopRole.admin : ShopRole.staff,
+        role: me.shopRole,
         email: me.email,
         name: me.name,
       ),

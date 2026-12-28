@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -41,7 +42,7 @@ Future<void> collectOldestFirst(
   final messenger = ScaffoldMessenger.of(context);
   bool isAdmin;
   try {
-    isAdmin = context.read<AuthState>().isAdmin;
+    isAdmin = context.read<AuthState>().can(Perm.collectDue);
   } on ProviderNotFoundException {
     isAdmin = false;
   }

@@ -1,3 +1,5 @@
+import '../../domain/shops/permissions.dart';
+import '../screens/shops/staff_screen.dart' show roleLabel;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -85,7 +87,7 @@ class MyDayCard extends StatelessWidget {
                         if (auth.shopName != null) auth.shopName!,
                         // In the shop's language, not "admin" (#43).
                         if (user != null)
-                          user.isAdmin ? l10n.roleAdmin : l10n.roleStaff,
+                          roleLabel(context, user.shopRole),
                       ].where((p) => p.isNotEmpty).join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -116,12 +118,14 @@ class MyDayCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header,
-          if (user != null && !user.isAdmin) ...[
+          if (user != null && !auth.can(Perm.attendanceAll)) ...[
             if (attendance != null) ...[line, const PunchCard(inline: true)],
             line,
             _StaffFigures(uid: user.uid),
           ],
-          if (user != null && user.isAdmin && attendance != null) ...[
+          if (user != null &&
+              auth.can(Perm.attendanceAll) &&
+              attendance != null) ...[
             line,
             _WhoIsIn(repo: attendance, myUid: user.uid),
           ],

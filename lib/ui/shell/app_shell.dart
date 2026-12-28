@@ -17,11 +17,14 @@ import 'package:provider/provider.dart';
 
 import '../../app/auth_state.dart';
 import '../../app/nav.dart';
+import '../../app/router.dart' show routeAllowed;
+import '../../domain/shops/permissions.dart';
 import '../../data/demo_stores.dart' show TourSandbox;
 import '../../data/recent_records.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/search/global_search.dart' show isRecordPage;
 import '../screens/settings/settings_screen.dart' show settingsTitleFor;
+import '../screens/shops/role_switches_screen.dart' show rolePageTitle;
 import '../theme/form_look.dart';
 import '../theme/green_white.dart';
 import '../tour/app_tour.dart';
@@ -139,16 +142,16 @@ class AppShell extends StatelessWidget {
     GoRouterState.of(context);
     final location = currentUri(GoRouter.of(context)).path;
     _remember(context, location);
-    // Made staff while an admin page is open (even one opened on top of
-    // another): it closes at once, home (fix prompt 108, A8).
-    if (!isAdmin &&
-        (location.startsWith('/admin') || location.startsWith('/reports'))) {
+    // Made staff, or a switch turned off, while that page is open (even one
+    // opened on top of another): it closes at once, home (fix prompt 108,
+    // A8).
+    if (!routeAllowed(location, auth.can)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) GoRouter.of(context).go('/dashboard');
       });
     }
     final items = kNavItems
-        .where((i) => i.visibleTo(isAdmin: isAdmin))
+        .where((i) => i.visibleWith(auth.can))
         .toList();
     final current = items.where((i) => _isActive(location, i.path)).toList();
     // A bottom-bar tab is called what its tab says (Mobiles, Repairs), so
@@ -158,7 +161,8 @@ class AppShell extends StatelessWidget {
         ? context.l10n.tabMore
         : location == kProfilePath
         ? context.l10n.profileTitle
-        : settingsTitleFor(context, location) ??
+        : rolePageTitle(context, location) ??
+              settingsTitleFor(context, location) ??
               (tab.isNotEmpty
                   ? tab.first.labelIn(context.l10n)
                   : current.isEmpty
@@ -326,7 +330,7 @@ class AppShell extends StatelessWidget {
                         // Add task stood over the + and the last job's
                         // Done (owner, 2026-12-22). Only the owner adds
                         // tasks; a staff member's My Tasks keeps the menu.
-                        '/admin/tasks' when isAdmin => QuickAction.task,
+                        '/admin/tasks' when auth.can(Perm.tasksGive) => QuickAction.task,
                         _ => null,
                       },
                     ),

@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -16,14 +17,14 @@ List<(String, IconData, String)> pagesFor(BuildContext context, String query) {
   final q = query.trim().toLowerCase();
   if (q.length < 2) return const [];
   final l10n = context.l10n;
-  final isAdmin = _isAdmin(context);
+  final isAdmin = _can(context, Perm.settings);
   bool hit(String title, [String english = '', String words = '']) =>
       title.toLowerCase().contains(q) ||
       english.toLowerCase().contains(q) ||
       words.split(' ').any((w) => w.isNotEmpty && w.startsWith(q));
   final out = <(String, IconData, String)>[
     for (final item in kNavItems)
-      if (item.visibleTo(isAdmin: isAdmin) &&
+      if (item.visibleWith((p) => _can(context, p)) &&
           (item.path != '/my-wallet' || rewardsEverSet(context)) &&
           hit(item.labelIn(l10n), item.label, _navWords[item.path] ?? ''))
         (item.labelIn(l10n), item.icon, item.path),
@@ -76,9 +77,9 @@ const _settingsWords = {
   SettingsPage.ratingRewards: 'staff reward star rating bonus incentive',
 };
 
-bool _isAdmin(BuildContext context) {
+bool _can(BuildContext context, Perm p) {
   try {
-    return Provider.of<AuthState>(context, listen: false).isAdmin;
+    return Provider.of<AuthState>(context, listen: false).can(p);
   } on ProviderNotFoundException {
     return false;
   }
