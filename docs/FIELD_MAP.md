@@ -110,6 +110,7 @@ Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
 | Photos added from the details page | `photos` | details | OK P1: into the first empty slot; photos past six kept by the form; count is photos, not slots |
 | Repair lines | `repairs` | details | OK P2: a list; a line from a job opens `/service/<job>`. P9: every linked job is costed and shown, not only the newest |
 | Laptop check locks | `locks` | details (red line) | OK P7 |
+| Screen lock and code (28 Dec) | `lockType` (None, PIN, Pattern, Password; None on old records), `lockValue` (empty for None) | Condition step (loads back on edit, kept in the draft), details Lock row (code hidden until Show, owner and staff), the repair job made by Send to repair | OK; filled from the repair when a repair customer's phone is bought; never on the label, declaration, bill or search |
 | Sold: buyer, bill, date | `soldAt`, `soldPrice`, `saleId`, `buyerName`, `buyerPhone`, `buyerCustomerId` (written by the bill) | details "Sold" (opens the customer and the bill) | OK P3, S9 |
 | Bought in by | `addedByName` | details (seller section) | OK P11 |
 | Supplier | `supplier` | details (opens `/suppliers/<name>`) | OK P10 |

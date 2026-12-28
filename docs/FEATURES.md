@@ -95,6 +95,12 @@ The owner can choose if staff see cost prices and profit. It is off at first.
 - **IMEI:** scan it, read it from the screen, or type it. The app finds the
   model from the IMEI.
 - **Condition:** a checklist. The grade comes from it.
+- **Phone lock** (28 Dec), on the Condition step above "Check the phone":
+  None, PIN, Pattern or Password. A PIN or password is typed (number keys
+  for a PIN), a pattern is drawn. The code can stay empty. The phone's page
+  has a Lock row; the code stays hidden until Show. It goes to the repair
+  job when the phone is sent to repair, comes from the repair when a repair
+  customer's phone is bought, and is never printed.
 - **Money:** price, paid now (cash, UPI, or split between the two), pay the
   rest later. Repairs and other costs sit in the profit card, as a sum down to
   the profit. It also shows what the same model was bought and sold for before.
@@ -668,6 +674,7 @@ These follow the boards the owner picked on 17 December.
 | 22 Dec | The assistant: a movable round button with today's messages in plain sentences, tappable names, and a button on each |
 | 23 Dec | The assistant's new look: line above the button, grouped chat-bubble messages, the person inside the same sheet, swipe to hide until tomorrow |
 | 24 Dec | A phone that came in for an enquiry: notification to owner and staff, and a Call card in the assistant |
+| 28 Dec | Buy phone asks how the phone is locked (None, PIN, Pattern, Password) and keeps the code |
 
 Every change, with its date: `git log`.
 

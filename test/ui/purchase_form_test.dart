@@ -2395,6 +2395,80 @@ void main() {
       expect(store.devices.single.batteryHealth, 88);
     });
 
+    // Owner, 2026-12-28: "need password option. To store pin, pattern
+    // password and none."
+    testWidgets('the phone lock: None to start, a PIN typed is saved, opens '
+        'again on edit, and another lock clears the old code', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await step(tester, 2);
+      // Four choices, None picked, no code box yet.
+      for (final l in ['None', 'PIN', 'Pattern', 'Password']) {
+        expect(find.byKey(Key('option-purchase-lock-$l')), findsOneWidget);
+      }
+      expect(find.byKey(const Key('purchase-lockValue')), findsNothing);
+      await tapKey(tester, 'option-purchase-lock-PIN');
+      await fill(tester, 'lockValue', '4821');
+      await tapText(tester, 'Save');
+      await tester.pumpAndSettle();
+      final saved = store.devices.single;
+      expect(saved.lockType, 'PIN');
+      expect(saved.lockValue, '4821');
+
+      await tester.pumpWidget(const SizedBox());
+      final again = await pumpForm(
+        tester,
+        seed: [saved],
+        home: PurchaseForm(existing: saved),
+      );
+      await step(tester, 2);
+      final box = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(const Key('purchase-lockValue')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(box.controller.text, '4821');
+      // A pattern is drawn, not typed: the box goes, the button comes.
+      await tapKey(tester, 'option-purchase-lock-Pattern');
+      expect(find.byKey(const Key('purchase-lockValue')), findsNothing);
+      expect(find.byKey(const Key('purchase-pattern-open')), findsOneWidget);
+      await tapKey(tester, 'option-purchase-lock-None');
+      await tapText(tester, 'Save');
+      await tester.pumpAndSettle();
+      final cleared = again.byId(saved.id)!;
+      expect(cleared.lockType, 'None');
+      expect(cleared.lockValue, '');
+    });
+
+    testWidgets('a phone sent to repair takes its lock to the job', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await fillValid(tester);
+      await step(tester, 2);
+      await tapKey(tester, 'option-purchase-lock-Password');
+      await fill(tester, 'lockValue', 'ravi2026');
+      await tapText(tester, 'Send to repair after saving');
+      await tapText(tester, 'Save');
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>).value.startsWith(
+                    'option-stock-complaint-',
+                  ),
+            )
+            .first,
+      );
+      await tester.tap(find.byKey(const Key('stock-send')));
+      await tester.pumpAndSettle();
+      final job = lastService.orders.single;
+      expect(job.lockType, 'Password');
+      expect(job.lockValue, 'ravi2026');
+    });
+
     testWidgets('brand, RAM and storage are one tap', (tester) async {
       await pumpForm(tester);
       await step(tester, 1);

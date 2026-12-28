@@ -210,6 +210,35 @@ void main() {
     });
   });
 
+  group('screen lock (owner, 2026-12-28)', () {
+    test('round-trips; an old record is None with no code', () {
+      const d = SecondHandDevice(
+        id: 'x',
+        brand: 'Apple',
+        model: 'iPhone 13',
+        lockType: 'Pattern',
+        lockValue: '1-2-3-6-9',
+      );
+      final back = SecondHandDevice.fromMap('x', d.toMap());
+      expect(back.lockType, 'Pattern');
+      expect(back.lockValue, '1-2-3-6-9');
+      final old = SecondHandDevice.fromMap('x', const {});
+      expect(old.lockType, kScreenLockNone);
+      expect(old.lockValue, '');
+    });
+
+    test('None keeps no code, so a cleared lock is written empty', () {
+      const d = SecondHandDevice(
+        id: 'x',
+        brand: 'Apple',
+        model: 'iPhone 13',
+        lockValue: '4821',
+      );
+      expect(d.toMap()['lockType'], 'None');
+      expect(d.toMap()['lockValue'], '');
+    });
+  });
+
   group('sold on a bill, locks, photos (P1, P3, P7)', () {
     test('the bill, the buyer and the locks round-trip; old records have '
         'none', () {

@@ -52,6 +52,10 @@ Future<ServiceOrder?> sendStockToRepair(
         brand: device.brand,
         model: device.model,
         imei: device.imei,
+        // How it is locked, from when it was bought: the technician needs
+        // it to open the phone.
+        lockType: device.lockType,
+        lockValue: device.lockValue,
         // Bought dead: the job says so, and asks for what is missing before
         // it is marked Ready.
         condition: isUntestable(device.cameIn) ? device.cameIn : '',

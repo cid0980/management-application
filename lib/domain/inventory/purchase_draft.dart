@@ -98,6 +98,7 @@ bool hasPurchaseWork(Map<String, Object?> values) => !FormDraft(
       'imei2',
       'serial',
       'batteryHealth',
+      'lockValue',
       'conditionAnswers',
       'gradeOverride',
       'purchasePrice',

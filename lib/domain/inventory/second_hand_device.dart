@@ -35,6 +35,24 @@ const List<String> kLockTypes = [
   'Other',
 ];
 
+/// The screen locks the second-hand form asks about (owner, 2026-12-28: "pin,
+/// pattern, password and none"). The repair form keeps the shop's longer
+/// list; these four are fixed, so a staff member has four taps, not a menu.
+const String kScreenLockNone = 'None';
+const List<String> kScreenLocks = [
+  kScreenLockNone,
+  'PIN',
+  'Pattern',
+  'Password',
+];
+
+/// A stored lock as one of [kScreenLocks]: empty or missing is None. Any
+/// other word (from a newer app) is kept as it is, so it is not lost.
+String screenLockOf(Object? raw) {
+  final s = raw is String ? raw.trim() : '';
+  return s.isEmpty ? kScreenLockNone : s;
+}
+
 /// The photo slots, in the order they are taken and stored. Only the front is
 /// required.
 const List<String> kPhotoSlots = [
@@ -67,6 +85,8 @@ class SecondHandDevice {
     this.grade,
     this.gradeOverridden = false,
     this.batteryHealth,
+    this.lockType = kScreenLockNone,
+    this.lockValue = '',
     this.conditionAnswers = const {},
     this.repairs = const [],
     this.purchasePrice = 0,
@@ -138,6 +158,16 @@ class SecondHandDevice {
   /// Battery health as the phone reports it, 0–100 (Settings → Battery on
   /// an iPhone; a diagnostics app on Android). Null when not checked.
   final int? batteryHealth;
+
+  /// How the phone's screen is locked, one of [kScreenLocks] (owner,
+  /// 2026-12-28): staff need the code to open and test it. 'None' on
+  /// records from before it was asked.
+  final String lockType;
+
+  /// The PIN or password typed, or a pattern as PatternLock.format keeps
+  /// it. Empty for None, and when the seller would not say. Shown behind a
+  /// Show tap, never printed and never searched.
+  final String lockValue;
 
   /// A human set the grade rather than the checklist computing it. Kept so the
   /// record shows which, and so reopening the form does not silently
@@ -399,6 +429,8 @@ class SecondHandDevice {
     String? grade,
     bool? gradeOverridden,
     int? batteryHealth,
+    String? lockType,
+    String? lockValue,
     Map<String, bool?>? conditionAnswers,
     List<RepairCost>? repairs,
     num? purchasePrice,
@@ -455,6 +487,8 @@ class SecondHandDevice {
       grade: grade ?? this.grade,
       gradeOverridden: gradeOverridden ?? this.gradeOverridden,
       batteryHealth: batteryHealth ?? this.batteryHealth,
+      lockType: lockType ?? this.lockType,
+      lockValue: lockValue ?? this.lockValue,
       conditionAnswers: conditionAnswers ?? this.conditionAnswers,
       repairs: repairs ?? this.repairs,
       purchasePrice: purchasePrice ?? this.purchasePrice,
@@ -519,6 +553,8 @@ class SecondHandDevice {
       grade: map['grade'] as String?,
       gradeOverridden: map['gradeOverridden'] == true,
       batteryHealth: batteryPercent(map['batteryHealth']),
+      lockType: screenLockOf(map['lockType']),
+      lockValue: _str(map['lockValue']),
       conditionAnswers: _answers(map['conditionAnswers'] ?? map['condition']),
       repairs: _repairs(map['repairs']),
       purchasePrice: asAmount(map['purchasePrice']),
@@ -593,6 +629,8 @@ class SecondHandDevice {
     'status': status,
     'grade': grade,
     'batteryHealth': batteryHealth,
+    'lockType': lockType,
+    'lockValue': lockType == kScreenLockNone ? '' : lockValue,
     'gradeOverridden': gradeOverridden,
     'conditionAnswers': conditionAnswers,
     'repairs': [for (final r in repairs) r.toMap()],

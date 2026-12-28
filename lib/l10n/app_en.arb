@@ -11741,6 +11741,7 @@
   "repNotTestedNote": "The job card will say other parts were not tested",
   "repWhatWrong": "What is wrong?",
   "repHowLocked": "How is it locked?",
+  "buyLockCodeHelp": "The PIN or password the seller gives. Staff use it to open the phone and check it.",
   "repCodeIfTold": "Code, if the customer tells you",
   "repPhotosNeeded": "Photos of the front and back help, as the phone cannot be tested. They are not a must.",
   "repPhotoFront": "Front",

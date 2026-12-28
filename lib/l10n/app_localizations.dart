@@ -17655,6 +17655,12 @@ abstract class AppLocalizations {
   /// **'How is it locked?'**
   String get repHowLocked;
 
+  /// No description provided for @buyLockCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN or password the seller gives. Staff use it to open the phone and check it.'**
+  String get buyLockCodeHelp;
+
   /// No description provided for @repCodeIfTold.
   ///
   /// In en, this message translates to:

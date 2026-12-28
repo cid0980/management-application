@@ -10377,6 +10377,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get repHowLocked => 'எப்படி லாக் செய்யப்பட்டுள்ளது?';
 
   @override
+  String get buyLockCodeHelp =>
+      'விற்பவர் தரும் PIN அல்லது பாஸ்வேர்ட். போனைத் திறந்து சோதிக்க இது தேவை.';
+
+  @override
   String get repCodeIfTold => 'கோடு, வாடிக்கையாளர் சொன்னால்';
 
   @override

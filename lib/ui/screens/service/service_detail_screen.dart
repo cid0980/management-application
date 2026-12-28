@@ -20,7 +20,7 @@ import '../../widgets/more_sheet.dart';
 import '../../widgets/record_label.dart';
 import '../../../domain/service/next_step.dart';
 
-import '../../widgets/pattern_lock.dart' show PatternView;
+import '../../widgets/lock_card.dart';
 import '../../widgets/detail_layout.dart';
 import '../../widgets/photo_strip.dart';
 import '../../widgets/input_rules.dart';
@@ -165,7 +165,7 @@ class ServiceDetailScreen extends StatelessWidget {
             summary: lockNone
                 ? l10n.lockNone
                 : shopValue(context, order.lockType),
-            child: _LockCard(order: order),
+            child: LockCard(type: order.lockType, value: order.lockValue),
           ),
           FoldRow(
             keyName: 'technician',
@@ -2574,89 +2574,6 @@ class _PartPickerState extends State<_PartPicker> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// The lock: its kind, and the PIN, password or pattern — hidden until
-/// someone taps Show, because the customer's code is theirs.
-class _LockCard extends StatefulWidget {
-  const _LockCard({required this.order});
-
-  final ServiceOrder order;
-
-  @override
-  State<_LockCard> createState() => _LockCardState();
-}
-
-class _LockCardState extends State<_LockCard> {
-  bool _shown = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final type = widget.order.lockType;
-    final value = widget.order.lockValue.trim();
-    final none = type.isEmpty || type == 'None';
-    final isPattern = type == 'Pattern';
-    return Card(
-      key: const Key('lock-card'),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Icon(SolarIconsOutline.lock, color: GreenWhite.greenInk),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.lock, style: theme.textTheme.titleSmall),
-                  Text(
-                    none ? l10n.lockNone : shopValue(context, type),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  if (!none && value.isEmpty)
-                    Text(l10n.lockNotGiven, style: theme.textTheme.bodySmall),
-                  if (!none && value.isNotEmpty && _shown) ...[
-                    const SizedBox(height: 8),
-                    if (isPattern)
-                      PatternView(key: const Key('lock-pattern'), value: value)
-                    else
-                      SelectableText(
-                        value,
-                        key: const Key('lock-value'),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          letterSpacing: 2,
-                        ),
-                      ),
-                  ] else if (!none && value.isNotEmpty)
-                    Text(
-                      '••••••',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        letterSpacing: 2,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (!none && value.isNotEmpty)
-              TextButton.icon(
-                key: const Key('lock-show'),
-                onPressed: () => setState(() => _shown = !_shown),
-                icon: Icon(
-                  _shown ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
-                ),
-                label: Text(_shown ? l10n.lockHide : l10n.lockShow),
-              ),
-          ],
-        ),
       ),
     );
   }
