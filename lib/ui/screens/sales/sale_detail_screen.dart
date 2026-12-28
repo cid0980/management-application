@@ -225,10 +225,8 @@ class _Actions extends StatelessWidget {
     final l10n = context.l10n;
     // The same paper the "Bill done" sheet prints (bill_print.dart).
     void print() => printBill(context, sale);
-    // THE NEXT STEP: finish a draft; collect what is owed; otherwise print.
-    // Shown to staff as well as the owner, and refused with a reason: "no way
-    // to do this" and "you may not do this" are different answers to give
-    // someone standing at a counter.
+    // THE NEXT STEP: finish a draft; collect what is owed (the owner);
+    // otherwise print.
     final StepAction? main = sale.status == SaleStatus.draft
         ? StepAction(
             key: 'bill-finish',
@@ -236,7 +234,9 @@ class _Actions extends StatelessWidget {
             label: l10n.finishThisBill,
             onTap: () => openSaleSheet(context, existing: sale),
           )
-        : sale.completed && sale.balanceDue > 0
+        // Collect is the owner's (flow review 46): staff are not shown a
+        // button that only says no, as on the repair page.
+        : sale.completed && sale.balanceDue > 0 && isAdmin
         ? StepAction(
             key: 'bill-collect',
             icon: Icons.currency_rupee,

@@ -176,19 +176,23 @@ class CustomerDetailScreen extends StatelessWidget {
                             ),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     // One amount for all of it, oldest bills and repairs
-                    // first (admins only, as on each bill and repair).
-                    FilledButton.icon(
-                      key: const Key('customer-collect'),
-                      onPressed: () => collectOldestFirst(
-                        context,
-                        bills: records.history.bills,
-                        repairs: records.history.repairs,
+                    // first. The owner's only, as on each bill and repair:
+                    // staff see what is owed with no button that says no
+                    // (flow review 46).
+                    if (_isAdmin(context)) ...[
+                      const SizedBox(width: 8),
+                      FilledButton.icon(
+                        key: const Key('customer-collect'),
+                        onPressed: () => collectOldestFirst(
+                          context,
+                          bills: records.history.bills,
+                          repairs: records.history.repairs,
+                        ),
+                        icon: const Icon(Icons.currency_rupee),
+                        label: Text(context.l10n.collect),
                       ),
-                      icon: const Icon(Icons.currency_rupee),
-                      label: Text(context.l10n.collect),
-                    ),
+                    ],
                   ],
                 ),
               ),

@@ -2342,7 +2342,7 @@ void main() {
       expect(find.text('Loan / App No'), findsNothing);
     });
 
-    testWidgets('staff see what is owed and are told they may not collect', (
+    testWidgets('staff are not shown Collect, which only the owner may do', (
       tester,
     ) async {
       final h = await pumpSales(
@@ -2350,12 +2350,10 @@ void main() {
         const SaleDetailScreen(id: 's-1'),
         seed: [_completed(total: 1000, paid: 400)],
       );
-      // Shown, then refused with a reason: "no way to do this" and "you may
-      // not do this" are different answers to give at a counter.
-      await reveal(tester, find.text('Collect ₹600'));
-      await tester.tap(find.text('Collect ₹600'));
-      await tester.pumpAndSettle();
-      expect(find.text('Only an admin may collect a balance'), findsOneWidget);
+      // As on the repair page (flow review 46): no button that only says
+      // no. The bill's own step is printing it.
+      expect(find.text('Collect ₹600'), findsNothing);
+      expect(find.byKey(const Key('bill-collect')), findsNothing);
       expect(h.sales.byId('s-1')!.amountPaid, 400);
     });
 
