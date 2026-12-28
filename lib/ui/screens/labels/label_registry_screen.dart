@@ -5,6 +5,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../widgets/rise_in.dart';
+import '../../../app/auth_state.dart';
 import '../../../data/label_repository.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../data/service_repository.dart';
@@ -153,6 +154,9 @@ class _LabelRow extends StatelessWidget {
     // Resolved, so the row shows the current price rather than the printed
     // one — the same overlay the scanner uses.
     final view = repo.resolve(entry.number);
+    // Staff open Labels to print a sticker again, and see no prices on it
+    // (flow review #29, owner's H). Printing is the same for everyone.
+    final showsPrice = _isOwner(context);
 
     final digits = entry.number.toString();
     // Right prints it again, left opens its record on top of this list, so
@@ -195,7 +199,8 @@ class _LabelRow extends StatelessWidget {
                   entry.kind == null
                       ? context.l10n.unreadableKind
                       : labelKindLabel(context, entry.kind),
-                  if (view?.price != null) rupees(view!.price),
+                  if (showsPrice && view?.price != null)
+                    rupees(view!.price),
                   if (entry.reprints > 0)
                     context.l10n.reprintedTimes('${entry.reprints}'),
                 ].join(' · '),
@@ -220,6 +225,16 @@ class _LabelRow extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The owner sees the prices; staff do not. With no sign-in above the
+  /// page (a test pumping it bare), it is the owner's view, as before.
+  static bool _isOwner(BuildContext context) {
+    try {
+      return context.watch<AuthState>().isAdmin;
+    } on ProviderNotFoundException {
+      return true;
+    }
   }
 
   /// "Printing…" over the screen while the label goes out.

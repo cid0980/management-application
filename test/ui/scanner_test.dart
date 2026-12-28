@@ -56,6 +56,7 @@ Future<Harness> pumpScan(
   List<SecondHandDevice>? devices,
   List<LabelEntry>? seed,
   List<Product>? products,
+  AuthState? auth,
 }) async {
   tester.view.physicalSize = const Size(520, 2000);
   tester.view.devicePixelRatio = 1.0;
@@ -92,6 +93,7 @@ Future<Harness> pumpScan(
           ),
         Provider<TacRegistry>.value(value: SeedTacRegistry()),
         Provider<PrintServer>.value(value: printer),
+        if (auth != null) ChangeNotifierProvider<AuthState>.value(value: auth),
       ],
       child: MaterialApp(home: Scaffold(body: screen)),
     ),
@@ -542,6 +544,31 @@ void main() {
       // Each has a record behind it, so sliding left opens it.
       for (final row in tester.widgetList<SwipeCard>(find.byType(SwipeCard))) {
         expect(row.left, isNotNull);
+      }
+    });
+
+    // Flow review #29, owner's H: staff open Labels to print a sticker
+    // again, with no prices on the page.
+    testWidgets('staff see the labels with no prices; the owner sees them', (
+      tester,
+    ) async {
+      for (final role in [Role.staff, Role.admin]) {
+        final auth = AuthState();
+        await auth.signInLocally(email: 'x@b.c', role: role);
+        addTearDown(auth.dispose);
+        final h = await pumpScan(
+          tester,
+          const LabelRegistryScreen(),
+          auth: auth,
+        );
+        await h.labels.assign(LabelTargetKind.secondHand, 'sh-1');
+        await tester.pumpAndSettle();
+        expect(find.textContaining('26001 ·'), findsOneWidget);
+        expect(
+          find.textContaining('18,500'),
+          role == Role.staff ? findsNothing : findsOneWidget,
+          reason: '$role',
+        );
       }
     });
 

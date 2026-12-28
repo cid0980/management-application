@@ -70,6 +70,17 @@ class NavItem {
   }
 }
 
+/// The pages under /admin that are the owner's: a staff member who follows a
+/// link into one is sent home (the router, and the shell if they are made
+/// staff while it is open).
+///
+/// Labels is the one page under /admin that staff open too (flow review #29,
+/// owner's H): they print a peeled sticker again from it, and the page shows
+/// them no prices. More lists it for them, and the Scanner's "Open the
+/// registry" goes there.
+bool isAdminArea(String location) =>
+    location.startsWith('/admin') && !location.startsWith('/admin/labels');
+
 const List<NavItem> kNavItems = [
   NavItem('Dashboard', '/dashboard', SolarIconsOutline.home2),
   NavItem('Customers', '/customers', SolarIconsOutline.usersGroupRounded),
