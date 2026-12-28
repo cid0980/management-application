@@ -119,7 +119,13 @@ List<int> escposSticker({
 }) {
   final out = BytesBuilder();
   // Where the sticker's first byte column lands on the head (may be < 0).
-  final at = (headBytes - widthBytes) ~/ 2 + leftDots ~/ 8;
+  // A picture that fits the head is moved by [leftDots] only as far as the
+  // room beside it allows, so its edge is never pushed off the head (owner,
+  // 28 Dec 2026: the Seznik's 2 mm cut a 50 mm sticker's right side).
+  final middle = (headBytes - widthBytes) ~/ 2;
+  final at = widthBytes <= headBytes
+      ? (middle + leftDots ~/ 8).clamp(0, headBytes - widthBytes)
+      : middle;
   // Columns of the picture that fall on the head, and the blank around them.
   final from = at < 0 ? -at : 0;
   final pad = at > 0 ? at : 0;

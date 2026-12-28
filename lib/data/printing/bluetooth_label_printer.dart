@@ -382,12 +382,19 @@ Future<List<int>> stickerBytes(
   LabelPrinterPrefs prefs,
 ) async {
   final layout = job.layout;
+  final escpos = prefs.language == PrinterLanguage.escpos;
   final bmp = await renderSticker(
     layout,
     job.data(),
-    fitHeightMm: prefs.language == PrinterLanguage.escpos
+    fitHeightMm: escpos
         ? printableHeightMm(prefs.name, layout.heightMm, prefs.measuredHeightMm)
         : null,
+    // An ESC/POS head prints 48 mm: a wider design is shrunk to it, never
+    // cut at the right (owner, 28 Dec 2026). Every one but the PSF-20 goes
+    // by the picture's height to find the next sticker, so it keeps the
+    // design's full height.
+    headMm: escpos ? kHeadBytes.toDouble() : null,
+    keepHeight: escpos && !isPsfLabelPrinter(prefs.name),
   );
   return switch (prefs.language) {
     PrinterLanguage.tspl => tsplSticker(

@@ -341,6 +341,8 @@ and dates.
 - **A record that already has its sticker number prints it at once (28 Dec)**,
   with nothing asked of the server, as Test print does. A sticker that did not
   print is said until it is closed.
+- **A sticker wider than the printer's head is shrunk to fit (28 Dec)**: a
+  50 mm design on a 48 mm head prints whole, nothing cut at the sides.
 - **Four designs for each sticker, and copies (24 Dec):** the product,
   second-hand phone and repair stickers each have four designs. Design 1 is
   the sticker the shop already had; designs 2 to 4 start as ready layouts the

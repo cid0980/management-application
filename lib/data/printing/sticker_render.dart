@@ -385,13 +385,25 @@ class StickerBitmap {
 ///
 /// [fitWidthMm]: the width of the sticker on the roll (a NIIMBOT B1 reads it
 /// off the roll's chip). A wider design is shrunk evenly to it, the same way.
+///
+/// [headMm]: the print head's width (a 58 mm ESC/POS printer prints 48 mm).
+/// A wider design is shrunk evenly to it and the picture is made that wide,
+/// so nothing past the head's edge is lost (owner, 28 Dec 2026: a 50 x 30
+/// sticker lost its right side with room to spare on the left).
+/// [keepHeight]: the picture keeps the design's full height, the shrunk
+/// design in its middle, for a printer that goes by the picture's height to
+/// find the next sticker (the Seznik Josh).
 Future<StickerBitmap> renderSticker(
   StickerLayout layout,
   StickerData data, {
   double? fitHeightMm,
   double? fitWidthMm,
+  double? headMm,
+  bool keepHeight = false,
 }) async {
-  final w = (layout.widthMm * kDot).round();
+  final narrow = headMm != null && headMm > 0 && headMm < layout.widthMm;
+  final double canvasMm = narrow ? headMm! : layout.widthMm;
+  final w = (canvasMm * kDot).round();
   var fit = 1.0;
   if (fitHeightMm != null && fitHeightMm > 0 && fitHeightMm < layout.heightMm) {
     fit = fitHeightMm / layout.heightMm;
@@ -401,10 +413,17 @@ Future<StickerBitmap> renderSticker(
       fitWidthMm / layout.widthMm < fit) {
     fit = fitWidthMm / layout.widthMm;
   }
-  final h = (layout.heightMm * fit * kDot).round();
+  if (narrow && canvasMm / layout.widthMm < fit) {
+    fit = canvasMm / layout.widthMm;
+  }
+  final fullH = (layout.heightMm * kDot).round();
+  final h = keepHeight ? fullH : (layout.heightMm * fit * kDot).round();
+  final topMm = keepHeight ? layout.heightMm * (1 - fit) / 2 : 0.0;
   // The design at the size it prints, centred across; the parts are worked
   // out in whole dots from there, never drawn big and then shrunk.
-  final shown = fit < 1 ? _shrunk(layout, fit) : layout;
+  final shown = fit < 1 || narrow
+      ? _shrunk(layout, fit, widthMm: canvasMm, topMm: topMm)
+      : layout;
   final logo = layout.drawn.any((i) => i.isLogo)
       ? await decodeStickerLogo(data.logo)
       : null;
@@ -462,15 +481,22 @@ Future<StickerBitmap> renderSticker(
 
 /// [layout] with every part shrunk evenly by [fit], centred across the same
 /// width; the height is the printer's.
-StickerLayout _shrunk(StickerLayout layout, double fit) {
-  final left = layout.widthMm * (1 - fit) / 2;
+StickerLayout _shrunk(
+  StickerLayout layout,
+  double fit, {
+  double? widthMm,
+  double topMm = 0,
+}) {
+  final across = widthMm ?? layout.widthMm;
+  final left = (across - layout.widthMm * fit) / 2;
   return layout.copyWith(
-    heightMm: layout.heightMm * fit,
+    widthMm: across,
+    heightMm: layout.heightMm * fit + topMm * 2,
     items: [
       for (final i in layout.items)
         i.copyWith(
           x: left + i.x * fit,
-          y: i.y * fit,
+          y: topMm + i.y * fit,
           w: i.w * fit,
           h: i.h * fit,
           fontPt: i.fontPt * fit,

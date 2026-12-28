@@ -71,6 +71,67 @@ void main() {
     });
   });
 
+  testWidgets('a 50 mm design is shrunk to the 48 mm head, nothing cut', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await _loadInter();
+      // A box around the whole sticker: its right side must be printed.
+      final layout = StickerLayout(
+        widthMm: 50,
+        heightMm: 30,
+        items: const [
+          StickerItem(
+            id: 'box',
+            kind: StickerKind.box,
+            x: 0,
+            y: 0,
+            w: 50,
+            h: 30,
+          ),
+        ],
+      );
+      // The Seznik keeps the design's full height: it finds the next
+      // sticker by it.
+      final josh = await renderSticker(
+        layout,
+        StickerData.sample,
+        headMm: 48,
+        keepHeight: true,
+      );
+      expect(josh.widthDots, 384);
+      expect(josh.heightDots, 240);
+      bool anyBlackIn(StickerBitmap b, int from, int to) {
+        for (var x = from; x <= to; x++) {
+          for (var y = 0; y < b.heightDots; y++) {
+            if (b.isBlack(x, y)) return true;
+          }
+        }
+        return false;
+      }
+
+      // The box's left and right sides are both on the picture.
+      expect(anyBlackIn(josh, 0, 5), isTrue);
+      expect(anyBlackIn(josh, 378, 383), isTrue);
+
+      // The PSF-20 measures its stickers: shrunk evenly, height too.
+      final psf = await renderSticker(layout, StickerData.sample, headMm: 48);
+      expect(psf.widthDots, 384);
+      expect(psf.heightDots, 230);
+      expect(anyBlackIn(psf, 378, 383), isTrue);
+
+      // A design that fits the head is left as it is.
+      final small = await renderSticker(
+        StickerLayout.standard(40, 30),
+        StickerData.sample,
+        headMm: 48,
+        keepHeight: true,
+      );
+      expect(small.widthDots, 320);
+      expect(small.heightDots, 240);
+    });
+  });
+
   test('the barcode is on whole dots and fills its box', () {
     final rects = codeRects(
       Barcode.code128(),
@@ -157,18 +218,38 @@ void main() {
     expect(isSeznikPrinter('PSF-20-951c35'), isFalse);
   });
 
-  test('Seznik Josh: a 50 mm design prints 2 mm right of the middle', () {
-    final bits = Uint8List.fromList([for (var i = 0; i < 50; i++) i + 1]);
+  test('Seznik Josh: a narrow design prints 2 mm right of the middle', () {
+    final bits = Uint8List.fromList([for (var i = 0; i < 40; i++) i + 1]);
     final b = escposSticker(
       bits: bits,
-      widthBytes: 50,
+      widthBytes: 40,
       heightDots: 1,
       seznik: true,
       leftDots: kSeznikLeftDots,
     );
-    // As Seznik's app puts it: the design starts 1 mm in from the head's edge.
+    // 4 bytes either side in the middle, then 2 mm right.
     const row = 2 + 31 + 8;
-    expect(b.sublist(row, row + 48), [0, for (var i = 0; i < 47; i++) i + 1]);
+    expect(b.sublist(row, row + 48), [
+      ...List.filled(6, 0),
+      for (var i = 0; i < 40; i++) i + 1,
+      0,
+      0,
+    ]);
+  });
+
+  // The shop (28 Dec): a 50 x 30 sticker lost its right side, with room to
+  // spare on the left. A picture as wide as the head is never moved off it.
+  test('Seznik Josh: a picture as wide as the head is not moved off it', () {
+    final bits = Uint8List.fromList([for (var i = 0; i < 48; i++) i + 1]);
+    final b = escposSticker(
+      bits: bits,
+      widthBytes: 48,
+      heightDots: 1,
+      seznik: true,
+      leftDots: kSeznikLeftDots,
+    );
+    const row = 2 + 31 + 8;
+    expect(b.sublist(row, row + 48), [for (var i = 0; i < 48; i++) i + 1]);
   });
 
   test('Seznik Josh: the picture prints 1 mm up, at its full height', () {
