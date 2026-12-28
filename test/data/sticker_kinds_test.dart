@@ -143,6 +143,40 @@ void main() {
       }
     });
 
+    // Owner, 2026-12-28: the barcode sat on the fault text on Design 3.
+    test('no part of a ready design sits on another', () {
+      for (final use in StickerUse.values) {
+        for (final (w, h) in kStickerSizes) {
+          for (var d = 1; d < kStickerDesigns; d++) {
+            final l = readyStickerDesign(use, d, w, h);
+            final items = l.items;
+            for (var a = 0; a < items.length; a++) {
+              for (var b = a + 1; b < items.length; b++) {
+                final ra = Rect.fromLTWH(
+                  items[a].x,
+                  items[a].y,
+                  items[a].w,
+                  items[a].h,
+                ).deflate(0.01);
+                final rb = Rect.fromLTWH(
+                  items[b].x,
+                  items[b].y,
+                  items[b].w,
+                  items[b].h,
+                ).deflate(0.01);
+                expect(
+                  ra.overlaps(rb),
+                  isFalse,
+                  reason: '${use.name} design ${d + 1} at $w x $h: '
+                      '${items[a].id} and ${items[b].id}',
+                );
+              }
+            }
+          }
+        }
+      }
+    });
+
     test('saving design 3 leaves design 1 printing', () async {
       final store = await _store();
       final before = store.sticker(StickerUse.secondHand).encode();

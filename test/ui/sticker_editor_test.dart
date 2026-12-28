@@ -273,8 +273,12 @@ void main() {
           y * canvas.height / layout.heightMm,
         );
 
-    // The border was just added, so it is the picked part.
+    // The border was just added, so it is the picked part. The QR inside
+    // it is tapped to pick it, then dragged (only the picked part moves).
     final box = part(StickerKind.box), qr = part(StickerKind.qr);
+    await tester.tapAt(canvas.center);
+    await tester.pumpAndSettle();
+    expect(state.pickedForTest, qr.id);
     final g = await tester.startGesture(canvas.center);
     for (var n = 0; n < 6; n++) {
       await g.moveBy(const Offset(-10, 0));
@@ -446,5 +450,41 @@ void main() {
     await store.setStickerPrimary(StickerUse.secondHand, 3);
     await tester.pumpAndSettle();
     expect(find.text('Prints design 4 of 4'), findsOneWidget);
+  });
+
+  // Owner, 2026-12-28: after opening Design 2 or 3 of the repair sticker
+  // the page would not scroll: its parts fill the sticker, and a swipe on
+  // any part moved that part instead of the page.
+  testWidgets('a swipe on a part that is not picked scrolls the page', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      screen: const Size(420, 900),
+      page: const StickerEditorPage(use: StickerUse.repair),
+    );
+    await _tap(tester, const Key('stk-design-2'));
+    final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
+    expect(state.pickedForTest, isNull);
+    final before = (state.draftForTest as StickerLayout).encode();
+    final sticker = tester.getRect(find.byKey(const Key('stk-canvas')));
+    final g = await tester.startGesture(sticker.center);
+    for (var n = 0; n < 8; n++) {
+      await g.moveBy(const Offset(0, -20));
+      await tester.pump();
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    // Nothing moved, nothing to save, and the page went up under the finger.
+    expect((state.draftForTest as StickerLayout).encode(), before);
+    expect(find.byKey(const Key('stk-unsaved')), findsNothing);
+    expect(
+      tester.getRect(find.byKey(const Key('stk-canvas'))).top,
+      lessThan(sticker.top),
+    );
+    // Tapped, the part is picked, and then it moves.
+    await tester.tapAt(sticker.center);
+    await tester.pumpAndSettle();
+    expect(state.pickedForTest, isNotNull);
   });
 }

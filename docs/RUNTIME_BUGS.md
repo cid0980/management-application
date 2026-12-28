@@ -228,6 +228,25 @@ The bugs found on 18 December by using the app like a shop worker are in
 
 ## Fixed
 
+### R-137: the sticker editor would not scroll after opening Design 2 or 3
+- **Found:** 28 December 2026, by the owner, on the repair sticker.
+- **Where:** Settings › Sticker label design, the editor
+  (`lib/ui/screens/settings/sticker_editor.dart`).
+- **Steps:** open the repair sticker, tap Design 2 or Design 3, swipe up on the
+  sticker to see the rest of the page.
+- **Seen:** the page did not move; the part under the finger (the barcode)
+  moved instead, onto the fault text, and the design showed "Not saved".
+- **Should be:** the page scrolls; a part moves only after it is tapped.
+- **Cause:** any part under the finger took the swipe. The ready designs fill
+  the whole sticker with parts, so the sticker had no place left to scroll
+  from.
+- **Harm:** blocks work (the rest of the editor could not be reached).
+- **Fixed:** 28 December 2026. Only the picked part (or its corners) takes a
+  swipe; any other part scrolls the page until it is tapped. Tested by
+  `test/ui/sticker_editor_test.dart` ("a swipe on a part that is not picked
+  scrolls the page"); `test/data/sticker_kinds_test.dart` checks no part of a
+  ready design sits on another.
+
 ### R-136: the sticker printed from the test buttons but not from the record pages
 - **Found:** 24 Dec 2026, reported by the shop through the owner ("works in test print", not from the repair page or Buy phone's Save & print)
 - **Where:** repair page and phone page (Print sticker), Buy phone (Save & print label), product page, labels list (`lib/ui/widgets/record_label.dart`, `firestore_label_repository.dart`, `firestore_second_hand_repository.dart` `attachLabel`, `system_print_server.dart`)

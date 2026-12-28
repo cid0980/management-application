@@ -435,18 +435,21 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
 
   // ---------------------------------------------------------------- canvas
 
-  /// Whether a finger put down at [mm] takes hold of something: a corner
-  /// of the picked part, or any part.
+  /// Whether a finger put down at [mm] takes hold of something: the
+  /// picked part, or one of its corners. Nothing else (owner, 2026-12-28:
+  /// after opening Design 2 or 3 the page would not scroll). The ready
+  /// designs fill the whole sticker with parts, so when any part took the
+  /// finger, a swipe on the sticker moved a part instead of the page. Now
+  /// a part is tapped first, then dragged; anywhere else scrolls.
   bool _grabs(Offset mm, double pxPerMm) {
     final picked = _picked;
-    if (picked != null) {
-      for (final c in _cornersOf(picked)) {
-        if ((_cornerPoint(picked, c) - mm).distance * pxPerMm <= _handleHit) {
-          return true;
-        }
+    if (picked == null) return false;
+    for (final c in _cornersOf(picked)) {
+      if ((_cornerPoint(picked, c) - mm).distance * pxPerMm <= _handleHit) {
+        return true;
       }
     }
-    return _hit(mm) != null;
+    return _hit(mm)?.id == picked.id;
   }
 
   /// The part under [mm] (top layer first), or null.
@@ -529,7 +532,8 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       }
     }
     final hit = _hit(mm);
-    if (hit == null) {
+    // Only the picked part moves (see [_grabs]).
+    if (hit == null || hit.id != _selId) {
       _drag = _Drag.none;
       return;
     }
@@ -1221,8 +1225,9 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       children: [
         ...children,
         // One finger on the sticker: tap picks, drag moves or resizes.
-        // A touch that lands on a part (or a corner of the picked one) is
-        // the sticker's, in any direction; anywhere else scrolls the page.
+        // A touch that lands on the picked part (or one of its corners) is
+        // the sticker's, in any direction; anywhere else scrolls the page,
+        // other parts too, until they are tapped.
         Positioned.fill(
           child: RawGestureDetector(
             key: const Key('stk-gestures'),
