@@ -818,7 +818,7 @@ List<ShopMessage> shopMessages({
             label: x.asked,
             id: e.id,
           ),
-          route: '/enquiries/${e.id}',
+          route: x.route,
           match: x,
         ),
       );

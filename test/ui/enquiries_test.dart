@@ -10,9 +10,12 @@ import 'package:provider/provider.dart';
 
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/enquiry_repository.dart';
+import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/enquiries/enquiry.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
+import 'package:fm_shop/domain/inventory/stock_state.dart';
 import 'package:fm_shop/ui/screens/enquiries/enquiry_detail_screen.dart';
 import 'package:fm_shop/ui/screens/enquiries/enquiry_form_sheet.dart';
 import 'package:fm_shop/ui/screens/enquiries/enquiry_list_screen.dart';
@@ -57,6 +60,7 @@ Future<Harness> pumpEnquiries(
   List<Enquiry>? seed,
   bool openAll = true,
   DraftStore? drafts,
+  List<SecondHandDevice>? stock,
 }) async {
   tester.view.physicalSize = const Size(540, 3200);
   tester.view.devicePixelRatio = 1.0;
@@ -68,6 +72,8 @@ Future<Harness> pumpEnquiries(
   addTearDown(enquiries.dispose);
   addTearDown(customers.dispose);
   addTearDown(settings.dispose);
+  final phones = stock == null ? null : InMemorySecondHandStore(seed: stock);
+  if (phones != null) addTearDown(phones.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -76,6 +82,8 @@ Future<Harness> pumpEnquiries(
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         ChangeNotifierProvider<SettingsRepository>.value(value: settings),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
+        if (phones != null)
+          ChangeNotifierProvider<SecondHandRepository>.value(value: phones),
       ],
       child: MaterialApp(home: screen),
     ),
@@ -104,6 +112,62 @@ void main() {
     for (final name in ['who', 'asked', 'money', 'followup']) {
       expect(find.byKey(Key('fold-$name')), findsOneWidget, reason: name);
     }
+  });
+
+  group('the phone that came in (flow review #4)', () {
+    final asked = Enquiry(
+      id: 'w',
+      customerName: 'Ravi',
+      customerPhone: '9876543210',
+      about: 'Second-hand handset',
+      brand: 'Samsung',
+      model: 'M30',
+      budget: 10000,
+      askedAt: _today.subtract(const Duration(days: 3)),
+    );
+    SecondHandDevice phone(String id, num price) => SecondHandDevice(
+      id: id,
+      brand: 'Samsung',
+      model: 'M31',
+      askingPrice: price,
+      status: kAvailable,
+      labelNumber: 1043,
+      createdAt: _today.subtract(const Duration(hours: 2)),
+    );
+
+    testWidgets('the page shows it, with its sticker', (tester) async {
+      await pumpEnquiries(
+        tester,
+        const EnquiryDetailScreen(id: 'w'),
+        seed: [asked],
+        stock: [phone('p1', 10500)],
+        openAll: false,
+      );
+      expect(find.byKey(const Key('enquiry-came-in')), findsOneWidget);
+      expect(find.text('Sticker 1043 · tap to open'), findsOneWidget);
+    });
+
+    testWidgets('the alert\'s phone is shown, even a "maybe"', (tester) async {
+      await pumpEnquiries(
+        tester,
+        const EnquiryDetailScreen(id: 'w', phoneId: 'far'),
+        seed: [asked],
+        stock: [phone('far', 30000)],
+        openAll: false,
+      );
+      expect(find.byKey(const Key('enquiry-came-in')), findsOneWidget);
+    });
+
+    testWidgets('nothing came in, or it is closed: no card', (tester) async {
+      await pumpEnquiries(
+        tester,
+        const EnquiryDetailScreen(id: 'w'),
+        seed: [asked.copyWith(status: 'Lost')],
+        stock: [phone('p1', 10500)],
+        openAll: false,
+      );
+      expect(find.byKey(const Key('enquiry-came-in')), findsNothing);
+    });
   });
 
   group('the list is a call list', () {

@@ -27,8 +27,10 @@ import 'package:provider/provider.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
+import '../../../data/bill_enquiries.dart';
 import '../../../data/bill_points.dart';
 import '../../../data/customer_repository.dart';
+import '../../../data/enquiry_repository.dart';
 import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
@@ -1071,6 +1073,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
   }
 
+  /// The enquiries, or null where there are none (some tests).
+  EnquiryRepository? _enquiriesOrNull() {
+    try {
+      return context.read<EnquiryRepository>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   /// The row's word for every finance company.
   static const _finance = 'Finance';
 
@@ -1405,6 +1416,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final repairs = _repairsOrNull();
+    final asked = _enquiriesOrNull();
+    final stockPhones = context.read<SecondHandRepository>();
 
     // A repair on the bill that went out another way meanwhile (on another
     // phone, on another bill) is said, and nothing is written.
@@ -1510,6 +1523,18 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // finished by the waiting-bills step as soon as it can.
     if (repairs != null && outcome.sale!.repairLines.isNotEmpty) {
       await handBackRepairsOnBill(repairs, outcome.sale!);
+    }
+    // A phone they asked for, sold to them: their open enquiry is Won with
+    // this bill's number, however the phone got on the bill (flow review
+    // #4).
+    if (asked != null) {
+      unawaited(
+        closeEnquiriesOnBill(
+          asked,
+          stockPhones,
+          outcome.sale!,
+        ).then((_) {}, onError: (_) {}),
+      );
     }
     // Wallet points on what was paid now, for a customer with a record.
     unawaited(

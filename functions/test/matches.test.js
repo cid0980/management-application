@@ -130,7 +130,7 @@ test('the push goes to everybody, once per enquiry and phone', () => {
   const [item] = m.matchNews(phone(), [enquiry({ budget: 10000 })], []);
   assert.equal(item.key, 'match:e1:p1');
   assert.deepEqual(item.to, { everyone: true });
-  assert.equal(item.route, '/enquiries/e1');
+  assert.equal(item.route, '/enquiries/e1?phone=p1');
   assert.deepEqual(n.render(item, 'en'), {
     title: 'A phone came in for Ravi',
     body: 'Samsung M31 · they asked about a Samsung M30. Give them a call.',

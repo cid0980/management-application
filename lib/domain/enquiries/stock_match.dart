@@ -100,6 +100,17 @@ class StockMatch {
 String matchKey(String enquiryId, String deviceId) =>
     'match:$enquiryId:$deviceId';
 
+/// Where an alert for a match opens: the enquiry, with the phone that came
+/// in, so the page shows that phone and Make a bill sells it (flow review
+/// #4). The server's push opens the same (functions/matches.js).
+String matchRoute(String enquiryId, String deviceId) =>
+    '/enquiries/$enquiryId?phone=${Uri.encodeQueryComponent(deviceId)}';
+
+/// The route of a match as the app opens it.
+extension StockMatchRoute on StockMatch {
+  String get route => matchRoute(enquiry.id, device.id);
+}
+
 /// Brands written more than one way, and the name that goes in front of
 /// the model when the brand is a sub-brand ("Redmi Note 12" is a Xiaomi).
 const Map<String, (String, String)> _brandAliases = {
@@ -186,6 +197,23 @@ List<(String, String, String)> _askedPhones(Enquiry e) => [
     if (_splitDevice(more).$2.isNotEmpty)
       (more.trim(), _splitDevice(more).$1, _splitDevice(more).$2),
 ];
+
+/// Whether [device] is a phone [e] asked for: the very model, or the same
+/// brand and series, whatever its price. Used once the phone is sold to
+/// the person who asked: their enquiry is answered (flow review #4).
+bool askedForPhone(Enquiry e, SecondHandDevice device) {
+  for (final (label, brand, model) in _askedPhones(e)) {
+    final m = matchOne(
+      enquiry: e,
+      asked: label,
+      want: phoneKey(brand, model),
+      device: device,
+      stock: const [],
+    );
+    if (m != null) return true;
+  }
+  return false;
+}
 
 /// Whether [e] is somebody wanting a phone that is still waiting.
 bool wantsPhone(Enquiry e) =>

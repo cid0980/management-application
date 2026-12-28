@@ -222,7 +222,7 @@ void main() {
       expect(m.act, NextAct.call);
       expect(m.who!.phone, '9876543210');
       expect(m.what!.kind, MentionKind.enquiry);
-      expect(m.route, '/enquiries/e1');
+      expect(m.route, '/enquiries/e1?phone=p1');
       expect(m.key, 'match:e1:p1');
       expect(
         plainSentence(sentenceOf(AppLocalizationsEn(), m)),
@@ -301,7 +301,7 @@ void main() {
       );
       expect(news.single.kind, TeamNewsKind.enquiryMatch);
       expect(news.single.key, 'match:e1:p1');
-      expect(news.single.route, '/enquiries/e1');
+      expect(news.single.route, '/enquiries/e1?phone=p1');
       final (title, body) = teamNewsText(AppLocalizationsEn(), news.single);
       expect(title, 'A phone came in for Ravi');
       expect(

@@ -4,11 +4,14 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/sales/repair_line.dart';
 import '../domain/sales/sale.dart';
+import 'bill_enquiries.dart';
 import 'bill_points.dart';
 import 'bill_repairs.dart';
 import 'customer_repository.dart';
+import 'enquiry_repository.dart';
 import 'offline_write.dart';
 import 'sales_repository.dart';
+import 'second_hand_repository.dart';
 import 'service_repository.dart';
 import 'settings_repository.dart';
 
@@ -35,6 +38,8 @@ class PendingBillCompleter {
     required this.settings,
     this.customers,
     this.repairs,
+    this.enquiries,
+    this.stock,
   }) {
     sales.addListener(_check);
     settings.addListener(_check);
@@ -50,6 +55,11 @@ class PendingBillCompleter {
   /// Where the repairs handed back on a bill are. Absent only in a test
   /// that gives none.
   final ServiceRepository? repairs;
+
+  /// The open enquiries a finished bill answers, and the stock phones on
+  /// it (bill_enquiries.dart). Absent only in a test that gives none.
+  final EnquiryRepository? enquiries;
+  final SecondHandRepository? stock;
   bool _running = false;
 
   /// The bills still waiting.
@@ -107,6 +117,16 @@ class PendingBillCompleter {
         }
         if (outcome.completed && done != null && jobs != null) {
           await handBackRepairsOnBill(jobs, done);
+        }
+        // A phone they asked for, sold to them: their enquiry is Won
+        // (flow review #4).
+        final asked = enquiries;
+        final phones = stock;
+        if (outcome.completed &&
+            done != null &&
+            asked != null &&
+            phones != null) {
+          await closeEnquiriesOnBill(asked, phones, done);
         }
         if (!outcome.completed) {
           await sales.saveDraft(

@@ -249,8 +249,15 @@ GoRouter buildRouter(AuthState auth) {
             routes: [
               GoRoute(
                 path: ':id',
-                pageBuilder: (_, s) =>
-                    _page(s, EnquiryDetailScreen(id: s.pathParameters['id']!)),
+                // ?phone= is the phone a match alert told them about
+                // (flow review #4).
+                pageBuilder: (_, s) => _page(
+                  s,
+                  EnquiryDetailScreen(
+                    id: s.pathParameters['id']!,
+                    phoneId: s.uri.queryParameters['phone'],
+                  ),
+                ),
               ),
             ],
           ),

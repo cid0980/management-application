@@ -214,7 +214,7 @@ List<TeamNews> newsForMatches({
         subject: _who(m.enquiry.customerName, m.enquiry.customerPhone),
         detail: m.device.title,
         by: '',
-        route: '/enquiries/${m.enquiry.id}',
+        route: m.route,
         asked: m.asked,
       ),
     );
