@@ -60,6 +60,13 @@ const int kSeznikGap = 300;
 const int kSeznikLeftDots = 16;
 const int kSeznikUpDots = 8;
 
+/// The Seznik Josh prints 50 mm across (owner, 28 Dec 2026), and is told the
+/// row width (see [seznikStart]). Its rows are 50 bytes, or the picture's
+/// width when that is wider; a narrower picture sits in their middle. The
+/// 2 mm move right ([kSeznikLeftDots]) is no longer made: on 48-byte rows it
+/// cut 3 mm off a 50 mm sticker's right side.
+const int kSeznikHeadBytes = 50;
+
 /// The start of a Seznik job: darkness, speed, gap labels, the gap, the
 /// head's width in bytes and the picture's height in dots. The printer does
 /// not measure its stickers; it only goes by what it is told here.

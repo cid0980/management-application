@@ -115,6 +115,35 @@ void main() {
     });
   });
 
+  // The shop (28 Dec): the Seznik Josh prints 50 mm across, and a 50 x 30
+  // sticker lost its right 3 mm. It now gets the design at its real width,
+  // rows as wide as the picture, from the left edge.
+  testWidgets('Seznik Josh: a 50 x 30 sticker goes whole, 50 bytes a row', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final prefs = LabelPrinterPrefs();
+      await prefs.setPrinter(address: 'AA:BB', name: 'LD0801-Y607526831');
+      const wide = LabelPrintJob(
+        number: 1,
+        title: 'x',
+        sticker: StickerLayout(widthMm: 50, heightMm: 30, items: []),
+      );
+      final b = await stickerBytes(wide, prefs);
+      // Told 50 bytes a row and 240 rows (30 mm), then one 50-byte block.
+      final start = seznikStart(240, headBytes: 50);
+      expect(b.sublist(2, 2 + start.length), start);
+      final at = 2 + start.length;
+      expect(b.sublist(at, at + 8), [0x1D, 0x76, 0x30, 0, 50, 0, 24, 0]);
+
+      // A PSF-20 has a 48 mm head: the same design is shrunk to it.
+      await prefs.setPrinter(address: 'AA:BB', name: 'PSF-20-951c35');
+      final psf = await stickerBytes(wide, prefs);
+      final block = psf.indexOf(0x76);
+      expect(psf.sublist(block + 3, block + 5), [48, 0]);
+    });
+  });
+
   group('the Bluetooth printer', () {
     test('sends the label, connecting first', () async {
       final link = FakeLink();

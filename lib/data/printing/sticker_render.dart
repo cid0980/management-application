@@ -402,7 +402,7 @@ Future<StickerBitmap> renderSticker(
   bool keepHeight = false,
 }) async {
   final narrow = headMm != null && headMm > 0 && headMm < layout.widthMm;
-  final double canvasMm = narrow ? headMm! : layout.widthMm;
+  final double canvasMm = narrow ? headMm : layout.widthMm;
   final w = (canvasMm * kDot).round();
   var fit = 1.0;
   if (fitHeightMm != null && fitHeightMm > 0 && fitHeightMm < layout.heightMm) {

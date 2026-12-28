@@ -383,17 +383,20 @@ Future<List<int>> stickerBytes(
 ) async {
   final layout = job.layout;
   final escpos = prefs.language == PrinterLanguage.escpos;
+  final seznik = escpos && isSeznikPrinter(prefs.name);
   final bmp = await renderSticker(
     layout,
     job.data(),
     fitHeightMm: escpos
         ? printableHeightMm(prefs.name, layout.heightMm, prefs.measuredHeightMm)
         : null,
-    // An ESC/POS head prints 48 mm: a wider design is shrunk to it, never
-    // cut at the right (owner, 28 Dec 2026). Every one but the PSF-20 goes
-    // by the picture's height to find the next sticker, so it keeps the
-    // design's full height.
-    headMm: escpos ? kHeadBytes.toDouble() : null,
+    // The Seznik Josh is told how wide each row is, and prints a 50 mm
+    // sticker whole (owner, 28 Dec 2026): it gets the design at its real
+    // size. Other ESC/POS heads print 48 mm (the PSF-20's included): a
+    // wider design is shrunk to it, never cut at the right. Every one but
+    // the PSF-20 goes by the picture's height to find the next sticker, so
+    // it keeps the design's full height.
+    headMm: escpos && !seznik ? kHeadBytes.toDouble() : null,
     keepHeight: escpos && !isPsfLabelPrinter(prefs.name),
   );
   return switch (prefs.language) {
@@ -416,9 +419,15 @@ Future<List<int>> stickerBytes(
       // The PSF-20 gets exactly what its maker's app sends (Bluetooth
       // capture, 12 Dec): header, pause, one picture block, ESC i.
       psf: isPsfLabelPrinter(prefs.name),
-      seznik: isSeznikPrinter(prefs.name),
-      leftDots: isSeznikPrinter(prefs.name) ? kSeznikLeftDots : 0,
-      upDots: isSeznikPrinter(prefs.name) ? kSeznikUpDots : 0,
+      seznik: seznik,
+      // The Josh: rows as wide as the picture, from the left edge, no move
+      // right (it cut 3 mm off a 50 mm sticker's right side, 28 Dec).
+      headBytes: !seznik
+          ? kHeadBytes
+          : bmp.widthBytes > kSeznikHeadBytes
+          ? bmp.widthBytes
+          : kSeznikHeadBytes,
+      upDots: seznik ? kSeznikUpDots : 0,
     ),
   };
 }
