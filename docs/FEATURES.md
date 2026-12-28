@@ -332,8 +332,13 @@ and dates.
   table, into empty boxes only.
 - **Sticker editor:** four designs each for products, used phones and repairs. Add
   text, barcode, QR code, lines, boxes and the shop's logo. A part is tapped
-  to pick it, then dragged; a swipe anywhere else, other parts too, scrolls
-  the page (28 Dec).
+  to pick it, then dragged. The sticker stays on top while its settings
+  scroll under it, and four arrows under it move the picked part half a
+  millimetre a tap; a screen too short for that scrolls as one page (28 Dec).
+- **The printer is picked where the sticker is printed (28 Dec):** the Print
+  sticker sheet shows this phone's printer on top. With none picked it opens
+  the same paired-printer list as Settings, and with Bluetooth off it asks
+  the phone to turn it on, so staff no longer need Settings.
 - **Label printers:** Bluetooth printers, including Seznik PSF-20, Seznik Josh
   and NIIMBOT B1.
 - **One printer, several phones (19 Dec):** a phone keeps the printer for 15

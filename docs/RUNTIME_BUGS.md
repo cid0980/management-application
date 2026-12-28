@@ -267,10 +267,10 @@ The bugs found on 18 December by using the app like a shop worker are in
 - **Fixed:** 28 Dec 2026. A change sends only the design it changed; the shop keeps every other one as it is. The whole copy goes up only once, to a shop that has none. Test: `print_look_merge_test.dart`. Not tried on a phone.
 - **Not checked:** the shop's saved designs on the server (no access from here).
 
-### R-139: staff cannot pick a label printer (found while fixing R-136, not fixed)
+### R-139: staff cannot pick a label printer (found while fixing R-136)
 - **Found:** 28 Dec 2026
 - **Where:** a record page's Print sticker on a phone with no printer chosen says "Pick one in Settings"; since 25 Dec Settings is for the owner only, so a staff phone cannot pick one.
-- **Proposed (owner to see first):** a printer row in the Print sticker sheet, opening the same paired-printer list as Settings.
+- **Fixed:** 28 Dec 2026 (owner saw the Before/After and said "All of them"): a printer row on top of the Print sticker sheet opens the same paired-printer list as Settings, or asks the phone to turn Bluetooth on. Test: `print_sheet_printer_test.dart`. Not tried on a phone.
 
 ### R-140: a phone's first kept numbers may start below labels already filed (found, not fixed)
 - **Found:** 28 Dec 2026, reading the code
