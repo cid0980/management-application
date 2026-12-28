@@ -1584,6 +1584,8 @@ void main() {
       await tapKey(tester, 'sale-method-Cash');
       expect(find.byKey(const Key('sale-sum-finance')), findsNothing);
       await tapKey(tester, 'sale-method-Finance');
+      // How the down payment came in is tapped, never assumed.
+      await tapKey(tester, 'sale-down-Cash');
       await completeSale(tester);
       await tester.pumpAndSettle();
       final sale = h.sales.sales.single;
@@ -1621,18 +1623,27 @@ void main() {
       await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
       await tester.pumpAndSettle();
       expect(find.textContaining('Bajaj Finance pays ₹0.'), findsOneWidget);
+      // How the down payment came in is tapped, never assumed.
+      await tapKey(tester, 'sale-down-Cash');
       await completeSale(tester);
       await tester.pumpAndSettle();
       expect(h.sales.sales.single.paymentMethod, 'Bajaj Finance');
     });
 
-    testWidgets('a down payment split in cash and UPI is kept as two parts', (
+    testWidgets('a down payment split in cash and UPI is kept as two parts; '
+        'a down payment typed with no way picked is asked about', (
       tester,
     ) async {
       final h = await financeBill(tester);
       await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), '4000');
       await tester.pumpAndSettle();
+      // Nothing picked for the down payment: Complete asks.
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales, isEmpty);
+      expect(find.text('Pick how it was paid'), findsWidgets);
       // Split (change A): what was typed starts as the cash part.
       await tapKey(tester, 'sale-down-Split');
       expect(find.byKey(const Key('sale-paid')), findsNothing);

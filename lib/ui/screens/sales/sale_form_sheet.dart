@@ -343,9 +343,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   };
 
   /// Financed: how the down payment was paid, through the one pay row
-  /// (flow review 40), or split in cash and UPI (change A). Starts on Cash,
-  /// as before.
-  final _down = PayChoice()..method = 'Cash';
+  /// (flow review 40): tapped, never assumed (owner, 2026-12-24), or split
+  /// in cash and UPI (change A).
+  final _down = PayChoice();
 
   /// The down payment's way as the bill keeps it: as the bill's own way, a
   /// kept draft with none tapped yet is written as cash.
@@ -1168,6 +1168,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     if (!_methodPicked) errors['paymentMethod'] = '#pickMethod';
     if (_methodPicked && _asksCard && _cardKind == null) {
       errors['cardKind'] = '#pickCard';
+    }
+    // A down payment's way is tapped too (flow review 40).
+    if (_methodPicked &&
+        isFinanceMethod(_method) &&
+        asAmount(_paid.text) > 0 &&
+        _down.method == null) {
+      errors['downMethod'] = '#pickMethod';
     }
     if (_methodPicked &&
         isFinanceMethod(_method) &&
@@ -1994,6 +2001,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   keyOf: (m) => Key('sale-down-$m'),
                   // Which card is asked under it, as for the whole bill.
                   cardCharge: false,
+                  error: errors['downMethod'],
                   amountError: errors['amountPaid'],
                   onChanged: () {
                     // The two parts are the down payment: the box the bill
