@@ -589,17 +589,26 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
         // A gap between boxes, so a label never sits on the line above (#24).
         spacing: 14,
         children: [
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('wallet-amount'),
-            inputFormatters: moneyInput(),
+          // Spend starts empty, with "All ₹X" for what the wallet holds,
+          // as every pay box does (flow review 24). Adding credit has no
+          // "all" to fill.
+          AmountWithAll(
+            amount: widget.kind == WalletMoveKind.debit ? widget.balance : 0,
             controller: _amount,
-            keyboardType: moneyKeyboard,
-            decoration: InputDecoration(
-              labelText: context.l10n.amount,
-              errorText: _amountError,
+            allKey: const Key('wallet-amount-all'),
+            onFilled: () => setState(() => _amountError = null),
+            field: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('wallet-amount'),
+              inputFormatters: moneyInput(),
+              controller: _amount,
+              keyboardType: moneyKeyboard,
+              decoration: InputDecoration(
+                labelText: context.l10n.amount,
+                errorText: _amountError,
+              ),
+              onChanged: (_) => setState(() => _amountError = null),
             ),
-            onChanged: (_) => setState(() => _amountError = null),
           ),
           TextField(
             textInputAction: TextInputAction.next,

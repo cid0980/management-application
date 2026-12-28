@@ -269,6 +269,33 @@ void main() {
       expect(find.textContaining('take the rest another way'), findsOneWidget);
     });
 
+    // Flow review 24: Spend starts empty, with "All" for what it holds.
+    testWidgets('Spend starts empty; All fills what the wallet holds', (
+      tester,
+    ) async {
+      final stores = await pumpCustomers(
+        tester,
+        const CustomerDetailScreen(id: 'c-1'),
+      );
+      await stores.customers.moveWallet(
+        'c-1',
+        const WalletMove(
+          kind: WalletMoveKind.credit,
+          amount: 300,
+          reason: 'Deposit',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tapMoreRow(tester, 'customer-more', 'wallet-spend');
+      await tester.pumpAndSettle();
+      final box = find.byKey(const Key('wallet-amount'));
+      expect(tester.widget<TextField>(box).controller!.text, isEmpty);
+      await tester.tap(find.byKey(const Key('wallet-amount-all')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(box).controller!.text, '300');
+    });
+
     testWidgets('an unexplained move is refused', (tester) async {
       final stores = await pumpCustomers(
         tester,

@@ -864,7 +864,7 @@ void main() {
       expect(h.sales.sales.single.invoiceNumber, 'INV-20260304-001');
     });
 
-    testWidgets('paid starts at 0; completing asks before the bill is owed', (
+    testWidgets('paid starts empty; completing asks before the bill is owed', (
       tester,
     ) async {
       final h = await pumpSales(tester, const SaleForm());
@@ -879,7 +879,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('sale-paid')));
       final box = find.byKey(const Key('sale-paid'));
       String typed() => tester.widget<TextField>(box).controller!.text;
-      expect(typed(), '0');
+      expect(typed(), '');
       await completeSale(tester);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('sale-owed-yes')), findsOneWidget);
@@ -894,7 +894,7 @@ void main() {
       expect(h.sales.sales.single.balanceDue, 18500);
     });
 
-    testWidgets('Fill exact amount pays the bill in full, no question', (
+    testWidgets('"All" pays the bill in full, no question', (
       tester,
     ) async {
       final h = await pumpSales(tester, const SaleForm());
@@ -909,7 +909,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('sale-paid')));
       final box = find.byKey(const Key('sale-paid'));
       String typed() => tester.widget<TextField>(box).controller!.text;
-      expect(typed(), '0');
+      expect(typed(), '');
       await tester.tap(find.byKey(const Key('sale-fill-exact')));
       await tester.pumpAndSettle();
       expect(typed(), '18500');
@@ -934,7 +934,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('sale-paid')));
       final box = find.byKey(const Key('sale-paid'));
       String typed() => tester.widget<TextField>(box).controller!.text;
-      expect(typed(), '0');
+      expect(typed(), '');
       await tester.tap(find.byKey(const Key('sale-fill-exact')));
       await tester.pumpAndSettle();
       expect(typed(), '18500');
@@ -965,7 +965,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('sale-paid')));
       final box = find.byKey(const Key('sale-paid'));
       String typed() => tester.widget<TextField>(box).controller!.text;
-      expect(typed(), '0');
+      expect(typed(), '');
       await tester.tap(find.byKey(const Key('sale-fill-exact')));
       await tester.pumpAndSettle();
       expect(typed(), '18500');
@@ -979,7 +979,7 @@ void main() {
       await tester.ensureVisible(cash);
       await tester.tap(cash);
       await tester.pumpAndSettle();
-      expect(typed(), '0');
+      expect(typed(), '');
     });
 
     testWidgets('after the sale, one "Bill done" sheet: the sale-done '
@@ -1507,6 +1507,13 @@ void main() {
       await tester.ensureVisible(finance);
       await tester.tap(finance);
       await tester.pumpAndSettle();
+      // The company is tapped (flow review 24).
+      for (final k in ['sale-finance-arrow', 'sale-finance-Bajaj Finance']) {
+        final f = find.byKey(Key(k));
+        await reveal(tester, f);
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
       expect(find.text('Which card?'), findsNothing);
       await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), '4000');
@@ -1546,6 +1553,9 @@ void main() {
       await pickPhoneAndCard(tester);
       expect(find.byKey(const Key('sale-finance-company')), findsNothing);
       await tapKey(tester, 'sale-method-Finance');
+      // No company picked for them (flow review 24): tapped here.
+      await tapKey(tester, 'sale-finance-arrow');
+      await tapKey(tester, 'sale-finance-Bajaj Finance');
       return h;
     }
 

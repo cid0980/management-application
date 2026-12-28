@@ -333,14 +333,22 @@ void main() {
     expect(barTotal(tester), '₹600');
   });
 
-  testWidgets('Finance starts at the company this phone used last (B-13)', (
-    tester,
-  ) async {
+  // Flow review 24: the company is tapped, never picked for them, not even
+  // the one this phone used last (this replaces B-13).
+  testWidgets('Finance starts with no company picked', (tester) async {
     // Not awaited: the phone's store does not answer in a widget test; it
     // is remembered at once.
     LastPaymentMethod.rememberCompany('IDFC Finance').ignore();
     await form(tester);
     await press(tester, 'sale-method-Finance');
+    expect(
+      tester
+          .widget<SearchDropdown>(find.byKey(const Key('sale-finance-company')))
+          .value,
+      '',
+    );
+    await press(tester, 'sale-finance-arrow');
+    await press(tester, 'sale-finance-IDFC Finance');
     expect(
       tester
           .widget<SearchDropdown>(find.byKey(const Key('sale-finance-company')))

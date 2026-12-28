@@ -67,6 +67,7 @@ import '../../../domain/sales/sale_item.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/pay_fields.dart';
 import 'sale_discount_sheet.dart';
 import '../../widgets/discount_sheet.dart' show DiscountTyped;
 import '../../widgets/form_jump.dart';
@@ -289,11 +290,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// Anything to remember about the bill (S4). Optional.
   final _notes = TextEditingController();
 
-  /// Starts at 0: the counter types what came in, or taps "Fill exact amount"
-  /// (owner, 2026-12-15).
-  final _paid = TextEditingController(text: '0');
+  /// Starts empty: the counter types what came in, or taps "All ₹X" (owner,
+  /// 2026-12-24; flow review 24). Empty reads as nothing paid, which
+  /// Complete asks about.
+  final _paid = TextEditingController();
 
-  /// What "Fill exact amount" put in the box; null when it was not tapped or
+  /// What "All ₹X" put in the box; null when it was not tapped or
   /// something else has been typed since. While it stands, the box follows
   /// the bill if a line or the wallet changes.
   String? _filled;
@@ -310,9 +312,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   DiscountTyped _billDiscountKind = DiscountTyped.rupees;
   num _billDiscountTyped = 0;
 
-  /// The company last picked on this form: where Finance starts. A new bill
-  /// starts at the one this phone used last, not at Bajaj (B-13).
-  String _company = LastPaymentMethod.company() ?? kFinanceProviders.first;
+  /// The company last picked on this form: Finance tapped again comes back
+  /// to it. A new bill starts with none picked; the company is tapped, as
+  /// every money choice is (owner, 24 December; flow review 24).
+  String? _company;
 
   /// Complete is under way: a second tap does nothing, and a new customer
   /// is not filed twice before the busy cover is up.
@@ -693,17 +696,20 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _discountType = e.discountGroup.isEmpty ? null : e.discountGroup;
       // A bill shows exactly what was paid, 0 included.
       final counter = e.paidBy?.values.fold<num>(0, (a, b) => a + b);
-      _paid.text = e.status == SaleStatus.draft && e.paidBy == null
-          // A draft with nothing taken yet starts at 0, as a new bill does.
-          ? '0'
+      _paid.text =
+          e.status == SaleStatus.draft &&
+              (e.paidBy == null || (counter ?? 0) <= 0)
+          // A draft with nothing taken yet starts empty, as a new bill does.
+          ? ''
           : '${roundMoney(counter ?? (e.amountPaid - e.walletUsed))}';
       if (e.paymentMethod == 'Split') {
         for (final m in e.paidBy?.entries ?? const <MapEntry<String, num>>[]) {
           _split[m.key]?.text = '${m.value}';
         }
-        _paid.text = '0';
+        _paid.text = '';
       }
-      if (isFinanceMethod(e.paymentMethod) && (e.paidBy?.isNotEmpty ?? false)) {
+      if ((isFinanceMethod(e.paymentMethod) || e.paymentMethod == _finance) &&
+          (e.paidBy?.isNotEmpty ?? false)) {
         _downMethod = e.paidBy!.keys.first;
       }
       _wallet.text = e.walletUsed == 0 ? '' : e.walletUsed.toString();
@@ -911,7 +917,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     createdAt: widget.existing?.createdAt,
     soldBy: _soldBy,
     soldByUid: _soldByUid,
-    financeRef: isFinanceMethod(_method) ? _financeRef.text.trim() : '',
+    financeRef: _onFinance ? _financeRef.text.trim() : '',
     billDiscount: _billDiscount,
     billDiscountReason: _billDiscountReason,
     billDiscountBy: _billDiscountBy,
@@ -942,7 +948,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   bool get _byCard =>
       _method == 'Card' ||
       _method == 'Split' ||
-      (isFinanceMethod(_method) &&
+      (_onFinance &&
           _downMethod == 'Card' &&
           asAmount(_paid.text) > 0);
 
@@ -1032,7 +1038,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     total: billTotals(_items, billDiscount: _billDiscount).total,
     // The advance on a repair on this bill was paid before: like the
     // wallet, it is paid but not counter money (repair_line.dart).
-    method: _method,
+    // Finance with no company yet is worked out as a financed bill; the
+    // company is still asked before Complete (flow review 24).
+    method: _method == _finance ? kFinanceProviders.first : _method,
     // A box wiped clean reads as the 0 it started with, never as paid in full.
     typed: _paid.text.trim().isEmpty
         ? '0'
@@ -1095,20 +1103,22 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     child: Text(text, style: Theme.of(context).textTheme.titleSmall),
   );
 
-  /// One box, one amount: neither a split nor a financed bill.
-  bool get _paidInOneBox => _method != 'Split' && !isFinanceMethod(_method);
+  /// Finance is picked: a company ([isFinanceMethod]), or [_finance] while
+  /// no company is picked yet.
+  bool get _onFinance => isFinanceMethod(_method) || _method == _finance;
 
-  /// A down payment box starts empty ("empty means none"), the counter's box
-  /// at 0. An amount typed stays when the method changes.
+  /// One box, one amount: neither a split nor a financed bill.
+  bool get _paidInOneBox => _method != 'Split' && !_onFinance;
+
+  /// A down payment box starts empty ("empty means none"), and so does the
+  /// counter's box. An amount typed stays when the method changes.
   void _fitPaidBox() {
-    if (isFinanceMethod(_method)) {
+    if (_onFinance) {
       if (_filled != null || asAmount(_paid.text) == 0) {
         // The whole bill is not a down payment.
         _filled = null;
         _paid.clear();
       }
-    } else if (_paid.text.trim().isEmpty) {
-      _paid.text = '0';
     }
   }
 
@@ -1152,11 +1162,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // How they pay is tapped, never assumed (owner, 2026-12-24); by card,
     // which card too.
     if (!_methodPicked) errors['paymentMethod'] = '#pickMethod';
+    // Finance with no company tapped yet (flow review 24).
+    if (_methodPicked && _method == _finance) {
+      errors['paymentMethod'] = '#pickCompany';
+    }
     if (_methodPicked && _asksCard && _cardKind == null) {
       errors['cardKind'] = '#pickCard';
     }
     if (_methodPicked &&
-        isFinanceMethod(_method) &&
+        _onFinance &&
         _financeRef.text.trim().isEmpty &&
         !_noFinanceRef) {
       errors['financeRef'] = '#financeRef';
@@ -1173,7 +1187,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       errors['amountPaid'] = '#split';
     }
     // A down payment bigger than the bill leaves nothing to finance (#34).
-    if (isFinanceMethod(_method) &&
+    if (_onFinance &&
         asAmount(_paid.text) > _asSale().total &&
         _paid.text.trim().isNotEmpty) {
       errors['amountPaid'] = 'The down payment cannot be more than the bill';
@@ -1186,6 +1200,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final l10n = context.l10n;
     if (code == '#split') return l10n.splitSayHowMuch;
     if (code == '#pickMethod') return l10n.pickHowPaid;
+    if (code == '#pickCompany') return l10n.pickFinanceCompany;
     if (code == '#pickCard') return l10n.pickWhichCard;
     if (code == '#financeRef') return l10n.financeRefNeeded;
     if (code.startsWith(kWalkInCode)) {
@@ -1807,12 +1822,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             values: const [...kDirectPaymentMethods, _finance],
             selected: !_methodPicked
                 ? null
-                : isFinanceMethod(_method)
+                : _onFinance
                 ? _finance
                 : _method,
             labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('sale-method-$m'),
-            onPicked: (m) => _pickMethod(m == _finance ? _company : m),
+            onPicked: (m) =>
+                _pickMethod(m == _finance ? _company ?? _finance : m),
           ),
           if (errors['paymentMethod'] case final e?)
             KeyedSubtree(
@@ -1820,13 +1836,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               child: _ErrorText(e),
             ),
           const SizedBox(height: 14),
-          if (isFinanceMethod(_method)) ...[
+          if (_onFinance) ...[
             _heading(context.l10n.financeCompany),
             SearchDropdown(
               key: const Key('sale-finance-company'),
               fieldKey: const Key('sale-finance-search'),
               arrowKey: const Key('sale-finance-arrow'),
-              value: _method,
+              // Empty until a company is tapped (flow review 24).
+              value: isFinanceMethod(_method) ? _method : '',
               values: kFinanceProviders,
               optionKey: (c) => Key('sale-finance-$c'),
               hint: context.l10n.financeCompanySearch,
@@ -1840,7 +1857,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           ],
           // By card: which card. A financed bill asks it under its down
           // payment, where the card is picked.
-          if (!isFinanceMethod(_method)) ..._whichCard(),
+          if (!_onFinance) ..._whichCard(),
           if (_method == 'Split')
             // How much came in by each way: each goes to its own row in
             // Reports, cash into the drawer figure.
@@ -1867,38 +1884,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               ],
             )
           else ...[
-            if (_paidInOneBox)
-              Padding(
-                padding: EdgeInsets.zero,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.l10n.paidAtTheCounter,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                    ),
-                    OutlinedButton(
-                      key: const Key('sale-fill-exact'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 36),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        foregroundColor: context.look.accentInk,
-                        side: BorderSide(color: context.look.brand),
-                        textStyle: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      onPressed: _fillExact,
-                      child: Text(context.l10n.fillExactAmount),
-                    ),
-                  ],
-                ),
-              ),
+            if (_paidInOneBox) _heading(context.l10n.paidAtTheCounter),
             // The (i) stands right after the name, not in the box (owner,
             // 2026-12-23).
-            if (isFinanceMethod(_method))
+            if (_onFinance)
               Row(
                 children: [
                   Flexible(
@@ -1915,42 +1904,55 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   ),
                 ],
               ),
-            TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('sale-paid'),
-              // Typing over the 0, not after it.
-              onTap: () {
-                if (asAmount(_paid.text) == 0) {
-                  _paid.selection = TextSelection(
-                    baseOffset: 0,
-                    extentOffset: _paid.text.length,
-                  );
-                }
-              },
-              inputFormatters: moneyInput(),
+            // Starts empty with "All ₹X" under it, as every pay box does
+            // (owner, 24 December; flow review 24). The down payment has
+            // no "all": the whole bill is not a down payment.
+            AmountWithAll(
+              amount: _paidInOneBox ? _owedAtCounter : 0,
               controller: _paid,
-              keyboardType: moneyKeyboard,
-              decoration: InputDecoration(
-                prefixText: '₹ ',
-                errorText: errors['amountPaid'],
-                hintText: '0',
-                helperText: isFinanceMethod(_method)
-                    ? null
-                    : sale.balanceDue > 0
-                    ? context.l10n.staysOwed(rupees(sale.balanceDue))
-                    : null,
-                helperStyle: !isFinanceMethod(_method) && sale.balanceDue > 0
-                    ? const TextStyle(
-                        color: Color(0xFFB45309),
-                        fontWeight: FontWeight.w600,
-                      )
-                    : null,
+              allKey: const Key('sale-fill-exact'),
+              onFilled: _fillExact,
+              field: TextField(
+                textInputAction: TextInputAction.next,
+                key: const Key('sale-paid'),
+                // Typing over a 0, not after it.
+                onTap: () {
+                  if (_paid.text.trim().isNotEmpty &&
+                      asAmount(_paid.text) == 0) {
+                    _paid.selection = TextSelection(
+                      baseOffset: 0,
+                      extentOffset: _paid.text.length,
+                    );
+                  }
+                },
+                inputFormatters: moneyInput(),
+                controller: _paid,
+                keyboardType: moneyKeyboard,
+                decoration: InputDecoration(
+                  prefixText: '₹ ',
+                  errorText: errors['amountPaid'],
+                  hintText: '0',
+                  helperText: _onFinance
+                      ? null
+                      : sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
+                      ? context.l10n.staysOwed(rupees(sale.balanceDue))
+                      : null,
+                  helperStyle:
+                      !_onFinance &&
+                          sale.balanceDue > 0 &&
+                          _paid.text.trim().isNotEmpty
+                      ? const TextStyle(
+                          color: Color(0xFFB45309),
+                          fontWeight: FontWeight.w600,
+                        )
+                      : null,
+                ),
               ),
             ),
             // Financed (B10): what the company pays, while typing. The whole
             // bill typed as the down payment leaves it nothing: said, not
             // stopped (owner, 2026-12-23).
-            if (isFinanceMethod(_method) &&
+            if (_onFinance &&
                 sale.total > 0 &&
                 errors['amountPaid'] == null)
               Padding(
@@ -1970,7 +1972,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 ),
               ),
             // A down payment is money in the drawer or the bank: say which.
-            if (isFinanceMethod(_method) && asAmount(_paid.text) > 0) ...[
+            if (_onFinance && asAmount(_paid.text) > 0) ...[
               const SizedBox(height: 14),
               _heading(context.l10n.downPaymentPaidBy),
               ChoiceRow<String>(
@@ -1988,7 +1990,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               ..._whichCard(),
             ],
             // Its loan / application number, for matching its payment.
-            if (isFinanceMethod(_method)) ...[
+            if (_onFinance) ...[
               const SizedBox(height: 14),
               _heading(context.l10n.financeRefLabel),
               TextField(
@@ -2199,7 +2201,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         // payment.
         PlainNotes([
           for (final w in _result.warnings.entries)
-            if (!(w.key == 'paymentMethod' && sale.isFinanced)) w.value,
+            // Nor while its company is still to tap (flow review 24).
+            if (!(w.key == 'paymentMethod' && _onFinance)) w.value,
         ]),
         // Anything to remember about the bill (S4). Optional; shown on the
         // bill page.
