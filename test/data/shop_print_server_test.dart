@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/printing/bluetooth_label_printer.dart';
 import 'package:fm_shop/data/printing/label_printer_prefs.dart';
+import 'package:fm_shop/data/printing/sticker_render.dart';
 import 'package:fm_shop/data/printing/system_print_server.dart';
 import 'package:fm_shop/domain/printing/sticker_commands.dart';
 import 'package:fm_shop/domain/printing/sticker_layout.dart';
@@ -143,6 +144,73 @@ void main() {
       final psf = await stickerBytes(wide, prefs);
       final block = psf.indexOf(0x76);
       expect(psf.sublist(block + 3, block + 5), [48, 0]);
+    });
+  });
+
+  // The owner, 28 Dec: "the printing text became small". On the Seznik
+  // Josh a 50 x 30 sticker is the design at its real size, every dot of
+  // it: nothing shrunk, so the writing is the size it has in the editor.
+  testWidgets('Seznik Josh: a 50 x 30 sticker prints its writing full size', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final prefs = LabelPrinterPrefs();
+      await prefs.setPrinter(address: 'AA:BB', name: 'LD0801-Y607526831');
+      const wide = LabelPrintJob(
+        number: 26042,
+        title: 'Galaxy A54 5G',
+        price: 18500,
+        sticker: StickerLayout(
+          widthMm: 50,
+          heightMm: 30,
+          items: [
+            StickerItem(
+              id: 't',
+              kind: StickerKind.field,
+              field: StickerField.title,
+              x: 2,
+              y: 2,
+              w: 46,
+              h: 10,
+              fontPt: 14,
+              bold: true,
+            ),
+            StickerItem(
+              id: 'p',
+              kind: StickerKind.field,
+              field: StickerField.price,
+              x: 2,
+              y: 14,
+              w: 46,
+              h: 12,
+              fontPt: 20,
+              bold: true,
+            ),
+          ],
+        ),
+      );
+      final full = await renderSticker(wide.layout, wide.data());
+      expect(full.widthDots, 400);
+      expect(full.heightDots, 240);
+      final b = await stickerBytes(wide, prefs);
+      // The picture after the Seznik's start: blocks of rows, each with its
+      // own header (GS v 0, width, rows).
+      var at = 2 + seznikStart(240, headBytes: 50).length;
+      final sent = <int>[];
+      while (at + 8 <= b.length && b[at] == 0x1D && b[at + 1] == 0x76) {
+        final width = b[at + 4] | (b[at + 5] << 8);
+        final rows = b[at + 6] | (b[at + 7] << 8);
+        sent.addAll(b.sublist(at + 8, at + 8 + width * rows));
+        at += 8 + width * rows;
+      }
+      expect(sent.length, 50 * 240);
+      // Moved up kSeznikUpDots rows (calibrated 17 Dec), nothing else.
+      const up = kSeznikUpDots * 50;
+      expect(
+        sent.sublist(0, sent.length - up),
+        full.bits.sublist(up),
+        reason: 'the same dots as the design itself, not shrunk',
+      );
     });
   });
 
