@@ -269,3 +269,18 @@ Fixed (customers, enquiries, suppliers, products, tasks): C1 to C7, P5,
 S11, E7 to E12, U14, U16, U17, U18 (supplier page matches names as the list
 groups them; the 500 limit stays), X1, X5, X6, X8 (Reports names a failed
 expense or supplier load in its warning). Still open here: U15, X3, X4, X7.
+
+## Fields added by the flow review fixes (25 to 28 December 2026)
+
+| Field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Wallet money paid in | customer `walletPaidIn` (arrayUnion only) | wallet history, cash book "Paid into wallet" | OK (flow review 2) |
+| How the finance company paid | sale `financeReceivedMethod`, `financeOpen` | bill page, Finance to receive, cash book, Reports "not settled" | OK (flow review 3) |
+| Rating answered on the shop's phone | `shops/{shopId}/counterRatings/{token}` | ratings (earns no reward) | OK (flow review 8) |
+| Day an offline bill was made | sale `pendingSince` | bill date, Reports, cash book | OK (flow review 21) |
+| No cost on purpose | repair `rawCostNone`, `outsideCostNone` (missing reads as not known yet) | Costs sheet, hand-over costs step, Outside labour page | OK (flow review 16) |
+| No code / IMEI not read ticks | repair `lockCodeNotGiven`, `imeiNotRead` | repair form (edit loads back), repair page lock and phone cards | OK (flow review 45) |
+| Advance used on the rest of the bill | sale line `advancePaysBill`, `repairChangeMethod` | bill totals, change given back (Cash or UPI) | OK (flow review 38) |
+| Split payments | one Cash and one UPI record per split, in each place's own payments list (`collections`, `payments`, `outsideLabourPayments`, seller payments, wallet moves, `paidBy` of a financed bill) | the same pages as one payment: cash book, Reports ring, due payments | OK (change A) |
+| Kept new bill | the phone's draft store, key `sale` | New sale carries on, Start fresh clears | OK (flow review 37) |
+

@@ -28,6 +28,15 @@ owner already asked for the fix.
 
 ---
 
+### R-141 to R-146: found while fixing the flow review, 28 December 2026 (not fixed)
+- **Found:** 28 Dec 2026, reading the code while fixing the 50 flow review problems. Nothing tried on a phone.
+- **R-141, Suppliers list:** it totals only supplier bills. Phones owed to a supplier now show on that supplier's page, but not in the list's totals. Not checked: whether a supplier who only ever sold the shop phones shows on the list at all. Harm: confusing.
+- **R-142, bill scan and old repair stickers:** the bill's scan finds a repair sticker only when this phone keeps that sticker (the newest ones). An older one says "Nothing in the shop has the code"; the Repair button's own scan asks the server and finds it. Harm: blocks work (use the Repair button).
+- **R-143, Due Payments Collect for staff:** each person's card still shows Collect to staff, and it is refused only after the tap (`due-collect-*`). The flow review fix 46 covered the bill and customer pages only. Harm: confusing. Waits on the owner, because it changes that card for staff.
+- **R-144, split with no internet:** a split that clears a balance with no internet keeps the first part (on the phone) and refuses the second with the usual "needs internet" message. Same rule as one payment. Harm: confusing.
+- **R-145, Outside labour Pay all:** still asks the way in its own pick list and pays every job in full; it has no Split. Harm: looks only.
+- **R-146, enquiry push:** `functions/matches.js` now opens the enquiry with the phone that came in. Closed-app pushes need `firebase deploy --only functions --project fm-shop-dev-71842` (already waiting for flow review 25).
+
 ## Open
 
 ### R-98 to R-135: found by the bug hunt of 24 December 2026, not fixed yet

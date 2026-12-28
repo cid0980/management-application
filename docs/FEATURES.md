@@ -752,6 +752,55 @@ checked again since**. Steps for each one are in
 - **22, 24, 25.** Cancel wording, two item counts, and a filter that is hard to
   read.
 
+
+## 8b. Flow review fixes (25 to 28 December 2026)
+
+From the flow review of 25 December (`docs/handoff/2026-12-25/`). Checked by analyze and the tests in GitHub; not tried on a phone yet.
+
+- **04**: the enquiry page shows the phone that came in and opens it, the match alert and push open the enquiry with that phone, Make a bill sells it, and any finished bill that sells a customer the phone they asked for marks their enquiry Won
+- **09**: the repair form says in one plain line when the typed or scanned IMEI is the shop's own phone, so it goes to repair from its page and not as a customer job
+- **F**: Owed to sellers has its own row on More, under Money, for the owner only (the page was only a Home row while money was owed)
+- **G**: the photo camera (several photos in a row, used by every page that takes photos) has a torch button, the scan camera's round button, low on the left above Skip; a camera with no torch shows none
+- **16**: repair costs follow one rule: the Costs sheet has the hand-over's No cost, a job keeps No cost apart from not known yet (rawCostNone, outsideCostNone; old jobs read as not known), the hand-over and Outside labour page read it, and Edit costs on the Money card is the owner's, or staff's only while the job is open
+- **17**: cancelling a bill takes its discount off the repair and puts the price back; a repair that could not be opened again is said on the bill page and tried again by the waiting-bills step
+- **18**: the hand-over page closes its own screen after Make the bill, so New bill on the Bill done sheet is no longer closed; a repair closed on a bill is not offered the thank-you a second time
+- **19 and 20**: Sold elsewhere and paying the seller are owner only; Sold elsewhere only for a phone a bill could sell
+- **21**: a bill kept while offline is dated and counted on the day it was made
+- **22**: Home, Reports and the cash book each say what their number counts
+- **24**: bill Paid box, finance company, cancel refund and wallet Spend start empty
+- **26**: one IMEI rule (imeiKey / sameImeiNumber in imei.dart) for the Scanner, the bill's scans, Buy phone's in-stock check and the repair page's Buy, so a 14, 15 or 16 digit IMEI is the same phone everywhere and Buy phone refuses a second record of it
+- **27**: the bill's main scan finds a repair by its sticker, job number or IMEI with the Repair button's own lookup; the camera closes and the repair goes through the same checks and costs before it goes on the bill
+- **28**: a supplier's page lists the phones bought from them that are still owed, with the same Pay seller row as Owed to sellers, and counts them in what is owed to them; Owed to sellers is unchanged
+- **29 and H**: staff can open Labels (from More and the Scanner's Open the registry) to print a sticker again, and the page shows them no prices; every other /admin page still sends staff home; printing is unchanged
+- **33**: the assistant's 'Pay <name> for <month>' opens that person's month page on that month, with the pay worked out now (the Salary card's sum, not the last saved figure); a rating reward's Pay opens the person's wallet with its Pay, and their name opens their own page
+- **34**: until the reward payments made are read, the Ratings page and the Staff page say '–' for paid and still to give and Pay waits, and the assistant gives no reward message, as My day and the wallet already do
+- **36**: the customer page says what the shop still owes them, with Pay seller (change D)
+- **37**: a new bill is kept on the phone as it is filled, like the repair and Buy phone forms: closing asks Leave this form? and keeps it, the next New sale carries on with it (Start fresh clears it), and it is cleared once the bill is made or kept as a draft bill
+- **38**: on a new bill a repair's advance pays the rest of the bill first; only what is left over is change, and the bill asks Cash or UPI for it (nothing picked); each job records only its share as given back; bills from before keep their old sums
+- **40**: a financed bill's down payment way is tapped, not assumed to be cash
+- **40 and A**: one pay row and one collect / pay sheet for every payment, with Split in cash and UPI
+- **42**: after closing time, Home, My day and the owner's who-is-in read the app's punch out at closing the way Attendance does: 'Out at 6:00 PM (automatic)', the work clock stops at closing; the button still punches out by hand
+- **43**: the month's pay card (the payslip on screen) says the rating reward paid to the person that month, apart from the salary; the printed payslip is unchanged (printing code)
+- **44**: removing a staff member also warns about the open repairs still on them, in the same question as their tasks
+- **45**: a new repair's No code and Can't read the IMEI ticks are saved on the job, come back on edit, and show on the repair page's lock and phone cards
+- **46**: Collect is shown to the owner only on the bill and customer pages
+- **47**: small money sheets ask before closing when something was typed
+- **48**: Customers page has the black number box (customers in the book) under the search, like the other pages under More
+- **high fixes 1-10**: owner-only bill cancel and wallet, finance share counted when received, enquiry bill sells the stock phone, repair checked at bill completion, repair page opens its bill, no salary from expenses, counter ratings earn nothing, shop phone to repair from scan, product stock-in through the purchase sheet
+- **medium fixes 11-14 (not yet checked by CI)**: ask before another customer's repair goes on a bill, one rating per repair visit, Ready before hand-over from the checks card, kept bill takes the repair's new price
+
+Split payment (change A) is on: Collect on a bill, Collect all, a repair's
+balance, Take advance on the repair page, Pay seller, Pay supplier, New
+purchase (part paid now), Pay outside labour, wallet Add credit and a
+financed bill's down payment. Each part is its own Cash or UPI payment; what
+is not typed stays due. Not on Expenses, Sold elsewhere or Finance Received,
+which keep one way per record. New sale's own Paid by row is unchanged.
+
+Not done yet: 15 (other Ready phones of the visit on Make the bill), 32
+(database rules), 30, 31, 49, 50 (printing, being changed elsewhere), 41
+(waits on the "usual way to pay" decision), and 23, 39 and the two one-hand
+moves (the owner's call).
+
 ---
 
 ## 9. Other documents

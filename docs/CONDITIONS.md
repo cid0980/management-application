@@ -1,6 +1,6 @@
 # The owner's conditions
 
-Last updated: 24 December 2026.
+Last updated: 28 December 2026.
 
 These are the conditions the owner gave for working on Shop Manager. Anyone who
 works on this app, a person or an AI, must read this first and follow it.
@@ -146,6 +146,19 @@ condition changes an old one, change the old one too.
 - **The ⓘ help icon:** in Buy phone it is small, at the right end of the name
   line, outside the box. In other forms it stays inside the box until the owner
   says to change it.
+
+- **Never rename a word the app already shows** (owner, 25 December): Due
+  Payments, Expenses, Suppliers, Outside labour, Reports, Attendance, Import
+  contacts and every other label stay as they are. "Don't change these words.
+  It can be understandable by anyone." Simple words are only for new labels.
+- **New screens look like the old ones** (owner, 28 December): "Keep the ui
+  similar to the ui next things we build so it don't break the ui." Anything
+  new uses the same cards, switches, chips, colours, spacing and fonts as the
+  screens that are there now.
+- **Show a new button or screen first** (owner, 25 December): the UI was
+  built by the owner's friend, so a new button or screen is drawn as a before
+  and after and shown before it is built. Moving, merging or removing is
+  better than adding.
 
 ## 5. Forms
 
