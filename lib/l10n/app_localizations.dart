@@ -22081,6 +22081,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open another design without saving?'**
   String get stkSwitchTitle;
+
+  /// Print sticker sheet: this phone has no label printer picked
+  ///
+  /// In en, this message translates to:
+  /// **'No printer on this phone yet'**
+  String get lpSheetNoPrinter;
+
+  /// Print sticker sheet: button that opens the printer list
+  ///
+  /// In en, this message translates to:
+  /// **'Pick'**
+  String get lpSheetPick;
+
+  /// Print sticker sheet: the phone's Bluetooth is off
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off'**
+  String get lpSheetBtOff;
+
+  /// Print sticker sheet: button that asks the phone to turn Bluetooth on
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get lpSheetTurnOn;
+
+  /// Sticker editor: moves the picked part half a millimetre left
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get stkNudgeLeft;
+
+  /// Sticker editor: moves the picked part half a millimetre right
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get stkNudgeRight;
+
+  /// Sticker editor: moves the picked part half a millimetre up
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get stkNudgeUp;
+
+  /// Sticker editor: moves the picked part half a millimetre down
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get stkNudgeDown;
 }
 
 class _AppLocalizationsDelegate

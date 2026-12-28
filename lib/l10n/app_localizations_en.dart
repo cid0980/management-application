@@ -13201,4 +13201,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stkSwitchTitle => 'Open another design without saving?';
+
+  @override
+  String get lpSheetNoPrinter => 'No printer on this phone yet';
+
+  @override
+  String get lpSheetPick => 'Pick';
+
+  @override
+  String get lpSheetBtOff => 'Bluetooth is off';
+
+  @override
+  String get lpSheetTurnOn => 'Turn on';
+
+  @override
+  String get stkNudgeLeft => 'Move left';
+
+  @override
+  String get stkNudgeRight => 'Move right';
+
+  @override
+  String get stkNudgeUp => 'Move up';
+
+  @override
+  String get stkNudgeDown => 'Move down';
 }

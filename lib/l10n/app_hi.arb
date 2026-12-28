@@ -3654,5 +3654,13 @@
   "stkNotPrinted": "स्टिकर प्रिंट नहीं हुआ",
   "stkForEveryoneToPick": "दुकान का हर फ़ोन यह डिज़ाइन चुन सकता है",
   "stkSavedPick": "सेव हो गया। हर फ़ोन अब यह डिज़ाइन चुन सकता है।",
-  "stkSwitchTitle": "बिना सेव किए दूसरा डिज़ाइन खोलें?"
+  "stkSwitchTitle": "बिना सेव किए दूसरा डिज़ाइन खोलें?",
+  "lpSheetNoPrinter": "इस फ़ोन पर अभी कोई प्रिंटर नहीं",
+  "lpSheetPick": "चुनें",
+  "lpSheetBtOff": "ब्लूटूथ बंद है",
+  "lpSheetTurnOn": "चालू करें",
+  "stkNudgeLeft": "बाएँ ले जाएँ",
+  "stkNudgeRight": "दाएँ ले जाएँ",
+  "stkNudgeUp": "ऊपर ले जाएँ",
+  "stkNudgeDown": "नीचे ले जाएँ"
 }

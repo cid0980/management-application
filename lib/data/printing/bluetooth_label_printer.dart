@@ -78,6 +78,16 @@ class PluginBluetoothLink implements BluetoothLink {
 
   @override
   Future<double?> labelHeightMm() => _own.invokeMethod<double>('labelHeight');
+
+  /// Asks the phone to turn Bluetooth on (its own question, or its Bluetooth
+  /// settings where it will not ask). False when neither could be opened.
+  static Future<bool> askToTurnOn() async {
+    try {
+      return await _own.invokeMethod<bool>('askBluetoothOn') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 /// A NIIMBOT printer (B1) over Bluetooth Low Energy: packets out, the

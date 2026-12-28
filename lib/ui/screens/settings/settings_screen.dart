@@ -46,9 +46,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/language_picker.dart';
 import '../../widgets/print_errors.dart';
+import '../../widgets/printer_picker.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../data/print_server.dart';
-import '../../../data/printing/bluetooth_label_printer.dart';
 import '../../../data/printing/label_printer_prefs.dart';
 import '../../../domain/printing/sticker_commands.dart';
 import '../../../domain/printing/tspl.dart';
@@ -2400,7 +2400,7 @@ class _LabelPrinterSection extends StatelessWidget {
         WideButton(
           key: const Key('choose-printer'),
           compact: true,
-          onPressed: () => _choosePrinter(context, p),
+          onPressed: () => choosePrinter(context, p),
           label: l10n.lpChoose,
         ),
         const SizedBox(height: 12),
@@ -2478,34 +2478,6 @@ class _LabelPrinterSection extends StatelessWidget {
     );
   }
 
-  /// The printers this phone is paired with. Pairing itself is done in the
-  /// phone's Bluetooth settings, once, like headphones.
-  Future<void> _choosePrinter(BuildContext context, LabelPrinterPrefs p) async {
-    final l10n = context.l10n;
-    final link = PluginBluetoothLink();
-    await showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: _PrinterPicker(
-          load: () async {
-            if (!await link.hasPermission) {
-              throw BluetoothPrintError.permission;
-            }
-            if (!await link.isOn) throw BluetoothPrintError.off;
-            return link.paired();
-          },
-          onPicked: (printer) {
-            p.setPrinter(address: printer.address, name: printer.name);
-            Navigator.of(sheetContext).pop();
-          },
-          l10n: l10n,
-        ),
-      ),
-    );
-  }
-
   /// "Printing…" over the screen while the label goes out.
   Future<void> _printTest(BuildContext context) => whileBusy(
     context,
@@ -2530,87 +2502,6 @@ class _LabelPrinterSection extends StatelessWidget {
       SnackBar(
         content: Text(
           result.sent ? l10n.lpTestSent : printErrorText(l10n, result.error!),
-        ),
-      ),
-    );
-  }
-}
-
-class _PrinterPicker extends StatefulWidget {
-  const _PrinterPicker({
-    required this.load,
-    required this.onPicked,
-    required this.l10n,
-  });
-
-  final Future<List<PairedPrinter>> Function() load;
-  final ValueChanged<PairedPrinter> onPicked;
-  final AppLocalizations l10n;
-
-  @override
-  State<_PrinterPicker> createState() => _PrinterPickerState();
-}
-
-class _PrinterPickerState extends State<_PrinterPicker> {
-  late Future<List<PairedPrinter>> _printers = widget.load();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = widget.l10n;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: FutureBuilder<List<PairedPrinter>>(
-          future: _printers,
-          builder: (context, snap) {
-            final Widget body;
-            if (snap.connectionState != ConnectionState.done) {
-              body = LoadingWords(first: l10n.loadingPrinters);
-            } else if (snap.hasError) {
-              body = Text(printErrorText(l10n, '${snap.error}'));
-            } else if (snap.data!.isEmpty) {
-              body = Text(l10n.lpPairFirst);
-            } else {
-              body = Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final printer in snap.data!)
-                    ListTile(
-                      leading: const Icon(SolarIconsOutline.printer),
-                      title: Text(
-                        printer.name.isEmpty ? printer.address : printer.name,
-                      ),
-                      subtitle: Text(printer.address),
-                      onTap: () => widget.onPicked(printer),
-                    ),
-                ],
-              );
-            }
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.lpChoose,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () =>
-                          setState(() => _printers = widget.load()),
-                      icon: const Icon(SolarIconsOutline.refresh),
-                      label: Text(l10n.lpRefresh),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                body,
-              ],
-            );
-          },
         ),
       ),
     );

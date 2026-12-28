@@ -12949,4 +12949,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stkSwitchTitle => 'बिना सेव किए दूसरा डिज़ाइन खोलें?';
+
+  @override
+  String get lpSheetNoPrinter => 'इस फ़ोन पर अभी कोई प्रिंटर नहीं';
+
+  @override
+  String get lpSheetPick => 'चुनें';
+
+  @override
+  String get lpSheetBtOff => 'ब्लूटूथ बंद है';
+
+  @override
+  String get lpSheetTurnOn => 'चालू करें';
+
+  @override
+  String get stkNudgeLeft => 'बाएँ ले जाएँ';
+
+  @override
+  String get stkNudgeRight => 'दाएँ ले जाएँ';
+
+  @override
+  String get stkNudgeUp => 'ऊपर ले जाएँ';
+
+  @override
+  String get stkNudgeDown => 'नीचे ले जाएँ';
 }

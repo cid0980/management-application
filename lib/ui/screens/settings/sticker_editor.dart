@@ -327,15 +327,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   List<Widget> _designs(AppLocalizations l10n) {
     final store = _store;
     if (store == null) return const [];
-    final primary = store.stickerPrimary(widget.use);
     return [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
-        child: Text(
-          l10n.stkDesigns,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
-      ),
       StickerDesignStrip(
         key: const Key('stk-designs'),
         store: store,
@@ -344,10 +336,22 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         onPicked: _openDesign,
         shopName: _shopName(),
         drafts: _dirty ? {_design: _draft} : const {},
+        compact: true,
       ),
       const SizedBox(height: 8),
+    ];
+  }
+
+  /// What the open design is for, and "Make this the primary": under the
+  /// sticker, at the top of what scrolls.
+  List<Widget> _designNote(AppLocalizations l10n) {
+    final store = _store;
+    if (store == null) return const [];
+    final primary = store.stickerPrimary(widget.use);
+    return [
+      const SizedBox(height: 4),
       UnderBox(
-        after: 12,
+        after: 8,
         action: _isPrimary
             ? null
             : BoxAction(
@@ -664,6 +668,57 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   }
 
   // ------------------------------------------------------------- the parts
+
+  /// How far one tap on an arrow moves the picked part.
+  static const double _nudgeMm = 0.5;
+
+  /// Moves the picked part a little, as a drag would, kept on the sticker
+  /// the same way (owner, 28 Dec 2026: a small part was hard to move
+  /// exactly with a finger over it).
+  void _nudge(StickerItem i, double dx, double dy) {
+    final x = (i.x + dx).clamp(-i.w + 2, _draft.widthMm - 2).toDouble();
+    final y = (i.y + dy).clamp(-i.h + 2, _draft.heightMm - 2).toDouble();
+    _update(i.copyWith(x: x, y: y));
+  }
+
+  /// The four arrows under the sticker for the picked part.
+  Widget _nudgeRow(AppLocalizations l10n, StickerItem i) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Center(
+      child: Material(
+        key: const Key('stk-nudge'),
+        color: GreenWhite.green,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (key, tip, icon, dx, dy) in [
+                ('stk-nudge-left', l10n.stkNudgeLeft, Icons.arrow_back, -_nudgeMm, 0.0),
+                ('stk-nudge-up', l10n.stkNudgeUp, Icons.arrow_upward, 0.0, -_nudgeMm),
+                ('stk-nudge-down', l10n.stkNudgeDown, Icons.arrow_downward, 0.0, _nudgeMm),
+                ('stk-nudge-right', l10n.stkNudgeRight, Icons.arrow_forward, _nudgeMm, 0.0),
+              ])
+                Tooltip(
+                  message: tip,
+                  child: InkWell(
+                    key: Key(key),
+                    borderRadius: BorderRadius.circular(9),
+                    onTap: () => _nudge(i, dx, dy),
+                    child: SizedBox(
+                      width: 48,
+                      height: 44,
+                      child: Icon(icon, size: 22, color: Colors.white),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   void _setFont(StickerItem i, double pt) {
     pt = pt.clamp(4, 96).roundToDouble();
@@ -1001,19 +1056,63 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     ];
   }
 
-  /// Phone upright: the sticker on top, the rest scrolling under it. The
-  /// sticker takes at most a third of the screen, so the list shows too.
-  Widget _tall(AppLocalizations l10n, BoxConstraints box) => ListView(
-    key: const Key('stk-scroll'),
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-    physics: _scrollPhysics,
-    children: [
-      ..._designs(l10n),
-      _topRow(l10n),
-      const SizedBox(height: 6),
-      _canvas(l10n, maxStickerH: (box.maxHeight * 0.36).clamp(140, 320)),
-      ..._controls(l10n),
-    ],
+  /// Phone upright: the sticker stays on top and only the rest scrolls
+  /// under it, so every change shows while it is made (owner, 28 Dec 2026:
+  /// the sticker scrolled away while its settings were changed). A screen
+  /// too short for that scrolls as one page, as before.
+  Widget _tall(AppLocalizations l10n, BoxConstraints box) {
+    final picked = _picked;
+    if (box.maxHeight < 600) {
+      return ListView(
+        key: const Key('stk-scroll'),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        physics: _scrollPhysics,
+        children: [
+          ..._designs(l10n),
+          _canvas(l10n, maxStickerH: (box.maxHeight * 0.36).clamp(140, 320)),
+          if (picked != null) _nudgeRow(l10n, picked),
+          ..._designNote(l10n),
+          _hint(),
+          ..._controls(l10n),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        Padding(
+          key: const Key('stk-pinned'),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ..._designs(l10n),
+              _canvas(
+                l10n,
+                maxStickerH: (box.maxHeight * 0.28).clamp(110, 240),
+              ),
+              if (picked != null) _nudgeRow(l10n, picked),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            key: const Key('stk-scroll'),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            physics: _scrollPhysics,
+            children: [..._designNote(l10n), _hint(), ..._controls(l10n)],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _hint() => Padding(
+    padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
+    child: Text(
+      context.l10n.stkCanvasHint,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+    ),
   );
 
   Widget _heading(String text, {String? trailing}) => Padding(
@@ -1035,7 +1134,9 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     ),
   );
 
-  Widget _topRow(AppLocalizations l10n) => Row(
+  /// Saved or not, the sticker's size, undo and redo: one line over the
+  /// sticker.
+  Widget _topRow(AppLocalizations l10n, String size) => Row(
     children: [
       if (_dirty)
         Container(
@@ -1064,6 +1165,11 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           ),
         ),
       if (_dirty) const Spacer(),
+      const SizedBox(width: 6),
+      Text(
+        size,
+        style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+      ),
       IconButton(
         key: const Key('stk-undo'),
         tooltip: l10n.stkUndo,
@@ -1089,17 +1195,8 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       ),
       child: Column(
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              '${_mm(layout.widthMm)} × ${_mm(layout.heightMm)} mm',
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppTheme.textSecondary,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
+          _topRow(l10n, '${_mm(layout.widthMm)} × ${_mm(layout.heightMm)} mm'),
+          const SizedBox(height: 2),
           LayoutBuilder(
             builder: (context, box) {
               // Room for the handles around the sticker.
@@ -1116,12 +1213,6 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                 child: _canvasStack(l10n, layout, pxPerMm, w, h, box.maxWidth),
               );
             },
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.stkCanvasHint,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
           ),
         ],
       ),

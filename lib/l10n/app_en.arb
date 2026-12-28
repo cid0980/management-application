@@ -14808,5 +14808,21 @@
   "stkNotPrinted": "sticker not printed",
   "stkForEveryoneToPick": "Every phone in the shop can pick this design",
   "stkSavedPick": "Saved. Every phone can now pick this design.",
-  "stkSwitchTitle": "Open another design without saving?"
+  "stkSwitchTitle": "Open another design without saving?",
+  "lpSheetNoPrinter": "No printer on this phone yet",
+  "@lpSheetNoPrinter": {"description": "Print sticker sheet: this phone has no label printer picked"},
+  "lpSheetPick": "Pick",
+  "@lpSheetPick": {"description": "Print sticker sheet: button that opens the printer list"},
+  "lpSheetBtOff": "Bluetooth is off",
+  "@lpSheetBtOff": {"description": "Print sticker sheet: the phone's Bluetooth is off"},
+  "lpSheetTurnOn": "Turn on",
+  "@lpSheetTurnOn": {"description": "Print sticker sheet: button that asks the phone to turn Bluetooth on"},
+  "stkNudgeLeft": "Move left",
+  "@stkNudgeLeft": {"description": "Sticker editor: moves the picked part half a millimetre left"},
+  "stkNudgeRight": "Move right",
+  "@stkNudgeRight": {"description": "Sticker editor: moves the picked part half a millimetre right"},
+  "stkNudgeUp": "Move up",
+  "@stkNudgeUp": {"description": "Sticker editor: moves the picked part half a millimetre up"},
+  "stkNudgeDown": "Move down",
+  "@stkNudgeDown": {"description": "Sticker editor: moves the picked part half a millimetre down"}
 }

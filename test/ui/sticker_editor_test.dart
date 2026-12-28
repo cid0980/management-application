@@ -220,6 +220,40 @@ void main() {
     expect(store.sticker().heightMm, 25);
   });
 
+  testWidgets('the arrows move the picked part half a millimetre', (
+    tester,
+  ) async {
+    await _pump(tester, screen: const Size(420, 900));
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-qr'));
+    final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
+    StickerItem qr() => (state.draftForTest as StickerLayout).items
+        .lastWhere((i) => i.kind == StickerKind.qr);
+    final before = qr();
+    await _tap(tester, const Key('stk-nudge-right'));
+    await _tap(tester, const Key('stk-nudge-right'));
+    await _tap(tester, const Key('stk-nudge-up'));
+    expect(qr().x, closeTo(before.x + 1.0, 1e-9));
+    expect(qr().y, closeTo(before.y - 0.5, 1e-9));
+    await _tap(tester, const Key('stk-undo'));
+    expect(qr().y, closeTo(before.y, 1e-9));
+  });
+
+  testWidgets('the sticker stays on top while its settings scroll', (
+    tester,
+  ) async {
+    await _pump(tester, screen: const Size(420, 900));
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-qr'));
+    final sticker = tester.getRect(find.byKey(const Key('stk-canvas')));
+    await tester.drag(
+      find.byKey(const Key('stk-scroll')),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const Key('stk-canvas'))), sticker);
+  });
+
   testWidgets('a part is dragged up and down too, not the page', (
     tester,
   ) async {

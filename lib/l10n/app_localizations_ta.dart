@@ -13146,4 +13146,28 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get stkSwitchTitle => 'சேமிக்காமல் வேறு வடிவத்தைத் திறக்கவா?';
+
+  @override
+  String get lpSheetNoPrinter => 'இந்த போனில் இன்னும் பிரிண்டர் இல்லை';
+
+  @override
+  String get lpSheetPick => 'தேர்ந்தெடு';
+
+  @override
+  String get lpSheetBtOff => 'ப்ளூடூத் ஆஃப் ஆக உள்ளது';
+
+  @override
+  String get lpSheetTurnOn => 'ஆன் செய்';
+
+  @override
+  String get stkNudgeLeft => 'இடது பக்கம் நகர்த்து';
+
+  @override
+  String get stkNudgeRight => 'வலது பக்கம் நகர்த்து';
+
+  @override
+  String get stkNudgeUp => 'மேலே நகர்த்து';
+
+  @override
+  String get stkNudgeDown => 'கீழே நகர்த்து';
 }
