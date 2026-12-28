@@ -339,6 +339,7 @@ class _RatingsScreenState extends State<RatingsScreen> {
                       if (chosen == null || w.key == chosen.key) w,
                   ],
                   nameOf: (w) => w.name.isEmpty ? l10n.technician : w.name,
+                  known: rewards?.payoutsKnown ?? true,
                 ),
               ] else if (named) ...[
                 const SizedBox(height: 12),
@@ -494,10 +495,18 @@ class _TechnicianRow extends StatelessWidget {
 
 /// Each staff member's rating rewards: earned, paid, due, and Pay.
 class _RewardsCard extends StatelessWidget {
-  const _RewardsCard({required this.wallets, required this.nameOf});
+  const _RewardsCard({
+    required this.wallets,
+    required this.nameOf,
+    this.known = true,
+  });
 
   final List<RewardWallet> wallets;
   final String Function(RewardWallet) nameOf;
+
+  /// The payments made have been read: until then paid and due are "–"
+  /// and Pay waits (flow review 34).
+  final bool known;
 
   @override
   Widget build(BuildContext context) {
@@ -534,7 +543,7 @@ class _RewardsCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               subtitle: Text(
-                rewardSentence(l10n, w),
+                rewardSentence(l10n, w, known: known),
                 key: Key('reward-sums-${w.key}'),
               ),
               onTap: () => openPage(
@@ -543,8 +552,13 @@ class _RewardsCard extends StatelessWidget {
               ),
               trailing: FilledButton(
                 key: Key('reward-pay-${w.key}'),
-                onPressed: () =>
-                    showRewardPaySheet(context, wallet: w, name: nameOf(w)),
+                onPressed: known
+                    ? () => showRewardPaySheet(
+                        context,
+                        wallet: w,
+                        name: nameOf(w),
+                      )
+                    : null,
                 child: Text(l10n.rewardPay),
               ),
             ),

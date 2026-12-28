@@ -7,9 +7,11 @@ import '../screens/ratings/reward_wallets.dart';
 import '../../app/auth_state.dart';
 import '../../app/nav.dart';
 import '../../data/attendance/attendance_repository.dart';
+import '../../data/attendance/salary_repository.dart';
 import '../../data/rating_repository.dart';
 import '../../data/sales_repository.dart';
 import '../../data/service_repository.dart';
+import '../../domain/attendance/salary.dart' show rulesForPerson;
 import '../../domain/common/initials.dart';
 import '../../domain/common/money.dart';
 import '../../domain/dashboard/my_day.dart';
@@ -297,6 +299,14 @@ class _WhoIsIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Each person's own hours, as on Attendance: somebody the app punched
+    // out at closing is out (flow review 42).
+    SalaryRepository? salary;
+    try {
+      salary = context.watch<SalaryRepository>();
+    } on ProviderNotFoundException {
+      salary = null;
+    }
     return ShopMembers(
       builder: (members) {
         final others = [
@@ -308,6 +318,7 @@ class _WhoIsIn extends StatelessWidget {
           others.map((m) => m.uid),
           repo.punches,
           now: DateTime.now(),
+          rulesOf: (uid) => rulesForPerson(repo.rules, salary?.rates[uid]),
         );
         final ordered = [
           for (final u in split.inNow) (byUid[u]!, true),

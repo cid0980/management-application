@@ -494,11 +494,24 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
     final mine = repo.punches.where((p) => p.uid == me.uid && !p.voided);
     final today = mine.where((p) => isSameDay(p.at.toLocal(), now)).toList()
       ..sort((a, b) => a.at.compareTo(b.at));
-    final inNow = isInNow(mine, now);
+    // Past closing with no punch out, the app has punched them out, as
+    // Attendance and the pay say (owner, 22 Dec 2026; flow review 42).
+    final autoOut = autoOutToday(
+      mine,
+      rulesForPerson(repo.rules, _salaryOrNull(context)?.rates[me.uid]),
+      now,
+    );
+    // The button still punches out while their last punch is an "in": a
+    // punch out by hand replaces the one at closing.
+    final lastIsIn = isInNow(mine, now);
+    final inNow = lastIsIn && autoOut == null;
     final status = today.isEmpty
         ? l10n.attNotInYet
         : inNow
         ? l10n.attInSince(formatTime12(today.last.at.toLocal()))
+        : autoOut != null
+        ? '${l10n.attOutAt(formatTime12(autoOut.toLocal()))} '
+              '(${l10n.attAutomatic})'
         : l10n.attOutAt(formatTime12(today.last.at.toLocal()));
     final pending = repo.requests.where((r) => r.uid == me.uid && r.pending);
     final isAdmin = context.read<AuthState>().isAdmin;
@@ -565,7 +578,11 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                       if (today.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         // Counts up every second while they are in.
-                        _WorkedClock(punches: today, running: inNow),
+                        _WorkedClock(
+                          punches: today,
+                          running: inNow,
+                          until: autoOut,
+                        ),
                       ],
                       if (pending.isNotEmpty) ...[
                         const SizedBox(height: 2),
@@ -599,8 +616,8 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                       ? l10n.busySavingPunch
                       : l10n.busyFindingLocation,
                   onPressed: () =>
-                      _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
-                  label: inNow ? l10n.attPunchOut : l10n.attPunchIn,
+                      _punch(repo, lastIsIn ? PunchKind.pout : PunchKind.pin),
+                  label: lastIsIn ? l10n.attPunchOut : l10n.attPunchIn,
                 ),
               ],
             ),
@@ -618,7 +635,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                 : () => askOwner(
                     context,
                     repo,
-                    kind: inNow ? PunchKind.pout : PunchKind.pin,
+                    kind: lastIsIn ? PunchKind.pout : PunchKind.pin,
                     reason: RequestReason.forgot,
                     pickTime: true,
                   ),
@@ -739,19 +756,28 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
     final mine = repo.punches.where((p) => p.uid == me.uid && !p.voided);
     final today = mine.where((p) => isSameDay(p.at.toLocal(), now)).toList()
       ..sort((a, b) => a.at.compareTo(b.at));
-    final inNow = isInNow(mine, now);
-    // Home's card's facts, said to the person: "You're in since 10:04".
-    final status = today.isEmpty
-        ? l10n.myDayNotInYet
-        : inNow
-        ? l10n.myDayYouAreIn(formatTime12(today.last.at.toLocal()))
-        : l10n.myDayYouLeft(formatTime12(today.last.at.toLocal()));
     // Late by the person's own hours, as on the owner's Attendance list.
     final day = workDays(
       today,
       rulesForPerson(repo.rules, _salaryOrNull(context)?.rates[me.uid]),
       now: now,
     ).firstOrNull;
+    // Past closing with no punch out, the app has punched them out, as
+    // Attendance and the pay say (owner, 22 Dec 2026; flow review 42). The
+    // button still punches out while their last punch is an "in": a punch
+    // out by hand replaces the one at closing.
+    final autoOut = today.isEmpty ? null : day?.autoOut;
+    final lastIsIn = isInNow(mine, now);
+    final inNow = lastIsIn && autoOut == null;
+    // Home's card's facts, said to the person: "You're in since 10:04".
+    final status = today.isEmpty
+        ? l10n.myDayNotInYet
+        : inNow
+        ? l10n.myDayYouAreIn(formatTime12(today.last.at.toLocal()))
+        : autoOut != null
+        ? '${l10n.myDayYouLeft(formatTime12(autoOut.toLocal()))} '
+              '(${l10n.attAutomatic})'
+        : l10n.myDayYouLeft(formatTime12(today.last.at.toLocal()));
     final lateMin = (day?.late ?? false) ? day!.lateByMin : 0;
     final pending = repo.requests.where((r) => r.uid == me.uid && r.pending);
     final waiting = pending.isNotEmpty && !inNow;
@@ -774,8 +800,8 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       key: const Key('my-day-punch-button'),
       style: FilledButton.styleFrom(
         // In: the shop's green. Out: a quiet pill, so the two read apart.
-        backgroundColor: inNow ? context.look.track : context.look.brand,
-        foregroundColor: inNow ? Forest.ink900 : context.look.onBrand,
+        backgroundColor: lastIsIn ? context.look.track : context.look.brand,
+        foregroundColor: lastIsIn ? Forest.ink900 : context.look.onBrand,
         minimumSize: const Size(0, 40),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -785,8 +811,9 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       busyLabel: _stage == PunchStage.saving
           ? l10n.busySavingPunch
           : l10n.busyFindingLocation,
-      onPressed: () => _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
-      label: inNow ? l10n.attPunchOut : l10n.attPunchIn,
+      onPressed: () =>
+          _punch(repo, lastIsIn ? PunchKind.pout : PunchKind.pin),
+      label: lastIsIn ? l10n.attPunchOut : l10n.attPunchIn,
     );
     // Nothing to say under the sentence yet: the pill sits beside it.
     if (today.isEmpty && pending.isEmpty) {
@@ -828,7 +855,11 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (today.isNotEmpty)
-                    _WorkedClock(punches: today, running: inNow),
+                    _WorkedClock(
+                      punches: today,
+                      running: inNow,
+                      until: autoOut,
+                    ),
                   if (pending.isNotEmpty)
                     Text(
                       l10n.attWaitingOwner(pending.length),
@@ -852,10 +883,17 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
 /// "4 h 35 min 12 s today": the time worked so far, ticking each second
 /// while the person is in, still once they are out.
 class _WorkedClock extends StatefulWidget {
-  const _WorkedClock({required this.punches, required this.running});
+  const _WorkedClock({
+    required this.punches,
+    required this.running,
+    this.until,
+  });
 
   final List<Punch> punches;
   final bool running;
+
+  /// The app's punch out at closing: the clock stops there.
+  final DateTime? until;
 
   @override
   State<_WorkedClock> createState() => _WorkedClockState();
@@ -897,7 +935,7 @@ class _WorkedClockState extends State<_WorkedClock> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final d = workedToday(widget.punches, DateTime.now());
+    final d = workedToday(widget.punches, DateTime.now(), until: widget.until);
     String two(int n) => n.toString().padLeft(2, '0');
     final clock = l10n.homeClock(
       '${d.inHours}',
@@ -1740,19 +1778,37 @@ class _RequestTile extends StatelessWidget {
 /// ONE PERSON'S MONTH: days, hours, late marks, open days. The owner adds a
 /// punch by hand and voids a wrong one here.
 class MonthSheetScreen extends StatefulWidget {
-  const MonthSheetScreen({super.key, required this.uid, this.name = ''});
+  const MonthSheetScreen({
+    super.key,
+    required this.uid,
+    this.name = '',
+    this.month,
+  });
 
   final String uid;
 
   /// How the person is called, for salary notes ("Salary: Ravi, 11/2026").
   final String name;
 
+  /// The month to open on (the assistant's "Pay Ravi for November"); null,
+  /// or a month still to come: this month (flow review 33).
+  final DateTime? month;
+
   @override
   State<MonthSheetScreen> createState() => _MonthSheetScreenState();
 }
 
 class _MonthSheetScreenState extends State<MonthSheetScreen> {
-  late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  late DateTime _month = _startMonth();
+
+  DateTime _startMonth() {
+    final now = DateTime.now();
+    final thisMonth = DateTime(now.year, now.month);
+    final asked = widget.month;
+    if (asked == null) return thisMonth;
+    final m = DateTime(asked.year, asked.month);
+    return m.isAfter(thisMonth) ? thisMonth : m;
+  }
   List<Punch>? _older;
 
   /// The day picked on the calendar (null: today, or the last day worked).
@@ -1776,6 +1832,8 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // Opened on an older month: its punches are read as the arrows do.
+      if (!_inWindow) _move(0);
       ShopRepository? shops;
       try {
         shops = context.read<ShopRepository>();

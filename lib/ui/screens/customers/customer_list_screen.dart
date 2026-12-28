@@ -19,6 +19,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/loading.dart';
 import '../../shell/shell_plus_scope.dart';
 import '../../widgets/contact_buttons.dart';
+import '../../widgets/total_box.dart';
 import '../../shell/plus_room.dart';
 import '../../../domain/common/contact_links.dart';
 
@@ -53,6 +54,18 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     // customers are the ones who come back.
     final rows = suggestCustomers(repo.customers, _query, limit: 500);
 
+    // The page's number in the black box, as on every page under More
+    // (owner, 2026-12-22). A search never changes it.
+    final total = TotalBox(
+      key: const Key('customers-total'),
+      parts: [
+        TotalPart(
+          context.l10n.customersInBook,
+          value: '${repo.customers.length}',
+        ),
+      ],
+    );
+
     return Scaffold(
       body: Column(
         children: [
@@ -66,23 +79,39 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
             child: repo.loading && repo.customers.isEmpty
                 ? LoadingWords(first: context.l10n.loadingCustomers)
                 : rows.isEmpty
-                ? _NoMatch(query: _query)
+                ? Column(
+                    children: [
+                      if (repo.customers.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                          child: total,
+                        ),
+                      Expanded(child: _NoMatch(query: _query)),
+                    ],
+                  )
                 : ListView.separated(
                     padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 96)),
-                    itemCount: rows.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => rise(
-                      SwipeToContact(
-                        id: rows[i].id,
-                        outline: GreenWhite.line,
-                        phone: rows[i].phone,
-                        message: () => context.l10n.waHello(
-                          rows[i].name,
-                          shopNameOf(context),
+                    // The black box scrolls away with the list, as on the
+                    // other pages under More.
+                    itemCount: 1 + rows.length,
+                    separatorBuilder: (_, i) =>
+                        SizedBox(height: i == 0 ? 12 : 8),
+                    itemBuilder: (_, i) {
+                      if (i == 0) return total;
+                      final row = rows[i - 1];
+                      return rise(
+                        SwipeToContact(
+                          id: row.id,
+                          outline: GreenWhite.line,
+                          phone: row.phone,
+                          message: () => context.l10n.waHello(
+                            row.name,
+                            shopNameOf(context),
+                          ),
+                          child: _CustomerRow(customer: row),
                         ),
-                        child: _CustomerRow(customer: rows[i]),
-                      ),
-                    ),
+                      );
+                    },
                   ),
           ),
         ],

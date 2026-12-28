@@ -446,12 +446,43 @@ bool isInNow(Iterable<Punch> punches, DateTime now) {
   return todays.isNotEmpty && todays.last.isIn;
 }
 
+/// The app's own punch out at closing time today, when it has made one:
+/// [WorkDay.autoOut] of today, the way the owner's Attendance list and the
+/// pay read it (owner, 22 Dec 2026). Null before closing, and once they
+/// punched out themselves.
+DateTime? autoOutToday(
+  Iterable<Punch> punches,
+  AttendanceRules rules,
+  DateTime now,
+) {
+  final today = _day(now);
+  final todays = punches.where((p) => !p.voided && _day(p.at) == today);
+  if (todays.isEmpty) return null;
+  return workDays(
+    todays,
+    rules,
+    now: now,
+  ).where((d) => d.date == today).firstOrNull?.autoOut;
+}
+
+/// Who is in right now, by the shop's day: [isInNow], until closing time
+/// punches them out ([autoOutToday]). Home, My day and the owner's "who is
+/// in" read this, so they say what Attendance and the pay say.
+bool inNowAt(Iterable<Punch> punches, AttendanceRules rules, DateTime now) =>
+    isInNow(punches, now) && autoOutToday(punches, rules, now) == null;
+
 /// Time worked so far today: each "in" to the "out" after it, and the open
 /// stretch up to [now] while still in. The stopwatch on Home counts from this.
+/// [until] is the app's punch out at closing ([autoOutToday]): the open
+/// stretch stops there.
 ///
 /// An "out" with no "in" before it is skipped, and so is a second "in" in a
 /// row: only the first "in" of a stretch starts it.
-Duration workedToday(Iterable<Punch> punches, DateTime now) {
+Duration workedToday(
+  Iterable<Punch> punches,
+  DateTime now, {
+  DateTime? until,
+}) {
   final today = _day(now);
   final todays = punches.where((p) => !p.voided && _day(p.at) == today).toList()
     ..sort((a, b) => a.at.compareTo(b.at));
@@ -465,6 +496,7 @@ Duration workedToday(Iterable<Punch> punches, DateTime now) {
       start = null;
     }
   }
-  if (start != null && now.isAfter(start)) total += now.difference(start);
+  final end = until != null && until.isBefore(now) ? until : now;
+  if (start != null && end.isAfter(start)) total += end.difference(start);
   return total;
 }

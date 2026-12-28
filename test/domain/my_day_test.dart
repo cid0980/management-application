@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/attendance/attendance_rules.dart';
 import 'package:fm_shop/domain/attendance/punch.dart';
 import 'package:fm_shop/domain/dashboard/my_day.dart';
 import 'package:fm_shop/domain/ratings/rating.dart';
@@ -177,5 +178,29 @@ void main() {
     final split = whoIsIn(['mani', 'ravi', 'arun', 'selvi'], punches, now: now);
     expect(split.inNow, ['ravi', 'arun']);
     expect(split.out, ['mani', 'selvi']);
+  });
+
+  test("who is in: the app's punch out at closing counts (flow review 42)",
+      () {
+    final punches = [
+      Punch(
+        id: 'r',
+        uid: 'ravi',
+        kind: PunchKind.pin,
+        at: DateTime(2026, 12, 7, 10),
+      ),
+    ];
+    final evening = DateTime(2026, 12, 7, 21);
+    const rules = AttendanceRules(opensAt: '10:00', closesAt: '18:00');
+    // Without the hours, the last punch decides.
+    expect(whoIsIn(['ravi'], punches, now: evening).inNow, ['ravi']);
+    final split = whoIsIn(
+      ['ravi'],
+      punches,
+      now: evening,
+      rulesOf: (_) => rules,
+    );
+    expect(split.inNow, isEmpty);
+    expect(split.out, ['ravi']);
   });
 }

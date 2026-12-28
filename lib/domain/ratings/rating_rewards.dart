@@ -203,6 +203,24 @@ RewardWallet walletFor(String key, List<RewardWallet> wallets) =>
     RewardWallet(key: key, name: '', earned: 0, paid: 0, rewarded: 0);
 
 /// The payouts to [key], newest first.
+/// The rating reward paid to [key] in [year]/[month], by the day each
+/// payment was made (local time): the line on their payslip (flow review
+/// 43). The money stays apart from the salary.
+num rewardPaidIn(
+  String key,
+  Iterable<RewardPayout> payouts, {
+  required int year,
+  required int month,
+}) {
+  num total = 0;
+  for (final p in payouts) {
+    if (p.staffKey != key) continue;
+    final at = p.at.toLocal();
+    if (at.year == year && at.month == month) total += p.amount;
+  }
+  return total;
+}
+
 List<RewardPayout> payoutsTo(String key, Iterable<RewardPayout> payouts) =>
     payouts.where((p) => p.staffKey == key).toList()
       ..sort((a, b) => b.at.compareTo(a.at));

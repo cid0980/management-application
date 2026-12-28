@@ -18,6 +18,7 @@
 ///   their last punch today.
 library;
 
+import '../attendance/attendance_rules.dart';
 import '../attendance/day_sheet.dart';
 import '../attendance/punch.dart';
 import '../common/dates.dart';
@@ -94,17 +95,23 @@ RatingSummary ratingOf(
 }
 
 /// Who is in now, of [uids] (everybody but the person looking): in first,
-/// in the order given.
+/// in the order given. With [rulesOf] (each person's hours), somebody the
+/// app punched out at closing time is out, as on Attendance ([inNowAt]).
 ({List<String> inNow, List<String> out}) whoIsIn(
   Iterable<String> uids,
   Iterable<Punch> punches, {
   required DateTime now,
+  AttendanceRules Function(String uid)? rulesOf,
 }) {
   final inNow = <String>[];
   final out = <String>[];
   for (final uid in uids) {
     final theirs = punches.where((p) => p.uid == uid);
-    (isInNow(theirs, now) ? inNow : out).add(uid);
+    final rules = rulesOf?.call(uid);
+    final isIn = rules == null
+        ? isInNow(theirs, now)
+        : inNowAt(theirs, rules, now);
+    (isIn ? inNow : out).add(uid);
   }
   return (inNow: inNow, out: out);
 }

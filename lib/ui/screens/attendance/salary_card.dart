@@ -13,12 +13,14 @@ import 'package:provider/provider.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/attendance/salary_repository.dart';
 import '../../../data/expense_repository.dart';
+import '../../../data/rating_repository.dart';
 import '../../../domain/attendance/attendance_rules.dart';
 import '../../../domain/attendance/day_sheet.dart';
 import '../../../domain/attendance/salary.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/expenses/expense.dart';
+import '../../../domain/ratings/rating_rewards.dart' show rewardPaidIn;
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../l10n/l10n.dart';
 import '../../../data/printing/documents.dart';
@@ -99,6 +101,28 @@ class _SalaryCardState extends State<SalaryCard> {
   void initState() {
     super.initState();
     context.read<SalaryRepository>().load();
+    // The rating reward paid this month, for its line under the pay: the
+    // owner reads every payment, a person only their own.
+    final ratings = _ratingsOrNull(context, listen: false);
+    if (ratings != null) {
+      final auth = context.read<AuthState>();
+      if (auth.isAdmin) {
+        ratings.loadPayouts();
+      } else if (auth.user?.uid == widget.uid) {
+        ratings.loadMyPayouts(widget.uid);
+      }
+    }
+  }
+
+  static RatingRepository? _ratingsOrNull(
+    BuildContext context, {
+    bool listen = true,
+  }) {
+    try {
+      return Provider.of<RatingRepository>(context, listen: listen);
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 
   ExpenseActor _actor() {
@@ -185,6 +209,17 @@ class _SalaryCardState extends State<SalaryCard> {
     final shown = saved != null && saved.paid
         ? saved
         : (isAdmin ? live : saved);
+    // The rating reward paid in this month, said under the pay (flow review
+    // 43). Only once the payments are read, so it is never a wrong zero.
+    final ratings = _ratingsOrNull(context);
+    final rewardPaid = ratings == null || !ratings.payoutsRead
+        ? 0
+        : rewardPaidIn(
+            'uid:${widget.uid}',
+            ratings.payouts,
+            year: widget.year,
+            month: widget.month,
+          );
 
     return Card(
       key: const Key('salary-card'),
@@ -302,6 +337,12 @@ class _SalaryCardState extends State<SalaryCard> {
                 Text(
                   l10n.salOpenDays(widget.summary.openDays),
                   style: TextStyle(color: theme.colorScheme.error),
+                ),
+              if (rewardPaid > 0)
+                Padding(
+                  key: const Key('salary-reward-paid'),
+                  padding: const EdgeInsets.only(top: 4),
+                  child: _noteRow(l10n.salRewardPaidMonth(rupees(rewardPaid))),
                 ),
               if (shown.paid)
                 Padding(

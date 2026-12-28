@@ -23,7 +23,13 @@ import '../../widgets/shop_ui.dart';
 
 /// What a staff member earned, was paid and is still owed, said as a
 /// sentence: "Earned ₹120 from ratings. ₹50 paid, so ₹70 is still to give."
-String rewardSentence(AppLocalizations l10n, RewardWallet w) => w.due > 0
+String rewardSentence(
+  AppLocalizations l10n,
+  RewardWallet w, {
+  bool known = true,
+}) => !known
+    ? l10n.rewardSumsUnknown(rupees(w.earned))
+    : w.due > 0
     ? l10n.rewardSums(rupees(w.earned), rupees(w.paid), rupees(w.due))
     : l10n.rewardSumsAllPaid(rupees(w.earned));
 

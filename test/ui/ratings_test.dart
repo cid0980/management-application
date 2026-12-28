@@ -60,6 +60,15 @@ Widget _app(
   ),
 );
 
+/// A rating store whose payments made have not been read yet (no internet,
+/// a slow start).
+class _PayoutsNotRead extends InMemoryRatingStore {
+  _PayoutsNotRead() : super(shopId: 's1');
+
+  @override
+  bool get payoutsRead => false;
+}
+
 /// Jobs where only [near] are in the live list; the rest come from
 /// [fetchById], which counts how often it is asked.
 class _FarJobs extends InMemoryServiceStore {
@@ -810,6 +819,47 @@ void main() {
       expect(
         sums(),
         'Earned ₹50 from ratings. ₹0 paid, so ₹50 is still to give.',
+      );
+    });
+
+    testWidgets('until the payments made are read, paid and due are "–" and '
+        'Pay waits (flow review 34)', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final kumar = _order('o1', technician: 'Kumar', technicianUid: 'u1');
+      final store = _PayoutsNotRead();
+      final settings = InMemorySettingsStore();
+      await settings.setRatingRewards([0, 0, 0, 20, 50]);
+      final a = await store.requestFor(kumar, shopName: 'FM');
+      await store.answer(a.token, 5, '');
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthState>.value(value: auth),
+            ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+          ],
+          child: _app(
+            const RatingsScreen(),
+            store,
+            jobs: InMemoryServiceStore(seed: [kumar]),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('reward-sums-uid:u1')))
+            .data,
+        'Earned ₹50 from ratings. Paid and still to give: –',
+      );
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('reward-pay-uid:u1')))
+            .onPressed,
+        isNull,
       );
     });
 
