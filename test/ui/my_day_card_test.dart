@@ -76,7 +76,9 @@ Future<AuthState> pumpMyDay(
       shopLat: 11,
       shopLng: 77,
       opensAt: '09:00',
-      closesAt: '21:00',
+      // Closing late, so a run in the evening does not find everybody
+      // punched out at closing by the app (flow review 42).
+      closesAt: '23:59',
     ),
     seed: punches,
   );
