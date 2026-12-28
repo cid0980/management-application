@@ -122,6 +122,27 @@ void main() {
       },
     );
 
+    testWidgets('the black box counts the book, and a search keeps it '
+        '(flow review 48)', (tester) async {
+      final stores = await pumpCustomers(tester, const CustomerListScreen());
+      final count = '${stores.customers.customers.length}';
+      final box = find.byKey(const Key('customers-total'));
+      expect(box, findsOneWidget);
+      expect(
+        find.descendant(of: box, matching: find.text(count)),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const Key('customer-search')),
+        'Priya',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: box, matching: find.text(count)),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a half-typed number offers nothing to add', (tester) async {
       await pumpCustomers(tester, const CustomerListScreen());
       await tester.enterText(find.byKey(const Key('customer-search')), '90000');
