@@ -172,6 +172,12 @@ abstract class SettingsRepository extends ChangeNotifier {
   /// every member to print with (see [ShopSettings.printLooks]).
   Future<OptionWriteResult> setPrintLooks(Map<String, Object?> looks);
 
+  /// One entry of [ShopSettings.printLooks] ([value] null takes it out),
+  /// leaving every other entry as the server has it: a phone whose copy is
+  /// old, or not loaded yet, cannot put back what another phone changed
+  /// (owner, 28 Dec 2026: a saved sticker design came back as it was).
+  Future<OptionWriteResult> setPrintLook(String key, Object? value);
+
   /// The shop's logo for its paper: a small picture, kept in its own
   /// document so the settings every phone listens to stay small. Null when
   /// there is none or it cannot be read.
@@ -580,6 +586,20 @@ class InMemorySettingsStore extends ChangeNotifier
   Future<OptionWriteResult> setPrintLooks(Map<String, Object?> looks) async {
     if (failWith != null) return OptionWriteResult.failed(failWith!);
     _settings = _settings.copyWith(printLooks: looks);
+    _touch();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setPrintLook(String key, Object? value) async {
+    if (failWith != null) return OptionWriteResult.failed(failWith!);
+    final next = {..._settings.printLooks};
+    if (value == null) {
+      next.remove(key);
+    } else {
+      next[key] = value;
+    }
+    _settings = _settings.copyWith(printLooks: next);
     _touch();
     return const OptionWriteResult.written(1);
   }

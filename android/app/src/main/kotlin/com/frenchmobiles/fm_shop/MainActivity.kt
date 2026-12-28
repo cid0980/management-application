@@ -27,7 +27,10 @@ class MainActivity : FlutterActivity() {
     private val spp = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-    private var socket: BluetoothSocket? = null
+    @Volatile private var socket: BluetoothSocket? = null
+
+    /** The link being opened right now, so a hang-up can cut it short. */
+    @Volatile private var connecting: BluetoothSocket? = null
     private val niimbot by lazy { NiimbotLink(applicationContext) }
 
     /** The sticker height the PSF-20 measured itself (SRS20_HEIGHT), mm. */
@@ -74,7 +77,12 @@ class MainActivity : FlutterActivity() {
                             Thread.sleep(SETTLE_MS)
                         }
                     }
-                    "disconnect" -> io.execute { close(); answer(true) }
+                    // At once, not behind the job in front: a connect or a
+                    // write the printer never answered held this one thread,
+                    // and every later print waited behind it (owner, 28 Dec
+                    // 2026: "sometimes print and sometimes don't"). Closing
+                    // the link ends that job with an error.
+                    "disconnect" -> { close(); answer(true) }
                     "labelHeight" -> answer(labelHeightMm)
                     else -> result.notImplemented()
                 }
@@ -117,7 +125,14 @@ class MainActivity : FlutterActivity() {
             val adapter = BluetoothAdapter.getDefaultAdapter() ?: return false
             adapter.cancelDiscovery()
             val s = adapter.getRemoteDevice(address).createRfcommSocketToServiceRecord(spp)
+            connecting = s
             s.connect()
+            if (connecting !== s) {
+                // Hung up while it was connecting.
+                try { s.close() } catch (_: Exception) {}
+                return false
+            }
+            connecting = null
             socket = s
             val name = adapter.getRemoteDevice(address).name ?: ""
             Log.i(TAG, "connected $address $name")
@@ -193,6 +208,10 @@ class MainActivity : FlutterActivity() {
                 }
             } catch (_: Exception) {}
             Log.i(TAG, "printer link closed")
+            // The printer went away (switched off, asleep, out of reach):
+            // say so, so the next print connects again instead of writing
+            // into a link that only looks open.
+            if (socket === s) close()
         }.apply { isDaemon = true }.start()
     }
 
@@ -205,7 +224,10 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    @Synchronized
     private fun close() {
+        try { connecting?.close() } catch (_: Exception) {}
+        connecting = null
         try { socket?.close() } catch (_: Exception) {}
         socket = null
     }

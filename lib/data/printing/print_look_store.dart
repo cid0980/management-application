@@ -102,6 +102,12 @@ class PrintLookStore extends ChangeNotifier {
   /// every other phone follows — in the shop's settings. A phone that may
   /// not change the shop's settings (not an owner) keeps its own copy until
   /// the shop's arrives, which then wins.
+  ///
+  /// Only [key] is sent to the shop, never this phone's whole copy: a phone
+  /// whose copy was old or not loaded yet (just opened, just updated) used
+  /// to send everything it had, and put another phone's saved designs back
+  /// as they were (owner, 28 Dec 2026: the sticker design reset after an
+  /// update). The whole copy goes up only once, to a shop that has none.
   Future<void> _put(String key, Object? value) async {
     final shared = _current();
     if (value == null) {
@@ -121,8 +127,12 @@ class PrintLookStore extends ChangeNotifier {
     }
     final shop = _shop;
     if (shop != null) {
+      final firstUpload =
+          !_useShop && !shop.loading && shop.settings.printLooks.isEmpty;
       _shared = shared;
-      final result = await shop.setPrintLooks(shared);
+      final result = firstUpload
+          ? await shop.setPrintLooks(shared)
+          : await shop.setPrintLook(_sk(key), value);
       if (result.error != null) {
         // Not saved to the shop: back to what the shop last said.
         _shared = shop.settings.printLooks;

@@ -633,6 +633,23 @@ class FirestoreSettingsStore extends ChangeNotifier
     }
   }
 
+  @override
+  Future<OptionWriteResult> setPrintLook(String key, Object? value) async {
+    try {
+      // Only this entry: the rest of printLooks stays as the server has it,
+      // so a phone with an old copy cannot undo another phone's design.
+      await localWrite(
+        _ref.set({
+          'printLooks': {key: value ?? FieldValue.delete()},
+          'updatedAt': DateTime.now().toIso8601String(),
+        }, SetOptions(merge: true)),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed('Could not save. ${plainError(e)}');
+    }
+  }
+
   /// The logo lives in its own document (`settings/printLogo`), so the
   /// settings every phone listens to do not carry a picture.
   DocumentReference<Map<String, dynamic>> get _logoRef =>

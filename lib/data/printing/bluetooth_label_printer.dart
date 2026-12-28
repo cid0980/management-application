@@ -252,9 +252,18 @@ class BluetoothLabelPrinter implements PrintServer {
     // Not let go in the middle of this label.
     _letGo?.cancel();
     _letGo = null;
-    final result = await _print(job).timeout(
+    var gaveUp = false;
+    final result = await _print(job, () => gaveUp).timeout(
       kBluetoothPrintTimeout,
-      onTimeout: () => const PrintResult.failed(BluetoothPrintError.timeout),
+      onTimeout: () {
+        // Nothing more is sent for this label: it was said not to print,
+        // and a late copy would come out after the shop printed it again.
+        gaveUp = true;
+        // A connect or a write the printer never answered is cut off, or the
+        // next print would wait behind it on the phone's one printer line.
+        unawaited(release());
+        return const PrintResult.failed(BluetoothPrintError.timeout);
+      },
     );
     _holdThenLetGo();
     return result;
@@ -279,7 +288,7 @@ class BluetoothLabelPrinter implements PrintServer {
     return true;
   }
 
-  Future<PrintResult> _print(LabelPrintJob job) async {
+  Future<PrintResult> _print(LabelPrintJob job, bool Function() gaveUp) async {
     if (prefs.address.isEmpty) {
       return const PrintResult.failed(BluetoothPrintError.noPrinter);
     }
@@ -297,16 +306,19 @@ class BluetoothLabelPrinter implements PrintServer {
       }
       prefs.measuredHeightMm = await link.labelHeightMm();
       final bytes = await encode(job, prefs);
+      if (gaveUp()) return const PrintResult.failed(BluetoothPrintError.timeout);
       if (await _send(bytes)) return const PrintResult.sent();
+      if (gaveUp()) return const PrintResult.failed(BluetoothPrintError.timeout);
       // The link said it was up but the write did not go: drop it and try
       // once more from a fresh connection.
       await link.disconnect();
       // Printers refuse a reconnect that comes straight after a hang-up
       // ("peer connection failed"): give it a moment.
       await Future<void>.delayed(reconnectPause);
-      if (!await link.connect(prefs.address)) {
+      if (gaveUp() || !await link.connect(prefs.address)) {
         return const PrintResult.failed(BluetoothPrintError.connect);
       }
+      if (gaveUp()) return const PrintResult.failed(BluetoothPrintError.timeout);
       return await _send(bytes)
           ? const PrintResult.sent()
           : const PrintResult.failed(BluetoothPrintError.write);

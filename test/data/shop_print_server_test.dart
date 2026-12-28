@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/printing/bluetooth_label_printer.dart';
@@ -243,6 +245,45 @@ void main() {
       expect(result.error, BluetoothPrintError.noPrinter);
     });
   });
+
+  test('a print the printer never answers is cut off, so the next one is not '
+      'stuck behind it', () async {
+    final prefs = await _bluetoothPrefs();
+    final link = _DeafLink();
+    final printer = _printer(prefs, link);
+    final first = await printer.printLabel(job).timeout(
+      kBluetoothPrintTimeout + const Duration(seconds: 5),
+    );
+    expect(first.sent, isFalse);
+    expect(first.error, BluetoothPrintError.timeout);
+    await Future<void>.delayed(Duration.zero);
+    expect(link.hangUps, greaterThan(0), reason: 'the link was cut');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(link.sent, isEmpty, reason: 'no late copy of the first sticker');
+    final second = await printer.printLabel(job);
+    expect(second.sent, isTrue);
+    expect(link.sent, hasLength(1));
+  }, timeout: const Timeout(Duration(seconds: 90)));
+}
+
+/// A printer that took the link and then never answered a write (asleep,
+/// out of reach): the write only ends when the link is cut.
+class _DeafLink extends FakeLink {
+  Completer<bool>? hanging;
+  int hangUps = 0;
+
+  @override
+  Future<bool> write(List<int> bytes, {bool settle = true}) {
+    if (hangUps > 0) return super.write(bytes, settle: settle);
+    return (hanging = Completer<bool>()).future;
+  }
+
+  @override
+  Future<void> disconnect() async {
+    hangUps++;
+    hanging?.complete(false);
+    await super.disconnect();
+  }
 }
 
 /// A printer another phone holds: refuses while [busy] says so.

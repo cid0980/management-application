@@ -41,6 +41,7 @@ import 'firestore_errors.dart';
 import 'offline_write.dart';
 import 'firestore_paths.dart';
 import 'label_repository.dart';
+import 'label_reserve.dart';
 
 /// How many of the latest labels are kept live on the phone.
 const int kLiveLabels = 300;
@@ -341,70 +342,40 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   String get _reserveKey => 'labelReserve.${scope.shopId}';
 
   /// Label numbers this phone took from the counter while online and has not
-  /// used yet. Nobody else is ever given them.
-  Future<List<int>> _reserved() async {
-    try {
+  /// used yet. Nobody else is ever given them. Kept topped up, with a time
+  /// limit and tried again until full (label_reserve.dart): a top-up that
+  /// hung on a slow line used to stop every later one, so first prints
+  /// waited on the counter (owner, 28 Dec 2026).
+  late final LabelReserve _reserve = LabelReserve(
+    size: kLabelReserve,
+    offline: () => ShopOnline.isOffline,
+    block: (count) {
+      final counter = _counter;
+      if (counter is! FirestoreCounter) {
+        return Future.error(StateError('no shop counter'));
+      }
+      return counter.nextBlock('labels', count, start: _floor());
+    },
+    read: () async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        return (prefs.getStringList(_reserveKey) ?? const <String>[])
+            .map(int.tryParse)
+            .whereType<int>()
+            .toList();
+      } catch (_) {
+        return const [];
+      }
+    },
+    write: (numbers) async {
       final prefs = await SharedPreferences.getInstance();
-      return (prefs.getStringList(_reserveKey) ?? const <String>[])
-          .map(int.tryParse)
-          .whereType<int>()
-          .toList();
-    } catch (_) {
-      return const [];
-    }
-  }
+      await prefs.setStringList(_reserveKey, [for (final n in numbers) '$n']);
+    },
+  );
 
-  Future<void> _keepReserved(List<int> numbers) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_reserveKey, [for (final n in numbers) '$n']);
-  }
+  Future<int?> _takeReserved() => _reserve.take();
 
-  /// Takes the lowest kept number, written off the list before it is used so
-  /// it can never be given twice. Null when none is kept.
-  Future<int?> _takeReserved() => _oneAtATime(() async {
-    final kept = [...await _reserved()]..sort();
-    if (kept.isEmpty) return null;
-    final number = kept.removeAt(0);
-    await _keepReserved(kept);
-    return number;
-  });
-
-  /// The kept numbers are read and written back by one step at a time, or
-  /// two labels could be given the same number (B-23).
-  Future<void> _reserveTurn = Future.value();
-
-  Future<T> _oneAtATime<T>(Future<T> Function() step) {
-    final mine = _reserveTurn.then((_) => step());
-    _reserveTurn = mine.then<void>((_) {}, onError: (_) {});
-    return mine;
-  }
-
-  bool _toppingUp = false;
-
-  /// Keeps [kLabelReserve] numbers on the phone, taken from the counter in
-  /// one step while online, for printing labels without internet.
-  Future<void> _topUpReserve() async {
-    final counter = _counter;
-    if (_toppingUp || counter is! FirestoreCounter) return;
-    _toppingUp = true;
-    try {
-      final kept = await _reserved();
-      if (kept.length >= kLabelReserve ~/ 2) return;
-      final want = kLabelReserve - kept.length;
-      final first = await counter.nextBlock('labels', want, start: _floor());
-      // Read again: some may have been used while the server answered.
-      await _oneAtATime(
-        () async => _keepReserved([
-          ...await _reserved(),
-          for (var i = 0; i < want; i++) first + i,
-        ]),
-      );
-    } catch (_) {
-      // Offline or refused: tried again after the next label.
-    } finally {
-      _toppingUp = false;
-    }
-  }
+  Future<void> _topUpReserve() => _reserve.topUp();
 
   @override
   Future<LabelEntry> markReprinted(int number) async {
@@ -503,6 +474,7 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   @override
   void dispose() {
     ShopOnline.offline.removeListener(_onlineAgain);
+    _reserve.close();
     _subscription?.cancel();
     super.dispose();
   }
