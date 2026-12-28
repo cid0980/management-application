@@ -28,14 +28,13 @@ class OrderValidation {
 }
 
 /// [intake] is true on the form a new repair is taken in with: it asks
-/// whether the phone works. [photosNeeded]: photos can be added here, so a
-/// phone nobody could test needs its front and back. [warrantyReturn]: the
+/// whether the phone works. Photos are never required (owner, 2026-12-28):
+/// a phone is saved with or without them. [warrantyReturn]: the
 /// phone came back under the shop's warranty ([isWarrantyReturn]), so a 0
 /// estimate is allowed for it; every other job still needs one.
 OrderValidation validateOrder(
   ServiceOrder order, {
   bool intake = false,
-  bool photosNeeded = false,
   bool warrantyReturn = false,
 }) {
   final untestable = isUntestable(order.condition);
@@ -58,15 +57,6 @@ OrderValidation validateOrder(
   if (intake && !kIntakeConditions.contains(order.condition)) {
     errors['condition'] = 'Say whether the phone works';
   }
-  if (untestable && photosNeeded) {
-    if (order.frontPhoto.isEmpty) {
-      errors['frontPhoto'] = 'A photo of the front is needed';
-    }
-    if (order.backPhoto.isEmpty) {
-      errors['backPhoto'] = 'A photo of the back is needed';
-    }
-  }
-
   if (order.imei.isEmpty) {
     // A dead phone has none to give: asked for once it turns on.
     if (!untestable) {

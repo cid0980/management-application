@@ -59,25 +59,16 @@ void main() {
     expect(refused('', true), isTrue);
   });
 
-  test('front and back photos: needed for a dead phone, where they can be '
-      'added', () {
-    final dead = job(condition: kIntakeDead);
-    expect(
-      validateOrder(dead, photosNeeded: true).errors.keys,
-      containsAll(['frontPhoto', 'backPhoto']),
-    );
-    expect(validateOrder(dead).errors, isEmpty);
+  test('front and back photos are never required, even for a dead phone '
+      '(owner, 2026-12-28)', () {
+    expect(validateOrder(job(condition: kIntakeDead)).errors, isEmpty);
     expect(
       validateOrder(
         job(condition: kIntakeDead, front: 'fs://a', back: 'fs://b'),
-        photosNeeded: true,
       ).errors,
       isEmpty,
     );
-    expect(
-      validateOrder(job(condition: kIntakeWorks), photosNeeded: true).errors,
-      isEmpty,
-    );
+    expect(validateOrder(job(condition: kIntakeWorks)).errors, isEmpty);
   });
 
   test('a dead phone is not nagged about its IMEI or its lock', () {

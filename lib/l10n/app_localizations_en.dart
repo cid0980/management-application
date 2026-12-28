@@ -10443,7 +10443,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repPhotosNeeded =>
-      'Front and back are needed: the phone cannot be tested.';
+      'Photos of the front and back help, as the phone cannot be tested. They are not a must.';
 
   @override
   String get repPhotoFront => 'Front';

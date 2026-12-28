@@ -70,7 +70,8 @@ void main() {
       }),
       isEmpty,
     );
-    // A dead phone's front and back photos are still to take.
+    // Photos are never left to take (owner, 2026-12-28), and an old draft
+    // that still says they were needed is not held back by them.
     final rest = {
       ...phone,
       'model': 'A16',
@@ -78,9 +79,8 @@ void main() {
       'estimatedPrice': '900',
       'photosNeeded': true,
     };
-    expect(left(rest), [IntakeStep.issues]);
-    expect(left({...rest, 'frontPhoto': 'f'}), [IntakeStep.issues]);
-    expect(left({...rest, 'frontPhoto': 'f', 'backPhoto': 'b'}), isEmpty);
+    expect(left(rest), isEmpty);
+    expect(left({...rest, 'frontPhoto': 'f'}), isEmpty);
     expect(left({...rest, 'condition': 'works'}), isEmpty);
   });
 }

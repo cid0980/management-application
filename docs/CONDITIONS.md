@@ -151,6 +151,8 @@ condition changes an old one, change the old one too.
 
 - Step 1 of Buy phone and of the repair form asks how the phone is first, then
   whose it is.
+- Repair photos are not a must (owner, 28 December). A repair saves with no
+  photo, even for a dead phone; the photo boxes stay, with no star.
 - A box for a name or a number starts on letters, because the name is typed
   first (owner, 23 December; it was the number pad). ABC / 123 in it switches.
 - New sale: the customer is not a must. The box says "Leave empty for walk-in";

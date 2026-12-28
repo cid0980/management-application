@@ -341,14 +341,6 @@ const Map<String, (String, String)> kRuleTranslations = {
     'போன் வேலை செய்கிறதா என்று சொல்லுங்கள்',
     'बताएँ कि फ़ोन काम करता है या नहीं',
   ),
-  'A photo of the front is needed': (
-    'முன்பக்கப் படம் தேவை',
-    'आगे की फ़ोटो चाहिए',
-  ),
-  'A photo of the back is needed': (
-    'பின்பக்கப் படம் தேவை',
-    'पीछे की फ़ोटो चाहिए',
-  ),
   'RAM is needed': ('RAM தேவை', 'RAM चाहिए'),
   'Storage (ROM) is needed': ('ஸ்டோரேஜ் (ROM) தேவை', 'स्टोरेज (ROM) चाहिए'),
   'The serial number is needed for an iPhone': (

@@ -460,8 +460,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     }
   }
 
-  /// Photos can be added here at all: without that, a dead phone could
-  /// never be saved.
+  /// Photos can be added here at all, so a phone nobody could test shows
+  /// the note that its front and back help. Never required (owner,
+  /// 2026-12-28).
   bool get _photosNeeded {
     if (widget.existing != null && widget.existing!.condition == _condition) {
       return false;
@@ -1094,7 +1095,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'modelNotSure': _modelNotSure,
     'frontPhoto': _frontPhoto,
     'backPhoto': _backPhoto,
-    'photosNeeded': _photosNeeded,
     'autoIssue': _autoIssue ?? '',
     'advanceMethod': _advanceMethod,
     'advanceMethodPicked': _advanceMethodPicked,
@@ -1367,7 +1367,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     validateOrder(
       order,
       intake: _asksCondition,
-      photosNeeded: _photosNeeded,
       // A phone back under the shop's warranty may be taken in at 0.
       warrantyReturn: _warrantyReturn(order),
     ),
@@ -2193,7 +2192,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         PhotoStrip(
           keyPrefix: 'intake-photo',
           photos: _photos,
-          required: _untestable && _photosNeeded,
           note: _untestable && _photosNeeded
               ? context.l10n.repPhotosNeeded
               : null,

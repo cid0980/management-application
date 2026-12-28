@@ -17664,7 +17664,7 @@ abstract class AppLocalizations {
   /// No description provided for @repPhotosNeeded.
   ///
   /// In en, this message translates to:
-  /// **'Front and back are needed: the phone cannot be tested.'**
+  /// **'Photos of the front and back help, as the phone cannot be tested. They are not a must.'**
   String get repPhotosNeeded;
 
   /// No description provided for @repPhotoFront.

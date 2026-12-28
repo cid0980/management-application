@@ -274,8 +274,8 @@ void main() {
     expect(tops, orderedEquals([...tops]..sort()));
   });
 
-  testWidgets('a dead phone is saved with Not sure, and only with its front '
-      'and back photos', (tester) async {
+  testWidgets('a dead phone is saved with Not sure, with no photos: they are '
+      'not a must (owner, 2026-12-28)', (tester) async {
     final store = await show(tester, form, photos: _Camera());
     await addCustomer(tester, 'service', phone: '9876543210');
     await tap(tester, 'intake-dead');
@@ -284,16 +284,25 @@ void main() {
     await tap(tester, 'step-2');
     await type(tester, 'service-estimatedPrice', '1500');
     await tap(tester, 'service-save');
-    // Taken to the step with the photos, which say what is missing.
-    expect(store.orders, isEmpty);
-    expect(k('repair-step-title-1'), findsOneWidget);
-    expect(find.text('A photo of the front is needed'), findsOneWidget);
-    expect(find.text('A photo of the back is needed'), findsOneWidget);
+    final none = store.orders.single;
+    expect(none.condition, kIntakeDead);
+    expect((none.frontPhoto, none.backPhoto), ('', ''));
+    expect(none.photos, isEmpty);
+  });
 
+  testWidgets('a dead phone keeps its front and back photos when they are '
+      'taken', (tester) async {
+    final store = await show(tester, form, photos: _Camera());
+    await addCustomer(tester, 'service', phone: '9876543210');
+    await tap(tester, 'intake-dead');
+    await type(tester, 'service-brand', 'Samsung');
+    await tap(tester, 'model-not-sure');
+    await tap(tester, 'step-1');
     await photo(tester, 'front');
     expect(k('intake-photo-front'), findsOneWidget);
     await photo(tester, 'back');
     await tap(tester, 'step-2');
+    await type(tester, 'service-estimatedPrice', '1500');
     await tap(tester, 'service-save');
     final o = store.orders.single;
     expect(o.condition, kIntakeDead);
