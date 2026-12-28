@@ -13,6 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/nav.dart';
 import '../../data/demo_stores.dart';
+import '../../data/service_repository.dart';
+import '../../domain/service/order_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
 import '../shell/keyboard_release.dart';
@@ -261,7 +263,9 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourRepair16T,
         l.tourRepair16B,
         act: (d) async {
-          // The checklist card opens the hand-over page at any step.
+          // The checklist card opens the hand-over page once the job is
+          // Ready (flow review #13), so the practice job is made Ready first.
+          await d.practiceReady('so-1');
           await d.tap('handover-card');
         },
       ),
@@ -1044,6 +1048,22 @@ class TourDriver {
   final GoRouter _router;
   final NavigatorState _rootNavigator;
   static int _pointer = 900000;
+
+  /// Practice data only: the repair [id] set to Ready, as Mark ready would,
+  /// so a step can show what comes after it. Real records are never touched.
+  Future<void> practiceReady(String id) async {
+    final ServiceRepository repo;
+    try {
+      repo = _rootNavigator.context.read<ServiceRepository>();
+    } on ProviderNotFoundException {
+      return;
+    }
+    if (repo is! InMemoryServiceStore) return;
+    final o = repo.byId(id);
+    if (o == null || o.closed || isReady(o.status)) return;
+    await repo.save(o.copyWith(status: kReadyStatus));
+    await _settle(const Duration(milliseconds: 300));
+  }
 
   /// To a page.
   Future<void> go(String route) async {
