@@ -603,16 +603,7 @@ class _MemberCard extends StatelessWidget {
     final isMe = member.uid == me?.uid;
     final rate = pay?.salary.rates[member.uid];
     // The repairs given to them that are still open (R8).
-    var openJobs = 0;
-    try {
-      openJobs = context
-          .watch<ServiceRepository>()
-          .orders
-          .where((o) => o.technicianUid == member.uid && !o.closed)
-          .length;
-    } on ProviderNotFoundException {
-      // Pumped without repairs in a test.
-    }
+    final openJobs = _openRepairs(context, member.uid, watch: true);
     final reward = _rewardWallet(context);
 
     return Card(
@@ -857,12 +848,16 @@ class _MemberCard extends StatelessWidget {
     } on ProviderNotFoundException {
       // Pumped without tasks in a test.
     }
+    // Their open repairs too, the same count as on their card (flow
+    // review 44): after they go, nobody signs in as those jobs' technician.
+    final openJobs = _openRepairs(context, member.uid);
     final confirmed = await confirmSheet(
       context,
       title: context.l10n.removeNamed(member.label),
       body: [
         context.l10n.loseAccessNow,
         if (openTasks > 0) context.l10n.removeOpenTasks(openTasks),
+        if (openJobs > 0) context.l10n.removeOpenRepairs('$openJobs'),
       ].join('\n\n'),
       yes: context.l10n.remove,
       no: context.l10n.keep,
@@ -880,6 +875,26 @@ class _MemberCard extends StatelessWidget {
     );
     if (context.mounted) {
       _say(context, result, okMessage: context.l10n.removed);
+    }
+  }
+
+  /// The repairs given to [uid] that are still open: the count on their
+  /// card and in the Remove question.
+  static int _openRepairs(
+    BuildContext context,
+    String uid, {
+    bool watch = false,
+  }) {
+    try {
+      final repairs = watch
+          ? context.watch<ServiceRepository>()
+          : context.read<ServiceRepository>();
+      return repairs.orders
+          .where((o) => o.technicianUid == uid && !o.closed)
+          .length;
+    } on ProviderNotFoundException {
+      // Pumped without repairs in a test.
+      return 0;
     }
   }
 

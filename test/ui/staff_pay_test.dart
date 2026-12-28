@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/attendance/attendance_repository.dart';
 import 'package:fm_shop/data/attendance/salary_repository.dart';
+import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/shop_repository.dart';
 import 'package:fm_shop/domain/attendance/attendance_rules.dart';
 import 'package:fm_shop/domain/attendance/salary.dart';
+import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/shops/membership.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/shops/staff_screen.dart';
@@ -72,6 +74,7 @@ Future<void> _open(
   required _Shops shops,
   required InMemorySalaryStore salary,
   bool attendanceOn = true,
+  ServiceRepository? service,
 }) async {
   tester.view.physicalSize = const Size(480, 2600);
   tester.view.devicePixelRatio = 1.0;
@@ -90,6 +93,8 @@ Future<void> _open(
           ),
         ),
         ChangeNotifierProvider<SalaryRepository>.value(value: salary),
+        if (service != null)
+          ChangeNotifierProvider<ServiceRepository>.value(value: service),
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -230,6 +235,42 @@ void main() {
     expect(salary.rates['ravi']!.basis, PayBasis.hourly);
     expect(salary.rates['ravi']!.rate, 90);
     expect(find.textContaining('Hourly: ₹90'), findsOneWidget);
+  });
+
+  testWidgets('Remove counts the open repairs still on them, as their card '
+      'does (flow review 44)', (tester) async {
+    ServiceOrder job(String id, String status) => ServiceOrder(
+      id: id,
+      technician: 'Ravi',
+      technicianUid: 'ravi',
+      orderNumber: 'SO-$id',
+      customerName: 'Kumar',
+      customerPhone: '9876543210',
+      brand: 'Apple',
+      model: 'iPhone 11',
+      status: status,
+    );
+    final service = InMemoryServiceStore(
+      seed: [job('o1', 'Received'), job('o2', 'Received'), job('o3', 'Delivered')],
+    );
+    addTearDown(service.dispose);
+    await _open(
+      tester,
+      shops: _Shops(),
+      salary: InMemorySalaryStore(),
+      service: service,
+    );
+    final open = service.orders
+        .where((o) => o.technicianUid == 'ravi' && !o.closed)
+        .length;
+    expect(open, greaterThan(0));
+    expect(find.byKey(const Key('member-jobs-ravi')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('member-actions-ravi')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('member-remove')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Repairs still on them: $open'), findsOneWidget);
   });
 
   testWidgets('a punch-out before the punch-in is refused', (tester) async {
