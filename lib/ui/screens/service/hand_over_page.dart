@@ -9,6 +9,7 @@ import '../../../domain/checkup/checkup_code.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/sales/repair_line.dart';
 import '../../../domain/service/checklist.dart';
+import '../../../domain/service/repair_for_bill.dart' show visitReadyForBill;
 import '../../../domain/service/service_order.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../l10n/l10n.dart';
@@ -73,6 +74,11 @@ Future<bool> openHandOver(
 ///    before. Completing the bill hands the phone back (repair_line.dart).
 ///
 /// The shop's own phone is not billed: the checks are all it needs.
+///
+/// A visit with more phones Ready (flow review 15): the costs step says so,
+/// with one chip to put them on the same bill. Nothing is added without
+/// that tap, and each one still goes through its own checks and costs on
+/// the bill, the steps the bill's Repair button uses.
 ///
 /// One button at the bottom. Pressed with a check missed, it scrolls to
 /// the first unticked one and marks it red, rather than refusing from a
@@ -154,6 +160,27 @@ class _HandOverPageState extends State<HandOverPage>
 
   bool _showMissing = false;
   bool _busy = false;
+
+  /// "Add them to the bill" tapped: the visit's other Ready phones go on the
+  /// same bill (flow review 15). Off until tapped.
+  bool _addVisit = false;
+
+  /// The other phones of [order]'s visit that can go on its bill: Ready,
+  /// and on no bill, finished, kept or waiting (flow review 15). None from
+  /// a sale being made (its Repair button adds them) or for the shop's own
+  /// phone.
+  List<ServiceOrder> _visitReady(ServiceOrder order, ServiceRepository repo) {
+    if (widget.forBill || order.isShopStock || !order.inVisit) {
+      return const [];
+    }
+    Set<String> held;
+    try {
+      held = repairsOnOpenBills(context.read<SalesRepository>().sales);
+    } on ProviderNotFoundException {
+      held = const {};
+    }
+    return visitReadyForBill(order, repo.orders, held: held);
+  }
 
   /// 0: the checks; 1: the costs (not for the shop's own phone).
   int _step = 0;
@@ -358,11 +385,18 @@ class _HandOverPageState extends State<HandOverPage>
     // This page, not whatever is on top once the bill is done: "New bill"
     // on the Bill done sheet opens the next bill over it (flow review 18).
     final page = ModalRoute.of(context);
+    // The visit's other Ready phones, when "Add them to the bill" was
+    // tapped: the bill takes each through its own hand-over (flow review
+    // 15). Looked at again now, so one gone out meanwhile is not offered.
+    final more = _addVisit
+        ? [for (final o in _visitReady(job, repo)) o.id]
+        : const <String>[];
     await openSaleSheet(
       context,
       initialItems: [repairSaleLine(job)],
       initialPhone: job.customerPhone,
       initialName: job.customerName,
+      visitRepairs: more,
     );
     if (!mounted) return;
     void closeThisPage(bool result) {
@@ -399,6 +433,10 @@ class _HandOverPageState extends State<HandOverPage>
     final error = theme.colorScheme.error;
     // The second step: what the job cost (never for the shop's own phone).
     final costs = _step == 1 && !order.isShopStock;
+    // The visit's other phones that are Ready, said on the costs step.
+    final visitReady = costs
+        ? _visitReady(order, repo)
+        : const <ServiceOrder>[];
 
     Widget step(int n, String title, {Widget? trailing}) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
@@ -648,6 +686,55 @@ class _HandOverPageState extends State<HandOverPage>
                 ],
               ),
             ),
+
+          // The visit's other Ready phones: one tap puts them on this bill
+          // too, each through its own checks and costs (flow review 15).
+          if (visitReady.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('handover-visit'),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      visitReady.length == 1
+                          ? l10n.handOverVisitReadyOne
+                          : l10n.handOverVisitReady('${visitReady.length}'),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        for (final o in visitReady)
+                          o.device.isEmpty
+                              ? o.orderNumber
+                              : '${o.device} · ${o.orderNumber}',
+                      ].join(', '),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: ChoiceChip(
+                        key: const Key('handover-visit-add'),
+                        label: Text(
+                          visitReady.length == 1
+                              ? l10n.handOverVisitAddIt
+                              : l10n.handOverVisitAddThem,
+                        ),
+                        selected: _addVisit,
+                        onSelected: (_) =>
+                            setState(() => _addVisit = !_addVisit),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
       bottomNavigationBar: BarSafeArea(

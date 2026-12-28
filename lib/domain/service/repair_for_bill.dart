@@ -66,6 +66,30 @@ RepairBillBlock? repairBillBlock(
   return null;
 }
 
+/// THE VISIT'S OTHER PHONES ON THE SAME BILL (flow review 15)
+///
+/// A customer who brought several phones in one visit collects them on one
+/// bill. When Make the bill opens the bill for [order], these are the other
+/// phones of its visit that can go on it too: Ready, still in the shop, not
+/// the shop's own phone, not on a finished bill, and not on a bill kept or
+/// waiting for the internet ([held]: the job ids on such bills). None is
+/// put on without a tap, and each one picked still goes through its own
+/// hand-over steps on the bill.
+List<ServiceOrder> visitReadyForBill(
+  ServiceOrder order,
+  Iterable<ServiceOrder> all, {
+  Set<String> held = const {},
+}) {
+  if (!order.inVisit) return const [];
+  return [
+    for (final o in visitOf(order, all))
+      if (o.id != order.id &&
+          isReady(o.status) &&
+          repairBillBlock(o, waiting: held) == null)
+        o,
+  ];
+}
+
 /// The jobs the repair picker lists for [tab] and [query]: every job still
 /// in the shop that is not the shop's own phone, newest first, as the
 /// repair list orders them. Jobs that cannot go on this sale are still

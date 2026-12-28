@@ -93,12 +93,17 @@ import '../../theme/form_look.dart';
 /// handset that is on the bench or already sold can say so rather than
 /// appearing not to exist.
 /// Answers the completed bill, or null when it was closed or only drafted.
+///
+/// [visitRepairs]: the ids of a visit's other Ready repairs, picked on the
+/// hand-over page of the first one (flow review 15). A new bill takes each
+/// through the Repair button's steps once it is open.
 Future<Sale?> openSaleSheet(
   BuildContext context, {
   Sale? existing,
   List<SaleItem> initialItems = const [],
   String initialPhone = '',
   String initialName = '',
+  List<String> visitRepairs = const [],
 }) async {
   final sales = context.read<SalesRepository>();
   final stock = context.read<SecondHandRepository>();
@@ -151,6 +156,7 @@ Future<Sale?> openSaleSheet(
             initialItems: initialItems,
             initialPhone: initialPhone,
             initialName: initialName,
+            visitRepairs: visitRepairs,
           ),
         ),
       ),
@@ -262,6 +268,7 @@ class SaleForm extends StatefulWidget {
     this.initialItems = const [],
     this.initialPhone = '',
     this.initialName = '',
+    this.visitRepairs = const [],
   });
 
   /// The customer a new bill starts with (from an enquiry).
@@ -273,6 +280,10 @@ class SaleForm extends StatefulWidget {
   /// Lines a new bill starts with — the handset whose page "Sell" was
   /// pressed on.
   final List<SaleItem> initialItems;
+
+  /// The ids of the same visit's other Ready repairs to put on a new bill,
+  /// each through its own hand-over first (flow review 15).
+  final List<String> visitRepairs;
 
   @override
   State<SaleForm> createState() => _SaleFormState();
@@ -784,6 +795,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _name.text = widget.initialName;
       // Nothing picked (owner, 2026-12-24): it used to start on where the
       // last bill on this phone was paid (2026-12-14).
+      // The visit's other phones picked on the hand-over page, once the
+      // bill is on screen (flow review 15).
+      if (widget.visitRepairs.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _addVisitRepairs();
+        });
+      }
     }
     // A customer the book already has (opened from their page or an
     // enquiry): their address, when the bill has none (S3).
@@ -2739,6 +2757,35 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     if (scan) job = await _scanRepair(repo);
     if (job == null || !mounted) return;
     await _readyAndAdd(repo, job);
+  }
+
+  /// THE VISIT'S OTHER PHONES (flow review 15)
+  ///
+  /// Picked on the first phone's hand-over page with one tap. Each goes on
+  /// the way the Repair button puts one on: the already-on-a-bill checks,
+  /// the other-customer question, its own checks and costs. One after
+  /// another; one left with Back on its hand-over page is not added, and the
+  /// next one still comes.
+  Future<void> _addVisitRepairs() async {
+    final repo = _repairsOrNull();
+    if (repo == null) return;
+    for (final id in widget.visitRepairs) {
+      if (!mounted) return;
+      final job = repo.byId(id);
+      if (job == null) continue;
+      final why = repairBillBlock(
+        job,
+        onThisBill: _repairIdsOnBill,
+        waiting: _repairsOnWaitingBills(),
+      );
+      if (why != null) {
+        ScaffoldMessenger.maybeOf(
+          context,
+        )?.showSnackBar(SnackBar(content: Text(_repairBlockWords(why, job))));
+        continue;
+      }
+      await _readyAndAdd(repo, job);
+    }
   }
 
   /// The jobs already on this bill.

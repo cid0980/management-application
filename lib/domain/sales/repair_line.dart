@@ -64,6 +64,16 @@ String? repairLineProblem(ServiceOrder? order, String saleId) {
   return null;
 }
 
+/// The jobs on bills not finished yet: kept as a draft or waiting for the
+/// internet. [except] is the bill being made or finished, left out. A job on
+/// one of these is not offered for another bill (flow review 15).
+Set<String> repairsOnOpenBills(Iterable<Sale> sales, {String? except}) => {
+  for (final s in sales)
+    if ((s.pendingCompletion || (!s.completed && !s.cancelled)) &&
+        s.id != except)
+      for (final l in s.repairLines) ?l.recordId,
+};
+
 /// The repair lines on [sale] whose job is still open: what is left to
 /// hand back once the bill has completed.
 List<SaleItem> repairsToHandBack(

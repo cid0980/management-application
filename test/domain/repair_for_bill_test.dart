@@ -1,6 +1,9 @@
 // A repair picked on a new sale (owner, 2026-12-24): which jobs the picker
 // lists, which can go on the bill, and what a scan finds.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/sales/repair_line.dart';
+import 'package:fm_shop/domain/sales/sale.dart';
+import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/domain/service/repair_for_bill.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 
@@ -133,6 +136,62 @@ void main() {
     test('nothing answers: said with the code', () {
       final found = findRepairForBill('ABC-1', scanned);
       expect((found as RepairScanNothing).code, 'ABC-1');
+    });
+  });
+
+  group('the visit\'s other phones on one bill (flow review 15)', () {
+    ServiceOrder inVisit(
+      String id, {
+      String status = 'Ready',
+      String saleId = '',
+    }) => _job(id, status: status, saleId: saleId).copyWith(visitId: 'v');
+    final visit = [
+      inVisit('v'),
+      inVisit('two'),
+      inVisit('bench', status: 'In Progress'),
+      inVisit('gone', status: 'Completed'),
+      inVisit('billed', saleId: 'sale-1'),
+      inVisit('kept'),
+      _job('alone'),
+    ];
+
+    test('the other Ready phones of the visit, on no bill', () {
+      final rows = visitReadyForBill(visit.first, visit, held: {'kept'});
+      expect(rows.map((o) => o.id), ['two']);
+    });
+
+    test('one on a kept or waiting bill is left out; the job itself is '
+        'never offered', () {
+      final all = visitReadyForBill(visit[1], visit);
+      expect(all.map((o) => o.id).toSet(), {'v', 'kept'});
+      final held = visitReadyForBill(visit[1], visit, held: {'kept'});
+      expect(held.map((o) => o.id), ['v']);
+    });
+
+    test('a phone that came in alone has no visit to offer', () {
+      expect(visitReadyForBill(_job('alone'), visit), isEmpty);
+    });
+
+    test('the jobs held by bills not finished: kept or waiting, not done or '
+        'cancelled, and not the bill being made', () {
+      SaleItem line(String id) => SaleItem(
+        description: 'Repair $id',
+        unitPrice: 100,
+        source: LineSource.repair,
+        recordId: id,
+      );
+      final sales = [
+        Sale(id: 'k', items: [line('kept')]),
+        Sale(
+          id: 'w',
+          items: [line('waiting')],
+          pendingCompletion: true,
+        ),
+        Sale(id: 'd', items: [line('done')], status: SaleStatus.completed),
+        Sale(id: 'c', items: [line('off')], status: SaleStatus.cancelled),
+        Sale(id: 'me', items: [line('mine')]),
+      ];
+      expect(repairsOnOpenBills(sales, except: 'me'), {'kept', 'waiting'});
     });
   });
 }
