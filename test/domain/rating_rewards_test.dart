@@ -390,5 +390,20 @@ void main() {
       expect(a, isNot(contains('/')));
     });
   });
+
+  test("the payslip's reward line: paid to them in that month only "
+      '(flow review 43)', () {
+    RewardPayout pay(String id, String key, num amount, DateTime at) =>
+        RewardPayout(id: id, staffKey: key, amount: amount, at: at);
+    final payouts = [
+      pay('a', 'uid:u1', 50, DateTime(2026, 11, 3)),
+      pay('b', 'uid:u1', 20, DateTime(2026, 11, 30, 18)),
+      pay('c', 'uid:u1', 40, DateTime(2026, 12, 1)),
+      pay('d', 'uid:u2', 90, DateTime(2026, 11, 10)),
+    ];
+    expect(rewardPaidIn('uid:u1', payouts, year: 2026, month: 11), 70);
+    expect(rewardPaidIn('uid:u1', payouts, year: 2026, month: 12), 40);
+    expect(rewardPaidIn('uid:u1', payouts, year: 2026, month: 10), 0);
+  });
 }
 
