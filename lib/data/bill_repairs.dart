@@ -8,7 +8,9 @@
 /// completer for a bill finished once the phone was back online, and by
 /// that completer again for any finished bill whose job is still open (the
 /// phone lost its connection between the two writes), so a job is never
-/// left open on a paid bill.
+/// left open on a paid bill. A cancelled bill's jobs are opened again the
+/// same way: by the bill page, then by the completer for any job still on
+/// it.
 library;
 
 import '../domain/sales/repair_line.dart';
@@ -51,15 +53,25 @@ Future<List<String>> handBackRepairsOnBill(
 }
 
 /// A bill with repair lines was cancelled: each job on it is open again,
-/// ready to hand back on a new bill.
-Future<void> reopenRepairsOnBill(ServiceRepository repairs, Sale sale) async {
+/// ready to hand back on a new bill, without the bill's discount. Answers
+/// the job numbers that could not be opened again (empty when all were);
+/// those are tried again by the waiting-bills step as soon as it can, the
+/// same way a job left open on a finished bill is (flow review 17).
+Future<List<String>> reopenRepairsOnBill(
+  ServiceRepository repairs,
+  Sale sale,
+) async {
+  final missed = <String>[];
   for (final line in sale.repairLines) {
     final id = line.recordId ?? '';
     if (id.isEmpty) continue;
     try {
       await repairs.reopenFromBill(id, saleId: sale.id);
     } catch (_) {
-      // The bill is cancelled either way; the job says what it was on.
+      // The bill is cancelled either way; the job says what it was on,
+      // and the waiting-bills step opens it again later.
+      missed.add(repairs.byId(id)?.orderNumber ?? id);
     }
   }
+  return missed;
 }

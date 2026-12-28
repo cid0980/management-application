@@ -71,11 +71,23 @@ class PendingBillCompleter {
               if (s.completed && s.repairLines.isNotEmpty)
                 if (repairsToHandBack(s, jobs.byId).isNotEmpty) s,
           ];
-    if (pending.isEmpty && open.isEmpty) return;
+    // A cancelled bill whose repair still says it went out on it: the
+    // bill page could not open it again (flow review 17).
+    final reopen = jobs == null
+        ? const <Sale>[]
+        : [
+            for (final s in sales.sales)
+              if (s.cancelled && s.repairLines.isNotEmpty)
+                if (repairsToReopen(s, jobs.byId).isNotEmpty) s,
+          ];
+    if (pending.isEmpty && open.isEmpty && reopen.isEmpty) return;
     _running = true;
     try {
       for (final sale in open) {
         await handBackRepairsOnBill(jobs!, sale);
+      }
+      for (final sale in reopen) {
+        await reopenRepairsOnBill(jobs!, sale);
       }
       for (final sale in pending) {
         final SaleCompletion outcome;

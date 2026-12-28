@@ -1336,5 +1336,18 @@ ServiceOrder reopenedFromBill(ServiceOrder o, DateTime at) =>
       'completedAt': null,
       'saleId': '',
       'saleNumber': '',
+      ...reopenedPriceUpdates(o),
       'updatedAt': at.toIso8601String(),
     });
+
+/// What a cancelled bill takes back off its repair (flow review 17): the
+/// discount it put on the job, and the price back to what the line was
+/// before it ([ServiceOrder.chargeBeforeDiscount], the price the bill had
+/// for it), so the next bill does not start with the old bill's discount.
+/// Written empty and 0, because saves merge.
+Map<String, Object?> reopenedPriceUpdates(ServiceOrder o) => {
+  if (o.finalPrice != null) 'finalPrice': o.chargeBeforeDiscount,
+  'discount': 0,
+  'discountReason': '',
+  'discountBy': '',
+};

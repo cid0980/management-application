@@ -77,3 +77,21 @@ List<SaleItem> repairsToHandBack(
   }
   return out;
 }
+
+/// The repair lines on a cancelled [sale] whose job still says it went out
+/// on it: what is left to open again (flow review 17). A job opened again
+/// is off the bill, so it drops out of this list.
+List<SaleItem> repairsToReopen(
+  Sale sale,
+  ServiceOrder? Function(String id) jobOf,
+) {
+  if (!sale.cancelled) return const [];
+  final out = <SaleItem>[];
+  for (final line in sale.repairLines) {
+    final job = jobOf(line.recordId ?? '');
+    if (job != null && sale.id.isNotEmpty && job.saleId == sale.id) {
+      out.add(line);
+    }
+  }
+  return out;
+}

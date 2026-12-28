@@ -754,6 +754,9 @@ class FirestoreServiceStore extends ChangeNotifier
         'completedAt': null,
         'saleId': '',
         'saleNumber': '',
+        // The bill's discount went with the bill: the job is back at its
+        // price before it (flow review 17), so a new bill starts full.
+        ...reopenedPriceUpdates(order),
         'updatedAt': DateTime.now().toIso8601String(),
       };
     });

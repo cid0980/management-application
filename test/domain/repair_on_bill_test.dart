@@ -221,6 +221,37 @@ void main() {
       expect(job.advancePaid, 500);
     });
 
+    test('cancelling the bill takes its discount off the repair (flow '
+        'review 17)', () async {
+      repairs = InMemoryServiceStore(
+        seed: [_job(price: 1000, advance: 0)],
+        checklist: _checks,
+      );
+      final line = repairSaleLine(_job(price: 1000, advance: 0));
+      const cover = SaleItem(description: 'Cover', unitPrice: 1000);
+      final done = await finish(
+        _bill([line, cover], paid: 1800, billDiscount: 200),
+      );
+      expect(repairs.byId('job-1')!.finalPrice, 900);
+      expect(repairs.byId('job-1')!.discount, 100);
+      final cancelled = done.copyWith(status: SaleStatus.cancelled);
+      expect(repairsToReopen(cancelled, repairs.byId), hasLength(1));
+      // A completed bill has nothing to open again.
+      expect(repairsToReopen(done, repairs.byId), isEmpty);
+      expect(await reopenRepairsOnBill(repairs, cancelled), isEmpty);
+      final job = repairs.byId('job-1')!;
+      expect(job.finalPrice, 1000);
+      expect(job.discount, 0);
+      expect(job.discountReason, '');
+      expect(job.discountBy, '');
+      // Opened again: nothing left for the waiting-bills step.
+      expect(repairsToReopen(cancelled, repairs.byId), isEmpty);
+      // The next bill starts at the full price, with no discount.
+      final again = repairSaleLine(job);
+      expect(again.unitPrice, 1000);
+      expect(again.discount, 0);
+    });
+
     test('a job already handed back cannot go on a bill', () async {
       final line = repairSaleLine(_job());
       await finish(_bill([line], paid: 2000));
