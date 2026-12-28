@@ -47,9 +47,11 @@ BillScan findForBill(
   final code = raw.trim();
   final digits = normalizeImei(code);
   if (code.isEmpty) return BillScanNothing(code);
+  // Either IMEI by the one rule (14, 15 or 16 digits are the same phone;
+  // imei.dart, flow review #26), or the phone's own sticker number.
   bool isThis(SecondHandDevice d) =>
-      normalizeImei(d.imei) == digits ||
-      (d.imei2.isNotEmpty && normalizeImei(d.imei2) == digits) ||
+      sameImeiNumber(d.imei, code) ||
+      sameImeiNumber(d.imei2, code) ||
       (d.labelNumber != null && '${d.labelNumber}' == digits);
   // A phone that cannot be sold now: kept to say why, after a phone that can
   // and a product have had their turn.

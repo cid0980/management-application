@@ -57,4 +57,11 @@ void main() {
     final b = _d('b', imei: n, status: stock.kSold, at: DateTime(2026, 6, 1));
     expect(sameImeiAs(newOne, [a, b]).map((d) => d.id), ['b', 'a']);
   });
+
+  test('the same phone written as 14 or 16 digits is refused too (#26)', () {
+    final here = _d('here', imei: '49015420323751', at: DateTime(2026, 11, 1));
+    final sv = _d('sv', imei2: '4901542032375102', at: DateTime(2026, 11, 2));
+    expect(imeiStillInShop(newOne, [here]), 'imei');
+    expect(imeiStillInShop(newOne, [sv]), 'imei');
+  });
 }

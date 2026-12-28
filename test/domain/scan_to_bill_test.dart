@@ -87,4 +87,10 @@ void main() {
     expect(scan('8901234567890'), isA<BillScanNothing>());
     expect(scan('  '), isA<BillScanNothing>());
   });
+
+  test('a 14-digit or 16-digit IMEI finds the same phone (#26)', () {
+    // The Scanner said "in your shop" for these; the bill said "nothing".
+    expect((scan('35487910452368') as BillScanHandset).device.id, 'a');
+    expect((scan('3548791045236801') as BillScanHandset).device.id, 'a');
+  });
 }

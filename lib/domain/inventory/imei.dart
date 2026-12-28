@@ -31,6 +31,31 @@ bool looksLikeImei(String? raw) {
   return n.length >= 14 && n.length <= 16;
 }
 
+/// THE ONE RULE FOR "THE SAME PHONE" (flow review #26)
+///
+/// The digits that name a phone: the first 14 of an IMEI. A 14-digit IMEI
+/// (no check digit, as some phones show it in *#06#), the 15-digit number
+/// and a 16-digit IMEISV are the same phone. Spaces and dashes do not
+/// count. Empty when [raw] is not an IMEI at all.
+///
+/// Every page that asks "is this the same phone" goes through this: the
+/// Scanner, the bill's scans, Buy phone's "already on a phone in stock",
+/// the repair page's Buy and the repair form's stock-phone line. Before,
+/// four pages had four rules, and one phone could be "in your shop" on one
+/// and "nothing" on the next, or be saved twice.
+String imeiKey(String? raw) {
+  final n = normalizeImei(raw);
+  if (n.length < 14 || n.length > 16) return '';
+  return n.substring(0, 14);
+}
+
+/// Whether [a] and [b] are the same phone's IMEI ([imeiKey]). Never true
+/// for an empty box or a number that is not an IMEI.
+bool sameImeiNumber(String? a, String? b) {
+  final x = imeiKey(a);
+  return x.isNotEmpty && x == imeiKey(b);
+}
+
 /// The TAC — the first eight digits, which identify the model.
 ///
 /// This is what the read-only device database is keyed on, so an intake can

@@ -914,11 +914,16 @@ class _Actions extends StatelessWidget {
       messenger.showSnackBar(SnackBar(content: Text(l10n.buyPhoneCloseFirst)));
       return;
     }
-    final imei = normalizeImei(order.imei);
-    if (imei.isNotEmpty) {
+    // The one IMEI rule (imei.dart, flow review #26).
+    if (imeiKey(order.imei).isNotEmpty) {
       final stock = context.read<SecondHandRepository>().devices;
       final inStock = stock
-          .where((d) => !d.isSold && (d.imei == imei || d.imei2 == imei))
+          .where(
+            (d) =>
+                !d.isSold &&
+                (sameImeiNumber(d.imei, order.imei) ||
+                    sameImeiNumber(d.imei2, order.imei)),
+          )
           .firstOrNull;
       if (inStock != null) {
         final router = GoRouter.maybeOf(context);
