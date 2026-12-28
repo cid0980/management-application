@@ -22249,6 +22249,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} is still to pay.'**
   String splitStillToPay(String amount);
+
+  /// No description provided for @handOverVisitReadyOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 more phone from this visit is ready.'**
+  String get handOverVisitReadyOne;
+
+  /// No description provided for @handOverVisitReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more phones from this visit are ready.'**
+  String handOverVisitReady(String count);
+
+  /// No description provided for @handOverVisitAddIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it to the bill'**
+  String get handOverVisitAddIt;
+
+  /// No description provided for @handOverVisitAddThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add them to the bill'**
+  String get handOverVisitAddThem;
 }
 
 class _AppLocalizationsDelegate

@@ -3682,5 +3682,9 @@
   "shopStillOwes": "{name} அவர்களுக்கு இன்னும் {amount} தர வேண்டும்",
   "shopStillOwesThem": "அவர்களுக்கு இன்னும் {amount} தர வேண்டும்",
   "splitStaysDue": "{amount} நிலுவையாக இருக்கும்.",
-  "splitStillToPay": "{amount} இன்னும் கொடுக்க வேண்டும்."
+  "splitStillToPay": "{amount} இன்னும் கொடுக்க வேண்டும்.",
+  "handOverVisitReadyOne": "இந்த வருகையின் இன்னும் 1 போன் தயார்.",
+  "handOverVisitReady": "இந்த வருகையின் இன்னும் {count} போன்கள் தயார்.",
+  "handOverVisitAddIt": "அதையும் பில்லில் சேர்",
+  "handOverVisitAddThem": "அவற்றையும் பில்லில் சேர்"
 }

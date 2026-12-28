@@ -13311,4 +13311,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String splitStillToPay(String amount) {
     return '${amount} is still to pay.';
   }
+
+  @override
+  String get handOverVisitReadyOne => '1 more phone from this visit is ready.';
+
+  @override
+  String handOverVisitReady(String count) {
+    return '${count} more phones from this visit are ready.';
+  }
+
+  @override
+  String get handOverVisitAddIt => 'Add it to the bill';
+
+  @override
+  String get handOverVisitAddThem => 'Add them to the bill';
 }

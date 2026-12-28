@@ -14849,5 +14849,10 @@
   "splitStaysDue": "{amount} stays due.",
   "@splitStaysDue": {"placeholders": {"amount": {"type": "String"}}},
   "splitStillToPay": "{amount} is still to pay.",
-  "@splitStillToPay": {"placeholders": {"amount": {"type": "String"}}}
+  "@splitStillToPay": {"placeholders": {"amount": {"type": "String"}}},
+  "handOverVisitReadyOne": "1 more phone from this visit is ready.",
+  "handOverVisitReady": "{count} more phones from this visit are ready.",
+  "@handOverVisitReady": {"placeholders": {"count": {"type": "String"}}},
+  "handOverVisitAddIt": "Add it to the bill",
+  "handOverVisitAddThem": "Add them to the bill"
 }

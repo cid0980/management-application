@@ -3682,5 +3682,9 @@
   "shopStillOwes": "{name} को अभी {amount} देना बाकी है",
   "shopStillOwesThem": "उन्हें अभी {amount} देना बाकी है",
   "splitStaysDue": "{amount} बाकी रहेगा।",
-  "splitStillToPay": "{amount} अभी देना बाकी है।"
+  "splitStillToPay": "{amount} अभी देना बाकी है।",
+  "handOverVisitReadyOne": "इस विज़िट का 1 और फ़ोन तैयार है।",
+  "handOverVisitReady": "इस विज़िट के {count} और फ़ोन तैयार हैं।",
+  "handOverVisitAddIt": "इसे भी बिल में जोड़ें",
+  "handOverVisitAddThem": "इन्हें भी बिल में जोड़ें"
 }

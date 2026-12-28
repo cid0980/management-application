@@ -13256,4 +13256,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String splitStillToPay(String amount) {
     return '${amount} இன்னும் கொடுக்க வேண்டும்.';
   }
+
+  @override
+  String get handOverVisitReadyOne => 'இந்த வருகையின் இன்னும் 1 போன் தயார்.';
+
+  @override
+  String handOverVisitReady(String count) {
+    return 'இந்த வருகையின் இன்னும் ${count} போன்கள் தயார்.';
+  }
+
+  @override
+  String get handOverVisitAddIt => 'அதையும் பில்லில் சேர்';
+
+  @override
+  String get handOverVisitAddThem => 'அவற்றையும் பில்லில் சேர்';
 }

@@ -13059,4 +13059,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String splitStillToPay(String amount) {
     return '${amount} अभी देना बाकी है।';
   }
+
+  @override
+  String get handOverVisitReadyOne => 'इस विज़िट का 1 और फ़ोन तैयार है।';
+
+  @override
+  String handOverVisitReady(String count) {
+    return 'इस विज़िट के ${count} और फ़ोन तैयार हैं।';
+  }
+
+  @override
+  String get handOverVisitAddIt => 'इसे भी बिल में जोड़ें';
+
+  @override
+  String get handOverVisitAddThem => 'इन्हें भी बिल में जोड़ें';
 }
