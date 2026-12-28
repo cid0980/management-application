@@ -349,12 +349,12 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   late final LabelReserve _reserve = LabelReserve(
     size: kLabelReserve,
     offline: () => ShopOnline.isOffline,
-    block: (count) {
+    block: (want) {
       final counter = _counter;
       if (counter is! FirestoreCounter) {
         return Future.error(StateError('no shop counter'));
       }
-      return counter.nextBlock('labels', count, start: _floor());
+      return counter.nextBlock('labels', want, start: _floor());
     },
     read: () async {
       try {
