@@ -1,3 +1,4 @@
+import '../../../data/settings_repository.dart';
 import 'role_switches_screen.dart' show oldStaffSeeCosts, rolePagePath;
 import '../../../app/nav.dart' show openPage;
 import '../../../domain/shops/permissions.dart';
@@ -298,11 +299,7 @@ class StaffScreen extends StatelessWidget {
               // guess before sending the invite.
               Text(
                 key: const Key('invite-role-help'),
-                switch (role) {
-                  ShopRole.admin => context.l10n.staffRoleAdminShort,
-                  ShopRole.staff => context.l10n.staffRoleStaffShort,
-                  ShopRole.technician => context.l10n.staffRoleTechnicianShort,
-                },
+                _roleHelp(context, role),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               if (pay != null) ...[
@@ -410,6 +407,33 @@ class StaffScreen extends StatelessWidget {
       );
     }
   }
+}
+
+/// The one line under the role picked on an invite. The usual words while
+/// that role's switches are as they started; once the owner has changed
+/// them, how many are on, so the line is never wrong.
+String _roleHelp(BuildContext context, ShopRole role) {
+  final auth = context.read<AuthState>();
+  final changed = Perm.values.any((p) {
+    final saved = auth.roles.stored(role, p);
+    return saved != null && saved != startValue(role, p);
+  });
+  if (changed) {
+    var old = false;
+    try {
+      old = context.read<SettingsRepository>().settings.staffSeeCosts;
+    } on ProviderNotFoundException {
+      // No settings above (a test).
+    }
+    final on = auth.roles.countOn(role, staffSeeCosts: old);
+    final count = context.l10n.rolesCountOn('$on', '${Perm.values.length}');
+    return '${roleLabel(context, role)}: $count';
+  }
+  return switch (role) {
+    ShopRole.admin => context.l10n.staffRoleAdminShort,
+    ShopRole.staff => context.l10n.staffRoleStaffShort,
+    ShopRole.technician => context.l10n.staffRoleTechnicianShort,
+  };
 }
 
 /// What a role is called in the shop's language.
