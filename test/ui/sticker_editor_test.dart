@@ -223,7 +223,7 @@ void main() {
   testWidgets('the arrows move the picked part half a millimetre', (
     tester,
   ) async {
-    await _pump(tester, screen: const Size(420, 900));
+    await _pump(tester);
     await _tap(tester, const Key('stk-add'));
     await _tap(tester, const Key('stk-add-qr'));
     final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
@@ -242,16 +242,24 @@ void main() {
   testWidgets('the sticker stays on top while its settings scroll', (
     tester,
   ) async {
-    await _pump(tester, screen: const Size(420, 900));
+    await _pump(tester);
     await _tap(tester, const Key('stk-add'));
     await _tap(tester, const Key('stk-add-qr'));
+    tester.view.physicalSize = const Size(420, 900);
+    await tester.pumpAndSettle();
     final sticker = tester.getRect(find.byKey(const Key('stk-canvas')));
+    final note = tester.getRect(find.byKey(const Key('stk-design-note')));
     await tester.drag(
       find.byKey(const Key('stk-scroll')),
-      const Offset(0, -400),
+      const Offset(0, -300),
     );
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byKey(const Key('stk-canvas'))), sticker);
+    expect(
+      tester.getRect(find.byKey(const Key('stk-design-note'))).top,
+      lessThan(note.top),
+      reason: 'the settings under it scrolled',
+    );
   });
 
   testWidgets('a part is dragged up and down too, not the page', (
@@ -489,7 +497,7 @@ void main() {
   // Owner, 2026-12-28: after opening Design 2 or 3 of the repair sticker
   // the page would not scroll: its parts fill the sticker, and a swipe on
   // any part moved that part instead of the page.
-  testWidgets('a swipe on a part that is not picked scrolls the page', (
+  testWidgets('a swipe on a part that is not picked moves nothing', (
     tester,
   ) async {
     await _pump(
@@ -509,13 +517,11 @@ void main() {
     }
     await g.up();
     await tester.pumpAndSettle();
-    // Nothing moved, nothing to save, and the page went up under the finger.
+    // Nothing moved and nothing to save. The sticker stays on top (owner,
+    // 28 Dec 2026): only the settings under it scroll.
     expect((state.draftForTest as StickerLayout).encode(), before);
     expect(find.byKey(const Key('stk-unsaved')), findsNothing);
-    expect(
-      tester.getRect(find.byKey(const Key('stk-canvas'))).top,
-      lessThan(sticker.top),
-    );
+    expect(tester.getRect(find.byKey(const Key('stk-canvas'))), sticker);
     // Tapped where the sticker is now, the part under the finger is picked.
     await tester.tapAt(
       tester.getRect(find.byKey(const Key('stk-canvas'))).center,

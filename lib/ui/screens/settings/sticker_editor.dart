@@ -1138,33 +1138,42 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   /// sticker.
   Widget _topRow(AppLocalizations l10n, String size) => Row(
     children: [
-      if (_dirty)
-        Container(
-          key: const Key('stk-unsaved'),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF3DC),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            l10n.stkNotSaved,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF9A5B00),
-            ),
-          ),
-        )
-      else
-        Expanded(
-          child: Text(
-            _isPrimary ? l10n.stkForEveryone : l10n.stkForEveryoneToPick,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-          ),
-        ),
-      if (_dirty) const Spacer(),
+      Expanded(
+        child: _dirty
+            ? Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  key: const Key('stk-unsaved'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF3DC),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    l10n.stkNotSaved,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF9A5B00),
+                    ),
+                  ),
+                ),
+              )
+            : Text(
+                _isPrimary ? l10n.stkForEveryone : l10n.stkForEveryoneToPick,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+      ),
       const SizedBox(width: 6),
       Text(
         size,
