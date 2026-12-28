@@ -248,18 +248,19 @@ void main() {
     tester.view.physicalSize = const Size(420, 900);
     await tester.pumpAndSettle();
     final sticker = tester.getRect(find.byKey(const Key('stk-canvas')));
-    final note = tester.getRect(find.byKey(const Key('stk-design-note')));
     await tester.drag(
       find.byKey(const Key('stk-scroll')),
       const Offset(0, -300),
     );
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byKey(const Key('stk-canvas'))), sticker);
-    expect(
-      tester.getRect(find.byKey(const Key('stk-design-note'))).top,
-      lessThan(note.top),
-      reason: 'the settings under it scrolled',
+    final list = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(const Key('stk-scroll')),
+        matching: find.byType(Scrollable),
+      ),
     );
+    expect(list.position.pixels, greaterThan(0), reason: 'the settings scrolled');
   });
 
   testWidgets('a part is dragged up and down too, not the page', (
