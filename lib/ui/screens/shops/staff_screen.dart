@@ -605,6 +605,9 @@ class _MemberCard extends StatelessWidget {
     // The repairs given to them that are still open (R8).
     final openJobs = _openRepairs(context, member.uid, watch: true);
     final reward = _rewardWallet(context);
+    // Until the payments made are read every reward looks unpaid: the due
+    // is not said and Pay waits (flow review 34).
+    final rewardKnown = _payoutsKnown(context);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -650,7 +653,7 @@ class _MemberCard extends StatelessWidget {
                 key: Key('member-jobs-${member.uid}'),
               ),
             // Rating rewards still to give them (owner, 2026-12-22).
-            if (reward != null && !reward.isEmpty)
+            if (reward != null && !reward.isEmpty && rewardKnown)
               Text(
                 context.l10n.staffRewardDue(rupees(reward.due)),
                 key: Key('member-reward-${member.uid}'),
@@ -675,7 +678,14 @@ class _MemberCard extends StatelessWidget {
                       key: const Key('member-reward'),
                       leading: const Icon(SolarIconsOutline.star),
                       title: Text(context.l10n.staffPayReward),
-                      subtitle: Text(rewardSentence(context.l10n, reward)),
+                      subtitle: Text(
+                        rewardSentence(
+                          context.l10n,
+                          reward,
+                          known: rewardKnown,
+                        ),
+                      ),
+                      enabled: rewardKnown,
                       onTap: () => Navigator.of(sheet).pop('reward'),
                     ),
                   if (pay != null)
@@ -777,10 +787,23 @@ class _MemberCard extends StatelessWidget {
     }
   }
 
+  /// The payments made have been read (true when ratings are not kept
+  /// here, so nothing waits on them).
+  bool _payoutsKnown(BuildContext context, {bool listen = true}) {
+    try {
+      return Provider.of<RatingRepository>(
+        context,
+        listen: listen,
+      ).payoutsRead;
+    } on ProviderNotFoundException {
+      return true;
+    }
+  }
+
   Future<void> _choose(BuildContext context, String choice) async {
     if (choice == 'reward') {
       final reward = _rewardWallet(context, listen: false);
-      if (reward != null) {
+      if (reward != null && _payoutsKnown(context, listen: false)) {
         await showRewardPaySheet(context, wallet: reward, name: member.label);
       }
       return;

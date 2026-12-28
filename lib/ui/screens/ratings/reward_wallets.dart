@@ -44,9 +44,15 @@ class RewardData {
     required this.rates,
     required this.jobOf,
     required this.billOf,
+    this.payoutsKnown = true,
   });
 
   final List<RewardWallet> wallets;
+
+  /// The payments made have been read. Until then each wallet's paid is 0
+  /// and its due the whole reward, so paid and due are shown as "–" and
+  /// Pay waits, as on My day and the wallet page (flow review 34).
+  final bool payoutsKnown;
   final List<RatingRewardRates> rates;
   final ServiceOrder? Function(String id) jobOf;
   final Sale? Function(String id) billOf;
@@ -94,6 +100,7 @@ class RewardData {
       rates: rates,
       jobOf: jobOf,
       billOf: billOf,
+      payoutsKnown: ratings.payoutsRead,
     );
   }
 

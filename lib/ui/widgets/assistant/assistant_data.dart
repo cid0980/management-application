@@ -189,7 +189,12 @@ AssistantData readAssistant(
   if (ratings != null && ratings.error == null) {
     ratings.load();
     ratings.loadPayouts();
-    rewards = RewardData.of(context)?.wallets ?? const [];
+    // Until the payments made are read every reward looks unpaid: no
+    // reward message until then (flow review 34).
+    final data = RewardData.of(context);
+    rewards = data != null && data.payoutsKnown
+        ? data.wallets
+        : const <RewardWallet>[];
   }
 
   // A bill line from before cost prices were saved uses the product's cost
