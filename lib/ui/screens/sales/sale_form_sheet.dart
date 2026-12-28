@@ -920,6 +920,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // Still waiting for the internet: kept so (B-3). Kept as a draft, it
     // dropped out of the queue and never completed.
     pendingCompletion: widget.existing?.pendingCompletion ?? false,
+    // The day it was made, while it still waits (flow review 21). A bill
+    // that is no longer waiting completes on the day it is completed.
+    pendingSince: widget.existing?.pendingCompletion == true
+        ? widget.existing?.pendingSince
+        : null,
     cardCharge: _cardCharge,
     // The card picked is kept while its question is asked, a draft with
     // nothing paid yet too: it reopened as Debit.
@@ -1473,7 +1478,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       if (!mounted) return;
       final kept = await guardSave(
         context,
-        () => repo.saveDraft(sale.copyWith(pendingCompletion: true)),
+        () => repo.saveDraft(
+          sale.copyWith(
+            pendingCompletion: true,
+            // Dated and counted on this day when it completes later; a bill
+            // that waited before keeps its first time (flow review 21).
+            pendingSince: sale.pendingSince ?? DateTime.now(),
+          ),
+        ),
       );
       if (kept == null) return;
       await drafts.clear(_draftKey);

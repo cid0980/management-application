@@ -94,6 +94,7 @@ class _BrokenStore extends ChangeNotifier implements SecondHandRepository {
     String buyerName = '',
     String buyerPhone = '',
     String buyerCustomerId = '',
+    DateTime? soldAt,
   }) => throw UnimplementedError();
   @override
   Future<SecondHandDevice> linkSeller(String id, String customerId) =>

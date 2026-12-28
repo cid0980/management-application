@@ -478,12 +478,16 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     //    product quantities off the shelf. Both only now, and both for the
     //    same reason: a bill being built must move nothing.
     final taking = _stockTaken[sale.id] ??= (phones: {}, products: {});
+    // A bill that waited for the internet is dated the day it was made, not
+    // the day the internet came back (flow review 21): its phones too.
+    final madeAt = sale.madeOfflineAt(DateTime.now());
     for (final line in sale.stockLines) {
       if (line.source == LineSource.secondHand) {
         taking.phones.add(line.recordId!);
         await stock.markSold(
           line.recordId!,
           soldPrice: lineNetOfBillDiscount(sale, line),
+          soldAt: madeAt,
           // The bill and the buyer go on the phone's record (P3, S9).
           saleId: sale.id,
           buyerName: sale.customerName,
@@ -509,14 +513,16 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
 
     // 4. Only now does the sale become a sale, and only now does it get a
     //    number.
-    final day = _now;
+    //    A bill that waited for the internet takes its number from the
+    //    counter now, but of the day it was made, and counts on that day.
+    final day = madeAt ?? _now;
     final sequence = await _counter.next(dailyCounterKey('invoice', day));
     final now = DateTime.now();
     final completed = sale.copyWith(
       invoiceNumber: invoiceNumber(day, sequence),
       customerPhone: normalizePhone(sale.customerPhone),
       status: SaleStatus.completed,
-      completedAt: now,
+      completedAt: madeAt ?? now,
       updatedAt: now,
     );
     _put(completed);

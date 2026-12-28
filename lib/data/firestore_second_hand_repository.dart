@@ -377,6 +377,7 @@ class FirestoreSecondHandStore extends ChangeNotifier
     String buyerName = '',
     String buyerPhone = '',
     String buyerCustomerId = '',
+    DateTime? soldAt,
   }) async {
     return _transact(id, (device) {
       final now = DateTime.now();
@@ -385,7 +386,7 @@ class FirestoreSecondHandStore extends ChangeNotifier
         soldMethod: method.trim(),
         // Kept, so a handset sold twice by mistake shows the first date
         // rather than quietly moving.
-        soldAt: device.soldAt ?? now,
+        soldAt: device.soldAt ?? soldAt ?? now,
       );
       return {
         'status': kSold,
