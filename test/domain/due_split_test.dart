@@ -153,4 +153,39 @@ void main() {
       expect(_byId(parts), {'r-owing': 600, 's-owing': 100});
     });
   });
+
+  group('a split payment over what a person owes (change A)', () {
+    final items = [
+      _bill('new-bill', 500, DateTime(2026, 3, 10)),
+      _repair('old-repair', 300, DateTime(2026, 3, 1)),
+      _bill('mid-bill', 400, DateTime(2026, 3, 5)),
+    ];
+
+    test('the cash part goes on first, the UPI part from where it stopped',
+        () {
+      final placed = splitEachOldestFirst(items, [500, 300]);
+      expect(placed.length, 2);
+      expect(_byId(placed[0]), {'old-repair': 300, 'mid-bill': 200});
+      expect(_byId(placed[1]), {'mid-bill': 200, 'new-bill': 100});
+    });
+
+    test('together they go exactly where one payment of their total goes', () {
+      final placed = splitEachOldestFirst(items, [250, 650]);
+      final together = <String, num>{};
+      for (final part in placed.expand((p) => p)) {
+        together[part.item.id] = (together[part.item.id] ?? 0) + part.amount;
+      }
+      expect(together, _byId(splitOldestFirst(items, 900)));
+    });
+
+    test('a part of nothing places nothing; one payment is as before', () {
+      final placed = splitEachOldestFirst(items, [0, 100]);
+      expect(placed[0], isEmpty);
+      expect(_byId(placed[1]), {'old-repair': 100});
+      expect(
+        _byId(splitEachOldestFirst(items, [900]).single),
+        _byId(splitOldestFirst(items, 900)),
+      );
+    });
+  });
 }

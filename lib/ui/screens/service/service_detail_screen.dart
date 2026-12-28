@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import '../../widgets/pay_fields.dart';
+import '../../widgets/money_sheet.dart';
+import '../../widgets/pay_row.dart';
 import '../../widgets/card_charge_picker.dart';
 import '../../widgets/card_charge_text.dart';
 import '../../widgets/cost_check.dart';
@@ -1154,25 +1156,50 @@ class _Actions extends StatelessWidget {
     final l10n = context.l10n;
     final owed = repairBalanceDue(order);
     final settings = shopSettingsOf(context);
-    final picked = await showInputSheet<MoneyTaken>(
+    final picked = await showInputSheet<List<MoneyTaken>>(
       context: context,
-      builder: (_) => _CollectDueSheet(owed: owed, settings: settings),
-    );
-    if (picked == null || !context.mounted) return;
-    final (:amount, :method, :cardKind, :cardChargePct) = picked;
-    if (!await guardRun(
-      context,
-      () => repo.collectDue(
-        order.id,
-        amount: amount,
-        method: method,
-        cardKind: cardKind,
-        cardChargePct: cardChargePct,
+      askBeforeClose: true,
+      builder: (_) => MoneySheet(
+        name: 'collect-due',
+        title: l10n.collectDueTitle,
+        owed: owed,
+        amountLabel: l10n.collectDueAmount,
+        amountRequired: true,
+        amountIcon: true,
+        amountHelper: l10n.handOverLeftDue(rupees(owed)),
+        check: (amount) => amount <= 0
+            ? l10n.amountNeeded
+            : amount > owed
+            ? l10n.handOverPaidTooMuch
+            : null,
+        confirm: l10n.collectDueTitle,
+        confirmKey: const Key('collect-due-save'),
+        confirmIcon: SolarIconsOutline.banknote,
+        settings: settings,
+        rowKey: const Key('collect-due-method'),
+        keyOf: (m) => Key('collect-due-$m'),
       ),
-    )) {
+    );
+    if (picked == null || picked.isEmpty || !context.mounted) return;
+    // One payment, or the cash part and the UPI part of a split, each its
+    // own entry against what was left due (change A).
+    if (!await guardRun(context, () async {
+      for (final part in picked) {
+        await repo.collectDue(
+          order.id,
+          amount: part.amount,
+          method: part.method,
+          cardKind: part.cardKind,
+          cardChargePct: part.cardChargePct,
+        );
+      }
+    })) {
       return;
     }
-    LastPaymentMethod.remember(LastPaymentMethod.repairPay, method).ignore();
+    LastPaymentMethod.remember(
+      LastPaymentMethod.repairPay,
+      picked.first.method,
+    ).ignore();
     messenger.showSnackBar(SnackBar(content: Text(l10n.collectDueSaved)));
   }
 
@@ -1557,120 +1584,6 @@ class _StockPhoneCard extends StatelessWidget {
   }
 }
 
-/// Collect the due balance on a handed-back job, all or part of it.
-class _CollectDueSheet extends StatefulWidget {
-  const _CollectDueSheet({required this.owed, this.settings});
-
-  final num owed;
-
-  /// For the card charge.
-  final ShopSettings? settings;
-
-  @override
-  State<_CollectDueSheet> createState() => _CollectDueSheetState();
-}
-
-class _CollectDueSheetState extends State<_CollectDueSheet> {
-  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24).
-  final _amount = TextEditingController();
-  String? _method;
-  String? _cardKind;
-  String? _error;
-  String? _methodError;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return InputSheet(
-      title: Text(l10n.collectDueTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AmountWithAll(
-            amount: widget.owed,
-            controller: _amount,
-            allKey: const Key('collect-due-fill'),
-            onFilled: () => setState(() => _error = null),
-            field: TextField(
-            key: const Key('collect-due-amount'),
-            controller: _amount,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            onChanged: (_) => setState(() => _error = null),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.collectDueAmount, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _error,
-              helperText: l10n.handOverLeftDue(rupees(widget.owed)),
-            ),
-          ),
-          ),
-          ChoiceRow<String>(
-            key: const Key('collect-due-method'),
-            values: const ['Cash', 'UPI', 'Card'],
-            selected: _method,
-            labelOf: (m) => shopValue(context, m),
-            keyOf: (m) => Key('collect-due-$m'),
-            onPicked: (m) => setState(() {
-              _method = m;
-              _methodError = null;
-            }),
-          ),
-          PickError(_methodError),
-          if (_method == 'Card')
-            CardChargePicker(
-              name: 'collect-due',
-              settings: widget.settings,
-              kind: _cardKind,
-              amount: asAmount(_amount.text),
-              onKind: (k) => setState(() {
-                _cardKind = k;
-                _methodError = null;
-              }),
-            ),
-        ],
-      ),
-      actions: [
-        FilledButton.icon(
-          key: const Key('collect-due-save'),
-          onPressed: () {
-            final amount = asAmount(_amount.text);
-            if (amount <= 0) {
-              setState(() => _error = l10n.amountNeeded);
-              return;
-            }
-            if (amount > widget.owed) {
-              setState(() => _error = l10n.handOverPaidTooMuch);
-              return;
-            }
-            final howPaid = howPaidError(
-              context,
-              method: _method,
-              cardKind: _cardKind,
-              settings: widget.settings,
-            );
-            if (howPaid != null) {
-              setState(() => _methodError = howPaid);
-              return;
-            }
-            Navigator.of(context)
-                .pop(moneyTaken(amount, _method!, _cardKind, widget.settings));
-          },
-          icon: const Icon(SolarIconsOutline.banknote),
-          label: Text(l10n.collectDueTitle),
-        ),
-      ],
-    );
-  }
-}
-
 class _RepairMoney extends StatelessWidget {
   const _RepairMoney({required this.order});
 
@@ -1999,139 +1912,55 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final settings = shopSettingsOf(context);
-  final picked = await showInputSheet<MoneyTaken>(
+  final toCollect = order.toCollect;
+  final picked = await showInputSheet<List<MoneyTaken>>(
     context: context,
-    builder: (_) =>
-        _TakeAdvanceSheet(toCollect: order.toCollect, settings: settings),
-  );
-  if (picked == null || !context.mounted) return;
-  final (:amount, :method, :cardKind, :cardChargePct) = picked;
-  if (!await guardRun(
-    context,
-    () => repo.addAdvance(
-      order.id,
-      amount: amount,
-      method: method,
-      cardKind: cardKind,
-      cardChargePct: cardChargePct,
+    askBeforeClose: true,
+    builder: (_) => MoneySheet(
+      name: 'take-advance',
+      title: l10n.repairsTakeAdvance,
+      amountLabel: l10n.repairsAdvanceAmount,
+      amountRequired: true,
+      amountIcon: true,
+      autofocus: true,
+      amountHelper: toCollect > 0
+          ? '${l10n.ledgerStillToCollect}: ${rupees(toCollect)}'
+          : null,
+      check: (amount) => amount <= 0 ? l10n.amountNeeded : null,
+      confirm: l10n.repairsTakeAdvance,
+      confirmKey: const Key('take-advance-save'),
+      confirmIcon: SolarIconsOutline.banknote,
+      settings: settings,
+      rowKey: const Key('take-advance-method'),
+      keyOf: (m) => Key('take-advance-$m'),
     ),
-  )) {
+  );
+  if (picked == null || picked.isEmpty || !context.mounted) return;
+  // One advance, or the cash part and the UPI part of a split, each its own
+  // payment on the job (change A), as a split advance on a new job is.
+  if (!await guardRun(context, () async {
+    for (final part in picked) {
+      await repo.addAdvance(
+        order.id,
+        amount: part.amount,
+        method: part.method,
+        cardKind: part.cardKind,
+        cardChargePct: part.cardChargePct,
+      );
+    }
+  })) {
     return;
   }
-  LastPaymentMethod.remember(LastPaymentMethod.advance, method).ignore();
+  LastPaymentMethod.remember(
+    LastPaymentMethod.advance,
+    picked.first.method,
+  ).ignore();
+  final taken = picked.fold<num>(0, (t, p) => t + p.amount);
   messenger.showSnackBar(
-    SnackBar(content: Text(l10n.repairsAdvanceTaken(rupees(amount)))),
+    SnackBar(
+      content: Text(l10n.repairsAdvanceTaken(rupees(roundMoney(taken)))),
+    ),
   );
-}
-
-class _TakeAdvanceSheet extends StatefulWidget {
-  const _TakeAdvanceSheet({required this.toCollect, this.settings});
-
-  /// For the card charge.
-  final ShopSettings? settings;
-
-  /// What is still to collect before this advance, shown under the box.
-  final num toCollect;
-
-  @override
-  State<_TakeAdvanceSheet> createState() => _TakeAdvanceSheetState();
-}
-
-class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
-  final _amount = TextEditingController();
-
-  /// Nothing picked until tapped (owner, 2026-12-24): the last repair's
-  /// way of paying is not this customer's.
-  String? _method;
-  String? _cardKind;
-  String? _error;
-  String? _methodError;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return InputSheet(
-      title: Text(l10n.repairsTakeAdvance),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            key: const Key('take-advance-amount'),
-            controller: _amount,
-            autofocus: true,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            onChanged: (_) => setState(() => _error = null),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.repairsAdvanceAmount, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _error,
-              helperText: widget.toCollect > 0
-                  ? '${l10n.ledgerStillToCollect}: ${rupees(widget.toCollect)}'
-                  : null,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ChoiceRow<String>(
-            key: const Key('take-advance-method'),
-            values: const ['Cash', 'UPI', 'Card'],
-            selected: _method,
-            labelOf: (m) => shopValue(context, m),
-            keyOf: (m) => Key('take-advance-$m'),
-            onPicked: (m) => setState(() {
-              _method = m;
-              _methodError = null;
-            }),
-          ),
-          PickError(_methodError),
-          if (_method == 'Card')
-            CardChargePicker(
-              name: 'take-advance',
-              settings: widget.settings,
-              kind: _cardKind,
-              amount: asAmount(_amount.text),
-              onKind: (k) => setState(() {
-                _cardKind = k;
-                _methodError = null;
-              }),
-            ),
-        ],
-      ),
-      actions: [
-        FilledButton.icon(
-          key: const Key('take-advance-save'),
-          onPressed: () {
-            final amount = asAmount(_amount.text);
-            if (amount <= 0) {
-              setState(() => _error = l10n.amountNeeded);
-              return;
-            }
-            final howPaid = howPaidError(
-              context,
-              method: _method,
-              cardKind: _cardKind,
-              settings: widget.settings,
-            );
-            if (howPaid != null) {
-              setState(() => _methodError = howPaid);
-              return;
-            }
-            Navigator.of(context)
-                .pop(moneyTaken(amount, _method!, _cardKind, widget.settings));
-          },
-          icon: const Icon(SolarIconsOutline.banknote),
-          label: Text(l10n.repairsTakeAdvance),
-        ),
-      ],
-    );
-  }
 }
 
 /// Raw material and outside labour for one job, in a small sheet.
@@ -2140,6 +1969,7 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
   // An empty box comes back null: not known yet (flow review 16).
   final picked = await showInputSheet<(num?, num?, String, bool?)>(
     context: context,
+    askBeforeClose: true,
     builder: (_) => _CostsSheet(order: order),
   );
   if (picked == null || !context.mounted) return;
@@ -2283,8 +2113,23 @@ class _CostsSheetState extends State<_CostsSheet> {
     super.dispose();
   }
 
+  /// Changed since it opened: closing would lose it (flow review 47).
+  bool get _typed =>
+      _raw.text !=
+          (widget.order.rawMaterialCost > 0
+              ? '${widget.order.rawMaterialCost}'
+              : '') ||
+      _outside.text !=
+          (widget.order.outsideLabourCost > 0
+              ? '${widget.order.outsideLabourCost}'
+              : '') ||
+      _by != widget.order.outsideLabourBy;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AskBeforeClose(typed: () => _typed, child: _sheet(context));
+
+  Widget _sheet(BuildContext context) {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.ledgerCosts),
@@ -2398,6 +2243,7 @@ Future<void> payOutsideLabourSheet(
   final l10n = context.l10n;
   final picked = await showInputSheet<_OutsidePay>(
     context: context,
+    askBeforeClose: true,
     builder: (_) => _PayOutsideSheet(order: order),
   );
   if (picked == null || !context.mounted) return;
@@ -2409,11 +2255,11 @@ Future<void> payOutsideLabourSheet(
     if (order.outsideLabourBy.trim().isEmpty && picked.by.trim().isNotEmpty) {
       await repo.setCosts(order.id, outsideBy: picked.by);
     }
-    await repo.payOutsideLabour(
-      order.id,
-      amount: picked.amount,
-      method: picked.method,
-    );
+    // One payment, or the cash part and the UPI part of a split, each its
+    // own entry; the rest stays owed to them (change A).
+    for (final (amount, method) in picked.parts) {
+      await repo.payOutsideLabour(order.id, amount: amount, method: method);
+    }
   });
   if (done) {
     messenger.showSnackBar(
@@ -2423,11 +2269,12 @@ Future<void> payOutsideLabourSheet(
 }
 
 class _OutsidePay {
-  const _OutsidePay(this.by, this.amount, this.method);
+  const _OutsidePay(this.by, this.parts);
 
   final String by;
-  final num amount;
-  final String method;
+
+  /// What was paid and how: one payment, or the two parts of a split.
+  final List<(num, String)> parts;
 }
 
 class _PayOutsideSheet extends StatefulWidget {
@@ -2444,7 +2291,7 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
 
   /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24).
   final _amount = TextEditingController();
-  String? _method;
+  final _pay = PayChoice();
   String? _byError;
   String? _amountError;
   String? _methodError;
@@ -2452,11 +2299,20 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
   @override
   void dispose() {
     _amount.dispose();
+    _pay.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AskBeforeClose(
+    typed: () =>
+        _amount.text.trim().isNotEmpty ||
+        _pay.cash.text.trim().isNotEmpty ||
+        _pay.upi.text.trim().isNotEmpty,
+    child: _sheet(context),
+  );
+
+  Widget _sheet(BuildContext context) {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.outsideLabourPayTitle),
@@ -2485,45 +2341,53 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
               ),
             ),
           const SizedBox(height: 6),
-          AmountWithAll(
-            amount: widget.order.outsideLabourOwed,
-            controller: _amount,
-            allKey: const Key('outside-pay-fill'),
-            onFilled: () => setState(() => _amountError = null),
-            field: TextField(
-            key: const Key('outside-pay-amount'),
-            controller: _amount,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.outsideLabourPayAmount, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _amountError,
+          PayRow(
+            name: 'outside-pay',
+            choice: _pay,
+            amount: _amount,
+            amountBox: AmountWithAll(
+              amount: widget.order.outsideLabourOwed,
+              controller: _amount,
+              allKey: const Key('outside-pay-fill'),
+              onFilled: () => setState(() => _amountError = null),
+              field: TextField(
+                key: const Key('outside-pay-amount'),
+                controller: _amount,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                decoration: InputDecoration(
+                  label: FieldLabel(
+                    l10n.outsideLabourPayAmount,
+                    required: true,
+                  ),
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText: _amountError,
+                ),
+                onChanged: (_) {
+                  if (_amountError != null) {
+                    setState(() => _amountError = null);
+                  }
+                },
+              ),
             ),
-            onChanged: (_) {
-              if (_amountError != null) setState(() => _amountError = null);
-            },
-          ),
-          ),
-          ChoiceRow<String>(
-            key: const Key('outside-pay-method'),
-            values: const ['Cash', 'UPI', 'Card'],
-            selected: _method,
-            labelOf: (m) => shopValue(context, m),
-            keyOf: (m) => Key('outside-pay-method-$m'),
-            onPicked: (m) => setState(() {
-              _method = m;
+            rowKey: const Key('outside-pay-method'),
+            // Money out: no card charge.
+            cardCharge: false,
+            error: _methodError,
+            amountError: _amountError,
+            leftOf: stillToPay(context, widget.order.outsideLabourOwed),
+            onChanged: () => setState(() {
+              _amountError = null;
               _methodError = null;
             }),
           ),
-          PickError(_methodError),
         ],
       ),
       actions: [
         FilledButton(
           key: const Key('outside-pay-save'),
           onPressed: () {
-            final amount = asAmount(_amount.text);
+            final amount = _pay.amountFrom(_amount);
             final problem = outsideLabourPaymentProblem(widget.order, amount);
             final onJob = widget.order.outsideLabourBy.trim();
             setState(() {
@@ -2537,12 +2401,14 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
               _amountError = problem == null
                   ? null
                   : ruleText(context, problem);
-              _methodError = howPaidError(context, method: _method);
+              _methodError = _pay.problem(context, cardCharge: false);
             });
             if (_byError != null || problem != null || _methodError != null) {
               return;
             }
-            Navigator.of(context).pop(_OutsidePay(_by.trim(), amount, _method!));
+            Navigator.of(
+              context,
+            ).pop(_OutsidePay(_by.trim(), _pay.parts(amount)));
           },
           child: Text(l10n.save),
         ),

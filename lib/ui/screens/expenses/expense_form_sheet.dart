@@ -27,6 +27,7 @@ import '../../widgets/date_sheet.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/money_calculator.dart';
+import '../../widgets/pay_row.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
 import 'expense_labels.dart';
@@ -123,7 +124,13 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
   );
   late final _note = TextEditingController(text: widget.editing?.note ?? '');
   late String? _kind = widget.editing?.kind;
-  late String _method = widget.editing?.method ?? 'Cash';
+  /// How it was paid, through the one pay row (flow review 40). It starts
+  /// where it always did (the expense's own way, or Cash): whether a new
+  /// expense should start with nothing picked waits on the owner. No Split:
+  /// an expense keeps one way it was paid.
+  late final _pay = PayChoice()..method = widget.editing?.method ?? 'Cash';
+  String get _method => _pay.method ?? 'Cash';
+  set _method(String way) => _pay.method = way;
   late DateTime _day = widget.editing?.spentAt ?? DateTime.now();
   ExpenseBlock? _block;
   bool _saving = false;
@@ -132,6 +139,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
   void dispose() {
     _amount.dispose();
     _note.dispose();
+    _pay.dispose();
     super.dispose();
   }
 
@@ -381,12 +389,15 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
           const SizedBox(height: 8),
           IgnorePointer(
             ignoring: locked,
-            child: ChoiceRow<String>(
+            child: PayRow(
+              name: 'expense',
+              choice: _pay,
               values: kExpenseMethods,
-              selected: _method,
+              split: false,
+              cardCharge: false,
               labelOf: (m) => expenseMethodLabel(l10n, m),
               keyOf: (m) => Key('expense-method-$m'),
-              onPicked: (m) => setState(() => _method = m),
+              onChanged: () => setState(() {}),
             ),
           ),
           const SizedBox(height: 20),

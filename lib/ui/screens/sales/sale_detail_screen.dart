@@ -32,7 +32,6 @@ import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/ratings/rating.dart' show canRateSale;
-import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
@@ -42,7 +41,7 @@ import '../../../l10n/l10n.dart';
 import 'bill_print.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
-import '../../widgets/pay_fields.dart';
+import '../../widgets/money_sheet.dart';
 import '../../widgets/loading.dart';
 
 /// ONE BILL
@@ -226,10 +225,8 @@ class _Actions extends StatelessWidget {
     final l10n = context.l10n;
     // The same paper the "Bill done" sheet prints (bill_print.dart).
     void print() => printBill(context, sale);
-    // THE NEXT STEP: finish a draft; collect what is owed; otherwise print.
-    // Shown to staff as well as the owner, and refused with a reason: "no way
-    // to do this" and "you may not do this" are different answers to give
-    // someone standing at a counter.
+    // THE NEXT STEP: finish a draft; collect what is owed (the owner);
+    // otherwise print.
     final StepAction? main = sale.status == SaleStatus.draft
         ? StepAction(
             key: 'bill-finish',
@@ -237,7 +234,9 @@ class _Actions extends StatelessWidget {
             label: l10n.finishThisBill,
             onTap: () => openSaleSheet(context, existing: sale),
           )
-        : sale.completed && sale.balanceDue > 0
+        // Collect is the owner's (flow review 46): staff are not shown a
+        // button that only says no, as on the repair page.
+        : sale.completed && sale.balanceDue > 0 && isAdmin
         ? StepAction(
             key: 'bill-collect',
             icon: Icons.currency_rupee,
@@ -316,45 +315,82 @@ class _Actions extends StatelessWidget {
     }
 
     final settings = shopSettingsOf(context);
-    final picked = await showInputSheet<MoneyTaken>(
+    final owed = sale.balanceDue;
+    final picked = await showInputSheet<List<MoneyTaken>>(
       context: context,
-      builder: (_) => _CollectDialog(owed: sale.balanceDue, settings: settings),
+      askBeforeClose: true,
+      builder: (sheet) => MoneySheet(
+        name: 'collect',
+        title: sheet.l10n.collectFromCustomer,
+        owed: owed,
+        amountLabel: sheet.l10n.amount,
+        // Never more than is owed: the extra would be a credit nobody
+        // recorded, which is what the wallet is for.
+        amountHelper: sheet.l10n.owedPartPaymentsFine(
+          formatIndianNumber(owed),
+        ),
+        check: (amount) {
+          final refusal = amount <= 0
+              ? CollectionRefusal.notAnAmount
+              : amount > owed
+              ? CollectionRefusal.overpayment
+              : null;
+          return refusal == null
+              ? null
+              : ruleText(sheet, kCollectionMessages[refusal]!);
+        },
+        confirm: sheet.l10n.collect,
+        cancel: true,
+        settings: settings,
+      ),
     );
-    if (picked == null) {
+    if (picked == null || picked.isEmpty) {
       return;
     }
-    final (:amount, :method, :cardKind, :cardChargePct) = picked;
 
     if (!context.mounted) return;
-    final check = await guardSave(
-      context,
-      () => repo.collect(
-        sale.id,
-        amount,
-        isAdmin: isAdmin,
-        method: method,
-        cardKind: cardKind,
-        cardChargePct: cardChargePct,
-      ),
-    );
-    if (check == null) {
+    // One payment, or the cash part and then the UPI part of a split, each
+    // its own collection on the bill (change A). If a part is refused, what
+    // went through before it is said, so nobody takes it twice.
+    num collected = 0;
+    num? remaining;
+    String? refused;
+    await guardSave<bool>(context, () async {
+      for (final part in picked) {
+        final check = await repo.collect(
+          sale.id,
+          part.amount,
+          isAdmin: isAdmin,
+          method: part.method,
+          cardKind: part.cardKind,
+          cardChargePct: part.cardChargePct,
+        );
+        if (!check.isAllowed) {
+          refused = check.message;
+          return false;
+        }
+        collected = roundMoney(collected + part.amount);
+        remaining = check.remaining;
+      }
+      return true;
+    });
+    if (!context.mounted) return;
+    final left = remaining ?? 0;
+    final String said;
+    if (collected > 0) {
+      said = left > 0
+          ? context.l10n.collectedStillOwed(
+              formatIndianNumber(collected),
+              formatIndianNumber(left),
+            )
+          : context.l10n.collectedSettled(formatIndianNumber(collected));
+    } else if (refused != null) {
+      said = ruleText(context, refused!);
+    } else {
+      // Nothing went through; the save guard has said why.
       return;
     }
-    if (!context.mounted) return;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          check.isAllowed
-              ? check.remaining > 0
-                    ? context.l10n.collectedStillOwed(
-                        formatIndianNumber(amount),
-                        formatIndianNumber(check.remaining),
-                      )
-                    : context.l10n.collectedSettled(formatIndianNumber(amount))
-              : ruleText(context, check.message!),
-        ),
-      ),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(said)));
   }
 
   Future<void> _cancel(BuildContext context) async {
@@ -439,132 +475,6 @@ class _Actions extends StatelessWidget {
       ),
     );
   }
-}
-
-class _CollectDialog extends StatefulWidget {
-  const _CollectDialog({required this.owed, this.settings});
-
-  final num owed;
-
-  /// For the card charge.
-  final ShopSettings? settings;
-
-  @override
-  State<_CollectDialog> createState() => _CollectDialogState();
-}
-
-class _CollectDialogState extends State<_CollectDialog> {
-  /// Empty: "All ₹X" under it fills the whole balance (owner, 2026-12-24).
-  final _controller = TextEditingController();
-
-  /// How it came in, so Reports can count it against the drawer or the bank.
-  /// Nothing picked until tapped (owner, 2026-12-24).
-  String? _method;
-  String? _cardKind;
-
-  /// Said in the sheet, with what was typed kept (FM #52).
-  String? _error;
-  String? _methodError;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => InputSheet(
-    title: Text(context.l10n.collectFromCustomer),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AmountWithAll(
-          amount: widget.owed,
-          controller: _controller,
-          allKey: const Key('collect-fill'),
-          onFilled: () => setState(() => _error = null),
-          field: TextField(
-          textInputAction: TextInputAction.next,
-          key: const Key('collect-amount'),
-          inputFormatters: moneyInput(),
-          controller: _controller,
-          keyboardType: moneyKeyboard,
-          decoration: InputDecoration(
-            labelText: context.l10n.amount,
-            // Never more than is owed: the extra would be a credit nobody
-            // recorded, which is what the wallet is for.
-            helperText: context.l10n.owedPartPaymentsFine(
-              formatIndianNumber(widget.owed),
-            ),
-            errorText: _error,
-          ),
-          onChanged: (_) {
-            setState(() => _error = null);
-          },
-        ),
-        ),
-        ChoiceRow(
-          values: const ['Cash', 'UPI', 'Card'],
-          selected: _method,
-          labelOf: (m) => shopValue(context, m),
-          keyOf: (m) => Key('collect-method-$m'),
-          onPicked: (m) => setState(() {
-            _method = m;
-            _methodError = null;
-          }),
-        ),
-        PickError(_methodError),
-        if (_method == 'Card')
-          CardChargePicker(
-            name: 'collect',
-            settings: widget.settings,
-            kind: _cardKind,
-            amount: asAmount(_controller.text),
-            onKind: (k) => setState(() {
-              _cardKind = k;
-              _methodError = null;
-            }),
-          ),
-      ],
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: Text(context.l10n.cancel),
-      ),
-      FilledButton(
-        key: const Key('collect-confirm'),
-        onPressed: () {
-          final amount = asAmount(_controller.text);
-          final refusal = amount <= 0
-              ? CollectionRefusal.notAnAmount
-              : amount > widget.owed
-              ? CollectionRefusal.overpayment
-              : null;
-          if (refusal != null) {
-            setState(
-              () => _error = ruleText(context, kCollectionMessages[refusal]!),
-            );
-            return;
-          }
-          final howPaid = howPaidError(
-            context,
-            method: _method,
-            cardKind: _cardKind,
-            settings: widget.settings,
-          );
-          if (howPaid != null) {
-            setState(() => _methodError = howPaid);
-            return;
-          }
-          Navigator.of(context)
-              .pop(moneyTaken(amount, _method!, _cardKind, widget.settings));
-        },
-        child: Text(context.l10n.collect),
-      ),
-    ],
-  );
 }
 
 class _CancelDialog extends StatefulWidget {

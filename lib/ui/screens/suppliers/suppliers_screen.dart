@@ -24,7 +24,9 @@ import '../../widgets/input_rules.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/pay_fields.dart';
-import '../../widgets/card_charge_picker.dart' show howPaidError;
+import '../../widgets/card_charge_picker.dart' show MoneyTaken;
+import '../../widgets/money_sheet.dart';
+import '../../widgets/pay_row.dart';
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
@@ -275,8 +277,6 @@ class _SupplierCard extends StatelessWidget {
   }
 }
 
-const _kMethods = ['Cash', 'UPI', 'Card'];
-
 /// The purchase, its payments, and the button to pay what is left.
 Future<void> openPurchase(BuildContext context, String id) async {
   final repo = context.read<SupplierRepository>();
@@ -369,22 +369,29 @@ Future<void> paySupplier(BuildContext context, SupplierPurchase p) async {
   } on ProviderNotFoundException {
     who = '';
   }
-  final picked = await showInputSheet<(num, String)>(
+  final picked = await showInputSheet<List<MoneyTaken>>(
     context: context,
+    askBeforeClose: true,
     builder: (_) => _PaySheet(purchase: p),
   );
-  if (picked == null || !context.mounted) return;
+  if (picked == null || picked.isEmpty || !context.mounted) return;
   final done = await guardSave(context, () async {
     try {
-      return await repo.pay(
-        p.id,
-        SupplierPayment(
-          amount: picked.$1,
-          method: picked.$2,
-          at: DateTime.now(),
-          byName: who,
-        ),
-      );
+      // One payment, or the cash part and the UPI part of a split, each its
+      // own payment on the purchase; the rest stays owed (change A).
+      SupplierPurchase? saved;
+      for (final part in picked) {
+        saved = await repo.pay(
+          p.id,
+          SupplierPayment(
+            amount: part.amount,
+            method: part.method,
+            at: DateTime.now(),
+            byName: who,
+          ),
+        );
+      }
+      return saved;
     } on String catch (refused) {
       // The store's refusal (paid from another phone meanwhile, say), in
       // the shop's language (bug review 41).
@@ -408,107 +415,39 @@ String supplierRefusalText(AppLocalizations l10n, String english) {
   return english;
 }
 
-class _PaySheet extends StatefulWidget {
+/// What was paid on a purchase and how: the one money sheet ([MoneySheet])
+/// with its words for Pay supplier.
+class _PaySheet extends StatelessWidget {
   const _PaySheet({required this.purchase});
 
   final SupplierPurchase purchase;
 
   @override
-  State<_PaySheet> createState() => _PaySheetState();
-}
-
-class _PaySheetState extends State<_PaySheet> {
-  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24).
-  final _amount = TextEditingController();
-  String? _method;
-  String? _error;
-  String? _methodError;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return InputSheet(
-      title: Text(l10n.paySupplier),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.supplierStillOwed(
-              widget.purchase.supplier,
-              rupees(widget.purchase.due),
-            ),
-          ),
-          const SizedBox(height: 12),
-          AmountWithAll(
-            amount: widget.purchase.due,
-            controller: _amount,
-            allKey: const Key('pay-fill'),
-            onFilled: () => setState(() => _error = null),
-            field: TextField(
-            key: const Key('pay-amount'),
-            controller: _amount,
-            autofocus: true,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.supplierPayAmount, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _error,
-            ),
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
-          ),
-          ),
-          ChoiceRow<String>(
-            key: const Key('pay-method'),
-            values: _kMethods,
-            selected: _method,
-            labelOf: (m) => shopValue(context, m),
-            keyOf: (m) => Key('pay-method-$m'),
-            onPicked: (m) => setState(() {
-              _method = m;
-              _methodError = null;
-            }),
-          ),
-          PickError(_methodError),
-        ],
-      ),
-      actions: [
-        FilledButton(
-          key: const Key('pay-save'),
-          onPressed: () {
-            final a = asAmount(_amount.text);
-            // Said in the shop's language, not in English (bug review 41).
-            final refusal = supplierPaymentRefusal(widget.purchase, a);
-            if (refusal != null) {
-              setState(
-                () => _error = switch (refusal) {
-                  SupplierPaymentRefusal.noAmount => l10n.amountNeeded,
-                  SupplierPaymentRefusal.moreThanDue => l10n.rewardMoreThanDue(
-                    rupees(widget.purchase.due),
-                  ),
-                },
-              );
-              return;
-            }
-            final howPaid = howPaidError(context, method: _method);
-            if (howPaid != null) {
-              setState(() => _methodError = howPaid);
-              return;
-            }
-            Navigator.of(context).pop((a, _method!));
-          },
-          child: Text(l10n.save),
+    return MoneySheet(
+      name: 'pay',
+      title: l10n.paySupplier,
+      intro: l10n.supplierStillOwed(purchase.supplier, rupees(purchase.due)),
+      owed: purchase.due,
+      amountLabel: l10n.supplierPayAmount,
+      amountRequired: true,
+      amountIcon: true,
+      autofocus: true,
+      // Said in the shop's language, not in English (bug review 41).
+      check: (amount) => switch (supplierPaymentRefusal(purchase, amount)) {
+        SupplierPaymentRefusal.noAmount => l10n.amountNeeded,
+        SupplierPaymentRefusal.moreThanDue => l10n.rewardMoreThanDue(
+          rupees(purchase.due),
         ),
-      ],
+        null => null,
+      },
+      confirm: l10n.save,
+      confirmKey: const Key('pay-save'),
+      rowKey: const Key('pay-method'),
+      // Money out: no card charge.
+      cardCharge: false,
+      moneyOut: true,
     );
   }
 }
@@ -639,6 +578,7 @@ class PurchaseDraft {
     this.newProductName = '',
     this.quantity = 0,
     this.sellingPrice = 0,
+    this.paidParts = const [],
   });
 
   final String supplier;
@@ -646,6 +586,11 @@ class PurchaseDraft {
   final num paidNow;
   final String method;
   final String invoiceNo;
+
+  /// Paid now part in cash and part by UPI (change A): each part, as
+  /// (amount, way), is its own payment. Empty: one payment of [paidNow] by
+  /// [method].
+  final List<(num, String)> paidParts;
 
   /// A line about the purchase, typed on the sheet (U14).
   final String note;
@@ -706,9 +651,12 @@ class PurchaseDraft {
       byName: byName,
       createdAt: now,
       payments: [
-        if (paidNow > 0)
-          // Paid when it was bought: dated with the purchase, not today, so
-          // the cash book and Money out put it on that day (bug review 39).
+        // Paid when it was bought: dated with the purchase, not today, so
+        // the cash book and Money out put it on that day (bug review 39).
+        if (paidParts.isNotEmpty)
+          for (final (part, way) in paidParts)
+            SupplierPayment(amount: part, method: way, at: at, byName: byName)
+        else if (paidNow > 0)
           SupplierPayment(
             amount: paidNow,
             method: method,
@@ -758,7 +706,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
   String? _paidChoiceError;
 
   /// Nothing picked until tapped (owner, 2026-12-24).
-  String? _method;
+  final _pay = PayChoice();
   String? _methodError;
 
   /// The day it was bought; today unless changed (U14).
@@ -781,6 +729,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
     _quantity.dispose();
     _selling.dispose();
     _note.dispose();
+    _pay.dispose();
     super.dispose();
   }
 
@@ -795,6 +744,8 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
         _quantity,
         _selling,
         _note,
+        _pay.cash,
+        _pay.upi,
       ].any((c) => c.text.trim().isNotEmpty);
 
   bool _asking = false;
@@ -1061,43 +1012,64 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             },
             keyOf: (c) => Key('purchase-paid-$c'),
             onPicked: (c) => setState(() {
+              // Split is for a part paid now: "All" is one way.
+              if (c != 'part' && _pay.isSplit) {
+                _pay.method = null;
+                _paid.text = '';
+              }
               _paidChoice = c;
               _paidChoiceError = null;
               _paidError = null;
             }),
           ),
           PickError(_paidChoiceError),
-          if (_paidChoice == 'part') ...[
-            const SizedBox(height: 10),
-            TextField(
-              key: const Key('purchase-paid'),
-              controller: _paid,
-              keyboardType: moneyKeyboard,
-              inputFormatters: moneyInput(),
-              decoration: InputDecoration(
-                label: FieldLabel(l10n.paidNowPartLabel, required: true),
-                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                errorText: _paidError,
-              ),
-              onChanged: (_) {
-                if (_paidError != null) setState(() => _paidError = null);
-              },
-            ),
-          ],
           if (_paidChoice == 'all' || _paidChoice == 'part') ...[
             const SizedBox(height: 10),
-            ChoiceRow<String>(
-              key: const Key('purchase-method'),
-              values: _kMethods,
-              selected: _method,
-              labelOf: (m) => shopValue(context, m),
-              keyOf: (m) => Key('purchase-method-$m'),
-              onPicked: (m) => setState(() {
-                _method = m;
+            // How it was paid (the one row, flow review 40). A part paid now
+            // can be split in cash and UPI: two payments, the rest owed.
+            PayRow(
+              name: 'purchase',
+              choice: _pay,
+              amount: _paidChoice == 'part' ? _paid : null,
+              amountBox: _paidChoice == 'part'
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: TextField(
+                        key: const Key('purchase-paid'),
+                        controller: _paid,
+                        keyboardType: moneyKeyboard,
+                        inputFormatters: moneyInput(),
+                        decoration: InputDecoration(
+                          label: FieldLabel(
+                            l10n.paidNowPartLabel,
+                            required: true,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.currency_rupee,
+                            size: 20,
+                          ),
+                          errorText: _paidError,
+                        ),
+                        onChanged: (_) {
+                          if (_paidError != null) {
+                            setState(() => _paidError = null);
+                          }
+                        },
+                      ),
+                    )
+                  : null,
+              split: _paidChoice == 'part',
+              rowKey: const Key('purchase-method'),
+              // Money out: no card charge.
+              cardCharge: false,
+              error: _methodError,
+              amountError: _paidError,
+              leftOf: stillToPay(context, asAmount(_amount.text)),
+              onChanged: () => setState(() {
                 _methodError = null;
+                _paidError = null;
               }),
             ),
-            PickError(_methodError),
           ],
           const SizedBox(height: 12),
           // The day it was bought: today, or the day on an older bill.
@@ -1147,7 +1119,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             }
             final paid = switch (_paidChoice) {
               'all' => amount,
-              'part' => asAmount(_paid.text),
+              'part' => _pay.amountFrom(_paid),
               _ => 0,
             };
             setState(() {
@@ -1157,7 +1129,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                   : paid > amount
                   ? l10n.purchasePaidTooMuch
                   : null;
-              _methodError = paid > 0 && _method == null
+              _methodError = paid > 0 && _pay.method == null
                   ? l10n.pickHowPaid
                   : null;
             });
@@ -1171,7 +1143,10 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                 supplier: _supplier.trim(),
                 amount: amount,
                 paidNow: paid,
-                method: _method ?? '',
+                method: _pay.isSplit ? '' : _pay.method ?? '',
+                paidParts: _pay.isSplit && paid > 0
+                    ? _pay.parts(paid)
+                    : const [],
                 invoiceNo: _invoice.text.trim(),
                 note: _note.text.trim(),
                 boughtAt: _boughtOn,

@@ -267,6 +267,36 @@ void main() {
     expect(find.text('Nothing owed to suppliers'), findsOneWidget);
   });
 
+  testWidgets('a payment split in cash and UPI is two payments, and the rest '
+      'stays owed (change A)', (t) async {
+    final store = await _pump(
+      t,
+      seed: [_bought('1', 'Ritchie Mobiles', 1000, 400)],
+    );
+    await t.tap(find.byKey(const Key('purchase-1')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('purchase-pay')));
+    await t.pumpAndSettle();
+    final split = find.byKey(const Key('pay-method-Split'));
+    await t.ensureVisible(split);
+    await t.tap(split);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('pay-amount')), findsNothing);
+    await t.enterText(find.byKey(const Key('pay-split-Cash')), '200');
+    await t.enterText(find.byKey(const Key('pay-split-UPI')), '100');
+    await t.pumpAndSettle();
+    expect(find.text('₹300 is still to pay.'), findsOneWidget);
+    await t.tap(find.byKey(const Key('pay-save')));
+    await t.pumpAndSettle();
+    final p = store.byId('1')!;
+    expect(p.due, 300);
+    expect([for (final x in p.payments) '${x.method} ${x.amount}'], [
+      'Cash 400',
+      'Cash 200',
+      'UPI 100',
+    ]);
+  });
+
   testWidgets('a payment bigger than what is owed is refused', (t) async {
     final store = await _pump(
       t,

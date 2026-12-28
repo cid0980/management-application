@@ -1594,6 +1594,8 @@ void main() {
       await tapKey(tester, 'sale-method-Cash');
       expect(find.byKey(const Key('sale-sum-finance')), findsNothing);
       await tapKey(tester, 'sale-method-Finance');
+      // How the down payment came in is tapped, never assumed.
+      await tapKey(tester, 'sale-down-Cash');
       await completeSale(tester);
       await tester.pumpAndSettle();
       final sale = h.sales.sales.single;
@@ -1631,9 +1633,44 @@ void main() {
       await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
       await tester.pumpAndSettle();
       expect(find.textContaining('Bajaj Finance pays ₹0.'), findsOneWidget);
+      // How the down payment came in is tapped, never assumed.
+      await tapKey(tester, 'sale-down-Cash');
       await completeSale(tester);
       await tester.pumpAndSettle();
       expect(h.sales.sales.single.paymentMethod, 'Bajaj Finance');
+    });
+
+    testWidgets('a down payment split in cash and UPI is kept as two parts; '
+        'a down payment typed with no way picked is asked about', (
+      tester,
+    ) async {
+      final h = await financeBill(tester);
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '4000');
+      await tester.pumpAndSettle();
+      // Nothing picked for the down payment: Complete asks.
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales, isEmpty);
+      expect(find.text('Pick how it was paid'), findsWidgets);
+      // Split (change A): what was typed starts as the cash part.
+      await tapKey(tester, 'sale-down-Split');
+      expect(find.byKey(const Key('sale-paid')), findsNothing);
+      final cash = find.byKey(const Key('sale-down-split-Cash'));
+      expect(tester.widget<TextField>(cash).controller!.text, '4000');
+      await tester.enterText(cash, '3000');
+      await tester.enterText(
+        find.byKey(const Key('sale-down-split-UPI')),
+        '1000',
+      );
+      await tester.pumpAndSettle();
+      await completeSale(tester);
+      await tester.pumpAndSettle();
+      final sale = h.sales.sales.single;
+      expect(sale.paymentMethod, 'Bajaj Finance');
+      expect(sale.paidBy, {'Cash': 3000, 'UPI': 1000});
+      expect(sale.amountPaid, 4000);
     });
 
     testWidgets('a draft on finance opens on Finance with its company, loan '
@@ -1707,6 +1744,41 @@ void main() {
       expect(sale.collections.single.charge, 6);
       expect(sale.collections.single.cardKind, 'Credit');
       expect(find.text('Card charge (Credit card 1.5%)'), findsOneWidget);
+    });
+
+    testWidgets('Collect split in cash and UPI: two collections on the bill, '
+        'the rest stays due (change A)', (tester) async {
+      final h = await pumpSales(
+        tester,
+        const Scaffold(body: SaleDetailScreen(id: 'a')),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        isAdmin: true,
+      );
+      final collect = find.textContaining('Collect').first;
+      await reveal(tester, collect);
+      await tester.tap(collect);
+      await tester.pumpAndSettle();
+      final split = find.byKey(const Key('collect-method-Split'));
+      await tester.ensureVisible(split);
+      await tester.tap(split);
+      await tester.pumpAndSettle();
+      // The one amount box gives way to a Cash box and a UPI box.
+      expect(find.byKey(const Key('collect-amount')), findsNothing);
+      await tester.enterText(
+        find.byKey(const Key('collect-split-Cash')),
+        '400',
+      );
+      await tester.enterText(find.byKey(const Key('collect-split-UPI')), '200');
+      await tester.pumpAndSettle();
+      expect(find.text('₹400 stays due.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('collect-confirm')));
+      await tester.pumpAndSettle();
+      final sale = h.sales.byId('a')!;
+      expect(sale.balanceDue, 400);
+      expect([for (final c in sale.collections) (c.method, c.amount)], [
+        ('Cash', 400),
+        ('UPI', 200),
+      ]);
     });
 
     testWidgets('an edited bill loads its card back and keeps its rate', (
@@ -2280,7 +2352,7 @@ void main() {
       expect(find.text('Loan / App No'), findsNothing);
     });
 
-    testWidgets('staff see what is owed and are told they may not collect', (
+    testWidgets('staff are not shown Collect, which only the owner may do', (
       tester,
     ) async {
       final h = await pumpSales(
@@ -2288,12 +2360,10 @@ void main() {
         const SaleDetailScreen(id: 's-1'),
         seed: [_completed(total: 1000, paid: 400)],
       );
-      // Shown, then refused with a reason: "no way to do this" and "you may
-      // not do this" are different answers to give at a counter.
-      await reveal(tester, find.text('Collect ₹600'));
-      await tester.tap(find.text('Collect ₹600'));
-      await tester.pumpAndSettle();
-      expect(find.text('Only an admin may collect a balance'), findsOneWidget);
+      // As on the repair page (flow review 46): no button that only says
+      // no. The bill's own step is printing it.
+      expect(find.text('Collect ₹600'), findsNothing);
+      expect(find.byKey(const Key('bill-collect')), findsNothing);
       expect(h.sales.byId('s-1')!.amountPaid, 400);
     });
 
@@ -2536,6 +2606,48 @@ void main() {
       // The bill and the repair are from the same day: the bill first.
       expect(h.sales.byId('a')!.balanceDue, 0);
       expect(find.textContaining('₹400 still owed'), findsOneWidget);
+    });
+
+    testWidgets('Collect all split in cash and UPI: the cash part goes on '
+        'first, the UPI part from where it stopped (change A)', (
+      tester,
+    ) async {
+      final h = await pumpSales(
+        tester,
+        const Scaffold(body: DuePaymentsScreen()),
+        seed: [
+          _completed(id: 'a', total: 1000, paid: 0),
+          _completed(id: 'b', total: 1000, paid: 0),
+        ],
+        isAdmin: true,
+      );
+      await reveal(tester, find.byKey(const Key('due-collect-c-1')));
+      await tester.tap(find.byKey(const Key('due-collect-c-1')));
+      await tester.pumpAndSettle();
+      final split = find.byKey(const Key('collect-all-method-Split'));
+      await tester.ensureVisible(split);
+      await tester.tap(split);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('collect-all-split-Cash')),
+        '600',
+      );
+      await tester.enterText(
+        find.byKey(const Key('collect-all-split-UPI')),
+        '800',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('collect-all-confirm')));
+      await tester.pumpAndSettle();
+      final bills = [h.sales.byId('a')!, h.sales.byId('b')!];
+      // Each part is its own collection: the first bill takes the cash and
+      // the start of the UPI, the second the rest of the UPI.
+      final taken = [
+        for (final s in bills)
+          [for (final c in s.collections) '${c.method} ${c.amount}'].join(', '),
+      ]..sort();
+      expect(taken, ['Cash 600, UPI 400', 'UPI 400']);
+      expect(bills[0].balanceDue + bills[1].balanceDue, 600);
     });
 
     testWidgets('Collect by card: the charge shown is the one saved on the '
