@@ -47,6 +47,8 @@ class ServiceOrder {
     this.backPhoto = '',
     this.lockType = 'None',
     this.lockValue = '',
+    this.lockCodeNotGiven = false,
+    this.imeiNotRead = false,
     this.accessories = const [],
     this.photos = const [],
     this.complaints = const [],
@@ -55,6 +57,8 @@ class ServiceOrder {
     this.rawMaterialCost = 0,
     this.outsideLabourCost = 0,
     this.outsideLabourBy = '',
+    this.rawCostNone = false,
+    this.outsideCostNone = false,
     this.outsideLabourPayments = const [],
     this.finalPrice,
     this.advancePaid = 0,
@@ -183,6 +187,13 @@ class ServiceOrder {
   /// purpose, not forgotten.
   final bool modelNotSure;
 
+  /// Ticked when the job was taken in (flow review 45): the phone is
+  /// locked and the customer gave no code ([lockValue] empty on purpose),
+  /// and the IMEI could not be read ([imei] empty on purpose). False on
+  /// jobs from before, and once a code or an IMEI is typed.
+  final bool lockCodeNotGiven;
+  final bool imeiNotRead;
+
   /// Which of [photos] show the front and the back, for a phone that could
   /// not be tested. Both are in [photos] too.
   final String frontPhoto;
@@ -212,6 +223,18 @@ class ServiceOrder {
   final num estimatedPrice;
   final num rawMaterialCost;
   final num outsideLabourCost;
+
+  /// "No cost" on purpose (flow review 16): the cost above is 0 because the
+  /// job had none, not because nobody typed it yet. False on jobs from
+  /// before, where a 0 still reads as not known yet.
+  final bool rawCostNone;
+  final bool outsideCostNone;
+
+  /// The raw material cost is known: typed, or "No cost" tapped.
+  bool get rawCostKnown => rawMaterialCost > 0 || rawCostNone;
+
+  /// What the outside person charges is known: typed, or "No cost" tapped.
+  bool get outsideCostKnown => outsideLabourCost > 0 || outsideCostNone;
 
   /// Who did the outside work (a name from the shop's outside-labour list),
   /// and what the shop has paid them so far, each on its own day by its own
@@ -457,6 +480,8 @@ class ServiceOrder {
     String? backPhoto,
     String? lockType,
     String? lockValue,
+    bool? lockCodeNotGiven,
+    bool? imeiNotRead,
     List<String>? accessories,
     List<String>? photos,
     List<String>? complaints,
@@ -464,6 +489,8 @@ class ServiceOrder {
     num? estimatedPrice,
     num? rawMaterialCost,
     num? outsideLabourCost,
+    bool? rawCostNone,
+    bool? outsideCostNone,
     String? outsideLabourBy,
     List<Collection>? outsideLabourPayments,
     num? finalPrice,
@@ -535,6 +562,8 @@ class ServiceOrder {
     backPhoto: backPhoto ?? this.backPhoto,
     lockType: lockType ?? this.lockType,
     lockValue: lockValue ?? this.lockValue,
+    lockCodeNotGiven: lockCodeNotGiven ?? this.lockCodeNotGiven,
+    imeiNotRead: imeiNotRead ?? this.imeiNotRead,
     accessories: accessories ?? this.accessories,
     photos: photos ?? this.photos,
     complaints: complaints ?? this.complaints,
@@ -542,6 +571,8 @@ class ServiceOrder {
     estimatedPrice: estimatedPrice ?? this.estimatedPrice,
     rawMaterialCost: rawMaterialCost ?? this.rawMaterialCost,
     outsideLabourCost: outsideLabourCost ?? this.outsideLabourCost,
+    rawCostNone: rawCostNone ?? this.rawCostNone,
+    outsideCostNone: outsideCostNone ?? this.outsideCostNone,
     outsideLabourBy: outsideLabourBy ?? this.outsideLabourBy,
     outsideLabourPayments: outsideLabourPayments ?? this.outsideLabourPayments,
     finalPrice: clearFinalPrice ? null : finalPrice ?? this.finalPrice,
@@ -591,6 +622,8 @@ class ServiceOrder {
     backPhoto: _str(map['backPhoto']),
     lockType: _str(map['lockType']).isEmpty ? 'None' : _str(map['lockType']),
     lockValue: _str(map['lockValue']),
+    lockCodeNotGiven: map['lockCodeNotGiven'] == true,
+    imeiNotRead: map['imeiNotRead'] == true,
     accessories: _strings(map['accessories']),
     photos: _strings(map['photos']),
     complaints: _strings(map['complaints']),
@@ -598,6 +631,8 @@ class ServiceOrder {
     estimatedPrice: asAmount(map['estimatedPrice']),
     rawMaterialCost: asAmount(map['rawMaterialCost']),
     outsideLabourCost: asAmount(map['outsideLabourCost']),
+    rawCostNone: map['rawCostNone'] == true,
+    outsideCostNone: map['outsideCostNone'] == true,
     outsideLabourBy: _str(map['outsideLabourBy']),
     outsideLabourPayments: map['outsideLabourPayments'] is Iterable
         ? [
@@ -712,6 +747,9 @@ class ServiceOrder {
     if (condition.isNotEmpty) 'backPhoto': backPhoto,
     'lockType': lockType,
     'lockValue': lockValue,
+    // Written when false too: an edit that types the code clears it.
+    'lockCodeNotGiven': lockCodeNotGiven,
+    'imeiNotRead': imeiNotRead,
     'accessories': accessories,
     'photos': photos,
     'complaints': complaints,
@@ -719,6 +757,9 @@ class ServiceOrder {
     'estimatedPrice': estimatedPrice,
     'rawMaterialCost': rawMaterialCost,
     'outsideLabourCost': outsideLabourCost,
+    // Written when false too, so a cost typed later clears it.
+    'rawCostNone': rawCostNone,
+    'outsideCostNone': outsideCostNone,
     if (outsideLabourBy.isNotEmpty) 'outsideLabourBy': outsideLabourBy,
     if (outsideLabourPayments.isNotEmpty)
       'outsideLabourPayments': [
@@ -1170,6 +1211,34 @@ num changeOnHandover(ServiceOrder o) {
   return c > 0 ? roundMoney(c) : 0;
 }
 
+/// What goes back to the customer when [o] is handed back: on a bill that
+/// says it ([changeBack], flow review 38), only that, never more than the
+/// advance above the charge; otherwise all of [changeOnHandover].
+num changeOnBillOrHandover(
+  ServiceOrder o, {
+  required bool billed,
+  num? changeBack,
+}) {
+  final all = changeOnHandover(o);
+  if (!billed || changeBack == null) return all;
+  if (changeBack <= 0) return 0;
+  return roundMoney(changeBack > all ? all : changeBack);
+}
+
+/// What went back to the customer when [o] was handed back. A job handed
+/// back on a bill gave back only what its bill did not take (flow review
+/// 38): the refund written with the hand-over. Others: the advance above
+/// the charge.
+num changeGivenBackOf(ServiceOrder o) {
+  if (!o.onBill) return changeOnHandover(o);
+  final at = o.completedAt;
+  if (at == null) return 0;
+  final back = o.payments
+      .where((p) => p.amount < 0 && p.at != null && p.at == at)
+      .fold<num>(0, (t, p) => t - p.amount);
+  return roundMoney(back);
+}
+
 /// One part taken from stock for a job.
 class PartUse {
   const PartUse({
@@ -1336,5 +1405,18 @@ ServiceOrder reopenedFromBill(ServiceOrder o, DateTime at) =>
       'completedAt': null,
       'saleId': '',
       'saleNumber': '',
+      ...reopenedPriceUpdates(o),
       'updatedAt': at.toIso8601String(),
     });
+
+/// What a cancelled bill takes back off its repair (flow review 17): the
+/// discount it put on the job, and the price back to what the line was
+/// before it ([ServiceOrder.chargeBeforeDiscount], the price the bill had
+/// for it), so the next bill does not start with the old bill's discount.
+/// Written empty and 0, because saves merge.
+Map<String, Object?> reopenedPriceUpdates(ServiceOrder o) => {
+  if (o.finalPrice != null) 'finalPrice': o.chargeBeforeDiscount,
+  'discount': 0,
+  'discountReason': '',
+  'discountBy': '',
+};

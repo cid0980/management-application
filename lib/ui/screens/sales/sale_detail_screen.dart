@@ -410,10 +410,22 @@ class _Actions extends StatelessWidget {
       return;
     }
     // Repairs handed back on this bill are open again, to go on a new one.
-    if (sale.completed && sale.repairLines.isNotEmpty && repairs != null) {
-      await reopenRepairsOnBill(repairs, sale);
-    }
+    // One that could not be is said, and tried again later (flow review 17).
+    final notReopened =
+        sale.completed && sale.repairLines.isNotEmpty && repairs != null
+        ? await reopenRepairsOnBill(repairs, sale)
+        : const <String>[];
     if (!context.mounted) return;
+    if (notReopened.isNotEmpty) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n.repairReopenLater(notReopened.join(', ')),
+          ),
+        ),
+      );
+      return;
+    }
     messenger.showSnackBar(
       SnackBar(
         content: Text(

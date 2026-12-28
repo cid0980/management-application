@@ -21,6 +21,7 @@ import '../../widgets/record_label.dart';
 import '../../../domain/service/next_step.dart';
 
 import '../../widgets/lock_card.dart';
+import '../../widgets/no_cost_chip.dart';
 import '../../widgets/detail_layout.dart';
 import '../../widgets/photo_strip.dart';
 import '../../widgets/input_rules.dart';
@@ -166,7 +167,11 @@ class ServiceDetailScreen extends StatelessWidget {
             summary: lockNone
                 ? l10n.lockNone
                 : shopValue(context, order.lockType),
-            child: LockCard(type: order.lockType, value: order.lockValue),
+            child: LockCard(
+              type: order.lockType,
+              value: order.lockValue,
+              noCodeOnPurpose: order.lockCodeNotGiven,
+            ),
           ),
           FoldRow(
             keyName: 'technician',
@@ -193,7 +198,9 @@ class ServiceDetailScreen extends StatelessWidget {
             keyName: 'device',
             title: l10n.device,
             summary: order.imei.isEmpty
-                ? l10n.notRecorded
+                ? order.imeiNotRead
+                      ? l10n.imeiCannotRead
+                      : l10n.notRecorded
                 : order.imei.length > 8
                 ? 'IMEI ${order.imei.substring(0, 8)}…'
                 : 'IMEI ${order.imei}',
@@ -204,7 +211,11 @@ class ServiceDetailScreen extends StatelessWidget {
                   : order.model,
               if (order.condition.isNotEmpty)
                 l10n.repCameInAs: conditionLabel(context, order.condition),
-              'IMEI': order.imei.isEmpty ? l10n.notRecorded : order.imei,
+              'IMEI': order.imei.isEmpty
+                  ? order.imeiNotRead
+                        ? l10n.imeiCannotRead
+                        : l10n.notRecorded
+                  : order.imei,
               // From the laptop check: saved with the job, shown here too.
               if (order.ram.isNotEmpty) l10n.optionRam: order.ram,
               if (order.storage.isNotEmpty) l10n.stkStorage: order.storage,
@@ -667,8 +678,12 @@ Future<void> _openHandOver(BuildContext context, ServiceOrder order) async {
         ),
       ),
     );
-    // One tap, never automatic (fix prompt 108, B3).
-    if (context.mounted) await _offerRepairMessage(context, order, back: true);
+    // One tap, never automatic (fix prompt 108, B3). Closed on a bill, the
+    // Bill done sheet already offered the thank-you: not twice (flow
+    // review 18).
+    if (context.mounted && !(now?.onBill ?? false)) {
+      await _offerRepairMessage(context, order, back: true);
+    }
   }
 }
 
@@ -1843,14 +1858,15 @@ class _RepairMoney extends StatelessWidget {
                     label: l10n.repairsTakeAdvance,
                   ),
                 ),
-              // The advance was more than the job: what went back (#19).
+              // The advance was more than the job: what went back (#19). On
+              // a bill, only what the bill did not take (flow review 38).
               if (order.closed &&
                   order.finalPrice != null &&
-                  changeOnHandover(order) > 0)
+                  changeGivenBackOf(order) > 0)
                 line(
                   l10n.changeGivenBack,
                   [
-                    rupees(changeOnHandover(order)),
+                    rupees(changeGivenBackOf(order)),
                     if (order.payments.where((p) => p.amount < 0).lastOrNull
                         case final back?)
                       shopValue(context, back.method),
@@ -1912,42 +1928,45 @@ class _RepairMoney extends StatelessWidget {
                 line(l10n.costs, rupees(order.costs), bold: true),
                 const SizedBox(height: 6),
                 // Two numbers, one tap: no hunting through the edit form.
-                Material(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  child: InkWell(
-                    key: const Key('repair-edit-costs'),
+                // The owner at any time, as in More; staff only while the
+                // job is open, never after the bill (flow review 16).
+                if (context.watch<AuthState>().isAdmin || !order.closed)
+                  Material(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
-                    onTap: () => _editCosts(context, order),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 13,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            SolarIconsOutline.pen,
-                            size: 18,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              l10n.editCosts,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.primary,
+                    child: InkWell(
+                      key: const Key('repair-edit-costs'),
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => _editCosts(context, order),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 13,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              SolarIconsOutline.pen,
+                              size: 18,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                l10n.editCosts,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
                 const Divider(height: 18),
                 line(
                   order.closed ? l10n.profitMade : l10n.profitAtEstimate,
@@ -2113,7 +2132,8 @@ class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
 /// Raw material and outside labour for one job, in a small sheet.
 Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
   final repo = context.read<ServiceRepository>();
-  final picked = await showInputSheet<(num, num, String, bool?)>(
+  // An empty box comes back null: not known yet (flow review 16).
+  final picked = await showInputSheet<(num?, num?, String, bool?)>(
     context: context,
     builder: (_) => _CostsSheet(order: order),
   );
@@ -2131,7 +2151,7 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
     if (phone != null &&
         !await confirmCostIfBig(
           context,
-          cost: picked.$1 + picked.$2 + order.partsCost,
+          cost: (picked.$1 ?? 0) + (picked.$2 ?? 0) + order.partsCost,
           buyPrice: phone.purchasePrice,
         )) {
       return;
@@ -2142,9 +2162,13 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
     context,
     () => repo.setCosts(
       order.id,
-      rawMaterial: picked.$1,
-      outsideLabour: picked.$2,
+      // Both written, as before; a 0 from "No cost" is kept apart from a
+      // box left empty, which is not known yet (flow review 16).
+      rawMaterial: picked.$1 ?? 0,
+      outsideLabour: picked.$2 ?? 0,
       outsideBy: picked.$3,
+      rawNone: picked.$1 == 0,
+      outsideNone: picked.$2 == 0,
     ),
   );
   if (done) {
@@ -2152,7 +2176,7 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
       settings,
       person: picked.$3,
       problems: order.complaints,
-      price: picked.$2,
+      price: picked.$2 ?? 0,
       keep: picked.$4,
     );
   }
@@ -2229,15 +2253,19 @@ class _CostsSheet extends StatefulWidget {
 }
 
 class _CostsSheetState extends State<_CostsSheet> {
+  // The hand-over's boxes (flow review 16): "No cost" is a tap, and an
+  // empty box is not known yet.
   late final _raw = TextEditingController(
-    text: widget.order.rawMaterialCost > 0
-        ? '${widget.order.rawMaterialCost}'
-        : '',
+    text: costBoxText(
+      widget.order.rawMaterialCost,
+      none: widget.order.rawCostNone,
+    ),
   );
   late final _outside = TextEditingController(
-    text: widget.order.outsideLabourCost > 0
-        ? '${widget.order.outsideLabourCost}'
-        : '',
+    text: costBoxText(
+      widget.order.outsideLabourCost,
+      none: widget.order.outsideCostNone,
+    ),
   );
   late String _by = widget.order.outsideLabourBy;
   String? _outsideError;
@@ -2266,10 +2294,18 @@ class _CostsSheetState extends State<_CostsSheet> {
             keyboardType: moneyKeyboard,
             inputFormatters: moneyInput(),
             textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l10n.rawMaterial,
               prefixIcon: const Icon(Icons.currency_rupee, size: 20),
             ),
+          ),
+          NoCostChip(
+            chipKey: const Key('costs-raw-none'),
+            picked: _raw.text.trim() == '0',
+            onTap: () => setState(() {
+              _raw.text = _raw.text.trim() == '0' ? '' : '0';
+            }),
           ),
           const SizedBox(height: 10),
           TextField(
@@ -2283,6 +2319,14 @@ class _CostsSheetState extends State<_CostsSheet> {
               errorText: _outsideError,
             ),
             onChanged: (_) => setState(() => _outsideError = null),
+          ),
+          NoCostChip(
+            chipKey: const Key('costs-outside-none'),
+            picked: _outside.text.trim() == '0',
+            onTap: () => setState(() {
+              _outside.text = _outside.text.trim() == '0' ? '' : '0';
+              _outsideError = null;
+            }),
           ),
           const SizedBox(height: 10),
           OutsidePersonRow(
@@ -2322,8 +2366,14 @@ class _CostsSheetState extends State<_CostsSheet> {
               );
               return;
             }
-            Navigator.of(context)
-                .pop((asAmount(_raw.text), outside, _by, _keepUsual));
+            num? typed(TextEditingController c) =>
+                c.text.trim().isEmpty ? null : asAmount(c.text);
+            Navigator.of(context).pop((
+              typed(_raw),
+              typed(_outside),
+              _by,
+              _keepUsual,
+            ));
           },
           child: Text(l10n.save),
         ),

@@ -480,10 +480,18 @@ class _JobRow extends StatelessWidget {
               },
               child: Text(l10n.outsideLabourPayOne(rupees(owed))),
             )
-          : order.outsideLabourCost <= 0
+          : !order.outsideCostKnown
           ? Text(
               l10n.outsideLabourNoAmount,
               key: Key('outside-no-amount-${order.id}'),
+              style: theme.textTheme.bodySmall,
+            )
+          // "No cost" tapped on purpose: nothing to pay, nothing to type
+          // (flow review 16).
+          : order.outsideLabourCost <= 0
+          ? Text(
+              l10n.handOverNoCost,
+              key: Key('outside-no-cost-${order.id}'),
               style: theme.textTheme.bodySmall,
             )
           : Text(

@@ -21,6 +21,7 @@ import '../../widgets/checkup_scan.dart';
 import '../../widgets/discard_guard.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/input_rules.dart';
+import '../../widgets/no_cost_chip.dart';
 import '../../widgets/page_buttons.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/usual_price.dart';
@@ -48,7 +49,9 @@ Future<bool> openHandOver(
       ),
     ),
   );
-  return done == true;
+  // A page taken out from under a new bill (flow review 18) answers
+  // nothing: the job closed on a bill is what says it went back.
+  return done == true || (!forBill && (repo.byId(orderId)?.onBill ?? false));
 }
 
 /// HANDING THE PHONE BACK — CHECK IT, COST IT, THEN BILL IT
@@ -164,16 +167,20 @@ class _HandOverPageState extends State<HandOverPage>
     super.initState();
     final order = context.read<ServiceRepository>().byId(widget.orderId);
     // What the job cost beyond stock parts: filled in right here, before
-    // the bill, instead of in the edit form.
+    // the bill, instead of in the edit form. A job that had none on
+    // purpose starts on "No cost"; one not known yet starts empty (flow
+    // review 16).
     _raw = TextEditingController(
-      text: (order?.rawMaterialCost ?? 0) <= 0
-          ? ''
-          : '${order!.rawMaterialCost}',
+      text: costBoxText(
+        order?.rawMaterialCost ?? 0,
+        none: order?.rawCostNone ?? false,
+      ),
     );
     _outside = TextEditingController(
-      text: (order?.outsideLabourCost ?? 0) <= 0
-          ? ''
-          : '${order!.outsideLabourCost}',
+      text: costBoxText(
+        order?.outsideLabourCost ?? 0,
+        none: order?.outsideCostNone ?? false,
+      ),
     );
     _outsideBy = order?.outsideLabourBy ?? '';
   }
@@ -279,16 +286,23 @@ class _HandOverPageState extends State<HandOverPage>
         final raw = asAmount(_raw.text);
         final outside = asAmount(_outside.text);
         final byChanged = _outsideBy.trim() != order.outsideLabourBy;
-        if (raw != order.rawMaterialCost ||
+        // Both boxes are filled here, so a 0 is "No cost" on purpose (flow
+        // review 16): a 0 the job held as not known is written as one.
+        final rawChanged =
+            raw != order.rawMaterialCost || (raw == 0 && !order.rawCostNone);
+        final outsideChanged =
             outside != order.outsideLabourCost ||
-            byChanged) {
+            (outside == 0 && !order.outsideCostNone);
+        if (rawChanged || outsideChanged || byChanged) {
           await repo.setCosts(
             order.id,
             // Only what was changed here: the other cost stays as the job
             // has it now, not as this page last saw it.
-            rawMaterial: raw != order.rawMaterialCost ? raw : null,
-            outsideLabour: outside != order.outsideLabourCost ? outside : null,
+            rawMaterial: rawChanged ? raw : null,
+            outsideLabour: outsideChanged ? outside : null,
             outsideBy: byChanged ? _outsideBy.trim() : null,
+            rawNone: raw == 0,
+            outsideNone: outside == 0,
           );
         }
       }
@@ -341,6 +355,9 @@ class _HandOverPageState extends State<HandOverPage>
       navigator.pop(false);
       return;
     }
+    // This page, not whatever is on top once the bill is done: "New bill"
+    // on the Bill done sheet opens the next bill over it (flow review 18).
+    final page = ModalRoute.of(context);
     await openSaleSheet(
       context,
       initialItems: [repairSaleLine(job)],
@@ -348,13 +365,21 @@ class _HandOverPageState extends State<HandOverPage>
       initialName: job.customerName,
     );
     if (!mounted) return;
+    void closeThisPage(bool result) {
+      if (page != null && !page.isCurrent) {
+        navigator.removeRoute(page);
+      } else {
+        navigator.pop(result);
+      }
+    }
+
     if (repo.byId(order.id)?.closed ?? false) {
-      navigator.pop(true);
+      closeThisPage(true);
     } else if (_billWaiting(order.id)) {
       messenger.showSnackBar(
         SnackBar(content: Text(context.l10n.handOverBillWaiting)),
       );
-      navigator.pop(false);
+      closeThisPage(false);
     }
   }
 
@@ -537,7 +562,7 @@ class _HandOverPageState extends State<HandOverPage>
                 errorText: _rawMissing ? l10n.handOverCostNeeded : null,
               ),
             ),
-            _NoCost(
+            NoCostChip(
               chipKey: const Key('handover-raw-none'),
               picked: _raw.text.trim() == '0',
               onTap: () => setState(() {
@@ -566,7 +591,7 @@ class _HandOverPageState extends State<HandOverPage>
                 errorMaxLines: 2,
               ),
             ),
-            _NoCost(
+            NoCostChip(
               chipKey: const Key('handover-outside-none'),
               picked: _outside.text.trim() == '0',
               onTap: () => setState(() {
@@ -669,36 +694,6 @@ class _HandOverPageState extends State<HandOverPage>
     }
     return guardClose(wholeForm, onClose: closeForm);
   }
-}
-
-/// "No cost": one tap sets a cost box to 0, on purpose, so a job with none
-/// is a choice and an empty box is never taken for it. Tapped again, it
-/// clears the box, so a wrong tap can be taken back.
-class _NoCost extends StatelessWidget {
-  const _NoCost({
-    required this.chipKey,
-    required this.picked,
-    required this.onTap,
-  });
-
-  /// On the chip itself, so a tap finds it.
-  final Key chipKey;
-  final bool picked;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: ChoiceChip(
-        key: chipKey,
-        label: Text(context.l10n.handOverNoCost),
-        selected: picked,
-        onSelected: (_) => onTap(),
-      ),
-    ),
-  );
 }
 
 /// One check: a big row, the whole width taps it. Red when it was missed.

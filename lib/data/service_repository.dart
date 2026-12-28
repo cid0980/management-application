@@ -107,11 +107,16 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// the name off. A cost left null is not written: it stays as the job has
   /// it now, so a page's old copy cannot put back a cost changed on another
   /// phone (R-18).
+  /// [rawNone] and [outsideNone]: with that cost 0, the job had none on
+  /// purpose ("No cost" tapped); a 0 without it is not known yet (flow
+  /// review 16). Written with the cost, never on their own.
   Future<ServiceOrder> setCosts(
     String id, {
     num? rawMaterial,
     num? outsideLabour,
     String? outsideBy,
+    bool rawNone = false,
+    bool outsideNone = false,
   });
 
   /// Money paid to the outside person for this job: [amount] by [method],
@@ -171,6 +176,10 @@ abstract class ServiceRepository extends ChangeNotifier {
     // ticked before the bill was made.
     String saleId = '',
     String saleNumber = '',
+    // On a bill (flow review 38): what of the advance goes back, once the
+    // bill has taken its share; null on a bill from before, where it is
+    // all of the advance above the charge.
+    num? changeBack,
   });
 
   /// A bill a job was handed back on was cancelled: the job is open again,
@@ -499,6 +508,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     num? rawMaterial,
     num? outsideLabour,
     String? outsideBy,
+    bool rawNone = false,
+    bool outsideNone = false,
   }) async {
     if (rawMaterial != null) checkCost(rawMaterial);
     if (outsideLabour != null) checkCost(outsideLabour);
@@ -511,6 +522,10 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       order.copyWith(
         rawMaterialCost: rawMaterial,
         outsideLabourCost: outsideLabour,
+        rawCostNone: rawMaterial == null ? null : rawMaterial == 0 && rawNone,
+        outsideCostNone: outsideLabour == null
+            ? null
+            : outsideLabour == 0 && outsideNone,
         outsideLabourBy: outsideBy?.trim(),
         updatedAt: DateTime.now(),
       ),
@@ -579,6 +594,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     num splitCash = 0,
     String saleId = '',
     String saleNumber = '',
+    num? changeBack,
   }) async {
     final stored = byId(id);
     if (stored == null) throw NoSuchOrder(id);
@@ -597,6 +613,11 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
 
     final now = DateTime.now();
     final first = order.completedAt == null;
+    final back = changeOnBillOrHandover(
+      order,
+      billed: billed,
+      changeBack: changeBack,
+    );
     final ({num paidNow, num creditLeft}) split = billed
         ? (paidNow: 0, creditLeft: 0)
         : handOverSplit(order, paidNow, wallet: first ? walletUsed : 0);
@@ -632,12 +653,13 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
         cardCharge: first ? charge : null,
         cardKind: first ? (charge > 0 ? cardKind : '') : null,
         cardChargePct: first ? (charge > 0 ? cardChargePct : 0) : null,
-        // An advance more than the charge: the difference went back.
-        payments: order.completedAt == null && changeOnHandover(order) > 0
+        // An advance more than the charge: the difference went back. On a
+        // bill, only what the bill did not take (flow review 38).
+        payments: order.completedAt == null && back > 0
             ? withPayment(
                 order,
                 Collection(
-                  amount: -changeOnHandover(order),
+                  amount: -back,
                   method: changeMethod ?? order.advanceMethod,
                   at: now,
                 ),

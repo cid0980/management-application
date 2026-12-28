@@ -613,6 +613,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   bool _noLockCode = false;
   bool _imeiUnreadable = false;
 
+  /// The lock picked is one the customer would have a code for.
+  bool get _lockAsksCode => _lockType != 'None' && _lockType != kLockUnchecked;
+
   /// The outside person's charge is not known yet: ticked, not assumed.
   bool _outsideCostUnknown = false;
 
@@ -841,6 +844,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _frontPhoto = e.frontPhoto;
       _backPhoto = e.backPhoto;
       _lockType = e.lockType;
+      // Saved with the job (flow review 45), so an edit shows them again.
+      _noLockCode = e.lockCodeNotGiven;
+      _imeiUnreadable = e.imeiNotRead;
       _advanceMethod = e.advanceMethod;
       _advanceMethodPicked = true;
       if (_refundWays.contains(e.advanceMethod)) {
@@ -889,6 +895,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   }
 
   static String _money(num v) => v == 0 ? '' : v.toString();
+
+  /// Whether a cost box says "no cost on purpose": a 0 typed in it, or,
+  /// left empty, what the job already had ([kept]).
+  static bool _costNone(String text, {required bool kept}) =>
+      text.trim().isEmpty ? kept : asAmount(text) == 0;
 
   /// What was handed to the form — a scanned phone, an enquiry's customer,
   /// the visit of the phone just taken in. A kept draft is opened on its
@@ -1179,6 +1190,13 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     backPhoto: _backPhoto,
     lockType: _lockType,
     lockValue: _c['lockValue']!.text.trim(),
+    // Kept on the job (flow review 45) only while the box is still empty:
+    // a code or an IMEI typed later takes the tick's place.
+    lockCodeNotGiven:
+        _noLockCode &&
+        _lockAsksCode &&
+        _c['lockValue']!.text.trim().isEmpty,
+    imeiNotRead: _imeiUnreadable && _c['imei']!.text.trim().isEmpty,
     accessories: List.of(_accessories),
     complaints: List.of(_complaints),
     complaintNotes: _c['complaintNotes']!.text.trim(),
@@ -1186,6 +1204,19 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     estimatedPrice: asAmount(_c['estimatedPrice']!.text),
     rawMaterialCost: asAmount(_c['rawMaterialCost']!.text),
     outsideLabourCost: asAmount(_c['outsideLabourCost']!.text),
+    // A 0 typed is no cost on purpose; an empty box keeps what the job had
+    // (an edit shows a 0 as empty), so "No cost" from the hand-over or the
+    // Costs sheet is not lost (flow review 16).
+    rawCostNone: _costNone(
+      _c['rawMaterialCost']!.text,
+      kept: widget.existing?.rawCostNone ?? false,
+    ),
+    outsideCostNone:
+        !_outsideCostUnknown &&
+        _costNone(
+          _c['outsideLabourCost']!.text,
+          kept: widget.existing?.outsideCostNone ?? false,
+        ),
     // Picked here on a new job; on an edit it is the job page's, kept.
     outsideLabourBy: _outsideBy.trim(),
     outsideLabourPayments: widget.existing?.outsideLabourPayments ?? const [],
@@ -1916,7 +1947,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   onScanned: (first, _) => _scanned(first),
                 ),
               ),
-            if (widget.existing == null &&
+            if ((widget.existing == null ||
+                    (widget.existing?.imeiNotRead ?? false)) &&
                 !_untestable &&
                 _c['imei']!.text.trim().isEmpty)
               CheckboxListTile(
@@ -2112,9 +2144,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   : context.l10n.code,
               errors,
             ),
-          if (widget.existing == null &&
-              _lockType != 'None' &&
-              _lockType != kLockUnchecked &&
+          if ((widget.existing == null ||
+                  (widget.existing?.lockCodeNotGiven ?? false)) &&
+              _lockAsksCode &&
               _c['lockValue']!.text.trim().isEmpty)
             CheckboxListTile(
               key: const Key('lock-no-code'),

@@ -426,6 +426,8 @@ class FirestoreServiceStore extends ChangeNotifier
     num? rawMaterial,
     num? outsideLabour,
     String? outsideBy,
+    bool rawNone = false,
+    bool outsideNone = false,
   }) {
     if (rawMaterial != null) checkCost(rawMaterial);
     if (outsideLabour != null) checkCost(outsideLabour);
@@ -438,6 +440,10 @@ class FirestoreServiceStore extends ChangeNotifier
         // Left out when null: the job keeps the cost it has now.
         'rawMaterialCost': ?rawMaterial,
         'outsideLabourCost': ?outsideLabour,
+        // "No cost" on purpose goes with its cost (flow review 16).
+        if (rawMaterial != null) 'rawCostNone': rawMaterial == 0 && rawNone,
+        if (outsideLabour != null)
+          'outsideCostNone': outsideLabour == 0 && outsideNone,
         if (outsideBy != null) 'outsideLabourBy': outsideBy.trim(),
         'updatedAt': DateTime.now().toIso8601String(),
       };
@@ -510,6 +516,7 @@ class FirestoreServiceStore extends ChangeNotifier
     num splitCash = 0,
     String saleId = '',
     String saleNumber = '',
+    num? changeBack,
   }) async {
     if (finalPrice != null) checkChargeable(finalPrice);
     // Handed back on a bill: the bill took the money.
@@ -541,6 +548,11 @@ class FirestoreServiceStore extends ChangeNotifier
       // Judged on the record as it stands now: what is owed, and so what may
       // be left due.
       final first = order.completedAt == null;
+      final back = changeOnBillOrHandover(
+        order,
+        billed: billed,
+        changeBack: changeBack,
+      );
       final ({num paidNow, num creditLeft}) split = billed
           ? (paidNow: 0, creditLeft: 0)
           : handOverSplit(order, paidNow, wallet: first ? walletUsed : 0);
@@ -607,13 +619,14 @@ class FirestoreServiceStore extends ChangeNotifier
           'discountReason': discountReason.trim(),
           'discountBy': discountBy,
         },
-        // An advance more than the charge: the difference went back.
-        if (order.completedAt == null && changeOnHandover(order) > 0)
+        // An advance more than the charge: the difference went back. On a
+        // bill, only what the bill did not take (flow review 38).
+        if (order.completedAt == null && back > 0)
           'payments': [
             for (final p in withPayment(
               order,
               Collection(
-                amount: -changeOnHandover(order),
+                amount: -back,
                 method: changeMethod ?? order.advanceMethod,
                 at: now,
               ),
@@ -754,6 +767,9 @@ class FirestoreServiceStore extends ChangeNotifier
         'completedAt': null,
         'saleId': '',
         'saleNumber': '',
+        // The bill's discount went with the bill: the job is back at its
+        // price before it (flow review 17), so a new bill starts full.
+        ...reopenedPriceUpdates(order),
         'updatedAt': DateTime.now().toIso8601String(),
       };
     });
