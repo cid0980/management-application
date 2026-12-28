@@ -1631,6 +1631,20 @@ void main() {
     expect(find.byKey(const Key('home-search-close')), findsNothing);
   });
 
+  // Flow review 22: Home, Reports and the cash book each say what their
+  // number counts.
+  testWidgets("Home's and Reports' numbers say what they count", (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    expect(find.byKey(const Key('home-today-counts')), findsOneWidget);
+    router.go('/reports');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('report-takings-counts')), findsOneWidget);
+  });
+
   testWidgets('Search finds pages too: "exp" opens Expenses, "gst" Settings', (
     tester,
   ) async {
@@ -2201,6 +2215,8 @@ void main() {
     expect(find.byKey(const Key('cashbook-out')), findsOneWidget);
     expect(find.byKey(const Key('cashbook-net')), findsOneWidget);
     expect(find.byKey(const Key('cashbook-check')), findsOneWidget);
+    // What it counts, so it is not taken for the bills made (flow review 22).
+    expect(find.byKey(const Key('cashbook-counts')), findsOneWidget);
     // The drawer is the Cash row.
     expect(find.byKey(const Key('cashbook-method-Cash')), findsOneWidget);
     final settled = find.byKey(const Key('report-not-settled'));

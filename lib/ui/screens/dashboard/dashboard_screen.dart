@@ -1139,6 +1139,16 @@ class _TillCard extends StatelessWidget {
               ),
             ],
           ),
+        // What the big number counts, so it is not taken for the money in
+        // the drawer or for Reports' Takings (flow review 22).
+        if (takings.unavailable == null && !takings.loading) ...[
+          const SizedBox(height: 6),
+          Text(
+            l10n.homeSalesCounts,
+            key: const Key('home-today-counts'),
+            style: muted,
+          ),
+        ],
         const SizedBox(height: 13),
         Wrap(
           spacing: 18,
