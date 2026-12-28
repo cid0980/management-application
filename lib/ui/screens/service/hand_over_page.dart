@@ -48,7 +48,9 @@ Future<bool> openHandOver(
       ),
     ),
   );
-  return done == true;
+  // A page taken out from under a new bill (flow review 18) answers
+  // nothing: the job closed on a bill is what says it went back.
+  return done == true || (!forBill && (repo.byId(orderId)?.onBill ?? false));
 }
 
 /// HANDING THE PHONE BACK — CHECK IT, COST IT, THEN BILL IT
@@ -341,6 +343,9 @@ class _HandOverPageState extends State<HandOverPage>
       navigator.pop(false);
       return;
     }
+    // This page, not whatever is on top once the bill is done: "New bill"
+    // on the Bill done sheet opens the next bill over it (flow review 18).
+    final page = ModalRoute.of(context);
     await openSaleSheet(
       context,
       initialItems: [repairSaleLine(job)],
@@ -348,13 +353,21 @@ class _HandOverPageState extends State<HandOverPage>
       initialName: job.customerName,
     );
     if (!mounted) return;
+    void closeThisPage(bool result) {
+      if (page != null && !page.isCurrent) {
+        navigator.removeRoute(page);
+      } else {
+        navigator.pop(result);
+      }
+    }
+
     if (repo.byId(order.id)?.closed ?? false) {
-      navigator.pop(true);
+      closeThisPage(true);
     } else if (_billWaiting(order.id)) {
       messenger.showSnackBar(
         SnackBar(content: Text(context.l10n.handOverBillWaiting)),
       );
-      navigator.pop(false);
+      closeThisPage(false);
     }
   }
 

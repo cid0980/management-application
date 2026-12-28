@@ -677,8 +677,12 @@ Future<void> _openHandOver(BuildContext context, ServiceOrder order) async {
         ),
       ),
     );
-    // One tap, never automatic (fix prompt 108, B3).
-    if (context.mounted) await _offerRepairMessage(context, order, back: true);
+    // One tap, never automatic (fix prompt 108, B3). Closed on a bill, the
+    // Bill done sheet already offered the thank-you: not twice (flow
+    // review 18).
+    if (context.mounted && !(now?.onBill ?? false)) {
+      await _offerRepairMessage(context, order, back: true);
+    }
   }
 }
 
