@@ -212,15 +212,24 @@ class FirestoreProductStore extends ChangeNotifier
       final product = Product.fromMap(id, data);
       if (product.labelNumber != null) return product;
       final updatedAt = DateTime.now();
-      await localWrite(
-        ref.update({
-          'labelNumber': number,
-          'updatedAt': updatedAt.toIso8601String(),
-        }),
+      // Kept on the phone at once and sent when the server can be reached.
+      unawaited(
+        localWrite(
+          ref.update({
+            'labelNumber': number,
+            'updatedAt': updatedAt.toIso8601String(),
+          }),
+        ).then(
+          (_) {},
+          onError: (Object e) => debugPrint('label on $id not saved: $e'),
+        ),
       );
       return product.copyWith(labelNumber: number, updatedAt: updatedAt);
     }
 
+    // This phone's copy first: the sticker waits on no server (owner,
+    // 28 Dec 2026). Only a product this phone has never seen asks it.
+    if (await cachedData(ref) != null) return onThisPhone();
     return onlineOrOffline(
       online: () async {
         try {

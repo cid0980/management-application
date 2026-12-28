@@ -48,6 +48,29 @@ const int kLiveLabels = 300;
 /// How many label numbers each phone keeps for printing without internet.
 const int kLabelReserve = 20;
 
+/// Kinds of record that keep their own label number on the record.
+const Set<LabelTargetKind> kRecordKeepsItsNumber = {
+  LabelTargetKind.secondHand,
+  LabelTargetKind.product,
+};
+
+/// A new label number: one this phone keeps ([kept]), or else the shop's
+/// [counter], waited for [wait] at most; past that, [NeedsInternet].
+/// A counter number that comes later is never printed: a gap, never a
+/// duplicate.
+Future<int> mintLabelNumber({
+  required Future<int?> Function() kept,
+  required Future<int> Function() counter,
+  Duration wait = kLabelCounterMaxWait,
+}) async {
+  final mine = await kept();
+  if (mine != null) return mine;
+  return counter().timeout(
+    wait,
+    onTimeout: () => throw const NeedsInternet(kNeedsInternetLabel),
+  );
+}
+
 /// How long a label waits for the shop's counter before it takes a number
 /// kept on this phone (see `_mint` below).
 const Duration kLabelServerWait = Duration(seconds: 6);
@@ -182,7 +205,13 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
         .limit(5);
     Future<QuerySnapshot<Map<String, dynamic>>> kept() =>
         asked.get(const GetOptions(source: Source.cache));
-    final found = await onlineOrOffline(
+    // A phone or product carries its own number, and putting a number on it
+    // gives back the one it has (attach), so the phone's own copy is enough
+    // here: the first print of one with no number waits on nothing (owner,
+    // 28 Dec 2026: it spun, a reprint did not).
+    final found = kRecordKeepsItsNumber.contains(kind)
+        ? await kept()
+        : await onlineOrOffline(
       // A slow line does not hold the sticker up: after a few seconds this
       // phone's own copy is asked instead.
       online: () => serverWithin(
@@ -274,7 +303,14 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
             ),
       );
     }
-    await localWrite(scope.labelRegistry.doc('$number').set(entry.toMap()));
+    // Kept on the phone at once and sent when the server can be reached;
+    // the sticker does not wait for it.
+    unawaited(
+      localWrite(scope.labelRegistry.doc('$number').set(entry.toMap())).then(
+        (_) {},
+        onError: (Object e) => debugPrint('label $number not filed: $e'),
+      ),
+    );
     return LabelAssignment.assigned(entry);
   }
 
@@ -286,28 +322,21 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   /// this phone keeps is used instead, so the sticker is not held up. If the
   /// counter's step lands later its number is simply never printed (a gap,
   /// never a duplicate). With no number kept it keeps waiting, as before.
-  Future<int> _mint() => onlineOrOffline(
-    online: () async {
-      // With no number kept on the phone, the counter is waited for a while
-      // longer, never for ever: past that, the page says it needs internet.
-      final number =
-          await serverWithin(
-            _counter.next('labels', start: _floor()),
-            wait: kLabelServerWait,
-            instead: _takeReserved,
-          ).timeout(
-            kLabelCounterMaxWait,
-            onTimeout: () => throw const NeedsInternet(kNeedsInternetLabel),
-          );
-      unawaited(_topUpReserve());
-      return number;
-    },
-    offline: () async {
-      final number = await _takeReserved();
-      if (number == null) throw const NeedsInternet(kNeedsInternetLabel);
-      return number;
-    },
-  );
+  ///
+  /// A number this phone keeps comes first, online too, so the first print
+  /// of a record waits on no server (owner, 28 Dec 2026). The counter is
+  /// asked only when none is kept ([mintLabelNumber]).
+  Future<int> _mint() async {
+    final number = await mintLabelNumber(
+      kept: _takeReserved,
+      counter: () => onlineOrOffline(
+        online: () => _counter.next('labels', start: _floor()),
+        offline: () async => throw const NeedsInternet(kNeedsInternetLabel),
+      ),
+    );
+    unawaited(_topUpReserve());
+    return number;
+  }
 
   String get _reserveKey => 'labelReserve.${scope.shopId}';
 

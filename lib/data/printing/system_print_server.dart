@@ -82,8 +82,11 @@ class ShopPrintServer implements PrintServer {
       _phone = (_clock(), v);
       return v;
     } catch (_) {
-      // Offline: the sticker prints without it rather than not at all.
-      return _phone?.$2 ?? '';
+      // Offline: the sticker prints without it rather than not at all, and
+      // the next labels in the next few minutes do not wait for it again.
+      final had = _phone?.$2 ?? '';
+      _phone = (_clock(), had);
+      return had;
     }
   }
 
@@ -95,7 +98,9 @@ class ShopPrintServer implements PrintServer {
       _logo = (_clock(), v);
       return v;
     } catch (_) {
-      return _logo?.$2;
+      final had = _logo?.$2;
+      _logo = (_clock(), had);
+      return had;
     }
   }
 
