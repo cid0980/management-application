@@ -796,8 +796,12 @@ financed bill's down payment. Each part is its own Cash or UPI payment; what
 is not typed stays due. Not on Expenses, Sold elsewhere or Finance Received,
 which keep one way per record. New sale's own Paid by row is unchanged.
 
-Not done yet: 15 (other Ready phones of the visit on Make the bill), 32
-(database rules), 30, 31, 49, 50 (printing, being changed elsewhere), 41
+- **15 (E)**: a visit with more phones Ready: the hand-over's costs step on
+  Make the bill offers them with one chip ("Add them to the bill"); each one
+  then gets its own checks and costs, the same steps as the bill's Repair
+  button. Nothing is added without the tap.
+
+Not done yet: 32 (database rules), 30, 31, 49, 50 (printing, being changed elsewhere), 41
 (waits on the "usual way to pay" decision), and 23, 39 and the two one-hand
 moves (the owner's call).
 
