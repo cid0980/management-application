@@ -10,13 +10,22 @@ import 'pattern_lock.dart' show PatternView;
 /// someone taps Show, because the code is the customer's or the seller's.
 /// One card for a repair and a second-hand phone (owner, 2026-12-28).
 class LockCard extends StatefulWidget {
-  const LockCard({super.key, required this.type, required this.value});
+  const LockCard({
+    super.key,
+    required this.type,
+    required this.value,
+    this.noCodeOnPurpose = false,
+  });
 
   /// 'None', 'PIN', 'Pattern', 'Password' or the shop's own word.
   final String type;
 
   /// The code, or a pattern as PatternLock.format keeps it.
   final String value;
+
+  /// No code because the customer gave none, ticked when the job came in
+  /// (flow review 45): said as that, not as a code nobody wrote down.
+  final bool noCodeOnPurpose;
 
   @override
   State<LockCard> createState() => _LockCardState();
@@ -55,7 +64,13 @@ class _LockCardState extends State<LockCard> {
                     style: theme.textTheme.bodyMedium,
                   ),
                   if (!none && value.isEmpty)
-                    Text(l10n.lockNotGiven, style: theme.textTheme.bodySmall),
+                    Text(
+                      widget.noCodeOnPurpose
+                          ? l10n.lockCustomerWontSay
+                          : l10n.lockNotGiven,
+                      key: const Key('lock-not-given'),
+                      style: theme.textTheme.bodySmall,
+                    ),
                   if (!none && value.isNotEmpty && _shown) ...[
                     const SizedBox(height: 8),
                     if (isPattern)

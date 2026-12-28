@@ -278,6 +278,25 @@ void main() {
     expect(find.byKey(const Key('fold-money')), findsOneWidget);
   });
 
+  testWidgets('the job page says a code or an IMEI was not given on purpose '
+      '(flow review 45)', (tester) async {
+    await pumpService(
+      tester,
+      const ServiceDetailScreen(id: 'a'),
+      seed: [
+        _o('a').copyWith(
+          imei: '',
+          lockType: 'PIN',
+          lockValue: '',
+          lockCodeNotGiven: true,
+          imeiNotRead: true,
+        ),
+      ],
+    );
+    expect(find.text("No code, or the customer won't say"), findsOneWidget);
+    expect(find.text("Can't read the IMEI"), findsWidgets);
+  });
+
   group('the list', () {
     testWidgets('a job finished last month is not shown as an alarm', (
       tester,

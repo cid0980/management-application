@@ -166,7 +166,11 @@ class ServiceDetailScreen extends StatelessWidget {
             summary: lockNone
                 ? l10n.lockNone
                 : shopValue(context, order.lockType),
-            child: LockCard(type: order.lockType, value: order.lockValue),
+            child: LockCard(
+              type: order.lockType,
+              value: order.lockValue,
+              noCodeOnPurpose: order.lockCodeNotGiven,
+            ),
           ),
           FoldRow(
             keyName: 'technician',
@@ -193,7 +197,9 @@ class ServiceDetailScreen extends StatelessWidget {
             keyName: 'device',
             title: l10n.device,
             summary: order.imei.isEmpty
-                ? l10n.notRecorded
+                ? order.imeiNotRead
+                      ? l10n.imeiCannotRead
+                      : l10n.notRecorded
                 : order.imei.length > 8
                 ? 'IMEI ${order.imei.substring(0, 8)}…'
                 : 'IMEI ${order.imei}',
@@ -204,7 +210,11 @@ class ServiceDetailScreen extends StatelessWidget {
                   : order.model,
               if (order.condition.isNotEmpty)
                 l10n.repCameInAs: conditionLabel(context, order.condition),
-              'IMEI': order.imei.isEmpty ? l10n.notRecorded : order.imei,
+              'IMEI': order.imei.isEmpty
+                  ? order.imeiNotRead
+                        ? l10n.imeiCannotRead
+                        : l10n.notRecorded
+                  : order.imei,
               // From the laptop check: saved with the job, shown here too.
               if (order.ram.isNotEmpty) l10n.optionRam: order.ram,
               if (order.storage.isNotEmpty) l10n.stkStorage: order.storage,

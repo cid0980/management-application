@@ -613,6 +613,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   bool _noLockCode = false;
   bool _imeiUnreadable = false;
 
+  /// The lock picked is one the customer would have a code for.
+  bool get _lockAsksCode => _lockType != 'None' && _lockType != kLockUnchecked;
+
   /// The outside person's charge is not known yet: ticked, not assumed.
   bool _outsideCostUnknown = false;
 
@@ -841,6 +844,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _frontPhoto = e.frontPhoto;
       _backPhoto = e.backPhoto;
       _lockType = e.lockType;
+      // Saved with the job (flow review 45), so an edit shows them again.
+      _noLockCode = e.lockCodeNotGiven;
+      _imeiUnreadable = e.imeiNotRead;
       _advanceMethod = e.advanceMethod;
       _advanceMethodPicked = true;
       if (_refundWays.contains(e.advanceMethod)) {
@@ -1179,6 +1185,13 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     backPhoto: _backPhoto,
     lockType: _lockType,
     lockValue: _c['lockValue']!.text.trim(),
+    // Kept on the job (flow review 45) only while the box is still empty:
+    // a code or an IMEI typed later takes the tick's place.
+    lockCodeNotGiven:
+        _noLockCode &&
+        _lockAsksCode &&
+        _c['lockValue']!.text.trim().isEmpty,
+    imeiNotRead: _imeiUnreadable && _c['imei']!.text.trim().isEmpty,
     accessories: List.of(_accessories),
     complaints: List.of(_complaints),
     complaintNotes: _c['complaintNotes']!.text.trim(),
@@ -1916,7 +1929,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   onScanned: (first, _) => _scanned(first),
                 ),
               ),
-            if (widget.existing == null &&
+            if ((widget.existing == null ||
+                    (widget.existing?.imeiNotRead ?? false)) &&
                 !_untestable &&
                 _c['imei']!.text.trim().isEmpty)
               CheckboxListTile(
@@ -2112,9 +2126,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   : context.l10n.code,
               errors,
             ),
-          if (widget.existing == null &&
-              _lockType != 'None' &&
-              _lockType != kLockUnchecked &&
+          if ((widget.existing == null ||
+                  (widget.existing?.lockCodeNotGiven ?? false)) &&
+              _lockAsksCode &&
               _c['lockValue']!.text.trim().isEmpty)
             CheckboxListTile(
               key: const Key('lock-no-code'),

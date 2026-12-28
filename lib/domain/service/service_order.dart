@@ -47,6 +47,8 @@ class ServiceOrder {
     this.backPhoto = '',
     this.lockType = 'None',
     this.lockValue = '',
+    this.lockCodeNotGiven = false,
+    this.imeiNotRead = false,
     this.accessories = const [],
     this.photos = const [],
     this.complaints = const [],
@@ -182,6 +184,13 @@ class ServiceOrder {
   /// Nobody could tell the model when it came in: [model] is empty on
   /// purpose, not forgotten.
   final bool modelNotSure;
+
+  /// Ticked when the job was taken in (flow review 45): the phone is
+  /// locked and the customer gave no code ([lockValue] empty on purpose),
+  /// and the IMEI could not be read ([imei] empty on purpose). False on
+  /// jobs from before, and once a code or an IMEI is typed.
+  final bool lockCodeNotGiven;
+  final bool imeiNotRead;
 
   /// Which of [photos] show the front and the back, for a phone that could
   /// not be tested. Both are in [photos] too.
@@ -457,6 +466,8 @@ class ServiceOrder {
     String? backPhoto,
     String? lockType,
     String? lockValue,
+    bool? lockCodeNotGiven,
+    bool? imeiNotRead,
     List<String>? accessories,
     List<String>? photos,
     List<String>? complaints,
@@ -535,6 +546,8 @@ class ServiceOrder {
     backPhoto: backPhoto ?? this.backPhoto,
     lockType: lockType ?? this.lockType,
     lockValue: lockValue ?? this.lockValue,
+    lockCodeNotGiven: lockCodeNotGiven ?? this.lockCodeNotGiven,
+    imeiNotRead: imeiNotRead ?? this.imeiNotRead,
     accessories: accessories ?? this.accessories,
     photos: photos ?? this.photos,
     complaints: complaints ?? this.complaints,
@@ -591,6 +604,8 @@ class ServiceOrder {
     backPhoto: _str(map['backPhoto']),
     lockType: _str(map['lockType']).isEmpty ? 'None' : _str(map['lockType']),
     lockValue: _str(map['lockValue']),
+    lockCodeNotGiven: map['lockCodeNotGiven'] == true,
+    imeiNotRead: map['imeiNotRead'] == true,
     accessories: _strings(map['accessories']),
     photos: _strings(map['photos']),
     complaints: _strings(map['complaints']),
@@ -712,6 +727,9 @@ class ServiceOrder {
     if (condition.isNotEmpty) 'backPhoto': backPhoto,
     'lockType': lockType,
     'lockValue': lockValue,
+    // Written when false too: an edit that types the code clears it.
+    'lockCodeNotGiven': lockCodeNotGiven,
+    'imeiNotRead': imeiNotRead,
     'accessories': accessories,
     'photos': photos,
     'complaints': complaints,
