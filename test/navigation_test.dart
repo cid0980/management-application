@@ -40,6 +40,7 @@ import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/rating_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart' show SellerPayment;
 import 'package:fm_shop/domain/common/dates.dart';
 import 'package:fm_shop/domain/reports/cash_book.dart';
 import 'package:fm_shop/data/settings_repository.dart';
@@ -2387,6 +2388,82 @@ void main() {
     );
     expect(book.inOf(CashSource.phoneSold), 9500);
     expect(book.flowOf('UPI').moneyIn, 9500);
+  });
+
+  // Flow review 19: "Sold elsewhere" is a second way to sell, so it keeps
+  // the bill's checks and is the owner's.
+  testWidgets('sold without a bill is not offered to staff', (tester) async {
+    final staff = AuthState();
+    await staff.signInLocally(email: 's@b.c', role: Role.staff);
+    final router = await pumpApp(tester, staff);
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    await openMore(tester, 'phone-more');
+    expect(find.byKey(const Key('sold-without-bill')), findsNothing);
+  });
+
+  testWidgets('sold without a bill: not offered on the bench or with no '
+      'selling price', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    final repo = await waitingPhone(tester);
+    await openMore(tester, 'phone-more');
+    expect(find.byKey(const Key('sold-without-bill')), findsNothing);
+    Navigator.of(tester.element(find.byKey(const Key('tile-edit')))).pop();
+    await tester.pumpAndSettle();
+
+    final d = repo.devices.firstWhere((d) => d.id == 'sh-1');
+    await repo.save(d.copyWith(askingPrice: 9000));
+    await repo.setRepairing('sh-1', repairing: true);
+    await tester.pumpAndSettle();
+    await openMore(tester, 'phone-more');
+    expect(find.byKey(const Key('sold-without-bill')), findsNothing);
+  });
+
+  // Flow review 20: what the seller is still owed, and paying it, are the
+  // owner's, like the Owed to sellers page.
+  testWidgets("staff do not see or pay what is owed to a phone's seller", (
+    tester,
+  ) async {
+    Future<void> openOwed(AuthState auth) async {
+      final router = await pumpApp(tester, auth);
+      router.go('/inventory/second-hand/sh-1');
+      await tester.pumpAndSettle();
+      final repo = Provider.of<SecondHandRepository>(
+        tester.element(find.byType(Scaffold).first),
+        listen: false,
+      );
+      final d = repo.devices.firstWhere((d) => d.id == 'sh-1');
+      await repo.save(
+        d.copyWith(
+          sellerPayments: [
+            SellerPayment(
+              amount: d.purchasePrice - 2000,
+              method: 'Cash',
+              at: DateTime.now(),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final staff = AuthState();
+    await staff.signInLocally(email: 's@b.c', role: Role.staff);
+    await openOwed(staff);
+    expect(find.byKey(const Key('owed-to-seller')), findsNothing);
+    await openMore(tester, 'phone-more');
+    expect(find.byKey(const Key('pay-seller')), findsNothing);
+
+    final owner = AuthState();
+    await owner.signInLocally(email: 'a@b.c', role: Role.admin);
+    await openOwed(owner);
+    expect(find.byKey(const Key('owed-to-seller')), findsOneWidget);
+    await openMore(tester, 'phone-more');
+    expect(find.byKey(const Key('pay-seller')), findsOneWidget);
   });
 
   testWidgets('a part used on a repair leaves stock and lands on the job', (

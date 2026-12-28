@@ -486,7 +486,11 @@ class _OwedLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (device.owedToSeller <= 0) return const SizedBox.shrink();
+    // Owner only, like the Owed to sellers page (flow review 20): it shows
+    // part of what the phone cost, and paying is money out of the drawer.
+    if (device.owedToSeller <= 0 || !isShopAdmin(context)) {
+      return const SizedBox.shrink();
+    }
     final color = Theme.of(context).colorScheme.error;
     return InkWell(
       key: const Key('owed-to-seller-pay'),
@@ -525,6 +529,9 @@ class _Actions extends StatelessWidget {
   Widget build(BuildContext context) {
     final repo = context.read<SecondHandRepository>();
     final l10n = context.l10n;
+    // Paying the seller and selling without a bill are the owner's, like
+    // the Owed to sellers page (flow review 19 and 20).
+    final owner = isShopAdmin(context);
 
     final printDeclaration = MoreAction(
       key: 'tile-declaration',
@@ -593,7 +600,7 @@ class _Actions extends StatelessWidget {
       more: [
         // Bought with an advance: pay the seller part or all, money out on
         // its day.
-        if (device.owedToSeller > 0)
+        if (owner && device.owedToSeller > 0)
           MoreAction(
             key: 'pay-seller',
             icon: SolarIconsOutline.banknote,
@@ -629,8 +636,9 @@ class _Actions extends StatelessWidget {
           ),
         if (!device.isSold) printDeclaration,
         // Sold some other way — to a dealer, at a mela — with no bill from
-        // this shop.
-        if (!device.isSold)
+        // this shop. Owner only, and only when a bill could sell it: not on
+        // the bench and with a selling price (flow review 19, R-114).
+        if (owner && device.isSellable)
           MoreAction(
             key: 'sold-without-bill',
             icon: SolarIconsOutline.shop_2,
@@ -735,6 +743,24 @@ class _Actions extends StatelessWidget {
     BuildContext context,
     SecondHandRepository repo,
   ) async {
+    // The same checks as a bill, on the record as it is now: it may have
+    // gone to the bench, lost its price or been sold since the page opened.
+    if (!isShopAdmin(context, listen: false)) return;
+    final now = repo.byId(device.id) ?? device;
+    if (!now.isSellable) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            now.isSold
+                ? context.l10n.alreadySold
+                : now.isBeingRepaired
+                ? context.l10n.onBenchNotReady
+                : context.l10n.waitsForOwnersPriceHelp,
+          ),
+        ),
+      );
+      return;
+    }
     final sold = await showInputSheet<(num, String)>(
       context: context,
       builder: (_) => _SoldPriceDialog(askingPrice: device.askingPrice),

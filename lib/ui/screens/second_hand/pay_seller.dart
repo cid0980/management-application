@@ -15,6 +15,7 @@ import '../../widgets/pay_fields.dart';
 import '../../widgets/card_charge_picker.dart' show howPaidError;
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/margins.dart';
 import '../../widgets/shop_ui.dart';
 
 /// PAY THE SELLER — THE ONE WAY, FROM EVERYWHERE
@@ -28,6 +29,9 @@ import '../../widgets/shop_ui.dart';
 /// the screen. A payment that clears what is owed needs internet
 /// ([NeedsInternet]); that, and a refused amount, are said in plain words.
 Future<void> paySeller(BuildContext context, SecondHandDevice device) async {
+  // Money out of the drawer, and part of what the phone cost: the owner's,
+  // like the Owed to sellers page (flow review 20).
+  if (!isShopAdmin(context, listen: false)) return;
   final repo = context.read<SecondHandRepository>();
   final paid = await showInputSheet<(num, String)>(
     context: context,
