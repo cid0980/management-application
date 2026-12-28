@@ -1254,6 +1254,41 @@ void main() {
       expect(find.byType(SaleForm), findsOneWidget);
     });
 
+    testWidgets('a job that had no cost on purpose starts on No cost; one '
+        'not known yet starts empty (flow review 16)', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a', finalPrice: 1800).copyWith(
+            rawMaterialCost: 0,
+            rawCostNone: true,
+          ),
+        ],
+      );
+      await openHandOver(tester);
+      await toCosts(tester);
+      final raw = find.byKey(const Key('handover-raw'));
+      final outside = find.byKey(const Key('handover-outside'));
+      expect(tester.widget<TextField>(raw).controller!.text, '0');
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const Key('handover-raw-none')))
+            .selected,
+        isTrue,
+      );
+      expect(tester.widget<TextField>(outside).controller!.text, '');
+      // No cost on the outside work too: kept as on purpose.
+      await reveal(tester, find.byKey(const Key('handover-outside-none')));
+      await tester.tap(find.byKey(const Key('handover-outside-none')));
+      await tester.pumpAndSettle();
+      await pressConfirm(tester);
+      expect(store.byId('a')!.outsideLabourCost, 0);
+      expect(store.byId('a')!.outsideCostNone, isTrue);
+      expect(store.byId('a')!.rawCostNone, isTrue);
+      expect(find.byType(SaleForm), findsOneWidget);
+    });
+
     testWidgets('Back on the costs goes back to the checks', (tester) async {
       await pumpService(
         tester,
@@ -1309,6 +1344,69 @@ void main() {
       expect(store.byId('a')!.rawMaterialCost, 450);
       expect(store.byId('a')!.outsideLabourCost, 150);
       expect(find.text('₹450'), findsWidgets);
+    });
+
+    testWidgets('the Costs sheet has the hand-over\'s No cost: a tap is no '
+        'cost on purpose, an empty box is not known yet (flow review 16)', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+        isAdmin: true,
+      );
+      Future<void> openCosts() async {
+        await reveal(tester, find.byKey(const Key('repair-edit-costs')));
+        await tester.ensureVisible(find.byKey(const Key('repair-edit-costs')));
+        await reveal(tester, find.byKey(const Key('repair-edit-costs')));
+        await tester.tap(find.byKey(const Key('repair-edit-costs')));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> save() async {
+        await reveal(tester, find.byKey(const Key('costs-save')));
+        await tester.tap(find.byKey(const Key('costs-save')));
+        await tester.pumpAndSettle();
+      }
+
+      await openCosts();
+      // Raw material emptied: not known; outside work: No cost tapped.
+      await reveal(tester, find.byKey(const Key('costs-raw')));
+      await tester.enterText(find.byKey(const Key('costs-raw')), '');
+      await reveal(tester, find.byKey(const Key('costs-outside-none')));
+      await tester.tap(find.byKey(const Key('costs-outside-none')));
+      await tester.pumpAndSettle();
+      await save();
+      final job = store.byId('a')!;
+      expect(job.rawMaterialCost, 0);
+      expect(job.rawCostNone, isFalse);
+      expect(job.rawCostKnown, isFalse);
+      expect(job.outsideLabourCost, 0);
+      expect(job.outsideCostNone, isTrue);
+      expect(job.outsideCostKnown, isTrue);
+      // Opened again: the outside box says No cost, the raw box is empty.
+      await openCosts();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('costs-outside')))
+            .controller!
+            .text,
+        '0',
+      );
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const Key('costs-outside-none')))
+            .selected,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('costs-raw')))
+            .controller!
+            .text,
+        '',
+      );
     });
 
     testWidgets('outside labour: pick or add who did it, then pay them in '

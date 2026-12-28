@@ -73,6 +73,16 @@ void main() {
     expect(balances.single.owed, 300);
   });
 
+  test('No cost on purpose is not "no amount yet" (flow review 16)', () {
+    final balances = outsideLabourBalances([
+      _job('a', by: 'Raju').copyWith(outsideCostNone: true),
+      _job('b', by: 'Raju'),
+    ]);
+    expect(balances.single.jobs.length, 2);
+    expect(balances.single.notCosted.map((o) => o.id), ['b']);
+    expect(balances.single.owed, 0);
+  });
+
   test('outside person alone is who does the job', () {
     final outside = _job('a', by: 'Raju');
     expect(outside.outsideOnly, isTrue);

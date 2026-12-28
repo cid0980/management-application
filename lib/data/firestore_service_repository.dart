@@ -426,6 +426,8 @@ class FirestoreServiceStore extends ChangeNotifier
     num? rawMaterial,
     num? outsideLabour,
     String? outsideBy,
+    bool rawNone = false,
+    bool outsideNone = false,
   }) {
     if (rawMaterial != null) checkCost(rawMaterial);
     if (outsideLabour != null) checkCost(outsideLabour);
@@ -438,6 +440,10 @@ class FirestoreServiceStore extends ChangeNotifier
         // Left out when null: the job keeps the cost it has now.
         'rawMaterialCost': ?rawMaterial,
         'outsideLabourCost': ?outsideLabour,
+        // "No cost" on purpose goes with its cost (flow review 16).
+        if (rawMaterial != null) 'rawCostNone': rawMaterial == 0 && rawNone,
+        if (outsideLabour != null)
+          'outsideCostNone': outsideLabour == 0 && outsideNone,
         if (outsideBy != null) 'outsideLabourBy': outsideBy.trim(),
         'updatedAt': DateTime.now().toIso8601String(),
       };

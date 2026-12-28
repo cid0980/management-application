@@ -25,10 +25,11 @@ class OutsideLabourBalance {
   num get owed =>
       roundMoney(jobs.fold<num>(0, (t, o) => t + o.outsideLabourOwed));
 
-  /// Their jobs where no outside labour amount is typed yet.
+  /// Their jobs where no outside labour amount is typed yet. A job ticked
+  /// "No cost" on purpose is not one (flow review 16).
   List<ServiceOrder> get notCosted => [
     for (final o in jobs)
-      if (o.outsideLabourCost <= 0) o,
+      if (!o.outsideCostKnown) o,
   ];
 
   /// The jobs that still owe them something, oldest first whatever order the

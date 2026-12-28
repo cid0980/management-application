@@ -107,11 +107,16 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// the name off. A cost left null is not written: it stays as the job has
   /// it now, so a page's old copy cannot put back a cost changed on another
   /// phone (R-18).
+  /// [rawNone] and [outsideNone]: with that cost 0, the job had none on
+  /// purpose ("No cost" tapped); a 0 without it is not known yet (flow
+  /// review 16). Written with the cost, never on their own.
   Future<ServiceOrder> setCosts(
     String id, {
     num? rawMaterial,
     num? outsideLabour,
     String? outsideBy,
+    bool rawNone = false,
+    bool outsideNone = false,
   });
 
   /// Money paid to the outside person for this job: [amount] by [method],
@@ -499,6 +504,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     num? rawMaterial,
     num? outsideLabour,
     String? outsideBy,
+    bool rawNone = false,
+    bool outsideNone = false,
   }) async {
     if (rawMaterial != null) checkCost(rawMaterial);
     if (outsideLabour != null) checkCost(outsideLabour);
@@ -511,6 +518,10 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       order.copyWith(
         rawMaterialCost: rawMaterial,
         outsideLabourCost: outsideLabour,
+        rawCostNone: rawMaterial == null ? null : rawMaterial == 0 && rawNone,
+        outsideCostNone: outsideLabour == null
+            ? null
+            : outsideLabour == 0 && outsideNone,
         outsideLabourBy: outsideBy?.trim(),
         updatedAt: DateTime.now(),
       ),

@@ -57,6 +57,8 @@ class ServiceOrder {
     this.rawMaterialCost = 0,
     this.outsideLabourCost = 0,
     this.outsideLabourBy = '',
+    this.rawCostNone = false,
+    this.outsideCostNone = false,
     this.outsideLabourPayments = const [],
     this.finalPrice,
     this.advancePaid = 0,
@@ -221,6 +223,18 @@ class ServiceOrder {
   final num estimatedPrice;
   final num rawMaterialCost;
   final num outsideLabourCost;
+
+  /// "No cost" on purpose (flow review 16): the cost above is 0 because the
+  /// job had none, not because nobody typed it yet. False on jobs from
+  /// before, where a 0 still reads as not known yet.
+  final bool rawCostNone;
+  final bool outsideCostNone;
+
+  /// The raw material cost is known: typed, or "No cost" tapped.
+  bool get rawCostKnown => rawMaterialCost > 0 || rawCostNone;
+
+  /// What the outside person charges is known: typed, or "No cost" tapped.
+  bool get outsideCostKnown => outsideLabourCost > 0 || outsideCostNone;
 
   /// Who did the outside work (a name from the shop's outside-labour list),
   /// and what the shop has paid them so far, each on its own day by its own
@@ -475,6 +489,8 @@ class ServiceOrder {
     num? estimatedPrice,
     num? rawMaterialCost,
     num? outsideLabourCost,
+    bool? rawCostNone,
+    bool? outsideCostNone,
     String? outsideLabourBy,
     List<Collection>? outsideLabourPayments,
     num? finalPrice,
@@ -555,6 +571,8 @@ class ServiceOrder {
     estimatedPrice: estimatedPrice ?? this.estimatedPrice,
     rawMaterialCost: rawMaterialCost ?? this.rawMaterialCost,
     outsideLabourCost: outsideLabourCost ?? this.outsideLabourCost,
+    rawCostNone: rawCostNone ?? this.rawCostNone,
+    outsideCostNone: outsideCostNone ?? this.outsideCostNone,
     outsideLabourBy: outsideLabourBy ?? this.outsideLabourBy,
     outsideLabourPayments: outsideLabourPayments ?? this.outsideLabourPayments,
     finalPrice: clearFinalPrice ? null : finalPrice ?? this.finalPrice,
@@ -613,6 +631,8 @@ class ServiceOrder {
     estimatedPrice: asAmount(map['estimatedPrice']),
     rawMaterialCost: asAmount(map['rawMaterialCost']),
     outsideLabourCost: asAmount(map['outsideLabourCost']),
+    rawCostNone: map['rawCostNone'] == true,
+    outsideCostNone: map['outsideCostNone'] == true,
     outsideLabourBy: _str(map['outsideLabourBy']),
     outsideLabourPayments: map['outsideLabourPayments'] is Iterable
         ? [
@@ -737,6 +757,9 @@ class ServiceOrder {
     'estimatedPrice': estimatedPrice,
     'rawMaterialCost': rawMaterialCost,
     'outsideLabourCost': outsideLabourCost,
+    // Written when false too, so a cost typed later clears it.
+    'rawCostNone': rawCostNone,
+    'outsideCostNone': outsideCostNone,
     if (outsideLabourBy.isNotEmpty) 'outsideLabourBy': outsideLabourBy,
     if (outsideLabourPayments.isNotEmpty)
       'outsideLabourPayments': [

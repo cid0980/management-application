@@ -896,6 +896,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   static String _money(num v) => v == 0 ? '' : v.toString();
 
+  /// Whether a cost box says "no cost on purpose": a 0 typed in it, or,
+  /// left empty, what the job already had ([kept]).
+  static bool _costNone(String text, {required bool kept}) =>
+      text.trim().isEmpty ? kept : asAmount(text) == 0;
+
   /// What was handed to the form — a scanned phone, an enquiry's customer,
   /// the visit of the phone just taken in. A kept draft is opened on its
   /// own and laid over this, so yesterday's half-typed customer can never
@@ -1199,6 +1204,19 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     estimatedPrice: asAmount(_c['estimatedPrice']!.text),
     rawMaterialCost: asAmount(_c['rawMaterialCost']!.text),
     outsideLabourCost: asAmount(_c['outsideLabourCost']!.text),
+    // A 0 typed is no cost on purpose; an empty box keeps what the job had
+    // (an edit shows a 0 as empty), so "No cost" from the hand-over or the
+    // Costs sheet is not lost (flow review 16).
+    rawCostNone: _costNone(
+      _c['rawMaterialCost']!.text,
+      kept: widget.existing?.rawCostNone ?? false,
+    ),
+    outsideCostNone:
+        !_outsideCostUnknown &&
+        _costNone(
+          _c['outsideLabourCost']!.text,
+          kept: widget.existing?.outsideCostNone ?? false,
+        ),
     // Picked here on a new job; on an edit it is the job page's, kept.
     outsideLabourBy: _outsideBy.trim(),
     outsideLabourPayments: widget.existing?.outsideLabourPayments ?? const [],
