@@ -516,6 +516,7 @@ class FirestoreServiceStore extends ChangeNotifier
     num splitCash = 0,
     String saleId = '',
     String saleNumber = '',
+    num? changeBack,
   }) async {
     if (finalPrice != null) checkChargeable(finalPrice);
     // Handed back on a bill: the bill took the money.
@@ -547,6 +548,11 @@ class FirestoreServiceStore extends ChangeNotifier
       // Judged on the record as it stands now: what is owed, and so what may
       // be left due.
       final first = order.completedAt == null;
+      final back = changeOnBillOrHandover(
+        order,
+        billed: billed,
+        changeBack: changeBack,
+      );
       final ({num paidNow, num creditLeft}) split = billed
           ? (paidNow: 0, creditLeft: 0)
           : handOverSplit(order, paidNow, wallet: first ? walletUsed : 0);
@@ -613,13 +619,14 @@ class FirestoreServiceStore extends ChangeNotifier
           'discountReason': discountReason.trim(),
           'discountBy': discountBy,
         },
-        // An advance more than the charge: the difference went back.
-        if (order.completedAt == null && changeOnHandover(order) > 0)
+        // An advance more than the charge: the difference went back. On a
+        // bill, only what the bill did not take (flow review 38).
+        if (order.completedAt == null && back > 0)
           'payments': [
             for (final p in withPayment(
               order,
               Collection(
-                amount: -changeOnHandover(order),
+                amount: -back,
                 method: changeMethod ?? order.advanceMethod,
                 at: now,
               ),

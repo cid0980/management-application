@@ -1211,6 +1211,34 @@ num changeOnHandover(ServiceOrder o) {
   return c > 0 ? roundMoney(c) : 0;
 }
 
+/// What goes back to the customer when [o] is handed back: on a bill that
+/// says it ([changeBack], flow review 38), only that, never more than the
+/// advance above the charge; otherwise all of [changeOnHandover].
+num changeOnBillOrHandover(
+  ServiceOrder o, {
+  required bool billed,
+  num? changeBack,
+}) {
+  final all = changeOnHandover(o);
+  if (!billed || changeBack == null) return all;
+  if (changeBack <= 0) return 0;
+  return roundMoney(changeBack > all ? all : changeBack);
+}
+
+/// What went back to the customer when [o] was handed back. A job handed
+/// back on a bill gave back only what its bill did not take (flow review
+/// 38): the refund written with the hand-over. Others: the advance above
+/// the charge.
+num changeGivenBackOf(ServiceOrder o) {
+  if (!o.onBill) return changeOnHandover(o);
+  final at = o.completedAt;
+  if (at == null) return 0;
+  final back = o.payments
+      .where((p) => p.amount < 0 && p.at != null && p.at == at)
+      .fold<num>(0, (t, p) => t - p.amount);
+  return roundMoney(back);
+}
+
 /// One part taken from stock for a job.
 class PartUse {
   const PartUse({

@@ -72,6 +72,8 @@ class Sale {
     this.pendingCompletion = false,
     this.autoCompleteProblem = '',
     this.walkIn = false,
+    this.advancePaysBill = false,
+    this.repairChangeMethod = '',
     this.completedAt,
     this.createdAt,
     this.updatedAt,
@@ -101,6 +103,16 @@ class Sale {
   /// page say so, so somebody sorts it out. '' on every other bill; saving
   /// the bill from the form clears it.
   final String autoCompleteProblem;
+
+  /// AN ADVANCE BIGGER THAN ITS REPAIR (flow review 38)
+  ///
+  /// True on bills made from now on: the repairs' advances pay the whole
+  /// bill first (a cover bought with the repair too), and only what is
+  /// left over goes back as change ([repairChangeMethod], Cash or UPI, as
+  /// tapped). False on bills from before, which keep their old sums: each
+  /// advance only against its own repair, the rest back in cash.
+  final bool advancePaysBill;
+  final String repairChangeMethod;
 
   /// `INV-20260304-007`, off the atomic counter. Assigned when the sale is
   /// COMPLETED, not when the bill is started: a half-built bill that was
@@ -261,11 +273,22 @@ class Sale {
     repairLines.fold<num>(0, (t, l) => t + lineNetOfBillDiscount(this, l)),
   );
 
-  /// The advance already paid on the repairs on this bill: each job's, up to
-  /// what its line went out at (an advance bigger than the charge was given
-  /// back on the job, not taken off the rest of the bill).
-  num get repairAdvance =>
-      repairAdvanceOf(items, billDiscount: billDiscount);
+  /// The advance already paid on the repairs on this bill. On a bill from
+  /// before [advancePaysBill]: each job's, up to what its line went out at
+  /// (the rest was given back on the job). From now on: all of it, up to
+  /// the whole bill, so it pays anything else bought too.
+  num get repairAdvance => repairAdvanceOf(
+    items,
+    billDiscount: billDiscount,
+    wholeBill: advancePaysBill,
+  );
+
+  /// What goes back to the customer from the repairs' advances.
+  num get repairChange => repairChangeOf(
+    items,
+    billDiscount: billDiscount,
+    wholeBill: advancePaysBill,
+  );
 
   /// The bill without its repair lines: the goods sold. Reports count this
   /// as the bill's takings, beside what repairs earned.
@@ -395,6 +418,8 @@ class Sale {
     bool? pendingCompletion,
     String? autoCompleteProblem,
     bool? walkIn,
+    bool? advancePaysBill,
+    String? repairChangeMethod,
     DateTime? completedAt,
     DateTime? updatedAt,
   }) => Sale(
@@ -431,6 +456,8 @@ class Sale {
     pendingCompletion: pendingCompletion ?? this.pendingCompletion,
     autoCompleteProblem: autoCompleteProblem ?? this.autoCompleteProblem,
     walkIn: walkIn ?? this.walkIn,
+    advancePaysBill: advancePaysBill ?? this.advancePaysBill,
+    repairChangeMethod: repairChangeMethod ?? this.repairChangeMethod,
     completedAt: completedAt ?? this.completedAt,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -496,6 +523,8 @@ class Sale {
     pendingCompletion: map['pendingCompletion'] == true,
     autoCompleteProblem: (map['autoCompleteProblem'] ?? '').toString().trim(),
     walkIn: map['walkIn'] == true,
+    advancePaysBill: map['advancePaysBill'] == true,
+    repairChangeMethod: (map['repairChangeMethod'] ?? '').toString(),
     completedAt: normalizeDate(map['completedAt']),
     createdAt: normalizeDate(map['createdAt']),
     updatedAt: normalizeDate(map['updatedAt']),
@@ -547,6 +576,9 @@ class Sale {
     'autoCompleteProblem': autoCompleteProblem,
     // Always written: a merged save must be able to take it off again.
     'walkIn': walkIn,
+    // Always written: a merged save must be able to clear them.
+    'advancePaysBill': advancePaysBill,
+    'repairChangeMethod': repairChangeMethod,
     'total': total,
     'balanceDue': balanceDue,
     'completedAt': completedAt?.toIso8601String(),
@@ -878,9 +910,24 @@ num lineNetOfBillDiscount(Sale sale, SaleItem line) {
 /// up to what its line goes out at after its share of [billDiscount]. The
 /// same share as [lineNetOfBillDiscount], for the bill form, which has
 /// lines before it has a bill.
-num repairAdvanceOf(Iterable<SaleItem> items, {num billDiscount = 0}) {
+///
+/// [wholeBill] (flow review 38): the advances pay the whole bill, not only
+/// their own repair: all of them, up to the bill's total.
+num repairAdvanceOf(
+  Iterable<SaleItem> items, {
+  num billDiscount = 0,
+  bool wholeBill = false,
+}) {
   final list = items.toList();
   final totals = billTotals(list, billDiscount: billDiscount);
+  if (wholeBill) {
+    final all = list.fold<num>(
+      0,
+      (t, l) => t + (l.isRepair && l.paidBefore > 0 ? l.paidBefore : 0),
+    );
+    final whole = totals.total < 0 ? 0 : totals.total;
+    return roundMoney(all > whole ? whole : all);
+  }
   final linesTotal = list.fold<num>(0, (t, i) => t + i.total);
   final whole = totals.discount - (totals.gross - linesTotal);
   num sum = 0;
@@ -897,15 +944,44 @@ num repairAdvanceOf(Iterable<SaleItem> items, {num billDiscount = 0}) {
 
 /// What goes back to the customer from the advances on the repair lines
 /// among [items]: the part of each job's advance above what its line goes
-/// out at (recorded on the job as change given back in cash).
-num repairChangeOf(Iterable<SaleItem> items, {num billDiscount = 0}) {
+/// out at (recorded on the job as change given back in cash). With
+/// [wholeBill], only what is left once the whole bill is paid (flow review
+/// 38).
+num repairChangeOf(
+  Iterable<SaleItem> items, {
+  num billDiscount = 0,
+  bool wholeBill = false,
+}) {
   final list = items.toList();
   final before = list.fold<num>(
     0,
     (t, l) => t + (l.isRepair && l.paidBefore > 0 ? l.paidBefore : 0),
   );
-  final back = before - repairAdvanceOf(list, billDiscount: billDiscount);
+  final back =
+      before -
+      repairAdvanceOf(list, billDiscount: billDiscount, wholeBill: wholeBill);
   return back > 0 ? roundMoney(back) : 0;
+}
+
+/// How the bill's change from the repairs' advances ([Sale.repairChange])
+/// is shared over the jobs, by job id: each job gives back no more than its
+/// own advance above its own line, the first lines first. What a job's
+/// advance paid beyond its line is not change: it paid the rest of the
+/// bill (flow review 38).
+Map<String, num> repairChangeByJob(Sale sale) {
+  var left = sale.repairChange;
+  final out = <String, num>{};
+  for (final line in sale.repairLines) {
+    final id = line.recordId ?? '';
+    if (id.isEmpty) continue;
+    final net = lineNetOfBillDiscount(sale, line);
+    final before = line.paidBefore < 0 ? 0 : line.paidBefore;
+    final over = before > net ? roundMoney(before - net) : 0;
+    final mine = left <= 0 ? 0 : (over > left ? left : over);
+    out[id] = roundMoney(mine);
+    left = roundMoney(left - mine);
+  }
+  return out;
 }
 
 /// Handset lines that repeat an earlier line's handset: one phone cannot be

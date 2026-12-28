@@ -348,6 +348,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// Nothing picked until tapped (owner, 2026-12-24): a credit card swiped
   /// with Debit left on was charged at the debit rate.
   String? _cardKind;
+
+  /// How the change from a repair's advance goes back (flow review 38):
+  /// Cash or UPI, tapped, nothing picked until then.
+  String? _changeWay;
+  static const _changeWays = ['Cash', 'UPI'];
+
   final _items = <SaleItem>[];
 
   /// Who made the sale: whoever is signed in, unless another is picked.
@@ -711,6 +717,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _methodPicked = true;
       if (isFinanceMethod(_method)) _company = _method;
       if (kCardKinds.contains(e.cardKind)) _cardKind = e.cardKind;
+      if (_changeWays.contains(e.repairChangeMethod)) {
+        _changeWay = e.repairChangeMethod;
+      }
       _interState = e.interState;
       _items.addAll(e.items);
       // A repair's advance as it stands now: one taken since the draft was
@@ -925,6 +934,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // nothing paid yet too: it reopened as Debit.
     cardKind: _cardCharge > 0 || _asksCard ? _cardKind ?? '' : '',
     cardChargePct: _cardCharge > 0 ? _cardPct : 0,
+    // A repair's advance pays the whole bill first; only what is left over
+    // goes back, the way tapped (flow review 38).
+    advancePaysBill: true,
+    repairChangeMethod: _repairChange > 0 ? _changeWay ?? '' : '',
   );
 
   /// The whole-bill discount was given as a percent or a price agreed, which
@@ -1058,9 +1071,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     return owed < 0 ? 0 : owed;
   }
 
-  /// The advance already paid on the repairs on this bill.
+  /// The advance already paid on the repairs on this bill: it pays the
+  /// whole bill, not only its own repair (flow review 38).
   num get _repairAdvance =>
-      repairAdvanceOf(_items, billDiscount: _billDiscount);
+      repairAdvanceOf(_items, billDiscount: _billDiscount, wholeBill: true);
+
+  /// What goes back from the repairs' advances once the bill is paid.
+  num get _repairChange =>
+      repairChangeOf(_items, billDiscount: _billDiscount, wholeBill: true);
 
   /// The repairs, or null where there are none (some tests).
   ServiceRepository? _repairsOrNull() {
@@ -1167,6 +1185,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         _split.values.every((c) => asAmount(c.text) == 0)) {
       errors['amountPaid'] = '#split';
     }
+    // Change from a repair's advance: how it goes back is tapped, as for
+    // the other refunds (flow review 38).
+    if (_repairChange > 0 && _changeWay == null) {
+      errors['repairChange'] = '#changeWay';
+    }
     // A down payment bigger than the bill leaves nothing to finance (#34).
     if (isFinanceMethod(_method) &&
         asAmount(_paid.text) > _asSale().total &&
@@ -1181,6 +1204,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final l10n = context.l10n;
     if (code == '#split') return l10n.splitSayHowMuch;
     if (code == '#pickMethod') return l10n.pickHowPaid;
+    if (code == '#changeWay') return l10n.changeBackPickWay;
     if (code == '#pickCard') return l10n.pickWhichCard;
     if (code == '#financeRef') return l10n.financeRefNeeded;
     if (code.startsWith(kWalkInCode)) {
@@ -2156,12 +2180,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   '− ${rupees(sale.repairAdvance)}',
                   key: const Key('sale-repair-advance'),
                 ),
-              // An advance bigger than the repair's charge: the rest goes
-              // back to the customer in cash.
-              if (repairChangeOf(_items, billDiscount: _billDiscount) > 0)
+              // An advance bigger than the whole bill: the rest goes back to
+              // the customer, the way tapped under it (flow review 38).
+              if (_repairChange > 0)
                 _SummaryRow(
                   context.l10n.changeGiveBack,
-                  rupees(repairChangeOf(_items, billDiscount: _billDiscount)),
+                  rupees(_repairChange),
                   key: const Key('sale-repair-change'),
                   bold: true,
                 ),
@@ -2183,6 +2207,32 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             ],
           ),
         ),
+        // The change from a repair's advance: Cash or UPI, tapped, as an
+        // advance lowered on the repair asks it (flow review 38).
+        if (_repairChange > 0) ...[
+          const SizedBox(height: 12),
+          Text(
+            context.l10n.repAdvanceBackHow(rupees(_repairChange)),
+            key: const Key('sale-change-how'),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          ChoiceRow<String>(
+            values: _changeWays,
+            selected: _changeWay,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('sale-change-way-$m'),
+            onPicked: (m) {
+              setState(() => _changeWay = m);
+              _recompute();
+            },
+          ),
+          if (errors['repairChange'] case final e?)
+            KeyedSubtree(
+              key: const Key('sale-repairChange'),
+              child: _ErrorText(e),
+            ),
+        ],
         // Never stop a sale. A financed bill's own line is under its down
         // payment.
         PlainNotes([

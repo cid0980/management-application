@@ -25,6 +25,9 @@ Future<List<String>> handBackRepairsOnBill(
 ) async {
   final missed = <String>[];
   if (!sale.completed) return missed;
+  // A bill made since flow review 38: the advances paid the whole bill,
+  // and only what is left goes back, the way tapped on the bill.
+  final change = sale.advancePaysBill ? repairChangeByJob(sale) : null;
   for (final line in repairsToHandBack(sale, repairs.byId)) {
     final id = line.recordId ?? '';
     final job = repairs.byId(id);
@@ -39,8 +42,13 @@ Future<List<String>> handBackRepairsOnBill(
             ? 'On bill ${sale.invoiceNumber}'
             : '',
         discountBy: charge.discount > 0 ? sale.soldBy : '',
-        // An advance more than the charge: the rest went back in cash.
-        changeMethod: 'Cash',
+        // An advance more than the charge: the rest went back, in cash on
+        // a bill from before; on a bill since, only what the bill did not
+        // take, the way tapped.
+        changeMethod: change != null && sale.repairChangeMethod.isNotEmpty
+            ? sale.repairChangeMethod
+            : 'Cash',
+        changeBack: change == null ? null : (change[id] ?? 0),
         saleId: sale.id,
         saleNumber: sale.invoiceNumber,
       );

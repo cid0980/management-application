@@ -176,6 +176,10 @@ abstract class ServiceRepository extends ChangeNotifier {
     // ticked before the bill was made.
     String saleId = '',
     String saleNumber = '',
+    // On a bill (flow review 38): what of the advance goes back, once the
+    // bill has taken its share; null on a bill from before, where it is
+    // all of the advance above the charge.
+    num? changeBack,
   });
 
   /// A bill a job was handed back on was cancelled: the job is open again,
@@ -590,6 +594,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     num splitCash = 0,
     String saleId = '',
     String saleNumber = '',
+    num? changeBack,
   }) async {
     final stored = byId(id);
     if (stored == null) throw NoSuchOrder(id);
@@ -608,6 +613,11 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
 
     final now = DateTime.now();
     final first = order.completedAt == null;
+    final back = changeOnBillOrHandover(
+      order,
+      billed: billed,
+      changeBack: changeBack,
+    );
     final ({num paidNow, num creditLeft}) split = billed
         ? (paidNow: 0, creditLeft: 0)
         : handOverSplit(order, paidNow, wallet: first ? walletUsed : 0);
@@ -643,12 +653,13 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
         cardCharge: first ? charge : null,
         cardKind: first ? (charge > 0 ? cardKind : '') : null,
         cardChargePct: first ? (charge > 0 ? cardChargePct : 0) : null,
-        // An advance more than the charge: the difference went back.
-        payments: order.completedAt == null && changeOnHandover(order) > 0
+        // An advance more than the charge: the difference went back. On a
+        // bill, only what the bill did not take (flow review 38).
+        payments: order.completedAt == null && back > 0
             ? withPayment(
                 order,
                 Collection(
-                  amount: -changeOnHandover(order),
+                  amount: -back,
                   method: changeMethod ?? order.advanceMethod,
                   at: now,
                 ),

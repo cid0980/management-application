@@ -1858,14 +1858,15 @@ class _RepairMoney extends StatelessWidget {
                     label: l10n.repairsTakeAdvance,
                   ),
                 ),
-              // The advance was more than the job: what went back (#19).
+              // The advance was more than the job: what went back (#19). On
+              // a bill, only what the bill did not take (flow review 38).
               if (order.closed &&
                   order.finalPrice != null &&
-                  changeOnHandover(order) > 0)
+                  changeGivenBackOf(order) > 0)
                 line(
                   l10n.changeGivenBack,
                   [
-                    rupees(changeOnHandover(order)),
+                    rupees(changeGivenBackOf(order)),
                     if (order.payments.where((p) => p.amount < 0).lastOrNull
                         case final back?)
                       shopValue(context, back.method),

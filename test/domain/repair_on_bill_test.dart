@@ -110,6 +110,34 @@ void main() {
       expect(repairChangeOf([line, _glass]), 200);
     });
 
+    test('on a bill made now, the advance pays the rest of the bill first; '
+        'only what is left is change (flow review 38)', () {
+      final line = repairSaleLine(_job(price: 300, advance: 500));
+      expect(repairAdvanceOf([line, _glass], wholeBill: true), 450);
+      expect(repairChangeOf([line, _glass], wholeBill: true), 50);
+      final bill = _bill([line, _glass]).copyWith(advancePaysBill: true);
+      expect(bill.repairAdvance, 450);
+      expect(bill.repairChange, 50);
+      expect(repairChangeByJob(bill), {'job-1': 50});
+      // Nothing left over: no change at all.
+      const cover = SaleItem(description: 'Cover', unitPrice: 800);
+      final more = _bill([line, cover]).copyWith(advancePaysBill: true);
+      expect(more.repairAdvance, 500);
+      expect(more.repairChange, 0);
+      expect(repairChangeByJob(more), {'job-1': 0});
+      // Kept on the bill as it was; a bill from before reads the old way.
+      final back = Sale.fromMap(
+        'b',
+        bill.copyWith(repairChangeMethod: 'UPI').toMap(),
+      );
+      expect(back.advancePaysBill, isTrue);
+      expect(back.repairChangeMethod, 'UPI');
+      final old = Sale.fromMap('b', _bill([line, _glass]).toMap()
+        ..remove('advancePaysBill'));
+      expect(old.advancePaysBill, isFalse);
+      expect(old.repairAdvance, 300);
+    });
+
     test('a repaired phone needs its customer on the bill', () {
       final bill = Sale(
         id: 'x',
@@ -250,6 +278,30 @@ void main() {
       final again = repairSaleLine(job);
       expect(again.unitPrice, 1000);
       expect(again.discount, 0);
+    });
+
+    test('the job gives back only what the bill did not take, the way '
+        'tapped (flow review 38)', () async {
+      repairs = InMemoryServiceStore(
+        seed: [_job(price: 300, advance: 500)],
+        checklist: _checks,
+      );
+      final line = repairSaleLine(_job(price: 300, advance: 500));
+      final done = await finish(
+        _bill([line, _glass]).copyWith(
+          amountPaid: 450,
+          paidBy: const {},
+          advancePaysBill: true,
+          repairChangeMethod: 'UPI',
+        ),
+      );
+      expect(done.counterPaid, 0);
+      final job = repairs.byId('job-1')!;
+      final back = job.payments.where((p) => p.amount < 0).toList();
+      expect(back, hasLength(1));
+      expect(back.single.amount, -50);
+      expect(back.single.method, 'UPI');
+      expect(changeGivenBackOf(job), 50);
     });
 
     test('a job already handed back cannot go on a bill', () async {
