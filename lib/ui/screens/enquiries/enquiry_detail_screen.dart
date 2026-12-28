@@ -26,6 +26,7 @@ import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/enquiries/enquiry.dart';
 import '../../../domain/enquiries/enquiry_state.dart';
+import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
 import 'enquiry_form_sheet.dart';
@@ -56,9 +57,13 @@ import '../../widgets/page_buttons.dart';
 /// The one exception is **Won**, which asks what it became. An enquiry marked
 /// won with nothing to point at is how a conversion rate gets inflated.
 class EnquiryDetailScreen extends StatelessWidget {
-  const EnquiryDetailScreen({super.key, required this.id});
+  const EnquiryDetailScreen({super.key, required this.id, this.phoneId});
 
   final String id;
+
+  /// The stock phone a "phone came in" alert told them about, when the page
+  /// was opened from one (flow review #4). Null: the best match is shown.
+  final String? phoneId;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +141,15 @@ class EnquiryDetailScreen extends StatelessWidget {
               ],
             ),
           ),
+          // The phone in stock that came in for them, as the alert said
+          // (flow review #4, owner's B): tapping it opens that phone, and
+          // Make a bill sells it.
+          if (!enquiry.closed)
+            if (_cameIn(context, enquiry, listen: true) case final phone?)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: _CameIn(phone: phone),
+              ),
           const SizedBox(height: 4),
           _StatusPicker(enquiry: enquiry),
           FoldRow(
@@ -321,11 +335,7 @@ class EnquiryDetailScreen extends StatelessWidget {
     // The phone that came in for them, from stock, when there is one: sold
     // through the bill, it leaves stock (flow review #4). Otherwise the
     // typed line at the quoted price, as before.
-    final phone = stockPhoneFor(
-      enquiry,
-      context.read<SecondHandRepository>().devices,
-      DateTime.now(),
-    );
+    final phone = _cameIn(context, enquiry);
     final sale = await openSaleSheet(
       context,
       initialItems: phone != null
@@ -393,12 +403,30 @@ class EnquiryDetailScreen extends StatelessWidget {
     messenger.showSnackBar(SnackBar(content: Text(said)));
   }
 
-  static T? _maybe<T>(BuildContext context) {
+  static T? _maybe<T>(BuildContext context, {bool listen = false}) {
     try {
-      return Provider.of<T>(context, listen: false);
+      return Provider.of<T>(context, listen: listen);
     } on ProviderNotFoundException {
       return null;
     }
+  }
+
+  /// The stock phone that came in for [enquiry]: the one the alert named,
+  /// else the best "call now" match (`stockPhoneFor`). Null when none, or
+  /// where this page has no stock to look at.
+  SecondHandDevice? _cameIn(
+    BuildContext context,
+    Enquiry enquiry, {
+    bool listen = false,
+  }) {
+    final stock = _maybe<SecondHandRepository>(context, listen: listen);
+    if (stock == null) return null;
+    return stockPhoneFor(
+      enquiry,
+      stock.devices,
+      DateTime.now(),
+      phoneId: phoneId,
+    );
   }
 
   /// The page of the customer who asked: the one the enquiry points at,
@@ -623,6 +651,49 @@ class _LifecyclePill extends StatelessWidget {
       icon: lifecycle == EnquiryLifecycle.overdue
           ? SolarIconsOutline.clockCircle
           : null,
+    );
+  }
+}
+
+/// "Came in": the stock phone that matched what they asked for, with its
+/// price and sticker (flow review #4, owner's B). Tapping it opens that
+/// phone's page. The selling price only, never what the shop paid.
+class _CameIn extends StatelessWidget {
+  const _CameIn({required this.phone});
+
+  final SecondHandDevice phone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final number = phone.labelNumber;
+    return Card(
+      key: const Key('enquiry-came-in'),
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        leading: const Icon(SolarIconsOutline.smartphone),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.enquiryCameIn, style: theme.textTheme.bodySmall),
+            Text(
+              [
+                phone.title,
+                if (phone.askingPrice > 0) rupees(phone.askingPrice),
+              ].join(' · '),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        subtitle: Text(
+          number == null
+              ? l10n.enquiryCameInOpen
+              : l10n.enquiryCameInSticker('$number'),
+        ),
+        trailing: const Icon(SolarIconsOutline.altArrowRight),
+        onTap: () => openPage(context, '/inventory/second-hand/${phone.id}'),
+      ),
     );
   }
 }

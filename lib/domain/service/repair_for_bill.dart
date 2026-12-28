@@ -139,9 +139,9 @@ RepairScan findRepairForBill(
       return RepairScanFound(o);
     }
   }
-  final digits = normalizeImei(code);
-  if (digits.length >= 14 && digits.length <= 16) {
-    final key = digits.substring(0, 14);
+  // The one IMEI rule (imei.dart, flow review #26).
+  final key = imeiKey(code);
+  if (key.isNotEmpty) {
     ServiceOrder? closed;
     for (final o in list) {
       if (!sameImei(o.imei, key)) continue;

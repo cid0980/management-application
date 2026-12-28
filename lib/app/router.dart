@@ -70,7 +70,7 @@ bool _isPublic(String location) =>
 /// Admin-only areas. A staff member who follows a link into one is put back on
 /// the dashboard rather than shown an empty page.
 bool _isAdminOnly(String location) =>
-    location.startsWith('/admin') ||
+    isAdminArea(location) ||
     location.startsWith('/reports') ||
     location.startsWith('/suppliers') ||
     location.startsWith('/outside-labour') ||
@@ -249,8 +249,15 @@ GoRouter buildRouter(AuthState auth) {
             routes: [
               GoRoute(
                 path: ':id',
-                pageBuilder: (_, s) =>
-                    _page(s, EnquiryDetailScreen(id: s.pathParameters['id']!)),
+                // ?phone= is the phone a match alert told them about
+                // (flow review #4).
+                pageBuilder: (_, s) => _page(
+                  s,
+                  EnquiryDetailScreen(
+                    id: s.pathParameters['id']!,
+                    phoneId: s.uri.queryParameters['phone'],
+                  ),
+                ),
               ),
             ],
           ),

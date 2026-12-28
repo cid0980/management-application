@@ -27,8 +27,10 @@ import 'package:provider/provider.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
+import '../../../data/bill_enquiries.dart';
 import '../../../data/bill_points.dart';
 import '../../../data/customer_repository.dart';
+import '../../../data/enquiry_repository.dart';
 import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
@@ -55,6 +57,7 @@ import '../../../domain/sales/card_charge.dart';
 import '../../widgets/card_charge_text.dart';
 import '../../../domain/sales/repair_line.dart';
 import '../../../data/label_repository.dart';
+import '../../../domain/labels/label_entry.dart';
 import '../../../domain/labels/label_target.dart';
 import '../../../domain/service/order_state.dart';
 import '../../../domain/service/repair_for_bill.dart';
@@ -545,12 +548,24 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// while showing the product picked and a done button on right").
   Future<void> _scanOntoBill() async {
     FocusManager.instance.primaryFocus?.unfocus();
+    _scannedRepair = null;
     await scanMany(
       context,
       title: context.l10n.saleScanNext,
       onCode: _takeScan,
     );
+    // A repair's sticker (or its job number, or the phone's IMEI) closed
+    // the camera: it goes on the way the Repair button puts one on, with
+    // the hand-over checks and costs first (flow review #27).
+    final job = _scannedRepair;
+    _scannedRepair = null;
+    final repo = _repairsOrNull();
+    if (job == null || repo == null || !mounted) return;
+    await _readyAndAdd(repo, job);
   }
+
+  /// The repair a scan found, waiting for the camera to close.
+  ServiceOrder? _scannedRepair;
 
   /// One code from the camera: onto the bill, or why not.
   ScanStep _takeScan(String code) {
@@ -626,8 +641,62 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           problem: true,
         );
       case BillScanNothing(:final code):
+        // Not a phone or a product: perhaps a repair, by the same lookup
+        // as the Repair button's scan (flow review #27).
+        final repo = _repairsOrNull();
+        if (repo != null) {
+          final r = _repairForCode(repo, code, labelId: _repairLabelOf(code));
+          if (r.why case final why?) return ScanStep(why, problem: true);
+          if (r.job case final job?) {
+            _scannedRepair = job;
+            return ScanStep(
+              l10n.saleScanRepairFound(job.orderNumber),
+              closes: true,
+            );
+          }
+        }
         return ScanStep(l10n.saleScanNothing(code), problem: true);
     }
+  }
+
+  /// The job a repair sticker [code] is on, from the stickers this phone
+  /// keeps (the camera cannot wait for the server). Null when it is not one.
+  String? _repairLabelOf(String code) {
+    final number = int.tryParse(code.trim());
+    if (number == null) return null;
+    final entry = _readOr<LabelRepository, LabelEntry?>(
+      (r) => r.byNumber(number),
+      null,
+    );
+    return entry != null && entry.kind == LabelTargetKind.service
+        ? entry.recordId
+        : null;
+  }
+
+  /// A scanned code as a repair for this bill, the one lookup both scans
+  /// use: its sticker ([labelId]), its job number or the phone's IMEI. The
+  /// job when it can go on; the words for why not when it cannot; neither
+  /// when no repair has the code.
+  ({ServiceOrder? job, String? why}) _repairForCode(
+    ServiceRepository repo,
+    String code, {
+    String? labelId,
+  }) {
+    final found = findRepairForBill(code, repo.orders, labelRecordId: labelId);
+    return switch (found) {
+      RepairScanNothing() => (job: null, why: null),
+      RepairScanFound(:final order) => switch (repairBillBlock(
+        order,
+        onThisBill: _repairIdsOnBill,
+        waiting: _repairsOnWaitingBills(),
+      )) {
+        null => (job: order, why: null),
+        final RepairBillBlock block => (
+          job: null,
+          why: _repairBlockWords(block, order),
+        ),
+      },
+    };
   }
 
   /// The most line [i] can take of its product: what is on the shelf less
@@ -1089,6 +1158,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
   }
 
+  /// The enquiries, or null where there are none (some tests).
+  EnquiryRepository? _enquiriesOrNull() {
+    try {
+      return context.read<EnquiryRepository>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   /// The row's word for every finance company.
   static const _finance = 'Finance';
 
@@ -1429,6 +1507,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final repairs = _repairsOrNull();
+    final asked = _enquiriesOrNull();
+    final stockPhones = context.read<SecondHandRepository>();
 
     // A repair on the bill that went out another way meanwhile (on another
     // phone, on another bill) is said, and nothing is written.
@@ -1534,6 +1614,18 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // finished by the waiting-bills step as soon as it can.
     if (repairs != null && outcome.sale!.repairLines.isNotEmpty) {
       await handBackRepairsOnBill(repairs, outcome.sale!);
+    }
+    // A phone they asked for, sold to them: their open enquiry is Won with
+    // this bill's number, however the phone got on the bill (flow review
+    // #4).
+    if (asked != null) {
+      unawaited(
+        closeEnquiriesOnBill(
+          asked,
+          stockPhones,
+          outcome.sale!,
+        ).then((_) {}, onError: (_) {}),
+      );
     }
     // Wallet points on what was paid now, for a customer with a record.
     unawaited(
@@ -2783,25 +2875,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       }
     }
     if (!mounted) return null;
-    final found = findRepairForBill(code, repo.orders, labelRecordId: labelId);
-    switch (found) {
-      case RepairScanNothing(:final code):
-        messenger?.showSnackBar(
-          SnackBar(content: Text(l10n.repairScanNothing(code))),
-        );
-        return null;
-      case RepairScanFound(:final order):
-        final why = repairBillBlock(
-          order,
-          onThisBill: _repairIdsOnBill,
-          waiting: _repairsOnWaitingBills(),
-        );
-        if (why == null) return order;
-        messenger?.showSnackBar(
-          SnackBar(content: Text(_repairBlockWords(why, order))),
-        );
-        return null;
-    }
+    final found = _repairForCode(repo, code, labelId: labelId);
+    if (found.job case final job?) return job;
+    messenger?.showSnackBar(
+      SnackBar(content: Text(found.why ?? l10n.repairScanNothing(code))),
+    );
+    return null;
   }
 
   String _repairBlockWords(RepairBillBlock why, ServiceOrder o) {

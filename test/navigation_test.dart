@@ -257,6 +257,22 @@ void main() {
     expect(locationOf(router), '/dashboard');
   });
 
+  // Flow review #29, owner's H: Labels is the one /admin page staff open,
+  // to print a peeled sticker again.
+  testWidgets('staff open Labels; other /admin pages still send them home', (
+    tester,
+  ) async {
+    final staff = AuthState();
+    await staff.signInLocally(email: 's@b.c', role: Role.staff);
+    final router = await pumpApp(tester, staff);
+    router.go('/admin/labels');
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/labels');
+    router.go('/admin/staff');
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/dashboard');
+  });
+
   testWidgets('signing in lands on the dashboard', (tester) async {
     final auth = AuthState();
     final router = await pumpApp(tester, auth);

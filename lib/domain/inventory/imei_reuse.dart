@@ -6,11 +6,14 @@
 /// bench) is refused, as before. Both IMEI slots count, either way round.
 library;
 
+import 'imei.dart';
 import 'second_hand_device.dart';
 
+/// Both IMEIs of [d], each as the one rule reads it (`imeiKey`: 14, 15 and
+/// 16 digits, spaces or dashes, are the same phone; flow review #26).
 Set<String> _numbers(SecondHandDevice d) => {
-  if (d.imei.trim().isNotEmpty) d.imei.trim(),
-  if (d.imei2.trim().isNotEmpty) d.imei2.trim(),
+  if (imeiKey(d.imei).isNotEmpty) imeiKey(d.imei),
+  if (imeiKey(d.imei2).isNotEmpty) imeiKey(d.imei2),
 };
 
 /// The other records that share an IMEI with [d], newest first.
@@ -35,9 +38,7 @@ String? imeiStillInShop(SecondHandDevice d, Iterable<SecondHandDevice> all) {
   for (final x in sameImeiAs(d, all)) {
     if (x.isSold) continue;
     final theirs = _numbers(x);
-    if (d.imei.trim().isNotEmpty && theirs.contains(d.imei.trim())) {
-      return 'imei';
-    }
+    if (theirs.contains(imeiKey(d.imei))) return 'imei';
     return 'imei2';
   }
   return null;

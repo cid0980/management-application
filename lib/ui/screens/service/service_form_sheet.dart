@@ -49,6 +49,7 @@ import '../../widgets/shop_ui.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/inventory/imei.dart' show imeiKey;
 import '../../../domain/labels/shop_match.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/form_draft.dart';
@@ -587,6 +588,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         repairs: read<ServiceRepository, ServiceOrder>((r) => r.orders),
       ),
     );
+  }
+
+  /// The shop's own phone with [imei], still in the shop (in stock, on the
+  /// bench, waiting for a price), by the one IMEI rule; null when none.
+  SecondHandDevice? _shopPhoneWith(String imei) {
+    if (imeiKey(imei).isEmpty) return null;
+    try {
+      return findInShop(
+        imei,
+        devices: context.read<SecondHandRepository>().devices,
+      ).inShop;
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 
   void _toggleFold(String name) => setState(
@@ -1963,6 +1978,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   _recompute();
                 },
               ),
+            // The IMEI is the shop's own phone (flow review #9): it goes to
+            // the bench through Send to repair on its page, which marks it
+            // being repaired, not as a customer's job. Said in one plain
+            // line; the save is not stopped.
+            if ((widget.existing?.stockDeviceId ?? '').isEmpty)
+              if (_shopPhoneWith(_c['imei']!.text) case final mine?)
+                PlainNotes(
+                  [context.l10n.repairImeiIsShopPhone(mine.title)],
+                  key: const Key('imei-is-shop-phone'),
+                  padding: const EdgeInsets.only(bottom: 8),
+                ),
             if (_showsSpecs) ...[
               _pair(
                 _field('ram', 'RAM', errors),

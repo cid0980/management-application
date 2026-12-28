@@ -638,6 +638,8 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
       settings: _settings,
       customers: _customers,
       repairs: _service,
+      enquiries: _enquiries,
+      stock: _secondHand,
     );
 
     // Photos taken without internet go up once the phone is back online

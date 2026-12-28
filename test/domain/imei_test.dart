@@ -52,4 +52,20 @@ void main() {
       expect(looksLikeImei('4901542032375181'), isTrue);
     });
   });
+
+  group('one rule for "the same phone" (flow review #26)', () {
+    test('14, 15 and 16 digits, spaces or dashes: the same phone', () {
+      const n = '490154203237518';
+      expect(sameImeiNumber(n, '49015420323751'), isTrue);
+      expect(sameImeiNumber(n, '4901542032375102'), isTrue);
+      expect(sameImeiNumber(n, '4901 5420-3237 518'), isTrue);
+      expect(imeiKey(n), '49015420323751');
+    });
+
+    test('an empty box or a short number is never a match', () {
+      expect(sameImeiNumber('', ''), isFalse);
+      expect(sameImeiNumber('26001', '26001'), isFalse);
+      expect(imeiKey('12345'), '');
+    });
+  });
 }

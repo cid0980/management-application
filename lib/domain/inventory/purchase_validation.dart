@@ -96,7 +96,7 @@ ValidationResult validatePurchase(SecondHandDevice d) {
   if (d.imei2.isNotEmpty && !looksLikeImei(d.imei2)) {
     errors['imei2'] = 'An IMEI is 14 to 16 digits';
   }
-  if (d.imei2.isNotEmpty && d.imei2 == d.imei) {
+  if (d.imei2.isNotEmpty && sameImeiNumber(d.imei2, d.imei)) {
     errors['imei2'] = 'The two IMEIs are the same number';
   }
 

@@ -5,11 +5,13 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../../app/nav.dart' show openPage;
 import '../../../data/product_repository.dart';
+import '../../../data/second_hand_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../data/supplier_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/common/search.dart';
+import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/products/product.dart';
 import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../l10n/l10n.dart';
@@ -22,6 +24,7 @@ import '../../widgets/contact_person_form.dart' show addOrEditSupplier;
 import 'suppliers_screen.dart'
     show addSupplierPurchase, openPurchase, supplierPurchaseTile;
 import '../../shell/plus_room.dart';
+import '../second_hand/owed_to_sellers_screen.dart' show OwedPhoneRow;
 import '../../widgets/page_buttons.dart';
 
 /// Opens one supplier's page. Inside the app it is the `/suppliers/<name>`
@@ -91,6 +94,21 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
     } on ProviderNotFoundException {
       products = const [];
     }
+    // Phones bought from them in Buy phone and not yet paid for (flow
+    // review #28): owed on the phone (Owed to sellers), shown here too with
+    // the same Pay seller, by the same name match.
+    List<SecondHandDevice> phones = const [];
+    try {
+      phones = [
+        for (final d in context.watch<SecondHandRepository>().devices)
+          if (d.owedToSeller > 0 && sameSupplierName(d.supplier, name)) d,
+      ]..sort((a, b) => _boughtAt(b).compareTo(_boughtAt(a)));
+    } on ProviderNotFoundException {
+      phones = const [];
+    }
+    final phonesOwed = roundMoney(
+      phones.fold<num>(0, (t, d) => t + d.owedToSeller),
+    );
     final purchases = balance?.purchases ?? const <SupplierPurchase>[];
     // A long buying history gets a box to find one bill in. The numbers
     // above stay the whole supplier's.
@@ -106,7 +124,10 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
           ]),
         )
         .toList();
-    final due = balance?.due ?? 0;
+    // Their bills, and on top what is owed for phones: all the shop owes
+    // them. The three numbers below stay their bills'.
+    final billsDue = balance?.due ?? 0;
+    final due = roundMoney(billsDue + phonesOwed);
     final since = balance?.owedSince;
     Widget stat(String label, num v, {bool bad = false}) => Expanded(
       child: Column(
@@ -153,6 +174,12 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                           ),
                         ),
                 ),
+                if (phonesOwed > 0)
+                  Text(
+                    l10n.supplierPhonesPart(rupees(phonesOwed)),
+                    key: const Key('supplier-phones-part'),
+                    style: theme.textTheme.bodySmall,
+                  ),
                 if (since != null)
                   Text(
                     l10n.supplierOwedSince(formatDay(since)),
@@ -214,11 +241,33 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                 children: [
                   stat(l10n.supplierBought, balance?.bought ?? 0),
                   stat(l10n.supplierPaid, balance?.paid ?? 0),
-                  stat(l10n.supplierOwed, due, bad: due > 0),
+                  stat(l10n.supplierOwed, billsDue, bad: billsDue > 0),
                 ],
               ),
             ),
           ),
+          if (phones.isNotEmpty)
+            Card(
+              key: const Key('supplier-phones'),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Text(
+                        l10n.supplierPhonesTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    for (final d in phones) OwedPhoneRow(device: d),
+                  ],
+                ),
+              ),
+            ),
           if (products.isNotEmpty)
             Card(
               key: const Key('supplier-products'),
@@ -301,6 +350,9 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
       ),
     );
   }
+
+  static DateTime _boughtAt(SecondHandDevice d) =>
+      d.purchasedAt ?? d.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Add, change or take off the supplier's number.
   Future<void> _editPhone(String now) async {

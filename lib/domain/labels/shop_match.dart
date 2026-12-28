@@ -42,12 +42,8 @@ class ShopMatch {
 }
 
 /// The digits that identify a phone: the first 14 of an IMEI. Empty when the
-/// code is not an IMEI.
-String _phoneKey(String raw) {
-  final n = normalizeImei(raw);
-  if (n.length < 14 || n.length > 16) return '';
-  return n.substring(0, 14);
-}
+/// code is not an IMEI. The one rule, `imeiKey` (flow review #26).
+String _phoneKey(String raw) => imeiKey(raw);
 
 /// Whether [stored] (an IMEI box on a record) is the phone [key] names.
 bool sameImei(String stored, String key) =>

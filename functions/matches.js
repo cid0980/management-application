@@ -193,7 +193,9 @@ function matchNews(device, enquiries, sold) {
     detail: title,
     asked: m.asked,
     by: '',
-    route: `/enquiries/${m.enquiry.id}`,
+    // The enquiry, with the phone that came in (flow review #4): the page
+    // shows that phone and Make a bill sells it. The app's matchRoute.
+    route: `/enquiries/${m.enquiry.id}?phone=${encodeURIComponent(text(device.id))}`,
   }));
 }
 
