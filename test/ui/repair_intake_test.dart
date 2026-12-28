@@ -9,12 +9,14 @@ import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/app/checkup_watch.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/photo_uploader.dart';
+import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/printing/documents.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/shop_photos.dart';
 import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/service/intake_condition.dart';
 import 'package:fm_shop/domain/service/repair_draft.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
@@ -78,6 +80,7 @@ Future<InMemoryServiceStore> show(
   CheckupWatch? laptop,
   String lang = 'en',
   Size size = const Size(420, 3000),
+  List<SecondHandDevice>? stock,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -96,6 +99,8 @@ Future<InMemoryServiceStore> show(
   for (final d in [service, customers, auth, settings]) {
     addTearDown(d.dispose);
   }
+  final phones = stock == null ? null : InMemorySecondHandStore(seed: stock);
+  if (phones != null) addTearDown(phones.dispose);
   // New each time: a kept key would keep the last screen too.
   final pages = GlobalKey<NavigatorState>();
   await tester.pumpWidget(
@@ -107,6 +112,8 @@ Future<InMemoryServiceStore> show(
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         Provider<DraftStore>.value(value: drafts),
         if (photos != null) Provider<PhotoUploader>.value(value: photos),
+        if (phones != null)
+          ChangeNotifierProvider<SecondHandRepository>.value(value: phones),
         if (laptop != null)
           ChangeNotifierProvider<CheckupWatch>(create: (_) => laptop),
       ],
@@ -181,6 +188,31 @@ Future<void> chargeAtReady(WidgetTester tester) async {
 }
 
 void main() {
+  // Flow review #9: the shop's own phone goes to the bench through Send to
+  // repair on its page, not as a customer's job. The form says so.
+  testWidgets('an IMEI that is a stock phone is said in one plain line', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      form,
+      stock: const [
+        SecondHandDevice(
+          id: 'mine',
+          brand: 'Vivo',
+          model: 'Y21',
+          imei: '354879104523681',
+          askingPrice: 9500,
+        ),
+      ],
+    );
+    await tap(tester, 'intake-works');
+    await type(tester, 'service-imei', '354879104523681');
+    expect(k('imei-is-shop-phone'), findsOneWidget);
+    await type(tester, 'service-imei', '861234509876543');
+    expect(k('imei-is-shop-phone'), findsNothing);
+  });
+
   testWidgets('Dead: only that answer stays, with Change; the phone boxes open '
       'with no IMEI, and Change brings the three back', (tester) async {
     await show(tester, form);
