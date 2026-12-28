@@ -202,7 +202,15 @@ class AuthState extends ChangeNotifier {
   /// `canSeeMargins` in margins.dart, which passes it.
   bool can(Perm p, {bool staffSeeCosts = false}) {
     final u = _user;
-    if (u == null) return false;
+    // Nobody signed in sees no shop screens (the router); a screen pumped
+    // that way in a test is staff, as `isAdmin` false always meant.
+    if (u == null) {
+      return RolePermissions.starting.allows(
+        ShopRole.staff,
+        p,
+        staffSeeCosts: staffSeeCosts,
+      );
+    }
     if (u.isOwner) return true;
     final known = _rolesKnown || isLocal;
     final role = known ? u.shopRole : ShopRole.staff;

@@ -143,6 +143,13 @@ condition changes an old one, change the old one too.
   buttons sit in the bottom half, nothing needs two hands, and small things
   to tap are at least 34 high. A sheet's one or two buttons stay at its
   bottom while the boxes scroll (`InputSheet`).
+- **Who can do what** (28 December): the owner controls every permission,
+  per role, on one page (More > Staff > Who can do what). A new owner-only
+  or staff-only check is a switch in `permissions.dart` (`auth.can(Perm.x)`
+  or `canDo(context, Perm.x)`), never `isAdmin`, and its rule in
+  `firestore.rules` uses `can(shopId, 'x')`. The owner is never switched.
+- **New screens look like the old ones** (28 December, for every task): the
+  same cards, switches, colours, spacing and fonts as the screens there now.
 - **The ⓘ help icon:** in Buy phone it is small, at the right end of the name
   line, outside the box. In other forms it stays inside the box until the owner
   says to change it.
