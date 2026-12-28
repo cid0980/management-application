@@ -89,8 +89,15 @@ abstract class ShotCamera {
   Future<void> stop();
 }
 
+/// A camera with a torch: the light for a dark counter or the back of a
+/// phone (flow review G). A camera without one has no torch button.
+abstract class ShotTorch {
+  /// Turns the torch on or off. Throws when this camera has none.
+  Future<void> setTorch(bool on);
+}
+
 /// The phone's camera, through the camera package.
-class PluginShotCamera implements ShotCamera {
+class PluginShotCamera implements ShotCamera, ShotTorch {
   cam.CameraController? _c;
 
   @override
@@ -115,6 +122,13 @@ class PluginShotCamera implements ShotCamera {
     final c = _c;
     if (c == null || !c.value.isInitialized) return const SizedBox.shrink();
     return cam.CameraPreview(c);
+  }
+
+  @override
+  Future<void> setTorch(bool on) async {
+    final c = _c;
+    if (c == null || !c.value.isInitialized) throw StateError('no camera');
+    await c.setFlashMode(on ? cam.FlashMode.torch : cam.FlashMode.off);
   }
 
   @override
@@ -272,6 +286,27 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
   /// The shot just left out, said on screen so a press of Skip is seen.
   String? _skipped;
 
+  /// The torch is on. Off again whenever the camera opens.
+  bool _torchOn = false;
+
+  /// This camera's torch could not be used: its button goes away.
+  bool _noTorch = false;
+
+  bool get _hasTorch => _camera is ShotTorch && !_noTorch;
+
+  Future<void> _toggleTorch() async {
+    final camera = _camera;
+    if (camera is! ShotTorch || !_ready || _closed) return;
+    final on = !_torchOn;
+    try {
+      await (camera as ShotTorch).setTorch(on);
+      if (mounted) setState(() => _torchOn = on);
+    } catch (_) {
+      // No torch on this camera.
+      if (mounted) setState(() => _noTorch = true);
+    }
+  }
+
   ShotGuide get _guide {
     final g = widget.guides;
     return g == null || _at >= g.length ? ShotGuide.any : g[_at];
@@ -286,7 +321,12 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
   Future<void> _start() async {
     try {
       await _camera.start();
-      if (mounted) setState(() => _ready = true);
+      if (mounted) {
+        setState(() {
+          _ready = true;
+          _torchOn = false;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }
@@ -488,6 +528,36 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                               child: ShotGuideAnimation(
                                 key: ValueKey('guide-$_at'),
                                 guide: _guide,
+                              ),
+                            ),
+                          // The torch, low on the left above Skip, the same
+                          // round button as the scan camera's (flow review G).
+                          if (_ready && _hasTorch)
+                            Positioned(
+                              left: 24,
+                              bottom: 12,
+                              child: Tooltip(
+                                message: l10n.scanTorch,
+                                child: Material(
+                                  color: const Color(0x99000000),
+                                  shape: const CircleBorder(),
+                                  child: InkWell(
+                                    key: const Key('shots-torch'),
+                                    customBorder: const CircleBorder(),
+                                    onTap: _toggleTorch,
+                                    child: SizedBox(
+                                      width: 48,
+                                      height: 48,
+                                      child: Icon(
+                                        _torchOn
+                                            ? SolarIconsBold.flashlightOn
+                                            : SolarIconsOutline.flashlight,
+                                        size: 22,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                         ],

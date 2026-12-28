@@ -42,6 +42,14 @@ class _FakeCamera implements ShotCamera {
   Future<void> stop() async => stopped = true;
 }
 
+/// A camera with a torch, which says what it was told.
+class _TorchCamera extends _FakeCamera implements ShotTorch {
+  final torch = <bool>[];
+
+  @override
+  Future<void> setTorch(bool on) async => torch.add(on);
+}
+
 /// Sends what the open camera took; the old one-photo path also works.
 class _Shop implements PhotoUploader {
   var _n = 0;
@@ -145,6 +153,42 @@ void main() {
       expect(behind.computeLuminance(), lessThan(0.1), reason: key);
       expect(box.textStyle!.color, Colors.white, reason: key);
     }
+  });
+
+  // Flow review G (owner, 25 Dec 2026): the photo camera gets the scan
+  // camera's torch, low on the left above Skip.
+  testWidgets('the torch turns on and off; a camera without one shows none', (
+    tester,
+  ) async {
+    Future<void> pump() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ShotsCameraPage(
+            labels: const ['Front view', 'Back view'],
+            onShot: (_, _) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // The plain fake has no torch.
+    await pump();
+    expect(find.byKey(const Key('shots-torch')), findsNothing);
+
+    final lit = _TorchCamera();
+    makeShotCamera = () => lit;
+    await tester.pumpWidget(const SizedBox());
+    await pump();
+    expect(find.byKey(const Key('shots-torch')), findsOneWidget);
+    await press(tester, 'shots-torch');
+    await press(tester, 'shots-torch');
+    expect(lit.torch, [true, false]);
+    // Taking a photo still works with it.
+    await press(tester, 'shots-take');
+    expect(lit.shots, 1);
   });
 
   group('the camera page', () {
