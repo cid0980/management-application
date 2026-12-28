@@ -1,5 +1,6 @@
 // The one pay row and the one collect / pay sheet (flow review 40), with
-// Split in cash and UPI (change A).
+// Split in cash and UPI (change A) and ask-first before closing (flow
+// review 47).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
@@ -26,6 +27,7 @@ Future<List<List<MoneyTaken>?>> _open(WidgetTester tester) async {
             onPressed: () async => got.add(
               await showInputSheet<List<MoneyTaken>>(
                 context: context,
+                askBeforeClose: true,
                 builder: (_) => MoneySheet(
                   name: 'm',
                   title: 'Collect',
@@ -122,5 +124,31 @@ void main() {
     await tester.enterText(find.byKey(const Key('m-split-UPI')), '300');
     await _tap(tester, 'm-confirm');
     expect([for (final t in got.single!) (t.method, t.amount)], [('UPI', 300)]);
+  });
+
+  testWidgets('with something typed, Back asks first; with nothing typed it '
+      'closes at once (flow review 47)', (tester) async {
+    final got = await _open(tester);
+    await tester.enterText(find.byKey(const Key('m-amount')), '400');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('discard-confirm')), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(_text(tester, 'm-amount'), '400');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('discard-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('m-amount')), findsNothing);
+    expect(got.single, isNull);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('discard-confirm')), findsNothing);
+    expect(find.byKey(const Key('m-amount')), findsNothing);
   });
 }

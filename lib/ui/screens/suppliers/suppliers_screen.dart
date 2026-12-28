@@ -371,6 +371,7 @@ Future<void> paySupplier(BuildContext context, SupplierPurchase p) async {
   }
   final picked = await showInputSheet<List<MoneyTaken>>(
     context: context,
+    askBeforeClose: true,
     builder: (_) => _PaySheet(purchase: p),
   );
   if (picked == null || picked.isEmpty || !context.mounted) return;

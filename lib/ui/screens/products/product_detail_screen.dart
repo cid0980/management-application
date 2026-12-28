@@ -505,6 +505,7 @@ class _Actions extends StatelessWidget {
 
     final picked = await showInputSheet<_MoveResult>(
       context: context,
+      askBeforeClose: true,
       builder: (_) => _MovementDialog(
         kind: kind,
         onShelf: product.stockCount,
@@ -748,8 +749,20 @@ class _MovementDialogState extends State<_MovementDialog> {
     super.dispose();
   }
 
+  /// Something typed: closing would lose it (flow review 47). The reason
+  /// filled in from the supplier is not typed.
+  bool get _typed {
+    final reason = _reason.text.trim();
+    return [_quantity, _cost, _paid].any((c) => c.text.trim().isNotEmpty) ||
+        (reason.isNotEmpty &&
+            (_supplier.isEmpty || reason != _fromSupplier(_supplier)));
+  }
+
   @override
-  Widget build(BuildContext context) => InputSheet(
+  Widget build(BuildContext context) =>
+      AskBeforeClose(typed: () => _typed, child: _sheet(context));
+
+  Widget _sheet(BuildContext context) => InputSheet(
     title: Text(stockMoveLabel(context, widget.kind)),
     content: Column(
       mainAxisSize: MainAxisSize.min,

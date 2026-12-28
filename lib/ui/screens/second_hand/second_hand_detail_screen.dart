@@ -736,6 +736,7 @@ class _Actions extends StatelessWidget {
   ) async {
     final sold = await showInputSheet<(num, String)>(
       context: context,
+      askBeforeClose: true,
       builder: (_) => _SoldPriceDialog(askingPrice: device.askingPrice),
     );
     if (sold == null || !context.mounted) return;
@@ -870,8 +871,19 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
     super.dispose();
   }
 
+  /// Changed since it opened: closing would lose it (flow review 47).
+  bool get _typed =>
+      _pay.method != null ||
+      _controller.text !=
+          (widget.askingPrice > 0
+              ? formatIndianNumber(widget.askingPrice)
+              : '');
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AskBeforeClose(typed: () => _typed, child: _sheet(context));
+
+  Widget _sheet(BuildContext context) {
     return InputSheet(
       title: Text(context.l10n.whatDidItGoOutAt),
       content: Column(

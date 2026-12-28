@@ -318,6 +318,7 @@ class _Actions extends StatelessWidget {
     final owed = sale.balanceDue;
     final picked = await showInputSheet<List<MoneyTaken>>(
       context: context,
+      askBeforeClose: true,
       builder: (sheet) => MoneySheet(
         name: 'collect',
         title: sheet.l10n.collectFromCustomer,

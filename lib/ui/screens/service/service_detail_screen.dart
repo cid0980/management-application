@@ -1138,6 +1138,7 @@ class _Actions extends StatelessWidget {
     final settings = shopSettingsOf(context);
     final picked = await showInputSheet<List<MoneyTaken>>(
       context: context,
+      askBeforeClose: true,
       builder: (_) => MoneySheet(
         name: 'collect-due',
         title: l10n.collectDueTitle,
@@ -1890,6 +1891,7 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
   final toCollect = order.toCollect;
   final picked = await showInputSheet<List<MoneyTaken>>(
     context: context,
+    askBeforeClose: true,
     builder: (_) => MoneySheet(
       name: 'take-advance',
       title: l10n.repairsTakeAdvance,
@@ -1942,6 +1944,7 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
   final repo = context.read<ServiceRepository>();
   final picked = await showInputSheet<(num, num, String, bool?)>(
     context: context,
+    askBeforeClose: true,
     builder: (_) => _CostsSheet(order: order),
   );
   if (picked == null || !context.mounted) return;
@@ -2077,8 +2080,23 @@ class _CostsSheetState extends State<_CostsSheet> {
     super.dispose();
   }
 
+  /// Changed since it opened: closing would lose it (flow review 47).
+  bool get _typed =>
+      _raw.text !=
+          (widget.order.rawMaterialCost > 0
+              ? '${widget.order.rawMaterialCost}'
+              : '') ||
+      _outside.text !=
+          (widget.order.outsideLabourCost > 0
+              ? '${widget.order.outsideLabourCost}'
+              : '') ||
+      _by != widget.order.outsideLabourBy;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AskBeforeClose(typed: () => _typed, child: _sheet(context));
+
+  Widget _sheet(BuildContext context) {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.ledgerCosts),
@@ -2170,6 +2188,7 @@ Future<void> payOutsideLabourSheet(
   final l10n = context.l10n;
   final picked = await showInputSheet<_OutsidePay>(
     context: context,
+    askBeforeClose: true,
     builder: (_) => _PayOutsideSheet(order: order),
   );
   if (picked == null || !context.mounted) return;
@@ -2230,7 +2249,15 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AskBeforeClose(
+    typed: () =>
+        _amount.text.trim().isNotEmpty ||
+        _pay.cash.text.trim().isNotEmpty ||
+        _pay.upi.text.trim().isNotEmpty,
+    child: _sheet(context),
+  );
+
+  Widget _sheet(BuildContext context) {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.outsideLabourPayTitle),

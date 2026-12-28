@@ -1,6 +1,8 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 /// FILLING SOMETHING IN: A SHEET FROM THE BOTTOM, NOT A BOX IN THE MIDDLE
 ///
 /// A price, a reason, a quantity, a payment: each used to open a small box
@@ -13,9 +15,15 @@ import 'package:flutter/material.dart';
 /// "Are you sure?" and "that did not save" come up the same way
 /// ([confirmSheet], [showMessageSheet]): nothing in the app pops up in the
 /// middle of the screen.
+///
+/// [askBeforeClose]: a sheet full of boxes (a money sheet) is not closed by
+/// pulling it down; Back, the × and a tap outside ask first when something
+/// was typed. Its content is then wrapped in [AskBeforeClose], which says
+/// what counts as typed (flow review 47, as the supplier's New purchase).
 Future<T?> showInputSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  bool askBeforeClose = false,
 }) => showModalBottomSheet<T>(
   context: context,
   // Over the bottom bar, like every form in the app.
@@ -23,11 +31,66 @@ Future<T?> showInputSheet<T>({
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
+  // Pulled while scrolling, it closed with what was typed lost.
+  enableDrag: !askBeforeClose,
   // The sheet ends above the phone's own back / home buttons: without this
   // Done and Add sat behind them on gesture-less phones (seen on the
   // owner's Samsung, 2026-12-07). SafeArea drops to 0 when the keyboard is up.
   builder: (context) => SafeArea(top: false, child: builder(context)),
 );
+
+/// ASK BEFORE A SHEET FULL OF BOXES CLOSES (flow review 47)
+///
+/// Back, the × and a tap outside close the sheet at once when nothing was
+/// typed ([typed] false), and otherwise ask the forms' own question first:
+/// the same as the supplier's New purchase (bug review 40). Its own buttons
+/// (Cancel, Save) close it as before. Open it with
+/// `showInputSheet(askBeforeClose: true)`, so the sheet does not close on
+/// a pull either.
+class AskBeforeClose extends StatefulWidget {
+  const AskBeforeClose({super.key, required this.typed, required this.child});
+
+  /// Something was typed or picked: closing would lose it.
+  final bool Function() typed;
+  final Widget child;
+
+  @override
+  State<AskBeforeClose> createState() => _AskBeforeCloseState();
+}
+
+class _AskBeforeCloseState extends State<AskBeforeClose> {
+  bool _asking = false;
+
+  Future<void> _askToClose() async {
+    final navigator = Navigator.of(context);
+    if (!widget.typed()) {
+      navigator.pop();
+      return;
+    }
+    if (_asking) return;
+    _asking = true;
+    final l10n = context.l10n;
+    final sure = await confirmSheet(
+      context,
+      title: l10n.discardChangesTitle,
+      body: l10n.discardChangesBody,
+      yes: l10n.discardChangesYes,
+      no: l10n.keepEditing,
+      yesKey: const Key('discard-confirm'),
+    );
+    _asking = false;
+    if (sure && mounted) navigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _askToClose();
+    },
+    child: widget.child,
+  );
+}
 
 /// The inside of an input sheet: a title, the fields, the buttons.
 ///

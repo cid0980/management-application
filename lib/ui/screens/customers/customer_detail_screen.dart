@@ -497,6 +497,7 @@ class _Wallet extends StatelessWidget {
     final l10n = context.l10n;
     final picked = await showInputSheet<(List<WalletMove>, String)>(
       context: context,
+      askBeforeClose: true,
       builder: (_) =>
           _WalletMoveDialog(kind: kind, balance: customer.walletBalance),
     );
@@ -592,8 +593,19 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
     super.dispose();
   }
 
+  bool get _typed =>
+      [
+        _amount,
+        _reason,
+        _pay.cash,
+        _pay.upi,
+      ].any((c) => c.text.trim().isNotEmpty);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AskBeforeClose(typed: () => _typed, child: _sheet(context));
+
+  Widget _sheet(BuildContext context) {
     return InputSheet(
       title: Text(
         widget.kind == WalletMoveKind.credit

@@ -23,6 +23,9 @@ import 'shop_ui.dart';
 ///
 /// What it gives back: one payment, or the cash part and the UPI part of a
 /// split, each as [MoneyTaken]. Null when closed.
+///
+/// Open it with `showInputSheet(askBeforeClose: true)`: it asks before it
+/// closes with something typed (flow review 47).
 class MoneySheet extends StatefulWidget {
   const MoneySheet({
     super.key,
@@ -123,6 +126,11 @@ class _MoneySheetState extends State<MoneySheet> {
     super.dispose();
   }
 
+  bool get _typed =>
+      _amount.text.trim().isNotEmpty ||
+      _pay.cash.text.trim().isNotEmpty ||
+      _pay.upi.text.trim().isNotEmpty;
+
   void _save() {
     final amount = _pay.amountFrom(_amount);
     final problem = widget.check(amount);
@@ -172,75 +180,78 @@ class _MoneySheetState extends State<MoneySheet> {
       ),
     );
     final chargeOf = widget.chargeOf;
-    return InputSheet(
-      title: Text(widget.title),
-      subtitle: widget.subtitle,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (widget.intro case final intro?) ...[
-            Text(intro),
-            const SizedBox(height: 12),
+    return AskBeforeClose(
+      typed: () => _typed,
+      child: InputSheet(
+        title: Text(widget.title),
+        subtitle: widget.subtitle,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.intro case final intro?) ...[
+              Text(intro),
+              const SizedBox(height: 12),
+            ],
+            PayRow(
+              name: widget.name,
+              choice: _pay,
+              amount: _amount,
+              amountBox: owed != null && owed > 0
+                  ? AmountWithAll(
+                      amount: owed,
+                      controller: _amount,
+                      allKey: Key('${widget.name}-fill'),
+                      onFilled: () => setState(() => _error = null),
+                      field: field,
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: field,
+                    ),
+              split: widget.split,
+              keyOf: widget.keyOf,
+              rowKey: widget.rowKey,
+              settings: widget.settings,
+              cardCharge: widget.cardCharge,
+              chargeOf: chargeOf == null
+                  ? null
+                  : (pct) => chargeOf(_pay.amountFrom(_amount), pct),
+              error: _methodError,
+              amountError: _error,
+              leftOf: owed == null
+                  ? null
+                  : widget.moneyOut
+                  ? stillToPay(context, owed)
+                  : staysDue(context, owed),
+              onChanged: () => setState(() {
+                _error = null;
+                _methodError = null;
+              }),
+            ),
           ],
-          PayRow(
-            name: widget.name,
-            choice: _pay,
-            amount: _amount,
-            amountBox: owed != null && owed > 0
-                ? AmountWithAll(
-                    amount: owed,
-                    controller: _amount,
-                    allKey: Key('${widget.name}-fill'),
-                    onFilled: () => setState(() => _error = null),
-                    field: field,
-                  )
-                : Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: field,
-                  ),
-            split: widget.split,
-            keyOf: widget.keyOf,
-            rowKey: widget.rowKey,
-            settings: widget.settings,
-            cardCharge: widget.cardCharge,
-            chargeOf: chargeOf == null
-                ? null
-                : (pct) => chargeOf(_pay.amountFrom(_amount), pct),
-            error: _methodError,
-            amountError: _error,
-            leftOf: owed == null
-                ? null
-                : widget.moneyOut
-                ? stillToPay(context, owed)
-                : staysDue(context, owed),
-            onChanged: () => setState(() {
-              _error = null;
-              _methodError = null;
-            }),
-          ),
+        ),
+        actions: [
+          if (widget.cancel)
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(context.l10n.cancel),
+            ),
+          if (widget.confirmIcon case final icon?)
+            FilledButton.icon(
+              key: widget.confirmKey ?? Key('${widget.name}-confirm'),
+              onPressed: _save,
+              icon: Icon(icon),
+              label: Text(widget.confirm),
+            )
+          else
+            FilledButton(
+              key: widget.confirmKey ?? Key('${widget.name}-confirm'),
+              onPressed: _save,
+              child: Text(widget.confirm),
+            ),
         ],
       ),
-      actions: [
-        if (widget.cancel)
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.l10n.cancel),
-          ),
-        if (widget.confirmIcon case final icon?)
-          FilledButton.icon(
-            key: widget.confirmKey ?? Key('${widget.name}-confirm'),
-            onPressed: _save,
-            icon: Icon(icon),
-            label: Text(widget.confirm),
-          )
-        else
-          FilledButton(
-            key: widget.confirmKey ?? Key('${widget.name}-confirm'),
-            onPressed: _save,
-            child: Text(widget.confirm),
-          ),
-      ],
     );
   }
 }

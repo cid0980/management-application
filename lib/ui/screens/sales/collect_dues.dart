@@ -60,6 +60,7 @@ Future<void> collectOldestFirst(
   final settings = shopSettingsOf(context);
   final picked = await showInputSheet<List<MoneyTaken>>(
     context: context,
+    askBeforeClose: true,
     builder: (_) => CollectAllSheet(
       owed: owed,
       settings: settings,

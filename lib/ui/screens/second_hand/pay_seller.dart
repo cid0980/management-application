@@ -27,6 +27,7 @@ Future<void> paySeller(BuildContext context, SecondHandDevice device) async {
   final repo = context.read<SecondHandRepository>();
   final paid = await showInputSheet<List<MoneyTaken>>(
     context: context,
+    askBeforeClose: true,
     builder: (_) => PaySellerSheet(owed: device.owedToSeller),
   );
   if (paid == null || paid.isEmpty || !context.mounted) return;
