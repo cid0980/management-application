@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -102,7 +103,9 @@ AssistantData readAssistant(
 }) {
   final auth = _watch<AuthState>(context);
   if (auth == null) return AssistantData.empty;
-  final isAdmin = auth.isAdmin;
+  // Money messages (dues, what the shop owes, prices to set) follow the
+  // "Money on Home" switch; pay and rewards their own switches.
+  final isAdmin = auth.can(Perm.homeMoney);
   final l10n = context.l10n;
   final now = DateTime.now();
 
@@ -114,7 +117,9 @@ AssistantData readAssistant(
   final products = _watch<ProductRepository>(context);
   final expenses = _watch<ExpenseRepository>(context);
   final attendance = _watch<AttendanceRepository>(context);
-  final salary = isAdmin ? _watch<SalaryRepository>(context) : null;
+  final salary = auth.can(Perm.salary)
+      ? _watch<SalaryRepository>(context)
+      : null;
   final settings = shopSettingsOf(context);
 
   // A list that could not be read is said, never counted as nothing.
@@ -183,7 +188,7 @@ AssistantData readAssistant(
   // page's own wallets).
   var rewards = const <RewardWallet>[];
   final rates = settings?.ratingRewards ?? const [];
-  final ratings = isAdmin && rates.any((r) => r.anything)
+  final ratings = auth.can(Perm.ratings) && rates.any((r) => r.anything)
       ? _watch<RatingRepository>(context)
       : null;
   if (ratings != null && ratings.error == null) {

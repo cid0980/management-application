@@ -66,6 +66,67 @@ service cloud.firestore {
       return isMember(shopId) && get(memberPath(shopId)).data.role == 'admin';
     }
 
+    // ---- role switches (owner, 2026-12-28) -----------------------------
+    //
+    // What each role may do is the owner's to switch on and off, in
+    // shops/{shopId}/roles/current: one map per role ('admin', 'staff',
+    // 'technician'), keyed by the switch's name. A key not there is its start
+    // value: everything for admin, and for staff and technician the lists
+    // below, which must match kStaffStart and kTechnicianStart in
+    // lib/domain/shops/permissions.dart. The owner is never switched.
+
+    function rolesPath(shopId) {
+      return /databases/$(database)/documents/shops/$(shopId)/roles/current;
+    }
+
+    function staffStart() {
+      return {'billMake': true, 'billDiscount': true, 'repairTake': true,
+              'phoneBuy': true, 'productEdit': true, 'expenseAdd': true,
+              'labels': true};
+    }
+
+    function techStart() {
+      return {'repairTake': true, 'expenseAdd': true, 'labels': true};
+    }
+
+    // The shop's owner: the member marked so, or the uid the shop names.
+    function isOwnerOf(shopId) {
+      return isMember(shopId)
+        && (get(memberPath(shopId)).data.get('isOwner', false) == true
+            || get(/databases/$(database)/documents/shops/$(shopId))
+                 .data.get('ownerUid', '') == request.auth.uid);
+    }
+
+    function switchOn(shopId, role, key) {
+      let saved = exists(rolesPath(shopId))
+        ? get(rolesPath(shopId)).data.get(role, {})
+        : {};
+      return role == 'admin'
+        ? saved.get(key, true) == true
+        : role == 'technician'
+          ? saved.get(key, techStart().get(key, false)) == true
+          : saved.get(key, staffStart().get(key, false)) == true;
+    }
+
+    // Whether the signed-in person may do [key] in this shop. Any role word
+    // the app does not know reads as staff, the least (roleFrom).
+    function can(shopId, key) {
+      return isMember(shopId)
+        && (isOwnerOf(shopId)
+            || switchOn(shopId,
+                 get(memberPath(shopId)).data.get('role', 'staff'), key));
+    }
+
+    // Adding, changing or removing a person [data] (their member record or
+    // invite as it is or will be): with the "Add or remove people" switch,
+    // never the owner, and an admin only by the owner or an admin.
+    function managesPerson(shopId, data) {
+      return isOwnerOf(shopId)
+        || (can(shopId, 'staffManage')
+            && data.get('isOwner', false) != true
+            && (data.get('role', 'staff') != 'admin' || isAdminOf(shopId)));
+    }
+
     function invitePath() {
       return /databases/$(database)/documents/invites/$(myEmail());
     }
@@ -102,7 +163,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid;
 
-      allow update: if isAdminOf(shopId);
+      allow update: if can(shopId, 'settings');
 
       // No delete. A shop holds the only copy of a business's records, and an
       // accidental or malicious delete is not something the app should be
@@ -128,7 +189,7 @@ service cloud.firestore {
         // rules test caught what that meant: any signed-in person could write
         // themselves into ANY existing shop by setting isOwner, and then read
         // everything in it. Tenant isolation rests on this one condition.
-        allow create: if isAdminOf(shopId)
+        allow create: if managesPerson(shopId, request.resource.data)
           || (signedIn()
               && uid == request.auth.uid
               && request.resource.data.isOwner == true
@@ -138,7 +199,8 @@ service cloud.firestore {
 
         // An admin changes anything; a person may change only their own
         // name (written after sign-up, report 2 #6) — never their role.
-        allow update: if isAdminOf(shopId)
+        allow update: if (managesPerson(shopId, resource.data)
+              && managesPerson(shopId, request.resource.data))
           || (signedIn()
               && uid == request.auth.uid
               && request.resource.data.diff(resource.data).affectedKeys()
@@ -150,7 +212,7 @@ service cloud.firestore {
         // how deleting your own account works (a Google Play requirement).
         // The app refuses it for the last admin of a shop with other people
         // in it — see leaveBlockFor in membership.dart.
-        allow delete: if isAdminOf(shopId)
+        allow delete: if managesPerson(shopId, resource.data)
           || (signedIn() && uid == request.auth.uid);
       }
 
@@ -159,9 +221,10 @@ service cloud.firestore {
       // removes them does; only an admin reads or changes it afterwards, so
       // the owner can still open a former person's month and pay.
       match /formerMembers/{uid} {
-        allow read, delete: if isAdminOf(shopId);
+        allow read, delete: if can(shopId, 'staffManage')
+          || can(shopId, 'salary') || can(shopId, 'attendanceAll');
         // Written again if the same person joins and leaves a second time.
-        allow create, update: if isAdminOf(shopId)
+        allow create, update: if can(shopId, 'staffManage')
           || (signedIn() && uid == request.auth.uid && isMember(shopId)
               && request.resource.data.keys().hasOnly(
                    ['name', 'email', 'role', 'leftAt', 'joinedAt']));
@@ -170,7 +233,8 @@ service cloud.firestore {
       // The shop's own view of who it has invited.
       match /invites/{email} {
         allow read: if isMember(shopId);
-        allow write: if isAdminOf(shopId);
+        allow create, update: if managesPerson(shopId, request.resource.data);
+        allow delete: if can(shopId, 'staffManage');
         // The invited person clears the shop's copy once they have joined.
         allow delete: if signedIn() && email == myEmail();
       }
@@ -187,16 +251,16 @@ service cloud.firestore {
         allow read: if isMember(shopId);
         allow create: if isMember(shopId)
           && !('link' in request.resource.data);
-        allow update: if isAdminOf(shopId)
+        allow update: if can(shopId, 'expenseEdit')
           && !('link' in request.resource.data);
-        allow delete: if isAdminOf(shopId);
+        allow delete: if can(shopId, 'expenseEdit');
       }
 
       // What the shop bought from suppliers and still owes them: the owner's
       // alone, to read and to write. Listed in the catch-all's exclusions as
       // well (Firestore ORs matches).
       match /supplierPurchases/{id} {
-        allow read, write: if isAdminOf(shopId);
+        allow read, write: if can(shopId, 'suppliers');
       }
 
       // The phones that get push notifications (functions/): one document per
@@ -230,7 +294,7 @@ service cloud.firestore {
       // staff member can read what a colleague is paid. Listed in the
       // catch-all's exclusions as well (Firestore ORs matches).
       match /payrollExpenses/{id} {
-        allow read, write: if isAdminOf(shopId);
+        allow read, write: if can(shopId, 'salary');
       }
 
       // Rating rewards paid to staff (owner, 2026-12-22): the owner's alone,
@@ -238,7 +302,7 @@ service cloud.firestore {
       // payout also writes a "Staff reward" expense in payrollExpenses.
       // Listed in the catch-all's exclusions as well.
       match /ratingRewardPayouts/{id} {
-        allow read, write: if isAdminOf(shopId);
+        allow read, write: if can(shopId, 'ratings');
         // A staff member reads their own payouts and nobody else's, for the
         // "to collect" figure on their My day card (owner, 2026-12-22). A
         // list must ask for their own staffKey, or it is refused.
@@ -272,8 +336,13 @@ service cloud.firestore {
                               'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus',
                               'ratingRewardPayouts']);
         allow create, update: if isMember(shopId)
+          // Cancelling a finished bill gives money back: its own switch.
+          && !(collection == 'sales' && resource != null
+               && resource.data.get('status', '') == 'completed'
+               && request.resource.data.get('status', '') == 'cancelled'
+               && !can(shopId, 'billCancel'))
           && !(collection in ['members', 'invites', 'expenses', 'usage',
-                              'settings',
+                              'settings', 'roles',
                               'attendanceRules', 'punches', 'punchRequests',
                               'payRates', 'salaryAdvances', 'salaryMonths',
                               'payrollExpenses', 'formerMembers',
@@ -285,9 +354,10 @@ service cloud.firestore {
         // history stays. So a staff member cannot remove one through the
         // database either (a task is deleted by an admin only). The same
         // exclusions as above.
-        allow delete: if isAdminOf(shopId)
+        allow delete: if (can(shopId, 'deleteRecords')
+              || (collection == 'tasks' && can(shopId, 'tasksGive')))
           && !(collection in ['members', 'invites', 'expenses', 'usage',
-                              'settings',
+                              'settings', 'roles',
                               'attendanceRules', 'punches', 'punchRequests',
                               'payRates', 'salaryAdvances', 'salaryMonths',
                               'payrollExpenses', 'formerMembers',
@@ -301,8 +371,15 @@ service cloud.firestore {
       // the warranty, the checklist, the language. Checked on the write
       // itself, so a phone that still shows Settings to somebody just made
       // staff cannot save them (bug report 3, #1).
+      // The role switches: every member reads them (each phone shows what
+      // its role may do), only the owner changes them.
+      match /roles/{doc} {
+        allow read: if isMember(shopId);
+        allow write: if doc == 'current' && isOwnerOf(shopId);
+      }
+
       match /settings/{doc} {
-        allow write: if (isAdminOf(shopId)
+        allow write: if (can(shopId, 'settings')
             || (isMember(shopId)
                 && !(resource == null
                      ? request.resource.data.keys().toSet()
@@ -328,20 +405,21 @@ service cloud.firestore {
       match /attendanceRules/{doc} {
         allow read: if isMember(shopId);
         // The owner can always switch it back on.
-        allow write: if isAdminOf(shopId);
+        allow write: if can(shopId, 'settings')
+          || can(shopId, 'attendanceAll');
       }
 
       // A punch: staff write only their own, only now (server time), only
       // as a plain punch, and never change or remove it. The owner marks one
       // by hand and voids a wrong one (an update); nobody deletes.
       match /punches/{id} {
-        allow read: if isAdminOf(shopId)
+        allow read: if can(shopId, 'attendanceAll')
           || (isMember(shopId) && resource.data.uid == request.auth.uid);
         allow create: if attendanceOn(shopId) && isMember(shopId)
           && request.resource.data.kind in ['in', 'out']
           // The owner's hand-made punch: never a time that has not come
           // (fix prompt 108, A3; two minutes for a phone clock ahead).
-          && ((isAdminOf(shopId)
+          && ((can(shopId, 'attendanceAll')
                && request.resource.data.at is timestamp
                && request.resource.data.at
                     <= request.time + duration.value(2, 'm'))
@@ -354,14 +432,14 @@ service cloud.firestore {
                        'uid', 'kind', 'at', 'source', 'by', 'lat', 'lng',
                        'accuracyM', 'distanceM', 'outsideShop', 'note',
                        'void'])));
-        allow update: if isAdminOf(shopId) && attendanceOn(shopId);
+        allow update: if can(shopId, 'attendanceAll') && attendanceOn(shopId);
         allow delete: if false;
       }
 
       // What the owner approves: an offline or forgotten punch, a refused
       // location. Staff ask for themselves only; the owner decides.
       match /punchRequests/{id} {
-        allow read: if isAdminOf(shopId)
+        allow read: if can(shopId, 'attendanceAll')
           || (isMember(shopId) && resource.data.uid == request.auth.uid);
         allow create: if attendanceOn(shopId) && isMember(shopId)
           && request.resource.data.uid == request.auth.uid
@@ -375,7 +453,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly([
                'uid', 'kind', 'claimedAt', 'reason', 'note', 'createdAt',
                'status', 'name']);
-        allow update: if isAdminOf(shopId) && attendanceOn(shopId);
+        allow update: if can(shopId, 'attendanceAll') && attendanceOn(shopId);
         allow delete: if false;
       }
 
@@ -389,11 +467,11 @@ service cloud.firestore {
       // have none, and then clear it. Anything else about pay stays the
       // owner's.
       match /payRates/{uid} {
-        allow read: if isAdminOf(shopId)
+        allow read: if can(shopId, 'salary')
           || (isMember(shopId) && uid == request.auth.uid)
           || (isMember(shopId) && myEmail() != ''
               && uid == 'invite:' + myEmail());
-        allow write: if isAdminOf(shopId) && attendanceOn(shopId);
+        allow write: if can(shopId, 'salary') && attendanceOn(shopId);
         allow create: if attendanceOn(shopId) && isMember(shopId)
           && uid == request.auth.uid
           && myEmail() != ''
@@ -404,14 +482,14 @@ service cloud.firestore {
           && uid == 'invite:' + myEmail();
       }
       match /salaryAdvances/{id} {
-        allow read: if isAdminOf(shopId)
+        allow read: if can(shopId, 'salary')
           || (isMember(shopId) && resource.data.uid == request.auth.uid);
-        allow write: if isAdminOf(shopId) && attendanceOn(shopId);
+        allow write: if can(shopId, 'salary') && attendanceOn(shopId);
       }
       match /salaryMonths/{id} {
-        allow read: if isAdminOf(shopId)
+        allow read: if can(shopId, 'salary')
           || (isMember(shopId) && resource.data.uid == request.auth.uid);
-        allow write: if isAdminOf(shopId) && attendanceOn(shopId);
+        allow write: if can(shopId, 'salary') && attendanceOn(shopId);
       }
 
       // PHOTOS USED THIS MONTH (shop_photos.dart, storage.rules).
@@ -477,7 +555,7 @@ service cloud.firestore {
       allow delete: if signedIn()
         && (uid == request.auth.uid
             || (resource.data.shopId is string
-                && isAdminOf(resource.data.shopId)));
+                && can(resource.data.shopId, 'staffManage')));
     }
 
     // Pending invites, keyed by email.
@@ -493,10 +571,10 @@ service cloud.firestore {
       allow delete: if signedIn()
         && (email == myEmail()
             || (resource.data.shopId is string
-                && isAdminOf(resource.data.shopId)));
+                && can(resource.data.shopId, 'staffManage')));
       allow create, update: if signedIn()
         && request.resource.data.shopId is string
-        && isAdminOf(request.resource.data.shopId);
+        && managesPerson(request.resource.data.shopId, request.resource.data);
       allow list: if false;
     }
 
@@ -597,7 +675,7 @@ service cloud.firestore {
         && request.resource.data.ratedAt == request.time;
 
       allow delete: if resource.data.shopId is string
-        && isAdminOf(resource.data.shopId);
+        && can(resource.data.shopId, 'ratings');
     }
   }
 }

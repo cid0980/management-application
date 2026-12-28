@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:go_router/go_router.dart';
 
@@ -277,12 +278,14 @@ class CustomerDetailScreen extends StatelessWidget {
               initialName: customer.name,
             ),
           ),
+          if (canDo(context, Perm.wallet))
           MoreAction(
             key: 'wallet-add',
             icon: SolarIconsOutline.card,
             label: context.l10n.addCredit,
             onTap: () => _Wallet.move(context, customer, WalletMoveKind.credit),
           ),
+          if (canDo(context, Perm.wallet))
           MoreAction(
             key: 'wallet-spend',
             icon: SolarIconsOutline.wallet,
@@ -321,7 +324,7 @@ class CustomerDetailScreen extends StatelessWidget {
 
 bool _isAdmin(BuildContext context) {
   try {
-    return context.read<AuthState>().isAdmin;
+    return context.read<AuthState>().can(Perm.deleteRecords);
   } on ProviderNotFoundException {
     return false;
   }
@@ -511,7 +514,7 @@ class _Wallet extends StatelessWidget {
         ),
         ExpenseActor(
           uid: auth?.user?.uid ?? '',
-          isAdmin: auth?.isAdmin ?? false,
+          isAdmin: auth?.can(Perm.expenseEdit) ?? false,
           name: auth?.user?.label ?? '',
         ),
       );

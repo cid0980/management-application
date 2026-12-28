@@ -1,3 +1,5 @@
+import '../../widgets/margins.dart';
+import '../../../domain/shops/permissions.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
@@ -79,7 +81,7 @@ class SaleDetailScreen extends StatelessWidget {
       );
     }
 
-    final isAdmin = context.watch<AuthState>().isAdmin;
+    final isAdmin = context.watch<AuthState>().can(Perm.collectDue);
     final totals = sale.totals;
 
     return Scaffold(
@@ -270,7 +272,10 @@ class _Actions extends StatelessWidget {
               label: l10n.printInvoice,
               onTap: print,
             ),
-          if (sale.status != SaleStatus.cancelled)
+          // A finished bill is cancelled only with its role switch; a draft
+          // by anyone who makes bills.
+          if (sale.status != SaleStatus.cancelled &&
+              (!sale.completed || canDo(context, Perm.billCancel)))
             MoreAction(
               key: 'more-cancel-bill',
               icon: SolarIconsOutline.undoLeft,

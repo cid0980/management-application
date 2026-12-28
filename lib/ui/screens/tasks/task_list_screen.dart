@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -80,7 +81,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
     // "My Tasks" means mine.
     final actor = TaskActor(
       uid: user?.uid ?? '',
-      isAdmin: widget.manage && auth.isAdmin,
+      isAdmin: widget.manage && auth.can(Perm.tasksGive),
     );
 
     // Read once per build, so every count and row agrees what day it is.
@@ -192,7 +193,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
       // (ShellPlusScope); its own stood over the + and the last job's Done
       // (owner, 2026-12-22).
       floatingActionButton:
-          widget.manage && auth.isAdmin && !ShellPlusScope.covers(context)
+          widget.manage && auth.can(Perm.tasksGive) && !ShellPlusScope.covers(context)
           ? FloatingActionButton.extended(
               key: const Key('tasks-new'),
               heroTag: 'task-new',

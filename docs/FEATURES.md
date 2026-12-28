@@ -35,18 +35,34 @@ make bills, keep stock, and see the money.
 
 ## 2. Who can see what
 
-There are two kinds of people: **Admin** (the owner) and **Staff**.
+There are four roles (owner, 28 December 2026): **Owner**, **Admin**,
+**Staff** and **Technician**. The owner can do everything, always. For the
+other three the owner turns each of 31 permissions on or off: More > Staff,
+the "Who can do what" card, tap a role. Only the owner opens the switches.
 
-| Page | Who |
+- **Admin** starts with everything on, as before.
+- **Staff** starts as before: bills, discounts, repairs, buying phones,
+  products, expenses, Labels. "See cost and profit" starts as the old
+  Settings switch "Staff can see cost and profit", which is gone from
+  Settings. Cancelling a finished bill and the customer wallet start off.
+- **Technician** (new): repairs, adding expenses, Labels.
+
+The switches are kept in `shops/{shop}/roles/current`
+(`lib/domain/shops/permissions.dart`). `firestore.rules` checks the same
+switches for: shop details and Settings, people and invites, expenses (change
+and delete), suppliers, salary, attendance, ratings, deleting records,
+deleting tasks and cancelling a finished bill. The rest are checked on the
+phone only, as before. Cost prices are still inside bills and phones, so the
+database cannot hide them yet (flow review F11).
+
+| Page | Switch |
 |---|---|
-| Home, Mobiles, Repairs, Sales | Everyone |
-| Customers, Products, Enquiries, Due payments, Expenses, Scanner, Labels | Everyone |
-| Attendance | Everyone, when the shop has turned it on |
-| My Tasks, Label printer | Staff |
-| Reports, Suppliers, Outside labour, Owed to sellers | Admin only |
-| Staff, Ratings, Tasks, Settings, Import contacts | Admin only |
-
-The owner can choose if staff see cost prices and profit. It is off at first.
+| Home, Mobiles, Repairs, Sales, Customers, Enquiries, Due payments, Expenses, Scanner | Everyone |
+| Labels | Labels |
+| Reports, Suppliers, Outside labour, Owed to sellers | Their own switches |
+| Staff | Add or remove people |
+| Ratings, Tasks, Settings, Import contacts | Their own switches |
+| My Tasks, My wallet, Label printer | Whoever does not have Give tasks, Ratings or Settings |
 
 ---
 

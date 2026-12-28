@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../app/auth_state.dart';
@@ -55,6 +56,8 @@ import '../../widgets/bar_safe_area.dart';
 /// came from. A count typed into a form has no history behind it, and "the
 /// system says three and I counted five" then has no answer.
 Future<void> openProductSheet(BuildContext context, {Product? existing}) async {
+  // Adding and editing products is a role switch (permissions.dart).
+  if (!mayOrSay(context, Perm.productEdit)) return;
   final repo = context.read<ProductRepository>();
   final settings = context.read<SettingsRepository>();
   final drafts = context.read<DraftStore>();

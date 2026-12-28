@@ -22129,6 +22129,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move down'**
   String get stkNudgeDown;
+  /// No description provided for @roleTechnician.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician'**
+  String get roleTechnician;
+
+  /// No description provided for @staffRoleTechnicianShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician: takes and updates repairs, adds expenses and reprints stickers.'**
+  String get staffRoleTechnicianShort;
+
+  /// No description provided for @makeTechnicianBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will work on repairs only. You choose what else they can do under Who can do what.'**
+  String get makeTechnicianBody;
+
+  /// No description provided for @rolesOwnerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Can do everything. This can't be changed.'**
+  String get rolesOwnerLine;
+
+  /// No description provided for @rolesCountOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} on'**
+  String rolesCountOn(String count, String total);
+
+  /// No description provided for @rolesPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} can'**
+  String rolesPageTitle(String role);
+
+  /// No description provided for @rolesOnlyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner can change these.'**
+  String get rolesOnlyOwner;
+
+  /// No description provided for @rolesReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to start'**
+  String get rolesReset;
+
+  /// No description provided for @rolesResetAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Put every switch for {role} back to how it started?'**
+  String rolesResetAsk(String role);
+
+  /// No description provided for @permNotForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role can't do this. Ask the owner.'**
+  String get permNotForYou;
+
+  /// No description provided for @permGroupSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales & bills'**
+  String get permGroupSales;
+
+  /// No description provided for @permGroupRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs'**
+  String get permGroupRepairs;
+
+  /// No description provided for @permGroupMobiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobiles'**
+  String get permGroupMobiles;
+
+  /// No description provided for @permGroupStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get permGroupStock;
+
+  /// No description provided for @permGroupMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get permGroupMoney;
+
+  /// No description provided for @permGroupStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get permGroupStaff;
+
+  /// No description provided for @permGroupSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get permGroupSettings;
+
+  /// No description provided for @permBillMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make bills'**
+  String get permBillMake;
+
+  /// No description provided for @permBillMakeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new bill and finish it.'**
+  String get permBillMakeHelp;
+
+  /// No description provided for @permBillDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a discount'**
+  String get permBillDiscount;
+
+  /// No description provided for @permBillDiscountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take money off a bill or a line.'**
+  String get permBillDiscountHelp;
+
+  /// No description provided for @permBillCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel a finished bill'**
+  String get permBillCancel;
+
+  /// No description provided for @permBillCancelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives money back, and phones go back to stock.'**
+  String get permBillCancelHelp;
+
+  /// No description provided for @permCollectDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect due money'**
+  String get permCollectDue;
+
+  /// No description provided for @permCollectDueHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the money still owed on a bill or a repair.'**
+  String get permCollectDueHelp;
+
+  /// No description provided for @permFinanceReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark finance money received'**
+  String get permFinanceReceived;
+
+  /// No description provided for @permFinanceReceivedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the finance company has paid its share.'**
+  String get permFinanceReceivedHelp;
+
+  /// No description provided for @permWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and spend wallet money'**
+  String get permWallet;
+
+  /// No description provided for @permWalletHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add credit or spend from a customer's wallet, on the customer page.'**
+  String get permWalletHelp;
+
+  /// No description provided for @permRepairTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take and update repairs'**
+  String get permRepairTake;
+
+  /// No description provided for @permRepairTakeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Make repair jobs, change their status and hand them back.'**
+  String get permRepairTakeHelp;
+
+  /// No description provided for @permRepairTechnician.
+  ///
+  /// In en, this message translates to:
+  /// **'Change who does a job'**
+  String get permRepairTechnician;
+
+  /// No description provided for @permRepairTechnicianHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another person or outside labour for a repair.'**
+  String get permRepairTechnicianHelp;
+
+  /// No description provided for @permRepairBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Move a job back to Received'**
+  String get permRepairBack;
+
+  /// No description provided for @permRepairBackHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Put a repair back to the first step.'**
+  String get permRepairBackHelp;
+
+  /// No description provided for @permRepairCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Change costs after hand-over'**
+  String get permRepairCosts;
+
+  /// No description provided for @permRepairCostsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix a repair's parts and labour costs at any time.'**
+  String get permRepairCostsHelp;
+
+  /// No description provided for @permPhoneBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy phones'**
+  String get permPhoneBuy;
+
+  /// No description provided for @permPhoneBuyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy a second-hand phone from a customer.'**
+  String get permPhoneBuyHelp;
+
+  /// No description provided for @permPhonePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a phone's selling price'**
+  String get permPhonePrice;
+
+  /// No description provided for @permPhonePriceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide what a second-hand phone sells for.'**
+  String get permPhonePriceHelp;
+
+  /// No description provided for @permSellersPay.
+  ///
+  /// In en, this message translates to:
+  /// **'See and pay what sellers are owed'**
+  String get permSellersPay;
+
+  /// No description provided for @permSellersPayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to sellers, and paying a seller from a phone's page.'**
+  String get permSellersPayHelp;
+
+  /// No description provided for @permProductEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and edit products'**
+  String get permProductEdit;
+
+  /// No description provided for @permProductEditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a product and change its details.'**
+  String get permProductEditHelp;
+
+  /// No description provided for @permStockInCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock in with cost'**
+  String get permStockInCost;
+
+  /// No description provided for @permStockInCostHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stock with what it cost and what was paid to the supplier.'**
+  String get permStockInCostHelp;
+
+  /// No description provided for @permSuppliersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Suppliers: what was bought and what is owed to them.'**
+  String get permSuppliersHelp;
+
+  /// No description provided for @permDeleteRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete or hide products and customers'**
+  String get permDeleteRecords;
+
+  /// No description provided for @permDeleteRecordsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a product or a customer off the lists.'**
+  String get permDeleteRecordsHelp;
+
+  /// No description provided for @permImportContactsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring customers in from the phone's contacts.'**
+  String get permImportContactsHelp;
+
+  /// No description provided for @permSeeCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'See cost and profit'**
+  String get permSeeCosts;
+
+  /// No description provided for @permSeeCostsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what the shop paid and what it makes.'**
+  String get permSeeCostsHelp;
+
+  /// No description provided for @permExpenseAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expenses'**
+  String get permExpenseAdd;
+
+  /// No description provided for @permExpenseAddHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down money spent.'**
+  String get permExpenseAddHelp;
+
+  /// No description provided for @permExpenseEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change or delete expenses'**
+  String get permExpenseEdit;
+
+  /// No description provided for @permExpenseEditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Change or delete an expense after it is saved.'**
+  String get permExpenseEditHelp;
+
+  /// No description provided for @permOutsideLabourHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Outside labour and pay outside workers.'**
+  String get permOutsideLabourHelp;
+
+  /// No description provided for @permReportsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Reports: takings, profit and exports.'**
+  String get permReportsHelp;
+
+  /// No description provided for @permHomeMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money on Home'**
+  String get permHomeMoney;
+
+  /// No description provided for @permHomeMoneyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Due payments, pending bills and what the shop owes, on Home and in the helper.'**
+  String get permHomeMoneyHelp;
+
+  /// No description provided for @permAttendanceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone's attendance'**
+  String get permAttendanceAll;
+
+  /// No description provided for @permAttendanceAllHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'See everyone's attendance, mark leave and add punches.'**
+  String get permAttendanceAllHelp;
+
+  /// No description provided for @permSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay salary'**
+  String get permSalary;
+
+  /// No description provided for @permSalaryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set pay, give an advance and pay a month.'**
+  String get permSalaryHelp;
+
+  /// No description provided for @permRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings and rewards'**
+  String get permRatings;
+
+  /// No description provided for @permRatingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Ratings and pay rating rewards.'**
+  String get permRatingsHelp;
+
+  /// No description provided for @permTasksGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Give tasks'**
+  String get permTasksGive;
+
+  /// No description provided for @permTasksGiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Write tasks and give them to people.'**
+  String get permTasksGiveHelp;
+
+  /// No description provided for @permStaffManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or remove people'**
+  String get permStaffManage;
+
+  /// No description provided for @permStaffManageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Staff: invite people, remove them and change their role. Only the owner or an admin makes someone an admin.'**
+  String get permStaffManageHelp;
+
+  /// No description provided for @permSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings: shop details, language, discounts, points, card charge, printer.'**
+  String get permSettingsHelp;
+
+  /// No description provided for @permLabelsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Labels and reprint stickers.'**
+  String get permLabelsHelp;
+
 }
 
 class _AppLocalizationsDelegate

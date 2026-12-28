@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -105,7 +106,7 @@ class _SalaryCardState extends State<SalaryCard> {
     final a = context.read<AuthState>();
     return ExpenseActor(
       uid: a.user?.uid ?? '',
-      isAdmin: a.isAdmin,
+      isAdmin: a.can(Perm.salary),
       name: a.user?.label ?? '',
     );
   }
@@ -113,7 +114,7 @@ class _SalaryCardState extends State<SalaryCard> {
   @override
   Widget build(BuildContext context) {
     final repo = context.watch<SalaryRepository>();
-    final isAdmin = context.watch<AuthState>().isAdmin;
+    final isAdmin = context.watch<AuthState>().can(Perm.salary);
     final l10n = context.l10n;
     final theme = Theme.of(context);
     // Pay that could not be read is said, not shown as "no pay set yet": the

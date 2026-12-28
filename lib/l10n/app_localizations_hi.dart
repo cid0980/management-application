@@ -12973,4 +12973,229 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stkNudgeDown => 'नीचे ले जाएँ';
+
+  @override
+  String get roleTechnician => 'टेक्नीशियन';
+
+  @override
+  String get staffRoleTechnicianShort => 'टेक्नीशियन: रिपेयर ले और बदल सकता है, खर्च जोड़ सकता है, स्टिकर दोबारा छाप सकता है।';
+
+  @override
+  String get makeTechnicianBody => 'वह सिर्फ़ रिपेयर का काम करेगा। और क्या कर सकता है, यह आप ‘कौन क्या कर सकता है’ में चुनें।';
+
+  @override
+  String get rolesOwnerLine => 'सब कुछ कर सकते हैं। इसे बदला नहीं जा सकता।';
+
+  @override
+  String rolesCountOn(String count, String total) {
+    return '$total में से $count चालू';
+  }
+
+  @override
+  String rolesPageTitle(String role) {
+    return '$role क्या कर सकता है';
+  }
+
+  @override
+  String get rolesOnlyOwner => 'इन्हें सिर्फ़ मालिक बदल सकते हैं।';
+
+  @override
+  String get rolesReset => 'शुरुआत जैसा करें';
+
+  @override
+  String rolesResetAsk(String role) {
+    return '$role के सभी स्विच शुरुआत जैसे कर दें?';
+  }
+
+  @override
+  String get permNotForYou => 'आपकी भूमिका यह नहीं कर सकती। मालिक से पूछें।';
+
+  @override
+  String get permGroupSales => 'बिक्री और बिल';
+
+  @override
+  String get permGroupRepairs => 'रिपेयर';
+
+  @override
+  String get permGroupMobiles => 'मोबाइल';
+
+  @override
+  String get permGroupStock => 'स्टॉक';
+
+  @override
+  String get permGroupMoney => 'पैसा';
+
+  @override
+  String get permGroupStaff => 'स्टाफ़';
+
+  @override
+  String get permGroupSettings => 'सेटिंग्स';
+
+  @override
+  String get permBillMake => 'बिल बना सकते हैं';
+
+  @override
+  String get permBillMakeHelp => 'नया बिल बनाकर पूरा कर सकते हैं।';
+
+  @override
+  String get permBillDiscount => 'छूट दे सकते हैं';
+
+  @override
+  String get permBillDiscountHelp => 'बिल या किसी लाइन से पैसे कम कर सकते हैं।';
+
+  @override
+  String get permBillCancel => 'पूरा बिल रद्द कर सकते हैं';
+
+  @override
+  String get permBillCancelHelp => 'पैसे वापस होते हैं, फ़ोन स्टॉक में लौट जाते हैं।';
+
+  @override
+  String get permCollectDue => 'बकाया पैसा ले सकते हैं';
+
+  @override
+  String get permCollectDueHelp => 'बिल या रिपेयर पर बाकी पैसा ले सकते हैं।';
+
+  @override
+  String get permFinanceReceived => 'फ़ाइनेंस का पैसा आया दर्ज कर सकते हैं';
+
+  @override
+  String get permFinanceReceivedHelp => 'फ़ाइनेंस कंपनी ने अपना हिस्सा दे दिया, यह दर्ज करें।';
+
+  @override
+  String get permWallet => 'वॉलेट में पैसा जोड़ें और खर्च करें';
+
+  @override
+  String get permWalletHelp => 'ग्राहक के पेज पर उसके वॉलेट में पैसा जोड़ें या खर्च करें।';
+
+  @override
+  String get permRepairTake => 'रिपेयर ले और बदल सकते हैं';
+
+  @override
+  String get permRepairTakeHelp => 'रिपेयर का काम बनाएँ, उसकी स्थिति बदलें और वापस दें।';
+
+  @override
+  String get permRepairTechnician => 'काम कौन करेगा, बदल सकते हैं';
+
+  @override
+  String get permRepairTechnicianHelp => 'रिपेयर के लिए दूसरा व्यक्ति या बाहर का कारीगर चुनें।';
+
+  @override
+  String get permRepairBack => 'काम को वापस पिछली स्थिति में कर सकते हैं';
+
+  @override
+  String get permRepairBackHelp => 'रिपेयर को पहले कदम पर वापस रखें।';
+
+  @override
+  String get permRepairCosts => 'वापस देने के बाद खर्च बदल सकते हैं';
+
+  @override
+  String get permRepairCostsHelp => 'रिपेयर के पार्ट और मज़दूरी का खर्च कभी भी ठीक करें।';
+
+  @override
+  String get permPhoneBuy => 'फ़ोन ख़रीद सकते हैं';
+
+  @override
+  String get permPhoneBuyHelp => 'ग्राहक से पुराना फ़ोन ख़रीदें।';
+
+  @override
+  String get permPhonePrice => 'फ़ोन का बेचने का दाम तय कर सकते हैं';
+
+  @override
+  String get permPhonePriceHelp => 'पुराना फ़ोन किस दाम पर बिकेगा, यह तय करें।';
+
+  @override
+  String get permSellersPay => 'बेचने वालों का बकाया देखें और दें';
+
+  @override
+  String get permSellersPayHelp => 'बेचने वालों का बकाया, और फ़ोन के पेज से उन्हें पैसे देना।';
+
+  @override
+  String get permProductEdit => 'सामान जोड़ें और बदलें';
+
+  @override
+  String get permProductEditHelp => 'सामान जोड़ें और उसकी जानकारी बदलें।';
+
+  @override
+  String get permStockInCost => 'लागत के साथ स्टॉक जोड़ें';
+
+  @override
+  String get permStockInCostHelp => 'लागत और सप्लायर को दिए पैसे के साथ स्टॉक जोड़ें।';
+
+  @override
+  String get permSuppliersHelp => 'सप्लायर खोलें: क्या ख़रीदा और उनका कितना बाकी है।';
+
+  @override
+  String get permDeleteRecords => 'सामान और ग्राहक हटाएँ या छिपाएँ';
+
+  @override
+  String get permDeleteRecordsHelp => 'सामान या ग्राहक को सूची से हटाएँ।';
+
+  @override
+  String get permImportContactsHelp => 'फ़ोन के कॉन्टैक्ट से ग्राहक लाएँ।';
+
+  @override
+  String get permSeeCosts => 'लागत और मुनाफ़ा देख सकते हैं';
+
+  @override
+  String get permSeeCostsHelp => 'दुकान ने क्या दिया और क्या कमाती है, दिखाएँ।';
+
+  @override
+  String get permExpenseAdd => 'खर्च जोड़ सकते हैं';
+
+  @override
+  String get permExpenseAddHelp => 'ख़र्च हुआ पैसा लिखें।';
+
+  @override
+  String get permExpenseEdit => 'खर्च बदलें या हटाएँ';
+
+  @override
+  String get permExpenseEditHelp => 'सेव होने के बाद खर्च बदलें या हटाएँ।';
+
+  @override
+  String get permOutsideLabourHelp => 'बाहर के कारीगर खोलें और उन्हें पैसे दें।';
+
+  @override
+  String get permReportsHelp => 'रिपोर्ट खोलें: कमाई, मुनाफ़ा और एक्सपोर्ट।';
+
+  @override
+  String get permHomeMoney => 'होम पर पैसा';
+
+  @override
+  String get permHomeMoneyHelp => 'होम और सहायक में बकाया, रुके बिल और दुकान का देना।';
+
+  @override
+  String get permAttendanceAll => 'सबकी हाज़िरी';
+
+  @override
+  String get permAttendanceAllHelp => 'सबकी हाज़िरी देखें, छुट्टी लगाएँ और पंच जोड़ें।';
+
+  @override
+  String get permSalary => 'तनख़्वाह दे सकते हैं';
+
+  @override
+  String get permSalaryHelp => 'तनख़्वाह तय करें, एडवांस दें और महीने का भुगतान करें।';
+
+  @override
+  String get permRatings => 'रेटिंग और इनाम';
+
+  @override
+  String get permRatingsHelp => 'रेटिंग खोलें और रेटिंग इनाम दें।';
+
+  @override
+  String get permTasksGive => 'काम दे सकते हैं';
+
+  @override
+  String get permTasksGiveHelp => 'काम लिखें और लोगों को दें।';
+
+  @override
+  String get permStaffManage => 'लोग जोड़ें या हटाएँ';
+
+  @override
+  String get permStaffManageHelp => 'स्टाफ़ खोलें: लोगों को बुलाएँ, हटाएँ और भूमिका बदलें। किसी को एडमिन सिर्फ़ मालिक या एडमिन बना सकता है।';
+
+  @override
+  String get permSettingsHelp => 'सेटिंग्स खोलें: दुकान की जानकारी, भाषा, छूट, पॉइंट, कार्ड चार्ज, प्रिंटर।';
+
+  @override
+  String get permLabelsHelp => 'लेबल खोलें और स्टिकर दोबारा छापें।';
 }

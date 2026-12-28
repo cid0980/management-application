@@ -408,19 +408,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _MenuGroup(
         title: l10n.setGroupStaff,
         children: [
-          // Margins are the owner's unless they say otherwise.
-          HelpSwitchRow(
-            switchKey: const Key('staff-see-costs'),
-            leading: const SoftIcon(SolarIconsOutline.eye),
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-            title: l10n.staffSeeCostsTitle,
-            help: settings.staffSeeCosts
-                ? l10n.staffSeeCostsOnHint
-                : l10n.staffSeeCostsHint,
-            value: settings.staffSeeCosts,
-            onChanged: (v) =>
-                context.read<SettingsRepository>().setStaffSeeCosts(v),
-          ),
+          // "Staff can see cost and profit" moved to the role switches on
+          // the Staff page, with the rest of who can do what (owner,
+          // 2026-12-28): its value is Staff's start value there.
           // Always here: on by default, the owner switches it off or on
           // on its own page (owner's choice, 1 Dec).
           if (_hasAttendance(context))

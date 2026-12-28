@@ -13,6 +13,7 @@ import '../data/firestore_paths.dart';
 import '../ui/widgets/shop_ui.dart' show SearchMemory;
 import '../domain/attendance/salary.dart' show invitePayId;
 import '../domain/shops/membership.dart';
+import '../domain/shops/permissions.dart';
 
 /// WHO IS SIGNED IN, AND WHICH SHOP THEY ARE IN
 ///
@@ -38,7 +39,14 @@ import '../domain/shops/membership.dart';
 /// reach Firebase: constructed without a [FirebaseAuth], [signInLocally] works
 /// exactly as it did before there was a backend, so every role rule can still
 /// be walked offline.
-enum Role { admin, staff }
+enum Role { admin, staff, technician }
+
+/// The app's role for a stored shop role.
+Role roleOfShop(ShopRole r) => switch (r) {
+  ShopRole.admin => Role.admin,
+  ShopRole.staff => Role.staff,
+  ShopRole.technician => Role.technician,
+};
 
 class ShopUser {
   const ShopUser({
@@ -46,6 +54,7 @@ class ShopUser {
     required this.email,
     required this.name,
     required this.role,
+    this.isOwner = false,
   });
 
   final String uid;
@@ -53,7 +62,17 @@ class ShopUser {
   final String name;
   final Role role;
 
+  /// Created the shop (or took it over). Can do everything; the role
+  /// switches never apply to the owner (permissions.dart).
+  final bool isOwner;
+
   bool get isAdmin => role == Role.admin;
+
+  ShopRole get shopRole => switch (role) {
+    Role.admin => ShopRole.admin,
+    Role.staff => ShopRole.staff,
+    Role.technician => ShopRole.technician,
+  };
 
   /// For the avatar. Two letters at most, and never empty — a user whose
   /// profile has no name still has an email.
@@ -160,7 +179,131 @@ class AuthState extends ChangeNotifier {
   /// the shop goes too.
   StreamSubscription<Object?>? _memberWatch;
 
+  /// The owner's role switches, watched while signed in, so a switch the
+  /// owner changes reaches every phone at once (or when it is next online).
+  StreamSubscription<Object?>? _rolesWatch;
+  RolePermissions _roles = RolePermissions.starting;
+
+  /// Whether this phone has read the switches at all. Until it has, a
+  /// non-owner gets Staff's start values: the least, never a guess upwards.
+  /// Local mode has nothing to read and uses the start values of the role.
+  bool _rolesKnown = false;
+
   ShopUser? get user => _user;
+
+  /// The switches as saved (start values where nothing was saved).
+  RolePermissions get roles => _roles;
+
+  /// Whether the signed-in person may do [p].
+  ///
+  /// The owner always may. Everyone else gets their role's switch. "See cost
+  /// and profit" for Staff reads [staffSeeCosts] (the shop's old Settings
+  /// switch) until the owner sets it on the roles page: ask through
+  /// `canSeeMargins` in margins.dart, which passes it.
+  bool can(Perm p, {bool staffSeeCosts = false}) {
+    final u = _user;
+    // Nobody signed in sees no shop screens (the router); a screen pumped
+    // that way in a test is staff, as `isAdmin` false always meant.
+    if (u == null) {
+      return RolePermissions.starting.allows(
+        ShopRole.staff,
+        p,
+        staffSeeCosts: staffSeeCosts,
+      );
+    }
+    if (u.isOwner) return true;
+    final known = _rolesKnown || isLocal;
+    final role = known ? u.shopRole : ShopRole.staff;
+    return _roles.allows(role, p, staffSeeCosts: staffSeeCosts);
+  }
+
+  /// The signed-in person owns the shop: only they set the role switches.
+  bool get isOwner => _user?.isOwner ?? false;
+
+  /// What the shop's stores depend on: which data this phone may load. A
+  /// change rebuilds them (main.dart), so a switch turned on or off loads
+  /// or drops salary, supplier and attendance data at once.
+  String get accessKey {
+    final u = _user;
+    if (u == null) return '-';
+    return [
+      u.role.name,
+      for (final p in const [
+        Perm.salary,
+        Perm.suppliers,
+        Perm.attendanceAll,
+        Perm.expenseEdit,
+      ])
+        can(p) ? '1' : '0',
+    ].join();
+  }
+
+  /// The owner turns [p] on or off for [role]. Written at once on this
+  /// phone and sent when there is internet; only the owner's write is
+  /// accepted (firestore.rules).
+  Future<String?> setRolePermission(ShopRole role, Perm p, bool value) async {
+    if (!isOwner) return kMembershipMessages[MembershipRefusal.adminOnly];
+    _roles = _roles.withValue(role, p, value);
+    notifyListeners();
+    final db = firestore;
+    final shopId = _shopId;
+    if (db == null || shopId == null) return null;
+    final ref = ShopScope(shopId: shopId, firestore: db).roles;
+    // Not awaited past the local write: offline, the write waits on the
+    // phone and the switch already shows the new value.
+    unawaited(
+      ref
+          .set({
+            role.name: {p.name: value},
+            'updatedAt': DateTime.now().toIso8601String(),
+            'updatedBy': _user?.uid ?? '',
+          }, SetOptions(merge: true))
+          .catchError((Object _) {}),
+    );
+    return null;
+  }
+
+  /// Puts every switch of [role] back to its start value.
+  /// [staffSeeCosts] is the shop's old Settings switch, Staff's start value
+  /// for "See cost and profit".
+  Future<String?> resetRole(ShopRole role, {bool staffSeeCosts = false}) async {
+    if (!isOwner) return kMembershipMessages[MembershipRefusal.adminOnly];
+    final values = {
+      for (final p in Perm.values)
+        p: p == Perm.seeCosts && role == ShopRole.staff
+            ? staffSeeCosts
+            : startValue(role, p),
+    };
+    var next = _roles;
+    for (final e in values.entries) {
+      next = next.withValue(role, e.key, e.value);
+    }
+    _roles = next;
+    notifyListeners();
+    final db = firestore;
+    final shopId = _shopId;
+    if (db == null || shopId == null) return null;
+    final ref = ShopScope(shopId: shopId, firestore: db).roles;
+    unawaited(
+      ref
+          .set({
+            role.name: RolePermissions.roleMap(values),
+            'updatedAt': DateTime.now().toIso8601String(),
+            'updatedBy': _user?.uid ?? '',
+          }, SetOptions(merge: true))
+          .catchError((Object _) {}),
+    );
+    return null;
+  }
+
+  void _watchRoles(ShopScope scope) {
+    _rolesWatch?.cancel();
+    _rolesWatch = scope.roles.snapshots().listen((snap) {
+      _roles = RolePermissions.fromMap(snap.data());
+      _rolesKnown = true;
+      notifyListeners();
+    }, onError: (_) {});
+  }
 
   /// The app could not find out which shop this login belongs to (no
   /// connection, a timeout, an error): a third answer, apart from "has a
@@ -223,6 +366,7 @@ class AuthState extends ChangeNotifier {
       email: current.email,
       name: n,
       role: current.role,
+      isOwner: current.isOwner,
     );
     notifyListeners();
   }
@@ -267,6 +411,7 @@ class AuthState extends ChangeNotifier {
   void dispose() {
     _subscription?.cancel();
     _memberWatch?.cancel();
+    _rolesWatch?.cancel();
     _retryTimer?.cancel();
     super.dispose();
   }
@@ -305,6 +450,9 @@ class AuthState extends ChangeNotifier {
       _user = null;
       _shopId = null;
       _shopName = null;
+      _rolesWatch?.cancel();
+      _roles = RolePermissions.starting;
+      _rolesKnown = false;
       _loading = false;
       _cannotFindOut = false;
       _retryTimer?.cancel();
@@ -423,6 +571,17 @@ class AuthState extends ChangeNotifier {
 
     _watchMember(scope, firebaseUser);
 
+    // The role switches: read once before the app opens (from the phone's
+    // copy when offline), then watched.
+    try {
+      final r = await scope.roles.get().timeout(const Duration(seconds: 6));
+      _roles = RolePermissions.fromMap(r.data());
+      _rolesKnown = true;
+    } catch (_) {
+      // Unknown until the watch hears: Staff's start values meanwhile.
+    }
+    _watchRoles(scope);
+
     // The shop's name is only shown; membership is already known, so a
     // failed read of it does not stop the person getting in.
     String shopName = '';
@@ -435,7 +594,8 @@ class AuthState extends ChangeNotifier {
       uid: firebaseUser.uid,
       email: firebaseUser.email ?? member.email,
       name: name,
-      role: member.isAdmin ? Role.admin : Role.staff,
+      role: roleOfShop(member.role),
+      isOwner: member.isOwner,
     );
   }
 
@@ -459,13 +619,14 @@ class AuthState extends ChangeNotifier {
           return;
         }
         final member = ShopMember.fromMap(firebaseUser.uid, snap.data()!);
-        final role = member.isAdmin ? Role.admin : Role.staff;
-        if (role == current.role) return;
+        final role = roleOfShop(member.role);
+        if (role == current.role && member.isOwner == current.isOwner) return;
         _user = ShopUser(
           uid: current.uid,
           email: current.email,
           name: current.name,
           role: role,
+          isOwner: member.isOwner,
         );
         notifyListeners();
       },
@@ -844,13 +1005,17 @@ class AuthState extends ChangeNotifier {
     _shopName = shopName;
     final current = _user;
     if (current != null) {
-      // Whoever created the shop is its admin by definition.
+      // Whoever created the shop is its admin and owner by definition.
       _user = ShopUser(
         uid: current.uid,
         email: current.email,
         name: current.name,
         role: Role.admin,
+        isOwner: true,
       );
+      _rolesKnown = true;
+      final db = firestore;
+      if (db != null) _watchRoles(ShopScope(shopId: shopId, firestore: db));
     }
     notifyListeners();
   }
@@ -888,10 +1053,12 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A local admin is the shop's owner: there is nobody else to be.
   ShopUser _localUser(String email, Role role, String uid) => ShopUser(
     uid: uid,
     email: email,
     name: email.split('@').first,
     role: role,
+    isOwner: role == Role.admin,
   );
 }
