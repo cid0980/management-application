@@ -54,6 +54,8 @@ import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
 import '../../theme/forest.dart';
 import '../../widgets/margins.dart';
+import '../../widgets/page_buttons.dart';
+import '../second_hand/pay_seller.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/photo_strip.dart';
@@ -850,6 +852,11 @@ class _SoldToShopState extends State<_SoldToShop> {
             ),
           ),
         _soldList(context, soldToShop),
+        // What the shop still owes them for those phones, with the same
+        // Pay seller as the Owed to sellers page. Owner only, like that
+        // page (flow review 36, change D).
+        if (isShopAdmin(context))
+          _ShopOwes(customer: customer, phones: soldToShop),
       ],
     );
   }
@@ -876,6 +883,59 @@ class _SoldToShopState extends State<_SoldToShop> {
             onTap: () => openPage(context, '/inventory/second-hand/${d.id}'),
           ),
       ],
+    );
+  }
+}
+
+/// "We still owe Ravi ₹5,000" under the phones they sold the shop, with
+/// Pay seller under it. The figure is each phone's
+/// [SecondHandDevice.owedToSeller], added up as the Owed to sellers page
+/// does (seller_dues.dart). Pay seller pays the phone that has waited
+/// longest; the sheet says what that phone is owed.
+class _ShopOwes extends StatelessWidget {
+  const _ShopOwes({required this.customer, required this.phones});
+
+  final Customer customer;
+  final Iterable<SecondHandDevice> phones;
+
+  @override
+  Widget build(BuildContext context) {
+    final owedPhones = [
+      for (final d in phones)
+        if (d.owedToSeller > 0) d,
+    ];
+    if (owedPhones.isEmpty) return const SizedBox.shrink();
+    final owed = owedPhones.fold<num>(0, (t, d) => t + d.owedToSeller);
+    DateTime at(SecondHandDevice d) =>
+        d.purchasedAt ?? d.createdAt ?? DateTime(2000);
+    final oldest = owedPhones.reduce((a, b) => at(b).isBefore(at(a)) ? b : a);
+    final l10n = context.l10n;
+    final name = customer.name.trim();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: UnderBox(
+        action: BoxAction(
+          key: const Key('customer-pay-seller'),
+          icon: SolarIconsOutline.banknote,
+          label: l10n.paySeller,
+          onPressed: () => paySeller(context, oldest),
+        ),
+        child: Card(
+          key: const Key('customer-shop-owes'),
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              name.isEmpty
+                  ? l10n.shopStillOwesThem(rupees(owed))
+                  : l10n.shopStillOwes(name, rupees(owed)),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

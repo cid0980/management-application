@@ -15,6 +15,8 @@ import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/ui/screens/customers/customer_form_sheet.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/domain/customers/wallet.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart'
+    show SellerPayment;
 import 'package:fm_shop/ui/screens/customers/customer_detail_screen.dart';
 import 'package:fm_shop/ui/screens/customers/customer_list_screen.dart';
 
@@ -313,6 +315,53 @@ void main() {
         find.textContaining('Say what this wallet move is for'),
         findsOneWidget,
       );
+    });
+  });
+
+  // Flow review 36 (change D): what the shop still owes a seller, with Pay
+  // seller, on their page; the owner's, like Owed to sellers.
+  group('what the shop owes them', () {
+    Future<void> partPaid(Stores stores, WidgetTester tester) async {
+      final d = stores.secondHand.byId('sh-1')!;
+      await stores.secondHand.save(
+        d.copyWith(
+          sellerPayments: [
+            SellerPayment(
+              amount: d.purchasePrice - 5000,
+              method: 'Cash',
+              at: DateTime.now(),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the owner sees it and can pay the seller', (tester) async {
+      final stores = await pumpCustomers(
+        tester,
+        const CustomerDetailScreen(id: 'c-1'),
+      );
+      expect(find.byKey(const Key('customer-shop-owes')), findsNothing);
+      await partPaid(stores, tester);
+      expect(find.text('We still owe Ramesh K ₹5,000'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('customer-pay-seller')),
+      );
+      await tester.tap(find.byKey(const Key('customer-pay-seller')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pay-seller-amount')), findsOneWidget);
+    });
+
+    testWidgets('staff do not see it', (tester) async {
+      final stores = await pumpCustomers(
+        tester,
+        const CustomerDetailScreen(id: 'c-1'),
+        role: Role.staff,
+      );
+      await partPaid(stores, tester);
+      expect(find.byKey(const Key('customer-shop-owes')), findsNothing);
+      expect(find.byKey(const Key('customer-pay-seller')), findsNothing);
     });
   });
 
