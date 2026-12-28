@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:fm_shop/domain/sales/sale.dart' show Collection;
 import 'package:fm_shop/domain/service/next_step.dart';
@@ -27,6 +29,7 @@ import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/offline_write.dart';
+import 'package:fm_shop/data/firestore_errors.dart' show kErrNoInternet;
 import 'package:fm_shop/domain/labels/label_entry.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
@@ -740,6 +743,50 @@ void main() {
       await tester.pump(const Duration(minutes: 1));
       await tester.pumpAndSettle();
       expect(find.textContaining('Printer is off'), findsOneWidget);
+    });
+
+    // The shop (28 Dec): "Printing…" spun and never ended, on a phone with
+    // no working internet. It always ends now, with the reason left on
+    // screen.
+    testWidgets('a sticker number that never comes: Printing ends with why', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+        labels: (service) => _HangingLabels(service),
+      );
+      await moreRow(tester, 'print-sticker');
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(lastPrinter.jobs, isEmpty);
+      expect(find.text('Printing…'), findsNothing);
+      expect(find.textContaining(kErrNoInternet), findsOneWidget);
+    });
+
+    testWidgets('Cancel on Printing says it stopped', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+        labels: (service) => _HangingLabels(service),
+      );
+      await reveal(tester, find.byKey(const Key('repair-more')));
+      await tester.tap(find.byKey(const Key('repair-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('print-sticker')));
+      await tester.pump(const Duration(seconds: 4));
+      await tester.tap(find.text('Cancel'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        find.text('Printing stopped. Print it again from its page.'),
+        findsOneWidget,
+      );
+      // The number step still ends by itself.
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a reprint count that fails does not stop the sticker', (
@@ -3543,4 +3590,22 @@ class _RefusingLabels extends InMemoryLabelStore {
   @override
   Future<LabelEntry> markReprinted(int number) async =>
       throw NoSuchLabel(number);
+}
+
+/// A label registry whose number never comes (a phone with no working
+/// internet and no numbers kept).
+class _HangingLabels extends InMemoryLabelStore {
+  _HangingLabels(InMemoryServiceStore service)
+    : super(
+        targets: {
+          LabelTargetKind.service: LabelTargetBinding(
+            snapshot: service.labelSnapshot,
+            attach: (_, _) async => null,
+          ),
+        },
+      );
+
+  @override
+  Future<LabelAssignment> assign(LabelTargetKind kind, String recordId) =>
+      Completer<LabelAssignment>().future;
 }

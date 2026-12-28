@@ -52,6 +52,10 @@ const int kLabelReserve = 20;
 /// kept on this phone (see `_mint` below).
 const Duration kLabelServerWait = Duration(seconds: 6);
 
+/// The longest a label waits for the shop's counter when the phone keeps no
+/// number of its own.
+const Duration kLabelCounterMaxWait = Duration(seconds: 15);
+
 class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   FirestoreLabelStore({
     required this.scope,
@@ -103,6 +107,9 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
     // — and a scan needs one number, which [fetch] gets by itself.
     // Numbers for printing offline, taken while the phone is online.
     unawaited(_topUpReserve());
+    // And again each time the phone is back online, so a phone that started
+    // without internet still gets numbers for printing offline.
+    ShopOnline.offline.addListener(_onlineAgain);
     _subscription = scope.labelRegistry
         .orderBy('number', descending: true)
         .limit(kLiveLabels)
@@ -252,9 +259,9 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
       // stands, and nothing is filed under the new number.
       LabelEntry? old;
       try {
-        old = await fetch(carries);
+        old = await fetch(carries).timeout(kLabelServerWait);
       } catch (e) {
-        if (!isOfflineError(e)) rethrow;
+        if (!isOfflineError(e) && e is! TimeoutException) rethrow;
       }
       return LabelAssignment.alreadyLabelled(
         old ??
@@ -281,11 +288,17 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   /// never a duplicate). With no number kept it keeps waiting, as before.
   Future<int> _mint() => onlineOrOffline(
     online: () async {
-      final number = await serverWithin(
-        _counter.next('labels', start: _floor()),
-        wait: kLabelServerWait,
-        instead: _takeReserved,
-      );
+      // With no number kept on the phone, the counter is waited for a while
+      // longer, never for ever: past that, the page says it needs internet.
+      final number =
+          await serverWithin(
+            _counter.next('labels', start: _floor()),
+            wait: kLabelServerWait,
+            instead: _takeReserved,
+          ).timeout(
+            kLabelCounterMaxWait,
+            onTimeout: () => throw const NeedsInternet(kNeedsInternetLabel),
+          );
       unawaited(_topUpReserve());
       return number;
     },
@@ -454,8 +467,13 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
     return next < kFirstLabelNumber ? kFirstLabelNumber : next;
   }
 
+  void _onlineAgain() {
+    if (!ShopOnline.isOffline) unawaited(_topUpReserve());
+  }
+
   @override
   void dispose() {
+    ShopOnline.offline.removeListener(_onlineAgain);
     _subscription?.cancel();
     super.dispose();
   }

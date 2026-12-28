@@ -944,11 +944,23 @@ class _Actions extends StatelessWidget {
   Future<void> _sticker(BuildContext context) async {
     final choice = await pickLabelPrint(context, StickerUse.repair);
     if (choice == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final stopped = context.l10n.printStopped;
     await whileBusy(
       context,
       _sendSticker(context, choice),
       label: context.l10n.printingNow,
-      onCancel: () {},
+      // Cancel always says so: the sticker can be printed again from here.
+      onCancel: () {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(stopped),
+            persist: true,
+            showCloseIcon: true,
+            duration: const Duration(minutes: 10),
+          ),
+        );
+      },
     );
   }
 

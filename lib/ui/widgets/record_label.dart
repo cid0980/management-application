@@ -26,6 +26,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../data/firestore_errors.dart';
+import '../../data/printing/bluetooth_label_printer.dart' show BluetoothPrintError;
 import '../../data/label_repository.dart';
 import '../../data/print_server.dart';
 import '../../domain/labels/label_entry.dart';
@@ -33,6 +34,14 @@ import '../../domain/labels/label_target.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/rule_messages.dart';
 import 'print_errors.dart';
+
+/// The longest a page waits for a sticker number before it says why it has
+/// none (the number step has its own shorter waits inside).
+const Duration kNumberWait = Duration(seconds: 30);
+
+/// The longest a page waits for the printer: the printer's own limit
+/// (`kBluetoothPrintTimeout`) and the shop's phone and logo, with room.
+const Duration kPrintWait = Duration(seconds: 60);
 
 /// What came of printing a record's sticker.
 class RecordLabelResult {
@@ -85,7 +94,8 @@ Future<RecordLabelResult> sendRecordLabel({
   } else {
     final LabelAssignment assignment;
     try {
-      assignment = await labels.assign(kind, recordId);
+      // Never longer than this: "Printing…" always ends with a reason.
+      assignment = await labels.assign(kind, recordId).timeout(kNumberWait);
     } catch (e) {
       debugPrint('label for $kind $recordId: $e');
       return RecordLabelResult._(refused: ruleTextIn(lang, plainError(e)));
@@ -107,7 +117,13 @@ Future<RecordLabelResult> sendRecordLabel({
   PrintResult? result;
   if (printer != null) {
     try {
-      result = await printer.printLabel(job(entry, view).withChoice(choice));
+      result = await printer
+          .printLabel(job(entry, view).withChoice(choice))
+          .timeout(
+            kPrintWait,
+            onTimeout: () =>
+                const PrintResult.failed(BluetoothPrintError.timeout),
+          );
     } catch (e) {
       debugPrint('label ${entry.number} print: $e');
       result = PrintResult.failed(ruleTextIn(lang, plainError(e)));
