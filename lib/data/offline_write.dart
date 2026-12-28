@@ -99,6 +99,11 @@ Future<T> onlineOrOffline<T>({
   }
 }
 
+/// How long putting a sticker number on a phone or product waits for the
+/// server before it is put on this phone's copy instead (owner, 2026-12-28:
+/// a test print came out at once, a page print waited on the server).
+const Duration kLabelAttachWait = Duration(seconds: 6);
+
 /// [server]'s answer, or, when it has not come within [wait], what
 /// [instead] gives (null: nothing to give, so [server] is waited for after
 /// all). A late answer from [server] is then dropped, errors too.

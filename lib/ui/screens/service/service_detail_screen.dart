@@ -971,9 +971,7 @@ class _Actions extends StatelessWidget {
       job: (entry, _) => LabelPrintJob.repair(order, number: entry.number),
       choice: choice,
     );
-    messenger.showSnackBar(
-      SnackBar(content: Text(recordLabelMessage(l10n, result))),
-    );
+    showRecordLabelMessage(messenger, l10n, result);
   }
 
   /// The job card, or the final bill once handed back (repair_print.dart,

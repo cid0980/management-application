@@ -338,6 +338,9 @@ and dates.
   says why; a failed reprint count never stops the sticker; on a slow line a
   number kept on the phone is used after 6 seconds, and the shop's phone
   number and logo are waited for 4 seconds at most.
+- **A record that already has its sticker number prints it at once (28 Dec)**,
+  with nothing asked of the server, as Test print does. A sticker that did not
+  print is said until it is closed.
 - **Four designs for each sticker, and copies (24 Dec):** the product,
   second-hand phone and repair stickers each have four designs. Design 1 is
   the sticker the shop already had; designs 2 to 4 start as ready layouts the

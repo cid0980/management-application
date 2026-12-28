@@ -173,9 +173,17 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
     final asked = scope.labelRegistry
         .where('recordId', isEqualTo: recordId)
         .limit(5);
+    Future<QuerySnapshot<Map<String, dynamic>>> kept() =>
+        asked.get(const GetOptions(source: Source.cache));
     final found = await onlineOrOffline(
-      online: asked.get,
-      offline: () => asked.get(const GetOptions(source: Source.cache)),
+      // A slow line does not hold the sticker up: after a few seconds this
+      // phone's own copy is asked instead.
+      online: () => serverWithin(
+        asked.get(),
+        wait: kLabelServerWait,
+        instead: kept,
+      ),
+      offline: kept,
     );
     for (final doc in found.docs) {
       final entry = LabelEntry.fromMap(doc.data());

@@ -206,22 +206,36 @@ class FirestoreProductStore extends ChangeNotifier
   @override
   Future<Product> attachLabel(String id, int number) async {
     final ref = scope.products.doc(id);
+    Future<Product> onThisPhone() async {
+      final data = await cachedData(ref);
+      if (data == null) throw NoSuchProduct(id);
+      final product = Product.fromMap(id, data);
+      if (product.labelNumber != null) return product;
+      final updatedAt = DateTime.now();
+      await localWrite(
+        ref.update({
+          'labelNumber': number,
+          'updatedAt': updatedAt.toIso8601String(),
+        }),
+      );
+      return product.copyWith(labelNumber: number, updatedAt: updatedAt);
+    }
+
     return onlineOrOffline(
-      online: () => _attachLabelOnline(id, ref, number),
-      offline: () async {
-        final data = await cachedData(ref);
-        if (data == null) throw NoSuchProduct(id);
-        final product = Product.fromMap(id, data);
-        if (product.labelNumber != null) return product;
-        final updatedAt = DateTime.now();
-        await localWrite(
-          ref.update({
-            'labelNumber': number,
-            'updatedAt': updatedAt.toIso8601String(),
-          }),
-        );
-        return product.copyWith(labelNumber: number, updatedAt: updatedAt);
+      online: () async {
+        try {
+          return await _attachLabelOnline(
+            id,
+            ref,
+            number,
+          ).timeout(kLabelAttachWait);
+        } on TimeoutException {
+          // A slow line does not hold the sticker up; the same number, so
+          // a server step that lands later changes nothing.
+          return onThisPhone();
+        }
       },
+      offline: onThisPhone,
     );
   }
 

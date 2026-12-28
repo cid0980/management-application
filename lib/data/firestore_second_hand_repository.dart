@@ -37,6 +37,8 @@
 /// see `firestore_paths.dart`.
 library;
 
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
@@ -433,21 +435,30 @@ class FirestoreSecondHandStore extends ChangeNotifier
       };
     }
 
-    try {
-      return await _transact(id, change);
-    } on NoSuchDevice {
-      // Save & print on a slow line: the phone was saved a moment ago and is
-      // on this phone, but the server has not got it yet, so the step on the
-      // server finds nothing. The number goes on this phone's copy and is
-      // sent with the phone (offline_write.dart).
+    // The number goes on this phone's copy and is sent with the phone
+    // (offline_write.dart). The same number either way, so a server step
+    // that lands later changes nothing.
+    Future<SecondHandDevice> onThisPhone(Object why) async {
       final ref = _collection.doc(id);
       final data = await cachedData(ref);
-      if (data == null) rethrow;
+      if (data == null) throw why;
       final current = SecondHandDevice.fromMap(id, data);
       final updates = change(current);
       if (updates.isEmpty) return current;
       await writeOffline(ref, data, updates);
       return _landed(id, data, updates);
+    }
+
+    try {
+      return await _transact(id, change).timeout(kLabelAttachWait);
+    } on NoSuchDevice catch (e) {
+      // Save & print on a slow line: the phone was saved a moment ago and is
+      // on this phone, but the server has not got it yet, so the step on the
+      // server finds nothing.
+      return onThisPhone(e);
+    } on TimeoutException catch (e) {
+      // A slow line: the sticker is not held up by the server.
+      return onThisPhone(e);
     }
   }
 

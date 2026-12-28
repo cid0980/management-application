@@ -778,10 +778,9 @@ class _Actions extends StatelessWidget {
         price: view?.price,
       ),
       choice: choice,
+      known: device.labelNumber,
     );
-    messenger.showSnackBar(
-      SnackBar(content: Text(recordLabelMessage(l10n, result))),
-    );
+    showRecordLabelMessage(messenger, l10n, result);
   }
 
   Future<void> _run(

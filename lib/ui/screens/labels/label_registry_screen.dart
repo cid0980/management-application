@@ -291,6 +291,12 @@ class _LabelRow extends StatelessWidget {
               // A failed print is not a failed anything else.
               : printErrorText(printL10n, result.error!),
         ),
+        // A sticker that did not print is said until it is closed.
+        persist: !result.sent,
+        showCloseIcon: !result.sent,
+        duration: result.sent
+            ? const Duration(seconds: 4)
+            : const Duration(minutes: 10),
       ),
     );
   }

@@ -23,7 +23,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import '../../data/firestore_errors.dart';
 import '../../data/label_repository.dart';
@@ -68,21 +68,36 @@ Future<RecordLabelResult> sendRecordLabel({
   required String lang,
   required LabelPrintJob Function(LabelEntry entry, LabelView? view) job,
   LabelPrintChoice choice = const LabelPrintChoice(),
+  int? known,
 }) async {
-  final LabelAssignment assignment;
-  try {
-    assignment = await labels.assign(kind, recordId);
-  } catch (e) {
-    debugPrint('label for $kind $recordId: $e');
-    return RecordLabelResult._(refused: ruleTextIn(lang, plainError(e)));
+  // A record that already has its sticker number prints it again at once,
+  // with nothing asked of the server, as a test print does (owner,
+  // 2026-12-28: test print worked, a phone's page did not). Only a record
+  // with no number yet waits for one.
+  final had = known ?? labels.forRecord(kind, recordId)?.number;
+  final LabelEntry entry;
+  final bool again;
+  if (had != null && had > 0) {
+    entry =
+        labels.byNumber(had) ??
+        LabelEntry(number: had, kind: kind, recordId: recordId);
+    again = true;
+  } else {
+    final LabelAssignment assignment;
+    try {
+      assignment = await labels.assign(kind, recordId);
+    } catch (e) {
+      debugPrint('label for $kind $recordId: $e');
+      return RecordLabelResult._(refused: ruleTextIn(lang, plainError(e)));
+    }
+    if (!assignment.ok) {
+      return RecordLabelResult._(
+        refused: ruleTextIn(lang, assignment.error ?? kErrGeneric),
+      );
+    }
+    entry = assignment.entry!;
+    again = assignment.alreadyLabelled;
   }
-  if (!assignment.ok) {
-    return RecordLabelResult._(
-      refused: ruleTextIn(lang, assignment.error ?? kErrGeneric),
-    );
-  }
-  final entry = assignment.entry!;
-  final again = assignment.alreadyLabelled;
   LabelView? view;
   try {
     view = labels.resolve(entry.number);
@@ -110,6 +125,27 @@ Future<RecordLabelResult> sendRecordLabel({
     );
   }
   return RecordLabelResult._(number: entry.number, again: again, print: result);
+}
+
+/// Says [r] at the bottom of the page. A sticker that did not print stays
+/// until it is closed, so it cannot be missed (owner, 2026-12-28: nobody
+/// could say what the phone had said); one that printed goes by itself.
+void showRecordLabelMessage(
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
+  RecordLabelResult r,
+) {
+  final failed = r.number == null || !(r.print?.sent ?? true);
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(recordLabelMessage(l10n, r)),
+      persist: failed,
+      showCloseIcon: failed,
+      duration: failed
+          ? const Duration(minutes: 10)
+          : const Duration(seconds: 4),
+    ),
+  );
 }
 
 /// What a record's page says after [sendRecordLabel].

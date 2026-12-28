@@ -702,6 +702,46 @@ void main() {
       expect(find.text(kNeedsInternetLabel), findsOneWidget);
     });
 
+    // The shop (28 Dec): test print worked, a page print did not. A job that
+    // already has its sticker number prints it again at once, asking the
+    // server for nothing, as a test print does.
+    testWidgets('a job with its sticker number prints again without asking '
+        'for a number', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+        labels: (service) => _RefusingLabels(
+          service,
+          seed: const [
+            LabelEntry(
+              number: 26050,
+              kind: LabelTargetKind.service,
+              recordId: 'a',
+            ),
+          ],
+        ),
+      );
+      await moreRow(tester, 'print-sticker');
+      expect(lastPrinter.jobs.single.number, 26050);
+    });
+
+    testWidgets('a sticker that did not print is said until it is closed', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      lastPrinter.failWith = 'Printer is off';
+      await moreRow(tester, 'print-sticker');
+      expect(find.textContaining('Printer is off'), findsOneWidget);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Printer is off'), findsOneWidget);
+    });
+
     testWidgets('a reprint count that fails does not stop the sticker', (
       tester,
     ) async {
@@ -3479,8 +3519,11 @@ void main() {
 /// A label registry that cannot give a number (no internet and none kept on
 /// the phone), or whose reprint count is refused.
 class _RefusingLabels extends InMemoryLabelStore {
-  _RefusingLabels(InMemoryServiceStore service, {this.refuseNumber = true})
-    : super(
+  _RefusingLabels(
+    InMemoryServiceStore service, {
+    this.refuseNumber = true,
+    super.seed,
+  }) : super(
         targets: {
           LabelTargetKind.service: LabelTargetBinding(
             snapshot: service.labelSnapshot,

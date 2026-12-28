@@ -1986,6 +1986,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     // Closing that sheet keeps the phone saved and prints nothing; the
     // sticker can be printed from the phone's page.
     LabelPrintChoice? choice;
+    // A sticker that did not print is said until it is closed (record_label).
+    var labelFailed = false;
     if (printLabel && labels != null) {
       choice = await pickLabelPrint(context, StickerUse.secondHand);
       if (!mounted) return;
@@ -2012,6 +2014,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             choice: picked,
           );
           final number = r.number;
+          labelFailed = number == null || !(r.print?.sent ?? true);
           if (number == null) return '$said · ${r.refused}';
           // The number is assigned either way: a failed print is not a failed
           // assignment, and the label can be reprinted from the phone's page.
@@ -2035,21 +2038,32 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (job == null) said = '$said · ${l10n.notSentToRepair}';
     }
     navigator.pop(another ? AnotherPurchase(stored) : stored);
-    messenger.showSnackBar(
-      SnackBar(
-        // Goes away by itself, button or not (R-13).
-        persist: false,
-        content: Text(another ? '$said · ${l10n.buyNextFromSeller}' : said),
-        action: another || widget.existing != null || router == null
-            ? null
-            : SnackBarAction(
-                key: const Key('saved-open'),
-                label: l10n.openSaved,
-                onPressed: () =>
-                    router.go('/inventory/second-hand/${stored.id}'),
-              ),
-      ),
-    );
+    if (labelFailed) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(another ? '$said · ${l10n.buyNextFromSeller}' : said),
+          persist: true,
+          showCloseIcon: true,
+          duration: const Duration(minutes: 10),
+        ),
+      );
+    } else {
+      messenger.showSnackBar(
+        SnackBar(
+          // Goes away by itself, button or not (R-13).
+          persist: false,
+          content: Text(another ? '$said · ${l10n.buyNextFromSeller}' : said),
+          action: another || widget.existing != null || router == null
+              ? null
+              : SnackBarAction(
+                  key: const Key('saved-open'),
+                  label: l10n.openSaved,
+                  onPressed: () =>
+                      router.go('/inventory/second-hand/${stored.id}'),
+                ),
+        ),
+      );
+    }
 
     final filed = await filing;
     if (!filed.wroteSomething) return;
