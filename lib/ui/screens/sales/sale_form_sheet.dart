@@ -7,6 +7,7 @@ import '../products/missing_cost.dart' show askProductCost;
 import '../../widgets/discard_guard.dart';
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:go_router/go_router.dart';
@@ -713,28 +714,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       if (kCardKinds.contains(e.cardKind)) _cardKind = e.cardKind;
       _interState = e.interState;
       _items.addAll(e.items);
-      // A repair's advance as it stands now: one taken since the draft was
-      // kept was paid before too.
-      final jobs = _repairsOrNull();
-      if (jobs != null && e.status == SaleStatus.draft) {
-        for (var i = 0; i < _items.length; i++) {
-          final line = _items[i];
-          if (!line.isRepair) continue;
-          final job = jobs.byId(line.recordId ?? '');
-          final now = (job?.advancePaid ?? 0) > 0 ? job!.advancePaid : 0;
-          if (job != null && now != line.paidBefore) {
-            _items[i] = line.withPaidBefore(now);
-          }
-          // The price as it stands on the job too: one changed on the
-          // repair page since the bill was kept wins (flow review #14).
-          if (job != null) {
-            final fresh = repairSaleLine(job);
-            if (fresh.unitPrice != _items[i].unitPrice) {
-              _items[i] = _items[i].withUnitPrice(fresh.unitPrice);
-            }
-          }
-        }
-      }
+      if (e.status == SaleStatus.draft) _refreshRepairLines();
       // What was typed by hand on each line, kept on the line since 23
       // December (R-41). Older drafts: a line holding just the group's
       // percent was not typed by hand: taken for that, it stayed on when the
@@ -787,7 +767,268 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     if (e == null || e.status == SaleStatus.draft) _fitPaidBox();
     _recompute();
     _loadShopGst();
+    // A new bill is kept on the phone as it is filled (flow review 37).
+    _drafts = _readOr<DraftStore, DraftStore?>((r) => r, null);
+    if (e == null) {
+      _fresh = _draftValues();
+      if (_openedPlain) {
+        _readKeptBill();
+      } else {
+        _draftLoaded = true;
+      }
+    }
   }
+
+  /// Each repair line with its job's advance and price as they stand now:
+  /// an advance taken since the bill was kept was paid before too, and a
+  /// price changed on the repair page since wins (flow review #14).
+  void _refreshRepairLines() {
+    final jobs = _repairsOrNull();
+    if (jobs == null) return;
+    for (var i = 0; i < _items.length; i++) {
+      final line = _items[i];
+      if (!line.isRepair) continue;
+      final job = jobs.byId(line.recordId ?? '');
+      final now = (job?.advancePaid ?? 0) > 0 ? job!.advancePaid : 0;
+      if (job != null && now != line.paidBefore) {
+        _items[i] = line.withPaidBefore(now);
+      }
+      if (job != null) {
+        final fresh = repairSaleLine(job);
+        if (fresh.unitPrice != _items[i].unitPrice) {
+          _items[i] = _items[i].withUnitPrice(fresh.unitPrice);
+        }
+      }
+    }
+  }
+
+  // ── A new bill kept on the phone (flow review 37) ─────────────────────
+  //
+  // As the repair and Buy phone forms do: what is typed on a new bill is
+  // written to the phone as it changes, so a call, the camera or the phone
+  // closing the app loses nothing. The next plain New sale carries on with
+  // it, said on top with Start fresh. It is cleared once the bill is made,
+  // kept as a draft bill, or Start fresh is pressed.
+
+  /// Where the drafts live; null when the form is pumped bare.
+  DraftStore? _drafts;
+
+  /// The kept bill has been read (or there was none to read): nothing is
+  /// written before, or the first change would write over it.
+  bool _draftLoaded = false;
+
+  /// The bill was made, kept as a draft bill, or thrown away: nothing more
+  /// is written.
+  bool _draftDone = false;
+
+  /// This sitting has written a kept bill.
+  bool _wroteDraft = false;
+
+  /// Opened carrying on from a kept bill: said on top, with Start fresh.
+  bool _resumed = false;
+
+  /// The form as a plain new bill starts: what Start fresh goes back to.
+  Map<String, Object?> _fresh = const {};
+
+  /// The last kept bill written, so the same is not written again.
+  String _lastKept = '';
+
+  /// Opened plain (New sale), not from a phone, an enquiry or a customer:
+  /// only then is a kept bill carried on with, so yesterday's half bill
+  /// never lands on the phone just opened to sell.
+  bool get _openedPlain =>
+      widget.existing == null &&
+      widget.initialItems.isEmpty &&
+      widget.initialPhone.trim().isEmpty &&
+      widget.initialName.trim().isEmpty;
+
+  /// Something was put on the bill: worth keeping.
+  bool get _hasBillWork =>
+      _items.isNotEmpty ||
+      _phone.text.trim().isNotEmpty ||
+      _name.text.trim().isNotEmpty ||
+      _customerQuery.text.trim().isNotEmpty;
+
+  Map<String, Object?> _draftValues() => {
+    'phone': _phone.text,
+    'name': _name.text,
+    'address': _address.text,
+    'notes': _notes.text,
+    'customerQuery': _customerQuery.text,
+    'customerId': _customer?.id ?? '',
+    'paid': _paid.text,
+    'filled': _filled ?? '',
+    'wallet': _wallet.text,
+    'financeRef': _financeRef.text,
+    'noFinanceRef': _noFinanceRef,
+    'split': {for (final e in _split.entries) e.key: e.value.text},
+    'downMethod': _downMethod,
+    'cardKind': _cardKind ?? '',
+    'method': _method,
+    'methodPicked': _methodPicked,
+    'company': _company,
+    'billDiscount': _billDiscount,
+    'billDiscountReason': _billDiscountReason,
+    'billDiscountBy': _billDiscountBy,
+    'billDiscountKind': _billDiscountKind.name,
+    'billDiscountTyped': _billDiscountTyped,
+    'discountType': _discountType ?? '',
+    'soldBy': _soldBy,
+    'soldByUid': _soldByUid,
+    'interState': _interState,
+    'items': [for (final i in _items) i.toMap()],
+    'ownDiscount': [for (var i = 0; i < _items.length; i++) _ownAt(i)],
+    'step': _step,
+  };
+
+  /// Fills the form from [v] (a kept bill, or [_fresh]). Inside setState.
+  void _applyDraftValues(Map<String, Object?> v) {
+    String text(String key) => (v[key] ?? '').toString();
+    num amount(String key) => asAmount(v[key]);
+    _phone.text = text('phone');
+    _name.text = text('name');
+    _address.text = text('address');
+    _notes.text = text('notes');
+    _customerQuery.text = text('customerQuery');
+    final id = text('customerId');
+    _customer = id.isEmpty
+        ? null
+        : _readOr<CustomerRepository, Customer?>((r) => r.byId(id), null);
+    _paid.text = text('paid');
+    final filled = text('filled');
+    _filled = filled.isEmpty ? null : filled;
+    _wallet.text = text('wallet');
+    _financeRef.text = text('financeRef');
+    _noFinanceRef = v['noFinanceRef'] == true;
+    final split = v['split'];
+    for (final e in _split.entries) {
+      e.value.text = split is Map ? (split[e.key] ?? '').toString() : '';
+    }
+    final down = text('downMethod');
+    if (down.isNotEmpty) _downMethod = down;
+    final card = text('cardKind');
+    _cardKind = kCardKinds.contains(card) ? card : null;
+    final method = text('method');
+    if (method.isNotEmpty) _method = method;
+    _methodPicked = v['methodPicked'] == true;
+    final company = text('company');
+    if (company.isNotEmpty) _company = company;
+    _billDiscount = amount('billDiscount');
+    _billDiscountReason = text('billDiscountReason');
+    _billDiscountBy = text('billDiscountBy');
+    _billDiscountKind =
+        DiscountTyped.values.asNameMap()[text('billDiscountKind')] ??
+        DiscountTyped.rupees;
+    _billDiscountTyped = amount('billDiscountTyped');
+    final group = text('discountType');
+    _discountType = group.isEmpty ? null : group;
+    final soldBy = text('soldBy');
+    if (soldBy.isNotEmpty) {
+      _soldBy = soldBy;
+      _soldByUid = text('soldByUid');
+    }
+    _interState = v['interState'] == true;
+    _items
+      ..clear()
+      ..addAll([
+        if (v['items'] case final Iterable<Object?> lines)
+          for (final line in lines)
+            if (line is Map)
+              SaleItem.fromMap({
+                for (final e in line.entries) '${e.key}': e.value,
+              }),
+      ]);
+    final own = v['ownDiscount'];
+    _ownDiscount
+      ..clear()
+      ..addAll([
+        for (var i = 0; i < _items.length; i++)
+          own is List && i < own.length
+              ? asAmount(own[i])
+              : _items[i].discount,
+      ]);
+    final step = v['step'];
+    _step = step is num ? step.toInt().clamp(0, 1) : 0;
+    // The phones and repairs as they are now, as a kept draft bill does.
+    _refreshHandsets();
+    _refreshRepairLines();
+  }
+
+  /// Reads the bill kept on this phone and carries on with it.
+  Future<void> _readKeptBill() async {
+    final store = _drafts;
+    try {
+      if (store == null || !_openedPlain) return;
+      final kept = await store.read(_draftKey);
+      if (kept == null || kept.isEmpty || !mounted) return;
+      setState(() {
+        _applyDraftValues(kept.values);
+        _resumed = true;
+      });
+      _lastKept = jsonEncode(kept.values);
+    } finally {
+      _draftLoaded = true;
+    }
+    if (!mounted) return;
+    _recompute();
+    // What came back is where this sitting starts.
+    rememberStart();
+  }
+
+  /// Writes the new bill to the phone as it is now (or clears it when
+  /// nothing is on it any more).
+  void _keepOnPhone() {
+    final store = _drafts;
+    if (store == null ||
+        widget.existing != null ||
+        !_draftLoaded ||
+        _draftDone ||
+        !mounted) {
+      return;
+    }
+    if (_hasBillWork && (changedSinceOpen || _resumed)) {
+      final values = _draftValues();
+      final text = jsonEncode(values);
+      if (text == _lastKept) return;
+      _lastKept = text;
+      _wroteDraft = true;
+      store.write(_draftKey, values);
+    } else if (!_hasBillWork && (_wroteDraft || _resumed)) {
+      _lastKept = '';
+      store.clear(_draftKey);
+    }
+  }
+
+  /// Nothing more is kept for this bill, and the kept one goes.
+  Future<void> _dropKept() async {
+    _draftDone = true;
+    await _drafts?.clear(_draftKey);
+  }
+
+  /// "Start fresh": the kept bill goes, and the form is a new bill again.
+  Future<void> _startFresh() async {
+    await _drafts?.clear(_draftKey);
+    if (!mounted) return;
+    _lastKept = '';
+    _wroteDraft = false;
+    setState(() {
+      _applyDraftValues(_fresh);
+      _resumed = false;
+      _submitted = false;
+      _triedBill = false;
+    });
+    _recompute();
+    rememberStart();
+  }
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _keepOnPhone();
+  }
+
+  @override
+  bool get keepsDraftOnClose => widget.existing == null;
 
   /// Whether this shop prints GST: a GSTIN and a rate. Read once; without a
   /// shop record (offline, tests) the IGST question is simply not asked.
@@ -1289,6 +1530,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     if (stored == null) {
       return;
     }
+    _draftDone = true;
     await drafts.clear(_draftKey);
     if (!mounted) return;
     navigator.pop();
@@ -1476,6 +1718,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         () => repo.saveDraft(sale.copyWith(pendingCompletion: true)),
       );
       if (kept == null) return;
+      _draftDone = true;
       await drafts.clear(_draftKey);
       _rememberMethod();
       if (!mounted) return;
@@ -1503,6 +1746,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       );
       return;
     }
+    _draftDone = true;
     await drafts.clear(_draftKey);
     _rememberMethod();
     // The repairs on it go back to their owner now: each job gets its
@@ -1576,6 +1820,23 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     };
     final steps = <List<Widget>>[
       [
+        // Carried on from a bill kept on this phone, as Buy phone says it
+        // (flow review 37).
+        if (_resumed)
+          Card(
+            key: const Key('sale-resumed'),
+            margin: const EdgeInsets.only(bottom: 12),
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            child: ListTile(
+              leading: const Icon(SolarIconsOutline.history),
+              title: Text(context.l10n.saleResumed),
+              trailing: TextButton(
+                key: const Key('sale-start-fresh'),
+                onPressed: _startFresh,
+                child: Text(context.l10n.startFresh),
+              ),
+            ),
+          ),
         // Scan a phone or product: it goes straight onto the bill (B).
         Container(
           key: const Key('sale-scan-row'),
@@ -2226,9 +2487,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   : context.l10n.editBill,
               step: _step,
               steps: steps.length,
-              // Closing throws a half-made bill away (only "Keep as draft" keeps
-              // it), so the header does not say "draft saved".
-              draftSaved: false,
+              // A new bill is kept on the phone as it is filled (flow review
+              // 37); an edit of a saved bill is not.
+              draftSaved: widget.existing == null,
+              // A new bill: the X keeps it on the phone, as on the repair
+              // and Buy phone forms.
+              closeLabel: widget.existing == null
+                  ? MaterialLocalizations.of(context).closeButtonTooltip
+                  : null,
               onClose: _discard,
               bar: FormStepBar(
                 step: _step,
@@ -2465,24 +2731,33 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // phone already marked sold for it): the bill is kept as a draft, where
     // it can be finished or cancelled, never thrown away out of sight.
     if (_completeTried && widget.existing == null) return _saveDraft();
-    final filled = _items.isNotEmpty || _phone.text.trim().isNotEmpty;
-    if (filled && widget.existing == null) {
-      final sure = await confirmSheet(
-        context,
-        title: context.l10n.discardBillTitle,
-        body: context.l10n.discardBillBody,
-        yes: context.l10n.discardPurchaseYes,
-        no: context.l10n.keepIt,
-        yesKey: const Key('discard-bill-confirm'),
-      );
-      if (!sure || !mounted) return;
-      await context.read<DraftStore>().clear(_draftKey);
+    // Editing a saved bill: asks only when something was changed.
+    if (widget.existing != null) return closeForm();
+    // A new bill: the one question the repair and Buy phone forms ask,
+    // "Leave this form?", and leaving keeps it on the phone; the next New
+    // sale carries on with it, with Start fresh (flow review 37). Nothing
+    // new since it opened: it stays as it was.
+    if (!_hasBillWork || !changedSinceOpen) {
       if (mounted) Navigator.of(context).pop();
       return;
     }
-    // Editing a saved bill: asks only when something was changed.
-    if (widget.existing != null) return closeForm();
-    if (mounted) Navigator.of(context).pop();
+    return askToLeave(
+      onLeave: () async {
+        _keepNow();
+        if (mounted) Navigator.of(context).pop();
+      },
+    );
+  }
+
+  /// Writes the new bill to the phone now, as it is.
+  void _keepNow() {
+    final store = _drafts;
+    if (store == null || widget.existing != null || _draftDone) return;
+    if (!_hasBillWork) return;
+    final values = _draftValues();
+    _lastKept = jsonEncode(values);
+    _wroteDraft = true;
+    store.write(_draftKey, values);
   }
 
   /// The discount on the bill: "Add discount", or what is on now with its
