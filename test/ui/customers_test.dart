@@ -213,6 +213,40 @@ void main() {
       expect(c.walletPaidIn.single.amount, 500);
     });
 
+    testWidgets('credit paid part in cash, part by UPI is two lines of money '
+        'in (change A)', (tester) async {
+      final stores = await pumpCustomers(
+        tester,
+        const CustomerDetailScreen(id: 'c-1'),
+      );
+      await tapMoreRow(tester, 'customer-more', 'wallet-add');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('wallet-amount')), '500');
+      await tester.enterText(find.byKey(const Key('wallet-reason')), 'Advance');
+      final split = find.byKey(const Key('wallet-how-Split'));
+      await tester.ensureVisible(split);
+      await tester.tap(split);
+      await tester.pumpAndSettle();
+      // What was typed starts as the cash part.
+      expect(find.byKey(const Key('wallet-amount')), findsNothing);
+      final cash = find.byKey(const Key('wallet-how-split-Cash'));
+      expect(tester.widget<TextField>(cash).controller!.text, '500');
+      await tester.enterText(cash, '300');
+      await tester.enterText(
+        find.byKey(const Key('wallet-how-split-UPI')),
+        '200',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+      await tester.pumpAndSettle();
+      final c = stores.customers.byId('c-1')!;
+      expect(c.walletBalance, 500);
+      expect([for (final p in c.walletPaidIn) '${p.method} ${p.amount}'], [
+        'Cash 300',
+        'UPI 200',
+      ]);
+    });
+
     testWidgets('credit goes in through the repository', (tester) async {
       final stores = await pumpCustomers(
         tester,

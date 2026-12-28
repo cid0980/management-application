@@ -67,6 +67,7 @@ import '../../../domain/sales/sale_item.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/pay_row.dart';
 import 'sale_discount_sheet.dart';
 import '../../widgets/discount_sheet.dart' show DiscountTyped;
 import '../../widgets/form_jump.dart';
@@ -341,8 +342,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     for (final m in const ['Cash', 'UPI', 'Card']) m: TextEditingController(),
   };
 
-  /// Financed: how the down payment was paid.
-  String _downMethod = 'Cash';
+  /// Financed: how the down payment was paid, through the one pay row
+  /// (flow review 40), or split in cash and UPI (change A). Starts on Cash,
+  /// as before.
+  final _down = PayChoice()..method = 'Cash';
+
+  /// The down payment's way as the bill keeps it: as the bill's own way, a
+  /// kept draft with none tapped yet is written as cash.
+  String get _downMethod => _down.method ?? 'Cash';
 
   /// The kind of card paid with, for the card charge: 'Debit' or 'Credit'.
   /// Nothing picked until tapped (owner, 2026-12-24): a credit card swiped
@@ -704,7 +711,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         _paid.text = '0';
       }
       if (isFinanceMethod(e.paymentMethod) && (e.paidBy?.isNotEmpty ?? false)) {
-        _downMethod = e.paidBy!.keys.first;
+        final ways = e.paidBy!;
+        if (ways.length > 1) {
+          // Split in cash and UPI: each part back in its box.
+          _down.method = kSplitWay;
+          _down.cash.text = ways['Cash'] == null ? '' : '${ways['Cash']}';
+          _down.upi.text = ways['UPI'] == null ? '' : '${ways['UPI']}';
+        } else {
+          _down.method = ways.keys.first;
+        }
       }
       _wallet.text = e.walletUsed == 0 ? '' : e.walletUsed.toString();
       _method = e.paymentMethod;
@@ -820,6 +835,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     for (final c in _split.values) {
       c.dispose();
     }
+    _down.dispose();
     super.dispose();
   }
 
@@ -938,7 +954,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _method == 'Card' ||
       _method == 'Split' ||
       (isFinanceMethod(_method) &&
-          _downMethod == 'Card' &&
+          _down.method == 'Card' &&
           asAmount(_paid.text) > 0);
 
   /// The rate for the card picked: the one this bill was saved at when it
@@ -1047,6 +1063,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             : e.value.text,
     },
     downPaymentMethod: _downMethod,
+    downSplit: _down.isSplit
+        ? {'Cash': _down.cash.text, 'UPI': _down.upi.text}
+        : const {},
   );
 
   /// What is owed at the counter: the bill less what the wallet covers.
@@ -1903,38 +1922,41 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   ),
                 ],
               ),
-            TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('sale-paid'),
-              // Typing over the 0, not after it.
-              onTap: () {
-                if (asAmount(_paid.text) == 0) {
-                  _paid.selection = TextSelection(
-                    baseOffset: 0,
-                    extentOffset: _paid.text.length,
-                  );
-                }
-              },
-              inputFormatters: moneyInput(),
-              controller: _paid,
-              keyboardType: moneyKeyboard,
-              decoration: InputDecoration(
-                prefixText: '₹ ',
-                errorText: errors['amountPaid'],
-                hintText: '0',
-                helperText: isFinanceMethod(_method)
-                    ? null
-                    : sale.balanceDue > 0
-                    ? context.l10n.staysOwed(rupees(sale.balanceDue))
-                    : null,
-                helperStyle: !isFinanceMethod(_method) && sale.balanceDue > 0
-                    ? const TextStyle(
-                        color: Color(0xFFB45309),
-                        fontWeight: FontWeight.w600,
-                      )
-                    : null,
+            // A down payment split in cash and UPI: the two boxes under its
+            // way say it instead (change A).
+            if (!(isFinanceMethod(_method) && _down.isSplit))
+              TextField(
+                textInputAction: TextInputAction.next,
+                key: const Key('sale-paid'),
+                // Typing over the 0, not after it.
+                onTap: () {
+                  if (asAmount(_paid.text) == 0) {
+                    _paid.selection = TextSelection(
+                      baseOffset: 0,
+                      extentOffset: _paid.text.length,
+                    );
+                  }
+                },
+                inputFormatters: moneyInput(),
+                controller: _paid,
+                keyboardType: moneyKeyboard,
+                decoration: InputDecoration(
+                  prefixText: '₹ ',
+                  errorText: errors['amountPaid'],
+                  hintText: '0',
+                  helperText: isFinanceMethod(_method)
+                      ? null
+                      : sale.balanceDue > 0
+                      ? context.l10n.staysOwed(rupees(sale.balanceDue))
+                      : null,
+                  helperStyle: !isFinanceMethod(_method) && sale.balanceDue > 0
+                      ? const TextStyle(
+                          color: Color(0xFFB45309),
+                          fontWeight: FontWeight.w600,
+                        )
+                      : null,
+                ),
               ),
-            ),
             // Financed (B10): what the company pays, while typing. The whole
             // bill typed as the down payment leaves it nothing: said, not
             // stopped (owner, 2026-12-23).
@@ -1958,19 +1980,32 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 ),
               ),
             // A down payment is money in the drawer or the bank: say which.
-            if (isFinanceMethod(_method) && asAmount(_paid.text) > 0) ...[
+            if (isFinanceMethod(_method) &&
+                (asAmount(_paid.text) > 0 || _down.isSplit)) ...[
               const SizedBox(height: 14),
               _heading(context.l10n.downPaymentPaidBy),
-              ChoiceRow<String>(
-                key: const Key('sale-down-method'),
-                values: const ['Cash', 'UPI', 'Card'],
-                selected: _downMethod,
-                labelOf: (m) => shopValue(context, m),
-                keyOf: (m) => Key('sale-down-$m'),
-                onPicked: (m) {
-                  setState(() => _downMethod = m);
-                  _recompute();
-                },
+              KeyedSubtree(
+                key: const Key('sale-downMethod'),
+                child: PayRow(
+                  name: 'sale-down',
+                  choice: _down,
+                  amount: _paid,
+                  rowKey: const Key('sale-down-method'),
+                  keyOf: (m) => Key('sale-down-$m'),
+                  // Which card is asked under it, as for the whole bill.
+                  cardCharge: false,
+                  amountError: errors['amountPaid'],
+                  onChanged: () {
+                    // The two parts are the down payment: the box the bill
+                    // reads keeps their sum.
+                    if (_down.isSplit) {
+                      final sum = _down.splitTotal;
+                      _paid.text = sum > 0 ? formatIndianNumber(sum) : '';
+                    }
+                    setState(() {});
+                    _recompute();
+                  },
+                ),
               ),
               if (_asksCard) const SizedBox(height: 14),
               ..._whichCard(),

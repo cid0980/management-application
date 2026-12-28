@@ -66,8 +66,7 @@ import '../../../domain/printing/sticker_layout.dart';
 import '../../widgets/loading.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../widgets/page_buttons.dart';
-import '../../widgets/pay_fields.dart';
-import '../../widgets/card_charge_picker.dart' show howPaidError;
+import '../../widgets/pay_row.dart';
 
 /// ONE PURCHASE RECORD
 ///
@@ -858,14 +857,16 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
   );
 
   /// How the money came in: it is money in on the Reports page. Nothing
-  /// picked until tapped (owner, 2026-12-24).
-  String? _method;
+  /// picked until tapped (owner, 2026-12-24). One way only: the phone keeps
+  /// one way it was paid, so there is no Split here.
+  final _pay = PayChoice();
   String? _priceError;
   String? _methodError;
 
   @override
   void dispose() {
     _controller.dispose();
+    _pay.dispose();
     super.dispose();
   }
 
@@ -896,19 +897,17 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
             context.l10n.soldHowPaid,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          ChoiceRow<String>(
-            key: const Key('sold-how'),
-            // Card too (owner, 2026-12-22).
-            values: const ['Cash', 'UPI', 'Card'],
-            selected: _method,
-            labelOf: (m) => shopValue(context, m),
+          // Card too (owner, 2026-12-22).
+          PayRow(
+            name: 'sold-how',
+            choice: _pay,
+            split: false,
+            cardCharge: false,
+            rowKey: const Key('sold-how'),
             keyOf: (m) => Key('sold-how-$m'),
-            onPicked: (m) => setState(() {
-              _method = m;
-              _methodError = null;
-            }),
+            error: _methodError,
+            onChanged: () => setState(() => _methodError = null),
           ),
-          if (_methodError != null) PickError(_methodError),
         ],
       ),
       actions: [
@@ -924,10 +923,10 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
             final price = asAmount(_controller.text);
             setState(() {
               _priceError = price <= 0 ? context.l10n.soldPriceNeeded : null;
-              _methodError = howPaidError(context, method: _method);
+              _methodError = _pay.problem(context, cardCharge: false);
             });
             if (_priceError != null || _methodError != null) return;
-            Navigator.of(context).pop((price, _method!));
+            Navigator.of(context).pop((price, _pay.method!));
           },
           child: Text(context.l10n.markSold),
         ),

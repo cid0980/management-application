@@ -707,7 +707,9 @@ num amountPaidFrom(String typed, {required num total, num walletUsed = 0}) {
 ///   ₹750 bill records ₹750; the ₹9,249 goes back to the customer.
 /// - **Split** is the amounts by each method, added up.
 /// - A **financed** sale's down payment is counter money (by
-///   [downPaymentMethod]); the financier pays the rest of the bill.
+///   [downPaymentMethod]); the financier pays the rest of the bill. A down
+///   payment split in cash and UPI ([downPaymentMethod] 'Split') is the
+///   amounts in [downSplit], added up (change A, 25 Dec).
 class BillPayment {
   const BillPayment({
     required this.amountPaid,
@@ -732,6 +734,7 @@ BillPayment settleBill({
   num wallet = 0,
   Map<String, String> splitTyped = const {},
   String downPaymentMethod = 'Cash',
+  Map<String, String> downSplit = const {},
 }) {
   final owedAtCounter = total - wallet < 0 ? 0 : total - wallet;
   final finance = isFinanceMethod(method);
@@ -740,6 +743,11 @@ BillPayment settleBill({
   if (method == 'Split') {
     given = {
       for (final e in splitTyped.entries)
+        if (asAmount(e.value) > 0) e.key: asAmount(e.value),
+    };
+  } else if (finance && downPaymentMethod == 'Split') {
+    given = {
+      for (final e in downSplit.entries)
         if (asAmount(e.value) > 0) e.key: asAmount(e.value),
     };
   } else if (finance) {

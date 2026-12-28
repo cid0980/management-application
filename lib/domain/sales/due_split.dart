@@ -103,3 +103,33 @@ List<DuePart> splitOldestFirst(Iterable<DueItem> items, num amount) {
   }
   return parts;
 }
+
+/// Several payments over [items], one after the other, oldest first: the
+/// cash part of a split, then its UPI part (change A, 25 Dec). Each payment
+/// starts where the one before it stopped, so together they go exactly
+/// where their total would go; each is still its own payment, with its own
+/// way of paying. One list of parts per payment, in the order given.
+List<List<DuePart>> splitEachOldestFirst(
+  Iterable<DueItem> items,
+  Iterable<num> amounts,
+) {
+  var left = [for (final i in items) i];
+  final out = <List<DuePart>>[];
+  for (final amount in amounts) {
+    final parts = splitOldestFirst(left, amount);
+    out.add(parts);
+    final taken = <String, num>{
+      for (final p in parts) '${p.item.kind.name}/${p.item.id}': p.amount,
+    };
+    left = [
+      for (final i in left)
+        DueItem(
+          kind: i.kind,
+          id: i.id,
+          owed: roundMoney(i.owed - (taken['${i.kind.name}/${i.id}'] ?? 0)),
+          at: i.at,
+        ),
+    ];
+  }
+  return out;
+}

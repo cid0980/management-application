@@ -9,10 +9,8 @@ import '../../../domain/common/money.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
-import '../../../l10n/value_labels.dart';
 import '../../widgets/input_sheet.dart';
-import '../../widgets/pay_fields.dart';
-import '../../widgets/shop_ui.dart';
+import '../../widgets/pay_row.dart';
 import '../../widgets/page_buttons.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/total_box.dart' show SoftIcon;
@@ -165,8 +163,16 @@ class _ReceivedSheet extends StatefulWidget {
 }
 
 class _ReceivedSheetState extends State<_ReceivedSheet> {
-  String? _method;
+  /// One way only: the bill keeps one way the finance share came in
+  /// (`financeReceivedMethod`), so there is no Split here.
+  final _pay = PayChoice();
   String? _error;
+
+  @override
+  void dispose() {
+    _pay.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -182,17 +188,15 @@ class _ReceivedSheetState extends State<_ReceivedSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ChoiceRow<String>(
-            values: const ['Cash', 'UPI', 'Card'],
-            selected: _method,
-            labelOf: (m) => shopValue(context, m),
+          PayRow(
+            name: 'finance-received',
+            choice: _pay,
+            split: false,
+            cardCharge: false,
             keyOf: (m) => Key('finance-received-$m'),
-            onPicked: (m) => setState(() {
-              _method = m;
-              _error = null;
-            }),
+            error: _error,
+            onChanged: () => setState(() => _error = null),
           ),
-          PickError(_error),
         ],
       ),
       actions: [
@@ -203,7 +207,7 @@ class _ReceivedSheetState extends State<_ReceivedSheet> {
         FilledButton(
           key: const Key('finance-received-yes'),
           onPressed: () {
-            final m = _method;
+            final m = _pay.method;
             if (m == null) {
               setState(() => _error = l10n.pickHowPaid);
               return;

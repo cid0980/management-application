@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 import '../../widgets/pay_fields.dart';
+import '../../widgets/pay_row.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../widgets/remove_record.dart';
@@ -494,15 +495,23 @@ class _Wallet extends StatelessWidget {
       auth = null;
     }
     final l10n = context.l10n;
-    final picked = await showInputSheet<(WalletMove, String)>(
+    final picked = await showInputSheet<(List<WalletMove>, String)>(
       context: context,
       builder: (_) =>
           _WalletMoveDialog(kind: kind, balance: customer.walletBalance),
     );
-    if (picked == null || !context.mounted) return;
-    final (move, how) = picked;
+    if (picked == null || picked.$1.isEmpty || !context.mounted) return;
+    final (moves, how) = picked;
+    final move = moves.first;
 
-    final result = await whileBusy(context, repo.moveWallet(customer.id, move));
+    // Credit paid part in cash and part by UPI is one line per part, each
+    // its own money in (change A); anything else is one line.
+    var result = await whileBusy(context, repo.moveWallet(customer.id, move));
+    for (final more in moves.skip(1)) {
+      if (!result.allowed) break;
+      if (!context.mounted) return;
+      result = await whileBusy(context, repo.moveWallet(customer.id, more));
+    }
     if (!context.mounted) return;
     // Taken off the wallet and handed over in cash or UPI: money out, so the
     // drawer and Reports know where it went (report #7).
@@ -569,10 +578,17 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
   String? _how;
   String? _howError;
 
+  /// Add: how the money came in, through the one pay row (flow review 40),
+  /// with Split for part cash, part UPI (change A).
+  final _pay = PayChoice();
+
+  bool get _credit => widget.kind == WalletMoveKind.credit;
+
   @override
   void dispose() {
     _amount.dispose();
     _reason.dispose();
+    _pay.dispose();
     super.dispose();
   }
 
@@ -589,18 +605,20 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
         // A gap between boxes, so a label never sits on the line above (#24).
         spacing: 14,
         children: [
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('wallet-amount'),
-            inputFormatters: moneyInput(),
-            controller: _amount,
-            keyboardType: moneyKeyboard,
-            decoration: InputDecoration(
-              labelText: context.l10n.amount,
-              errorText: _amountError,
+          // Split: the two boxes under the way it came say it instead.
+          if (!(_credit && _pay.isSplit))
+            TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('wallet-amount'),
+              inputFormatters: moneyInput(),
+              controller: _amount,
+              keyboardType: moneyKeyboard,
+              decoration: InputDecoration(
+                labelText: context.l10n.amount,
+                errorText: _amountError,
+              ),
+              onChanged: (_) => setState(() => _amountError = null),
             ),
-            onChanged: (_) => setState(() => _amountError = null),
-          ),
           TextField(
             textInputAction: TextInputAction.next,
             key: const Key('wallet-reason'),
@@ -646,20 +664,26 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
               context.l10n.walletCreditHowCame,
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            ChoiceRow<String>(
-              key: const Key('wallet-how'),
+            PayRow(
+              name: 'wallet-how',
+              choice: _pay,
+              amount: _amount,
               values: const ['free', 'Cash', 'UPI', 'Card'],
-              selected: _how,
               labelOf: (m) => m == 'free'
                   ? context.l10n.walletCreditFree
                   : shopValue(context, m),
               keyOf: (m) => Key('wallet-how-$m'),
-              onPicked: (m) => setState(() {
-                _how = m;
+              rowKey: const Key('wallet-how'),
+              // No card charge on credit paid in, as before.
+              cardCharge: false,
+              error: _howError,
+              amountError: _amountError,
+              onChanged: () => setState(() {
                 _howError = null;
+                _amountError = null;
               }),
             ),
-            if (_how == 'free')
+            if (_pay.method == 'free')
               // Said plainly: nothing here touches the till.
               Text(
                 context.l10n.walletCreditIsFree,
@@ -681,7 +705,7 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
                 _howError = null;
               }),
             ),
-          PickError(_howError),
+          if (!_credit) PickError(_howError),
         ],
       ),
       actions: [
@@ -692,15 +716,19 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
         FilledButton(
           key: const Key('wallet-apply'),
           onPressed: () {
-            final how = _how;
+            final how = _credit ? _pay.method : _how;
+            final amount = _credit
+                ? _pay.amountFrom(_amount)
+                : asAmount(_amount.text);
             final move = WalletMove(
               kind: widget.kind,
-              amount: asAmount(_amount.text),
+              amount: amount,
               reason: _reason.text.trim(),
               paidIn:
-                  widget.kind == WalletMoveKind.credit &&
+                  _credit &&
                       how != null &&
-                      how != 'free'
+                      how != 'free' &&
+                      how != kSplitWay
                   ? how
                   : '',
             );
@@ -721,7 +749,19 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
               setState(() => _howError = context.l10n.pickHowPaid);
               return;
             }
-            Navigator.of(context).pop((move, how));
+            // A split: one line per part, the cash part and the UPI part.
+            final moves = _credit && _pay.isSplit
+                ? [
+                    for (final (part, way) in _pay.parts(amount))
+                      WalletMove(
+                        kind: widget.kind,
+                        amount: part,
+                        reason: move.reason,
+                        paidIn: way,
+                      ),
+                  ]
+                : [move];
+            Navigator.of(context).pop((moves, how));
           },
           child: Text(context.l10n.apply),
         ),
