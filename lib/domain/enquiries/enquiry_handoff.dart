@@ -67,7 +67,7 @@ List<Enquiry> enquiriesAnsweredBy(
   final sold = [
     for (final line in sale.items)
       if (line.source == LineSource.secondHand)
-        if (phoneById(line.recordId ?? '') case final d?) d,
+        ?phoneById(line.recordId ?? ''),
   ];
   if (sold.isEmpty) return const [];
   return [
