@@ -1230,6 +1230,40 @@ void main() {
     );
   });
 
+  // Change F: Owed to sellers has its own row under Money, for the owner.
+  testWidgets('More lists Owed to sellers under Money, for the owner only', (
+    tester,
+  ) async {
+    final owner = AuthState();
+    await owner.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, owner, size: const Size(400, 1800));
+    router.go('/more');
+    await tester.pumpAndSettle();
+    final row = find.byKey(const Key('more-/owed-to-sellers'));
+    expect(row, findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('more-/due-payments'))).dy,
+      lessThan(tester.getTopLeft(row).dy),
+    );
+    expect(
+      tester.getTopLeft(row).dy,
+      lessThan(tester.getTopLeft(find.text('Stock')).dy),
+    );
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/owed-to-sellers');
+
+    final staff = AuthState();
+    await staff.signInLocally(email: 's@b.c', role: Role.staff);
+    final again = await pumpApp(tester, staff, size: const Size(400, 1800));
+    again.go('/more');
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('more-/owed-to-sellers'), skipOffstage: false),
+      findsNothing,
+    );
+  });
+
   testWidgets('the search box on More finds a page, a setting, and a page by '
       'the word people use for it; X brings the menu back', (tester) async {
     final auth = AuthState();

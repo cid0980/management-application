@@ -43,6 +43,8 @@ class NavItem {
     '/service' => l10n.navService,
     '/sales' => l10n.navSales,
     '/due-payments' => l10n.navDuePayments,
+    // The Home row's own word for the page.
+    '/owed-to-sellers' => l10n.homeOwedToSellers,
     '/enquiries' => l10n.navEnquiries,
     '/scanner' => l10n.navScanner,
     '/admin/labels' => l10n.navLabels,
@@ -82,6 +84,14 @@ const List<NavItem> kNavItems = [
   NavItem('Service', '/service', SolarIconsOutline.sledgehammer),
   NavItem('Sales', '/sales', SolarIconsOutline.bag4),
   NavItem('Due Payments', '/due-payments', Icons.currency_rupee),
+  // What the shop still owes people for phones it bought: the owner's, as
+  // the page is (change F; before, only a Home row while money was owed).
+  NavItem(
+    'Owed to sellers',
+    '/owed-to-sellers',
+    SolarIconsOutline.handMoney,
+    adminOnly: true,
+  ),
   NavItem('Enquiries', '/enquiries', SolarIconsOutline.chatRoundDots),
   NavItem('Scanner', '/scanner', SolarIconsOutline.scanner),
   NavItem('Labels', '/admin/labels', SolarIconsOutline.tagPrice),

@@ -88,6 +88,8 @@ class _MoreScreenState extends State<MoreScreen> {
         l10n.moreGroupMoney,
         [
           '/due-payments',
+          // Owner only (change F).
+          '/owed-to-sellers',
           '/expenses',
           '/suppliers',
           '/outside-labour',
