@@ -324,11 +324,16 @@ class PayDue {
 
 /// Everyone with pay set ([rates]) whose last month is over and not marked
 /// paid. Somebody who joined this month has no last month to pay.
+///
+/// [workedOut] is the month's pay worked out now, the same sum as the
+/// Salary card and the payslip (flow review 33); without it, or when it has
+/// none, the month's last saved figure is used.
 List<PayDue> payDueNow({
   required Iterable<({String uid, String name, DateTime? joined})> staff,
   required Map<String, PayRate> rates,
   required Iterable<SalaryMonth> months,
   required DateTime now,
+  num? Function(String uid, int year, int month)? workedOut,
 }) {
   final last = DateTime(now.year, now.month - 1);
   if (!monthIsOver(last.year, last.month, now)) return const [];
@@ -348,7 +353,9 @@ List<PayDue> payDueNow({
         name: s.name,
         year: last.year,
         month: last.month,
-        amount: theirs.isEmpty ? null : theirs.first.net,
+        amount:
+            workedOut?.call(s.uid, last.year, last.month) ??
+            (theirs.isEmpty ? null : theirs.first.net),
       ),
     );
   }
@@ -986,7 +993,10 @@ List<ShopMessage> shopMessages({
           amount: p.amount ?? 0,
           month: DateTime(p.year, p.month),
           who: Mention(kind: MentionKind.staff, label: p.name, id: p.uid),
-          route: '/attendance/${p.uid}?name=${Uri.encodeComponent(p.name)}',
+          // The month the pay is for, where Mark paid is (flow review 33).
+          route:
+              '/attendance/${p.uid}?name=${Uri.encodeComponent(p.name)}'
+              '&month=${monthParam(p.year, p.month)}',
         ),
       );
     }
@@ -1000,8 +1010,14 @@ List<ShopMessage> shopMessages({
           rank: 56,
           act: NextAct.pay,
           amount: r.due,
-          who: Mention(kind: MentionKind.staff, label: r.name.trim()),
-          route: '/admin/ratings',
+          // Their uid, so their name opens their own page, and Pay opens
+          // their wallet with its Pay (flow review 33).
+          who: Mention(
+            kind: MentionKind.staff,
+            label: r.name.trim(),
+            id: r.key.startsWith('uid:') ? r.key.substring(4) : '',
+          ),
+          route: '/admin/ratings/${Uri.encodeComponent(r.key)}',
         ),
       );
     }

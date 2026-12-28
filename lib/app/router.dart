@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../domain/common/dates.dart' show monthFromParam;
 import '../ui/widgets/keep_place.dart';
 import '../ui/widgets/rise_in.dart';
 import '../ui/screens/suppliers/supplier_detail_screen.dart';
@@ -339,6 +340,8 @@ GoRouter buildRouter(AuthState auth) {
                   MonthSheetScreen(
                     uid: s.pathParameters['uid'] ?? '',
                     name: s.uri.queryParameters['name'] ?? '',
+                    // The month to open on (`2026-11`); none: this month.
+                    month: monthFromParam(s.uri.queryParameters['month']),
                   ),
                 ),
               ),

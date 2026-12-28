@@ -442,6 +442,26 @@ void main() {
       expect(due.single.year, 2026);
     });
 
+    test('the amount is the month worked out now, and Pay opens that month '
+        '(flow review 33)', () {
+      final due = payDueNow(
+        staff: staff,
+        rates: const {'u1': rate},
+        months: const [],
+        now: _now,
+        workedOut: (uid, year, month) => uid == 'u1' && month == 11 ? 9500 : null,
+      );
+      expect(due.single.amount, 9500);
+      final m = shopMessages(now: _now, isAdmin: true, pay: due);
+      final p = m.singleWhere((x) => x.need == Need.payDue);
+      expect(p.amount, 9500);
+      expect(p.route, '/attendance/u1?name=Puagl&month=2026-11');
+      expect(monthFromParam('2026-11'), DateTime(2026, 11));
+      expect(monthParam(2026, 1), '2026-01');
+      expect(monthFromParam('2026-13'), isNull);
+      expect(monthFromParam(null), isNull);
+    });
+
     test('nobody with no pay set, nobody who joined this month', () {
       expect(
         payDueNow(staff: staff, rates: const {}, months: const [], now: _now),
@@ -459,6 +479,23 @@ void main() {
     });
   });
 
+  test("a reward's name carries the person's uid (flow review 33)", () {
+    const wallet = RewardWallet(
+      key: 'uid:u1',
+      name: 'Puagl',
+      earned: 120,
+      paid: 50,
+      rewarded: 3,
+    );
+    final r = shopMessages(
+      now: _now,
+      isAdmin: true,
+      rewards: [wallet],
+    ).singleWhere((x) => x.need == Need.rewardDue);
+    expect(r.who!.id, 'u1');
+    expect(r.route, '/admin/ratings/uid%3Au1');
+  });
+
   test('rating rewards still to give are told, for the owner, with Pay', () {
     const wallet = RewardWallet(
       key: 'u1',
@@ -472,7 +509,8 @@ void main() {
     expect(r.amount, wallet.due);
     expect(r.amount, 70);
     expect(r.act, NextAct.pay);
-    expect(r.route, '/admin/ratings');
+    // Their wallet, with its Pay (flow review 33).
+    expect(r.route, '/admin/ratings/u1');
     expect(
       shopMessages(now: _now, isAdmin: false, rewards: [wallet]),
       isEmpty,

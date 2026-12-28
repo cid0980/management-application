@@ -1778,19 +1778,37 @@ class _RequestTile extends StatelessWidget {
 /// ONE PERSON'S MONTH: days, hours, late marks, open days. The owner adds a
 /// punch by hand and voids a wrong one here.
 class MonthSheetScreen extends StatefulWidget {
-  const MonthSheetScreen({super.key, required this.uid, this.name = ''});
+  const MonthSheetScreen({
+    super.key,
+    required this.uid,
+    this.name = '',
+    this.month,
+  });
 
   final String uid;
 
   /// How the person is called, for salary notes ("Salary: Ravi, 11/2026").
   final String name;
 
+  /// The month to open on (the assistant's "Pay Ravi for November"); null,
+  /// or a month still to come: this month (flow review 33).
+  final DateTime? month;
+
   @override
   State<MonthSheetScreen> createState() => _MonthSheetScreenState();
 }
 
 class _MonthSheetScreenState extends State<MonthSheetScreen> {
-  late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  late DateTime _month = _startMonth();
+
+  DateTime _startMonth() {
+    final now = DateTime.now();
+    final thisMonth = DateTime(now.year, now.month);
+    final asked = widget.month;
+    if (asked == null) return thisMonth;
+    final m = DateTime(asked.year, asked.month);
+    return m.isAfter(thisMonth) ? thisMonth : m;
+  }
   List<Punch>? _older;
 
   /// The day picked on the calendar (null: today, or the last day worked).
@@ -1814,6 +1832,8 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // Opened on an older month: its punches are read as the arrows do.
+      if (!_inWindow) _move(0);
       ShopRepository? shops;
       try {
         shops = context.read<ShopRepository>();

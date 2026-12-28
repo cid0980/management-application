@@ -106,3 +106,17 @@ String formatDayTime(DateTime d) =>
 String formatDay(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/'
     '${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+/// A month as the `month` part of a person's month page address:
+/// `2026-11` (`/attendance/<uid>?month=2026-11`).
+String monthParam(int year, int month) =>
+    '$year-${month.toString().padLeft(2, '0')}';
+
+/// The month in [text] (`2026-11`), or null when it is not one.
+DateTime? monthFromParam(String? text) {
+  final m = RegExp(r'^(\d{4})-(\d{1,2})$').firstMatch(text?.trim() ?? '');
+  if (m == null) return null;
+  final month = int.parse(m.group(2)!);
+  if (month < 1 || month > 12) return null;
+  return DateTime(int.parse(m.group(1)!), month);
+}

@@ -15,6 +15,7 @@ import '../../../data/supplier_repository.dart';
 import '../../../domain/assistant/shop_messages.dart';
 import '../../../domain/inventory/seller_dues.dart';
 import '../../../domain/ratings/rating_rewards.dart';
+import '../../screens/attendance/attendance_screens.dart' show payslipsFor;
 import '../../screens/ratings/reward_wallets.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../../../domain/service/outside_labour.dart';
@@ -175,6 +176,20 @@ AssistantData readAssistant(
         rates: rates,
         months: salary.months,
         now: now,
+        // Worked out now, as the Salary card and the payslip do, not the
+        // month's last saved figure (flow review 33).
+        workedOut: (uid, year, month) {
+          final theirs = members.where((x) => x.uid == uid).toList();
+          return payslipsFor(
+            members: theirs,
+            salary: salary,
+            punches: attendance.punches,
+            rules: attendance.rules,
+            year: year,
+            month: month,
+            now: now,
+          ).firstOrNull?.month.net;
+        },
       );
     }
   }
