@@ -324,7 +324,9 @@ and dates.
   in Buy phone's IMEI box, from the shop's own records first, then the model
   table, into empty boxes only.
 - **Sticker editor:** four designs each for products, used phones and repairs. Add
-  text, barcode, QR code, lines, boxes and the shop's logo.
+  text, barcode, QR code, lines, boxes and the shop's logo. A part is tapped
+  to pick it, then dragged; a swipe anywhere else, other parts too, scrolls
+  the page (28 Dec).
 - **Label printers:** Bluetooth printers, including Seznik PSF-20, Seznik Josh
   and NIIMBOT B1.
 - **One printer, several phones (19 Dec):** a phone keeps the printer for 15
