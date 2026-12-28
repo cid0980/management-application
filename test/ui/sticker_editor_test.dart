@@ -482,8 +482,10 @@ void main() {
       tester.getRect(find.byKey(const Key('stk-canvas'))).top,
       lessThan(sticker.top),
     );
-    // Tapped, the part is picked, and then it moves.
-    await tester.tapAt(sticker.center);
+    // Tapped where the sticker is now, the part under the finger is picked.
+    await tester.tapAt(
+      tester.getRect(find.byKey(const Key('stk-canvas'))).center,
+    );
     await tester.pumpAndSettle();
     expect(state.pickedForTest, isNotNull);
   });
