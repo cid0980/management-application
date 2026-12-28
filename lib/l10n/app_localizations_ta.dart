@@ -13246,4 +13246,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String shopStillOwesThem(String amount) {
     return 'அவர்களுக்கு இன்னும் ${amount} தர வேண்டும்';
   }
+
+  @override
+  String splitStaysDue(String amount) {
+    return '${amount} நிலுவையாக இருக்கும்.';
+  }
+
+  @override
+  String splitStillToPay(String amount) {
+    return '${amount} இன்னும் கொடுக்க வேண்டும்.';
+  }
 }

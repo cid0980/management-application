@@ -13301,4 +13301,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String shopStillOwesThem(String amount) {
     return 'We still owe them ${amount}';
   }
+
+  @override
+  String splitStaysDue(String amount) {
+    return '${amount} stays due.';
+  }
+
+  @override
+  String splitStillToPay(String amount) {
+    return '${amount} is still to pay.';
+  }
 }

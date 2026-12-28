@@ -3680,5 +3680,7 @@
   "cashBookCounts": "सिर्फ़ असल में आया और गया पैसा, जिस दिन आया-गया",
   "pickFinanceCompany": "फ़ाइनेंस कंपनी चुनें",
   "shopStillOwes": "{name} को अभी {amount} देना बाकी है",
-  "shopStillOwesThem": "उन्हें अभी {amount} देना बाकी है"
+  "shopStillOwesThem": "उन्हें अभी {amount} देना बाकी है",
+  "splitStaysDue": "{amount} बाकी रहेगा।",
+  "splitStillToPay": "{amount} अभी देना बाकी है।"
 }

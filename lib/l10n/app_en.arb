@@ -14845,5 +14845,9 @@
   "shopStillOwes": "We still owe {name} {amount}",
   "@shopStillOwes": {"placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
   "shopStillOwesThem": "We still owe them {amount}",
-  "@shopStillOwesThem": {"placeholders": {"amount": {"type": "String"}}}
+  "@shopStillOwesThem": {"placeholders": {"amount": {"type": "String"}}},
+  "splitStaysDue": "{amount} stays due.",
+  "@splitStaysDue": {"placeholders": {"amount": {"type": "String"}}},
+  "splitStillToPay": "{amount} is still to pay.",
+  "@splitStillToPay": {"placeholders": {"amount": {"type": "String"}}}
 }

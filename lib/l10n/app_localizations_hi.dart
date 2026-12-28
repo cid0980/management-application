@@ -13049,4 +13049,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String shopStillOwesThem(String amount) {
     return 'उन्हें अभी ${amount} देना बाकी है';
   }
+
+  @override
+  String splitStaysDue(String amount) {
+    return '${amount} बाकी रहेगा।';
+  }
+
+  @override
+  String splitStillToPay(String amount) {
+    return '${amount} अभी देना बाकी है।';
+  }
 }

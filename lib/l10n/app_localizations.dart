@@ -22237,6 +22237,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We still owe them {amount}'**
   String shopStillOwesThem(String amount);
+
+  /// No description provided for @splitStaysDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} stays due.'**
+  String splitStaysDue(String amount);
+
+  /// No description provided for @splitStillToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is still to pay.'**
+  String splitStillToPay(String amount);
 }
 
 class _AppLocalizationsDelegate

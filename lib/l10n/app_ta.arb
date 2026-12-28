@@ -3680,5 +3680,7 @@
   "cashBookCounts": "உண்மையில் வந்த, போன பணம் மட்டும், அது நடந்த நாளில்",
   "pickFinanceCompany": "ஃபைனான்ஸ் நிறுவனத்தைத் தேர்ந்தெடுக்கவும்",
   "shopStillOwes": "{name} அவர்களுக்கு இன்னும் {amount} தர வேண்டும்",
-  "shopStillOwesThem": "அவர்களுக்கு இன்னும் {amount} தர வேண்டும்"
+  "shopStillOwesThem": "அவர்களுக்கு இன்னும் {amount} தர வேண்டும்",
+  "splitStaysDue": "{amount} நிலுவையாக இருக்கும்.",
+  "splitStillToPay": "{amount} இன்னும் கொடுக்க வேண்டும்."
 }
