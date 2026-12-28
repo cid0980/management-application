@@ -9,6 +9,7 @@ import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/search.dart';
+import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/inventory/seller_dues.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../l10n/l10n.dart';
@@ -184,52 +185,69 @@ class _SellerCard extends StatelessWidget {
           ),
           for (final d in due.phones) ...[
             LinedCard.line,
-            ListTile(
-              key: Key('owed-phone-${d.id}'),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-              leading: const SoftIcon(SolarIconsOutline.smartphone),
-              title: Text(
-                d.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              subtitle: Text(
-                [
-                  l10n.owedPhoneOfPrice(
-                    rupees(d.owedToSeller),
-                    rupees(d.purchasePrice),
-                  ),
-                  if ((d.purchasedAt ?? d.createdAt) != null)
-                    formatDay((d.purchasedAt ?? d.createdAt)!),
-                ].join(' · '),
-                style: theme.textTheme.bodySmall,
-              ),
-              // Pay here, with the same sheet as the phone's page; tap the
-              // row to open the phone.
-              // Long words (Tamil) go on two lines, so the phone's name keeps
-              // its room.
-              trailing: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 116),
-                child: FilledButton(
-                  key: Key('owed-pay-${d.id}'),
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                  ),
-                  onPressed: () => paySeller(context, d),
-                  child: Text(l10n.paySeller, textAlign: TextAlign.center),
-                ),
-              ),
-              onTap: () => context.push('/inventory/second-hand/${d.id}'),
-            ),
+            OwedPhoneRow(device: d),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// One phone still owed to its seller: what is left of what was paid, the
+/// day, Pay seller (the shared sheet) and a tap to open the phone. The Owed
+/// to sellers page and a supplier's page both show it (flow review #28).
+class OwedPhoneRow extends StatelessWidget {
+  const OwedPhoneRow({super.key, required this.device});
+
+  final SecondHandDevice device;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final d = device;
+    return ListTile(
+      key: Key('owed-phone-${d.id}'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+      leading: const SoftIcon(SolarIconsOutline.smartphone),
+      title: Text(
+        d.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: Text(
+        [
+          l10n.owedPhoneOfPrice(
+            rupees(d.owedToSeller),
+            rupees(d.purchasePrice),
+          ),
+          if ((d.purchasedAt ?? d.createdAt) != null)
+            formatDay((d.purchasedAt ?? d.createdAt)!),
+        ].join(' · '),
+        style: theme.textTheme.bodySmall,
+      ),
+      // Pay here, with the same sheet as the phone's page; tap the
+      // row to open the phone.
+      // Long words (Tamil) go on two lines, so the phone's name keeps
+      // its room.
+      trailing: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 116),
+        child: FilledButton(
+          key: Key('owed-pay-${d.id}'),
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 6,
+            ),
+          ),
+          onPressed: () => paySeller(context, d),
+          child: Text(l10n.paySeller, textAlign: TextAlign.center),
+        ),
+      ),
+      onTap: () => context.push('/inventory/second-hand/${d.id}'),
     );
   }
 }

@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/product_repository.dart';
+import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/supplier_repository.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/products/product.dart';
 import 'package:fm_shop/domain/products/stock_movement.dart';
 import 'package:fm_shop/domain/settings/option_learning.dart';
@@ -495,5 +497,59 @@ void main() {
         expect(find.byKey(const Key('supplier-summary')), findsOneWidget);
       }
     });
+  });
+
+  // Flow review #28: phones bought from a supplier in Buy phone, still owed,
+  // show on the supplier's page with Pay seller, and count in what is owed.
+  testWidgets('phones still owed to a supplier show on their page', (t) async {
+    t.view.physicalSize = const Size(480, 2400);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    final store = InMemorySupplierStore(
+      seed: [_bought('1', 'Kumar Traders', 1000, 0)],
+    );
+    final phones = InMemorySecondHandStore(
+      seed: [
+        SecondHandDevice(
+          id: 'from-them',
+          brand: 'Vivo',
+          model: 'Y21',
+          supplier: 'kumar  traders',
+          purchasePrice: 6000,
+          sellerPayments: [
+            SellerPayment(amount: 2000, method: 'Cash', at: DateTime(2026, 12)),
+          ],
+          purchasedAt: DateTime(2026, 12),
+        ),
+        const SecondHandDevice(
+          id: 'someone-else',
+          brand: 'Oppo',
+          model: 'A17',
+          supplier: 'Other Traders',
+          purchasePrice: 5000,
+          sellerPayments: [],
+        ),
+      ],
+    );
+    addTearDown(store.dispose);
+    addTearDown(phones.dispose);
+    await t.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SupplierRepository>.value(value: store),
+          ChangeNotifierProvider<SecondHandRepository>.value(value: phones),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const SupplierDetailScreen(name: 'Kumar Traders'),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('supplier-phones')), findsOneWidget);
+    expect(find.byKey(const Key('owed-phone-from-them')), findsOneWidget);
+    expect(find.byKey(const Key('owed-pay-from-them')), findsOneWidget);
+    expect(find.byKey(const Key('owed-phone-someone-else')), findsNothing);
+    expect(find.byKey(const Key('supplier-phones-part')), findsOneWidget);
   });
 }
