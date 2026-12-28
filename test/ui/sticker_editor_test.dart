@@ -258,7 +258,7 @@ void main() {
       find.descendant(
         of: find.byKey(const Key('stk-scroll')),
         matching: find.byType(Scrollable),
-      ),
+      ).first,
     );
     expect(list.position.pixels, greaterThan(0), reason: 'the settings scrolled');
   });
