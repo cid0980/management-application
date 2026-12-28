@@ -8,7 +8,12 @@ import 'shop_sound.dart';
 
 /// What one code did, said under the camera.
 class ScanStep {
-  const ScanStep(this.message, {this.added, this.problem = false});
+  const ScanStep(
+    this.message, {
+    this.added,
+    this.problem = false,
+    this.closes = false,
+  });
 
   /// The sentence for the person: "Vivo Y21 is on the bill", "No more
   /// chargers on the shelf".
@@ -20,6 +25,11 @@ class ScanStep {
 
   /// Nothing went on: two buzzes instead of one click.
   final bool problem;
+
+  /// The code needs steps of its own before it goes on (a repair's checks
+  /// and costs, flow review #27): the camera closes, and the caller goes on
+  /// once [scanMany] returns.
+  final bool closes;
 }
 
 /// A test has no camera: these codes are handed over one after another, as
@@ -41,7 +51,7 @@ Future<void> scanMany(
   final codes = debugScanManyCodes;
   if (codes != null) {
     for (final c in codes) {
-      onCode(c);
+      if (onCode(c).closes) break;
     }
     return;
   }
@@ -88,7 +98,11 @@ class _ScanManyState extends State<_ScanMany> {
     super.dispose();
   }
 
+  /// A code closed the camera; nothing more is taken.
+  bool _closing = false;
+
   void _take(String raw) {
+    if (_closing) return;
     var code = raw.trim();
     if (code.isEmpty) return;
     // A label's QR code is a link ending in the number; keep the number.
@@ -102,6 +116,11 @@ class _ScanManyState extends State<_ScanMany> {
       ShopSound.problem();
     } else {
       ShopSound.done();
+    }
+    if (step.closes) {
+      _closing = true;
+      Navigator.of(context).pop();
+      return;
     }
     setState(() {
       _last = step;

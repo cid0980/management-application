@@ -2789,6 +2789,36 @@ void main() {
       expect(find.text('Hand over'), findsNothing);
     });
 
+    testWidgets('the bill\'s own scan finds a repair by its job number and '
+        'puts it through the same checks (flow review #27)', (tester) async {
+      await pumpSales(tester, const SaleForm(), repairs: [job('r1', 'Ready')]);
+      debugScanManyCodes = ['SO-r1'];
+      addTearDown(() => debugScanManyCodes = null);
+      await tapKey(tester, 'sale-scan');
+      expect(find.byType(HandOverPage), findsOneWidget);
+      await tapKey(tester, 'handover-confirm');
+      await tapKey(tester, 'handover-raw-none');
+      await tapKey(tester, 'handover-outside-none');
+      await tapKey(tester, 'handover-confirm');
+      expect(find.byType(HandOverPage), findsNothing);
+      expect(find.textContaining('Repair SO-r1'), findsOneWidget);
+    });
+
+    testWidgets('a closed repair scanned on the bill is said, not added', (
+      tester,
+    ) async {
+      await pumpSales(
+        tester,
+        const SaleForm(),
+        repairs: [job('r3', 'Completed')],
+      );
+      debugScanManyCodes = ['SO-r3'];
+      addTearDown(() => debugScanManyCodes = null);
+      await tapKey(tester, 'sale-scan');
+      expect(find.byType(HandOverPage), findsNothing);
+      expect(find.textContaining('Repair SO-r3'), findsNothing);
+    });
+
     testWidgets('a repair not ready opens its page over the sale, and the '
         'sale keeps what was filled', (tester) async {
       await pumpSales(
