@@ -116,6 +116,7 @@ import '../../widgets/date_sheet.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../theme/form_look.dart';
 import '../../widgets/page_buttons.dart';
+import '../../widgets/pattern_lock.dart';
 
 /// THE PURCHASE FORM
 ///
@@ -519,6 +520,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// picked.
   String _cameIn = '';
 
+  /// How the phone's screen is locked (owner, 2026-12-28), one of
+  /// [kScreenLocks]; the code is in the 'lockValue' box.
+  String _lockType = kScreenLockNone;
+
   /// "Not sure" under Model, RAM or Storage, for a phone that cannot be
   /// looked at.
   final _notSure = <String>{};
@@ -839,7 +844,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       'serial',
       'colour',
     },
-    _kCondition: {'grade', 'notes', 'batteryHealth'},
+    _kCondition: {'grade', 'notes', 'batteryHealth', 'lockValue'},
     _kPrice: {
       'purchasePrice',
       'paidNow',
@@ -1072,6 +1077,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       _sellerCustomerId = e.sellerCustomerId;
       _purchasedAt = e.purchasedAt ?? _today();
       _cameIn = e.cameIn;
+      _lockType = e.lockType;
+      _c['lockValue']!.text = e.lockValue;
       _notSure.addAll(e.notSure);
       _checkupId = e.checkupId;
       // It may turn on by now: its IMEI can be added.
@@ -1157,6 +1164,13 @@ class _PurchaseFormState extends State<PurchaseForm>
     _c['sellerPhone']!.text = either(customer?.phone, job.customerPhone);
     _c['sellerAddress']!.text = either(customer?.address, job.customerAddress);
     _c['notes']!.text = widget.repairNote;
+    // The repair already asked how it is locked: the same answer, when it
+    // is one of the four this form asks about.
+    if (kScreenLocks.contains(job.lockType) &&
+        job.lockType != kScreenLockNone) {
+      _lockType = job.lockType;
+      _c['lockValue']!.text = job.lockValue;
+    }
     if (customer == null) return;
     _sellerCustomerId = customer.id;
     _c['sellerAltPhone']!.text = customer.altPhone;
@@ -1279,6 +1293,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _noId = draft.values['sellerHadNoId'] == true;
       _askingCleared = draft.values['askingCleared'] == true;
       _cameIn = '${draft.values['cameIn'] ?? ''}';
+      _lockType = screenLockOf(draft.values['lockType']);
       final unsure = draft.values['notSure'];
       if (unsure is Iterable) {
         _notSure
@@ -1390,6 +1405,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     'sellerHadNoId': _noId,
     'askingCleared': _askingCleared,
     'cameIn': _cameIn,
+    'lockType': _lockType,
     'notSure': _notSure.toList(),
     'laptop': _laptop.name,
     'laptopFills': _laptopFills,
@@ -1450,6 +1466,10 @@ class _PurchaseFormState extends State<PurchaseForm>
           ? _checkupId
           : widget.existing?.checkupId ?? '',
       batteryHealth: batteryPercent(_c['batteryHealth']!.text),
+      lockType: _lockType,
+      lockValue: _lockType == kScreenLockNone
+          ? ''
+          : _c['lockValue']!.text.trim(),
       status: statusForSave(
         current: widget.existing?.status,
         // A phone already on the bench stays there; a new one is in stock
@@ -2177,6 +2197,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _suggestedAsking = null;
       _askingCleared = false;
       _askingHad = false;
+      _lockType = kScreenLockNone;
       _purchasedAt = _today();
       _step = _kSeller;
       _resumed = false;
@@ -3598,6 +3619,10 @@ class _PurchaseFormState extends State<PurchaseForm>
         ),
       ]),
       const SizedBox(height: 12),
+      // Staff open the phone to check it: the lock first (owner,
+      // 2026-12-28). The repair form's pieces, with the four locks asked for.
+      _lockPanel(errors),
+      const SizedBox(height: 12),
       if (_c['brand']!.text.trim().isEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -4861,6 +4886,71 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// Every field has its "?" at the right edge, in the same place every
   /// time, so it is found once and then always.
+  /// "How is it locked?": None, PIN, Pattern or Password, one tap each.
+  /// A PIN or password is typed (number keyboard for a PIN); a pattern is
+  /// drawn on its own page, as on the repair form. The code may stay empty:
+  /// the phone page then says "Not given".
+  Widget _lockPanel(Map<String, String> errors) {
+    final pattern = _c['lockValue']!.text.trim();
+    return _Panel([
+      IntakeQuestion(context.l10n.repHowLocked),
+      PickRow(
+        key: const Key('purchase-lockType'),
+        values: kScreenLocks,
+        typed: _lockType,
+        keyPrefix: 'purchase-lock',
+        wrap: true,
+        findBox: false,
+        onPicked: (t) {
+          setState(() {
+            // Another kind of lock: the code typed for the old one goes.
+            if (t != _lockType) _c['lockValue']!.clear();
+            _lockType = t;
+          });
+          _recompute();
+        },
+      ),
+      const SizedBox(height: 8),
+      if (_lockType == 'Pattern')
+        Row(
+          children: [
+            if (pattern.isNotEmpty) ...[
+              PatternView(value: pattern, size: 90),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('purchase-pattern-open'),
+                onPressed: () async {
+                  final drawn = await drawPatternSheet(
+                    context,
+                    initial: _c['lockValue']!.text,
+                  );
+                  if (drawn == null || !mounted) return;
+                  setState(() => _c['lockValue']!.text = drawn);
+                  _recompute();
+                },
+                icon: const Icon(SolarIconsOutline.routing),
+                label: Text(
+                  pattern.isEmpty
+                      ? context.l10n.patternDrawButton
+                      : context.l10n.patternRedraw,
+                ),
+              ),
+            ),
+          ],
+        )
+      else if (_lockType != kScreenLockNone)
+        _field(
+          'lockValue',
+          context.l10n.code,
+          context.l10n.buyLockCodeHelp,
+          errors,
+          keyboard: _lockType == 'PIN' ? TextInputType.number : null,
+        ),
+    ]);
+  }
+
   Widget _field(
     String key,
     String label,
@@ -4971,6 +5061,7 @@ const List<String> _fields = [
   kAccessories,
   kConditionDescription,
   'batteryHealth',
+  'lockValue',
 ];
 
 /// The seller's name or phone, with the shop's customers matching what is

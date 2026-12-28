@@ -1,3 +1,4 @@
+import '../../widgets/lock_card.dart';
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/cost_check.dart';
 
@@ -166,6 +167,16 @@ class SecondHandDetailScreen extends StatelessWidget {
                   context.l10n.serial: device.serial,
               },
             ),
+          ),
+          // How to get into the phone, as on a repair: the kind of lock, the
+          // code hidden until Show (owner, 2026-12-28).
+          FoldRow(
+            keyName: 'lock',
+            title: context.l10n.lock,
+            summary: device.lockType == kScreenLockNone
+                ? context.l10n.lockNone
+                : shopValue(context, device.lockType),
+            child: LockCard(type: device.lockType, value: device.lockValue),
           ),
           if (device.repairs.isNotEmpty)
             FoldRow(

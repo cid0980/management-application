@@ -10439,6 +10439,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repHowLocked => 'How is it locked?';
 
   @override
+  String get buyLockCodeHelp =>
+      'The PIN or password the seller gives. Staff use it to open the phone and check it.';
+
+  @override
   String get repCodeIfTold => 'Code, if the customer tells you';
 
   @override
