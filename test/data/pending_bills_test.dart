@@ -70,6 +70,42 @@ void main() {
     expect(done.invoiceNumber, isNotEmpty);
   });
 
+  // Flow review 21: the money came in the day the bill was made, so that
+  // is the day it is dated, numbered and counted on.
+  test('a bill that waited overnight keeps the day it was made', () async {
+    final made = DateTime.now().subtract(const Duration(days: 1));
+    final s = _stores(cover.copyWith(pendingSince: made));
+    final completer = PendingBillCompleter(
+      sales: s.sales,
+      settings: s.settings,
+    );
+    addTearDown(completer.dispose);
+    s.settings.online = true;
+    await pumpEventQueue();
+    final done = s.sales.byId('p-1')!;
+    expect(done.status, SaleStatus.completed);
+    expect(done.completedAt, made);
+    final ymd =
+        '${made.year}${made.month.toString().padLeft(2, '0')}'
+        '${made.day.toString().padLeft(2, '0')}';
+    expect(done.invoiceNumber, contains(ymd));
+  });
+
+  test('pendingSince is kept on the record and can be cleared', () {
+    final at = DateTime(2026, 12, 27, 19, 30);
+    final kept = Sale.fromMap('p', cover.copyWith(pendingSince: at).toMap());
+    expect(kept.pendingSince, at);
+    expect(Sale.fromMap('p', cover.toMap()).pendingSince, isNull);
+    expect(cover.toMap().containsKey('pendingSince'), isTrue);
+    // A time after now (a phone's clock ahead) is not used.
+    expect(
+      cover
+          .copyWith(pendingSince: DateTime.now().add(const Duration(hours: 1)))
+          .madeOfflineAt(DateTime.now()),
+      isNull,
+    );
+  });
+
   test('a phone sold elsewhere meanwhile is not sold twice', () async {
     // sh-3 in the seed stock is already sold.
     const handset = Sale(

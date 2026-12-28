@@ -70,6 +70,7 @@ class Sale {
     this.discountGroup = '',
     this.interState = false,
     this.pendingCompletion = false,
+    this.pendingSince,
     this.autoCompleteProblem = '',
     this.walkIn = false,
     this.advancePaysBill = false,
@@ -96,6 +97,19 @@ class Sale {
   /// draft on the phone and completed automatically once the server can be
   /// reached (pending_bills.dart). Stock has not moved yet.
   final bool pendingCompletion;
+
+  /// When "Complete sale" was first pressed with no internet (flow review
+  /// 21). The bill completes later, but it is dated, numbered and counted
+  /// (cash book, Reports, Home) on this day, the day the customer paid.
+  /// Null on every other bill and on bills before it was kept.
+  final DateTime? pendingSince;
+
+  /// The time a bill that waited for the internet was made: [pendingSince]
+  /// when it is not after [now]; null for a bill completed at the counter.
+  DateTime? madeOfflineAt(DateTime now) {
+    final at = pendingSince;
+    return at != null && at.isBefore(now) ? at : null;
+  }
 
   /// A bill that was waiting for the internet and could not be completed by
   /// itself once it was back (a phone on it was sold elsewhere meanwhile):
@@ -416,6 +430,7 @@ class Sale {
     String? discountGroup,
     bool? interState,
     bool? pendingCompletion,
+    DateTime? pendingSince,
     String? autoCompleteProblem,
     bool? walkIn,
     bool? advancePaysBill,
@@ -454,6 +469,7 @@ class Sale {
     discountGroup: discountGroup ?? this.discountGroup,
     interState: interState ?? this.interState,
     pendingCompletion: pendingCompletion ?? this.pendingCompletion,
+    pendingSince: pendingSince ?? this.pendingSince,
     autoCompleteProblem: autoCompleteProblem ?? this.autoCompleteProblem,
     walkIn: walkIn ?? this.walkIn,
     advancePaysBill: advancePaysBill ?? this.advancePaysBill,
@@ -521,6 +537,7 @@ class Sale {
     discountGroup: (map['discountGroup'] ?? '').toString().trim(),
     interState: map['interState'] == true,
     pendingCompletion: map['pendingCompletion'] == true,
+    pendingSince: normalizeDate(map['pendingSince']),
     autoCompleteProblem: (map['autoCompleteProblem'] ?? '').toString().trim(),
     walkIn: map['walkIn'] == true,
     advancePaysBill: map['advancePaysBill'] == true,
@@ -572,6 +589,8 @@ class Sale {
     'discountGroup': discountGroup,
     'interState': interState,
     'pendingCompletion': pendingCompletion,
+    // Always written, empty too: a merged save must be able to clear it.
+    'pendingSince': pendingSince?.toIso8601String(),
     // Always written: a merged save clears it.
     'autoCompleteProblem': autoCompleteProblem,
     // Always written: a merged save must be able to take it off again.

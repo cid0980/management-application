@@ -119,6 +119,12 @@ class _CashBookCardState extends State<CashBookCard> {
                   key: const Key('cashbook-check'),
                   style: muted,
                 ),
+                // Not the bills made: only money that moved (flow review 22).
+                Text(
+                  l10n.cashBookCounts,
+                  key: const Key('cashbook-counts'),
+                  style: muted,
+                ),
                 const SizedBox(height: 14),
                 ChartKey([
                   (chartIn, l10n.cashBookIn),

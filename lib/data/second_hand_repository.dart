@@ -98,6 +98,10 @@ abstract class SecondHandRepository extends ChangeNotifier {
   /// [saleId], [buyerName], [buyerPhone] and [buyerCustomerId]: the bill it
   /// went out on and who bought it, so the phone's page can say so and open
   /// both. Left as they are when not given.
+  ///
+  /// [soldAt]: the day it went out, when that was not now: a bill that
+  /// waited for the internet (flow review 21). A phone already sold keeps
+  /// its first date either way.
   Future<SecondHandDevice> markSold(
     String id, {
     required num soldPrice,
@@ -106,6 +110,7 @@ abstract class SecondHandRepository extends ChangeNotifier {
     String buyerName = '',
     String buyerPhone = '',
     String buyerCustomerId = '',
+    DateTime? soldAt,
   });
 
   /// Link the phone to its seller's customer record, filed after the
@@ -352,6 +357,7 @@ class InMemorySecondHandStore extends ChangeNotifier
     String buyerName = '',
     String buyerPhone = '',
     String buyerCustomerId = '',
+    DateTime? soldAt,
   }) async {
     final device = byId(id);
     if (device == null) throw NoSuchDevice(id);
@@ -368,7 +374,7 @@ class InMemorySecondHandStore extends ChangeNotifier
         buyerCustomerId: given(buyerCustomerId),
         // Kept, so a handset sold twice by mistake shows the first date rather
         // than quietly moving.
-        soldAt: device.soldAt ?? now,
+        soldAt: device.soldAt ?? soldAt ?? now,
         updatedAt: now,
       ),
     );

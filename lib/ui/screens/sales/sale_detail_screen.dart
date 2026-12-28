@@ -594,11 +594,10 @@ class _CancelDialog extends StatefulWidget {
 
 class _CancelDialogState extends State<_CancelDialog> {
   final _controller = TextEditingController();
-  // What goes back: all of it unless the shop keeps some (a returned phone
-  // with a scratch, a missing box).
-  late final _amount = TextEditingController(
-    text: widget.toRefund > 0 ? formatIndianNumber(widget.toRefund) : '',
-  );
+  // What goes back, typed or "All ₹X" tapped: the shop may keep some (a
+  // returned phone with a scratch, a missing box). Never filled in for them
+  // (flow review 24).
+  final _amount = TextEditingController();
   late String _method =
       const ['Cash', 'UPI', 'Card', 'Split'].contains(widget.paidBy)
       ? widget.paidBy
@@ -662,24 +661,32 @@ class _CancelDialogState extends State<_CancelDialog> {
         ),
         if (widget.toRefund > 0) ...[
           const SizedBox(height: 8),
-          TextField(
-            key: const Key('cancel-refund-amount'),
+          AmountWithAll(
+            amount: widget.toRefund,
             controller: _amount,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            onChanged: (_) => setState(() => _amountError = null),
-            decoration: InputDecoration(
-              label: FieldLabel(context.l10n.refundGivenBack, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _amountError,
-              helperText: _back < widget.toRefund
-                  ? context.l10n.refundShopKeeps(
-                      rupees(widget.toRefund - _back),
-                    )
-                  : null,
+            allKey: const Key('cancel-refund-all'),
+            onFilled: () => setState(() => _amountError = null),
+            field: TextField(
+              key: const Key('cancel-refund-amount'),
+              controller: _amount,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              onChanged: (_) => setState(() => _amountError = null),
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.refundGivenBack, required: true),
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _amountError,
+                // Said once something is typed: an empty box keeps nothing.
+                helperText:
+                    _amount.text.trim().isNotEmpty && _back < widget.toRefund
+                    ? context.l10n.refundShopKeeps(
+                        rupees(widget.toRefund - _back),
+                      )
+                    : null,
+              ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           Text(
             context.l10n.refundHow(rupees(widget.toRefund)),
             style: Theme.of(context).textTheme.titleSmall,

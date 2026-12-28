@@ -232,6 +232,16 @@ class ReportHeadline extends StatelessWidget {
                   style: const TextStyle(color: GreenWhite.onNightMuted),
                 ),
               ],
+              // What Takings counts, so it is not taken for Home's sales or
+              // the money in (flow review 22).
+              if (lead.label == 'Takings') ...[
+                const SizedBox(height: 4),
+                Text(
+                  l10n.reportTakingsCounts,
+                  key: const Key('report-takings-counts'),
+                  style: const TextStyle(color: GreenWhite.onNightMuted),
+                ),
+              ],
               if (sofar.length > 1 && sofar.any((d) => d.amount > 0))
                 Padding(
                   padding: const EdgeInsets.only(top: 10, right: 10),
