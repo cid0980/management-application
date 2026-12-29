@@ -1189,6 +1189,39 @@ void main() {
       expect(find.byType(SaleForm), findsOneWidget);
     });
 
+    testWidgets('costs and the person changed on another phone while the '
+        'page was open stay: only what was changed here is written (R-109)', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a', finalPrice: 1800).copyWith(
+            rawMaterialCost: 300,
+            outsideLabourCost: 200,
+            outsideLabourBy: 'Raju',
+          ),
+        ],
+        isAdmin: true,
+      );
+      await openHandOver(tester);
+      await toCosts(tester);
+      // The other phone: a new raw cost and another outside person.
+      await store.setCosts('a', rawMaterial: 450, outsideBy: 'Mani');
+      await tester.pumpAndSettle();
+      // Here only the outside cost is changed.
+      await reveal(tester, find.byKey(const Key('handover-outside')));
+      await tester.enterText(find.byKey(const Key('handover-outside')), '250');
+      await tester.pumpAndSettle();
+      await pressConfirm(tester);
+      final job = store.byId('a')!;
+      expect(job.rawMaterialCost, 450);
+      expect(job.outsideLabourBy, 'Mani');
+      expect(job.outsideLabourCost, 250);
+      expect(find.byType(SaleForm), findsOneWidget);
+    });
+
     testWidgets('a job that already paid its outside person keeps them: '
         'another name is refused before anything is written (R-106)', (
       tester,

@@ -109,6 +109,13 @@ class _HandOverPageState extends State<HandOverPage>
   /// Who did the outside work, picked beside its cost.
   String _outsideBy = '';
 
+  /// The two cost boxes and the outside person as the page opened with
+  /// them (R-109). Only what was changed here from these is written, so a
+  /// cost or a person changed on another phone meanwhile stays.
+  String _openedRaw = '';
+  String _openedOutside = '';
+  String _openedBy = '';
+
   /// The outside cost is less than the outside person was already paid.
   String? _outsideError;
 
@@ -210,6 +217,9 @@ class _HandOverPageState extends State<HandOverPage>
       ),
     );
     _outsideBy = order?.outsideLabourBy ?? '';
+    _openedRaw = _raw.text;
+    _openedOutside = _outside.text;
+    _openedBy = _outsideBy;
   }
 
   @override
@@ -293,9 +303,18 @@ class _HandOverPageState extends State<HandOverPage>
         return;
       }
     }
+    // What was changed on this page from what it opened with (R-109). A box
+    // that opened empty (not known yet) is filled now, so it is written; a
+    // 0 there is "No cost" on purpose (flow review 16).
+    bool changedHere(String opened, String box) =>
+        opened.trim().isEmpty || asAmount(box) != asAmount(opened);
+    final rawChanged = !stock && changedHere(_openedRaw, _raw.text);
+    final outsideChanged =
+        !stock && changedHere(_openedOutside, _outside.text);
+    final byChanged = !stock && _outsideBy.trim() != _openedBy.trim();
     // Not less than the outside person was already paid, asked before
     // anything is written (as the Costs sheet does).
-    if (!stock && asAmount(_outside.text) < order.outsideLabourPaid) {
+    if (outsideChanged && asAmount(_outside.text) < order.outsideLabourPaid) {
       setState(
         () => _outsideError = ruleText(
           context,
@@ -307,9 +326,9 @@ class _HandOverPageState extends State<HandOverPage>
     }
     // Nor to another outside person once the one on it was paid: the money
     // would go with the new name (R-106).
-    final moved = stock
-        ? null
-        : outsidePersonChangeProblem(order, _outsideBy);
+    final moved = byChanged
+        ? outsidePersonChangeProblem(order, _outsideBy)
+        : null;
     if (moved != null) {
       setState(() => _outsideError = ruleText(context, moved));
       await jumpToFirstError(context, const [Key('handover-outside')]);
@@ -322,19 +341,11 @@ class _HandOverPageState extends State<HandOverPage>
       if (!stock) {
         final raw = asAmount(_raw.text);
         final outside = asAmount(_outside.text);
-        final byChanged = _outsideBy.trim() != order.outsideLabourBy;
-        // Both boxes are filled here, so a 0 is "No cost" on purpose (flow
-        // review 16): a 0 the job held as not known is written as one.
-        final rawChanged =
-            raw != order.rawMaterialCost || (raw == 0 && !order.rawCostNone);
-        final outsideChanged =
-            outside != order.outsideLabourCost ||
-            (outside == 0 && !order.outsideCostNone);
         if (rawChanged || outsideChanged || byChanged) {
           await repo.setCosts(
             order.id,
-            // Only what was changed here: the other cost stays as the job
-            // has it now, not as this page last saw it.
+            // Only what was changed here: the rest stays as the job has it
+            // now, not as this page opened with it (R-109).
             rawMaterial: rawChanged ? raw : null,
             outsideLabour: outsideChanged ? outside : null,
             outsideBy: byChanged ? _outsideBy.trim() : null,
