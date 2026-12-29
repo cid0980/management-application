@@ -256,6 +256,21 @@ condition changes an old one, change the old one too.
   discount, wallet and payment are set on the bill, which can hold phones and
   products too. The advance shows as already paid. Repairs handed back
   before keep their own money.
+- **Selling under cost, for staff** (owner, 29 December: "All as you
+  suggest", flow review 23): anyone may give any discount, as before. When a
+  line, or the whole bill after its discount, is under what the shop paid,
+  someone who may not see cost reads "This price is too low. Ask the owner."
+  with no amount and no cost; someone who may see cost keeps "₹X below
+  cost". It is a warning only and never stops the sale. No discount limit.
+- **Repair money earns wallet points** (owner, 29 December: "Yes, earn
+  points", flow review 39): a repair's advance (new repair form, Take
+  advance), what is paid at hand-over and a balance paid later earn by the
+  bill's points rule. Money given back on the job (an advance brought down,
+  change, a refund on a phone returned unrepaired) takes its points back,
+  as a cancelled bill does: only while they are still on the wallet, and
+  that waits for internet. A bill leaves the advance out of its own points,
+  so it counts once. The shop's own phone and a job with no customer earn
+  nothing. Money taken before 29 December earns nothing.
 - Hand-over costs are their own step after the checks, for everyone, staff
   included (never the profit). Make the bill waits until raw material and
   outside labour are both filled; "No cost" sets 0 on purpose, and a second

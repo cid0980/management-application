@@ -545,8 +545,17 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     // The pre-delivery checklist comes from settings, so editing it there
     // changes what has to be ticked before the next phone goes back.
     _service = scope == null
-        ? InMemoryServiceStore(seed: const [], settings: _settings)
-        : FirestoreServiceStore(scope: scope, settings: _settings);
+        ? InMemoryServiceStore(
+            seed: const [],
+            settings: _settings,
+            customers: _customers,
+          )
+        : FirestoreServiceStore(
+            scope: scope,
+            settings: _settings,
+            // A job's own money earns wallet points (flow review 39).
+            customers: _customers,
+          );
 
     _products = scope == null
         ? InMemoryProductStore(seed: const [])
