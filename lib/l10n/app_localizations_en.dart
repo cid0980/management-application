@@ -13640,4 +13640,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get idDetailsFix => 'Fix a wrong letter here';
+
+  @override
+  String get usualPayTitle => 'Usual way to pay';
+
+  @override
+  String get usualPayEachTime => 'Pick each time';
+
+  @override
+  String get lineSetUsualPay => 'Every pay box starts on this';
+
+  @override
+  String get usualPayNote => 'Anyone can still tap another way. Split and Finance are never picked for you.';
+
+  @override
+  String get usualPayMore => 'The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before.';
 }

@@ -13605,4 +13605,19 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get idDetailsFix => 'தவறான எழுத்தை இங்கே திருத்தவும்';
+
+  @override
+  String get usualPayTitle => 'வழக்கமான பணம் செலுத்தும் முறை';
+
+  @override
+  String get usualPayEachTime => 'ஒவ்வொரு முறையும் தேர்வு செய்';
+
+  @override
+  String get lineSetUsualPay => 'ஒவ்வொரு பணப் பெட்டியும் இதிலேயே தொடங்கும்';
+
+  @override
+  String get usualPayNote => 'யார் வேண்டுமானாலும் வேறு முறையைத் தட்டலாம். பிரித்து, ஃபைனான்ஸ் ஒருபோதும் தானாகத் தேர்வாகாது.';
+
+  @override
+  String get usualPayMore => 'தொகைப் பெட்டிகள் இன்னும் காலியாகவே தொடங்கும். கிரெடிட் கார்டு என்றால் கிரெடிட் கார்டில் செலுத்தியது. செலுத்தாத பணம் முன்பு போலவே பாக்கியாக இருக்கும்.';
 }
