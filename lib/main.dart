@@ -116,6 +116,7 @@ void main() async {
   // One upright view: the app never turns sideways (owner's call, 2026-12-09).
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await ShopSound.load();
+  await ShopBuzz.load();
   // The phone's own navigation bar, in the app's colours rather than black.
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

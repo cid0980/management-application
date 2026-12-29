@@ -92,6 +92,7 @@ import '../../../domain/sales/scan_to_bill.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../theme/form_look.dart';
+import '../../widgets/more_sheet.dart';
 
 /// RAISING A BILL
 ///
@@ -3040,43 +3041,26 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                       ],
                     ),
                   ),
-                  Row(
-                    children: [
-                      FormBackCircle(size: 56, onPressed: () => _goTo(0)),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 5,
-                        child: OutlinedButton(
-                          key: const Key('sale-keep-draft'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(56),
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                          ),
-                          onPressed: _saveDraft,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(context.l10n.keepAsDraft, maxLines: 1),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 6,
-                        child: FilledButton.icon(
-                          key: const Key('sale-complete'),
-                          style: wide,
-                          onPressed: _complete,
-                          icon: const Icon(
-                            SolarIconsOutline.checkCircle,
-                            size: 20,
-                          ),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(context.l10n.completeSale, maxLines: 1),
-                          ),
-                        ),
+                  FormSaveRow(
+                    onBack: () => _goTo(0),
+                    more: [
+                      MoreAction(
+                        key: 'sale-keep-draft',
+                        icon: SolarIconsOutline.document,
+                        label: context.l10n.keepAsDraft,
+                        onTap: _saveDraft,
                       ),
                     ],
+                    main: FilledButton.icon(
+                      key: const Key('sale-complete'),
+                      style: wide,
+                      onPressed: _complete,
+                      icon: const Icon(SolarIconsOutline.checkCircle, size: 20),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(context.l10n.completeSale, maxLines: 1),
+                      ),
+                    ),
                   ),
                 ],
               ),

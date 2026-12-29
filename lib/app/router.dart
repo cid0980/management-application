@@ -1,6 +1,7 @@
 import '../domain/shops/membership.dart' show roleFrom;
 import '../ui/screens/shops/role_switches_screen.dart';
 import '../domain/shops/permissions.dart';
+
 import 'package:flutter/material.dart';
 
 import '../domain/common/dates.dart' show monthFromParam;
@@ -56,6 +57,7 @@ import 'nav.dart';
 import 'auth_state.dart';
 import '../l10n/l10n.dart';
 import '../ui/theme/page_slide.dart';
+import '../ui/widgets/shop_sound.dart';
 
 /// THE ROUTE TABLE
 ///
@@ -98,6 +100,7 @@ bool routeAllowed(String location, bool Function(Perm) can) {
 
 GoRouter buildRouter(AuthState auth) {
   return GoRouter(
+    observers: [PageBuzz()],
     initialLocation: '/dashboard',
     refreshListenable: auth,
     redirect: (context, state) {
@@ -184,6 +187,7 @@ GoRouter buildRouter(AuthState auth) {
         ),
       ),
       ShellRoute(
+        observers: [PageBuzz()],
         builder: (_, _, child) => AppShell(child: child),
         routes: [
           GoRoute(
@@ -324,9 +328,7 @@ GoRouter buildRouter(AuthState auth) {
                 path: 'roles/:role',
                 pageBuilder: (_, s) => _page(
                   s,
-                  RoleSwitchesScreen(
-                    role: roleFrom(s.pathParameters['role']),
-                  ),
+                  RoleSwitchesScreen(role: roleFrom(s.pathParameters['role'])),
                 ),
               ),
             ],

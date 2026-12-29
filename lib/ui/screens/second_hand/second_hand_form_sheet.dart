@@ -128,6 +128,7 @@ import '../../theme/label_above_border.dart' show boxIcon;
 import '../../theme/form_look.dart';
 import '../../widgets/page_buttons.dart';
 import '../../widgets/pattern_lock.dart';
+import '../../widgets/more_sheet.dart';
 
 /// THE PURCHASE FORM
 ///
@@ -2569,74 +2570,33 @@ class _PurchaseFormState extends State<PurchaseForm>
                   ],
                 ),
               )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Option B on the design canvas (owner, 2026-12-14):
-                  // the main one across the width, the rest in one
-                  // even row under it. Every button kept.
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      style: _wide,
-                      onPressed: () => _save(printLabel: true),
-                      icon: const Icon(SolarIconsOutline.printer, size: 20),
-                      label: Text(context.l10n.saveAndPrintLabel),
+            : FormSaveRow(
+                onBack: () => _goTo(_step - 1),
+                more: [
+                  MoreAction(
+                    key: 'purchase-save-only',
+                    icon: SolarIconsOutline.checkCircle,
+                    label: context.l10n.formSaveNoPrint,
+                    onTap: () => _save(printLabel: false),
+                  ),
+                  // The same person is selling more than one phone.
+                  if (widget.existing == null && widget.exchange == null)
+                    MoreAction(
+                      key: 'purchase-save-another',
+                      icon: SolarIconsOutline.addCircle,
+                      label: context.l10n.wizSaveBuyAnother,
+                      onTap: () => _save(printLabel: true, another: true),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      FormBackCircle(onPressed: () => _goTo(_step - 1)),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton(
-                          style: _outlinePill,
-                          onPressed: () => _save(printLabel: false),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(context.l10n.save),
-                          ),
-                        ),
-                      ),
-                      // The same person is selling more than one phone.
-                      if (widget.existing == null &&
-                          widget.exchange == null) ...[
-                        const SizedBox(width: 10),
-                        Expanded(
-                          flex: 2,
-                          child: Tooltip(
-                            message: context.l10n.wizSaveBuyAnother,
-                            child: OutlinedButton(
-                              key: const Key('purchase-save-another'),
-                              style: _outlinePill.copyWith(
-                                padding: const WidgetStatePropertyAll(
-                                  EdgeInsets.symmetric(horizontal: 8),
-                                ),
-                              ),
-                              onPressed: () =>
-                                  _save(printLabel: true, another: true),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      SolarIconsOutline.addCircle,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(context.l10n.wizBuyAnother),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
                 ],
+                main: FilledButton.icon(
+                  style: _wide,
+                  onPressed: () => _save(printLabel: true),
+                  icon: const Icon(SolarIconsOutline.printer, size: 20),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(context.l10n.saveAndPrintLabel, maxLines: 1),
+                  ),
+                ),
               ),
       ),
     );
@@ -2701,12 +2661,6 @@ class _PurchaseFormState extends State<PurchaseForm>
             buttons,
           ],
         );
-
-  static final ButtonStyle _outlinePill = OutlinedButton.styleFrom(
-    minimumSize: const Size.fromHeight(52),
-    shape: const StadiumBorder(),
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-  );
 
   static final ButtonStyle _wide = FilledButton.styleFrom(
     minimumSize: const Size.fromHeight(56),

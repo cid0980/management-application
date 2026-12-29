@@ -1735,23 +1735,15 @@ class _RepairMoney extends StatelessWidget {
               // Handed back on a bill, which holds its money: one tap opens
               // it (owner, 2026-12-24).
               if (order.onBill)
-                InkWell(
-                  key: const Key('repair-on-bill'),
-                  onTap: () => openPage(context, '/sales/${order.saleId}'),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.receipt_long_outlined, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.repairOnBill(order.saleNumber),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right, size: 20),
-                      ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TapPill(
+                      key: const Key('repair-on-bill'),
+                      onTap: () => openPage(context, '/sales/${order.saleId}'),
+                      icon: SolarIconsOutline.bill,
+                      label: l10n.repairOnBill(order.saleNumber),
                     ),
                   ),
                 ),
@@ -2607,18 +2599,16 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 12),
           // To the customer's page when the job is linked to one, as on a
           // bill (S8).
-          InkWell(
+          TapPill(
             key: const Key('repair-customer-open'),
             onTap: (order.customerId ?? '').isEmpty
                 ? null
                 : () => openPage(context, '/customers/${order.customerId}'),
-            child: Text(
-              order.customerName.isEmpty
-                  ? l10n.noNameGiven
-                  : order.customerName,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            label: order.customerName.isEmpty
+                ? l10n.noNameGiven
+                : order.customerName,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
           ),
           if (order.customerPhone.isNotEmpty)

@@ -2943,6 +2943,19 @@ class _SoundSwitchState extends State<_SoundSwitch> {
             ShopSound.done();
           },
         ),
+        HelpSwitchRow(
+          switchKey: const Key('buzz-on'),
+          padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+          title: l10n.settingsBuzz,
+          help: l10n.settingsBuzzHelp,
+          value: ShopBuzz.enabled,
+          onChanged: (on) {
+            ShopBuzz.setEnabled(on);
+            setState(() {});
+            // Feel what it is like, right now.
+            ShopBuzz.move();
+          },
+        ),
       ],
     );
   }

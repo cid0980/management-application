@@ -506,23 +506,18 @@ class _OwedLine extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final color = Theme.of(context).colorScheme.error;
-    return InkWell(
-      key: const Key('owed-to-seller-pay'),
-      onTap: () => paySeller(context, device),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Flexible(
-              child: Text(
-                context.l10n.owedToSellerLine(rupees(device.owedToSeller)),
-                key: const Key('owed-to-seller'),
-                style: TextStyle(color: color, fontWeight: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Icon(SolarIconsOutline.altArrowRight, size: 18, color: color),
-          ],
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TapPill(
+        key: const Key('owed-to-seller-pay'),
+        onTap: () => paySeller(context, device),
+        ink: color,
+        ground: color.withValues(alpha: 0.08),
+        label: context.l10n.owedToSellerLine(rupees(device.owedToSeller)),
+        child: Text(
+          context.l10n.owedToSellerLine(rupees(device.owedToSeller)),
+          key: const Key('owed-to-seller'),
+          style: TextStyle(color: color, fontWeight: FontWeight.w700),
         ),
       ),
     );

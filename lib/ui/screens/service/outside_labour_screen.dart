@@ -397,11 +397,8 @@ class _PersonCard extends StatelessWidget {
                   Expanded(
                     child: TextButton(
                       key: Key('outside-edit-phone-${balance.name}'),
-                      style: TextButton.styleFrom(
-                        side: BorderSide.none,
-                        backgroundColor: Colors.transparent,
-                        foregroundColor: GreenWhite.greenInk,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      style: BoxAction.look(context).copyWith(
+                        minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
                       ),
                       onPressed: () => _editPhone(context),
                       child: Text(

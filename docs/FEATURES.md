@@ -485,6 +485,18 @@ and dates.
 
 ## 4. Things that work on every page
 
+- **Every tap answers the finger** (30 December): a light buzz on a tap, a
+  firmer one when a page, a form or the next step opens. **Settings >
+  Notifications > Vibrate on every tap** switches it off for that phone. It
+  needs the phone's own touch vibration to be on. Clicks for a scan or a save
+  keep their own switch.
+- **Words that open something are soft pills** (30 December): a customer's
+  name on a bill or repair, See all, Every entry, the seller still owed.
+- **A form's last page** (30 December) has Back, one big Save and "...":
+  New sale (Keep as draft), Take in a repair (Save & print, Save & add
+  another phone), Buy phone (Save without printing, Save, print & buy
+  another).
+
 - **The app updates itself** (28 December): a few seconds after it opens,
   each time it comes back to the front (at most every 30 minutes) and when
   the phone is back online, it looks on GitHub for a newer build

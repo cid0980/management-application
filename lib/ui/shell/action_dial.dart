@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../l10n/l10n.dart';
@@ -10,6 +9,7 @@ import '../screens/enquiries/enquiry_form_sheet.dart';
 import '../../domain/dashboard/board.dart' show QuickAction;
 import '../theme/green_white.dart';
 import '../widgets/press_dip.dart';
+import '../widgets/shop_sound.dart';
 
 /// THE + ABOVE THE BAR, AT THE RIGHT (owner's own drawing, 2026-12-15)
 ///
@@ -165,7 +165,7 @@ class _ActionDialState extends State<ActionDial>
 
   void _show() {
     if (_open) return;
-    HapticFeedback.lightImpact();
+    ShopBuzz.tap();
     _entry = OverlayEntry(builder: _overlay);
     Overlay.of(context).insert(_entry!);
     _anim.forward(from: 0);
@@ -182,13 +182,14 @@ class _ActionDialState extends State<ActionDial>
   }
 
   void _pick(_DialAction a) {
+    ShopBuzz.tap();
     _hide();
     a.run(context);
   }
 
   void _setHover(int? i) {
     if (i == _hover) return;
-    if (i != null) HapticFeedback.selectionClick();
+    if (i != null) ShopBuzz.pass();
     _hover = i;
     _entry?.markNeedsBuild();
   }
@@ -361,7 +362,7 @@ class _ActionDialState extends State<ActionDial>
         child: GestureDetector(
           key: Key('dock-plus-${direct.name}'),
           onTap: () {
-            HapticFeedback.lightImpact();
+            ShopBuzz.tap();
             startQuickAction(context, direct);
           },
           child: KeyedSubtree(

@@ -38,6 +38,7 @@ import 'bar_hider.dart';
 import 'page_intro.dart';
 import '../widgets/press_dip.dart';
 import '../widgets/assistant/assistant_bubble.dart';
+import '../widgets/shop_sound.dart';
 
 /// The frame every signed-in screen sits in: a title bar, and a bottom bar of
 /// five. Scan is the button inside the search boxes, not a tab.
@@ -150,9 +151,7 @@ class AppShell extends StatelessWidget {
         if (context.mounted) GoRouter.of(context).go('/dashboard');
       });
     }
-    final items = kNavItems
-        .where((i) => i.visibleWith(auth.can))
-        .toList();
+    final items = kNavItems.where((i) => i.visibleWith(auth.can)).toList();
     final current = items.where((i) => _isActive(location, i.path)).toList();
     // A bottom-bar tab is called what its tab says (Mobiles, Repairs), so
     // the bar and the title never name the same place two ways.
@@ -331,7 +330,8 @@ class AppShell extends StatelessWidget {
                         // Add task stood over the + and the last job's
                         // Done (owner, 2026-12-22). Only the owner adds
                         // tasks; a staff member's My Tasks keeps the menu.
-                        '/admin/tasks' when auth.can(Perm.tasksGive) => QuickAction.task,
+                        '/admin/tasks' when auth.can(Perm.tasksGive) =>
+                          QuickAction.task,
                         _ => null,
                       },
                     ),
@@ -344,8 +344,7 @@ class AppShell extends StatelessWidget {
               ? null
               : Positioned.fill(
                   child: AssistantBubble(
-                    barRoom:
-                        _kBarHeight + MediaQuery.paddingOf(context).bottom,
+                    barRoom: _kBarHeight + MediaQuery.paddingOf(context).bottom,
                     plusRoom: _kPlusOverhang,
                     messageHeight: _messageHeight,
                   ),
@@ -363,10 +362,7 @@ class AppShell extends StatelessWidget {
     child: ShellPlusScope(
       // Always the same Stack, so the page under it keeps its place (and
       // its state) when the assistant comes and goes.
-      child: Stack(
-        fit: StackFit.expand,
-        children: [page, ?assistant],
-      ),
+      child: Stack(fit: StackFit.expand, children: [page, ?assistant]),
     ),
   );
 }
@@ -574,7 +570,11 @@ class _DockItem extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: InkWell(
-        onTap: onTap,
+        // No splash here, so it buzzes by itself.
+        onTap: () {
+          ShopBuzz.tap();
+          onTap();
+        },
         // No colour on the bar, only the icon and its name pressing in and
         // springing back (owner, 2026-12-22: "Tap C"). The whole quarter of
         // the bar takes the tap.

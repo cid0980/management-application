@@ -1031,21 +1031,19 @@ class _SaleHeader extends StatelessWidget {
           const Divider(height: 1),
           const SizedBox(height: 12),
           // To the customer's page when the bill is linked to one (S8).
-          InkWell(
+          TapPill(
             key: const Key('sale-customer-open'),
             onTap: (sale.customerId ?? '').isEmpty
                 ? null
                 : () => openPage(context, '/customers/${sale.customerId}'),
-            child: Text(
-              // A walk-in sale has nobody on it (no name, no number).
-              sale.noCustomer
-                  ? l10n.billsWalkIn
-                  : sale.customerName.isEmpty
-                  ? l10n.noNameGiven
-                  : sale.customerName,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            // A walk-in sale has nobody on it (no name, no number).
+            label: sale.noCustomer
+                ? l10n.billsWalkIn
+                : sale.customerName.isEmpty
+                ? l10n.noNameGiven
+                : sale.customerName,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
           ),
           if (sale.customerPhone.isNotEmpty) ...[

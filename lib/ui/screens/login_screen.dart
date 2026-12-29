@@ -19,6 +19,7 @@ import '../../app/auth_state.dart';
 import '../widgets/form_jump.dart';
 import '../widgets/shop_ui.dart';
 import '../theme/label_above_border.dart' show boxIcon;
+import '../widgets/page_buttons.dart';
 
 /// THE GATE
 ///
@@ -279,11 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
           // broken. Without one it says what to do.
           onPressed: () => _forgot(auth),
           // A link, not a third big button.
-          style: TextButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            minimumSize: const Size(48, 44),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-          ),
+          style: BoxAction.look(context),
           child: Text(context.l10n.forgottenPassword),
         ),
       ),

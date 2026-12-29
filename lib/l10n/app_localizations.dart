@@ -6229,7 +6229,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Gives the bill number and takes the phone out of stock. Choose Keep as draft to finish later.'**
+  /// **'Gives the bill number and takes the phone out of stock. To finish later, tap the three dots, then Keep as draft.'**
   String get tourBill6B;
 
   /// App tour
@@ -8619,7 +8619,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Did the customer bring more than one phone? Tap Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.'**
+  /// **'Did the customer bring more than one phone? Tap the three dots, then Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.'**
   String get tourRepairAnotherB;
 
   /// App tour
@@ -8631,7 +8631,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Buying several phones from one person? Tap Save & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.'**
+  /// **'Buying several phones from one person? Tap the three dots, then Save, print & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.'**
   String get tourBuyAnotherB;
 
   /// App tour
@@ -23017,6 +23017,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment note'**
   String get payNote;
+
+  /// No description provided for @settingsBuzz.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate on every tap'**
+  String get settingsBuzz;
+
+  /// No description provided for @settingsBuzzHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A light buzz when a button is tapped and a firmer one when the next page opens. If nothing is felt, switch on touch vibration in this phone\'s own settings.'**
+  String get settingsBuzzHelp;
+
+  /// No description provided for @formMoreSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to save'**
+  String get formMoreSaves;
+
+  /// No description provided for @formSaveNoPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without printing'**
+  String get formSaveNoPrint;
 }
 
 class _AppLocalizationsDelegate

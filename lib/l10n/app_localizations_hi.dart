@@ -3488,7 +3488,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourBill6B =>
-      'बिल नंबर मिलता है और फ़ोन स्टॉक से निकलता है। बाद के लिए ड्राफ़्ट रखें।';
+      'बिल नंबर मिलता है और फ़ोन स्टॉक से निकलता है। बाद में पूरा करना हो तो तीन बिंदु दबाएँ और ड्राफ़्ट रखें।';
 
   @override
   String get tourBill7T => 'एक बिल का पेज';
@@ -4932,14 +4932,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourRepairAnotherB =>
-      'ग्राहक एक से ज़्यादा फ़ोन लाए? \"सेव करें और एक और फ़ोन जोड़ें\": अगला काम उनकी जानकारी के साथ शुरू होगा, दोनों काम जुड़े रहेंगे, और एक ही फ़ाइनल बिल में सब आएगा।';
+      'ग्राहक एक से ज़्यादा फ़ोन लाए? तीन बिंदु दबाएँ, फिर \"सेव करें और एक और फ़ोन जोड़ें\": अगला काम उनकी जानकारी के साथ शुरू होगा, दोनों काम जुड़े रहेंगे, और एक ही फ़ाइनल बिल में सब आएगा।';
 
   @override
   String get tourBuyAnotherT => 'उसी विक्रेता से और फ़ोन';
 
   @override
   String get tourBuyAnotherB =>
-      'एक ही व्यक्ति से कई फ़ोन ख़रीद रहे हैं? \"सेव करें और एक और ख़रीदें\": विक्रेता, ID और हस्ताक्षर साथ चलते हैं, और एक ही घोषणा-पत्र में हर फ़ोन कुल रक़म के साथ आता है।';
+      'एक ही व्यक्ति से कई फ़ोन ख़रीद रहे हैं? तीन बिंदु दबाएँ, फिर \"सेव करें और एक और ख़रीदें\": विक्रेता, ID और हस्ताक्षर साथ चलते हैं, और एक ही घोषणा-पत्र में हर फ़ोन कुल रक़म के साथ आता है।';
 
   @override
   String get tourBillStockT => 'स्टॉक से फ़ोन चुनें';
@@ -13519,4 +13519,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get payNote => 'भुगतान का नोट';
+
+  @override
+  String get settingsBuzz => 'हर टैप पर कंपन';
+
+  @override
+  String get settingsBuzzHelp =>
+      'बटन दबाने पर हल्का कंपन और अगला पेज खुलने पर थोड़ा तेज़ कंपन। कुछ महसूस न हो तो इस फ़ोन की सेटिंग में टच वाइब्रेशन चालू करें।';
+
+  @override
+  String get formMoreSaves => 'सेव करने के और तरीके';
+
+  @override
+  String get formSaveNoPrint => 'बिना प्रिंट किए सेव करें';
 }

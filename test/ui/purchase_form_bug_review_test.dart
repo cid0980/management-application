@@ -21,10 +21,10 @@ import 'purchase_form_test.dart'
         fillValid,
         payInFull,
         pickSeller,
+        saveOnly,
         sign,
         step,
-        tapKey,
-        tapText;
+        tapKey;
 
 /// The Buy phone form's fixes from the bug review of 2026-12-23 (#25 to #37),
 /// driven as staff drive it. What the form did is read from the draft it
@@ -168,7 +168,7 @@ void main() {
       await payInFull(tester);
       await tapKey(tester, 'photo-front');
       await sign(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       expect(store.devices, hasLength(2));
       expect(store.devices.map((d) => d.batchId).toSet(), {''});
@@ -385,13 +385,13 @@ void main() {
     final store = _FirstSaveNotConfirmed();
     await pumpForm(tester, store: store);
     await fillValid(tester);
-    await tapText(tester, 'Save');
+    await saveOnly(tester);
     expect(find.byKey(const Key('message-sheet')), findsOneWidget);
     await tester.tap(find.byKey(const Key('message-ok')));
     await tester.pumpAndSettle();
     expect(store.devices, hasLength(1));
 
-    await tapText(tester, 'Save');
+    await saveOnly(tester);
     expect(store.saves, 2);
     expect(store.devices, hasLength(1));
     expect(find.text('This IMEI is already on a phone in stock'), findsNothing);

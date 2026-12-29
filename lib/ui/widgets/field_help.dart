@@ -6,6 +6,7 @@ import '../theme/forest.dart';
 
 import '../../l10n/l10n.dart';
 import '../theme/form_look.dart';
+import 'shop_sound.dart';
 
 /// THE (i) NEXT TO EVERY FIELD
 ///
@@ -392,7 +393,14 @@ class HelpSwitchRow extends StatelessWidget {
           MergeSemantics(
             child: Semantics(
               label: title,
-              child: Switch(key: switchKey, value: value, onChanged: onChanged),
+              child: Switch(
+                key: switchKey,
+                value: value,
+                onChanged: (on) {
+                  ShopBuzz.tap();
+                  onChanged(on);
+                },
+              ),
             ),
           ),
         ],

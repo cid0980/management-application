@@ -19,6 +19,7 @@ import '../../theme/green_white.dart';
 import '../../widgets/input_sheet.dart';
 import 'cash_book_cards.dart';
 import 'report_parts.dart';
+import '../../widgets/page_buttons.dart';
 
 /// THE REPORTS PAGE'S TOP CARD: THE SHOP AT A GLANCE
 ///
@@ -819,18 +820,16 @@ class _TalkLines extends StatelessWidget {
         final phoneId = from.phoneId;
         final canOpen = phoneId != null && GoRouter.maybeOf(context) != null;
         lines.add(
-          InkWell(
-            key: const Key('talk-mostly'),
-            onTap: canOpen
-                ? () => openPage(context, '/inventory/second-hand/$phoneId')
-                : onProfit,
-            child: Text(
-              l10n.talkMostlyFrom(from.thing),
-              style: style?.copyWith(
-                color: GreenWhite.greenInk,
-                fontWeight: FontWeight.w600,
-                decoration: TextDecoration.underline,
-                decorationColor: GreenWhite.greenInk,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: TapPill(
+                key: const Key('talk-mostly'),
+                onTap: canOpen
+                    ? () => openPage(context, '/inventory/second-hand/$phoneId')
+                    : onProfit,
+                label: l10n.talkMostlyFrom(from.thing),
               ),
             ),
           ),

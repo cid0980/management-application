@@ -98,6 +98,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      await press(tester, 'form-more');
       await press(tester, 'sale-keep-draft');
       final kept = h.sales.sales.single;
       expect(kept.items.single.discount, 500);
@@ -199,12 +200,11 @@ void main() {
       expect(h.sales.sales, isEmpty);
     });
 
-    testWidgets('a percent kept on a draft opens as a percent', (
-      tester,
-    ) async {
+    testWidgets('a percent kept on a draft opens as a percent', (tester) async {
       final h = await form(tester);
       await addLine(tester, 'Case', '2000');
       await ownDiscount(tester, 'percent', '10');
+      await press(tester, 'form-more');
       await press(tester, 'sale-keep-draft');
       final kept = h.sales.sales.single;
       expect(kept.billDiscount, 200);
@@ -262,6 +262,7 @@ void main() {
       pendingCompletion: true,
     );
     final h = await form(tester, existing: waiting, seed: [waiting]);
+    await press(tester, 'form-more');
     await press(tester, 'sale-keep-draft');
     final kept = h.sales.byId('s-wait')!;
     expect(kept.status, SaleStatus.draft);

@@ -166,6 +166,12 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// Save without a label: one of the other ways to save, behind "...".
+Future<void> saveOnly(WidgetTester tester) async {
+  await tapKey(tester, 'form-more');
+  await tapKey(tester, 'purchase-save-only');
+}
+
 Future<void> tapKey(WidgetTester tester, String key) async {
   await reveal(tester, find.byKey(Key(key)));
   await tester.ensureVisible(find.byKey(Key(key)));
@@ -349,7 +355,7 @@ void main() {
       tester,
     ) async {
       final store = await pumpForm(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, isEmpty);
       expect(find.text('Who sold it to you?'), findsOneWidget);
       expect(find.textContaining("seller's name is needed"), findsWidgets);
@@ -454,7 +460,7 @@ void main() {
     ) async {
       final store = await pumpForm(tester);
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       final saved = store.devices.single;
       expect(saved.brand, 'Samsung');
@@ -477,7 +483,7 @@ void main() {
       // Remove it.
       await tester.tap(find.byKey(const Key('photo-front-remove')));
       await tester.pumpAndSettle();
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       expect(store.devices, isEmpty);
       expect(find.text('A front view of the device is needed'), findsWidgets);
@@ -486,7 +492,7 @@ void main() {
     testWidgets('an iPhone is not saved without its serial', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester, brand: 'Apple', model: 'iPhone 12');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, isEmpty);
       expect(
         find.text('The serial number is needed for an iPhone'),
@@ -494,7 +500,7 @@ void main() {
       );
 
       await fill(tester, 'serial', 'F2LX1234');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, hasLength(1));
     });
 
@@ -540,7 +546,7 @@ void main() {
       final store = await pumpForm(tester);
       await fillValid(tester);
       await tapText(tester, 'Send to repair');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       // The same step as the phone page: what is wrong, who, by when.
       expect(find.byKey(const Key('stock-send')), findsOneWidget);
       await tester.tap(aFault());
@@ -562,7 +568,7 @@ void main() {
       final store = await pumpForm(tester);
       await fillValid(tester);
       await tapText(tester, 'Send to repair');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(find.byKey(const Key('stock-send')), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
@@ -593,12 +599,12 @@ void main() {
       final store = await pumpForm(tester);
       await fillValid(tester);
       await fill(tester, 'paidNow', '');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, isEmpty);
       expect(find.text('Type how much was paid now'), findsWidgets);
       await tapKey(tester, 'purchase-paid-all');
       expect(find.byKey(const Key('purchase-balance')), findsNothing);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices.single.paidToSeller, 6000);
       expect(store.devices.single.owedToSeller, 0);
     });
@@ -644,7 +650,7 @@ void main() {
         expect(find.byKey(const Key('purchase-splitCash')), findsNothing);
         expect(find.text('Cash ₹3,000 · UPI ₹2,000'), findsOneWidget);
         expect(find.text('To pay the seller later: ₹1,000'), findsOneWidget);
-        await tapText(tester, 'Save');
+        await saveOnly(tester);
         final saved = store.devices.single;
         expect(
           [for (final p in saved.paymentsToSeller) (p.method, p.amount)],
@@ -659,7 +665,7 @@ void main() {
         await fillValid(tester);
         await step(tester, 3);
         await tapKey(tester, 'purchase-pay-Card');
-        await tapText(tester, 'Save');
+        await saveOnly(tester);
         final saved = store.devices.single;
         expect(saved.paymentsToSeller.single.method, 'Card');
       });
@@ -688,7 +694,7 @@ void main() {
           findsOneWidget,
         );
         await tapKey(tester, 'split-done');
-        await tapText(tester, 'Save');
+        await saveOnly(tester);
         expect(store.devices.single.owedToSeller, 0);
       });
 
@@ -717,7 +723,7 @@ void main() {
         await step(tester, 3);
         await fillSplit(tester, '3000', '3000');
         await fill(tester, 'purchasePrice', '5000');
-        await tapText(tester, 'Save');
+        await saveOnly(tester);
         expect(store.devices, isEmpty);
         expect(
           find.descendant(
@@ -795,7 +801,7 @@ void main() {
       await tester.tap(find.byKey(const Key('cost-add')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('confirm-no')), findsNothing);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
       expect(saved.otherCost, 500);
       expect(saved.askingPrice, 9500);
@@ -815,7 +821,7 @@ void main() {
         find.descendant(of: row, matching: find.byTooltip('Remove')),
       );
       await tester.pumpAndSettle();
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
       expect(saved.otherCost, 200);
       expect(
@@ -876,7 +882,7 @@ void main() {
     testWidgets('without the switch, nothing goes to repair', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(find.byKey(const Key('stock-send')), findsNothing);
       expect(store.devices.single.isSellable, isTrue);
       expect(lastService.orders, isEmpty);
@@ -913,7 +919,7 @@ void main() {
       await tapKey(tester, 'grade-C');
       expect(find.textContaining('Chosen by hand'), findsOneWidget);
       await fill(tester, 'description', 'Scratches on the back');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       final saved = store.devices.single;
       expect(saved.grade, 'C');
@@ -958,7 +964,7 @@ void main() {
       await tapKey(tester, 'option-purchase-accessory-Box');
       expect(typed(), 'Pouch, Charger');
 
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices.single.gradeDetails[kAccessories], 'Pouch, Charger');
     });
 
@@ -1081,14 +1087,14 @@ void main() {
       expect(find.byKey(const Key('check-sim_slot_1-yes')), findsNothing);
       await tapKey(tester, 'check-sim_slot_2-no');
 
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, isEmpty);
       expect(find.text('6 checks are left'), findsOne);
       await tapKey(tester, 'checks-left-look');
       expect(store.devices, isEmpty);
       expect(find.byKey(const Key('checkup-strip')), findsOne);
 
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       await tapKey(tester, 'checks-left-fine');
       final answers = store.devices.single.conditionAnswers;
       expect(answers['rear_camera'], isFalse);
@@ -1116,7 +1122,7 @@ void main() {
         find.text('1 passed · 1 not working · 20 to check by hand'),
         findsOne,
       );
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       await tapKey(tester, 'checks-left-fine');
       final answers = store.devices.single.conditionAnswers;
       expect(answers['wifi'], isFalse);
@@ -1213,7 +1219,7 @@ void main() {
       expect(find.byKey(const Key('check-hand-fine')), findsNothing);
       expect(find.byKey(const Key('check-hand-done')), findsOne);
 
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final answers = store.devices.single.conditionAnswers;
       expect(answers['white_spots'], isFalse);
       expect(answers['face_unlock'], isTrue);
@@ -1234,7 +1240,7 @@ void main() {
       expect(says(tester, 'Physical'), contains('1 not working'));
       expect(find.byKey(const Key('check-sim_slot_1-no')), findsOne);
 
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices.single.conditionAnswers['flashlight'], isFalse);
     });
 
@@ -1245,7 +1251,7 @@ void main() {
       await step(tester, 2);
       await tapKey(tester, 'check-line-Physical-toggle');
       await tapKey(tester, 'check-flashlight-no');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       await tester.pumpAndSettle();
 
       final saved = store.devices.single;
@@ -1267,7 +1273,7 @@ void main() {
       '(B-6)', (tester) async {
     final store = await pumpForm(tester);
     await fillValid(tester);
-    await tapText(tester, 'Save');
+    await saveOnly(tester);
     final full = store.devices.single.copyWith(
       photos: const ['fs://shops/s/photos/202612/1.jpg'],
       labelNumber: 26010,
@@ -1290,7 +1296,11 @@ void main() {
     await again.markSold(full.id, soldPrice: 9000, saleId: 's-1');
     final before = {...again.byId(full.id)!.toMap()}..remove('updatedAt');
     // The photo goes on loading here, so the page never comes to rest.
-    for (var at = 0; at < 6 && find.text('Save').evaluate().isEmpty; at++) {
+    for (
+      var at = 0;
+      at < 6 && find.byKey(const Key('form-more')).evaluate().isEmpty;
+      at++
+    ) {
       final dot = find.byKey(Key('step-$at'));
       if (dot.evaluate().isEmpty) break;
       await tester.tap(dot);
@@ -1298,8 +1308,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
     }
-    await tester.ensureVisible(find.text('Save').first);
-    await tester.tap(find.text('Save').first);
+    await tester.tap(find.byKey(const Key('form-more')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.byKey(const Key('purchase-save-only')));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -1316,7 +1329,7 @@ void main() {
       final store = await pumpForm(tester, role: Role.staff);
       await fillValid(tester, askingPrice: '');
       expect(find.byKey(const Key('purchase-askingPrice')), findsNothing);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
       expect(saved.askingPrice, 0);
       expect(saved.needsPrice, isTrue);
@@ -1341,14 +1354,14 @@ void main() {
       expect(find.byKey(const Key('repair-add-to-price')), findsNothing);
       await tester.tap(find.byKey(const Key('repair-add')));
       await tester.pumpAndSettle();
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices.single.askingPrice, 0);
     });
 
     testWidgets('an admin may leave it empty; it waits', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester, askingPrice: '');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices.single.needsPrice, isTrue);
     });
 
@@ -1356,7 +1369,7 @@ void main() {
         'cleared again, it waits', (tester) async {
       final store = await pumpForm(tester, role: Role.staff);
       await fillValid(tester, askingPrice: '');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final waiting = store.devices.single;
 
       await tester.pumpWidget(const SizedBox());
@@ -1366,7 +1379,7 @@ void main() {
         home: PurchaseForm(existing: waiting),
       );
       await fill(tester, 'askingPrice', '9500');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final priced = again.devices.single;
       expect(priced.askingPrice, 9500);
       expect(priced.isSellable, isTrue);
@@ -1386,14 +1399,14 @@ void main() {
         '9500',
       );
       await fill(tester, 'askingPrice', '');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(third.devices.single.needsPrice, isTrue);
     });
 
     testWidgets('staff editing a priced phone keep its price', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
 
       await tester.pumpWidget(const SizedBox());
@@ -1404,7 +1417,7 @@ void main() {
         role: Role.staff,
       );
       await fill(tester, 'imei', '490154203237518');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(again.devices.single.askingPrice, 9000);
     });
   });
@@ -1615,7 +1628,7 @@ void main() {
       await payInFull(tester);
       await tapKey(tester, 'photo-front');
       await sign(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       final saved = store.devices.single;
       expect(saved.sellerCustomerId, 'c-ramesh');
@@ -2004,7 +2017,7 @@ void main() {
       await payInFull(tester);
       await tapKey(tester, 'photo-front');
       await sign(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       await tester.pumpAndSettle();
 
       // The purchase does not keep the old number, and does not write it
@@ -2089,7 +2102,7 @@ void main() {
       );
 
       await fillValid(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       expect(store.devices, hasLength(1));
       expect(
@@ -2103,7 +2116,7 @@ void main() {
     testWidgets('a new colour is filed too', (tester) async {
       await pumpForm(tester);
       await fillValid(tester, colour: 'Awesome Violet');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(
         lastSettings.settings
             .list(OptionKind.colours)
@@ -2115,7 +2128,7 @@ void main() {
     testWidgets('a new RAM and storage are filed too', (tester) async {
       await pumpForm(tester);
       await fillValid(tester, ram: '24GB', rom: '2TB');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(
         lastSettings.settings.list(OptionKind.ram).contains('24GB'),
         isTrue,
@@ -2136,7 +2149,7 @@ void main() {
         model: 'galaxy a54',
         ram: '8gb',
       );
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices.single.brand, 'Samsung');
       expect(store.devices.single.model, 'Galaxy A54');
       expect(store.devices.single.ram, '8GB');
@@ -2275,7 +2288,7 @@ void main() {
       await pumpForm(tester);
       final before = lastSettings.settings.list(OptionKind.brands).length;
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(lastSettings.settings.list(OptionKind.brands).length, before);
     });
 
@@ -2286,7 +2299,7 @@ void main() {
       lastSettings.failWith = 'The shop network is down';
 
       await fillValid(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       expect(store.devices, hasLength(1));
       expect(store.devices.single.brand, 'Honor');
@@ -2336,7 +2349,7 @@ void main() {
       await tapKey(tester, 'idcard-front');
       await tapKey(tester, 'idcard-back');
       await tapKey(tester, 'declaration-id-checked');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       final saved = store.devices.single;
       expect(saved.agreementAcceptedAt, isNotNull);
@@ -2359,7 +2372,7 @@ void main() {
       );
       await tapKey(tester, 'idcard-back');
       await tapKey(tester, 'declaration-id-checked');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
       expect(saved.sellerIdVerified, isTrue);
       expect(saved.idCardPhotos, hasLength(3));
@@ -2371,7 +2384,7 @@ void main() {
         home: PurchaseForm(existing: saved),
       );
       await tapKey(tester, 'idcard-more-remove');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(again.devices.single.idCardPhotos, saved.idCardPhotos.take(2));
       expect(again.devices.single.sellerIdVerified, isTrue);
     });
@@ -2423,7 +2436,7 @@ void main() {
       expect(tester.getSemantics(tick), isSemantics(isChecked: true));
       await tapKey(tester, 'idcard-front-remove');
       expect(tester.getSemantics(tick), isSemantics(isChecked: false));
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices.single.sellerIdVerified, isFalse);
     });
 
@@ -2554,7 +2567,7 @@ void main() {
     ) async {
       final store = await pumpForm(tester);
       await fillValid(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       final saved = store.devices.single;
       expect(saved.agreementAcceptedAt, isNull);
@@ -2567,7 +2580,7 @@ void main() {
       final store = await pumpForm(tester);
       await fillValid(tester);
       await tapKey(tester, 'signature-clear');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, isEmpty);
       expect(find.text('Step 6 of 6 · draft saved'), findsOneWidget);
       expect(
@@ -2597,7 +2610,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 1500));
       });
       await tester.pumpAndSettle();
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       expect(
         store.devices.single.sellerSignature,
@@ -2609,7 +2622,7 @@ void main() {
       final store = await pumpForm(tester);
       await fillValid(tester);
       await fill(tester, 'batteryHealth', '88');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices.single.batteryHealth, 88);
     });
 
@@ -2646,7 +2659,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        await tapText(tester, 'Save');
+        await saveOnly(tester);
         await tester.pumpAndSettle();
         final saved = store.devices.single;
         expect(saved.lockType, 'PIN');
@@ -2674,7 +2687,7 @@ void main() {
         expect(find.byKey(const Key('purchase-pattern-open')), findsOneWidget);
         await tapKey(tester, 'option-purchase-lock-Pattern');
         expect(find.byKey(const Key('purchase-pattern-open')), findsNothing);
-        await tapText(tester, 'Save');
+        await saveOnly(tester);
         await tester.pumpAndSettle();
         final cleared = again.byId(saved.id)!;
         expect(cleared.lockType, 'None');
@@ -2692,7 +2705,7 @@ void main() {
       await fill(tester, 'lockValue', 'ravi2026');
       await tapKey(tester, 'lock-done');
       await tapText(tester, 'Send to repair');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       await tester.tap(
         find
             .byWidgetPredicate(
@@ -2943,7 +2956,7 @@ void main() {
       final drafts = InMemoryDraftStore();
       await pumpForm(tester, drafts: drafts);
       await fillValid(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       expect(await drafts.list(kPurchaseDraftPrefix), isEmpty);
     });
@@ -2966,6 +2979,7 @@ void main() {
       await tester.tap(find.text('Buy phone'));
       await tester.pumpAndSettle();
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
+      await tapKey(tester, 'form-more');
       await tapKey(tester, 'purchase-save-another');
 
       // The next phone: straight to the phone step, seller already there.
@@ -2983,7 +2997,7 @@ void main() {
       await fill(tester, 'askingPrice', '5000');
       await payInFull(tester);
       await tapKey(tester, 'photo-front');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
 
       expect(store.devices, hasLength(2));
       expect(store.devices.map((d) => d.batchId).toSet(), hasLength(1));
@@ -3012,7 +3026,7 @@ void main() {
         find.text('Add both sides of the ID card first, then tick'),
         findsNothing,
       );
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
       expect(saved.sellerIdVerified, isTrue);
       expect(saved.idCardPhotos.every((p) => p.isNotEmpty), isTrue);
@@ -3042,7 +3056,7 @@ void main() {
       // Two more is the most.
       expect(find.byKey(const Key('add-extra-id')), findsNothing);
       // Half an ID is refused, in a sentence.
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, isEmpty);
       expect(
         find.text('Each extra ID needs its type and a photo, or remove it'),
@@ -3052,7 +3066,7 @@ void main() {
       await tapKey(tester, 'extra-id-0-photo');
       await tapKey(tester, 'extra-id-done');
       await tapKey(tester, 'extra-id-remove-1');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
       expect(saved.extraIds, hasLength(1));
       expect(saved.extraIds.single.type, 'PAN');
@@ -3081,7 +3095,7 @@ void main() {
       final store = await pumpForm(tester);
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
       await fillMore(tester, line: '12 Main Road', city: 'Salem');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       await tester.pumpAndSettle();
       expect(store.devices.single.sellerAddress, '12 Main Road, Salem');
       // Kept on Ramesh, so the next form that finds him already has it.
@@ -3115,7 +3129,7 @@ void main() {
       await fill(tester, 'sellerAltPhone', '9000011113');
       await tapKey(tester, 'seller-more-done');
       await sign(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices.single.sellerAltPhone, '9000011113');
     });
 
@@ -3161,7 +3175,7 @@ void main() {
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
       // Saved again without an ID number: the tick says so.
       await tapKey(tester, 'purchase-no-id');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       await tester.pumpAndSettle();
       expect(store.devices.single.sellerAddress, '5 Temple Street, Erode');
       expect(lastCustomers.byId('c-ramesh')!.address, '5 Temple Street, Erode');
@@ -3227,13 +3241,13 @@ void main() {
       await finish(tester);
 
       // Not signed, not bought.
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, isEmpty);
 
       await sign(tester);
       // Signed, but no ID yet: a repair customer's phone is not bought
       // without it (owner, 2026-12-13).
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, isEmpty);
       expect(
         find.text("Add the seller's ID: its number, or photos of both sides"),
@@ -3244,7 +3258,7 @@ void main() {
       // sides, taken there, are enough.
       await tapKey(tester, 'step1-idcard-front');
       await tapKey(tester, 'step1-idcard-back');
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
       expect(saved.hasIdCardPhotos, isTrue);
       expect(saved.brand, 'Honor');
@@ -3271,7 +3285,7 @@ void main() {
       expect(find.text('Ramesh Kumar'), findsOneWidget);
       await finish(tester);
       await sign(tester);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
       expect(saved.sellerCustomerId, 'c-ramesh');
       expect(saved.sellerPhone, '9876543210');

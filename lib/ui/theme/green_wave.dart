@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/shop_sound.dart';
+
 /// THE TAP: A GREEN WAVE FROM THE FINGER
 ///
 /// The owner, 2026-12-22 ("Tap B"): Material's grey square under a tapped
@@ -7,7 +9,9 @@ import 'package:flutter/material.dart';
 /// always inside round corners: whatever is tapped without a shape of its own
 /// gets [corners].
 ///
-/// Set once, as the theme's splash, so every page has it. Only how it looks.
+/// Set once, as the theme's splash, so every page has it. The light buzz of a
+/// tap comes from here too ([ShopBuzz.tap]): when the tap counts, not when the
+/// finger only lands to scroll.
 class GreenWave extends InteractiveInkFeatureFactory {
   const GreenWave();
 
@@ -39,7 +43,7 @@ class GreenWave extends InteractiveInkFeatureFactory {
     ShapeBorder? customBorder,
     double? radius,
     VoidCallback? onRemoved,
-  }) => InkRipple.splashFactory.create(
+  }) => _BuzzRipple(
     controller: controller,
     referenceBox: referenceBox,
     position: position,
@@ -54,4 +58,26 @@ class GreenWave extends InteractiveInkFeatureFactory {
     radius: radius,
     onRemoved: onRemoved,
   );
+}
+
+class _BuzzRipple extends InkRipple {
+  _BuzzRipple({
+    required super.controller,
+    required super.referenceBox,
+    required super.position,
+    required super.color,
+    required super.textDirection,
+    super.containedInkWell,
+    super.rectCallback,
+    super.borderRadius,
+    super.customBorder,
+    super.radius,
+    super.onRemoved,
+  });
+
+  @override
+  void confirm() {
+    ShopBuzz.tap();
+    super.confirm();
+  }
 }

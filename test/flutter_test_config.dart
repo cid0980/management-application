@@ -13,6 +13,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   setUp(() {
     SearchMemory.clear();
     ShopSound.enabled = true;
+    ShopBuzz.enabled = true;
     // The light round Home's box goes round once, so a page can settle.
     ChaseBorder.loops = false;
     // The assistant floats over every page: tests that are not about it

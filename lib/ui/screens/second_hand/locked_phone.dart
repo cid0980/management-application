@@ -5,6 +5,7 @@ import '../../../domain/checkup/checkup.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/form_look.dart';
 import '../../widgets/input_sheet.dart';
+import '../../theme/green_white.dart';
 
 /// A LOCKED PHONE, BEFORE THE SHOP PAYS FOR IT (boards A then B, owner,
 /// 2026-12-17)
@@ -235,7 +236,7 @@ Future<LockedAnswer?> showLockedSheet(
               minimumSize: const Size.fromHeight(48),
               foregroundColor: look.ink,
               side: BorderSide.none,
-              backgroundColor: Colors.transparent,
+              backgroundColor: GreenWhite.surfaceMuted,
             ),
             onPressed: () => done(LockedAnswer.carryOn),
             child: Text(l10n.buyCarryOnAnyway),

@@ -84,6 +84,7 @@ import '../../../data/photo_uploader.dart';
 import '../../../data/shop_photos.dart' show isShopPhoto;
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../widgets/page_buttons.dart';
+import '../../widgets/more_sheet.dart';
 
 /// SERVICE INTAKE
 ///
@@ -2810,56 +2811,32 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   ),
                 ],
               )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      FormBackCircle(
-                        size: 56,
-                        onPressed: () => _goTo(_step - 1),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          key: const Key('service-save-print'),
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            minimumSize: const Size.fromHeight(56),
-                          ),
-                          onPressed: () => _save(print: true),
-                          icon: const Icon(SolarIconsOutline.printer, size: 20),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(context.l10n.saveAndPrint, maxLines: 1),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: FilledButton(
-                          key: const Key('service-save'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(56),
-                          ),
-                          onPressed: () => _save(print: false),
-                          child: Text(context.l10n.save),
-                        ),
-                      ),
-                    ],
+            : FormSaveRow(
+                onBack: () => _goTo(_step - 1),
+                more: [
+                  MoreAction(
+                    key: 'service-save-print',
+                    icon: SolarIconsOutline.printer,
+                    label: context.l10n.saveAndPrint,
+                    onTap: () => _save(print: true),
                   ),
                   // The same customer brought more than one phone.
-                  if (widget.existing == null) ...[
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      key: const Key('service-save-another'),
-                      onPressed: () => _save(print: false, another: true),
-                      icon: const Icon(SolarIconsOutline.addCircle),
-                      label: Text(context.l10n.saveAddAnotherPhone),
+                  if (widget.existing == null)
+                    MoreAction(
+                      key: 'service-save-another',
+                      icon: SolarIconsOutline.addCircle,
+                      label: context.l10n.saveAddAnotherPhone,
+                      onTap: () => _save(print: false, another: true),
                     ),
-                  ],
                 ],
+                main: FilledButton(
+                  key: const Key('service-save'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: () => _save(print: false),
+                  child: Text(context.l10n.save),
+                ),
               ),
       ),
     );

@@ -1183,7 +1183,9 @@ void main() {
       await reveal(tester, find.byKey(const Key('pick-sh-1')));
       await tester.tap(find.byKey(const Key('pick-sh-1')));
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Keep as draft'));
+      await reveal(tester, find.byKey(const Key('form-more')));
+      await tester.tap(find.byKey(const Key('form-more')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Keep as draft'));
       await tester.pumpAndSettle();
 
@@ -2259,7 +2261,9 @@ void main() {
     );
 
     Future<Sale> keepDraft(WidgetTester tester, Harness h) async {
-      await reveal(tester, find.text('Keep as draft'));
+      await reveal(tester, find.byKey(const Key('form-more')));
+      await tester.tap(find.byKey(const Key('form-more')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Keep as draft'));
       await tester.pumpAndSettle();
       return h.sales.sales.single;

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import 'field_help.dart';
+import '../theme/green_white.dart';
 
 /// FILLING SOMETHING IN: A SHEET FROM THE BOTTOM, NOT A BOX IN THE MIDDLE
 ///
@@ -278,8 +279,12 @@ Future<bool> confirmSheet(
         actions: [
           TextButton(
             key: const Key('confirm-no'),
-            // Plain words, no line round them (owner, 2026-12-19).
-            style: TextButton.styleFrom(side: BorderSide.none),
+            // No line round it, but a grey ground: a button, not bare words
+            // (owner, 2026-12-29).
+            style: TextButton.styleFrom(
+              side: BorderSide.none,
+              backgroundColor: GreenWhite.surfaceMuted,
+            ),
             onPressed: () => Navigator.of(sheet).pop(false),
             child: Text(no),
           ),

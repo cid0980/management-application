@@ -4009,7 +4009,7 @@
   "@tourBill6T": {
     "description": "App tour"
   },
-  "tourBill6B": "Gives the bill number and takes the phone out of stock. Choose Keep as draft to finish later.",
+  "tourBill6B": "Gives the bill number and takes the phone out of stock. To finish later, tap the three dots, then Keep as draft.",
   "@tourBill6B": {
     "description": "App tour"
   },
@@ -5439,7 +5439,7 @@
   "@tourRepairAnotherT": {
     "description": "App tour"
   },
-  "tourRepairAnotherB": "Did the customer bring more than one phone? Tap Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.",
+  "tourRepairAnotherB": "Did the customer bring more than one phone? Tap the three dots, then Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.",
   "@tourRepairAnotherB": {
     "description": "App tour"
   },
@@ -5447,7 +5447,7 @@
   "@tourBuyAnotherT": {
     "description": "App tour"
   },
-  "tourBuyAnotherB": "Buying several phones from one person? Tap Save & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.",
+  "tourBuyAnotherB": "Buying several phones from one person? Tap the three dots, then Save, print & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.",
   "@tourBuyAnotherB": {
     "description": "App tour"
   },
@@ -15001,5 +15001,9 @@
   "exchangeOpenPhone": "Open the old phone",
   "exchangeStateBack": "Given back",
   "exchangeReport": "Paid with old phones",
-  "payNote": "Payment note"
+  "payNote": "Payment note",
+  "settingsBuzz": "Vibrate on every tap",
+  "settingsBuzzHelp": "A light buzz when a button is tapped and a firmer one when the next page opens. If nothing is felt, switch on touch vibration in this phone's own settings.",
+  "formMoreSaves": "Other ways to save",
+  "formSaveNoPrint": "Save without printing"
 }

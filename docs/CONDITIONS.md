@@ -335,6 +335,16 @@ condition changes an old one, change the old one too.
 - **Payment note** (owner, 29 December): wherever it is asked how something was
   paid, a note box stands under Cash, UPI and Card. It is never needed. It is
   kept with that payment and shown beside it, for the shop only.
+- **Every button feels like a button** (owner, 29 December): a light buzz on
+  each tap, a firmer one when the next page, form or step opens, and it
+  presses in. A switch in Settings turns the buzz off. Anything that can be
+  tapped has a padded shape round it, never bare words (`BoxAction`,
+  `TapPill` in `page_buttons.dart`). This replaces "plain words, no border"
+  of 19 and 22 December.
+- **Few buttons on a form's last page** (owner, 29 December): Back, one big
+  Save, and "..." for the other ways to save (`FormSaveRow`).
+- **As few touches as possible** (owner, 29 December): what the app can fill
+  in or work out by itself, it does.
 - **The build should not waste time** (owner, 29 December). Every test still
   runs, because a fix on one page can break another, but in 4 parts at the same
   time, with the APK built beside them. Nothing is published unless all pass.

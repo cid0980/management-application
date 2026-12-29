@@ -29,6 +29,7 @@ import '../../widgets/save_guard.dart';
 import '../../widgets/usual_price.dart';
 import '../sales/sale_form_sheet.dart' show openSaleSheet;
 import 'service_detail_screen.dart' show OutsidePersonRow;
+import '../../widgets/shop_sound.dart';
 
 /// Opens the hand-over page for [orderId] over the whole app.
 ///
@@ -295,6 +296,7 @@ class _HandOverPageState extends State<HandOverPage>
     // The checks are done: on to the costs.
     if (!stock && _step == 0) {
       setState(() => _step = 1);
+      ShopBuzz.move();
       return;
     }
     // Both costs are needed, "No cost" (0) included.

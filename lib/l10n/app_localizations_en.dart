@@ -3596,7 +3596,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourBill6B =>
-      'Gives the bill number and takes the phone out of stock. Choose Keep as draft to finish later.';
+      'Gives the bill number and takes the phone out of stock. To finish later, tap the three dots, then Keep as draft.';
 
   @override
   String get tourBill7T => 'A bill\'s page';
@@ -5099,14 +5099,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourRepairAnotherB =>
-      'Did the customer bring more than one phone? Tap Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.';
+      'Did the customer bring more than one phone? Tap the three dots, then Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.';
 
   @override
   String get tourBuyAnotherT => 'More phones from the same seller';
 
   @override
   String get tourBuyAnotherB =>
-      'Buying several phones from one person? Tap Save & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.';
+      'Buying several phones from one person? Tap the three dots, then Save, print & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.';
 
   @override
   String get tourBillStockT => 'Pick a phone from stock';
@@ -13778,4 +13778,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payNote => 'Payment note';
+
+  @override
+  String get settingsBuzz => 'Vibrate on every tap';
+
+  @override
+  String get settingsBuzzHelp =>
+      'A light buzz when a button is tapped and a firmer one when the next page opens. If nothing is felt, switch on touch vibration in this phone\'s own settings.';
+
+  @override
+  String get formMoreSaves => 'Other ways to save';
+
+  @override
+  String get formSaveNoPrint => 'Save without printing';
 }
