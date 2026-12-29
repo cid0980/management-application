@@ -403,6 +403,7 @@ class FirestoreSecondHandStore extends ChangeNotifier
     String id, {
     required num soldPrice,
     String method = '',
+    String note = '',
     String saleId = '',
     String buyerName = '',
     String buyerPhone = '',
@@ -414,6 +415,7 @@ class FirestoreSecondHandStore extends ChangeNotifier
       final sold = device.copyWith(
         status: kSold,
         soldMethod: method.trim(),
+        soldNote: note.trim(),
         // Kept, so a handset sold twice by mistake shows the first date
         // rather than quietly moving.
         soldAt: device.soldAt ?? soldAt ?? now,
@@ -425,6 +427,7 @@ class FirestoreSecondHandStore extends ChangeNotifier
         // Sold without a bill: how it was paid, and the month Reports
         // finds the money in.
         if (method.trim().isNotEmpty) 'soldMethod': method.trim(),
+        if (note.trim().isNotEmpty) 'soldNote': note.trim(),
         // The bill it went out on and who bought it, when a bill sold it.
         if (saleId.trim().isNotEmpty) 'saleId': saleId.trim(),
         if (buyerName.trim().isNotEmpty) 'buyerName': buyerName.trim(),
@@ -503,6 +506,7 @@ class FirestoreSecondHandStore extends ChangeNotifier
         'soldAt': FieldValue.delete(),
         // Not sold any more: no money in from it either.
         'soldMethod': FieldValue.delete(),
+        'soldNote': FieldValue.delete(),
         // Nor on a bill, nor bought by anybody.
         'saleId': FieldValue.delete(),
         'buyerName': FieldValue.delete(),

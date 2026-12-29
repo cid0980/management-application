@@ -470,6 +470,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   }) async {
     final ref = scope.sales.doc(id);
     // The check on the bill stored as [data], and what it writes: null when
@@ -498,6 +499,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
         at: now,
         cardKind: cardKind,
         cardChargePct: cardChargePct,
+        note: note,
       );
       final paid = roundMoney(sale.total - check.remaining);
       final months = sale
@@ -546,6 +548,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
   Future<Sale> markFinanceReceived(
     String id, {
     required String method,
+    String note = '',
     DateTime? at,
   }) async {
     final sale = byId(id) ?? await _stored(id);
@@ -557,6 +560,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       scope.sales.doc(id).set({
         'financeReceivedAt': when.toIso8601String(),
         'financeReceivedMethod': method,
+        'financeReceivedNote': note,
         'financeOpen': false,
         'updatedAt': when.toIso8601String(),
       }, SetOptions(merge: true)),
@@ -564,6 +568,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     return sale.copyWith(
       financeReceivedAt: when,
       financeReceivedMethod: method,
+      financeReceivedNote: note,
     );
   }
 

@@ -31,6 +31,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/pay_row.dart' show kSplitWay, usualPayHere;
 import '../../widgets/small_form.dart';
 import '../../widgets/imei_scan.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/step_title.dart';
 import '../../../app/checkup_watch.dart';
@@ -784,6 +785,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 amount: asAmount(_c[field]!.text),
                 method: method,
                 at: now,
+                note: _c['payNote']!.text.trim(),
               ),
         ]
       : advanceAfterEdit(
@@ -796,6 +798,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ? 0
               : shopSettingsOf(context)?.cardPct(_cardKind!) ?? 0,
           refundMethod: _advanceBack > 0 ? _refundMethod : '',
+          note: _c['payNote']!.text.trim(),
         );
 
   Widget _pair(Widget a, Widget b) => Row(
@@ -863,6 +866,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _c['outsideLabourCost']!.text = _money(e.outsideLabourCost);
       _outsideBy = e.outsideLabourBy;
       _c['advancePaid']!.text = _money(e.advancePaid);
+      _c['payNote']!.text = lastAdvanceNote(e);
       _c['technician']!.text = e.technician;
       _technicianUid = e.technicianUid;
       _complaints.addAll(e.complaints);
@@ -2445,6 +2449,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ),
               const SizedBox(height: 10),
             ],
+            if (_advanceMethodPicked || _split) ...[
+              PayNoteBox(name: 'service', controller: _c['payNote']!),
+              const SizedBox(height: 12),
+            ],
           ],
           // An edit that brings the advance down asks how the money went
           // back, also when none is left (the row above is gone then).
@@ -3110,6 +3118,7 @@ const List<String> _fields = [
   // The advance in two ways at once (owner, 2026-12-22): cash and UPI.
   'splitCash',
   'splitUpi',
+  'payNote',
   'customerPhone',
   'customerName',
   'customerAddress',

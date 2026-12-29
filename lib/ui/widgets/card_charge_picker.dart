@@ -16,6 +16,7 @@ typedef MoneyTaken = ({
   String method,
   String cardKind,
   num cardChargePct,
+  String note,
 });
 
 /// What was typed and picked in a sheet, with the rate that goes with it:
@@ -24,8 +25,9 @@ MoneyTaken moneyTaken(
   num amount,
   String method,
   String? cardKind,
-  ShopSettings? settings,
-) {
+  ShopSettings? settings, [
+  String note = '',
+]) {
   final pct = method == 'Card' && cardKind != null
       ? settings?.cardPct(cardKind) ?? 0
       : 0;
@@ -34,6 +36,7 @@ MoneyTaken moneyTaken(
     method: method,
     cardKind: pct > 0 ? cardKind! : '',
     cardChargePct: pct,
+    note: note,
   );
 }
 

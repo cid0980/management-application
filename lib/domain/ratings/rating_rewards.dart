@@ -48,7 +48,11 @@ class RewardPayout {
     this.method = 'Cash',
     this.by = '',
     this.expenseId = '',
+    this.note = '',
   });
+
+  /// What to remember about this payment (owner, 2026-12-29).
+  final String note;
 
   final String id;
 
@@ -75,6 +79,7 @@ class RewardPayout {
         method: canonicalMethod(m['method']),
         by: (m['by'] ?? '').toString(),
         expenseId: (m['expenseId'] ?? '').toString(),
+        note: (m['note'] ?? '').toString(),
       );
 
   Map<String, Object?> toMap() => {
@@ -85,6 +90,7 @@ class RewardPayout {
     'method': method,
     'by': by,
     'expenseId': expenseId,
+    if (note.isNotEmpty) 'note': note,
   };
 
   RewardPayout withExpense(String id) => RewardPayout(
@@ -96,6 +102,7 @@ class RewardPayout {
     method: method,
     by: by,
     expenseId: id,
+    note: note,
   );
 }
 
@@ -133,7 +140,8 @@ int rewardForRating(Rating r, List<RatingRewardRates> rates) =>
     r.answered && !r.atCounter ? rewardAt(rates, r.personStars, r.ratedAt) : 0;
 
 /// The job a rating is about: `sale:<saleId>` or `order:<orderId>`.
-String _jobKey(Rating r) => r.isSale ? 'sale:${r.saleId}' : 'order:${r.orderId}';
+String _jobKey(Rating r) =>
+    r.isSale ? 'sale:${r.saleId}' : 'order:${r.orderId}';
 
 /// The tokens of the ratings that may earn a reward: for each job, only the
 /// earliest answered rating (ties by token). A job can have several rating

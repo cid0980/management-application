@@ -332,6 +332,9 @@ condition changes an old one, change the old one too.
   must not leave downloaded files or grow the app's storage: one file at
   most, in the app's cache, deleted once the new build is installed
   (`lib/data/app_update.dart`).
+- **Payment note** (owner, 29 December): wherever it is asked how something was
+  paid, a note box stands under Cash, UPI and Card. It is never needed. It is
+  kept with that payment and shown beside it, for the shop only.
 - **The build should not waste time** (owner, 29 December). Every test still
   runs, because a fix on one page can break another, but in 4 parts at the same
   time, with the APK built beside them. Nothing is published unless all pass.

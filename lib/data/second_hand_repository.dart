@@ -113,6 +113,7 @@ abstract class SecondHandRepository extends ChangeNotifier {
     String id, {
     required num soldPrice,
     String method = '',
+    String note = '',
     String saleId = '',
     String buyerName = '',
     String buyerPhone = '',
@@ -379,6 +380,7 @@ class InMemorySecondHandStore extends ChangeNotifier
     String id, {
     required num soldPrice,
     String method = '',
+    String note = '',
     String saleId = '',
     String buyerName = '',
     String buyerPhone = '',
@@ -394,6 +396,7 @@ class InMemorySecondHandStore extends ChangeNotifier
         status: kSold,
         soldPrice: asAmount(soldPrice),
         soldMethod: method.trim(),
+        soldNote: note.trim(),
         saleId: given(saleId),
         buyerName: given(buyerName),
         buyerPhone: given(normalizePhone(buyerPhone)),
@@ -466,6 +469,7 @@ class InMemorySecondHandStore extends ChangeNotifier
         ..remove('soldPrice')
         ..remove('soldAt')
         ..remove('soldMethod')
+        ..remove('soldNote')
         ..remove('saleId')
         ..remove('buyerName')
         ..remove('buyerPhone')

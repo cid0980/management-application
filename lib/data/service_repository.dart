@@ -131,6 +131,7 @@ abstract class ServiceRepository extends ChangeNotifier {
     String id, {
     required num amount,
     String method = 'Cash',
+    String note = '',
   });
 
   /// Records a part taken from stock for this job. The stock itself is moved
@@ -205,6 +206,7 @@ abstract class ServiceRepository extends ChangeNotifier {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   });
 
   /// One more advance taken on a job that is still open: [amount] by
@@ -218,6 +220,7 @@ abstract class ServiceRepository extends ChangeNotifier {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   });
 
   /// The pre-delivery checks [complete] holds an order to, in order.
@@ -567,6 +570,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String id, {
     required num amount,
     String method = 'Cash',
+    String note = '',
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -576,7 +580,12 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       order.copyWith(
         outsideLabourPayments: [
           ...order.outsideLabourPayments,
-          Collection(amount: amount, method: method, at: DateTime.now()),
+          Collection(
+            amount: amount,
+            method: method,
+            at: DateTime.now(),
+            note: note,
+          ),
         ],
         updatedAt: DateTime.now(),
       ),
@@ -716,6 +725,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -731,6 +741,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
             at: DateTime.now(),
             cardKind: cardKind,
             cardChargePct: cardChargePct,
+            note: note,
           ),
         ],
         updatedAt: DateTime.now(),
@@ -747,6 +758,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -760,6 +772,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       now,
       cardKind: cardKind,
       cardChargePct: cardChargePct,
+      note: note,
     );
     final done = _replace(
       order.copyWith(

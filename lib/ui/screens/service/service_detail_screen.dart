@@ -7,6 +7,7 @@ import '../../widgets/contact_person_form.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/money_sheet.dart';
 import '../../widgets/pay_row.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/card_charge_picker.dart';
 import '../../widgets/card_charge_text.dart';
@@ -1195,6 +1196,7 @@ class _Actions extends StatelessWidget {
           method: part.method,
           cardKind: part.cardKind,
           cardChargePct: part.cardChargePct,
+          note: part.note,
         );
       }
     })) {
@@ -1609,6 +1611,7 @@ class _RepairMoney extends StatelessWidget {
           amount: p.amount,
           method: p.method,
           at: p.at,
+          note: p.note,
         ),
         // Paid by card: the charge on top (owner, 2026-12-22).
         if (p.charge != 0)
@@ -1656,6 +1659,7 @@ class _RepairMoney extends StatelessWidget {
           amount: p.amount,
           method: p.method,
           at: p.at,
+          note: p.note,
         ),
         if (p.charge != 0)
           LedgerEntry(
@@ -1816,9 +1820,12 @@ class _RepairMoney extends StatelessWidget {
                 for (final p in order.outsideLabourPayments)
                   line(
                     [
-                      if (p.at != null) formatDay(p.at!),
-                      shopValue(context, p.method),
-                    ].join(' · '),
+                      [
+                        if (p.at != null) formatDay(p.at!),
+                        shopValue(context, p.method),
+                      ].join(' · '),
+                      if (p.note.isNotEmpty) p.note,
+                    ].join('\n'),
                     '− ${rupees(p.amount)}',
                   ),
                 if (order.outsideLabourCost > 0) ...[
@@ -1954,6 +1961,7 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
         method: part.method,
         cardKind: part.cardKind,
         cardChargePct: part.cardChargePct,
+        note: part.note,
       );
     }
   })) {
@@ -2300,7 +2308,12 @@ Future<void> payOutsideLabourSheet(
     // One payment, or the cash part and the UPI part of a split, each its
     // own entry; the rest stays owed to them (change A).
     for (final p in paid) {
-      await repo.payOutsideLabour(order.id, amount: p.amount, method: p.method);
+      await repo.payOutsideLabour(
+        order.id,
+        amount: p.amount,
+        method: p.method,
+        note: p.note,
+      );
     }
   });
   if (done) {
@@ -2392,24 +2405,35 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
 
 /// "₹1300 to collect — how did they pay?" Cash, UPI or card, recorded with
 /// the day so Reports can count it against the drawer or the bank. Null when
-/// dismissed: nothing is handed back without saying how it was paid.
-Future<String?> askPaymentMethod(BuildContext context, num amount) =>
-    showInputSheet<String>(
-      context: context,
-      builder: (context) => PickSheet(
-        title: Text(context.l10n.howPaidAmount(formatIndianNumber(amount))),
-        children: [
-          for (final m in const ['Cash', 'UPI', 'Card'])
-            ListTile(
-              key: Key('pay-$m'),
-              leading: Icon(kPayIcons[m]),
-              title: Text(m, style: Theme.of(context).textTheme.titleMedium),
-              trailing: const Icon(SolarIconsOutline.altArrowRight),
-              onTap: () => Navigator.of(context).pop(m),
-            ),
-        ],
-      ),
-    );
+/// dismissed: nothing is handed back without saying how it was paid. One
+/// tap on a way pays, so the payment note stands over the ways.
+Future<({String method, String note})?> askPaymentMethod(
+  BuildContext context,
+  num amount,
+) {
+  final note = TextEditingController();
+  return showInputSheet<({String method, String note})>(
+    context: context,
+    builder: (context) => PickSheet(
+      title: Text(context.l10n.howPaidAmount(formatIndianNumber(amount))),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: PayNoteBox(name: 'ask', controller: note),
+        ),
+        for (final m in const ['Cash', 'UPI', 'Card'])
+          ListTile(
+            key: Key('pay-$m'),
+            leading: Icon(kPayIcons[m]),
+            title: Text(m, style: Theme.of(context).textTheme.titleMedium),
+            trailing: const Icon(SolarIconsOutline.altArrowRight),
+            onTap: () =>
+                Navigator.of(context).pop((method: m, note: note.text.trim())),
+          ),
+      ],
+    ),
+  );
+}
 
 /// Products with something on the shelf, searchable, one tap to pick.
 class _PartPicker extends StatefulWidget {

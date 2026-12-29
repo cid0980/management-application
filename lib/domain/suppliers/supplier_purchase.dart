@@ -25,6 +25,7 @@ class SupplierPayment {
     required this.method,
     required this.at,
     this.byName = '',
+    this.note = '',
   });
 
   final num amount;
@@ -32,11 +33,15 @@ class SupplierPayment {
   final DateTime at;
   final String byName;
 
+  /// What to remember about this payment (owner, 2026-12-29).
+  final String note;
+
   factory SupplierPayment.fromMap(Map<String, Object?> m) => SupplierPayment(
     amount: asAmount(m['amount']),
     method: canonicalMethod(m['method']),
     at: normalizeDate(m['at']) ?? DateTime.now(),
     byName: (m['byName'] ?? '').toString(),
+    note: (m['note'] ?? '').toString(),
   );
 
   Map<String, Object?> toMap() => {
@@ -44,6 +49,7 @@ class SupplierPayment {
     'method': method,
     'at': at.toIso8601String(),
     if (byName.isNotEmpty) 'byName': byName,
+    if (note.isNotEmpty) 'note': note,
   };
 }
 
@@ -157,10 +163,7 @@ String? supplierPurchaseProblem(SupplierPurchase p) {
 /// the shop's language (bug review 41); null when it can.
 enum SupplierPaymentRefusal { noAmount, moreThanDue }
 
-SupplierPaymentRefusal? supplierPaymentRefusal(
-  SupplierPurchase p,
-  num amount,
-) {
+SupplierPaymentRefusal? supplierPaymentRefusal(SupplierPurchase p, num amount) {
   if (amount <= 0) return SupplierPaymentRefusal.noAmount;
   if (amount > p.due) return SupplierPaymentRefusal.moreThanDue;
   return null;

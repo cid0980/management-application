@@ -2113,6 +2113,11 @@ void main() {
       expect(find.text('Pick how it was paid'), findsOneWidget);
       await tester.tap(find.byKey(const Key('take-advance-UPI')));
       await tester.pumpAndSettle();
+      // The payment note, under the ways (owner, 2026-12-29).
+      await tester.enterText(
+        find.byKey(const Key('take-advance-pay-note')),
+        'Son paid',
+      );
       await tester.tap(find.byKey(const Key('take-advance-save')));
       await tester.pumpAndSettle();
       final o = store.byId('a')!;
@@ -2120,6 +2125,9 @@ void main() {
       expect(o.payments, hasLength(2));
       expect(o.payments.last.amount, 300);
       expect(o.payments.last.method, 'UPI');
+      expect(o.payments.last.note, 'Son paid');
+      // And it stands beside that payment on the page.
+      expect(find.text('Son paid', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('taken by card: the charge goes on top, and back again when '

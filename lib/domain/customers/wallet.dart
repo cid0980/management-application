@@ -45,7 +45,11 @@ class WalletMove {
     this.by,
     this.onceKey,
     this.paidIn = '',
+    this.note = '',
   });
+
+  /// What to remember about how it was paid in (owner, 2026-12-29).
+  final String note;
 
   /// Credit the customer paid for, and how ('Cash', 'UPI', 'Card'): real
   /// money in, counted in the cash book on the day (flow review #2). Empty:
@@ -99,6 +103,7 @@ class WalletMove {
     at: normalizeDate(map['at']),
     by: (map['by'] as String?),
     paidIn: (map['paidIn'] ?? '').toString(),
+    note: (map['note'] ?? '').toString(),
   );
 
   static num _amount(Object? value) {
@@ -118,6 +123,7 @@ class WalletMove {
     'at': at?.toIso8601String(),
     'by': by,
     if (paidIn.isNotEmpty) 'paidIn': paidIn,
+    if (note.isNotEmpty) 'note': note,
   };
 }
 
@@ -290,5 +296,4 @@ String walletPointsBackKey(String saleId) => 'pointsback_$saleId';
 /// The two wallet lines of a repair's own money (flow review 39): its
 /// points, and the points of money given back on it.
 String walletRepairPointsKey(String orderId) => 'repairpoints_$orderId';
-String walletRepairPointsBackKey(String orderId) =>
-    'repairpointsback_$orderId';
+String walletRepairPointsBackKey(String orderId) => 'repairpointsback_$orderId';

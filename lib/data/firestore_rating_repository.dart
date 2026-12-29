@@ -239,6 +239,7 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
         method: payout.method,
         by: payout.by,
         expenseId: expenseRef.id,
+        note: payout.note,
       );
       final expense = rewardExpense(p, expenseRef.id);
       final block = expenseSaveBlock(expense, actor, isNew: true);
@@ -252,7 +253,10 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
           // Paid from another phone just now: say what is left, and the
           // next try (with that payout in the list) gets a new id.
           var due = earned ?? 0;
-          for (final x in [...paid, RewardPayout.fromMap(ref.id, taken.data() ?? {})]) {
+          for (final x in [
+            ...paid,
+            RewardPayout.fromMap(ref.id, taken.data() ?? {}),
+          ]) {
             if (x.staffKey == payout.staffKey) due -= x.amount;
           }
           throw RewardMoreThanDue(due > 0 ? due : 0);

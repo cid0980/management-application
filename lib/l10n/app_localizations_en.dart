@@ -13775,4 +13775,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exchangeReport => 'Paid with old phones';
+
+  @override
+  String get payNote => 'Payment note';
 }

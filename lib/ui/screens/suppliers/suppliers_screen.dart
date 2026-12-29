@@ -312,7 +312,8 @@ Future<void> openPurchase(BuildContext context, String id) async {
           else
             for (final pay in p.payments)
               _Line(
-                '${formatDay(pay.at)} · ${shopValue(ctx, pay.method)}',
+                '${formatDay(pay.at)} · ${shopValue(ctx, pay.method)}'
+                '${pay.note.isEmpty ? '' : '\n${pay.note}'}',
                 rupees(pay.amount),
               ),
         ],
@@ -387,6 +388,7 @@ Future<void> paySupplier(BuildContext context, SupplierPurchase p) async {
             method: part.method,
             at: DateTime.now(),
             byName: who,
+            note: part.note,
           ),
         );
       }
@@ -578,7 +580,11 @@ class PurchaseDraft {
     this.quantity = 0,
     this.sellingPrice = 0,
     this.paidParts = const [],
+    this.payNote = '',
   });
+
+  /// The payment note on what was paid now (owner, 2026-12-29).
+  final String payNote;
 
   final String supplier;
   final num amount;
@@ -654,13 +660,20 @@ class PurchaseDraft {
         // the cash book and Money out put it on that day (bug review 39).
         if (paidParts.isNotEmpty)
           for (final (part, way) in paidParts)
-            SupplierPayment(amount: part, method: way, at: at, byName: byName)
+            SupplierPayment(
+              amount: part,
+              method: way,
+              at: at,
+              byName: byName,
+              note: payNote,
+            )
         else if (paidNow > 0)
           SupplierPayment(
             amount: paidNow,
             method: method,
             at: at,
             byName: byName,
+            note: payNote,
           ),
       ],
     );
@@ -1165,6 +1178,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                     : const [],
                 invoiceNo: _invoice.text.trim(),
                 note: _note.text.trim(),
+                payNote: paid > 0 ? _pay.noteText : '',
                 boughtAt: _boughtOn,
                 productName: widget.productName,
                 productId: forStock && !isNew ? titles[_product]!.id : '',

@@ -13,6 +13,7 @@ import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../data/settings_repository.dart';
 import '../../widgets/contact_person_form.dart';
 import '../../widgets/pay_row.dart' show usualPayHere;
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/supplier_message.dart';
 
@@ -708,6 +709,7 @@ class _MovementDialogState extends State<_MovementDialog> {
   final _reason = TextEditingController();
   final _cost = TextEditingController();
   final _paid = TextEditingController();
+  final _payNote = TextEditingController();
   late String _supplier = widget.supplier.trim();
 
   /// How the paid-now part went: the shop's usual way to pay (owner,
@@ -770,6 +772,7 @@ class _MovementDialogState extends State<_MovementDialog> {
     _reason.dispose();
     _cost.dispose();
     _paid.dispose();
+    _payNote.dispose();
     super.dispose();
   }
 
@@ -885,6 +888,7 @@ class _MovementDialogState extends State<_MovementDialog> {
                 keyOf: (m) => Key('move-method-$m'),
                 onPicked: (m) => setState(() => _method = m),
               ),
+              PayNoteBox(name: 'move', controller: _payNote),
             ],
           ],
         ],
@@ -978,6 +982,7 @@ class _MovementDialogState extends State<_MovementDialog> {
               paidNow: paid,
               method: _method,
               invoiceNo: '',
+              payNote: paid > 0 ? _payNote.text.trim() : '',
             );
           }
           Navigator.of(context).pop(_MoveResult(move, cost));

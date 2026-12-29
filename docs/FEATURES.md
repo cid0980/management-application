@@ -809,6 +809,24 @@ These follow the boards the owner picked on 17 December.
 - **The last way this phone used** is no longer kept (flow review 41): it was
   not read since 24 December.
 
+### The payment note (29 December)
+
+- **Under Cash, UPI and Card, a "Payment note" box:** what to remember about
+  that payment, such as who paid and from whose phone. It can be left empty.
+- **Where it is typed:** New sale, Collect on a bill and Collect all, a new
+  repair's advance, Take advance, a repair's balance, Buy phone (and the extra
+  paid on an edit), Pay seller, Pay supplier, a new purchase's paid now, stock
+  received with a cost, Pay outside labour and Pay all (there it is over the
+  ways, as one tap pays), Wallet Add credit, Received from the finance company,
+  Sold elsewhere, salary advance, Mark paid and staff reward. Expenses already
+  had its own note.
+- **Where it shows:** beside that payment on the bill, repair, phone and
+  supplier pages, in the wallet's history, on the salary card and in a reward's
+  "Paid before". A salary's note is on its expense.
+- **Never shown to the customer:** not on a bill, job sheet or message.
+- **Editing:** a repair's form opens with the last advance's note, and it can be
+  changed or cleared. A bill's note opens with its draft.
+
 ### For testing only
 
 - **Shop TEST:** a second app on the phone with practice data. Changes show in

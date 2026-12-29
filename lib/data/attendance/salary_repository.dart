@@ -114,6 +114,7 @@ abstract class SalaryRepository extends ChangeNotifier {
   Future<void> markPaid(
     SalaryMonth month, {
     required String method,
+    String payNote = '',
     required String name,
     required ExpenseRepository expenses,
     required ExpenseActor actor,
@@ -257,7 +258,7 @@ class InMemorySalaryStore extends SalaryRepository {
             actor,
             amount: advance.amount,
             method: advance.method,
-            note: 'Advance: $name',
+            note: _withNote('Advance: $name', advance.note),
             link: 'salaryAdvance:$id',
           );
     _advances.add(
@@ -311,10 +312,11 @@ class InMemorySalaryStore extends SalaryRepository {
   Future<void> markPaid(
     SalaryMonth month, {
     required String method,
+    String payNote = '',
     required String name,
     required ExpenseRepository expenses,
     required ExpenseActor actor,
-  }) => _markPaid(this, month, method, name, expenses, actor);
+  }) => _markPaid(this, month, method, payNote, name, expenses, actor);
 }
 
 class FirestoreSalaryStore extends SalaryRepository {
@@ -525,7 +527,7 @@ class FirestoreSalaryStore extends SalaryRepository {
             actor,
             amount: advance.amount,
             method: advance.method,
-            note: 'Advance: $name',
+            note: _withNote('Advance: $name', advance.note),
             link: 'salaryAdvance:${ref.id}',
           );
     batch.set(ref, {...advance.toMap(), 'expenseId': expenseId});
@@ -579,6 +581,7 @@ class FirestoreSalaryStore extends SalaryRepository {
   Future<void> markPaid(
     SalaryMonth month, {
     required String method,
+    String payNote = '',
     required String name,
     required ExpenseRepository expenses,
     required ExpenseActor actor,
@@ -615,7 +618,10 @@ class FirestoreSalaryStore extends SalaryRepository {
         actor,
         amount: month.net,
         method: method,
-        note: 'Salary: $name, ${_monthLabel(month.year, month.month)}',
+        note: _withNote(
+          'Salary: $name, ${_monthLabel(month.year, month.month)}',
+          payNote,
+        ),
         link: 'salaryMonth:${month.id}',
       );
       batch.set(
@@ -643,10 +649,15 @@ class FirestoreSalaryStore extends SalaryRepository {
 }
 
 /// Pays a month, or carries what is owed (net below zero) into the next.
+/// What the expense says, with the payment note typed (owner, 2026-12-29).
+String _withNote(String what, String note) =>
+    note.trim().isEmpty ? what : '$what · ${note.trim()}';
+
 Future<void> _markPaid(
   SalaryRepository repo,
   SalaryMonth month,
   String method,
+  String payNote,
   String name,
   ExpenseRepository expenses,
   ExpenseActor actor,
@@ -683,7 +694,10 @@ Future<void> _markPaid(
     actor,
     amount: month.net,
     method: method,
-    note: 'Salary: $name, ${_monthLabel(month.year, month.month)}',
+    note: _withNote(
+      'Salary: $name, ${_monthLabel(month.year, month.month)}',
+      payNote,
+    ),
     link: 'salaryMonth:${month.id}',
   );
   await repo.saveMonth(

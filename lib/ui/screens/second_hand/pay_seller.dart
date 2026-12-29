@@ -48,6 +48,7 @@ Future<void> paySeller(BuildContext context, SecondHandDevice device) async {
           amount: part.amount,
           method: part.method,
           at: DateTime.now(),
+          note: part.note,
         ),
       );
     }

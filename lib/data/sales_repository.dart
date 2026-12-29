@@ -95,6 +95,7 @@ abstract class SalesRepository extends ChangeNotifier {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   });
 
   /// The label fields for this bill, so a scanned invoice barcode opens it.
@@ -135,6 +136,7 @@ abstract class SalesRepository extends ChangeNotifier {
   Future<Sale> markFinanceReceived(
     String id, {
     required String method,
+    String note = '',
     DateTime? at,
   });
 }
@@ -557,6 +559,7 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   }) async {
     final sale = byId(id);
     if (sale == null) throw NoSuchSale(id);
@@ -576,6 +579,7 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
             at: now,
             cardKind: cardKind,
             cardChargePct: cardChargePct,
+            note: note,
           ),
         ],
         updatedAt: now,
@@ -588,6 +592,7 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
   Future<Sale> markFinanceReceived(
     String id, {
     required String method,
+    String note = '',
     DateTime? at,
   }) async {
     final sale = byId(id);
@@ -595,6 +600,7 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     final received = sale.copyWith(
       financeReceivedAt: at ?? DateTime.now(),
       financeReceivedMethod: method,
+      financeReceivedNote: note,
     );
     _put(received);
     return received;

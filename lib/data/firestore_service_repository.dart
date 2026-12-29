@@ -480,6 +480,7 @@ class FirestoreServiceStore extends ChangeNotifier
     String id, {
     required num amount,
     String method = 'Cash',
+    String note = '',
   }) {
     return _transact(id, (order) {
       // Checked against what is owed as it stands in Firestore, so two phones
@@ -493,6 +494,7 @@ class FirestoreServiceStore extends ChangeNotifier
             amount: amount,
             method: method,
             at: DateTime.now(),
+            note: note,
           ).toMap(),
         ],
         'updatedAt': DateTime.now().toIso8601String(),
@@ -722,6 +724,7 @@ class FirestoreServiceStore extends ChangeNotifier
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   }) {
     return _transact(id, (order) {
       // Checked against the balance as it stands in Firestore, so two tills
@@ -737,6 +740,7 @@ class FirestoreServiceStore extends ChangeNotifier
             at: DateTime.now(),
             cardKind: cardKind,
             cardChargePct: cardChargePct,
+            note: note,
           ).toMap(),
         ],
         'updatedAt': DateTime.now().toIso8601String(),
@@ -751,6 +755,7 @@ class FirestoreServiceStore extends ChangeNotifier
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   }) async {
     final ref = scope.serviceOrders.doc(id);
     final now = DateTime.now();
@@ -766,6 +771,7 @@ class FirestoreServiceStore extends ChangeNotifier
         now,
         cardKind: cardKind,
         cardChargePct: cardChargePct,
+        note: note,
       );
       return {
         'advancePaid': taken.advancePaid,

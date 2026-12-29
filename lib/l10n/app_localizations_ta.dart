@@ -13738,4 +13738,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get exchangeReport => 'பழைய போன்களால் செலுத்தியது';
+
+  @override
+  String get payNote => 'பணம் பற்றிய குறிப்பு';
 }

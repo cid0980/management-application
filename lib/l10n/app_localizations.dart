@@ -23011,6 +23011,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid with old phones'**
   String get exchangeReport;
+
+  /// No description provided for @payNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment note'**
+  String get payNote;
 }
 
 class _AppLocalizationsDelegate

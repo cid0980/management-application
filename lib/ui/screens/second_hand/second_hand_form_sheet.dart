@@ -7,6 +7,7 @@ import '../../widgets/new_option.dart';
 import '../../widgets/profit_ring.dart';
 import '../../widgets/supplier_form.dart';
 import '../../widgets/pay_fields.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_row.dart' show kSplitWay, usualPayHere;
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/person_card.dart';
@@ -1706,9 +1707,15 @@ class _PurchaseFormState extends State<PurchaseForm>
               amount: asAmount(_c[field]!.text),
               method: method,
               at: _purchasedAt,
+              note: _c['payNote']!.text.trim(),
             ),
       if (!_split && _paidNow > 0 && _payMethod != null)
-        SellerPayment(amount: _paidNow, method: _payMethod!, at: _purchasedAt),
+        SellerPayment(
+          amount: _paidNow,
+          method: _payMethod!,
+          at: _purchasedAt,
+          note: _c['payNote']!.text.trim(),
+        ),
     ],
   ];
 
@@ -1880,12 +1887,14 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// "Was the extra ₹X paid to the seller?" The method it was paid by, ''
   /// for still owed, null when closed.
-  Future<String?> _askExtraPaid(num extra) {
+  Future<(String, String)?> _askExtraPaid(num extra) {
     String? choice;
+    // Its payment note; empty for still owed.
+    final note = TextEditingController();
     // Paid: by the shop's usual way to pay to start with, else tapped.
     String? method = usualPayHere(context, ways: _payWays)?.method;
     String? error;
-    return showInputSheet<String>(
+    return showInputSheet<(String, String)>(
       context: context,
       builder: (sheet) => StatefulBuilder(
         builder: (sheet, set) {
@@ -1922,6 +1931,8 @@ class _PurchaseFormState extends State<PurchaseForm>
                       error = null;
                     }),
                   ),
+                  if (method != null)
+                    PayNoteBox(name: 'extra', controller: note),
                 ],
                 PickError(error),
               ],
@@ -1938,7 +1949,9 @@ class _PurchaseFormState extends State<PurchaseForm>
                     set(() => error = l10n.pickHowPaid);
                     return;
                   }
-                  Navigator.of(sheet).pop(choice == 'paid' ? method : '');
+                  Navigator.of(sheet).pop(
+                    choice == 'paid' ? (method!, note.text.trim()) : ('', ''),
+                  );
                 },
                 child: Text(l10n.save),
               ),
@@ -2030,11 +2043,16 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (extra > 0) {
         final paid = await _askExtraPaid(extra);
         if (paid == null || !mounted) return;
-        if (paid.isNotEmpty) {
+        if (paid.$1.isNotEmpty) {
           device = device.copyWith(
             sellerPayments: [
               ...?before.sellerPayments,
-              SellerPayment(amount: extra, method: paid, at: DateTime.now()),
+              SellerPayment(
+                amount: extra,
+                method: paid.$1,
+                at: DateTime.now(),
+                note: paid.$2,
+              ),
             ],
           );
         }
@@ -4100,6 +4118,8 @@ class _PurchaseFormState extends State<PurchaseForm>
               _recompute();
             },
           ),
+          if (_payMethod != null)
+            PayNoteBox(name: 'purchase', controller: _c['payNote']!),
           if (errors['payMethod'] case final e?)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -5325,6 +5345,7 @@ const List<String> _fields = [
   // Paid now in two ways at once (owner, 2026-12-21): cash and UPI.
   'splitCash',
   'splitUpi',
+  'payNote',
   'brand',
   'model',
   'ram',

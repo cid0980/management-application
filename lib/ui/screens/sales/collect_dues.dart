@@ -96,6 +96,7 @@ Future<void> collectOldestFirst(
               method: money.method,
               cardKind: money.cardKind,
               cardChargePct: money.cardChargePct,
+              note: money.note,
             );
             if (!check.isAllowed) {
               refused = check.message;
@@ -108,6 +109,7 @@ Future<void> collectOldestFirst(
               method: money.method,
               cardKind: money.cardKind,
               cardChargePct: money.cardChargePct,
+              note: money.note,
             );
         }
         collected = roundMoney(collected + part.amount);

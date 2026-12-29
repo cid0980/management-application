@@ -284,6 +284,7 @@ class InMemoryRatingStore extends ChangeNotifier
       at: payout.at,
       method: payout.method,
       by: payout.by,
+      note: payout.note,
     );
     checkRewardDue(p, _payouts, earned);
     final expenseId = expenses.newId();

@@ -74,6 +74,7 @@ import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/pay_row.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/small_form.dart';
 import '../../widgets/step_title.dart';
@@ -318,6 +319,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 
   /// Anything to remember about the bill (S4). Optional.
   final _notes = TextEditingController();
+  final _payNote = TextEditingController();
 
   /// Starts empty: the counter types what came in, or taps "All ₹X" (owner,
   /// 2026-12-24; flow review 24). Empty reads as nothing paid, which
@@ -804,6 +806,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       // The address and notes the draft was kept with (S3, S4).
       _address.text = e.customerAddress;
       _notes.text = e.notes;
+      _payNote.text = e.paymentNote;
       // The discount group it was kept with (S14). Its percent is already
       // on the lines.
       _discountType = e.discountGroup.isEmpty ? null : e.discountGroup;
@@ -1000,6 +1003,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     'name': _name.text,
     'address': _address.text,
     'notes': _notes.text,
+    'payNote': _payNote.text,
     'customerQuery': _customerQuery.text,
     'customerId': _customer?.id ?? '',
     'paid': _paid.text,
@@ -1037,6 +1041,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     _name.text = text('name');
     _address.text = text('address');
     _notes.text = text('notes');
+    _payNote.text = text('payNote');
     _customerQuery.text = text('customerQuery');
     final id = text('customerId');
     _customer = id.isEmpty
@@ -1199,6 +1204,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     _name.dispose();
     _address.dispose();
     _notes.dispose();
+    _payNote.dispose();
     _paid.dispose();
     _wallet.dispose();
     _financeRef.dispose();
@@ -1293,6 +1299,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     refund: widget.existing?.refund,
     collections: widget.existing?.collections ?? const [],
     notes: _notes.text.trim(),
+    paymentNote: _payNote.text.trim(),
     discountGroup: _discountType ?? '',
     status: widget.existing?.status ?? SaleStatus.draft,
     completedAt: widget.existing?.completedAt,
@@ -2501,6 +2508,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               _ => _pickMethod(m),
             },
           ),
+          if (_methodPicked) PayNoteBox(name: 'sale', controller: _payNote),
           // No company yet: said on the Finance line.
           if (errors['paymentMethod'] case final e? when !_onFinance)
             KeyedSubtree(

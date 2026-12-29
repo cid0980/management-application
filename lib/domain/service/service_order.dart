@@ -974,24 +974,38 @@ List<Collection> advanceAfterEdit(
   String cardKind = '',
   num cardChargePct = 0,
   String refundMethod = '',
+  String? note,
 }) {
-  Collection taken(num amount) => Collection.taken(
+  Collection taken(num amount, String note) => Collection.taken(
     amount: amount,
     method: method,
     at: now,
     cardKind: cardKind,
     cardChargePct: cardChargePct,
+    note: note,
   );
-  if (before == null) return [if (advance > 0) taken(advance)];
+  if (before == null) return [if (advance > 0) taken(advance, note ?? '')];
+  final had = lastAdvanceNote(before);
   final delta = roundMoney(advance - before.advancePaid);
   // Only how it was paid changed: the money follows the new way.
   if (delta == 0) {
     return before.advancePaid > 0 && method != before.advanceMethod
-        ? [...advanceLedger(before), ...advanceMoved(before, method, now)]
-        : advanceLedger(before);
+        ? [
+            ...advanceLedger(before),
+            for (final p in advanceMoved(before, method, now))
+              p.amount > 0 ? p.withNote(note ?? had) : p,
+          ]
+        : _advanceRenoted(before, note);
   }
   // More was taken: the card charge is on the extra only.
-  if (delta > 0) return withPayment(before, taken(delta));
+  // The note goes with it when it is a new one; the old payment keeps its
+  // own.
+  if (delta > 0) {
+    return withPayment(
+      before,
+      taken(delta, note == null || note == had ? '' : note),
+    );
+  }
   final back = refundMethod.isEmpty ? method : refundMethod;
   // Less than was written: its card charge comes off too, at the rate it
   // was taken at; all of it when no advance is left.
@@ -1015,6 +1029,20 @@ List<Collection> advanceAfterEdit(
       cardChargePct: off > 0 ? last!.cardChargePct : 0,
     ),
   );
+}
+
+/// The payment note on the newest advance of [o] that was taken (not given
+/// back): what the form opens with.
+String lastAdvanceNote(ServiceOrder o) =>
+    advanceLedger(o).where((p) => p.amount > 0).lastOrNull?.note ?? '';
+
+/// [o]'s advance payments with [note] on the newest one taken. Null: as they
+/// are.
+List<Collection> _advanceRenoted(ServiceOrder o, String? note) {
+  final ledger = advanceLedger(o);
+  final at = ledger.lastIndexWhere((p) => p.amount > 0);
+  if (note == null || at < 0 || ledger[at].note == note) return ledger;
+  return [for (final (i, p) in ledger.indexed) i == at ? p.withNote(note) : p];
 }
 
 /// The lines that move [o]'s advance to [method] on [at]: each other way's
@@ -1110,6 +1138,7 @@ withAdvance(
   DateTime at, {
   String cardKind = '',
   num cardChargePct = 0,
+  String note = '',
 }) => (
   advancePaid: roundMoney(o.advancePaid + amount),
   // The first advance says how it was paid; one added to an earlier advance
@@ -1123,6 +1152,7 @@ withAdvance(
       at: at,
       cardKind: cardKind,
       cardChargePct: cardChargePct,
+      note: note,
     ),
   ),
 );
@@ -1383,10 +1413,7 @@ FormEdit repairEdit({
       // Closed on another phone while the form was open: its charge was
       // settled at the hand-over, so the form's old copy does not re-price
       // it (R-105).
-      if (current.closed && !opened.closed) ...{
-        'finalPrice',
-        'estimatedPrice',
-      },
+      if (current.closed && !opened.closed) ...{'finalPrice', 'estimatedPrice'},
     },
   );
   // The outside person changed in the form, on a job that already paid the
@@ -1407,6 +1434,27 @@ FormEdit repairEdit({
   final added = edited.payments.length > had
       ? edited.payments.sublist(had)
       : const <Collection>[];
+  // A payment note changed on a line it opened with: the same line, as it
+  // is on the job now, takes the new note.
+  final renoted = [
+    for (final (i, was) in advanceLedger(opened).indexed)
+      if (i < edited.payments.length && edited.payments[i].note != was.note)
+        edited.payments[i],
+  ];
+  Collection noted(Collection p) {
+    for (final r in renoted) {
+      if (r.at == p.at && r.amount == p.amount && r.method == p.method) {
+        return p.withNote(r.note);
+      }
+    }
+    return p;
+  }
+
+  if (renoted.isNotEmpty) {
+    set['payments'] = [
+      for (final p in advanceLedger(current)) noted(p).toMap(),
+    ];
+  }
   if (delta != 0 || added.isNotEmpty) {
     // Closed on another phone since: its money is settled there.
     final problem = current.closed && !opened.closed && delta != 0
@@ -1435,7 +1483,8 @@ FormEdit repairEdit({
     );
     set['advancePaid'] = roundMoney(current.advancePaid - already + delta);
     set['payments'] = [
-      for (final p in [...ledger.where((p) => !mine(p)), ...added]) p.toMap(),
+      for (final p in ledger.where((p) => !mine(p))) noted(p).toMap(),
+      for (final p in added) p.toMap(),
     ];
   }
   return FormEdit(set, edit.cleared);

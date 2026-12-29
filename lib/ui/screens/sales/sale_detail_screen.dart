@@ -402,6 +402,7 @@ class _Actions extends StatelessWidget {
           method: part.method,
           cardKind: part.cardKind,
           cardChargePct: part.cardChargePct,
+          note: part.note,
         );
         if (!check.isAllowed) {
           refused = check.message;
@@ -826,6 +827,7 @@ class _BillPayments extends StatelessWidget {
             amount: e.value,
             method: e.key,
             at: sale.completedAt,
+            note: sale.paymentNote,
           )
       else if (atCounterTotal > 0)
         LedgerEntry(
@@ -833,6 +835,7 @@ class _BillPayments extends StatelessWidget {
           amount: atCounterTotal,
           method: sale.paymentLabel,
           at: sale.completedAt,
+          note: sale.paymentNote,
         ),
       // The card charge the customer paid on top: real money taken, so the
       // list adds up to what the card machine took.
@@ -866,6 +869,7 @@ class _BillPayments extends StatelessWidget {
           amount: c.amount,
           method: c.method,
           at: c.at,
+          note: c.note,
         ),
         if (c.charge != 0)
           LedgerEntry(
@@ -891,13 +895,42 @@ class _BillPayments extends StatelessWidget {
         key: const Key('bill-payments'),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: MoneyLedger(
-            title: l10n.ledgerPaid,
-            entries: entries,
-            totalLabel: l10n.ledgerPaidTotal,
-            remainingLabel: l10n.ledgerStillToCollect,
-            // A financed bill leaves nothing owed by the customer.
-            remaining: sale.isFinanced || sale.cancelled ? 0 : sale.balanceDue,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MoneyLedger(
+                title: l10n.ledgerPaid,
+                entries: entries,
+                totalLabel: l10n.ledgerPaidTotal,
+                remainingLabel: l10n.ledgerStillToCollect,
+                // A financed bill leaves nothing owed by the customer.
+                remaining: sale.isFinanced || sale.cancelled
+                    ? 0
+                    : sale.balanceDue,
+              ),
+              // Nothing was taken at the counter (all by finance, all left
+              // due): the payment note has no line of its own above.
+              if (sale.paymentNote.isNotEmpty &&
+                  !entries.any((e) => e.note == sale.paymentNote))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    '${l10n.payNote}: ${sale.paymentNote}',
+                    key: const Key('bill-pay-note'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              if (sale.financeReceivedNote.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    '${sale.paymentMethod} · ${l10n.financeReceived}: '
+                    '${sale.financeReceivedNote}',
+                    key: const Key('bill-finance-note'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+            ],
           ),
         ),
       ),

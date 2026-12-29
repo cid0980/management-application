@@ -1,5 +1,6 @@
 import '../../widgets/margins.dart';
 import '../../../domain/shops/permissions.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/busy_button.dart';
@@ -400,6 +401,8 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
           IgnorePointer(
             ignoring: locked,
             child: PayRow(
+              // The expense has its own note, just below.
+              note: false,
               name: 'expense',
               choice: _pay,
               values: kExpenseMethods,

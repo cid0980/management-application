@@ -207,6 +207,8 @@ class _FinanceFormState extends State<FinanceForm> {
           const SizedBox(height: 14),
           _name(l10n.downPaymentPaidBy),
           PayRow(
+            // The bill has the one payment note, under its ways.
+            note: false,
             name: 'sale-down',
             choice: _way,
             amount: _down,

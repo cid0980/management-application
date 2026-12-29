@@ -13516,4 +13516,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get exchangeReport => 'पुराने फ़ोन से चुकाया';
+
+  @override
+  String get payNote => 'भुगतान का नोट';
 }

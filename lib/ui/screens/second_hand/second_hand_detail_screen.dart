@@ -306,6 +306,8 @@ class SecondHandDetailScreen extends StatelessWidget {
                         context,
                         device.soldMethod,
                       ),
+                    if (device.soldNote.isNotEmpty)
+                      context.l10n.payNote: device.soldNote,
                     context.l10n.customer: device.buyerName,
                     context.l10n.shopPhone: device.buyerPhone,
                   },
@@ -458,6 +460,7 @@ class _MoneyCard extends StatelessWidget {
                       amount: p.amount,
                       method: p.method,
                       at: p.at,
+                      note: p.note,
                     ),
                 ],
                 totalLabel: context.l10n.paidToSeller,
@@ -814,17 +817,22 @@ class _Actions extends StatelessWidget {
       );
       return;
     }
-    final sold = await showInputSheet<(num, String)>(
+    final sold = await showInputSheet<(num, String, String)>(
       context: context,
       askBeforeClose: true,
       builder: (_) => _SoldPriceDialog(askingPrice: device.askingPrice),
     );
     if (sold == null || !context.mounted) return;
-    final (price, method) = sold;
+    final (price, method, note) = sold;
     // How it was paid goes on the record, so Reports count the money in.
     await _run(
       context,
-      () => repo.markSold(device.id, soldPrice: price, method: method),
+      () => repo.markSold(
+        device.id,
+        soldPrice: price,
+        method: method,
+        note: note,
+      ),
       context.l10n.markedSold,
     );
   }
@@ -964,6 +972,7 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
   /// Changed since it opened: closing would lose it (flow review 47).
   bool get _typed =>
       _pay.changed ||
+      _pay.noteText.isNotEmpty ||
       _controller.text !=
           (widget.askingPrice > 0
               ? formatIndianNumber(widget.askingPrice)
@@ -1028,7 +1037,7 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
               _methodError = _pay.problem(context, cardCharge: false);
             });
             if (_priceError != null || _methodError != null) return;
-            Navigator.of(context).pop((price, _pay.method!));
+            Navigator.of(context).pop((price, _pay.method!, _pay.noteText));
           },
           child: Text(context.l10n.markSold),
         ),

@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -27,6 +28,7 @@ import '../../../l10n/l10n.dart';
 import '../../../data/printing/documents.dart';
 import '../../printing/print_sheet.dart';
 import '../../widgets/pay_fields.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/card_charge_picker.dart' show howPaidError;
 import '../../widgets/pay_row.dart' show usualPayHere;
 import '../../widgets/busy_button.dart';
@@ -311,9 +313,7 @@ class _SalaryCardState extends State<SalaryCard> {
               // and amount, so staff can see why (owner, 22 Dec 2026).
               if (shown.lateDeduction > 0 && shown.minuteCuts.isNotEmpty) ...[
                 _row(
-                  l10n.salMinuteCutLine(
-                    shown.lateMinutes + shown.earlyMinutes,
-                  ),
+                  l10n.salMinuteCutLine(shown.lateMinutes + shown.earlyMinutes),
                   -shown.lateDeduction,
                 ),
                 _noteRow(l10n.salMinuteRate(rupees(shown.minuteRate))),
@@ -386,7 +386,8 @@ class _SalaryCardState extends State<SalaryCard> {
                             ? '${l10n.salCarriedLine}: ${rupees(a.amount)}'
                             : '${l10n.salAdvance}: ${rupees(a.amount)} · '
                                   '${shopValue(context, a.method)} · '
-                                  '${formatDay(a.at)}',
+                                  '${formatDay(a.at)}'
+                                  '${a.note.isEmpty ? '' : '\n${a.note}'}',
                       ),
                     ),
                     if (saved?.paid != true && !a.carried)
@@ -408,9 +409,7 @@ class _SalaryCardState extends State<SalaryCard> {
                 for (final (i, l) in lines.indexed)
                   Row(
                     children: [
-                      Expanded(
-                        child: Text('${l.label}: ${_signed(l.amount)}'),
-                      ),
+                      Expanded(child: Text('${l.label}: ${_signed(l.amount)}')),
                       IconButton(
                         key: Key('salary-line-remove-$i'),
                         tooltip: l10n.remove,
@@ -611,6 +610,7 @@ class _SalaryCardState extends State<SalaryCard> {
   Future<void> _advance(SalaryRepository repo) async {
     if (_busy) return;
     final amount = TextEditingController();
+    final note = TextEditingController();
     String? err;
     // Nothing picked until tapped (owner, 2026-12-24), unless the shop has a
     // usual way to pay (owner, 2026-12-29).
@@ -650,6 +650,7 @@ class _SalaryCardState extends State<SalaryCard> {
                 }),
               ),
               PickError(methodErr),
+              if (method != null) PayNoteBox(name: 'advance', controller: note),
             ],
           ),
           actions: [
@@ -689,6 +690,7 @@ class _SalaryCardState extends State<SalaryCard> {
           amount: asAmount(amount.text),
           at: inMonth,
           method: method!,
+          note: note.text.trim(),
           by: actor.uid,
         ),
         name: widget.name,
@@ -819,6 +821,7 @@ class _SalaryCardState extends State<SalaryCard> {
     // usual way to pay (owner, 2026-12-29).
     String? method = usualPayHere(context, ways: kExpenseMethods)?.method;
     String? methodErr;
+    final note = TextEditingController();
     // Days without a punch out are not paid, so the month is not closed
     // while any is open (owner, 2026-12-24): settle them first.
     final openDays = widget.summary.openDays;
@@ -877,6 +880,8 @@ class _SalaryCardState extends State<SalaryCard> {
                     }),
                   ),
                   PickError(methodErr),
+                  if (method != null)
+                    PayNoteBox(name: 'salary', controller: note),
                 ],
               ],
             ),
@@ -912,6 +917,7 @@ class _SalaryCardState extends State<SalaryCard> {
       () => repo.markPaid(
         month,
         method: method ?? 'Cash',
+        payNote: note.text.trim(),
         name: widget.name,
         expenses: expenses,
         actor: actor,
@@ -952,9 +958,7 @@ class _SalaryCardState extends State<SalaryCard> {
       yesKey: const Key('salary-advance-remove-confirm'),
     );
     if (!sure || !mounted) return;
-    await _write(
-      () => repo.removeAdvance(a, expenses: expenses, actor: actor),
-    );
+    await _write(() => repo.removeAdvance(a, expenses: expenses, actor: actor));
   }
 
   static String _monthName(int year, int month) =>

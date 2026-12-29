@@ -9,6 +9,7 @@ import '../../l10n/value_labels.dart';
 import 'card_charge_picker.dart';
 import 'input_rules.dart';
 import 'pay_fields.dart';
+import 'pay_note.dart';
 import 'pay_tiles.dart';
 import 'shop_ui.dart';
 
@@ -73,6 +74,11 @@ class PayChoice {
   final cash = TextEditingController();
   final upi = TextEditingController();
 
+  /// The payment note under the ways (owner, 2026-12-29).
+  final note = TextEditingController();
+
+  String get noteText => note.text.trim();
+
   bool get isSplit => method == kSplitWay;
 
   /// The cash and UPI parts added up.
@@ -89,9 +95,9 @@ class PayChoice {
       ? [
           for (final (way, box) in [('Cash', cash), ('UPI', upi)])
             if (asAmount(box.text) > 0)
-              moneyTaken(asAmount(box.text), way, null, settings),
+              moneyTaken(asAmount(box.text), way, null, settings, noteText),
         ]
-      : [moneyTaken(amount, method!, cardKind, settings)];
+      : [moneyTaken(amount, method!, cardKind, settings, noteText)];
 
   /// Each part as an amount and a way, for the places with no card charge.
   List<(num, String)> parts(num amount) => [
@@ -118,6 +124,7 @@ class PayChoice {
   void dispose() {
     cash.dispose();
     upi.dispose();
+    note.dispose();
   }
 }
 
@@ -175,6 +182,7 @@ class PayRow extends StatefulWidget {
     this.amountError,
     this.leftOf,
     this.onChanged,
+    this.note = true,
   });
 
   final String name;
@@ -222,6 +230,10 @@ class PayRow extends StatefulWidget {
 
   /// After a tap or a part typed, so the sheet can clear its errors.
   final VoidCallback? onChanged;
+
+  /// The payment note under the ways. Off where the page has its own note
+  /// for this payment.
+  final bool note;
 
   @override
   State<PayRow> createState() => _PayRowState();
@@ -342,6 +354,9 @@ class _PayRowState extends State<PayRow> {
               ),
             ),
         ],
+        // Free wallet credit is no payment, so it has no payment note.
+        if (widget.note && _c.method != null && _c.method != 'free')
+          PayNoteBox(name: widget.name, controller: _c.note),
       ],
     );
   }
