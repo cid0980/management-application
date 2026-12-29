@@ -284,6 +284,7 @@ num pointsIn(Iterable<WalletMove> moves, String saleId) => moves
 String walletPaidKey(String saleId) => 'paid_$saleId';
 String walletPointsKey(String saleId) => 'points_$saleId';
 String walletRefundKey(String saleId) => 'refund_$saleId';
+String walletExchangeKey(String saleId) => 'exchange_$saleId';
 String walletPointsBackKey(String saleId) => 'pointsback_$saleId';
 
 /// The two wallet lines of a repair's own money (flow review 39): its

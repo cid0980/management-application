@@ -509,7 +509,7 @@ CashBook buildCashBook({
         ),
     for (final d in stock)
       for (final p in d.paymentsToSeller)
-        if (range.contains(p.at) && p.amount != 0)
+        if (range.contains(p.at) && p.amount != 0 && p.movesMoney)
           CashEntry(
             at: p.at!,
             amount: -p.amount,

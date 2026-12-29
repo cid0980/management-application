@@ -138,6 +138,7 @@ class PaymentSplit {
     required this.methods,
     required this.wallet,
     required this.owed,
+    this.exchange = 0,
   });
 
   /// Most money first.
@@ -145,7 +146,10 @@ class PaymentSplit {
   final num wallet;
   final num owed;
 
-  bool get isEmpty => methods.isEmpty && wallet == 0 && owed == 0;
+  /// Paid with old phones given in exchange: no new money (exchange.dart).
+  final num exchange;
+
+  bool get isEmpty => methods.isEmpty && wallet == 0 && owed == 0 && exchange == 0;
 }
 
 PaymentSplit paymentSplit(
@@ -156,6 +160,7 @@ PaymentSplit paymentSplit(
   final totals = <String, (num, int, int)>{};
   num wallet = 0;
   num owed = 0;
+  num exchange = 0;
   void add(String method, num amount, {bool bill = false}) {
     if (amount == 0) return;
     final (sum, bills, refunds) = totals[method] ?? (0, 0, 0);
@@ -179,6 +184,7 @@ PaymentSplit paymentSplit(
     if (sale.completed && range.contains(sale.completedAt)) {
       wallet += sale.walletUsed;
       owed += sale.balanceDue;
+      exchange += sale.exchangePays;
     }
   }
   // Repairs: each payment on its own day, by its own method.
@@ -191,5 +197,10 @@ PaymentSplit paymentSplit(
     for (final e in totals.entries)
       MethodTotal(e.key, e.value.$1, e.value.$2, e.value.$3),
   ]..sort((a, b) => b.collected.compareTo(a.collected));
-  return PaymentSplit(methods: methods, wallet: wallet, owed: owed);
+  return PaymentSplit(
+    methods: methods,
+    wallet: wallet,
+    owed: owed,
+    exchange: exchange,
+  );
 }

@@ -132,6 +132,7 @@ class SecondHandDevice {
     this.sellerPayments,
     this.purchasedAt,
     this.soldAt,
+    this.givenBackAt,
     this.createdAt,
     this.updatedAt,
   });
@@ -352,12 +353,29 @@ class SecondHandDevice {
 
   /// Still to be paid to the seller.
   num get owedToSeller {
+    // Back with its owner: nothing is owed for it.
+    if (givenBack) return 0;
     final left = purchasePrice - paidToSeller;
     return left > 0 ? left : 0;
   }
 
   final DateTime? purchasedAt;
   final DateTime? soldAt;
+
+  /// The day it went back to the customer who gave it in exchange, their
+  /// bill having been cancelled (exchange.dart). It is out of the shop, so
+  /// its status is `sold` and nothing offers it; with no sold date or price
+  /// no report counts it as a sale. Null on every other phone.
+  final DateTime? givenBackAt;
+  bool get givenBack => givenBackAt != null;
+
+  /// The bill it was given in exchange on; empty when it was not, or that
+  /// bill was cancelled and the phone kept.
+  String get exchangeSaleId => sellerPayments
+          ?.where((p) => p.method == kExchangeWay)
+          .firstOrNull
+          ?.saleId ??
+      '';
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -475,6 +493,7 @@ class SecondHandDevice {
     String? checkupId,
     DateTime? purchasedAt,
     DateTime? soldAt,
+    DateTime? givenBackAt,
     DateTime? updatedAt,
   }) {
     return SecondHandDevice(
@@ -534,6 +553,7 @@ class SecondHandDevice {
       sellerPayments: sellerPayments ?? this.sellerPayments,
       purchasedAt: purchasedAt ?? this.purchasedAt,
       soldAt: soldAt ?? this.soldAt,
+      givenBackAt: givenBackAt ?? this.givenBackAt,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -614,6 +634,7 @@ class SecondHandDevice {
           : null,
       purchasedAt: normalizeDate(map['purchasedAt']),
       soldAt: normalizeDate(map['soldAt']),
+      givenBackAt: normalizeDate(map['givenBackAt']),
       createdAt: normalizeDate(map['createdAt']),
       updatedAt: normalizeDate(map['updatedAt']),
     );
@@ -681,29 +702,53 @@ class SecondHandDevice {
     kMoneyMonths: moneyMonths,
     'purchasedAt': purchasedAt?.toIso8601String(),
     'soldAt': soldAt?.toIso8601String(),
+    if (givenBackAt != null) 'givenBackAt': givenBackAt!.toIso8601String(),
     'createdAt': createdAt?.toIso8601String(),
     'updatedAt': updatedAt?.toIso8601String(),
   };
 }
 
+/// A phone given in exchange: its price came off its seller's own bill.
+const String kExchangeWay = 'Exchange';
+
+/// Put on the seller's wallet instead of being handed over.
+const String kWalletWay = 'Wallet';
+
 /// Money handed to a phone's seller.
 class SellerPayment {
-  const SellerPayment({required this.amount, required this.method, this.at});
+  const SellerPayment({
+    required this.amount,
+    required this.method,
+    this.at,
+    this.saleId = '',
+  });
 
   final num amount;
   final String method;
   final DateTime? at;
 
+  /// The bill this phone was given in exchange on, for what that bill paid
+  /// (exchange.dart). Empty on every other payment.
+  final String saleId;
+
+  /// Money that left the shop. An exchange came off the seller's own bill,
+  /// and the wallet is credit: neither is in the cash book.
+  bool get movesMoney => method != kExchangeWay && method != kWalletWay;
+
   factory SellerPayment.fromMap(Map<String, Object?> m) => SellerPayment(
     amount: asAmount(m['amount']),
     method: canonicalMethod(m['method']),
     at: normalizeDate(m['at']),
+    saleId: _str(m['saleId']),
   );
 
   Map<String, Object?> toMap() => {
     'amount': amount,
     'method': method,
     'at': at?.toIso8601String(),
+    // Only when there is one: a list written back holds its old entries
+    // exactly as they were (offlineUpdates).
+    if (saleId.isNotEmpty) 'saleId': saleId,
   };
 }
 

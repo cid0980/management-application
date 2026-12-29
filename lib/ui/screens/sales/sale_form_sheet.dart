@@ -29,6 +29,7 @@ import '../../../data/settings_repository.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../data/bill_enquiries.dart';
+import '../../../data/bill_exchange.dart';
 import '../../../data/bill_points.dart';
 import '../../../data/customer_repository.dart';
 import '../../../data/enquiry_repository.dart';
@@ -65,6 +66,7 @@ import '../../../domain/service/service_order.dart';
 import '../../widgets/barcode_scan.dart';
 import '../service/hand_over_page.dart' show openHandOver;
 import '../service/repair_for_bill_page.dart' show openRepairForBill;
+import '../../../domain/sales/exchange.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../../../l10n/l10n.dart';
@@ -76,6 +78,9 @@ import '../../widgets/pay_tiles.dart';
 import '../../widgets/small_form.dart';
 import '../../widgets/step_title.dart';
 import '../../widgets/typing_to_top.dart';
+import '../second_hand/second_hand_form_sheet.dart'
+    show ExchangeSeller, openPurchaseSheet;
+import 'exchange_picker.dart';
 import 'finance_form.dart';
 import 'sale_discount_sheet.dart';
 import '../../widgets/discount_sheet.dart' show DiscountTyped;
@@ -386,6 +391,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// Cash or UPI, tapped, nothing picked until then.
   String? _changeWay;
   static const _changeWays = ['Cash', 'UPI'];
+
+  /// The customer's old phone, given in exchange (exchange.dart).
+  ExchangePhone? _exchange;
+
+  /// How the part of its price above the bill goes to them: tapped.
+  String? _extraWay;
 
   final _items = <SaleItem>[];
 
@@ -831,6 +842,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         _changeWay = e.repairChangeMethod;
       }
       _interState = e.interState;
+      _exchange = e.exchange;
+      final extraWay = e.exchange?.extraWay ?? '';
+      if (extraWay.isNotEmpty) _extraWay = extraWay;
       _items.addAll(e.items);
       if (e.status == SaleStatus.draft) _refreshRepairLines();
       // What was typed by hand on each line, kept on the line since 23
@@ -865,7 +879,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       }
       // The phone as it is now: an IMEI corrected since the draft was kept
       // is the one the bill prints (B-11).
-      if (e.status == SaleStatus.draft) _refreshHandsets();
+      if (e.status == SaleStatus.draft) {
+        _refreshHandsets();
+        _refreshExchange();
+      }
     } else {
       _items.addAll(widget.initialItems);
       _ownDiscount.addAll(widget.initialItems.map((i) => i.discount));
@@ -973,6 +990,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// Something was put on the bill: worth keeping.
   bool get _hasBillWork =>
       _items.isNotEmpty ||
+      _exchange != null ||
       _phone.text.trim().isNotEmpty ||
       _name.text.trim().isNotEmpty ||
       _customerQuery.text.trim().isNotEmpty;
@@ -1004,6 +1022,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     'soldBy': _soldBy,
     'soldByUid': _soldByUid,
     'interState': _interState,
+    'exchange': _exchange?.toMap(),
+    'extraWay': _extraWay ?? '',
     'items': [for (final i in _items) i.toMap()],
     'ownDiscount': [for (var i = 0; i < _items.length; i++) _ownAt(i)],
     'step': _step,
@@ -1075,8 +1095,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       ]);
     final step = v['step'];
     _step = step is num ? step.toInt().clamp(0, 1) : 0;
+    _exchange = ExchangePhone.from(v['exchange']);
+    final extraWay = text('extraWay');
+    _extraWay = kExchangeExtraWays.contains(extraWay) ? extraWay : null;
     // The phones and repairs as they are now, as a kept draft bill does.
     _refreshHandsets();
+    _refreshExchange();
     _refreshRepairLines();
   }
 
@@ -1222,12 +1246,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _customerQuery.text.trim().isEmpty;
 
   /// A phone or an IMEI is on the bill, so somebody must be named.
-  bool get _needsCustomer => _items.any(
-    (i) =>
-        i.source == LineSource.secondHand ||
-        i.isRepair ||
-        (i.imei ?? '').trim().isNotEmpty,
-  );
+  bool get _needsCustomer =>
+      _exchange != null ||
+      _items.any(
+        (i) =>
+            i.source == LineSource.secondHand ||
+            i.isRepair ||
+            (i.imei ?? '').trim().isNotEmpty,
+      );
 
   /// Still the number the draft was saved with: a changed one is another
   /// person, who does not get the old customer's link (B-8).
@@ -1296,6 +1322,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // goes back, the way tapped (flow review 38).
     advancePaysBill: true,
     repairChangeMethod: _repairChange > 0 ? _changeWay ?? '' : '',
+    exchange: _exchange?.copyWith(
+      extraWay: _exchangeExtra > 0 ? _extraWay ?? '' : '',
+    ),
   );
 
   /// The whole-bill discount was given as a percent or a price agreed, which
@@ -1405,7 +1434,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         : _method == 'Card'
         ? _cardGoods(_paid.text)
         : _paid.text,
-    wallet: asAmount(_wallet.text) + _repairAdvance,
+    wallet: asAmount(_wallet.text) + _repairAdvance + _exchangePays,
     splitTyped: {
       for (final e in _split.entries)
         e.key: e.key == 'Card'
@@ -1428,9 +1457,23 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final owed =
         billTotals(_items, billDiscount: _billDiscount).total -
         asAmount(_wallet.text) -
-        _repairAdvance;
+        _repairAdvance -
+        _exchangePays;
     return owed < 0 ? 0 : owed;
   }
+
+  /// Only what the old phone's sums need of the bill.
+  Sale get _exchangeSums => Sale(
+    id: 'x',
+    items: _items,
+    billDiscount: _billDiscount,
+    advancePaysBill: true,
+    exchange: _exchange,
+  );
+
+  /// What the old phone pays of this bill, and what is left of its price.
+  num get _exchangePays => _exchange == null ? 0 : _exchangeSums.exchangePays;
+  num get _exchangeExtra => _exchange == null ? 0 : _exchangeSums.exchangeExtra;
 
   /// The advance already paid on the repairs on this bill: it pays the
   /// whole bill, not only its own repair (flow review 38).
@@ -1475,6 +1518,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
     _down.method = usual?.method;
     _changeWay = usualPayAt(settings, ways: _changeWays)?.method;
+    _extraWay = usualPayAt(settings, ways: kExchangeExtraWays)?.method;
   }
 
   void _pickMethod(String method) {
@@ -1650,7 +1694,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final errors = {...checked.errors};
     // How they pay is tapped, never assumed (owner, 2026-12-24); by card,
     // which card too.
-    if (!_methodPicked) errors['paymentMethod'] = '#pickMethod';
+    // Nothing to ask when the old phone pays it all.
+    final coveredByPhone = _exchangePays > 0 && _owedAtCounter <= 0;
+    if (!_methodPicked && !coveredByPhone) {
+      errors['paymentMethod'] = '#pickMethod';
+    }
     // Finance with no company tapped yet (flow review 24).
     if (_methodPicked && _method == _finance) {
       errors['paymentMethod'] = '#pickCompany';
@@ -1686,6 +1734,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // the other refunds (flow review 38).
     if (_repairChange > 0 && _changeWay == null) {
       errors['repairChange'] = '#changeWay';
+    }
+    // The old phone is worth more than the bill: how the rest is given.
+    if (_exchangeExtra > 0 && _extraWay == null) {
+      errors['exchangeExtra'] = '#changeWay';
     }
     // A down payment bigger than the bill leaves nothing to finance (#34).
     if (_onFinance &&
@@ -1874,7 +1926,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 
   Future<void> _completeOnce() async {
     // The phones as their records are now (an IMEI corrected meanwhile).
-    setState(_refreshHandsets);
+    setState(() {
+      _refreshHandsets();
+      _refreshExchange();
+    });
     // Not as "waiting for internet": that is said only if it has to wait.
     var sale = _withId(_asSale()).copyWith(pendingCompletion: false);
     _recompute();
@@ -2084,6 +2139,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             content: Text(context.l10n.repairNotHandedBack(missed.join(', '))),
           ),
         );
+      }
+    }
+    // The old phone is paid for by this bill now. One that could not be
+    // written is done by the waiting-bills step as soon as it can.
+    if (outcome.sale!.exchange != null) {
+      try {
+        await settleExchange(stockPhones, customers, outcome.sale!);
+      } catch (_) {
+        // The bill is made either way.
       }
     }
     // A phone they asked for, sold to them: their open enquiry is Won with
@@ -2331,6 +2395,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                       // The discount closes the card: one line, everything
                       // about it behind one tap (owner, 2026-12-23).
                       ..._discountLines(),
+                      ..._exchangeLines(),
                     ],
                   ),
                 ),
@@ -2372,6 +2437,30 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 ],
               ),
             ),
+            // The customer gives their old phone for the one they buy: once
+            // a phone is on the bill, and one on each bill.
+            if (_canExchange)
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 4),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    key: const Key('sale-add-exchange'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: _addExchange,
+                    icon: const Icon(
+                      SolarIconsOutline.smartphoneUpdate,
+                      size: 18,
+                    ),
+                    label: Text(
+                      context.l10n.exchangeAdd,
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ),
+                ),
+              ),
             if (errors.containsKey('items'))
               KeyedSubtree(
                 key: const Key('sale-items'),
@@ -2525,7 +2614,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 helperText: context.l10n.walletCovers(
                   formatIndianNumber(walletBalance),
                   formatIndianNumber(
-                    walletCoverage(walletBalance, totals.total),
+                    walletCoverage(
+                      walletBalance,
+                      totals.total - _exchangePays,
+                    ),
                   ),
                 ),
               ),
@@ -2606,6 +2698,32 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               _SummaryRow(context.l10n.discount, rupees(totals.discount)),
               const Divider(height: 14),
               _SummaryRow(context.l10n.total, rupees(totals.total), bold: true),
+              // The old phone, and what is left for them to pay.
+              if (_exchange case final old?) ...[
+                _SummaryRow(
+                  context.l10n.exchangeNamed(old.title),
+                  '− ${rupees(old.value)}',
+                  key: const Key('sale-exchange'),
+                ),
+                if (_exchangeExtra > 0)
+                  _SummaryRow(
+                    context.l10n.changeGiveBack,
+                    rupees(_exchangeExtra),
+                    key: const Key('sale-exchange-extra'),
+                    bold: true,
+                  )
+                else
+                  _SummaryRow(
+                    context.l10n.exchangeCustomerPays,
+                    rupees(
+                      roundMoney(
+                        totals.total - sale.repairAdvance - sale.exchangePays,
+                      ),
+                    ),
+                    key: const Key('sale-exchange-pays'),
+                    bold: true,
+                  ),
+              ],
               // The card charge, its own line, then what the card pays.
               if (sale.cardCharge > 0) ...[
                 _SummaryRow(
@@ -2624,7 +2742,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   rupees(
                     (sale.isFinanced
                             ? sale.amountPaid
-                            : totals.total - sale.repairAdvance) +
+                            : totals.total -
+                                  sale.repairAdvance -
+                                  sale.exchangePays) +
                         sale.cardCharge,
                   ),
                   bold: true,
@@ -2633,7 +2753,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               // With the card charge in it, so it matches "To pay" above.
               _SummaryRow(
                 context.l10n.paid,
-                rupees(sale.paidWithCharge),
+                // The old phone has its own line above.
+                rupees(roundMoney(sale.paidWithCharge - sale.exchangePays)),
                 key: const Key('sale-sum-paid'),
               ),
               if (sale.isFinanced)
@@ -2703,6 +2824,31 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           if (errors['repairChange'] case final e?)
             KeyedSubtree(
               key: const Key('sale-repairChange'),
+              child: _ErrorText(e),
+            ),
+        ],
+        // Their old phone costs more than the bill: how the rest goes to
+        // them, tapped.
+        if (_exchangeExtra > 0) ...[
+          const SizedBox(height: 12),
+          Text(
+            context.l10n.exchangeExtraHow(rupees(_exchangeExtra)),
+            key: const Key('sale-exchange-how'),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          PayTiles(
+            ways: kExchangeExtraWays,
+            picked: _extraWay,
+            keyOf: (m) => Key('sale-exchange-way-$m'),
+            onPicked: (m) {
+              setState(() => _extraWay = m);
+              _recompute();
+            },
+          ),
+          if (errors['exchangeExtra'] case final e?)
+            KeyedSubtree(
+              key: const Key('sale-exchangeExtra'),
               child: _ErrorText(e),
             ),
         ],
@@ -2826,7 +2972,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         Text(
-                          rupees(totals.total + _cardCharge),
+                          rupees(_barTotal(totals.total)),
                           key: const Key('sale-bar-total'),
                           style: const TextStyle(
                             fontSize: 20,
@@ -2879,7 +3025,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         Text(
-                          rupees(totals.total + _cardCharge),
+                          rupees(_barTotal(totals.total)),
                           key: const Key('sale-bar-total'),
                           style: const TextStyle(
                             fontSize: 20,
@@ -3073,6 +3219,105 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           label: l10n.discountAdd,
           onTap: _askDiscount,
         ),
+    ];
+  }
+
+  /// What the customer pays: the bill less their old phone.
+  num _barTotal(num total) => roundMoney(total + _cardCharge - _exchangePays);
+
+  /// "Exchange a phone" shows: a phone is on the bill, none is given for it
+  /// yet, and this person may buy phones.
+  bool get _canExchange =>
+      _exchange == null &&
+      _items.any((i) => i.source == LineSource.secondHand) &&
+      canDo(context, Perm.phoneBuy);
+
+  /// The old phone as its record is now: its price may have been corrected,
+  /// or part of it paid. One that is gone, given back or paid for comes off.
+  void _refreshExchange() {
+    final old = _exchange;
+    if (old == null) return;
+    final device = _readOr<SecondHandRepository, SecondHandDevice?>(
+      (r) => r.loading ? null : r.byId(old.phoneId),
+      null,
+    );
+    if (device == null) return;
+    final now = ExchangePhone.of(device);
+    _exchange = now.value <= 0 ? null : now;
+  }
+
+  /// The customer's old phone: one of theirs the shop has not paid for yet,
+  /// or a new one through the Buy phone form. This bill stays open under it.
+  Future<void> _addExchange() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (!mayOrSay(context, Perm.phoneBuy)) return;
+    final stock = context.read<SecondHandRepository>();
+    final phone = normalizePhone(_customer?.phone ?? _phone.text);
+    final waiting = phonesToExchange(
+      stock.devices,
+      customerId: _bookMatch?.id ?? '',
+      samePhone: (p) => samePhone(p, phone),
+      taken: _readOr<SalesRepository, Set<String>>(
+        (r) => {
+          for (final s in r.sales)
+            if (s.id != widget.existing?.id && !s.cancelled)
+              ?s.exchange?.phoneId,
+        },
+        const {},
+      ),
+    );
+    SecondHandDevice? picked;
+    if (waiting.isNotEmpty) {
+      final answer = await pickExchangePhone(context, waiting);
+      if (answer == null || !mounted) return;
+      picked = answer.phone;
+    }
+    picked ??= await openPurchaseSheet(
+      context,
+      exchange: ExchangeSeller(
+        name: (_customer?.name ?? _name.text).trim(),
+        phone: phone,
+        address: _address.text.trim(),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final device = stock.byId(picked.id) ?? picked;
+    // The bill was for nobody yet: it is the seller's.
+    if (_isWalkIn && device.sellerPhone.isNotEmpty) {
+      final known = _readOr<CustomerRepository, Customer?>(
+        (r) => findByPhone(r.customers, device.sellerPhone),
+        null,
+      );
+      if (known != null) {
+        _pickCustomer(known);
+      } else {
+        _phone.text = device.sellerPhone;
+        _name.text = device.sellerName;
+        _address.text = device.sellerAddress;
+      }
+    }
+    setState(() => _exchange = ExchangePhone.of(device));
+    _recompute();
+  }
+
+  /// The old phone on the bill, under the discount, with its own ✕.
+  List<Widget> _exchangeLines() {
+    final old = _exchange;
+    if (old == null) return const [];
+    return [
+      Divider(height: 1, color: context.look.stepOff),
+      ExchangeLine(
+        key: const Key('sale-exchange-line'),
+        phone: old,
+        onRemove: () {
+          setState(() => _exchange = null);
+          _recompute();
+          // Its record stays: the shop has the phone, and has not paid.
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(content: Text(context.l10n.exchangeTakenOff(old.title))),
+          );
+        },
+      ),
     ];
   }
 

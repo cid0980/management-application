@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../domain/sales/exchange.dart';
 import '../domain/sales/repair_line.dart';
 import '../domain/sales/sale.dart';
 import 'bill_enquiries.dart';
+import 'bill_exchange.dart';
 import 'bill_points.dart';
 import 'bill_repairs.dart';
 import 'customer_repository.dart';
@@ -101,7 +103,23 @@ class PendingBillCompleter {
               if (s.cancelled && s.repairLines.isNotEmpty)
                 if (repairsToReopen(s, jobs.byId).isNotEmpty) s,
           ];
-    if (pending.isEmpty && open.isEmpty && reopen.isEmpty) return;
+    // A bill whose old phone does not say what the bill did: the phone lost
+    // its connection between the two (bill_exchange.dart).
+    final phones = stock;
+    final book = customers;
+    final unsettled = phones == null || book == null
+        ? const <Sale>[]
+        : [
+            for (final s in sales.sales)
+              if (phones.byId(s.exchange?.phoneId ?? '') case final old?)
+                if (exchangeUnsettled(s, old)) s,
+          ];
+    if (pending.isEmpty &&
+        open.isEmpty &&
+        reopen.isEmpty &&
+        unsettled.isEmpty) {
+      return;
+    }
     _running = true;
     try {
       for (final sale in open) {
@@ -109,6 +127,13 @@ class PendingBillCompleter {
       }
       for (final sale in reopen) {
         await reopenRepairsOnBill(jobs!, sale);
+      }
+      for (final sale in unsettled) {
+        try {
+          await settleExchange(phones!, book!, sale);
+        } catch (e) {
+          debugPrint('Exchange on ${sale.id} not settled: $e');
+        }
       }
       for (final sale in pending) {
         final SaleCompletion outcome;
@@ -125,7 +150,6 @@ class PendingBillCompleter {
           continue;
         }
         final done = outcome.sale;
-        final book = customers;
         if (outcome.completed && done != null && book != null) {
           try {
             await givePoints(
@@ -141,10 +165,16 @@ class PendingBillCompleter {
         if (outcome.completed && done != null && jobs != null) {
           await handBackRepairsOnBill(jobs, done);
         }
+        if (done?.exchange != null && phones != null && book != null) {
+          try {
+            await settleExchange(phones, book, done!);
+          } catch (e) {
+            debugPrint('Exchange on ${done!.id} not settled: $e');
+          }
+        }
         // A phone they asked for, sold to them: their enquiry is Won
         // (flow review #4).
         final asked = enquiries;
-        final phones = stock;
         if (outcome.completed &&
             done != null &&
             asked != null &&

@@ -20,7 +20,7 @@ SellerPaymentsSummary sellerPaymentsIn(
   num cash = 0;
   for (final d in stock) {
     for (final p in d.paymentsToSeller) {
-      if (!range.contains(p.at)) continue;
+      if (!range.contains(p.at) || !p.movesMoney) continue;
       total += p.amount;
       if (p.method == 'Cash') cash += p.amount;
     }

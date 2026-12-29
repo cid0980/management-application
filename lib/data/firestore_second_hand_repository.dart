@@ -49,6 +49,8 @@ import '../domain/inventory/second_hand_device.dart';
 import '../domain/service/repair_history.dart' show HistoryActor;
 import '../domain/inventory/stock_state.dart';
 import '../domain/labels/label_entry.dart';
+import '../domain/sales/exchange.dart';
+import '../domain/sales/sale.dart';
 import 'firestore_errors.dart';
 import 'offline_write.dart';
 import 'firestore_paths.dart';
@@ -366,6 +368,34 @@ class FirestoreSecondHandStore extends ChangeNotifier
           ? kNeedsInternetClosingPayment
           : null;
     });
+  }
+
+  @override
+  Future<SecondHandDevice> settleExchange(Sale sale) async {
+    final id = sale.exchange?.phoneId ?? '';
+    return _transact(id, (device) {
+      final payments = withExchangePayments(device, sale);
+      if (payments == null) return const {};
+      final back = exchangeGivenBack(sale)
+          ? sale.cancelledAt ?? DateTime.now()
+          : null;
+      final after = device.copyWith(
+        sellerPayments: payments,
+        givenBackAt: back,
+      );
+      return {
+        'sellerPayments': [for (final p in payments) p.toMap()],
+        'owedToSeller': after.owedToSeller,
+        kMoneyMonths: after.moneyMonths,
+        if (back != null) ...{
+          'status': kSold,
+          'givenBackAt': back.toIso8601String(),
+        },
+        'updatedAt': DateTime.now().toIso8601String(),
+      };
+      // It rewrites the list of payments, so never on this phone's copy
+      // alone: the waiting-bills step does it once online.
+    }, onlineOnly: (_, _) => kErrNoInternet);
   }
 
   @override

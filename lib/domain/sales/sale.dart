@@ -21,6 +21,8 @@ import 'card_charge.dart';
 import 'payment_methods.dart';
 import '../common/money.dart';
 import '../common/money_months.dart';
+import '../inventory/second_hand_device.dart' show kExchangeWay;
+import 'exchange.dart';
 import 'sale_item.dart';
 
 /// Where a bill is up to.
@@ -75,6 +77,7 @@ class Sale {
     this.walkIn = false,
     this.advancePaysBill = false,
     this.repairChangeMethod = '',
+    this.exchange,
     this.completedAt,
     this.createdAt,
     this.updatedAt,
@@ -127,6 +130,11 @@ class Sale {
   /// advance only against its own repair, the rest back in cash.
   final bool advancePaysBill;
   final String repairChangeMethod;
+
+  /// The customer's old phone, given in exchange (owner, 2026-12-29): a
+  /// payment on this bill, never a discount (exchange.dart). Null on every
+  /// other bill.
+  final ExchangePhone? exchange;
 
   /// `INV-20260304-007`, off the atomic counter. Assigned when the sale is
   /// COMPLETED, not when the bill is started: a half-built bill that was
@@ -259,7 +267,7 @@ class Sale {
   /// What the customer paid at the counter, collections included — not the
   /// wallet part.
   num get counterPaid {
-    final p = amountPaid - walletUsed - repairAdvance;
+    final p = amountPaid - walletUsed - repairAdvance - exchangePays;
     return p < 0 ? 0 : p;
   }
 
@@ -304,6 +312,23 @@ class Sale {
     wholeBill: advancePaysBill,
   );
 
+  /// How much of the bill the old phone pays: its price, up to what is left
+  /// after the repairs' advances. In [amountPaid], like the wallet part, and
+  /// never counter money.
+  num get exchangePays {
+    final value = exchange?.value ?? 0;
+    if (value <= 0) return 0;
+    final left = roundMoney(total - repairAdvance);
+    if (left <= 0) return 0;
+    return value < left ? value : left;
+  }
+
+  /// The old phone is worth more than the bill: what goes to the customer.
+  num get exchangeExtra => roundMoney((exchange?.value ?? 0) - exchangePays);
+
+  /// When it was cancelled; null on a bill that stands.
+  DateTime? get cancelledAt => cancelled ? refund?.at ?? updatedAt : null;
+
   /// The bill without its repair lines: the goods sold. Reports count this
   /// as the bill's takings, beside what repairs earned.
   num get goodsTotal => roundMoney(total - repairCharged);
@@ -320,6 +345,9 @@ class Sale {
   String get paymentLabel =>
       !isFinanced && amountPaid <= 0 && walletUsed <= 0 && completed
       ? 'Credit'
+      // The old phone paid all of it.
+      : !isFinanced && exchangePays > 0 && exchangePays >= total
+      ? kExchangeWay
       : paymentMethod;
 
   bool get completed => status == SaleStatus.completed;
@@ -435,6 +463,7 @@ class Sale {
     bool? walkIn,
     bool? advancePaysBill,
     String? repairChangeMethod,
+    ExchangePhone? exchange,
     DateTime? completedAt,
     DateTime? updatedAt,
   }) => Sale(
@@ -474,6 +503,7 @@ class Sale {
     walkIn: walkIn ?? this.walkIn,
     advancePaysBill: advancePaysBill ?? this.advancePaysBill,
     repairChangeMethod: repairChangeMethod ?? this.repairChangeMethod,
+    exchange: exchange ?? this.exchange,
     completedAt: completedAt ?? this.completedAt,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -542,6 +572,7 @@ class Sale {
     walkIn: map['walkIn'] == true,
     advancePaysBill: map['advancePaysBill'] == true,
     repairChangeMethod: (map['repairChangeMethod'] ?? '').toString(),
+    exchange: ExchangePhone.from(map['exchange']),
     completedAt: normalizeDate(map['completedAt']),
     createdAt: normalizeDate(map['createdAt']),
     updatedAt: normalizeDate(map['updatedAt']),
@@ -598,6 +629,8 @@ class Sale {
     // Always written: a merged save must be able to clear them.
     'advancePaysBill': advancePaysBill,
     'repairChangeMethod': repairChangeMethod,
+    // Always written, null too: taken off a draft, it must go.
+    'exchange': exchange?.toMap(),
     'total': total,
     'balanceDue': balanceDue,
     'completedAt': completedAt?.toIso8601String(),
@@ -678,6 +711,10 @@ SaleValidation validateSale(Sale sale) {
   } else if (sale.walletUsed + sale.repairAdvance > sale.total) {
     errors['walletUsed'] = 'The wallet and the advance come to more than '
         'the bill';
+  } else if (sale.walletUsed + sale.repairAdvance + sale.exchangePays >
+      sale.total) {
+    errors['walletUsed'] = 'The wallet and the old phone come to more than '
+        'the bill';
   }
 
   if (sale.amountPaid > sale.total && !sale.isFinanced) {
@@ -719,7 +756,7 @@ WalkInRefusal? walkInRefusal(Sale sale) {
         i.isRepair ||
         (i.imei ?? '').trim().isNotEmpty,
   );
-  if (handset) return WalkInRefusal.handset;
+  if (handset || sale.exchange != null) return WalkInRefusal.handset;
   if (sale.balanceDue > 0) return WalkInRefusal.owed;
   return null;
 }

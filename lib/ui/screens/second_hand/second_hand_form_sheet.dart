@@ -152,6 +152,10 @@ import '../../widgets/pattern_lock.dart';
 /// (purchase_draft.dart), behind the drafts line on Mobiles. [draft] opens
 /// one of those.
 ///
+/// [exchange]: the customer of a bill is giving this phone in exchange
+/// (exchange.dart): they are the seller, and nothing is handed to them here,
+/// the price comes off their bill.
+///
 /// Returns the last phone saved, or null when it was closed without one.
 Future<SecondHandDevice?> openPurchaseSheet(
   BuildContext context, {
@@ -161,6 +165,7 @@ Future<SecondHandDevice?> openPurchaseSheet(
   ServiceOrder? fromRepair,
   String? draft,
   bool atPrice = false,
+  ExchangeSeller? exchange,
 }) async {
   // Buying phones is a role switch (permissions.dart).
   if (!mayOrSay(context, Perm.phoneBuy)) return null;
@@ -229,7 +234,12 @@ Future<SecondHandDevice?> openPurchaseSheet(
             fromRepair: job,
             repairNote: repairNote,
             draft: resume,
-            newDraft: slot = job != null
+            exchange: exchange,
+            newDraft: slot = exchange != null && exchange.phone.isNotEmpty
+                // One for each customer, so a form closed half way is
+                // carried on with from the bill, or from the drafts.
+                ? '$kPurchaseDraftPrefix-exchange-${exchange.phone}'
+                : job != null
                 ? draftKey('second_hand', id: 'repair-${job.id}')
                 : resume ?? newPurchaseDraftKey(DateTime.now()),
           ),
@@ -266,7 +276,9 @@ Future<SecondHandDevice?> openPurchaseSheet(
   }
   // A new purchase: thank the seller, one tap (not for an edit).
   final bought = last;
+  // In an exchange the bill is still open: they are thanked with it.
   if (existing == null &&
+      exchange == null &&
       bought != null &&
       bought.sellerPhone.isNotEmpty &&
       context.mounted) {
@@ -325,6 +337,17 @@ String thankYouPurchaseText(
   return l10n.thankYouPurchasePart(shop, titles, rupees(paid), rupees(owed));
 }
 
+/// The customer of the bill a phone is given in exchange on.
+class ExchangeSeller {
+  const ExchangeSeller({this.name = '', this.phone = '', this.address = ''});
+
+  final String name;
+
+  /// As stored: ten digits.
+  final String phone;
+  final String address;
+}
+
 /// Goes up when a purchase form closes: the drafts line on Mobiles reads
 /// again.
 final purchaseDraftsTick = ValueNotifier<int>(0);
@@ -366,7 +389,11 @@ class PurchaseForm extends StatefulWidget {
     this.draft,
     this.newDraft,
     this.atPrice = false,
+    this.exchange,
   });
+
+  /// Given in exchange on this customer's bill: nothing is paid here.
+  final ExchangeSeller? exchange;
 
   final SecondHandDevice? existing;
 
@@ -1049,7 +1076,9 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// values would be saved over it.
   late bool _draftLoaded =
       widget.existing != null ||
-      widget.draft == null && widget.fromRepair == null;
+      widget.draft == null &&
+          widget.fromRepair == null &&
+          widget.exchange == null;
 
   /// Saved or thrown away: nothing may write the draft again.
   bool _finished = false;
@@ -1148,6 +1177,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       // Starts on the shop's usual way to pay; a kept draft's own way wins.
       _payMethod = usualPayHere(context, ways: _payWays)?.method;
       _applyRepair();
+      _applyExchange();
       _applyIncoming();
       _watch = checkupWatchOf(context)
         ?..addListener(_onLaptop)
@@ -1227,6 +1257,26 @@ class _PurchaseFormState extends State<PurchaseForm>
       _c['lockValue']!.text = job.lockValue;
     }
     if (customer == null) return;
+    _applyCustomer(customer);
+  }
+
+  /// The bill's customer, giving this phone in exchange: they are the
+  /// seller, as if picked. Everything stays editable, and they still sign.
+  void _applyExchange() {
+    final from = widget.exchange;
+    if (from == null) return;
+    final book = _maybe<CustomerRepository>(context);
+    final customer = from.phone.isEmpty ? null : book?.byPhone(from.phone);
+    final name = (customer?.name ?? '').trim();
+    final address = (customer?.address ?? '').trim();
+    _c['sellerName']!.text = name.isNotEmpty ? name : from.name;
+    _c['sellerPhone']!.text = from.phone;
+    _c['sellerAddress']!.text = address.isNotEmpty ? address : from.address;
+    if (customer != null) _applyCustomer(customer);
+  }
+
+  /// What the book knows of the seller besides name, number and address.
+  void _applyCustomer(Customer customer) {
     _sellerCustomerId = customer.id;
     _c['sellerAltPhone']!.text = customer.altPhone;
     if (customer.idType.isNotEmpty || customer.idNumber.isNotEmpty) {
@@ -1643,7 +1693,9 @@ class _PurchaseFormState extends State<PurchaseForm>
   }
 
   /// Each way the seller was paid now, as its own payment.
+  /// None in an exchange: the bill pays for it once it is finished.
   List<SellerPayment> get _paymentsNow => [
+    if (widget.exchange == null) ...[
     if (_split)
       for (final (method, field) in const [
         ('Cash', 'splitCash'),
@@ -1657,6 +1709,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
     if (!_split && _paidNow > 0 && _payMethod != null)
       SellerPayment(amount: _paidNow, method: _payMethod!, at: _purchasedAt),
+    ],
   ];
 
   /// What a grade asks to be said about it — the warranty and accessories of
@@ -1695,25 +1748,26 @@ class _PurchaseFormState extends State<PurchaseForm>
         : raw;
     // Never more handed over than the phone costs. Split: say how much
     // went each way.
-    final paidCheck = widget.existing == null && _paidNow > device.purchasePrice
+    final paysNow = widget.existing == null && widget.exchange == null;
+    final paidCheck = paysNow && _paidNow > device.purchasePrice
         ? ValidationResult({
             ...checked.errors,
             'paidNow': 'Paid now cannot be more than the price',
           }, checked.warnings)
-        : widget.existing == null && _split && _paidNow <= 0
+        : paysNow && _split && _paidNow <= 0
         ? ValidationResult({
             ...checked.errors,
             'paidNow': 'Say how much was paid each way',
           }, checked.warnings)
         // Nothing is assumed about the money (owner, 2026-12-24): how the
         // seller was paid is tapped, and how much is typed or tapped.
-        : widget.existing == null && !_split && _paidNow <= 0
+        : paysNow && !_split && _paidNow <= 0
         ? ValidationResult({
             ...checked.errors,
             'paidNow': _kPaidPartNeeded,
           }, checked.warnings)
         : checked;
-    final methodCheck = widget.existing == null && _payMethod == null
+    final methodCheck = paysNow && _payMethod == null
         ? ValidationResult({
             ...paidCheck.errors,
             'payMethod': _kPayMethodNeeded,
@@ -2164,7 +2218,11 @@ class _PurchaseFormState extends State<PurchaseForm>
           // Goes away by itself, button or not (R-13).
           persist: false,
           content: Text(another ? '$said · ${l10n.buyNextFromSeller}' : said),
-          action: another || widget.existing != null || router == null
+          action:
+              another ||
+                  widget.existing != null ||
+                  widget.exchange != null ||
+                  router == null
               ? null
               : SnackBarAction(
                   key: const Key('saved-open'),
@@ -2293,6 +2351,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _resumed = false;
       // From a repair: fresh is what the job says, not an empty form.
       _applyRepair();
+      _applyExchange();
     });
     rememberStart();
     _recompute();
@@ -2523,7 +2582,8 @@ class _PurchaseFormState extends State<PurchaseForm>
                         ),
                       ),
                       // The same person is selling more than one phone.
-                      if (widget.existing == null) ...[
+                      if (widget.existing == null &&
+                          widget.exchange == null) ...[
                         const SizedBox(width: 10),
                         Expanded(
                           flex: 2,
@@ -3949,8 +4009,31 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         // An advance now and the rest later: only what was handed over, in
         // one box right under the price (owner, 2026-12-29). Empty until
-        // typed; "All" puts the whole price in.
-        if (widget.existing == null) ...[
+        // typed; "All" puts the whole price in. In an exchange nothing is
+        // handed over: the price comes off the bill.
+        if (widget.exchange != null)
+          Row(
+            key: const Key('purchase-off-bill'),
+            children: [
+              Icon(
+                SolarIconsOutline.smartphoneUpdate,
+                size: 20,
+                color: context.look.accentInk,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  context.l10n.exchangeOffBill,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+              Text(
+                '− ${rupees(asAmount(_c['purchasePrice']!.text))}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        if (widget.existing == null && widget.exchange == null) ...[
           if (!_split)
             _field(
               'paidNow',

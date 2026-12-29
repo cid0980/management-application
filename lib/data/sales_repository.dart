@@ -26,6 +26,7 @@ import '../domain/common/phone.dart';
 import '../domain/customers/wallet.dart';
 import '../domain/labels/label_entry.dart';
 import '../domain/sales/due_payments.dart';
+import '../domain/sales/exchange.dart';
 import '../domain/sales/sale.dart';
 import '../domain/sales/sale_item.dart';
 import 'customer_repository.dart';
@@ -120,6 +121,10 @@ abstract class SalesRepository extends ChangeNotifier {
     required bool isAdmin,
     String refundMethod = 'Cash',
     num? refundAmount,
+
+    /// A bill with an old phone given in exchange: [kExchangeReturned] or
+    /// [kExchangeKept]. `settleExchange` then puts the phone's record right.
+    String oldPhone = kExchangeKept,
   });
 
   /// The finance company's share of a financed bill reached the shop
@@ -402,6 +407,19 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
           break;
       }
     }
+    // The old phone given in exchange can still pay (exchange.dart).
+    final oldPhone = sale.exchange;
+    if (oldPhone != null) {
+      final why = exchangeProblem(sale, stock.byId(oldPhone.phoneId));
+      if (why != null) {
+        unavailable.add(
+          UnavailableLine(
+            SaleItem(description: oldPhone.title, unitPrice: 0),
+            why,
+          ),
+        );
+      }
+    }
     if (unavailable.isNotEmpty) {
       return SaleCompletion.unavailable(unavailable);
     }
@@ -589,6 +607,7 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     required bool isAdmin,
     String refundMethod = 'Cash',
     num? refundAmount,
+    String oldPhone = kExchangeKept,
   }) async {
     if (reason.trim().isEmpty) throw 'Say why the bill is cancelled';
     if (refundAmount != null && refundAmount < 0) {
@@ -619,6 +638,15 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     if (refundAmount != null && refundAmount > sale.paidAtCounterAll) {
       throw 'The refund cannot be more than was paid '
           '(${sale.paidAtCounterAll})';
+    }
+
+    // The old phone goes back only while the shop still has it.
+    final exchange = sale.exchange;
+    if (exchange != null &&
+        oldPhone == kExchangeReturned &&
+        (stock.byId(exchange.phoneId)?.isSold ?? true)) {
+      throw 'The old phone is not in the shop any more, so it cannot be '
+          'given back';
     }
 
     // Points this bill earned come off the wallet again. Money out of a
@@ -711,6 +739,7 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     }
     final cancelled = sale.copyWith(
       status: SaleStatus.cancelled,
+      exchange: exchange?.copyWith(onCancel: oldPhone),
       notes: [
         _withReason(sale.notes, reason),
         if (kept > 0) 'Kept on return: $kept',

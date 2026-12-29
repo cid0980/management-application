@@ -26,6 +26,8 @@ import '../domain/inventory/second_hand_device.dart';
 import '../domain/service/repair_history.dart' show HistoryActor;
 import '../domain/inventory/stock_state.dart';
 import '../domain/labels/label_entry.dart';
+import '../domain/sales/exchange.dart';
+import '../domain/sales/sale.dart';
 
 abstract class SecondHandRepository extends ChangeNotifier {
   /// Everything loaded, sellable or not. The list filters in the hand.
@@ -87,6 +89,11 @@ abstract class SecondHandRepository extends ChangeNotifier {
   /// from another phone a moment earlier is never overwritten (fix prompt
   /// 113, backend hunt). Refused when it is more than what is still owed.
   Future<SecondHandDevice> addSellerPayment(String id, SellerPayment payment);
+
+  /// Puts the old phone given in exchange on [sale] in line with that bill:
+  /// paid by it once it is finished, owed again or given back once it is
+  /// cancelled (exchange.dart). Safe to ask again; nothing then changes.
+  Future<SecondHandDevice> settleExchange(Sale sale);
 
   /// Record the handset going out. [soldPrice] is what it actually went for,
   /// which is the only figure Reports may use.
@@ -343,6 +350,25 @@ class InMemorySecondHandStore extends ChangeNotifier
     return _replace(
       device.copyWith(
         sellerPayments: [...device.paymentsToSeller, payment],
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  @override
+  Future<SecondHandDevice> settleExchange(Sale sale) async {
+    final id = sale.exchange?.phoneId ?? '';
+    final device = byId(id);
+    if (device == null) throw NoSuchDevice(id);
+    final payments = withExchangePayments(device, sale);
+    if (payments == null) return device;
+    return _replace(
+      device.copyWith(
+        sellerPayments: payments,
+        status: exchangeGivenBack(sale) ? kSold : null,
+        givenBackAt: exchangeGivenBack(sale)
+            ? sale.cancelledAt ?? DateTime.now()
+            : null,
         updatedAt: DateTime.now(),
       ),
     );
