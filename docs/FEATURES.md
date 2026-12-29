@@ -286,7 +286,11 @@ and dates.
   customers owe you and what you owe sellers (and suppliers). Each has a
   one-line note, and a tap shows where it comes from (how it was paid, what
   it was for, each phone sold) with how it is worked out and an example. Share it as a PDF, or export bills, repairs or stock as a
-  spreadsheet.
+  spreadsheet. Profit is repairs, second-hand phones, products and what was
+  kept on returned bills ("Kept on returns", shown only when there is some),
+  less expenses; a wallet refund is money out in the cash book but not taken
+  off the profit. "Most of it came from" names a part only when it made more
+  than half of what made money, and the assistant uses the same rule.
 
 ### Staff
 

@@ -1169,6 +1169,8 @@ class ProfitCard extends StatelessWidget {
       (l10n.reportStepRepairs, profit.repairs),
       (l10n.reportStepPhones, profit.handsets),
       (l10n.reportStepProducts, profit.products.profit),
+      // Kept on bills taken back: part of the total (R-120).
+      if (profit.kept > 0) (l10n.figKept, profit.kept),
       (l10n.reportStepExpenses, -profit.expenses),
     ];
     return ReportCard(
@@ -1211,6 +1213,12 @@ class ProfitCard extends StatelessWidget {
             profit.products.profit,
             key: const Key('report-profit-products'),
           ),
+          if (profit.kept > 0)
+            row(
+              l10n.figKept,
+              profit.kept,
+              key: const Key('report-profit-kept'),
+            ),
           row(
             l10n.reportProfitExpenses,
             profit.expenses,

@@ -223,19 +223,7 @@ ShopReport buildReport({
     serviceRevenue: finished.fold<num>(0, (sum, o) => sum + o.finalPrice!),
     handsetMargin: handsetRevenue - handsetCost,
     handsetRevenue: handsetRevenue,
-    keptOnReturns: roundMoney(
-      cancelled.fold<num>(
-        0,
-        (sum, s) => s.refund == null
-            ? sum
-            // With the card charge, as the note on the bill says it.
-            : sum +
-                  (s.paidAtCounterAll - s.refund!.amount).clamp(
-                    0,
-                    s.paidAtCounterAll,
-                  ),
-      ),
-    ),
+    keptOnReturns: keptOnReturnsIn(sales, range),
     handsetCost: handsetCost,
     // Deliberately unfiltered: a position, not a flow.
     outstanding: totalOutstanding(sales),
@@ -250,6 +238,27 @@ ShopReport buildReport({
         if (range.contains(customer.createdAt)) customer,
     ].length,
   );
+}
+
+/// What the shop kept of the counter money on bills taken back in [range]
+/// (a returned phone with a deduction): paid at the counter, card charge
+/// included as the note on the bill says it, less what went back. Dated on
+/// the day the money went back ([Sale.refund]'s date, else the cancel).
+/// Bills that do not say what went back count nothing. The report's "Kept
+/// on returns" figure and the profit's own part both use this, so they
+/// agree (R-120).
+num keptOnReturnsIn(Iterable<Sale> sales, DateRange range) {
+  final seen = <String>{};
+  var kept = 0 as num;
+  for (final s in sales) {
+    final k = s.keptOnReturn;
+    if (k == null || k <= 0) continue;
+    if (!range.contains(s.refund?.at ?? s.updatedAt)) continue;
+    if (!seen.add(s.id)) continue;
+    final paid = s.paidAtCounterAll;
+    kept += k > paid ? paid : k;
+  }
+  return roundMoney(kept);
 }
 
 /// The periods the page offers, so "this month" means the same thing every

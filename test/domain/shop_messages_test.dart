@@ -12,6 +12,7 @@ import 'package:fm_shop/domain/attendance/punch.dart';
 import 'package:fm_shop/domain/attendance/salary.dart';
 import 'package:fm_shop/domain/common/dates.dart';
 import 'package:fm_shop/domain/enquiries/enquiry.dart';
+import 'package:fm_shop/domain/expenses/expense.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/inventory/seller_dues.dart';
 import 'package:fm_shop/domain/inventory/stock_state.dart';
@@ -599,5 +600,87 @@ void main() {
     expect(s.ready, 1);
     expect(s.collect, 2000);
     expect(s.pay, 17000);
+  });
+
+  test("today's profit counts what was kept on a returned bill, and a day "
+      'with only that is not "nothing" (R-120)', () {
+    final m = shopMessages(
+      now: _now,
+      isAdmin: true,
+      canSeeProfit: true,
+      sales: [
+        Sale(
+          id: 'r1',
+          status: SaleStatus.cancelled,
+          amountPaid: 10000,
+          refund: Collection(
+            amount: 9500,
+            method: 'Cash',
+            at: DateTime(2026, 12, 22, 15),
+          ),
+          updatedAt: DateTime(2026, 12, 22, 15),
+        ),
+      ],
+    );
+    final p = m.singleWhere((x) => x.need == Need.profitToday);
+    expect(p.amount, 500);
+    // Kept on returns is never named as "mostly from".
+    expect(p.mostly, isNull);
+  });
+
+  test('"mostly from" is the Reports rule: the biggest part, not a phone '
+      'that beat half of what is left after expenses (R-122)', () {
+    final phone = SecondHandDevice(
+      id: 'm31',
+      brand: 'Samsung',
+      model: 'Galaxy M31',
+      status: kSold,
+      purchasePrice: 15000,
+      askingPrice: 18000,
+      soldPrice: 18000,
+      purchasedAt: DateTime(2026, 12, 22, 10),
+      soldAt: DateTime(2026, 12, 22, 12),
+      sellerPayments: [
+        SellerPayment(amount: 15000, method: 'Cash', at: DateTime(2026, 12, 22)),
+      ],
+    );
+    final job = ServiceOrder(
+      id: 'j1',
+      status: 'Completed',
+      finalPrice: 4000,
+      completedAt: DateTime(2026, 12, 22, 11),
+    );
+    final spent = [
+      Expense(
+        id: 'e1',
+        amount: 2000,
+        kind: 'Rent',
+        spentAt: DateTime(2026, 12, 22, 9),
+      ),
+    ];
+    final m = shopMessages(
+      now: _now,
+      isAdmin: true,
+      canSeeProfit: true,
+      orders: [job],
+      stock: [phone],
+      expenses: spent,
+    );
+    final p = m.singleWhere((x) => x.need == Need.profitToday);
+    expect(p.amount, 5000);
+    expect(p.mostly!.kind, ProfitSourceKind.repairs);
+    // The page's own rule says the same.
+    final range = DateRange.day(_now);
+    final page = profitMostly(
+      buildProfit(
+        range: range,
+        sales: const [],
+        orders: [job],
+        stock: [phone],
+        expenses: spent,
+      ),
+      phoneProfitLines(range: range, stock: [phone]),
+    );
+    expect(page!.part, ProfitPart.repairs);
   });
 }

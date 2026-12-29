@@ -1102,9 +1102,10 @@ List<ShopMessage> shopMessages({
 
 /// Today's profit as one message, or null on a day with nothing sold,
 /// handed back or spent yet. The total is [buildProfit]'s for today (the
-/// Reports figure). "Mostly from" names the biggest of repairs, phones and
-/// products; when phones made most and one phone made more than half of
-/// that, it is that phone.
+/// Reports figure, kept on returns included). "Mostly from" is the Reports
+/// page's own rule ([profitMostly]): the biggest part when it made more
+/// than half of what made money; when that is phones and one phone made
+/// more than half of them, that phone.
 ShopMessage? todayProfit({
   required DateTime now,
   required Iterable<Sale> sales,
@@ -1126,6 +1127,7 @@ ShopMessage? todayProfit({
       p.jobs == 0 &&
       p.handsetsSold == 0 &&
       p.products.profit == 0 &&
+      p.kept == 0 &&
       p.expenses == 0;
   if (nothing) return null;
   if (p.total < 0) {
@@ -1139,33 +1141,25 @@ ShopMessage? todayProfit({
       route: '/reports?period=today',
     );
   }
-  ProfitSource? mostly;
-  final parts = {
-    ProfitSourceKind.repairs: p.repairs,
-    ProfitSourceKind.phones: p.handsets,
-    ProfitSourceKind.products: p.products.profit,
-  };
-  final top = parts.entries.reduce((a, b) => b.value > a.value ? b : a);
-  if (top.value > 0 && p.total > 0) {
-    if (top.key == ProfitSourceKind.phones) {
-      final lines = phoneProfitLines(range: range, stock: stock);
-      final best = lines.isEmpty
-          ? null
-          : lines.reduce((a, b) => b.profit > a.profit ? b : a);
-      mostly = best != null && best.profit * 2 > p.handsets
-          ? ProfitSource(
-              ProfitSourceKind.phone,
-              phone: Mention(
-                kind: MentionKind.phone,
-                label: best.title,
-                id: best.id,
-              ),
-            )
-          : const ProfitSource(ProfitSourceKind.phones);
-    } else {
-      mostly = ProfitSource(top.key);
-    }
-  }
+  // The Reports page's own rule (profitMostly, R-122).
+  final from = profitMostly(p, phoneProfitLines(range: range, stock: stock));
+  final phone = from?.phone;
+  final ProfitSource? mostly = from == null
+      ? null
+      : phone != null
+      ? ProfitSource(
+          ProfitSourceKind.phone,
+          phone: Mention(
+            kind: MentionKind.phone,
+            label: phone.title,
+            id: phone.id,
+          ),
+        )
+      : ProfitSource(switch (from.part) {
+          ProfitPart.repairs => ProfitSourceKind.repairs,
+          ProfitPart.phones => ProfitSourceKind.phones,
+          ProfitPart.products => ProfitSourceKind.products,
+        });
   return ShopMessage(
     key: 'profit-today',
     need: Need.profitToday,
