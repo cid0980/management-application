@@ -143,6 +143,21 @@ await check("you cannot read somebody else's invite", () =>
   assertFails(getDoc(doc(stranger, 'invites/newstaff@shop.com'))));
 await check('you cannot list all invites', () =>
   assertFails(getDocs(collection(stranger, 'invites'))));
+await check("another shop's owner cannot overwrite a waiting invite (R-128)", () =>
+  assertFails(setDoc(doc(b, 'invites/newstaff@shop.com'),
+    { shopId: 'shop-b', shopName: 'shop-b', role: 'staff' })));
+await check("nor change it while keeping the shop's id", () =>
+  assertFails(updateDoc(doc(b, 'invites/newstaff@shop.com'),
+    { role: 'admin' })));
+await check('the shop that made the invite can still change it', () =>
+  assertSucceeds(setDoc(doc(a, 'invites/newstaff@shop.com'),
+    { shopId: 'shop-a', shopName: 'shop-a', role: 'staff' })));
+await check('but not move it to another shop', () =>
+  assertFails(setDoc(doc(a, 'invites/newstaff@shop.com'),
+    { shopId: 'shop-b', shopName: 'shop-b', role: 'staff' })));
+await check('a new invite is still made as before', () =>
+  assertSucceeds(setDoc(doc(b, 'invites/fresh@shop.com'),
+    { shopId: 'shop-b', shopName: 'shop-b', role: 'staff' })));
 
 console.log('\n--- ratings: the link is the only key ---');
 const request = (shopId) => ({
