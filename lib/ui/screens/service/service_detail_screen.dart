@@ -42,6 +42,7 @@ import '../../../app/nav.dart';
 
 import 'package:go_router/go_router.dart';
 
+import '../../../data/offline_write.dart' show refuseHalfSplitOffline;
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/imei.dart';
 import '../../../domain/inventory/second_hand_device.dart';
@@ -1270,6 +1271,7 @@ class _Actions extends StatelessWidget {
     // One payment, or the cash part and the UPI part of a split, each its
     // own entry against what was left due (change A).
     if (!await guardRun(context, () async {
+      refuseHalfSplitOffline([for (final p in picked) p.amount], owed);
       for (final part in picked) {
         await repo.collectDue(
           order.id,
@@ -2406,6 +2408,9 @@ Future<void> payOutsideLabourSheet(
   by = by.trim();
   final messenger = ScaffoldMessenger.of(context);
   final done = await guardRun(context, () async {
+    refuseHalfSplitOffline([
+      for (final p in paid) p.amount,
+    ], order.outsideLabourOwed);
     // The name goes on the job only when it had none. Paying someone else
     // never moves the job (and what was paid on it) to them; the sheet
     // refuses that. Only the name: the costs stay as the job has them now.

@@ -213,15 +213,15 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
     final found = kRecordKeepsItsNumber.contains(kind)
         ? await kept()
         : await onlineOrOffline(
-      // A slow line does not hold the sticker up: after a few seconds this
-      // phone's own copy is asked instead.
-      online: () => serverWithin(
-        asked.get(),
-        wait: kLabelServerWait,
-        instead: kept,
-      ),
-      offline: kept,
-    );
+            // A slow line does not hold the sticker up: after a few seconds this
+            // phone's own copy is asked instead.
+            online: () => serverWithin(
+              asked.get(),
+              wait: kLabelServerWait,
+              instead: kept,
+            ),
+            offline: kept,
+          );
     for (final doc in found.docs) {
       final entry = LabelEntry.fromMap(doc.data());
       if (entry.kind == kind) {
@@ -349,12 +349,26 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   late final LabelReserve _reserve = LabelReserve(
     size: kLabelReserve,
     offline: () => ShopOnline.isOffline,
-    block: (want) {
+    block: (want) async {
       final counter = _counter;
       if (counter is! FirestoreCounter) {
-        return Future.error(StateError('no shop counter'));
+        throw StateError('no shop counter');
       }
-      return counter.nextBlock('labels', want, start: _floor());
+      // The highest number filed, asked of the server: this runs as the app
+      // opens, before the list has come, and a shop whose labels were
+      // imported with no counter was given numbers already used (R-140).
+      final top = await scope.labelRegistry
+          .orderBy('number', descending: true)
+          .limit(1)
+          .get(const GetOptions(source: Source.server));
+      final filed = [
+        for (final d in top.docs) LabelEntry.fromMap(d.data()).number + 1,
+      ];
+      return counter.nextBlock(
+        'labels',
+        want,
+        start: [_floor(), ...filed].reduce((a, b) => a > b ? a : b),
+      );
     },
     read: () async {
       try {

@@ -29,6 +29,7 @@ import '../../widgets/empty_state.dart';
 import '../../../data/bill_exchange.dart';
 import '../../../data/bill_repairs.dart';
 import '../../../data/customer_repository.dart';
+import '../../../data/offline_write.dart' show refuseHalfSplitOffline;
 import '../../../data/second_hand_repository.dart';
 import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
@@ -392,6 +393,7 @@ class _Actions extends StatelessWidget {
     num? remaining;
     String? refused;
     await guardSave<bool>(context, () async {
+      refuseHalfSplitOffline([for (final p in picked) p.amount], owed);
       for (final part in picked) {
         final check = await repo.collect(
           sale.id,

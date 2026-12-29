@@ -18,6 +18,7 @@ import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/label_repository.dart';
+import 'package:fm_shop/data/offline_write.dart' show ShopOnline;
 import 'package:fm_shop/domain/labels/label_entry.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/data/customer_repository.dart';
@@ -2263,6 +2264,46 @@ void main() {
         [for (final c in sale.collections) (c.method, c.amount)],
         [('Cash', 400), ('UPI', 200)],
       );
+    });
+
+    testWidgets('a split that clears the bill with no internet keeps neither '
+        'half; one that leaves some owed is taken (R-144)', (tester) async {
+      ShopOnline.offline.value = true;
+      addTearDown(() => ShopOnline.offline.value = false);
+      final h = await pumpSales(
+        tester,
+        const Scaffold(body: SaleDetailScreen(id: 'a')),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        isAdmin: true,
+      );
+      Future<void> split(String cash, String upi) async {
+        final collect = find.textContaining('Collect').first;
+        await reveal(tester, collect);
+        await tester.tap(collect);
+        await tester.pumpAndSettle();
+        final way = find.byKey(const Key('collect-method-Split'));
+        await tester.ensureVisible(way);
+        await tester.tap(way);
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('collect-split-Cash')),
+          cash,
+        );
+        await tester.enterText(find.byKey(const Key('collect-split-UPI')), upi);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('collect-confirm')));
+        await tester.pumpAndSettle();
+      }
+
+      await split('400', '600');
+      expect(h.sales.byId('a')!.collections, isEmpty);
+      expect(h.sales.byId('a')!.balanceDue, 1000);
+      expect(find.textContaining('needs internet'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      await split('400', '200');
+      expect(h.sales.byId('a')!.balanceDue, 400);
     });
 
     testWidgets('an edited bill loads its card back and keeps its rate', (

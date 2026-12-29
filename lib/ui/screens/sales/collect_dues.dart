@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
+import '../../../data/offline_write.dart' show refuseHalfSplitOffline;
 import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/common/money.dart';
@@ -85,6 +86,14 @@ Future<void> collectOldestFirst(
     final placed = splitEachOldestFirst(items, [
       for (final p in picked) p.amount,
     ]);
+    // Of a split, no bill or repair may get only its first half.
+    for (final item in items) {
+      refuseHalfSplitOffline([
+        for (final parts in placed)
+          for (final p in parts)
+            if (p.item.kind == item.kind && p.item.id == item.id) p.amount,
+      ], item.owed);
+    }
     for (final (i, money) in picked.indexed) {
       for (final part in placed[i]) {
         switch (part.item.kind) {

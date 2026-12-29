@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
+import '../../../data/offline_write.dart' show refuseHalfSplitOffline;
 import '../../../data/product_repository.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../data/settings_repository.dart';
@@ -408,6 +409,7 @@ Future<void> paySupplier(BuildContext context, SupplierPurchase p) async {
     try {
       // One payment, or the cash part and the UPI part of a split, each its
       // own payment on the purchase; the rest stays owed (change A).
+      refuseHalfSplitOffline([for (final m in picked) m.amount], p.due);
       SupplierPurchase? saved;
       for (final part in picked) {
         saved = await repo.pay(

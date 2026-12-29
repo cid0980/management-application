@@ -73,6 +73,16 @@ const kNeedsInternetSale =
     'Selling stock needs internet, so two phones cannot sell the same item. '
     'Try again when the phone is back online.';
 
+/// A split ([parts]: the cash, then the UPI) that clears the [owed] is
+/// refused whole without internet, before its first part is saved. Each part
+/// is its own payment, and only the last one clears what is owed: the first
+/// was kept and the second refused, half a payment (R-144).
+void refuseHalfSplitOffline(Iterable<num> parts, num owed) {
+  if (!ShopOnline.isOffline || parts.length < 2) return;
+  final total = roundMoney(parts.fold<num>(0, (t, p) => t + p));
+  if (total >= owed) throw const NeedsInternet(kNeedsInternetClosingPayment);
+}
+
 /// Whether [e] means the server could not be reached, so nothing was
 /// written and the offline way may be taken instead.
 bool isOfflineError(Object e) =>

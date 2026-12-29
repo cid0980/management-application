@@ -104,7 +104,7 @@ owner already asked for the fix.
 - **R-141, Suppliers list:** it totalled only supplier bills, so a phone still to be paid for was on the supplier's page but not in the list, and a supplier who only ever sold the shop phones was not listed. **Fixed 30 December 2026:** the list adds the phones as the supplier's page does, says how much of it is for phones, and lists those suppliers. Home and Reports are unchanged (phones are under Owed to sellers there, so nothing counts twice). Tested in `test/ui/suppliers_test.dart`.
 - **R-142, bill scan and old repair stickers:** the bill's scan found a repair sticker only when this phone kept that sticker (the newest ones); an older one said "Nothing in the shop has the code". **Fixed 30 December 2026:** the camera says "Looking it up" and asks the server, as the Repair button's own scan does. With no internet the job number and IMEI still work. Tested in `test/ui/sales_test.dart`.
 - **R-143, Due Payments Collect for staff:** each person's card showed Collect to staff who may not collect, and refused only after the tap. **Fixed 30 December 2026:** the button shows only to people with the Collect switch. Tested in `test/ui/sales_test.dart`.
-- **R-144, split with no internet:** a split that clears a balance with no internet keeps the first part (on the phone) and refuses the second with the usual "needs internet" message. Same rule as one payment. Harm: confusing.
+- **R-144, split with no internet:** a split that cleared a balance with no internet kept the first part and refused the second. **Fixed 30 Dec 2026:** the whole split is refused before anything is saved, on a bill, a repair, Collect all, a seller, a supplier and outside labour (`refuseHalfSplitOffline`). A split that leaves some owed is still taken offline. Test: `sales_test.dart`.
 - **R-145, Outside labour Pay all:** still asks the way in its own pick list and pays every job in full; it has no Split. Harm: looks only.
 - **R-146, enquiry push:** `functions/matches.js` now opens the enquiry with the phone that came in. Closed-app pushes need `firebase deploy --only functions --project fm-shop-dev-71842` (already waiting for flow review 25).
 - **R-147, a repair on a kept bill:** a repair on a bill that was only kept was not said anywhere before Complete, so a second bill could be built for it and then refused. **Fixed 30 December 2026:** Make the bill on the repair opens the kept bill, and New sale's repair list says "On a kept bill, not finished" (it can still be picked). Tested in `test/ui/service_test.dart`.
@@ -339,10 +339,11 @@ The bugs found on 18 December by using the app like a shop worker are in
 - **Where:** a record page's Print sticker on a phone with no printer chosen says "Pick one in Settings"; since 25 Dec Settings is for the owner only, so a staff phone cannot pick one.
 - **Fixed:** 28 Dec 2026 (owner saw the Before/After and said "All of them"): a printer row on top of the Print sticker sheet opens the same paired-printer list as Settings, or asks the phone to turn Bluetooth on. Test: `print_sheet_printer_test.dart`. Not tried on a phone.
 
-### R-140: a phone's first kept numbers may start below labels already filed (found, not fixed)
+### R-140: a phone's first kept numbers may start below labels already filed
 - **Found:** 28 Dec 2026, reading the code
 - **Where:** `firestore_label_repository.dart`, the first fetch of kept numbers when the app opens
 - **Cause:** it runs before the label list has loaded, so the lowest allowed number is 26001 and not "above every filed label". Harmless while the shop's counter is above every filed label (the usual case); a shop whose registry was imported with no counter could be given numbers already used.
+- **Fixed:** 30 Dec 2026: before a phone takes its numbers it asks the server for the highest label filed and starts above it. No test of its own (the step needs the real server); the tests of the kept numbers pass.
 
 ### R-42 to R-97: the form-by-form bug review of 23 December 2026 (owner: "Fix all 56")
 - **Found:** 23 Dec 2026, a review of every form, the owner asked for the fixes
