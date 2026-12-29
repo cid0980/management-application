@@ -1,3 +1,4 @@
+- [HANDOFF 29 Dec — READ FIRST](handoff-2026-12-29.md) — two people work here at once: what the Mac side did, which notes are old, what is open
 - [UI: keep behaviour](ui-keep-behaviour.md) — when building UI, never change how an existing function works; ask first
 - [handoff-2026-11-27](handoff-2026-11-27.md) — READ FIRST with 11-26: what 27 Nov built (#82-#86), what is still not done
 - [HANDOFF 26 Nov — READ FIRST](handoff-2026-11-26.md) — owner's rules (commit as Asen, no emoji, icons+words, keep it simple), setup + emulator/preview commands, everything built to build #76, what the owner still has to do
@@ -13,3 +14,34 @@
 - [UI pages](ui-pages.md) — what every page shows on the phone + 7 UI problems (Back exits app!)
 - [UI direction (OLD: navy, now Forest & Lime — see handoff 26 Nov)](ui-direction.md)
 - [Night work 2026-11-22](night-work-2026-11-22.md) — overnight fixes, security fix, Play Store prep, what needs owner accounts
+
+From the Mac side (7 to 29 Dec). "Uncommitted" or "not pushed" in these means that day: it is all on `main` now.
+
+- [All pages green-white](all-pages-green-white.md) — 19 Dec: every page, Home too, in the Mobiles look; not pushed yet; inventory diff tool proves no button moved
+- [Card charge](card-charge.md) — 22 Dec: debit/credit % in Settings, bill look A, 0% start, no GST, refund is a switch; on every card payment; PUSHED 22 Dec (d243494)
+- [Checkup scan](checkup-scan.md) — 23 Dec: marketplace checkup code → scan → Buy phone + hand-over; PUSHED both apps (c643bd5, 5faf5bb); rule LIVE; owner tests; run big test suites one at a time
+- [Conditions and runtime bugs](conditions-and-runtime-bugs.md) — owner's rules in docs/CONDITIONS.md; log every bug met in docs/RUNTIME_BUGS.md
+- [Design in artifacts first](design-in-artifacts.md) — mock each page as an artifact, owner comments, then build; never hide/remove a button
+- [Design is mine](design-is-mine.md) — 23 Dec: owner does not want design questions; decide the look myself, still propose new ideas and ask before push
+- [Design = look only](design-look-only.md) — a new design keeps the same fields in the same step; never move or add fields in options
+- [Fill forms first](fill-forms-first.md) — fill a form on the phone before changing it; never remove existing functionality
+- [Git does the testing](git-does-the-testing.md) — 23 Dec: no full local test runs; analyze, check against origin/main, push, GitHub tests and builds
+- [Help ? inside the box](help-inside-box.md) — ⓘ inside the box, except Buy phone: small, on the name line (owner liked it 19 Dec); ask before other forms
+- [House UI patterns](house-ui-patterns.md) — approved swipe style + filters in white rounded container; reuse everywhere
+- [Label editor Dec 2026](label-editor-2026-12.md) — editor + printing built, PSF-20 SOLVED; 5d202bf pushed; PAUSED 12 Dec
+- [Live preview](live-preview.md) — app-live on port 8815: changes show in 1 second, no build per correction
+- [Long notes behind ⓘ](long-notes-behind-icon.md) — 23 Dec: no long paragraphs on any page, the forms' ⓘ opens them; bubble only black and white; Settings redesign PUSHED 23 Dec (9cf8b14)
+- [More pages, one look](more-pages-one-look.md) — 22 Dec: Reports (charts first) + all 10 pages + help button B, PUSHED 22 Dec
+- [Note bugs, fix later](note-bugs-fix-later.md) — 23 Dec: write each bug in docs/RUNTIME_BUGS.md, fix all together only when the owner says "fix it"; 4 changes uncommitted in mgmt-push
+- [Phone checkup step 4](phone-checkup-step4.md) — Buy phone batch built 21 Dec (split, sign A, R-9/10/12, swipe close, ID after seller); uncommitted in mgmt-join
+- [Phone findings 15 Dec](phone-findings-2026-12-15.md) — owner's 12 Buy phone points + unpushed work, in docs/PHONE_FINDINGS_2026-12-15.md; all 13 built 15 Dec, pushed (1211ed2)
+- [Phone live test app](phone-live-test-app.md) — Shop TEST hot reload on the phone; CI run 242 failure + uncommitted bits parked by owner 19 Dec
+- [Price later](price-later.md) — 21 Dec: staff buy with no price, admin sets via Edit; strip C built, uncommitted; phone-page questions open
+- [Rating parts and wallet](rating-parts-and-wallet.md) — 22 Dec: joined with the friend's wallet, PUSHED and LIVE (9efb9c0); friend deploys too: compare live rules/page and fetch main first
+- [Scan camera full screen](scan-camera-full-screen.md) — 19 Dec: every scan button opens look B at once; real phone try left
+- [Show options first](show-options-first.md) — design changes: draw 2-3 options, user picks; never apply one on my own
+- [Simple English](simple-english.md) — short sentences, everyday words, in every reply
+- [Still developing](still-developing.md) — app is not in real use yet; skip real-money warnings, still ask before going live
+- [Test on the phone](test-on-phone.md) — 21 Dec: every change tried on the owner's phone (Shop TEST), not only the preview
+- [Typing to top](typing-to-top.md) — box being typed in moves up; Buy phone 19 Dec, repair form 21 Dec, pushed 22 Dec; sales form next
+- [UI polish Dec 2026](ui-polish-2026-12.md) — polish Forest & Lime, mockups first; canvas A/B/C awaiting pick
