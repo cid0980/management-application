@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/signatures.dart';
@@ -23,6 +24,17 @@ void main() {
       expect(signatureFromDataUrl(v), isNull, reason: '$v');
     }
     expect(signatureFromDataUrl('data:image/png;base64,***'), isNull);
+  });
+
+  test('R-119: a stored file counts as this signature only when it is the '
+      'same picture', () {
+    final mine = Uint8List.fromList(png);
+    expect(sameSignatureStored(Uint8List.fromList(png), mine), isTrue);
+    // The old seller's signature, kept from before Change seller.
+    final old = Uint8List.fromList([137, 80, 78, 71, 9, 9, 9]);
+    expect(sameSignatureStored(old, mine), isFalse);
+    expect(sameSignatureStored(null, mine), isFalse);
+    expect(sameSignatureStored(Uint8List(0), mine), isFalse);
   });
 
   test('loading: inline is decoded, nothing is nothing', () async {

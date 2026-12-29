@@ -120,6 +120,39 @@ void main() {
       expect(back.buyerName, isEmpty);
       expect(back.buyerCustomerId, isEmpty);
     });
+
+    test('R-114: back on the shelf takes only the sale off; the batch, the '
+        "seller's payments, other number and ID photos stay", () async {
+      final phone = _d('a').copyWith(
+        batchId: 'a',
+        sellerName: 'Ramesh',
+        sellerPhone: '9876543210',
+        sellerAltPhone: '9123456780',
+        sellerCustomerId: 'c-1',
+        idCardPhotos: const ['photo://front', 'photo://back'],
+        sellerPayments: const [SellerPayment(amount: 6000, method: 'UPI')],
+        notes: 'Box and charger',
+      );
+      final store = InMemorySecondHandStore(seed: [phone]);
+      await store.markSold('a', soldPrice: 8800, method: 'Cash');
+      final back = await store.returnToStock(
+        'a',
+        reason: 'sold elsewhere undone',
+      );
+      expect(back.isSold, isFalse);
+      expect(back.soldPrice, isNull);
+      expect(back.soldAt, isNull);
+      expect(back.soldMethod, isEmpty);
+      expect(back.soldWithoutBill, isFalse);
+      expect(back.batchId, 'a');
+      expect(back.sellerAltPhone, '9123456780');
+      expect(back.sellerCustomerId, 'c-1');
+      expect(back.idCardPhotos, ['photo://front', 'photo://back']);
+      expect(back.paidToSeller, 6000);
+      expect(back.sellerPayments!.single.method, 'UPI');
+      expect(back.notes, contains('Box and charger'));
+      expect(back.notes, contains('sold elsewhere undone'));
+    });
   });
 
   group('the seller\'s customer record (P4)', () {

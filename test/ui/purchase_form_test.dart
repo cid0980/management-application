@@ -57,6 +57,7 @@ Future<InMemorySecondHandStore> pumpForm(
   Locale? locale,
   Role role = Role.admin,
   bool labelsRefuse = false,
+  InMemorySecondHandStore? store,
 }) async {
   // Tall enough that a whole step is laid out at once. The ListView builds
   // lazily, so scrolling between fields would only test the scroll.
@@ -64,8 +65,8 @@ Future<InMemorySecondHandStore> pumpForm(
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  final store = InMemorySecondHandStore(seed: seed);
-  addTearDown(store.dispose);
+  final repo = store ?? InMemorySecondHandStore(seed: seed);
+  addTearDown(repo.dispose);
   final settingsStore = InMemorySettingsStore();
   addTearDown(settingsStore.dispose);
   lastSettings = settingsStore;
@@ -85,8 +86,8 @@ Future<InMemorySecondHandStore> pumpForm(
   lastCustomers = customers;
   final targets = {
     LabelTargetKind.secondHand: LabelTargetBinding(
-      snapshot: store.labelSnapshot,
-      attach: (id, number) => store.attachLabel(id, number),
+      snapshot: repo.labelSnapshot,
+      attach: (id, number) => repo.attachLabel(id, number),
     ),
   };
   final labels = labelsRefuse
@@ -104,7 +105,7 @@ Future<InMemorySecondHandStore> pumpForm(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<SettingsRepository>.value(value: settingsStore),
-        ChangeNotifierProvider<SecondHandRepository>.value(value: store),
+        ChangeNotifierProvider<SecondHandRepository>.value(value: repo),
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         ChangeNotifierProvider<LabelRepository>.value(value: labels),
         ChangeNotifierProvider<ServiceRepository>.value(value: service),
@@ -128,7 +129,7 @@ Future<InMemorySecondHandStore> pumpForm(
     ),
   );
   await tester.pumpAndSettle();
-  return store;
+  return repo;
 }
 
 /// The form is five steps, with optional fields folded away. Finds [finder]

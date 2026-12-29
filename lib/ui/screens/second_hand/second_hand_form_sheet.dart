@@ -243,12 +243,18 @@ Future<SecondHandDevice?> openPurchaseSheet(
     job: sameSellerAs == null ? fromRepair : null,
   );
   SecondHandDevice? last;
+  // Every phone saved on this visit, for the one thank-you (R-117).
+  final visit = <SecondHandDevice>[];
   while (result is AnotherPurchase && context.mounted) {
     last = result.saved;
+    visit.add(result.saved);
     // The seller is still at the counter: this visit's signature comes too.
     result = await open(result.saved, sameVisit: true);
   }
-  if (result is SecondHandDevice) last = result;
+  if (result is SecondHandDevice) {
+    last = result;
+    visit.add(result);
+  }
   if (existing == null) {
     if (result == null && await drafts.read(slot) != null) {
       messenger?.showSnackBar(SnackBar(content: Text(kept)));
@@ -273,7 +279,15 @@ Future<SecondHandDevice?> openPurchaseSheet(
     await offerThankYou(
       context,
       phone: bought.sellerPhone,
-      message: thankYouPurchaseText(context.l10n, shop: shop, phone: bought),
+      // Every phone of the visit from this seller, not only the last.
+      message: thankYouPurchaseText(
+        context.l10n,
+        shop: shop,
+        phones: [
+          for (final p in visit)
+            if (samePhone(p.sellerPhone, bought.sellerPhone)) p,
+        ],
+      ),
       extraAction: validateDeclaration(bought).isValid
           ? OutlinedButton.icon(
               key: const Key('purchase-print-declaration'),
@@ -289,26 +303,23 @@ Future<SecondHandDevice?> openPurchaseSheet(
 
 /// The WhatsApp thank-you to the seller: what they were paid, and what the
 /// shop still owes them. Nothing paid yet is said as what will be paid, not
-/// "Paid to you: ₹0" (bug review 2026-12-23, #37).
+/// "Paid to you: ₹0" (bug review 2026-12-23, #37). Several phones bought on
+/// one visit are named together, with their money added up (R-117).
 String thankYouPurchaseText(
   AppLocalizations l10n, {
   required String shop,
-  required SecondHandDevice phone,
+  required List<SecondHandDevice> phones,
 }) {
-  final paid = phone.paidToSeller;
-  final owed = phone.owedToSeller;
+  final titles = phones.map((p) => p.title).join(', ');
+  final paid = phones.fold<num>(0, (sum, p) => sum + p.paidToSeller);
+  final owed = phones.fold<num>(0, (sum, p) => sum + p.owedToSeller);
   if (owed <= 0) {
-    return l10n.thankYouPurchase(shop, phone.title, rupees(paid));
+    return l10n.thankYouPurchase(shop, titles, rupees(paid));
   }
   if (paid <= 0) {
-    return l10n.thankYouPurchaseOwed(shop, phone.title, rupees(owed));
+    return l10n.thankYouPurchaseOwed(shop, titles, rupees(owed));
   }
-  return l10n.thankYouPurchasePart(
-    shop,
-    phone.title,
-    rupees(paid),
-    rupees(owed),
-  );
+  return l10n.thankYouPurchasePart(shop, titles, rupees(paid), rupees(owed));
 }
 
 /// Goes up when a purchase form closes: the drafts line on Mobiles reads
@@ -814,6 +825,23 @@ class _PurchaseFormState extends State<PurchaseForm>
   String? _idFromRecord;
   String? _detailsFromRecord;
   DateTime _purchasedAt = _today();
+
+  /// The phone being bought now is on the same visit as [sameSellerAs]
+  /// (same_seller.dart), worked out once. Only then does it join that
+  /// phone's declaration: "Buy another from this seller" weeks later is a
+  /// purchase of its own (R-113).
+  late final bool _sameVisit = switch (widget.sameSellerAs) {
+    final seller? => sameSellerVisit(
+      seller,
+      justBought: widget.sameVisit,
+      now: DateTime.now(),
+    ),
+    null => false,
+  };
+
+  /// The id a new phone is saved under, made once: a second Save after a
+  /// save that was not confirmed is the same phone, not another one (R-118).
+  late final String _newId = 'sh-${DateTime.now().millisecondsSinceEpoch}';
   ValidationResult _result = const ValidationResult({}, {});
   bool _submitted = false;
 
@@ -1150,11 +1178,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         _sellerCustomerId = seller.sellerCustomerId;
         // What belongs to the visit comes only on the same visit. A later
         // one is bought today, and the seller signs and is checked again.
-        if (sameSellerVisit(
-          seller,
-          justBought: widget.sameVisit,
-          now: DateTime.now(),
-        )) {
+        if (_sameVisit) {
           _signature = seller.sellerSignature;
           _idVerified = seller.sellerIdVerified;
           _agreedAt = seller.agreementAcceptedAt;
@@ -1559,8 +1583,10 @@ class _PurchaseFormState extends State<PurchaseForm>
       batchId:
           widget.existing?.batchId ??
           switch (widget.sameSellerAs) {
-            final b? => b.inBatch ? b.batchId : b.id,
-            null => '',
+            // Only on the same visit: a later one is a declaration of its
+            // own (R-113).
+            final b? when _sameVisit => b.inBatch ? b.batchId : b.id,
+            _ => '',
           },
     );
   }
@@ -1772,10 +1798,12 @@ class _PurchaseFormState extends State<PurchaseForm>
     // on a phone in the shop is refused. Both IMEIs count (fix prompt 108,
     // B7; domain/inventory/imei_reuse.dart).
     if (device.imei.isEmpty && device.imei2.isEmpty) return base;
-    final box = imeiStillInShop(
-      device,
-      context.read<SecondHandRepository>().devices,
-    );
+    // The phone a Save that was not confirmed may already have stored is
+    // this one, not a clash (R-118).
+    final box = imeiStillInShop(device, [
+      for (final d in context.read<SecondHandRepository>().devices)
+        if (d.id != _newId) d,
+    ]);
     if (box == null || base.errors.containsKey(box)) return base;
     return ValidationResult({
       ...base.errors,
@@ -1966,15 +1994,16 @@ class _PurchaseFormState extends State<PurchaseForm>
     // a record that does not exist.
     // "Saving…" while it goes; a failure is said, and the form stays open
     // with everything still in it.
-    final newId = 'sh-${DateTime.now().millisecondsSinceEpoch}';
+    final newId = _newId;
     // The first phone of a batch names it.
     if (another && device.id == 'new' && !device.inBatch) {
       device = device.copyWith(batchId: newId);
     }
     final earlier = widget.sameSellerAs;
     final stored = await guardSave(context, () async {
-      // The phone this one was added to joins the batch too, if it was alone.
-      if (earlier != null && !earlier.inBatch) {
+      // The phone this one was added to joins the batch too, if it was
+      // alone; only on the same visit (R-113).
+      if (earlier != null && _sameVisit && !earlier.inBatch) {
         await repo.save(earlier.copyWith(batchId: earlier.id), opened: earlier);
       }
       return repo.save(
@@ -3191,7 +3220,11 @@ class _PurchaseFormState extends State<PurchaseForm>
                     : seller.sellerName,
               ),
             ),
-            subtitle: Text(context.l10n.buyAnotherSameSeller),
+            // "One declaration for all" only when it is: a later visit
+            // signs a declaration of its own (R-113).
+            subtitle: _sameVisit
+                ? Text(context.l10n.buyAnotherSameSeller)
+                : null,
           ),
         ),
       if (_asksCameIn && _cameInStep == _kPhone) _cameInQuestion(errors),
@@ -3511,6 +3544,8 @@ class _PurchaseFormState extends State<PurchaseForm>
         .where(
           (d) =>
               d.id != widget.existing?.id &&
+              // Nor this phone, stored by a Save not confirmed (R-118).
+              d.id != _newId &&
               normalizePhone(d.sellerPhone) == number,
         )
         .length;

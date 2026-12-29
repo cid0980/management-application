@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fm_shop/app/auth_state.dart' show Role;
+import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/domain/common/dates.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/inventory/purchase_draft.dart';
@@ -12,7 +15,16 @@ import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/ui/widgets/signature_pad.dart';
 
 import 'purchase_form_test.dart'
-    show pumpForm, fill, fillValid, pickSeller, sign, step, tapKey;
+    show
+        pumpForm,
+        fill,
+        fillValid,
+        payInFull,
+        pickSeller,
+        sign,
+        step,
+        tapKey,
+        tapText;
 
 /// The Buy phone form's fixes from the bug review of 2026-12-23 (#25 to #37),
 /// driven as staff drive it. What the form did is read from the draft it
@@ -44,6 +56,25 @@ final _repairDraft = draftKey('second_hand', id: 'repair-so-9');
 
 Future<FormDraft> _onlyPurchaseDraft(InMemoryDraftStore drafts) async =>
     (await drafts.list(kPurchaseDraftPrefix)).single;
+
+/// Stores the phone, but the first save is never confirmed, as on a slow
+/// line: the form stays open with everything in it.
+class _FirstSaveNotConfirmed extends InMemorySecondHandStore {
+  _FirstSaveNotConfirmed() : super(seed: const []);
+
+  int saves = 0;
+
+  @override
+  Future<SecondHandDevice> save(
+    SecondHandDevice device, {
+    SecondHandDevice? opened,
+  }) async {
+    saves++;
+    final stored = await super.save(device, opened: opened);
+    if (saves == 1) throw TimeoutException('not confirmed');
+    return stored;
+  }
+}
 
 void main() {
   setUp(() => SignatureField.debugSigner = (_) async => _signedPng);
@@ -110,6 +141,46 @@ void main() {
       expect(draft.values['agreementAcceptedAt'], isNotEmpty);
       final day = DateTime.parse('${draft.values['purchasedAt']}');
       expect(isSameDay(day, DateTime(2026, 10, 2)), isTrue);
+    });
+
+    const oneDeclaration =
+        'Seller, ID and signature carried over: one declaration for all';
+
+    testWidgets('R-113: a later visit never says "one declaration for all", '
+        'and the phone and the earlier one stay out of a batch', (
+      tester,
+    ) async {
+      final store = await pumpForm(
+        tester,
+        seed: [earlier],
+        home: PurchaseForm(sameSellerAs: earlier),
+      );
+      expect(find.byKey(const Key('purchase-batch-banner')), findsOneWidget);
+      expect(find.text(oneDeclaration), findsNothing);
+      await tapKey(tester, 'intake-works');
+      await fill(tester, 'brand', 'Vivo');
+      await fill(tester, 'model', 'Y21');
+      await fill(tester, 'ram', '4GB');
+      await fill(tester, 'rom', '64GB');
+      await fill(tester, 'imei', '356938035643809');
+      await fill(tester, 'purchasePrice', '3000');
+      await fill(tester, 'askingPrice', '5000');
+      await payInFull(tester);
+      await tapKey(tester, 'photo-front');
+      await sign(tester);
+      await tapText(tester, 'Save');
+
+      expect(store.devices, hasLength(2));
+      expect(store.devices.map((d) => d.batchId).toSet(), {''});
+    });
+
+    testWidgets('R-113: the same visit still says it', (tester) async {
+      await pumpForm(
+        tester,
+        seed: [earlier],
+        home: PurchaseForm(sameSellerAs: earlier, sameVisit: true),
+      );
+      expect(find.text(oneDeclaration), findsOneWidget);
     });
   });
 
@@ -307,6 +378,25 @@ void main() {
     expect(await drafts.read(draftKey('second_hand', id: 'sh-1')), isNull);
   });
 
+  testWidgets('R-118: Save again after "Not confirmed" saves the same phone, '
+      'not a second one, and its IMEI is not a clash with itself', (
+    tester,
+  ) async {
+    final store = _FirstSaveNotConfirmed();
+    await pumpForm(tester, store: store);
+    await fillValid(tester);
+    await tapText(tester, 'Save');
+    expect(find.byKey(const Key('message-sheet')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('message-ok')));
+    await tester.pumpAndSettle();
+    expect(store.devices, hasLength(1));
+
+    await tapText(tester, 'Save');
+    expect(store.saves, 2);
+    expect(store.devices, hasLength(1));
+    expect(find.text('This IMEI is already on a phone in stock'), findsNothing);
+  });
+
   group('#37: the thank-you to the seller', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
     SecondHandDevice bought({required num price, required num paid}) =>
@@ -324,7 +414,7 @@ void main() {
       final text = thankYouPurchaseText(
         l10n,
         shop: 'FM',
-        phone: bought(price: 4000, paid: 4000),
+        phones: [bought(price: 4000, paid: 4000)],
       );
       expect(text, contains('₹4,000'));
     });
@@ -334,7 +424,7 @@ void main() {
       final text = thankYouPurchaseText(
         l10n,
         shop: 'FM',
-        phone: bought(price: 4000, paid: 0),
+        phones: [bought(price: 4000, paid: 0)],
       );
       expect(text, isNot(contains('₹0')));
       expect(text, contains('₹4,000'));
@@ -344,10 +434,31 @@ void main() {
       final text = thankYouPurchaseText(
         l10n,
         shop: 'FM',
-        phone: bought(price: 4000, paid: 1500),
+        phones: [bought(price: 4000, paid: 1500)],
       );
       expect(text, contains('₹1,500'));
       expect(text, contains('₹2,500'));
+    });
+
+    test('R-117: every phone of the visit is named, and the money is added '
+        'up', () {
+      final text = thankYouPurchaseText(
+        l10n,
+        shop: 'FM',
+        phones: [
+          bought(price: 4000, paid: 4000),
+          const SecondHandDevice(
+            id: 'q',
+            brand: 'Redmi',
+            model: 'Note 10',
+            purchasePrice: 3000,
+            sellerPayments: [SellerPayment(amount: 1000, method: 'Cash')],
+          ),
+        ],
+      );
+      expect(text, contains('Vivo Y21, Redmi Note 10'));
+      expect(text, contains('₹5,000'));
+      expect(text, contains('₹2,000'));
     });
   });
 }

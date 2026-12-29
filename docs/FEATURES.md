@@ -132,6 +132,9 @@ database cannot hide them yet (flow review F11).
 - Send a stock phone to repair. The repair's cost is added to the phone.
 - Take back a sold phone, with all or part of the money returned.
 - Mark a phone as sold elsewhere, with how it was paid.
+- Sold elsewhere by mistake: "Back on the shelf" in the phone's More puts it
+  in stock again (asked first; the same people who may mark it so). Not for a
+  phone sold on a bill: cancelling the bill brings that one back.
 - Buy a repair customer's phone into stock, after the repair is closed. The
   seller's ID is needed for this.
 

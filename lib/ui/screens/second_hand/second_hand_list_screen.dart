@@ -552,7 +552,9 @@ class _StockCard extends StatelessWidget {
                             runSpacing: 4,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              if (margins)
+                              // No price yet, no profit to show: it read as
+                              // a loss of the whole cost (R-116).
+                              if (margins && !device.needsPrice)
                                 ProfitPill(profit: costing.expectedProfit),
                               if (device.batteryHealth != null)
                                 _BatteryPill(percent: device.batteryHealth!),

@@ -201,6 +201,19 @@ void main() {
         expect(value.expectedProfit, 2900);
       },
     );
+
+    test('R-116: a phone still waiting for its price counts in what was '
+        'paid, not in the profit', () {
+      final value = stockValue([
+        _d('a', purchasePrice: 6000, askingPrice: 9000),
+        _d('b', purchasePrice: 5000, askingPrice: 0),
+      ]);
+      expect(value.count, 2);
+      expect(value.cost, 11000);
+      expect(value.pricedCost, 6000);
+      expect(value.asking, 9000);
+      expect(value.expectedProfit, 3000);
+    });
   });
 
   group('days in stock', () {

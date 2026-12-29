@@ -66,11 +66,23 @@ SignatureSaver firebaseSignatureSaver(
   try {
     await ref.putData(png, SettableMetadata(contentType: 'image/png'));
   } on FirebaseException catch (e) {
-    // The rules refuse a second write: another phone moved it first. It is
-    // there if its details can be read; if not, the refusal stands.
+    // The rules refuse a second write. Another phone may have moved this
+    // same signature first: then its address is this one's. But after
+    // Change seller the record has a new signature and the file there is
+    // the old seller's: its address would put the old signature back over
+    // the new one. Then the refusal stands, and the new signature stays on
+    // the record, where it shows and prints (R-119).
     if (e.code != 'unauthorized') rethrow;
-    await ref.getMetadata();
+    final stored = await ref.getData(kMaxSignatureBytes);
+    if (!sameSignatureStored(stored, png)) rethrow;
+    return 'fs://$path';
   }
   PhotoBytes.instance.remember('fs://$path', png);
   return 'fs://$path';
 };
+
+/// Whether the file already kept at a signature's address, [stored] (null
+/// when there was nothing to read), is the signature [png] being moved:
+/// only then may the record take that address (R-119).
+bool sameSignatureStored(Uint8List? stored, Uint8List png) =>
+    stored != null && listEquals(stored, png);

@@ -92,31 +92,47 @@ List<SecondHandDevice> sellableStock(Iterable<SecondHandDevice> all) => [
 
 /// Money tied up in stock on the shelf and on the bench, and what the shop
 /// stands to make on it. Sold devices are not stock and are not counted.
+///
+/// [cost] is every phone's. The profit is only over the phones that have a
+/// selling price: a phone still waiting for one counted its cost and no
+/// price, and showed as a loss it is not (R-116).
 class StockValue {
   const StockValue({
     required this.count,
     required this.cost,
     required this.asking,
+    required this.pricedCost,
   });
 
   final int count;
   final num cost;
   final num asking;
 
-  num get expectedProfit => asking - cost;
+  /// What the phones with a selling price cost.
+  final num pricedCost;
+
+  num get expectedProfit => asking - pricedCost;
 }
 
 StockValue stockValue(Iterable<SecondHandDevice> all) {
   var count = 0;
   num cost = 0;
+  num pricedCost = 0;
   num asking = 0;
   for (final d in all) {
     if (d.isSold) continue;
     count++;
     cost += d.costing.totalCost;
+    if (d.needsPrice) continue;
+    pricedCost += d.costing.totalCost;
     asking += d.costing.askingPrice;
   }
-  return StockValue(count: count, cost: cost, asking: asking);
+  return StockValue(
+    count: count,
+    cost: cost,
+    asking: asking,
+    pricedCost: pricedCost,
+  );
 }
 
 /// WHAT THIS MODEL WENT FOR BEFORE

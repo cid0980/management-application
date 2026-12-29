@@ -12,6 +12,7 @@ import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/inventory/stock_state.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_list_screen.dart';
+import 'package:fm_shop/ui/screens/second_hand/stock_badges.dart';
 
 /// Scrolling the tab into view first: the tab track scrolls sideways on a
 /// phone, so the later tabs are off-screen and a tap on one lands nowhere.
@@ -250,6 +251,38 @@ void main() {
     await tapTab(tester, 'In stock 1');
     expect(find.textContaining('Vivo'), findsWidgets);
     expect(find.text('Show'), findsOneWidget);
+  });
+
+  testWidgets('R-116: a phone waiting for its price shows no profit, and '
+      'the header profit is only over phones with a price', (tester) async {
+    final repo = InMemorySecondHandStore(
+      seed: const [
+        SecondHandDevice(
+          id: 'p',
+          brand: 'Vivo',
+          model: 'Y21',
+          purchasePrice: 6000,
+          askingPrice: 9000,
+        ),
+        SecondHandDevice(
+          id: 'w',
+          brand: 'Realme',
+          model: 'Narzo 50',
+          purchasePrice: 5000,
+        ),
+      ],
+    );
+    addTearDown(repo.dispose);
+    await pumpList(tester, repo);
+
+    // Paid for both; the profit is the priced phone's alone.
+    expect(find.textContaining('+₹3,000', findRichText: true), findsWidgets);
+    expect(find.textContaining('−₹2,000', findRichText: true), findsNothing);
+
+    await tester.tap(find.byKey(const Key('waiting-for-price')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('no-price-w')), findsOneWidget);
+    expect(find.byType(ProfitPill), findsNothing);
   });
 
   testWidgets('a phone slides to call or write: the seller while it is here, '

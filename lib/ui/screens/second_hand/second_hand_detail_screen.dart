@@ -645,7 +645,49 @@ class _Actions extends StatelessWidget {
             destructive: true,
             onTap: () => _markSold(context, repo),
           ),
+        // Sold elsewhere by mistake: back on the shelf, by the same people
+        // who may mark it so. Never for a phone that went out on a bill:
+        // cancelling that bill is what brings it back (R-114).
+        if (owner && _soldElsewhere(device))
+          MoreAction(
+            key: 'sold-elsewhere-undo',
+            icon: SolarIconsOutline.undoLeft,
+            label: l10n.backOnTheShelf,
+            destructive: true,
+            onTap: () => _backOnShelf(context, repo),
+          ),
       ],
+    );
+  }
+
+  /// Sold with "Sold elsewhere", not on a bill.
+  static bool _soldElsewhere(SecondHandDevice d) =>
+      d.isSold && d.soldWithoutBill && d.saleId.isEmpty;
+
+  /// Undoes "Sold elsewhere": asked first, then the sale comes off the
+  /// record and the phone is in stock again (R-114).
+  Future<void> _backOnShelf(
+    BuildContext context,
+    SecondHandRepository repo,
+  ) async {
+    if (!isShopAdmin(context, listen: false)) return;
+    final l10n = context.l10n;
+    final sure = await confirmSheet(
+      context,
+      title: l10n.backOnTheShelf,
+      body: device.title,
+      yes: l10n.backOnTheShelf,
+      no: l10n.cancel,
+      yesKey: const Key('sold-elsewhere-undo-yes'),
+    );
+    if (!sure || !context.mounted) return;
+    // The record as it is now: it may have changed since the page opened.
+    final now = repo.byId(device.id) ?? device;
+    if (!_soldElsewhere(now)) return;
+    await _run(
+      context,
+      () => repo.returnToStock(device.id, reason: 'sold elsewhere undone'),
+      l10n.backOnTheShelf,
     );
   }
 
