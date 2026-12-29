@@ -1,3 +1,4 @@
+- [Design guide](../../docs/DESIGN_GUIDE.md) — read before building or changing a screen: colours, sizes, shared pieces, behaviour; drawings in docs/design/README.md
 - [HANDOFF 29 Dec — READ FIRST](handoff-2026-12-29.md) — two people work here at once: what the Mac side did, which notes are old, what is open
 - [UI: keep behaviour](ui-keep-behaviour.md) — when building UI, never change how an existing function works; ask first
 - [handoff-2026-11-27](handoff-2026-11-27.md) — READ FIRST with 11-26: what 27 Nov built (#82-#86), what is still not done
