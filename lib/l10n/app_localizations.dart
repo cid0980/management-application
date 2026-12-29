@@ -20382,6 +20382,12 @@ abstract class AppLocalizations {
   /// Assistant
   ///
   /// In en, this message translates to:
+  /// **'1 more customer owes {amount}.'**
+  String asstOwesMoreOne(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
   /// **'You still owe {who} {amount} for the {what}.'**
   String asstSellerOne(String who, String amount, String what);
 
@@ -20396,6 +20402,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You owe {count} more sellers {amount} in all.'**
   String asstSellersMore(String count, String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You owe 1 more seller {amount}.'**
+  String asstSellersMoreOne(String amount);
 
   /// Assistant
   ///

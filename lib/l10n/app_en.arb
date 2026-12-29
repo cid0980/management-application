@@ -13804,6 +13804,15 @@
       }
     }
   },
+  "asstOwesMoreOne": "1 more customer owes {amount}.",
+  "@asstOwesMoreOne": {
+    "description": "Assistant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "asstSellerOne": "You still owe {who} {amount} for the {what}.",
   "@asstSellerOne": {
     "description": "Assistant",
@@ -13841,6 +13850,15 @@
       "count": {
         "type": "String"
       },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "asstSellersMoreOne": "You owe 1 more seller {amount}.",
+  "@asstSellersMoreOne": {
+    "description": "Assistant",
+    "placeholders": {
       "amount": {
         "type": "String"
       }

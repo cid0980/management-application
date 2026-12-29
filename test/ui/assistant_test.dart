@@ -357,6 +357,40 @@ void main() {
     );
   });
 
+  test('one more customer or seller is said in the singular (R-127)', () {
+    final en = AppLocalizationsEn();
+    String say(Need need, int count) => plainSentence(
+      sentenceOf(
+        en,
+        ShopMessage(
+          key: 'k',
+          need: need,
+          rank: 0,
+          act: NextAct.open,
+          count: count,
+          amount: 500,
+        ),
+      ),
+    );
+    expect(say(Need.moreCustomersOwe, 1), '1 more customer owes ₹500.');
+    expect(
+      say(Need.moreCustomersOwe, 2),
+      '2 more customers owe ₹500 in all.',
+    );
+    expect(say(Need.moreSellersOwed, 1), 'You owe 1 more seller ₹500.');
+    expect(
+      say(Need.moreSellersOwed, 2),
+      'You owe 2 more sellers ₹500 in all.',
+    );
+    for (final l10n in <AppLocalizations>[
+      AppLocalizationsTa(),
+      AppLocalizationsHi(),
+    ]) {
+      expect(l10n.asstOwesMoreOne('₹500'), contains('₹500'));
+      expect(l10n.asstSellersMoreOne('₹500'), contains('₹500'));
+    }
+  });
+
   test('pay that the advances already cover: no amount and Open, not Pay '
       '(R-124)', () {
     final en = AppLocalizationsEn();

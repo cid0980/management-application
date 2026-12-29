@@ -12097,6 +12097,11 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String asstOwesMoreOne(String amount) {
+    return 'இன்னும் 1 வாடிக்கையாளர் $amount தர வேண்டும்.';
+  }
+
+  @override
   String asstSellerOne(String who, String amount, String what) {
     return '$what-க்காக $who அவர்களுக்கு இன்னும் $amount தர வேண்டும்.';
   }
@@ -12109,6 +12114,11 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String asstSellersMore(String count, String amount) {
     return 'இன்னும் $count விற்றவர்களுக்கு மொத்தம் $amount தர வேண்டும்.';
+  }
+
+  @override
+  String asstSellersMoreOne(String amount) {
+    return 'இன்னும் 1 விற்றவருக்கு $amount தர வேண்டும்.';
   }
 
   @override

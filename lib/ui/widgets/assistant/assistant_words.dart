@@ -78,12 +78,18 @@ List<Part> sentenceOf(
       m.days >= 2
           ? l10n.asstOwesDays(_who, money, '${m.days}')
           : l10n.asstOwes(_who, money),
-    Need.moreCustomersOwe => l10n.asstOwesMore(count, money),
+    Need.moreCustomersOwe =>
+      m.count == 1
+          ? l10n.asstOwesMoreOne(money)
+          : l10n.asstOwesMore(count, money),
     Need.sellerOwed =>
       m.what != null
           ? l10n.asstSellerOne(_who, money, _what)
           : l10n.asstSellerMany(_who, money, count),
-    Need.moreSellersOwed => l10n.asstSellersMore(count, money),
+    Need.moreSellersOwed =>
+      m.count == 1
+          ? l10n.asstSellersMoreOne(money)
+          : l10n.asstSellersMore(count, money),
     Need.labourOwed => l10n.asstLabour(_who, money),
     Need.supplierOwed => l10n.asstSupplier(_who, money),
     Need.payDue => () {
