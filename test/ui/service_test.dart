@@ -110,9 +110,13 @@ class _WindowedJobs extends InMemoryServiceStore {
     String? customerId,
     String? phone,
     String? number,
+    String? imei,
   }) async => [
     for (final o in far)
-      if (o.customerPhone == phone || o.orderNumber == number) o,
+      if (o.customerPhone == phone ||
+          o.orderNumber == number ||
+          (imei != null && imei.isNotEmpty && o.imei == imei))
+        o,
   ];
 }
 
@@ -2504,6 +2508,37 @@ void main() {
           completedAt: now.subtract(const Duration(days: 3)),
         ),
       ],
+    );
+    await openNewRepair(tester);
+    expect(find.byKey(const Key('warranty-hit')), findsNothing);
+    await reveal(tester, find.byKey(const Key('service-imei')));
+    await tester.enterText(
+      find.byKey(const Key('service-imei')),
+      '356789012345678',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('warranty-hit')), findsOneWidget);
+    expect(find.textContaining('SO-OLD'), findsOneWidget);
+  });
+
+  testWidgets('a phone back under a warranty longer than the list keeps is '
+      'still flagged at intake (R-108)', (tester) async {
+    final now = DateTime.now();
+    await pumpService(
+      tester,
+      const ServiceListScreen(),
+      // Handed back 120 days ago with 180 days' warranty: only the server
+      // has it now.
+      store: _WindowedJobs([
+        ServiceOrder(
+          id: 'old',
+          orderNumber: 'SO-OLD',
+          imei: '356789012345678',
+          status: 'Completed',
+          warrantyDays: 180,
+          completedAt: now.subtract(const Duration(days: 120)),
+        ),
+      ]),
     );
     await openNewRepair(tester);
     expect(find.byKey(const Key('warranty-hit')), findsNothing);

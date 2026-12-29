@@ -50,11 +50,14 @@ abstract class ServiceRepository extends ChangeNotifier {
   Future<ServiceOrder?> fetchById(String id);
 
   /// Jobs outside the live list, from the server: a customer's (by id or
-  /// number), or one job number. Already-loaded jobs may come back too.
+  /// number), one job number, or one phone's (by [imei], its digits: a
+  /// warranty claim can come back months later, R-108). Already-loaded jobs
+  /// may come back too.
   Future<List<ServiceOrder>> fetchOlder({
     String? customerId,
     String? phone,
     String? number,
+    String? imei,
   });
 
   /// Jobs handed back between [from] and [to], for a report over an older
@@ -353,17 +356,22 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String? customerId,
     String? phone,
     String? number,
-  }) async => [
-    for (final o in _orders)
-      if ((customerId != null &&
-              customerId.isNotEmpty &&
-              o.customerId == customerId) ||
-          (phone != null &&
-              phone.isNotEmpty &&
-              normalizePhone(o.customerPhone) == normalizePhone(phone)) ||
-          (number != null && number.isNotEmpty && o.orderNumber == number))
-        o,
-  ];
+    String? imei,
+  }) async {
+    final digits = (imei ?? '').replaceAll(RegExp(r'\D'), '');
+    return [
+      for (final o in _orders)
+        if ((customerId != null &&
+                customerId.isNotEmpty &&
+                o.customerId == customerId) ||
+            (phone != null &&
+                phone.isNotEmpty &&
+                normalizePhone(o.customerPhone) == normalizePhone(phone)) ||
+            (number != null && number.isNotEmpty && o.orderNumber == number) ||
+            (digits.isNotEmpty && o.imei == digits))
+          o,
+    ];
+  }
 
   @override
   Future<List<ServiceOrder>> fetchOutsideLabourJobs() async => [

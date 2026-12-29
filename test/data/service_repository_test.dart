@@ -441,6 +441,19 @@ void main() {
     });
   });
 
+  test('older jobs are found by the phone\'s IMEI too, typed with spaces '
+      '(R-108)', () async {
+    final store = _store(
+      seed: [
+        _o('a').copyWith(imei: '356789012345678'),
+        _o('b').copyWith(imei: '861234509876544'),
+      ],
+    );
+    final found = await store.fetchOlder(imei: '35678 90123 45678');
+    expect(found.map((o) => o.id), ['a']);
+    expect(await store.fetchOlder(imei: ''), isEmpty);
+  });
+
   group('a part is taken off by what it is, not where it sits (R-110)', () {
     final battery = PartUse(
       productId: 'p1',

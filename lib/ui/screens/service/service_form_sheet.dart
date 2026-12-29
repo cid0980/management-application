@@ -362,6 +362,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   List<ServiceOrder> _older = const [];
   String _olderFor = '';
 
+  /// Earlier jobs on this phone's IMEI past the loaded window, read once
+  /// per IMEI (R-108): a warranty claim can come back after the 90 days the
+  /// list keeps, and was charged again.
+  List<ServiceOrder> _byImei = const [];
+  String _byImeiFor = '';
+
   bool _measured(String key) => switch (_laptopRead[key]) {
     final v? => sameReading(key, _c[key]!.text, v),
     null => false,
@@ -1303,7 +1309,39 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     setState(() => _result = _check(_asOrder()));
     _saveDraft();
     _readOlder();
+    _readByImei();
   }
+
+  /// The jobs on this IMEI past the loaded window, once per IMEI of 14 or
+  /// more digits, for the warranty check. An edit too: its 0 estimate is
+  /// allowed only on a warranty return.
+  void _readByImei() {
+    final digits = _c['imei']!.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 14 || digits == _byImeiFor) return;
+    _byImeiFor = digits;
+    final ServiceRepository repo;
+    try {
+      repo = context.read<ServiceRepository>();
+    } on ProviderNotFoundException {
+      return;
+    }
+    repo
+        .fetchOlder(imei: digits)
+        .then((found) {
+          if (!mounted || _byImeiFor != digits) return;
+          setState(() => _byImei = found);
+        })
+        // Only the loaded ones then: the form goes on as before.
+        .catchError((Object _) {});
+  }
+
+  /// Where a warranty is looked for: the loaded jobs, and the older ones
+  /// read for this number and this IMEI.
+  List<ServiceOrder> _warrantyJobs(Iterable<ServiceOrder> live) => [
+    ...live,
+    ..._older,
+    ..._byImei,
+  ];
 
   /// A new job's earlier repairs past the loaded window, once per number.
   void _readOlder() {
@@ -1473,7 +1511,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   bool _warrantyReturn(ServiceOrder order) {
     try {
-      return isWarrantyReturn(order, context.read<ServiceRepository>().orders);
+      return isWarrantyReturn(
+        order,
+        _warrantyJobs(context.read<ServiceRepository>().orders),
+      );
     } on ProviderNotFoundException {
       return false;
     }
@@ -2005,7 +2046,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             Builder(
               builder: (context) {
                 final hit = warrantyMatch(
-                  context.read<ServiceRepository>().orders,
+                  _warrantyJobs(context.read<ServiceRepository>().orders),
                   _c['imei']!.text,
                   now: DateTime.now(),
                   excludeId: widget.existing?.id,

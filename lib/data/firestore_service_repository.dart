@@ -184,7 +184,10 @@ class FirestoreServiceStore extends ChangeNotifier
     String? customerId,
     String? phone,
     String? number,
+    String? imei,
   }) async {
+    // A job's IMEI is kept as its digits (ServiceOrder.fromMap).
+    final digits = (imei ?? '').replaceAll(RegExp(r'\D'), '');
     final queries = [
       if (customerId != null && customerId.isNotEmpty)
         scope.serviceOrders.where('customerId', isEqualTo: customerId),
@@ -195,6 +198,8 @@ class FirestoreServiceStore extends ChangeNotifier
         ),
       if (number != null && number.isNotEmpty)
         scope.serviceOrders.where('orderNumber', isEqualTo: number.trim()),
+      if (digits.isNotEmpty)
+        scope.serviceOrders.where('imei', isEqualTo: digits),
     ];
     final results = [for (final q in queries) (await q.get()).docs];
     return [
