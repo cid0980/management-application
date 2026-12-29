@@ -86,7 +86,7 @@ Inter everywhere, set once in `app_theme.dart`. Never set another font.
 | Foot of a details page | `StepBar`: one main button and More | `more_sheet.dart` |
 | Top of a details page | `DetailHero`, `FoldRow` | `detail_layout.dart` |
 | A form from the bottom | `InputSheet`, `PickSheet` | `input_sheet.dart` |
-| Extra boxes of a form | a small form on top: `showInputSheet(askBeforeClose: true)` with `AskBeforeClose` (see `_SmallForm` in `second_hand_form_sheet.dart`) | `input_sheet.dart` |
+| Extra boxes of a form | a small form on top: `showInputSheet(askBeforeClose: true)` with `SmallForm`, and `SmallFormLine` for the line left on the page (`SplitForm`, `LockCodeForm`, `AddressForm` are ready) | `small_form.dart` |
 | A form in steps | `FormSheetHeader`, `FormStepBar`, `FormFooter` | `form_steps.dart` |
 | Help | `HelpButton` | `field_help.dart` |
 | A line that does not stop a save | `PlainNotes` | `plain_notes.dart` |

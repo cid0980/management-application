@@ -2,6 +2,7 @@ import '../../../domain/shops/permissions.dart';
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/pay_row.dart' show kSplitWay;
+import '../../widgets/small_form.dart';
 import '../../widgets/record_label.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/cost_check.dart';
@@ -1572,13 +1573,26 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// Split: how much in cash and how much by UPI, in a small form over this
   /// one. Split is picked only when it is filled (owner, 2026-12-29).
   Future<void> _editSplit() async {
+    final price = asAmount(_c['purchasePrice']!.text);
     final typed = await showInputSheet<({String cash, String upi})>(
       context: context,
       askBeforeClose: true,
-      builder: (_) => _SplitSheet(
-        price: asAmount(_c['purchasePrice']!.text),
+      builder: (_) => SplitForm(
+        keyPrefix: 'purchase',
+        price: price,
         cash: _c['splitCash']!.text,
         upi: _c['splitUpi']!.text,
+        subtitle: price > 0
+            ? '${context.l10n.paidToSeller}: ${rupees(price)}'
+            : null,
+        summary: price <= 0
+            ? null
+            : (total) => (
+                words: price > total
+                    ? context.l10n.balanceToSeller(rupees(price - total))
+                    : context.l10n.splitAllPaid(rupees(total)),
+                waiting: price > total,
+              ),
       ),
     );
     if (typed == null || !mounted) return;
@@ -2787,7 +2801,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         if (_scannedIdText.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: _SmallFormLine(
+            child: SmallFormLine(
               key: const Key('purchase-seller-id-details'),
               title: context.l10n.idDetailsTitle,
               value: _scannedIdText.trim().replaceAll(
@@ -2872,7 +2886,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (!hasNumber) _c['sellerAltPhone']!.text.trim(),
       if (!hasAddress) _c['sellerAddress']!.text.trim(),
     ].where((v) => v.isNotEmpty).join(' · ');
-    return _SmallFormLine(
+    return SmallFormLine(
       key: const Key('purchase-seller-more'),
       title: l10n.wizMoreDetails,
       value: given.isEmpty ? l10n.sellerMoreHint : given,
@@ -3926,7 +3940,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             ),
           if (_split) ...[
             const SizedBox(height: 10),
-            _SmallFormLine(
+            SmallFormLine(
               key: const Key('purchase-split'),
               title: shopValue(context, kSplitWay),
               value: [
@@ -4977,7 +4991,10 @@ class _PurchaseFormState extends State<PurchaseForm>
     final code = await showInputSheet<String>(
       context: context,
       askBeforeClose: true,
-      builder: (_) => _LockCodeSheet(
+      builder: (_) => LockCodeForm(
+        keyPrefix: 'purchase',
+        subtitle: context.l10n.lockMayStayEmpty,
+        help: context.l10n.buyLockCodeHelp,
         type: type,
         // Another kind of lock: the code typed for the old one goes.
         code: type == _lockType ? _c['lockValue']!.text : '',
@@ -5054,7 +5071,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           ],
         )
       else if (_lockType != kScreenLockNone)
-        _SmallFormLine(
+        SmallFormLine(
           key: const Key('purchase-lock-code'),
           title: context.l10n.code,
           value: _c['lockValue']!.text.trim().isEmpty
@@ -5462,303 +5479,6 @@ class _SellerCard extends StatelessWidget {
   }
 }
 
-/// A LINE THAT OPENS A SMALL FORM OVER THIS ONE (owner, 2026-12-29: "every
-/// subform"). It says what is in it; the word at its end is Add or Edit.
-class _SmallFormLine extends StatelessWidget {
-  const _SmallFormLine({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.action,
-    required this.onTap,
-    this.error,
-  });
-
-  final String title;
-  final String value;
-  final String action;
-  final VoidCallback onTap;
-
-  /// Something typed in the small form is wrong: said here, where it shows.
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Semantics(
-        container: true,
-        button: true,
-        child: Material(
-          color: AppTheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(
-              color: error == null
-                  ? context.look.line
-                  : Theme.of(context).colorScheme.error,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: context.look.ink,
-                          ),
-                        ),
-                        if (value.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            value,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: context.look.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    action,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: context.look.accentInk,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-      if (error case final e?) _ErrorText(e),
-    ],
-  );
-}
-
-/// The shape of every small form: the word that was tapped, a line under it,
-/// the boxes, Cancel and Done. ×, Back and a tap outside ask first when
-/// something was typed; Cancel changes nothing.
-class _SmallForm extends StatelessWidget {
-  const _SmallForm({
-    required this.title,
-    required this.typed,
-    required this.doneKey,
-    required this.onDone,
-    required this.children,
-    this.subtitle,
-  });
-
-  final String title;
-  final String? subtitle;
-  final bool Function() typed;
-  final Key doneKey;
-  final VoidCallback onDone;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => AskBeforeClose(
-    typed: typed,
-    child: InputSheet(
-      title: Text(title),
-      subtitle: subtitle,
-      closable: true,
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-      actions: [
-        TextButton(
-          key: const Key('small-form-cancel'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.l10n.cancel),
-        ),
-        FilledButton(
-          key: doneKey,
-          onPressed: onDone,
-          child: Text(context.l10n.done),
-        ),
-      ],
-    ),
-  );
-}
-
-/// SPLIT: how much in cash, how much by UPI.
-class _SplitSheet extends StatefulWidget {
-  const _SplitSheet({
-    required this.price,
-    required this.cash,
-    required this.upi,
-  });
-
-  final num price;
-  final String cash;
-  final String upi;
-
-  @override
-  State<_SplitSheet> createState() => _SplitSheetState();
-}
-
-class _SplitSheetState extends State<_SplitSheet> {
-  late final _cash = TextEditingController(text: widget.cash);
-  late final _upi = TextEditingController(text: widget.upi);
-  bool _tried = false;
-
-  @override
-  void dispose() {
-    _cash.dispose();
-    _upi.dispose();
-    super.dispose();
-  }
-
-  num get _total => asAmount(_cash.text) + asAmount(_upi.text);
-
-  /// The form's own two rules, said here where the boxes are.
-  String? get _wrong => widget.price > 0 && _total > widget.price
-      ? 'Paid now cannot be more than the price'
-      : _tried && _total <= 0
-      ? 'Say how much was paid each way'
-      : null;
-
-  void _done() {
-    setState(() => _tried = true);
-    if (_wrong != null) return;
-    Navigator.of(context).pop((cash: _cash.text.trim(), upi: _upi.text.trim()));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final left = widget.price - _total;
-    Widget box(String field, String way, TextEditingController c) => Expanded(
-      child: TextField(
-        key: Key('purchase-$field'),
-        controller: c,
-        autofocus: field == 'splitCash',
-        textInputAction: field == 'splitCash'
-            ? TextInputAction.next
-            : TextInputAction.done,
-        keyboardType: TextInputType.number,
-        inputFormatters: inputRuleFor(field),
-        onChanged: (_) => setState(() {}),
-        style: Theme.of(context).textTheme.headlineSmall
-            ?.copyWith(fontWeight: FontWeight.w800),
-        decoration: InputDecoration(
-          label: FieldLabel(shopValue(context, way)),
-          floatingLabelBehavior: FloatingLabelBehavior.always,
-          prefixText: '₹ ',
-        ),
-      ),
-    );
-    return _SmallForm(
-      title: shopValue(context, kSplitWay),
-      subtitle: widget.price > 0
-          ? '${l10n.paidToSeller}: ${rupees(widget.price)}'
-          : null,
-      typed: () => _cash.text != widget.cash || _upi.text != widget.upi,
-      doneKey: const Key('split-done'),
-      onDone: _done,
-      children: [
-        const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            box('splitCash', 'Cash', _cash),
-            const SizedBox(width: 10),
-            box('splitUpi', 'UPI', _upi),
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (_wrong case final wrong?)
-          _ErrorText(ruleText(context, wrong))
-        else if (widget.price > 0 && _total > 0)
-          Text(
-            left > 0
-                ? l10n.balanceToSeller(rupees(left))
-                : l10n.splitAllPaid(rupees(_total)),
-            key: const Key('split-left'),
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
-              color: left > 0
-                  ? context.shopColors.wait
-                  : context.shopColors.good,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// THE CODE OF THE PHONE'S LOCK, a PIN or a password.
-class _LockCodeSheet extends StatefulWidget {
-  const _LockCodeSheet({required this.type, required this.code});
-
-  /// One of [kScreenLocks].
-  final String type;
-  final String code;
-
-  @override
-  State<_LockCodeSheet> createState() => _LockCodeSheetState();
-}
-
-class _LockCodeSheetState extends State<_LockCodeSheet> {
-  late final _code = TextEditingController(text: widget.code);
-
-  @override
-  void dispose() {
-    _code.dispose();
-    super.dispose();
-  }
-
-  void _done() => Navigator.of(context).pop(_code.text.trim());
-
-  @override
-  Widget build(BuildContext context) => _SmallForm(
-    title: shopValue(context, widget.type),
-    subtitle: context.l10n.lockMayStayEmpty,
-    typed: () => _code.text != widget.code,
-    doneKey: const Key('lock-done'),
-    onDone: _done,
-    children: [
-      HelpAbove(
-        title: context.l10n.code,
-        body: context.l10n.buyLockCodeHelp,
-        child: TextField(
-          key: const Key('purchase-lockValue'),
-          controller: _code,
-          autofocus: true,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _done(),
-          keyboardType: widget.type == 'PIN'
-              ? TextInputType.number
-              : keyboardFor('lockValue'),
-          textCapitalization: capitalizationFor('lockValue'),
-          inputFormatters: inputRuleFor('lockValue'),
-          decoration: InputDecoration(label: FieldLabel(context.l10n.code)),
-        ),
-      ),
-    ],
-  );
-}
-
 /// THE SELLER'S SECOND NUMBER AND ADDRESS.
 class _SellerMoreSheet extends StatefulWidget {
   const _SellerMoreSheet({
@@ -5818,7 +5538,7 @@ class _SellerMoreSheetState extends State<_SellerMoreSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return _SmallForm(
+    return SmallForm(
       title: l10n.wizMoreDetails,
       subtitle: widget.who.isEmpty ? null : widget.who,
       typed: () =>
@@ -5904,7 +5624,7 @@ class _IdDetailsSheetState extends State<_IdDetailsSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => _SmallForm(
+  Widget build(BuildContext context) => SmallForm(
     title: context.l10n.idDetailsTitle,
     subtitle: context.l10n.idDetailsFix,
     typed: () => _joined != _before,
