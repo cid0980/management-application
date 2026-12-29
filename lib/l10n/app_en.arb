@@ -15036,5 +15036,6 @@
   "thankYouSaleOwed": "Thank you for shopping at {shop}! Bill {invoice}: {amount}. Still to pay: {owed}. We are happy to help any time.",
   "@thankYouSaleOwed": {"placeholders": {"shop": {"type": "String"}, "invoice": {"type": "String"}, "amount": {"type": "String"}, "owed": {"type": "String"}}},
   "goToHome": "Go to Home",
-  "partUndoFailed": "Could not undo. Take it off from More > Take a part off."
+  "partUndoFailed": "Could not undo. Take it off from More > Take a part off.",
+  "repairOnKeptBill": "On a kept bill, not finished"
 }

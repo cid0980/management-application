@@ -107,7 +107,7 @@ owner already asked for the fix.
 - **R-144, split with no internet:** a split that clears a balance with no internet keeps the first part (on the phone) and refuses the second with the usual "needs internet" message. Same rule as one payment. Harm: confusing.
 - **R-145, Outside labour Pay all:** still asks the way in its own pick list and pays every job in full; it has no Split. Harm: looks only.
 - **R-146, enquiry push:** `functions/matches.js` now opens the enquiry with the phone that came in. Closed-app pushes need `firebase deploy --only functions --project fm-shop-dev-71842` (already waiting for flow review 25).
-- **R-147, a repair on a kept bill:** a repair on a bill that was only kept (Save draft) is not said anywhere before Complete: Make the bill on the repair page and the New sale Repair picker check only finished bills and bills waiting for internet. A second bill can be built for it; its Complete is refused, so nobody is charged twice, but staff learn it only at Complete. Harm: lost work.
+- **R-147, a repair on a kept bill:** a repair on a bill that was only kept was not said anywhere before Complete, so a second bill could be built for it and then refused. **Fixed 30 December 2026:** Make the bill on the repair opens the kept bill, and New sale's repair list says "On a kept bill, not finished" (it can still be picked). Tested in `test/ui/service_test.dart`.
 
 ## Open
 

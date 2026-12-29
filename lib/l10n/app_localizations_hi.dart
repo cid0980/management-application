@@ -13639,4 +13639,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get partUndoFailed => 'वापस नहीं हो सका। और > पुर्ज़ा हटाएँ से हटाएँ।';
+
+  @override
+  String get repairOnKeptBill => 'रखे हुए बिल पर है, अभी पूरा नहीं';
 }

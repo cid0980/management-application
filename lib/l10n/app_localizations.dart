@@ -23214,6 +23214,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not undo. Take it off from More > Take a part off.'**
   String get partUndoFailed;
+
+  /// No description provided for @repairOnKeptBill.
+  ///
+  /// In en, this message translates to:
+  /// **'On a kept bill, not finished'**
+  String get repairOnKeptBill;
 }
 
 class _AppLocalizationsDelegate

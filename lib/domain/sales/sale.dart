@@ -403,6 +403,10 @@ class Sale {
       if (i.movesStock) i,
   ];
 
+  /// How many things are on the bill: a line of 2 covers is 2. The one count
+  /// every page shows as "items".
+  int get pieces => items.fold<int>(0, (t, i) => t + i.effectiveQuantity);
+
   String get title => invoiceNumber.isEmpty ? 'Draft bill' : invoiceNumber;
 
   /// What was sold, for the big line under the invoice number — so the

@@ -425,9 +425,12 @@ class _HandOverPageState extends State<HandOverPage>
     final more = _addVisit
         ? [for (final o in _visitReady(job, repo)) o.id]
         : const <String>[];
+    final kept = keptBillWith(context.read<SalesRepository>().sales, job.id);
     final bill = await openSaleSheet(
       context,
-      initialItems: [repairSaleLine(job)],
+      // Kept earlier with this repair on it: that bill goes on (R-147).
+      existing: kept,
+      initialItems: [if (kept == null) repairSaleLine(job)],
       initialPhone: job.customerPhone,
       initialName: job.customerName,
       visitRepairs: more,

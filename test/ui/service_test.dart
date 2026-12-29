@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:fm_shop/domain/sales/sale.dart' show Collection;
+import 'package:fm_shop/domain/sales/sale.dart' show Collection, Sale;
+import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/domain/service/next_step.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -91,6 +92,9 @@ ServiceOrder _o(
 );
 
 late InMemoryCustomerStore lastBook;
+
+/// The bills of the last [pumpService].
+late InMemorySalesStore lastSales;
 
 /// A shop whose list holds only recent jobs (as on the phone); [far] are
 /// older ones only the server has, found by phone or job number.
@@ -187,6 +191,7 @@ Future<InMemoryServiceStore> pumpService(
     customers: customers,
   );
   addTearDown(sales.dispose);
+  lastSales = sales;
 
   await tester.pumpWidget(
     MultiProvider(
@@ -1467,6 +1472,39 @@ void main() {
       expect(store.byId('a')!.outsideCostNone, isTrue);
       expect(store.byId('a')!.rawCostNone, isTrue);
       expect(find.byType(SaleForm), findsOneWidget);
+    });
+
+    testWidgets('a repair on a kept bill: Make the bill opens that bill, no '
+        'second one (R-147)', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Ready', finalPrice: 1800)],
+      );
+      await lastSales.saveDraft(
+        const Sale(
+          id: 'kept',
+          customerName: 'Ramesh K',
+          customerPhone: '9876543210',
+          items: [
+            SaleItem(
+              description: 'Repair SO-20260304-001',
+              unitPrice: 1800,
+              source: LineSource.repair,
+              recordId: 'a',
+            ),
+          ],
+        ),
+      );
+      await openHandOver(tester);
+      await toCosts(tester);
+      await reveal(tester, find.byKey(const Key('handover-outside-none')));
+      await tester.tap(find.byKey(const Key('handover-outside-none')));
+      await tester.pumpAndSettle();
+      await pressConfirm(tester);
+      final form = tester.widget<SaleForm>(find.byType(SaleForm));
+      expect(form.existing?.id, 'kept');
+      expect(form.initialItems, isEmpty);
     });
 
     group('a visit with more phones Ready (flow review 15)', () {

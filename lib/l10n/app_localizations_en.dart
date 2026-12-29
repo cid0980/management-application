@@ -13900,4 +13900,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get partUndoFailed =>
       'Could not undo. Take it off from More > Take a part off.';
+
+  @override
+  String get repairOnKeptBill => 'On a kept bill, not finished';
 }

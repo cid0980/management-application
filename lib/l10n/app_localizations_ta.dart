@@ -13863,4 +13863,7 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get partUndoFailed =>
       'திரும்பப் பெற முடியவில்லை. மேலும் > பாகத்தை நீக்கு மூலம் எடுக்கவும்.';
+
+  @override
+  String get repairOnKeptBill => 'வைத்த பில்லில் உள்ளது, இன்னும் முடியவில்லை';
 }

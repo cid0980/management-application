@@ -954,13 +954,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       // starts on the shop's usual way to pay when the owner set one (never
       // Split or Finance); the amount box still starts empty.
       _startOnUsualWay();
-      // The visit's other phones picked on the hand-over page, once the
-      // bill is on screen (flow review 15).
-      if (widget.visitRepairs.isNotEmpty) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _addVisitRepairs();
-        });
-      }
+    }
+    // The visit's other phones picked on the hand-over page, once the bill
+    // is on screen (flow review 15): a bill kept earlier too (R-147).
+    if (widget.visitRepairs.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _addVisitRepairs();
+      });
     }
     // A customer the book already has (opened from their page or an
     // enquiry): their address, when the bill has none (S3).
@@ -1978,7 +1978,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               ? context.l10n.billQueuedOffline
               : _completeTried
               ? context.l10n.saleKeptAfterTry
-              : context.l10n.keptAsDraftItems(stored.totals.lineCount),
+              : context.l10n.keptAsDraftItems(stored.pieces),
         ),
       ),
     );
@@ -2770,7 +2770,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           ),
           child: Column(
             children: [
-              _SummaryRow(context.l10n.items, '${totals.lineCount}'),
+              _SummaryRow(context.l10n.items, '${sale.pieces}'),
               _SummaryRow(context.l10n.gross, rupees(totals.gross)),
               _SummaryRow(context.l10n.discount, rupees(totals.discount)),
               const Divider(height: 14),
@@ -2947,7 +2947,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         ),
       ],
     ];
-    final pieces = _items.fold<int>(0, (a, i) => a + i.quantity);
+    final pieces = _items.fold<int>(0, (a, i) => a + i.effectiveQuantity);
     final wide = FilledButton.styleFrom(
       minimumSize: const Size.fromHeight(56),
       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -3521,6 +3521,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         child: _RepairPicker(
           onBill: _repairIdsOnBill,
           waiting: _repairsOnWaitingBills(),
+          kept: _readOr<SalesRepository, Set<String>>(
+            (r) => repairsOnOpenBills(r.sales, except: widget.existing?.id),
+            const {},
+          ),
           onScan: () {
             scan = true;
             Navigator.of(sheet).pop();
@@ -3807,6 +3811,7 @@ class _RepairPicker extends StatefulWidget {
   const _RepairPicker({
     this.onBill = const {},
     this.waiting = const {},
+    this.kept = const {},
     this.onScan,
   });
 
@@ -3815,6 +3820,9 @@ class _RepairPicker extends StatefulWidget {
 
   /// Jobs on bills waiting for the internet.
   final Set<String> waiting;
+
+  /// Jobs on bills kept as a draft: said on their row, still picked.
+  final Set<String> kept;
 
   final VoidCallback? onScan;
 
@@ -3904,7 +3912,10 @@ class _RepairPickerState extends State<_RepairPicker> {
               icon: SolarIconsOutline.sledgehammer,
               title: title(o),
               price: rupees(o.chargeBeforeDiscount),
-              subtitle: about(o),
+              // Said before a second bill is built for it (R-147).
+              subtitle: widget.kept.contains(o.id)
+                  ? '${about(o)}\n${l10n.repairOnKeptBill}'
+                  : about(o),
               actionLabel: isReady(o.status)
                   ? l10n.pickRepairHandOver
                   : l10n.pickRepairMakeReady,

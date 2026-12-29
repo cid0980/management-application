@@ -6,8 +6,9 @@ Checked in the web preview with the practice data, phone size.
 2, 6, 7, 8 (and 9, 30, 32 with it), 15, 21, 26. Fixed on that day, with tests:
 10 (UPI or card over the bill asks "Is the amount right?"), 17 (no "12:00
 AM"), 22 (phones and products), 23 (the thank-you says what is still owed), 33
-(Undo on the message), 34 (Go to Home). Not looked at again: 3, 4, 5, 11, 12,
-13, 14, 16, 18, 19, 20, 24, 25, 27, 28, 29, 31.
+(Undo on the message), 34 (Go to Home), 24 (one count of items, by pieces, on
+the form and the list). Gone with later changes: 3. Not looked at again: 4, 5,
+11, 12, 13, 14, 16, 18, 19, 20, 25, 27, 28, 29, 31.
 
 ## 1. Home lists the same repair twice
 - **Where:** Home, Repairs card. Also the Repairs header ("2 late · 1 due today").
