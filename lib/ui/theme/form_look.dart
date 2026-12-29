@@ -32,9 +32,16 @@ class FormLook extends ThemeExtension<FormLook> {
     required this.dash,
     required this.soft,
     required this.canvas,
+    this.calm = false,
   });
 
   final bool greenWhite;
+
+  /// Green and white with less green (owner, 2026-12-29: "everywhere is
+  /// green, green, green"): what is picked is black, a card is white or grey,
+  /// and green is left for the main button, the profit and small ticks.
+  /// Buy phone wears it first.
+  final bool calm;
 
   /// The scan card, the profit card and what is chosen; words on it.
   final Color brand, onBrand, onBrandMuted;
@@ -98,6 +105,28 @@ class FormLook extends ThemeExtension<FormLook> {
     canvas: GreenWhite.surfaceMuted,
   );
 
+  /// [green] with black for what is picked (see [calm]).
+  static const quiet = FormLook(
+    greenWhite: true,
+    calm: true,
+    brand: GreenWhite.ink,
+    onBrand: Colors.white,
+    onBrandMuted: GreenWhite.onNightMuted,
+    brandMark: Colors.white,
+    brandPill: GreenWhite.surface,
+    onBrandPill: GreenWhite.ink,
+    ink: GreenWhite.ink,
+    inkMuted: GreenWhite.inkMuted,
+    picked: GreenWhite.ink,
+    accentInk: GreenWhite.ink,
+    line: GreenWhite.line,
+    stepOff: GreenWhite.line,
+    track: GreenWhite.surfaceMuted,
+    dash: Color(0xFF8B908D),
+    soft: GreenWhite.surfaceMuted,
+    canvas: GreenWhite.surfaceMuted,
+  );
+
   @override
   FormLook copyWith() => this;
 
@@ -144,24 +173,30 @@ class GreenWhitePage extends StatelessWidget {
 /// Flutter carries the theme into them. Colours only: nothing the form does
 /// is in here.
 class GreenWhiteForm extends StatelessWidget {
-  const GreenWhiteForm({super.key, required this.child});
+  const GreenWhiteForm({super.key, this.calm = false, required this.child});
 
+  /// Black for what is picked ([FormLook.quiet]).
+  final bool calm;
   final Widget child;
 
   static final ThemeData theme = _build();
+  static final ThemeData calmTheme = _build(quiet: true);
 
   @override
-  Widget build(BuildContext context) => Theme(data: theme, child: child);
+  Widget build(BuildContext context) =>
+      Theme(data: calm ? calmTheme : theme, child: child);
 
   static const _edge = Color(0xFFC4C8C5);
 
-  static ThemeData _build() {
-    const g = GreenWhite.green;
+  static ThemeData _build({bool quiet = false}) {
+    // What is picked, and a box being typed in. The main button is green
+    // either way.
+    final g = quiet ? GreenWhite.ink : GreenWhite.green;
     const ink = GreenWhite.ink;
     const muted = GreenWhite.inkMuted;
     const line = GreenWhite.line;
     const calm = GreenWhite.surfaceMuted;
-    const pale = Color(0xFFE9F9E4);
+    final pale = quiet ? calm : const Color(0xFFE9F9E4);
     final base = AppTheme.light();
     final words = base.textTheme.apply(bodyColor: ink, displayColor: ink);
     final text = words.copyWith(
@@ -176,7 +211,7 @@ class GreenWhiteForm extends StatelessWidget {
         primary: g,
         onPrimary: GreenWhite.onGreen,
         primaryContainer: pale,
-        onPrimaryContainer: GreenWhite.greenInk,
+        onPrimaryContainer: quiet ? ink : GreenWhite.greenInk,
         secondary: ink,
         secondaryContainer: calm,
         onSecondaryContainer: ink,
@@ -193,7 +228,7 @@ class GreenWhiteForm extends StatelessWidget {
       ),
       scaffoldBackgroundColor: GreenWhite.page,
       textTheme: text,
-      extensions: const [_meanings, FormLook.green],
+      extensions: [_meanings, quiet ? FormLook.quiet : FormLook.green],
       cardTheme: base.cardTheme.copyWith(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -215,7 +250,7 @@ class GreenWhiteForm extends StatelessWidget {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: g,
+          backgroundColor: GreenWhite.green,
           foregroundColor: GreenWhite.onGreen,
           disabledBackgroundColor: line,
           disabledForegroundColor: muted,
@@ -245,7 +280,7 @@ class GreenWhiteForm extends StatelessWidget {
                 .merge(base.textButtonTheme.style),
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: GreenWhite.greenInk,
+        cursorColor: quiet ? ink : GreenWhite.greenInk,
         selectionColor: g.withValues(alpha: 0.25),
         selectionHandleColor: g,
       ),
@@ -258,6 +293,15 @@ class GreenWhiteForm extends StatelessWidget {
           color: GreenWhite.onGreen,
         ),
       ),
+      // A little bigger and rounder, black when ticked.
+      checkboxTheme: quiet
+          ? base.checkboxTheme.copyWith(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(5),
+              ),
+              side: const BorderSide(color: Color(0xFF6B706D), width: 1.5),
+            )
+          : null,
       switchTheme: SwitchThemeData(
         thumbColor: const WidgetStatePropertyAll(Colors.white),
         trackColor: WidgetStateProperty.resolveWith(

@@ -242,8 +242,10 @@ class CheckupCard extends StatelessWidget {
     final l10n = context.l10n;
     final done = checkup;
     if (done == null) {
+      final look = context.look;
+      final ink = look.calm ? look.ink : GreenWhite.greenInk;
       return Material(
-        color: GreenWhite.soft,
+        color: look.calm ? look.track : GreenWhite.soft,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           key: const Key('scan-checkup'),
@@ -253,11 +255,7 @@ class CheckupCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
             child: Row(
               children: [
-                const Icon(
-                  SolarIconsOutline.qrCode,
-                  size: 24,
-                  color: GreenWhite.greenInk,
-                ),
+                Icon(SolarIconsOutline.qrCode, size: 24, color: ink),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -265,10 +263,10 @@ class CheckupCard extends StatelessWidget {
                     children: [
                       Text(
                         l10n.ckScan,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: GreenWhite.greenInk,
+                          color: ink,
                         ),
                       ),
                       Text(
@@ -282,11 +280,7 @@ class CheckupCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
-                  SolarIconsOutline.altArrowRight,
-                  size: 18,
-                  color: GreenWhite.greenInk,
-                ),
+                Icon(SolarIconsOutline.altArrowRight, size: 18, color: ink),
               ],
             ),
           ),
@@ -330,7 +324,9 @@ class CheckupCard extends StatelessWidget {
               TextButton(
                 key: const Key('scan-checkup'),
                 style: TextButton.styleFrom(
-                  foregroundColor: GreenWhite.nightGreen,
+                  foregroundColor: context.look.calm
+                      ? GreenWhite.onNight
+                      : GreenWhite.nightGreen,
                   backgroundColor: Colors.transparent,
                   side: BorderSide.none,
                 ),

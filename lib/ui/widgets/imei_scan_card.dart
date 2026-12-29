@@ -209,14 +209,16 @@ class ImeiScanCard extends StatelessWidget {
             scanned && status.imei.length == 15 && !passesLuhn(status.imei);
         // Sheet 1 (owner's pick, 2026-12-08): a forest row at the top of
         // the form — the scanner mark, what it does, a lime Scan pill.
-        final onForest = look.onBrand;
-        final muted = look.onBrandMuted;
+        // The calm look: a grey card with a black Scan pill (2026-12-29).
+        final calm = look.calm;
+        final onForest = calm ? look.ink : look.onBrand;
+        final muted = calm ? look.inkMuted : look.onBrandMuted;
         return Container(
           key: const Key('imei-top-card'),
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           decoration: BoxDecoration(
-            color: look.brand,
+            color: calm ? look.track : look.brand,
             borderRadius: BorderRadius.circular(16),
           ),
           child: DefaultTextStyle.merge(
@@ -231,7 +233,7 @@ class ImeiScanCard extends StatelessWidget {
                       Icon(
                         SolarIconsOutline.qrCode,
                         size: 24,
-                        color: look.brandMark,
+                        color: calm ? look.ink : look.brandMark,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -265,8 +267,10 @@ class ImeiScanCard extends StatelessWidget {
                       FilledButton(
                         key: const Key('imei-scan-top'),
                         style: FilledButton.styleFrom(
-                          backgroundColor: look.brandPill,
-                          foregroundColor: look.onBrandPill,
+                          backgroundColor: calm ? look.ink : look.brandPill,
+                          foregroundColor: calm
+                              ? look.onBrand
+                              : look.onBrandPill,
                           shape: const StadiumBorder(),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           minimumSize: const Size(0, 36),
@@ -289,7 +293,9 @@ class ImeiScanCard extends StatelessWidget {
                         key: const Key('imei-top-digit'),
                         style: TextStyle(
                           // Pale red cannot be read on the bright green.
-                          color: look.greenWhite
+                          color: calm
+                              ? Theme.of(context).colorScheme.error
+                              : look.greenWhite
                               ? look.onBrand
                               : const Color(0xFFFCA5A5),
                           fontWeight: look.greenWhite ? FontWeight.w700 : null,

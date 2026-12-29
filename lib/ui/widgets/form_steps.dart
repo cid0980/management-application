@@ -129,7 +129,7 @@ class FormStepBar extends StatelessWidget {
   final List<String> labels;
   final ValueChanged<int> onTap;
 
-  /// Steps finished (a tick before the name when not on screen).
+  /// Steps finished (a tick on the line when not on screen).
   final Set<int> done;
 
   /// Steps with something to fix (a red segment).
@@ -160,44 +160,54 @@ class FormStepBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Column(
                     children: [
-                      Container(
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: problems.contains(i)
-                              ? c.stop
-                              : i <= step || done.contains(i)
-                              ? (look.greenWhite ? look.ink : look.brand)
-                              : look.stepOff,
-                          borderRadius: BorderRadius.circular(2),
+                      // A finished step's tick sits on its line, so every
+                      // name keeps the same size (owner, 2026-12-29).
+                      SizedBox(
+                        height: 14,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: problems.contains(i)
+                                    ? c.stop
+                                    : i <= step || done.contains(i)
+                                    ? (look.greenWhite ? look.ink : look.brand)
+                                    : look.stepOff,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            if (i != step && done.contains(i))
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .scaffoldBackgroundColor,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  SolarIconsBold.checkCircle,
+                                  size: 14,
+                                  color: c.good,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 1),
                       // Every name shown, shrunk rather than cut (FM #42).
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (i != step && done.contains(i)) ...[
-                              Icon(
-                                SolarIconsBold.checkCircle,
-                                size: 12,
-                                color: c.good,
-                              ),
-                              const SizedBox(width: 2),
-                            ],
-                            Text(
-                              labels[i],
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: i == step
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: i == step ? look.ink : look.inkMuted,
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          labels[i],
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: i == step
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: i == step ? look.ink : look.inkMuted,
+                          ),
                         ),
                       ),
                     ],

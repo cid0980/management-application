@@ -194,7 +194,7 @@ class SignatureField extends StatelessWidget {
                       padding: const EdgeInsets.all(8),
                       child: ShopPhotoImage(v, fit: BoxFit.contain),
                     )
-                  : Center(
+                  : _OnTheLine(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(
@@ -243,6 +243,27 @@ class SignatureField extends StatelessWidget {
   }
 }
 
+/// The words in an unsigned box, over a line to sign on, as on paper
+/// (owner's drawing, 2026-12-29).
+class _OnTheLine extends StatelessWidget {
+  const _OnTheLine({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      PositionedDirectional(
+        start: 24,
+        end: 24,
+        bottom: 30,
+        child: Container(height: 1.5, color: context.look.stepOff),
+      ),
+      Center(child: child),
+    ],
+  );
+}
+
 /// A page of its own for signing: paper that does not move, Cancel, undo
 /// and Done. Returns the signature as a PNG data URL, or null if left unsigned.
 Future<String?> signFullScreen(BuildContext context, {required String title}) {
@@ -250,11 +271,15 @@ Future<String?> signFullScreen(BuildContext context, {required String title}) {
   FocusManager.instance.primaryFocus?.unfocus();
   // Opened from a green and white form, the page is green and white too.
   final green = context.look.greenWhite;
+  final calm = context.look.calm;
   return Navigator.of(context, rootNavigator: true).push<String>(
     MaterialPageRoute(
       fullscreenDialog: true,
       builder: (_) => green
-          ? GreenWhiteForm(child: _SignPage(title: title))
+          ? GreenWhiteForm(
+              calm: calm,
+              child: _SignPage(title: title),
+            )
           : _SignPage(title: title),
     ),
   );

@@ -210,6 +210,7 @@ Future<SecondHandDevice?> openPurchaseSheet(
       child: FractionallySizedBox(
         heightFactor: 0.95,
         child: GreenWhiteForm(
+          calm: true,
           child: PurchaseForm(
             existing: existing,
             atPrice: atPrice && existing != null,
@@ -2491,7 +2492,12 @@ class _PurchaseFormState extends State<PurchaseForm>
     key: const Key('purchase-cameIn'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      IntakeQuestion(context.l10n.repWorksQ, required: true),
+      _StepTitle(
+        icon: SolarIconsOutline.smartphone,
+        title: context.l10n.repWorksQ,
+        required: true,
+      ),
+      const SizedBox(height: 10),
       ConditionPicker(
         value: _cameIn,
         note: _watch == null ? '' : context.l10n.buyWorksNote,
@@ -2512,9 +2518,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             ),
           ),
         ),
-      const SizedBox(height: 16),
-      Divider(height: 1, color: context.look.line),
-      const SizedBox(height: 14),
+      const _PartLine(),
     ],
   );
 
@@ -2717,28 +2721,18 @@ class _PurchaseFormState extends State<PurchaseForm>
       // 2026-12-21); anything already given (a draft, an edit) keeps it in
       // sight.
       if (!_addingCustomer && (_hasSeller || _hasSellerId)) ...[
-        const SizedBox(height: 18),
+        const _PartLine(),
         // Bought from a repair customer the ID is needed, so it is not
         // called optional there.
         // Its (i) is here, small; the scanner has its place in the box
         // (owner, 2026-12-19).
-        Row(
-          children: [
-            Expanded(
-              child: IntakeQuestion(
-                widget.existing == null && _fromRepair
-                    ? context.l10n.sellerIdAndPhoto
-                    : context.l10n.wizIdDetails,
-              ),
-            ),
-            HelpButton(
-              title: context.l10n.idNumberLabel,
-              body: context.l10n.helpIdNumber,
-              size: 18,
-            ),
-            // In line with the marks inside the boxes.
-            const SizedBox(width: 6),
-          ],
+        _StepTitle(
+          icon: SolarIconsOutline.userId,
+          title: widget.existing == null && _fromRepair
+              ? context.l10n.sellerIdAndPhoto
+              : context.l10n.wizIdDetails,
+          helpTitle: context.l10n.idNumberLabel,
+          help: context.l10n.helpIdNumber,
         ),
         Padding(
           padding: const EdgeInsets.only(top: 10, bottom: 12),
@@ -2754,17 +2748,25 @@ class _PurchaseFormState extends State<PurchaseForm>
         // No ID at all: said with one tap, so it is never just skipped
         // (owner, 2026-12-24). The phone's page and list say so.
         if (widget.existing == null && !_fromRepair)
-          CheckboxListTile(
-            key: const Key('purchase-no-id'),
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            dense: true,
-            value: _noId,
-            title: Text(context.l10n.sellerHasNoId),
-            onChanged: (v) {
-              setState(() => _noId = v ?? false);
-              _recompute();
-            },
+          // The tick starts where the boxes start.
+          Transform.translate(
+            offset: const Offset(-11, 0),
+            child: CheckboxListTile(
+              key: const Key('purchase-no-id'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              horizontalTitleGap: 2,
+              dense: true,
+              value: _noId,
+              title: Text(
+                context.l10n.sellerHasNoId,
+                style: TextStyle(fontSize: 14.5, color: context.look.ink),
+              ),
+              onChanged: (v) {
+                setState(() => _noId = v ?? false);
+                _recompute();
+              },
+            ),
           ),
         // What the scan read, kept with this purchase until it is saved:
         // every line as a box to correct, and where it goes (owner,
@@ -2782,6 +2784,7 @@ class _PurchaseFormState extends State<PurchaseForm>
               },
             ),
           ),
+        const SizedBox(height: 10),
         _PhotoGrid(
           across: 3,
           prefix: 'step1-idcard',
@@ -3580,7 +3583,6 @@ class _PurchaseFormState extends State<PurchaseForm>
     return [
       _StepTitle(
         icon: SolarIconsOutline.clipboardCheck,
-        showIcon: true,
         title: context.l10n.wizConditionTitle,
       ),
       const SizedBox(height: 12),
@@ -3624,8 +3626,9 @@ class _PurchaseFormState extends State<PurchaseForm>
       const SizedBox(height: 12),
       // Staff open the phone to check it: the lock first (owner,
       // 2026-12-28). The repair form's pieces, with the four locks asked for.
+      const _PartLine(),
       _lockPanel(errors),
-      const SizedBox(height: 12),
+      const _PartLine(),
       if (_c['brand']!.text.trim().isEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -3661,17 +3664,15 @@ class _PurchaseFormState extends State<PurchaseForm>
         ],
         for (final line in order) checkLine(line),
       ]),
-      const SizedBox(height: 16),
+      const _PartLine(),
       _Panel([
         // A plain heading: the field under it already has this "?", the
         // same words, so a second one here was a repeat.
-        Padding(
-          padding: const EdgeInsets.only(bottom: 18),
-          child: Text(
-            context.l10n.notesFeatures,
-            style: theme.textTheme.titleSmall,
-          ),
+        _StepTitle(
+          icon: SolarIconsOutline.notes,
+          title: context.l10n.notesFeatures,
         ),
+        const SizedBox(height: 10),
         if (shown == kGradeA) ...[
           _DateField(
             fieldKey: kWarrantyExpiry,
@@ -3738,11 +3739,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   // ── Step 4: the money ──────────────────────────────────────────────────
   List<Widget> _priceStep(Map<String, String> errors, SecondHandDevice device) {
     return [
-      _StepTitle(
-        icon: SolarIconsOutline.wallet,
-        showIcon: true,
-        title: context.l10n.money,
-      ),
+      _StepTitle(icon: SolarIconsOutline.wallet, title: context.l10n.money),
       const SizedBox(height: 12),
       // Live, with the repairs in it — the reason to cost repairs here. At
       // the top, so the figure moves under the thumb as the prices are typed
@@ -3751,10 +3748,9 @@ class _PurchaseFormState extends State<PurchaseForm>
       // and other costs sit in the profit card, as the sum that makes the
       // profit. Still at the top of the step (owner, 2026-12-15).
       _costCard(device, errors),
-      const SizedBox(height: 12),
       // Nothing to ask under it when staff edit a phone.
       if (_seeCost(context) || widget.existing == null)
-        _MoneyQuestion(context.l10n.buyWhatPaid),
+        _MoneyQuestion(SolarIconsOutline.banknote2, context.l10n.buyWhatPaid),
       _Panel([
         // Staff without "see cost and profit": the price paid is asked only
         // on a new purchase (they are paying it); an edit hides it, and the
@@ -3871,7 +3867,8 @@ class _PurchaseFormState extends State<PurchaseForm>
         ],
       ]),
       // Staff set no selling price, so they are not asked (21 Dec).
-      if (isShopAdmin(context)) _MoneyQuestion(context.l10n.buyWhatSell),
+      if (isShopAdmin(context))
+        _MoneyQuestion(SolarIconsOutline.tagPrice, context.l10n.buyWhatSell),
       // The shop's own memory of this model's prices, just above the selling
       // price (board BuyFive-1).
       Builder(
@@ -4001,7 +3998,6 @@ class _PurchaseFormState extends State<PurchaseForm>
     return [
       _StepTitle(
         icon: SolarIconsOutline.camera,
-        showIcon: true,
         title: context.l10n.wizPhotosHeading,
         help: context.l10n.helpPhotos,
       ),
@@ -4896,7 +4892,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   Widget _lockPanel(Map<String, String> errors) {
     final pattern = _c['lockValue']!.text.trim();
     return _Panel([
-      IntakeQuestion(context.l10n.repHowLocked),
+      _StepTitle(
+        icon: SolarIconsOutline.lockKeyhole,
+        title: context.l10n.repHowLocked,
+      ),
+      const SizedBox(height: 10),
       PickRow(
         key: const Key('purchase-lockType'),
         values: kScreenLocks,
@@ -4980,6 +4980,9 @@ class _PurchaseFormState extends State<PurchaseForm>
           HelpAbove(
             title: label,
             body: help,
+            count: maxDigitsFor(key) == null
+                ? null
+                : _TypedCount(_c[key]!, maxDigitsFor(key)!),
             child: NextWhenFull(
               digits: maxDigitsFor(key),
               controller: _c[key]!,
@@ -4997,6 +5000,13 @@ class _PurchaseFormState extends State<PurchaseForm>
                 // The app-wide typing rule for this kind of box (input_rules.dart).
                 inputFormatters: inputRuleFor(key),
                 maxLength: maxDigitsFor(key),
+                // The count is beside the name, not under the box.
+                buildCounter: (
+                  _, {
+                  required currentLength,
+                  required isFocused,
+                  required maxLength,
+                }) => null,
                 // Money is the number people check twice, so it is written big.
                 style: money
                     ? Theme.of(context).textTheme.headlineSmall
@@ -5552,14 +5562,21 @@ class _NewCustomerState extends State<_NewCustomer> {
 /// it back.
 /// A question that heads part of the Money step (board BuyFive-1).
 class _MoneyQuestion extends StatelessWidget {
-  const _MoneyQuestion(this.text);
+  const _MoneyQuestion(this.icon, this.text);
 
+  final IconData icon;
   final String text;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 8, bottom: 10),
-    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _PartLine(),
+        _StepTitle(icon: icon, title: text),
+      ],
+    ),
   );
 }
 
@@ -5782,7 +5799,7 @@ class _CheckLine extends StatelessWidget {
     final (String says, Color colour, IconData? icon) = bad > 0
         ? (l10n.notWorkingCount(bad), c.stop, SolarIconsOutline.dangerCircle)
         : seen
-        ? (l10n.allFine, context.look.picked, SolarIconsOutline.checkCircle)
+        ? (l10n.allFine, c.good, SolarIconsOutline.checkCircle)
         : (
             l10n.toCheckCount(count),
             waiting ? c.wait : AppTheme.textSecondary,
@@ -6442,15 +6459,24 @@ class _PhotoGridState extends State<_PhotoGrid> {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.look.ink),
+        border: Border.all(color: context.look.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(SolarIconsOutline.cameraAdd, size: 22),
-              const SizedBox(width: 10),
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: context.look.track,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(SolarIconsOutline.cameraAdd, size: 22),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -6476,12 +6502,21 @@ class _PhotoGridState extends State<_PhotoGrid> {
           ),
           const SizedBox(height: 12),
           // Full width, one under the other (owner, 2026-12-22).
-          WideButton(
-            key: Key('$prefix-next-camera'),
-            filled: true,
-            onPressed: busy ? null : () => _take(i, source: true),
-            icon: SolarIconsOutline.camera,
-            label: l10n.photoTake,
+          // Black: the green one is the form's own Next (2026-12-29).
+          FilledButtonTheme(
+            data: FilledButtonThemeData(
+              style: FilledButton.styleFrom(
+                backgroundColor: context.look.ink,
+                foregroundColor: Colors.white,
+              ).merge(Theme.of(context).filledButtonTheme.style),
+            ),
+            child: WideButton(
+              key: Key('$prefix-next-camera'),
+              filled: true,
+              onPressed: busy ? null : () => _take(i, source: true),
+              icon: SolarIconsOutline.camera,
+              label: l10n.photoTake,
+            ),
           ),
           const SizedBox(height: ButtonGap.between),
           WideButton(
@@ -6702,9 +6737,12 @@ class _PhotoGridState extends State<_PhotoGrid> {
         );
     final radius = BorderRadius.circular(16);
     // The empty slot: its name in the middle, under a camera.
-    final empty = Center(
+    // Small ones start at the same height, so a "Required" or a longer name
+    // under one does not push its camera out of line.
+    final empty = Align(
+      alignment: small ? Alignment.topCenter : Alignment.center,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: EdgeInsets.fromLTRB(6, small ? 18 : 0, 6, 0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -7153,45 +7191,105 @@ class _Swatch extends StatelessWidget {
   }
 }
 
-/// The step's one question, in plain words, big.
+/// The heading of one part of a step: a small picture on a grey tile, and
+/// the question in plain words. The same everywhere in the form (owner's
+/// drawing, 2026-12-29).
 class _StepTitle extends StatelessWidget {
   const _StepTitle({
     required this.icon,
     required this.title,
     this.help,
-    this.showIcon = false,
+    this.helpTitle,
+    this.required = false,
   });
 
   final IconData icon;
   final String title;
   final String? help;
 
-  /// The boards put a small mark before the title from step 3 on; steps 1
-  /// and 2 ask a question with none.
-  final bool showIcon;
+  /// The bubble's own title; [title] when left out.
+  final String? helpTitle;
+
+  /// A red * after the words.
+  final bool required;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 4, bottom: 4),
     child: Row(
       children: [
-        if (showIcon) ...[
-          Icon(icon, size: 20, color: Forest.ink900),
-          const SizedBox(width: 8),
-        ],
+        Container(
+          width: 32,
+          height: 32,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: context.look.track,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: context.look.ink),
+        ),
+        const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          child: Text.rich(
+            TextSpan(
+              text: title,
+              children: [
+                if (required)
+                  TextSpan(
+                    text: ' *',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+              ],
+            ),
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              height: 1.25,
+              color: context.look.ink,
+            ),
           ),
         ),
-        if (help != null) HelpButton(title: title, body: help!, size: 18),
+        if (help != null) ...[
+          HelpButton(title: helpTitle ?? title, body: help!, size: 18),
+          // In line with the marks beside the boxes.
+          const SizedBox(width: 6),
+        ],
       ],
     ),
   );
 }
 
+/// The thin line between two parts of a step.
+class _PartLine extends StatelessWidget {
+  const _PartLine();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 18, bottom: 14),
+    child: Divider(height: 1, thickness: 1, color: context.look.line),
+  );
+}
+
 /// The white card the step's must-have fields sit on.
+/// "4/15" beside a box's name.
+class _TypedCount extends StatelessWidget {
+  const _TypedCount(this.box, this.most);
+
+  final TextEditingController box;
+  final int most;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: box,
+    builder: (context, _) => Text(
+      '${box.text.length}/$most',
+      style: TextStyle(fontSize: 12.5, color: context.look.inkMuted),
+    ),
+  );
+}
+
 /// The step's must-have fields. No card behind them any more: each field is
 /// its own white box on the page.
 class _Panel extends StatelessWidget {
@@ -7381,9 +7479,17 @@ class _ProfitLine extends StatelessWidget {
     // and the sum behind it small underneath.
     // On the green and white form: a green card, or a red one for a loss,
     // with white words.
+    // The calm look: white under the sums, only the figure and its bar are
+    // green (owner, 2026-12-29).
     final look = context.look;
-    final soft = look.greenWhite ? look.onBrand : const Color(0xFFC9D3CB);
-    final figure = look.greenWhite
+    final soft = look.calm
+        ? look.inkMuted
+        : look.greenWhite
+        ? look.onBrand
+        : const Color(0xFFC9D3CB);
+    final figure = look.calm
+        ? (loss ? context.shopColors.stop : context.shopColors.good)
+        : look.greenWhite
         ? look.onBrand
         : loss
         ? const Color(0xFFFF9A8F)
@@ -7391,12 +7497,17 @@ class _ProfitLine extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 14),
       decoration: BoxDecoration(
-        color: !look.greenWhite
+        border: look.calm ? Border(top: BorderSide(color: look.line)) : null,
+        color: look.calm
+            ? null
+            : !look.greenWhite
             ? AppTheme.text
             : loss
             ? context.shopColors.stop
             : look.brand,
-        borderRadius: inCard
+        borderRadius: look.calm
+            ? null
+            : inCard
             ? const BorderRadius.vertical(bottom: Radius.circular(15))
             : BorderRadius.circular(16),
       ),
@@ -7420,7 +7531,7 @@ class _ProfitLine extends StatelessWidget {
               HelpButton(
                 title: context.l10n.profitTitle,
                 body: context.l10n.helpProfit,
-                onDark: true,
+                onDark: !look.calm,
                 size: 18,
               ),
             ],
@@ -7454,8 +7565,10 @@ class _ProfitLine extends StatelessWidget {
                   value: margin.clamp(0, 1).toDouble(),
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(3),
-                  color: figure,
-                  backgroundColor: const Color(0x33FFFFFF),
+                  color: look.calm ? GreenWhite.green : figure,
+                  backgroundColor: look.calm
+                      ? look.track
+                      : const Color(0x33FFFFFF),
                 ),
               ),
             ),
@@ -7568,16 +7681,14 @@ class _Declaration extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _StepTitle(
+          icon: SolarIconsOutline.documentText,
+          title: l10n.declarationTitle,
+          help: l10n.helpDeclaration,
+        ),
+        Text(l10n.declarationHint, style: theme.textTheme.bodySmall),
+        const SizedBox(height: 12),
         card([
-          HelpTitle(
-            text: l10n.declarationTitle,
-            help: l10n.helpDeclaration,
-            size: 18,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 4),
-          Text(l10n.declarationHint, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 12),
           for (var i = 0; i < (showAll || !folds ? terms.length : _first); i++)
             point(i),
           if (folds) ...[
@@ -7606,7 +7717,9 @@ class _Declaration extends StatelessWidget {
             TextButton(
               key: const Key('declaration-more'),
               style: TextButton.styleFrom(
-                foregroundColor: GreenWhite.greenInk,
+                foregroundColor: context.look.greenWhite
+                    ? context.look.accentInk
+                    : GreenWhite.greenInk,
                 backgroundColor: Colors.transparent,
                 side: BorderSide.none,
                 minimumSize: const Size.fromHeight(46),
@@ -7656,7 +7769,7 @@ class _Declaration extends StatelessWidget {
               child: idPhotos!,
             ),
         ]),
-        const SizedBox(height: 12),
+        const _PartLine(),
         SignatureField(
           value: signature,
           onChanged: onSigned,
@@ -7702,7 +7815,10 @@ class _TickRow extends StatelessWidget {
                 child: ExcludeSemantics(
                   child: SizedBox.square(
                     dimension: 24,
-                    child: Checkbox(value: value, onChanged: (_) {}),
+                    child: Transform.scale(
+                      scale: 1.25,
+                      child: Checkbox(value: value, onChanged: (_) {}),
+                    ),
                   ),
                 ),
               ),

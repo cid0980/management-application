@@ -1654,13 +1654,17 @@ class FieldLabel extends StatelessWidget {
       // The boards start the name at the box's left edge, not at the typed
       // words' (owner, 2026-12-14). Drawn at 3/4 size, so 15 on screen is
       // 20 here.
-      final marked = context.findAncestorWidgetOfExactType<HelpAbove>() != null;
+      final over = context.findAncestorWidgetOfExactType<HelpAbove>();
+      final marked = over != null;
       final named = !marked
           ? label
           // Its (i) sits at the end of this line: a long name is drawn a
           // little smaller, never cut ("Estimate quot...").
           : Padding(
-              padding: const EdgeInsetsDirectional.only(end: 36),
+              padding: EdgeInsetsDirectional.only(
+                // And the count before the (i), where there is one.
+                end: over.count == null ? 36 : 92,
+              ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,

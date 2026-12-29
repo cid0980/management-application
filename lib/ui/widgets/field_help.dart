@@ -409,11 +409,15 @@ class HelpAbove extends StatelessWidget {
     super.key,
     required this.title,
     required this.body,
+    this.count,
     required this.child,
   });
 
   final String title;
   final String body;
+
+  /// How much is typed ("4/15"), beside the name instead of under the box.
+  final Widget? count;
 
   /// The field. Its name leaves room for the mark (FieldLabel looks for this
   /// widget above it).
@@ -430,6 +434,8 @@ class HelpAbove extends StatelessWidget {
         padding: const EdgeInsets.only(top: 22),
         child: Semantics(container: true, child: child),
       ),
+      if (count case final count?)
+        PositionedDirectional(top: 9, end: 38, child: count),
       // Level with the name; in line with the marks inside other boxes.
       Positioned(
         top: -1,
