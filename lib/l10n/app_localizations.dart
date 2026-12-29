@@ -22891,6 +22891,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The last digit does not match. Check the number.'**
   String get imeiCheckDigit;
+
+  /// No description provided for @exchangeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange a phone'**
+  String get exchangeAdd;
+
+  /// No description provided for @exchangeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange: {phone}'**
+  String exchangeNamed(String phone);
+
+  /// No description provided for @exchangeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the old phone off'**
+  String get exchangeRemove;
+
+  /// No description provided for @exchangeCustomerPays.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer pays'**
+  String get exchangeCustomerPays;
+
+  /// No description provided for @exchangeExtraHow.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} goes to the customer. How?'**
+  String exchangeExtraHow(String amount);
+
+  /// No description provided for @exchangeTakenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{phone} is off this bill. It stays in Mobiles, not paid for yet.'**
+  String exchangeTakenOff(String phone);
+
+  /// No description provided for @exchangeOffBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Comes off their bill'**
+  String get exchangeOffBill;
+
+  /// No description provided for @exchangeWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which phone are they giving?'**
+  String get exchangeWhich;
+
+  /// No description provided for @exchangeAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another phone'**
+  String get exchangeAnother;
+
+  /// No description provided for @exchangeOldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Their old phone: {phone}'**
+  String exchangeOldPhone(String phone);
+
+  /// No description provided for @exchangeGiveBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it back'**
+  String get exchangeGiveBack;
+
+  /// No description provided for @exchangeKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop keeps it'**
+  String get exchangeKeep;
+
+  /// No description provided for @exchangeKeepOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop then owes them {amount} for it.'**
+  String exchangeKeepOwes(String amount);
+
+  /// No description provided for @exchangeBackTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'They give back {amount}.'**
+  String exchangeBackTakes(String amount);
+
+  /// No description provided for @exchangePickCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what happens to the old phone'**
+  String get exchangePickCancel;
+
+  /// No description provided for @exchangeWalletShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} could not be taken back from their wallet: they have used it.'**
+  String exchangeWalletShort(String amount);
+
+  /// No description provided for @exchangePaidPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Old phone given in exchange'**
+  String get exchangePaidPart;
+
+  /// No description provided for @exchangeOpenPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the old phone'**
+  String get exchangeOpenPhone;
+
+  /// No description provided for @exchangeStateBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Given back'**
+  String get exchangeStateBack;
+
+  /// No description provided for @exchangeReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with old phones'**
+  String get exchangeReport;
 }
 
 class _AppLocalizationsDelegate

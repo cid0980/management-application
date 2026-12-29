@@ -13442,4 +13442,78 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get imeiCheckDigit => 'आख़िरी अंक मेल नहीं खाता। नंबर जाँच लें।';
+
+  @override
+  String get exchangeAdd => 'फ़ोन एक्सचेंज करें';
+
+  @override
+  String exchangeNamed(String phone) {
+    return 'एक्सचेंज: $phone';
+  }
+
+  @override
+  String get exchangeRemove => 'पुराना फ़ोन हटाएँ';
+
+  @override
+  String get exchangeCustomerPays => 'ग्राहक देगा';
+
+  @override
+  String exchangeExtraHow(String amount) {
+    return '$amount ग्राहक को देना है। कैसे?';
+  }
+
+  @override
+  String exchangeTakenOff(String phone) {
+    return '$phone इस बिल से हट गया। यह मोबाइल में रहेगा, पैसे अभी नहीं दिए।';
+  }
+
+  @override
+  String get exchangeOffBill => 'उनके बिल से घटेगा';
+
+  @override
+  String get exchangeWhich => 'कौन सा फ़ोन दे रहे हैं?';
+
+  @override
+  String get exchangeAnother => 'दूसरा फ़ोन जोड़ें';
+
+  @override
+  String exchangeOldPhone(String phone) {
+    return 'उनका पुराना फ़ोन: $phone';
+  }
+
+  @override
+  String get exchangeGiveBack => 'वापस दें';
+
+  @override
+  String get exchangeKeep => 'दुकान रखेगी';
+
+  @override
+  String exchangeKeepOwes(String amount) {
+    return 'तब दुकान को इसके $amount देने होंगे।';
+  }
+
+  @override
+  String exchangeBackTakes(String amount) {
+    return 'वे $amount वापस देंगे।';
+  }
+
+  @override
+  String get exchangePickCancel => 'पुराने फ़ोन का क्या होगा, चुनें';
+
+  @override
+  String exchangeWalletShort(String amount) {
+    return '$amount उनके वॉलेट से वापस नहीं लिया जा सका: वे खर्च कर चुके हैं।';
+  }
+
+  @override
+  String get exchangePaidPart => 'एक्सचेंज में दिया पुराना फ़ोन';
+
+  @override
+  String get exchangeOpenPhone => 'पुराना फ़ोन खोलें';
+
+  @override
+  String get exchangeStateBack => 'वापस दिया';
+
+  @override
+  String get exchangeReport => 'पुराने फ़ोन से चुकाया';
 }

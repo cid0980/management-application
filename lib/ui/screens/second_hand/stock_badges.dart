@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/inventory/stock_state.dart';
 import '../../../l10n/display_labels.dart';
+import '../../../l10n/l10n.dart';
 import '../../../domain/common/money.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
@@ -47,7 +48,11 @@ class ProfitPill extends StatelessWidget {
 /// The label comes from `stock_state.dart` so the list and the sale picker
 /// cannot describe the same device differently.
 class StateChip extends StatelessWidget {
-  const StateChip({super.key, required this.status});
+  const StateChip({super.key, required this.status, this.givenBack = false});
+
+  /// Back with the customer who gave it in exchange: out of the shop, but
+  /// never sold.
+  final bool givenBack;
 
   final String status;
 
@@ -61,7 +66,9 @@ class StateChip extends StatelessWidget {
       _ => SolarIconsOutline.shop_2,
     };
     return StatusPill(
-      stockStateLabel(context, state),
+      givenBack
+          ? context.l10n.exchangeStateBack
+          : stockStateLabel(context, state),
       color: fg,
       soft: bg,
       icon: icon,

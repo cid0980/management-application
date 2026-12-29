@@ -112,6 +112,9 @@ condition changes an old one, change the old one too.
   all or part.
 - **Checks the checkup does by itself sit apart from the ones done by hand**
   (owner, 29 December).
+- **Exchange on a sale** (owner, 29 December): after a mobile is on the bill, a
+  button with its own icon opens the Buy phone form with the customer's name and
+  number in it. The price paid for that phone comes off the mobile being sold.
 - Do not put a box inside a box when it is not needed.
 - Keep clear space between boxes, and between a box and its icons.
 - Too much in one column is hard to read. Show only what is needed.
@@ -329,6 +332,9 @@ condition changes an old one, change the old one too.
   must not leave downloaded files or grow the app's storage: one file at
   most, in the app's cache, deleted once the new build is installed
   (`lib/data/app_update.dart`).
+- **The build should not waste time** (owner, 29 December). Every test still
+  runs, because a fix on one page can break another, but in 4 parts at the same
+  time, with the APK built beside them. Nothing is published unless all pass.
 - Never uninstall an app from the owner's phone.
 
 ## 8. Saving and sharing the work

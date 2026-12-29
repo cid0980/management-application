@@ -84,6 +84,7 @@ Form: `lib/ui/screens/sales/sale_form_sheet.dart`. Details:
 | Finance received (24 Dec) | `financeReceivedAt` (written only by Received on Due payments, never by a saved bill) | Due payments, Finance to receive (a bill leaves the list once set) | OK; null on older bills, which show as still to receive |
 | Line discount reason (24 Dec) | `items[].discountReason` (only when there is one) | bill form line sheet (loads back) | Saved; not yet shown on the bill page or print |
 | Balance due | `balanceDue` | due payments, customer page (each bill's due and the total owed) | OK (S11 and S13 fixed) |
+| Old phone given in exchange (owner, 29 Dec) | `exchange` {`phoneId`, `title`, `imei`, `value`, `extraWay`, `onCancel`} (always written; null when there is none) | bill form (loads back on a draft, its price read again from the phone), bill page (Bill fold, Paid list, Open the old phone), printed bill, Reports "Paid with old phones", cancel sheet | OK; `amountPaid` holds the part it paid, `counterPaid` does not |
 | Later collections | `collections` | bill page, cash book | OK |
 | Cancel and refund | `notes`, `refund` | bill page, reports | OK |
 | Product profit | `items[].costPrice` (cost per piece at the sale) | Reports (via `productProfitOf` in `lib/domain/sales/product_profit.dart`) | S12: cost saved on new product lines and filled at completion; old lines read 0 and count as an estimate |
@@ -112,6 +113,8 @@ Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
 | Laptop check locks | `locks` | details (red line) | OK P7 |
 | Screen lock and code (28 Dec) | `lockType` (PIN, Pattern, Password; nothing picked is saved as None, 29 Dec; None on old records), `lockValue` (empty for None) | Condition step (loads back on edit, kept in the draft), details Lock row (code hidden until Show, owner and staff), the repair job made by Send to repair | OK; filled from the repair when a repair customer's phone is bought; never on the label, declaration, bill or search |
 | Sold: buyer, bill, date | `soldAt`, `soldPrice`, `saleId`, `buyerName`, `buyerPhone`, `buyerCustomerId` (written by the bill) | details "Sold" (opens the customer and the bill) | OK P3, S9 |
+| Paid by a bill in exchange (29 Dec) | `sellerPayments[]` with `method: 'Exchange'` and `saleId` (the extra above the bill has its own way and the same `saleId`) | details (payments, Open the bill), owed to sellers (nothing owed), never the cash book | OK; written by `settleExchange`, again by the waiting-bills step |
+| Given back to the customer (29 Dec) | `givenBackAt`, with `status: 'sold'` and no `soldAt` or `soldPrice` | details, list, customer page, scan ("Given back"); no report counts it as sold | OK; only when an exchange's bill is cancelled |
 | Bought in by | `addedByName` | details (seller section) | OK P11 |
 | Supplier | `supplier` | details (opens `/suppliers/<name>`) | OK P10 |
 

@@ -249,6 +249,22 @@ and dates.
 - Cancel a bill. Stock goes back, and the money goes back the way it was paid.
 - Send a thank-you on WhatsApp.
 - It asks before saving a bill with nothing paid.
+- **Exchange a phone** (29 Dec): once a phone is on the bill, "Exchange a phone"
+  opens the Buy phone form with the bill's customer as the seller. What the shop
+  pays for the old phone comes off what the customer pays. The bill's total and
+  its profit stay: it is a payment, not a discount.
+  - The old phone goes into Mobiles. It says "not paid yet" until the bill is
+    finished, then the bill has paid for it.
+  - Worth more than the bill: how the rest goes to the customer is tapped (Cash,
+    UPI or their wallet).
+  - The ✕ takes it off the bill; the phone stays in Mobiles, not paid for. A
+    phone of this customer that is not paid for yet can be picked again.
+  - Cancelling the bill asks what happens to the old phone: give it back, or the
+    shop keeps it and owes its price. One sold on already can only be kept.
+  - It is on the bill page, the printed bill, the old phone's page (with a
+    button to the bill) and in Reports as "Paid with old phones". It is never
+    cash in or out. Finishing the bill needs internet for this part; a bill made
+    offline does it by itself later.
 
 ### Customers
 

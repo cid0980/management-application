@@ -589,7 +589,7 @@ class _ShopFound extends StatelessWidget {
                 icon: SolarIconsOutline.smartphone,
                 title: here.title,
                 price: here.askingPrice > 0 ? rupees(here.askingPrice) : null,
-                subtitle: stockStateLabel(context, here.stockState),
+                subtitle: phoneStateLabel(context, here),
                 onTap: () => context.go('/inventory/second-hand/${here.id}'),
               ),
               WideButton(
@@ -610,7 +610,7 @@ class _ShopFound extends StatelessWidget {
                   key: Key('scan-had-${d.id}'),
                   icon: SolarIconsOutline.smartphone,
                   title: d.title,
-                  subtitle: stockStateLabel(context, d.stockState),
+                  subtitle: phoneStateLabel(context, d),
                   onTap: () => context.go('/inventory/second-hand/${d.id}'),
                 ),
             ],

@@ -371,7 +371,8 @@ class SecondHandDevice {
 
   /// The bill it was given in exchange on; empty when it was not, or that
   /// bill was cancelled and the phone kept.
-  String get exchangeSaleId => sellerPayments
+  String get exchangeSaleId =>
+      sellerPayments
           ?.where((p) => p.method == kExchangeWay)
           .firstOrNull
           ?.saleId ??
@@ -826,8 +827,7 @@ List<SecondHandDevice> batchOf(
 
   final phones = [
     for (final d in all)
-      if ((d.batchId == device.batchId || d.id == device.batchId) &&
-          sameDay(d))
+      if ((d.batchId == device.batchId || d.id == device.batchId) && sameDay(d))
         d,
   ];
   if (!phones.any((d) => d.id == device.id)) phones.add(device);

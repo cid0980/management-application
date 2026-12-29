@@ -508,7 +508,9 @@ class _StockCard extends StatelessWidget {
                             },
                           ),
                         const SizedBox(height: 4),
-                        if (device.isSold)
+                        if (device.givenBack)
+                          StateChip(status: device.status, givenBack: true)
+                        else if (device.isSold)
                           // Realised, not expected: what it actually went out at.
                           Text(
                             margins

@@ -149,7 +149,8 @@ class PaymentSplit {
   /// Paid with old phones given in exchange: no new money (exchange.dart).
   final num exchange;
 
-  bool get isEmpty => methods.isEmpty && wallet == 0 && owed == 0 && exchange == 0;
+  bool get isEmpty =>
+      methods.isEmpty && wallet == 0 && owed == 0 && exchange == 0;
 }
 
 PaymentSplit paymentSplit(

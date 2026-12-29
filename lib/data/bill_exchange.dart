@@ -8,6 +8,7 @@
 library;
 
 import '../domain/customers/wallet.dart';
+import '../domain/inventory/second_hand_device.dart' show kWalletWay;
 import '../domain/sales/exchange.dart';
 import '../domain/sales/sale.dart';
 import 'customer_repository.dart';

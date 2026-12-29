@@ -129,7 +129,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             summary: canSeeMargins(context)
                 ? '${context.l10n.totalCost} ${rupees(device.costing.totalCost)}'
                 : rupees(
-                    device.isSold
+                    device.isSold && !device.givenBack
                         ? device.soldPrice
                         : device.costing.askingPrice,
                   ),
@@ -239,6 +239,8 @@ class SecondHandDetailScreen extends StatelessWidget {
                     context.l10n.fieldSupplier: device.supplier,
                   if (device.purchasedAt != null)
                     context.l10n.purchaseDate: formatDay(device.purchasedAt!),
+                  if (device.givenBackAt case final back?)
+                    context.l10n.exchangeStateBack: formatDay(back),
                   context.l10n.idProof: device.sellerIdProof.isNotEmpty
                       ? device.sellerIdProof
                       : device.hasIdProof
@@ -262,6 +264,14 @@ class SecondHandDetailScreen extends StatelessWidget {
                       '/customers/${device.sellerCustomerId}',
                     ),
                   ),
+                // The bill it was given in exchange on.
+                if (device.exchangeSaleId.isNotEmpty)
+                  _OpenLink(
+                    keyName: 'exchange-open-bill',
+                    label: context.l10n.shdOpenBill,
+                    onTap: () =>
+                        _openRoute(context, '/sales/${device.exchangeSaleId}'),
+                  ),
                 // The supplier's page (P10).
                 if (device.supplier.isNotEmpty)
                   _OpenLink(
@@ -273,7 +283,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             ),
           ),
           // Sold: when, for how much, to whom and on which bill (P3).
-          if (device.isSold)
+          if (device.isSold && !device.givenBack)
             FoldRow(
               keyName: 'sold',
               title: context.l10n.stateSold,
@@ -410,7 +420,7 @@ class _MoneyCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              device.isSold
+              device.isSold && !device.givenBack
                   ? context.l10n.soldPrice
                   : context.l10n.fieldAskingPrice,
               style: muted,
@@ -421,7 +431,9 @@ class _MoneyCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     rupees(
-                      device.isSold ? device.soldPrice : costing.askingPrice,
+                      device.isSold && !device.givenBack
+                          ? device.soldPrice
+                          : costing.askingPrice,
                     ),
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -938,6 +950,7 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
     // first read it in dispose, when the settings can no longer be looked up.
     _pay = PayChoice.usualHere(context);
   }
+
   String? _priceError;
   String? _methodError;
 
@@ -1492,21 +1505,21 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
                   )
                 : null,
             child: TextField(
-            key: const Key('repair-done-cost'),
-            controller: _cost,
-            keyboardType: keyboardFor('askingPrice'),
-            inputFormatters: inputRuleFor('askingPrice'),
-            textInputAction: TextInputAction.next,
-            onChanged: _costChanged,
-            decoration: InputDecoration(
-              labelText: widget.fromJob == null
-                  ? l10n.repairDoneCost
-                  : l10n.repairDoneOtherCost,
-              prefixIcon: boxIcon(const Icon(SolarIconsOutline.bill)),
-              prefixText: '₹ ',
-              errorText: _costError,
+              key: const Key('repair-done-cost'),
+              controller: _cost,
+              keyboardType: keyboardFor('askingPrice'),
+              inputFormatters: inputRuleFor('askingPrice'),
+              textInputAction: TextInputAction.next,
+              onChanged: _costChanged,
+              decoration: InputDecoration(
+                labelText: widget.fromJob == null
+                    ? l10n.repairDoneCost
+                    : l10n.repairDoneOtherCost,
+                prefixIcon: boxIcon(const Icon(SolarIconsOutline.bill)),
+                prefixText: '₹ ',
+                errorText: _costError,
+              ),
             ),
-          ),
           ),
           if (widget.showMargins)
             Padding(
@@ -1706,7 +1719,7 @@ class _Hero extends StatelessWidget {
             children: [
               // Waiting for its price: that, not "In stock", is what it is.
               if (!device.needsPrice || device.isBeingRepaired)
-                StateChip(status: device.status),
+                StateChip(status: device.status, givenBack: device.givenBack),
               if (device.needsPrice)
                 StatusPill(
                   l10n.needsPrice,
@@ -1734,7 +1747,9 @@ class _Hero extends StatelessWidget {
             device.needsPrice
                 ? l10n.noPriceYet
                 : rupees(
-                    device.isSold ? device.soldPrice : costing.askingPrice,
+                    device.isSold && !device.givenBack
+                        ? device.soldPrice
+                        : costing.askingPrice,
                   ),
             pill: canSeeMargins(context) && !device.needsPrice
                 ? ProfitPill(

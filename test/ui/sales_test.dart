@@ -32,11 +32,13 @@ import 'package:fm_shop/ui/screens/customers/customer_form_sheet.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/products/product.dart';
 import 'package:fm_shop/domain/inventory/stock_state.dart';
+import 'package:fm_shop/domain/sales/exchange.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/ui/screens/sales/due_payments_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_detail_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
+import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/ui/screens/service/hand_over_page.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:fm_shop/ui/widgets/pay_tiles.dart';
@@ -157,6 +159,168 @@ Sale _completed({
 );
 
 void main() {
+  group('Exchange a phone (owner, 2026-12-29)', () {
+    const old = SecondHandDevice(
+      id: 'old',
+      brand: 'Redmi',
+      model: 'Note 12',
+      imei: '490154203237518',
+      purchasePrice: 8000,
+      sellerName: 'Ramesh K',
+      sellerPhone: '9876543210',
+      sellerCustomerId: 'c-1',
+      sellerPayments: [],
+    );
+
+    Future<Harness> withPhone(
+      WidgetTester tester, {
+      SecondHandDevice given = old,
+    }) async {
+      final h = await pumpSales(
+        tester,
+        const SaleForm(),
+        devices: [_device('sh-1'), given],
+        isAdmin: true,
+      );
+      await pickCustomer(tester, 'sale', '9876543210', 'c-1');
+      expect(find.byKey(const Key('sale-add-exchange')), findsNothing);
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      return h;
+    }
+
+    Future<void> tapKey(WidgetTester tester, String key) async {
+      final f = find.byKey(Key(key));
+      await reveal(tester, f);
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('its price comes off what the customer pays, and the bill '
+        'pays for it', (tester) async {
+      final h = await withPhone(tester);
+      await tapKey(tester, 'sale-add-exchange');
+      await tapKey(tester, 'exchange-pick-old');
+      expect(find.byKey(const Key('sale-exchange-line')), findsOneWidget);
+      // One on a bill.
+      expect(find.byKey(const Key('sale-add-exchange')), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('sale-bar-total'))).data,
+        '₹10,500',
+      );
+      await tapKey(tester, 'sale-method-Cash');
+      await tapKey(tester, 'sale-fill-exact');
+      expect(find.byKey(const Key('sale-exchange-pays')), findsOneWidget);
+      await completeSale(tester);
+      final bill = h.sales.sales.single;
+      expect(bill.completed, isTrue);
+      expect(bill.total, 18500);
+      expect(bill.counterPaid, 10500);
+      expect(bill.paidBy, {'Cash': 10500});
+      expect(bill.balanceDue, 0);
+      expect(h.stock.byId('old')!.owedToSeller, 0);
+      expect(h.stock.byId('old')!.exchangeSaleId, bill.id);
+    });
+
+    testWidgets('taken off with its ✕, it stays in Mobiles, not paid for', (
+      tester,
+    ) async {
+      final h = await withPhone(tester);
+      await tapKey(tester, 'sale-add-exchange');
+      await tapKey(tester, 'exchange-pick-old');
+      await tapKey(tester, 'sale-exchange-remove');
+      expect(find.byKey(const Key('sale-exchange-line')), findsNothing);
+      expect(find.byKey(const Key('sale-add-exchange')), findsOneWidget);
+      expect(h.stock.byId('old')!.owedToSeller, 8000);
+    });
+
+    testWidgets('worth more than the bill: how the rest is given is asked', (
+      tester,
+    ) async {
+      final h = await withPhone(
+        tester,
+        given: old.copyWith(purchasePrice: 20000),
+      );
+      await tapKey(tester, 'sale-add-exchange');
+      await tapKey(tester, 'exchange-pick-old');
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.where((s) => s.completed), isEmpty);
+      await tapKey(tester, 'sale-exchange-way-Cash');
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      final bill = h.sales.sales.single;
+      expect(bill.completed, isTrue);
+      expect(bill.exchangeExtra, 1500);
+      expect(bill.paidBy, isEmpty);
+      expect(bill.exchange!.extraWay, 'Cash');
+      expect(h.stock.byId('old')!.owedToSeller, 0);
+    });
+
+    testWidgets('the Buy phone form opens with the customer in it and asks '
+        'for no payment', (tester) async {
+      await pumpSales(
+        tester,
+        const PurchaseForm(
+          exchange: ExchangeSeller(name: 'Ramesh K', phone: '9876543210'),
+        ),
+        isAdmin: true,
+        settings: InMemorySettingsStore(),
+      );
+      expect(find.textContaining('Ramesh K'), findsWidgets);
+      final money = find.byKey(const Key('step-3'));
+      await tester.tap(money);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('purchase-off-bill')), findsOneWidget);
+      expect(find.byKey(const Key('purchase-paidNow')), findsNothing);
+      expect(find.byKey(const Key('purchase-pay-method')), findsNothing);
+    });
+
+    testWidgets('cancelling asks what happens to the old phone', (
+      tester,
+    ) async {
+      final sold = Sale(
+        id: 's-1',
+        customerId: 'c-1',
+        customerName: 'Ramesh K',
+        customerPhone: '9876543210',
+        items: const [SaleItem(description: 'Galaxy A54', unitPrice: 18500)],
+        amountPaid: 18500,
+        status: SaleStatus.completed,
+        completedAt: DateTime(2026, 3, 1),
+        exchange: const ExchangePhone(
+          phoneId: 'old',
+          title: 'Redmi Note 12',
+          value: 8000,
+        ),
+      );
+      final h = await pumpSales(
+        tester,
+        const SaleDetailScreen(id: 's-1'),
+        devices: [old],
+        seed: [sold],
+        isAdmin: true,
+      );
+      expect(find.byKey(const Key('bill-open-exchange')), findsOneWidget);
+      expect(find.text('Old phone given in exchange'), findsOneWidget);
+      await tapMoreRow(tester, 'bill-more', 'more-cancel-bill');
+      await tester.enterText(find.byKey(const Key('cancel-reason')), 'wrong');
+      await tapKey(tester, 'cancel-refund-all');
+      await tapKey(tester, 'cancel-confirm');
+      expect(h.sales.byId('s-1')!.cancelled, isFalse);
+      await tapKey(tester, 'cancel-exchange-returned');
+      await tapKey(tester, 'cancel-confirm');
+      expect(h.sales.byId('s-1')!.cancelled, isTrue);
+      expect(h.sales.byId('s-1')!.refund!.amount, 10500);
+      expect(h.stock.byId('old')!.givenBack, isTrue);
+    });
+  });
+
   testWidgets('a bill in the list says Paid, or what is still owed; a financed '
       'one, a draft and a cancelled one keep their own words', (tester) async {
     Sale other(String id, SaleStatus status) => Sale(
@@ -848,11 +1012,7 @@ void main() {
 
     testWidgets('a new bill starts on UPI when the shop set it, with the '
         'amount empty', (tester) async {
-      await pumpSales(
-        tester,
-        const SaleForm(),
-        settings: await usual('UPI'),
-      );
+      await pumpSales(tester, const SaleForm(), settings: await usual('UPI'));
       await reveal(tester, find.byKey(const Key('sale-method')));
       expect(paidBy(tester), 'UPI');
       expect(

@@ -12,6 +12,7 @@ const Map<String, IconData> kPayIcons = {
   'Card': SolarIconsOutline.card,
   'Split': SolarIconsOutline.pieChart2,
   'Finance': SolarIconsOutline.documentText,
+  'Wallet': SolarIconsOutline.wallet,
 };
 
 /// HOW IT WAS PAID: square tiles, a picture and a word each, all in sight

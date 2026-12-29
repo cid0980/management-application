@@ -627,6 +627,12 @@ class HowPaidCard extends StatelessWidget {
                     name: l10n.reportWalletUsed,
                     amount: rupees(split.wallet),
                   ),
+                if (split.exchange > 0)
+                  _LegendRow(
+                    icon: SolarIconsOutline.smartphoneUpdate,
+                    name: l10n.exchangeReport,
+                    amount: rupees(split.exchange),
+                  ),
                 if (split.owed > 0)
                   _LegendRow(
                     icon: SolarIconsOutline.hourglass,

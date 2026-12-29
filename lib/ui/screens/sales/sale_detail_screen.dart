@@ -26,7 +26,10 @@ import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
+import '../../../data/bill_exchange.dart';
 import '../../../data/bill_repairs.dart';
+import '../../../data/customer_repository.dart';
+import '../../../data/second_hand_repository.dart';
 import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/service/service_order.dart';
@@ -35,8 +38,10 @@ import '../../../domain/common/dates.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/inventory/second_hand_device.dart' show kExchangeWay;
 import '../../../domain/ratings/rating.dart' show canRateSale;
 import '../../../domain/sales/due_payments.dart';
+import '../../../domain/sales/exchange.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../ratings/rating_button.dart';
@@ -46,6 +51,7 @@ import 'bill_print.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/money_sheet.dart';
+import '../../widgets/page_buttons.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/pay_row.dart' show usualPayHere;
 import '../../widgets/loading.dart';
@@ -137,6 +143,26 @@ class SaleDetailScreen extends StatelessWidget {
               if (sale.repairAdvance > 0)
                 context.l10n.repairAdvancePaid:
                     '− ${rupees(sale.repairAdvance)}',
+              // The old phone they gave, and what was left to pay.
+              if (sale.exchange case final old?) ...{
+                context.l10n.exchangeNamed(old.title): [
+                  '− ${rupees(old.value)}',
+                  if (sale.cancelled && old.onCancel == kExchangeReturned)
+                    context.l10n.exchangeStateBack,
+                ].join(' · '),
+                if (sale.exchangeExtra > 0)
+                  context.l10n.changeGiveBack: [
+                    rupees(sale.exchangeExtra),
+                    if (old.extraWay.isNotEmpty)
+                      shopValue(context, old.extraWay),
+                  ].join(' · ')
+                else
+                  context.l10n.exchangeCustomerPays: rupees(
+                    roundMoney(
+                      sale.total - sale.repairAdvance - sale.exchangePays,
+                    ),
+                  ),
+              },
               // Paid by card: the charge on top, and what the card paid.
               if (sale.cardCharge > 0) ...{
                 cardChargeWords(
@@ -188,6 +214,14 @@ class SaleDetailScreen extends StatelessWidget {
           ),
           // Every payment with what it was for, how, and the day.
           _BillPayments(sale: sale),
+          if (sale.exchange case final old?)
+            WideButton(
+              key: const Key('bill-open-exchange'),
+              icon: SolarIconsOutline.squareArrowRightUp,
+              label: context.l10n.exchangeOpenPhone,
+              onPressed: () =>
+                  openPage(context, '/inventory/second-hand/${old.phoneId}'),
+            ),
           if (sale.notes.isNotEmpty)
             FoldRow(
               keyName: 'notes',
@@ -405,11 +439,26 @@ class _Actions extends StatelessWidget {
     } on ProviderNotFoundException {
       repairs = null;
     }
+    SecondHandRepository? stock;
+    CustomerRepository? customers;
+    try {
+      stock = context.read<SecondHandRepository>();
+      customers = context.read<CustomerRepository>();
+    } on ProviderNotFoundException {
+      // A test that pumps the page alone.
+    }
     final messenger = ScaffoldMessenger.of(context);
-    final picked = await showInputSheet<(String, String, num?)>(
+    final old = sale.completed ? sale.exchange : null;
+    final picked = await showInputSheet<(String, String, num?, String)>(
       context: context,
       builder: (_) => _CancelDialog(
         completed: sale.completed,
+        exchange: old,
+        exchangeExtra: old == null ? 0 : sale.exchangeExtra,
+        exchangePays: old == null ? 0 : sale.exchangePays,
+        // Sold on since, it cannot go back.
+        oldPhoneHere:
+            old != null && !(stock?.byId(old.phoneId)?.isSold ?? true),
         // What was paid at the counter has to go back somehow: asked.
         // The card charge too, when Settings says it goes back.
         toRefund: !sale.completed
@@ -435,7 +484,7 @@ class _Actions extends StatelessWidget {
     if (picked == null) {
       return;
     }
-    final (reason, refundMethod, refundAmount) = picked;
+    final (reason, refundMethod, refundAmount, oldPhone) = picked;
     if (!context.mounted) return;
     if (!await guardRun(
       context,
@@ -445,9 +494,24 @@ class _Actions extends StatelessWidget {
         isAdmin: context.read<AuthState>().can(Perm.billCancel),
         refundMethod: refundMethod,
         refundAmount: refundAmount,
+        oldPhone: oldPhone,
       ),
     )) {
       return;
+    }
+    // The old phone is owed for again, or back with the customer. One that
+    // could not be written is done by the waiting-bills step.
+    num walletShort = 0;
+    if (old != null && stock != null && customers != null) {
+      try {
+        walletShort = await settleExchange(
+          stock,
+          customers,
+          repo.byId(sale.id) ?? sale,
+        );
+      } catch (_) {
+        // Tried again later.
+      }
     }
     // Repairs handed back on this bill are open again, to go on a new one.
     // One that could not be is said, and tried again later (flow review 17).
@@ -456,6 +520,14 @@ class _Actions extends StatelessWidget {
         ? await reopenRepairsOnBill(repairs, sale)
         : const <String>[];
     if (!context.mounted) return;
+    if (walletShort > 0) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.exchangeWalletShort(rupees(walletShort))),
+        ),
+      );
+      return;
+    }
     if (notReopened.isNotEmpty) {
       messenger.showSnackBar(
         SnackBar(
@@ -486,7 +558,21 @@ class _CancelDialog extends StatefulWidget {
     this.hasCustomer = false,
     this.movesStock = true,
     this.paidBy = 'Cash',
+    this.exchange,
+    this.exchangeExtra = 0,
+    this.exchangePays = 0,
+    this.oldPhoneHere = false,
   });
+
+  /// The old phone given on this bill: it goes back, or the shop keeps it.
+  final ExchangePhone? exchange;
+
+  /// What was given to the customer above the bill, and what the phone paid.
+  final num exchangeExtra;
+  final num exchangePays;
+
+  /// Still in the shop, so it can go back.
+  final bool oldPhoneHere;
 
   /// How the bill was paid: where the refund starts.
   final String paidBy;
@@ -519,6 +605,12 @@ class _CancelDialogState extends State<_CancelDialog> {
       : usualPayHere(context)?.method ?? 'Cash';
   String? _error;
   String? _amountError;
+
+  /// What happens to the old phone: tapped, unless it is sold on already.
+  late String? _oldPhone = widget.exchange != null && !widget.oldPhoneHere
+      ? kExchangeKept
+      : null;
+  bool _oldPhoneMissing = false;
 
   @override
   void dispose() {
@@ -577,6 +669,36 @@ class _CancelDialogState extends State<_CancelDialog> {
             _error = null;
           }),
         ),
+        if (widget.exchange case final old?) ...[
+          const SizedBox(height: 12),
+          Text(
+            context.l10n.exchangeOldPhone(old.title),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          ChoiceRow<String>(
+            key: const Key('cancel-exchange'),
+            values: [if (widget.oldPhoneHere) kExchangeReturned, kExchangeKept],
+            selected: _oldPhone,
+            labelOf: (v) => v == kExchangeReturned
+                ? context.l10n.exchangeGiveBack
+                : context.l10n.exchangeKeep,
+            keyOf: (v) => Key('cancel-exchange-$v'),
+            onPicked: (v) => setState(() {
+              _oldPhone = v;
+              _oldPhoneMissing = false;
+            }),
+          ),
+          if (_oldPhone == kExchangeKept && widget.exchangePays > 0)
+            Text(context.l10n.exchangeKeepOwes(rupees(widget.exchangePays)))
+          else if (_oldPhone == kExchangeReturned && widget.exchangeExtra > 0)
+            Text(context.l10n.exchangeBackTakes(rupees(widget.exchangeExtra))),
+          if (_oldPhoneMissing)
+            Text(
+              context.l10n.exchangePickCancel,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+        ],
         if (widget.toRefund > 0) ...[
           const SizedBox(height: 8),
           AmountWithAll(
@@ -645,6 +767,10 @@ class _CancelDialogState extends State<_CancelDialog> {
             setState(() => _error = context.l10n.cancelNeedReason);
             return;
           }
+          if (widget.exchange != null && _oldPhone == null) {
+            setState(() => _oldPhoneMissing = true);
+            return;
+          }
           if (widget.toRefund > 0) {
             if (_amount.text.trim().isEmpty) {
               setState(() => _amountError = context.l10n.refundNeedAmount);
@@ -663,6 +789,7 @@ class _CancelDialogState extends State<_CancelDialog> {
             _controller.text.trim(),
             _method,
             widget.toRefund > 0 ? _back : null,
+            _oldPhone ?? kExchangeKept,
           ));
         },
         child: Text(context.l10n.cancelTheBill),
@@ -720,6 +847,14 @@ class _BillPayments extends StatelessWidget {
         LedgerEntry(
           what: l10n.fromTheWallet,
           amount: sale.walletUsed,
+          at: sale.completedAt,
+        ),
+      // The old phone, for what it paid of the bill.
+      if (sale.exchangePays > 0)
+        LedgerEntry(
+          what: l10n.exchangePaidPart,
+          amount: sale.exchangePays,
+          method: kExchangeWay,
           at: sale.completedAt,
         ),
       // Taken on the repair before the bill, on its own day.

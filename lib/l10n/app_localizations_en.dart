@@ -13701,4 +13701,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get imeiCheckDigit =>
       'The last digit does not match. Check the number.';
+
+  @override
+  String get exchangeAdd => 'Exchange a phone';
+
+  @override
+  String exchangeNamed(String phone) {
+    return 'Exchange: $phone';
+  }
+
+  @override
+  String get exchangeRemove => 'Take the old phone off';
+
+  @override
+  String get exchangeCustomerPays => 'Customer pays';
+
+  @override
+  String exchangeExtraHow(String amount) {
+    return '$amount goes to the customer. How?';
+  }
+
+  @override
+  String exchangeTakenOff(String phone) {
+    return '$phone is off this bill. It stays in Mobiles, not paid for yet.';
+  }
+
+  @override
+  String get exchangeOffBill => 'Comes off their bill';
+
+  @override
+  String get exchangeWhich => 'Which phone are they giving?';
+
+  @override
+  String get exchangeAnother => 'Add another phone';
+
+  @override
+  String exchangeOldPhone(String phone) {
+    return 'Their old phone: $phone';
+  }
+
+  @override
+  String get exchangeGiveBack => 'Give it back';
+
+  @override
+  String get exchangeKeep => 'Shop keeps it';
+
+  @override
+  String exchangeKeepOwes(String amount) {
+    return 'The shop then owes them $amount for it.';
+  }
+
+  @override
+  String exchangeBackTakes(String amount) {
+    return 'They give back $amount.';
+  }
+
+  @override
+  String get exchangePickCancel => 'Pick what happens to the old phone';
+
+  @override
+  String exchangeWalletShort(String amount) {
+    return '$amount could not be taken back from their wallet: they have used it.';
+  }
+
+  @override
+  String get exchangePaidPart => 'Old phone given in exchange';
+
+  @override
+  String get exchangeOpenPhone => 'Open the old phone';
+
+  @override
+  String get exchangeStateBack => 'Given back';
+
+  @override
+  String get exchangeReport => 'Paid with old phones';
 }

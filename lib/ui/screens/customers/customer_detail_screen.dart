@@ -936,8 +936,8 @@ class _SoldToShopState extends State<_SoldToShop> {
             subtitle: Text(
               canSeeMargins(context)
                   ? '${rupees(d.purchasePrice)} · '
-                        '${stockStateLabel(context, d.stockState)}'
-                  : stockStateLabel(context, d.stockState),
+                        '${phoneStateLabel(context, d)}'
+                  : phoneStateLabel(context, d),
             ),
             trailing: const Icon(SolarIconsOutline.altArrowRight),
             onTap: () => openPage(context, '/inventory/second-hand/${d.id}'),

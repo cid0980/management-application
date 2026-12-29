@@ -22,6 +22,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../domain/enquiries/enquiry_list.dart';
+import '../domain/inventory/second_hand_device.dart';
 import '../domain/inventory/stock_list.dart';
 import '../domain/inventory/stock_state.dart';
 import '../domain/labels/label_target.dart';
@@ -44,6 +45,13 @@ String stockStateLabel(BuildContext context, String? state) => switch (state) {
   // what keeps an old record visible instead of blank.
   _ => kStockLabels[state] ?? state ?? '',
 };
+
+/// [device]'s state in words: one given back to the customer who gave it in
+/// exchange was never sold.
+String phoneStateLabel(BuildContext context, SecondHandDevice device) =>
+    device.givenBack
+    ? context.l10n.exchangeStateBack
+    : stockStateLabel(context, device.stockState);
 
 String stockTabLabel(BuildContext context, StockTab tab) => switch (tab) {
   StockTab.available => context.l10n.stateInStock,

@@ -11,6 +11,7 @@ import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/inventory/stock_state.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
+import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_list_screen.dart';
 import 'package:fm_shop/ui/screens/second_hand/stock_badges.dart';
 
@@ -85,6 +86,9 @@ class _BrokenStore extends ChangeNotifier implements SecondHandRepository {
   }) async => device;
   @override
   Future<SecondHandDevice> setRepairing(String id, {required bool repairing}) =>
+      throw UnimplementedError();
+  @override
+  Future<SecondHandDevice> settleExchange(Sale sale) =>
       throw UnimplementedError();
   @override
   Future<SecondHandDevice> markSold(

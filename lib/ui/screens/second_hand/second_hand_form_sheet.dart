@@ -1696,19 +1696,19 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// None in an exchange: the bill pays for it once it is finished.
   List<SellerPayment> get _paymentsNow => [
     if (widget.exchange == null) ...[
-    if (_split)
-      for (final (method, field) in const [
-        ('Cash', 'splitCash'),
-        ('UPI', 'splitUpi'),
-      ])
-        if (asAmount(_c[field]!.text) > 0)
-          SellerPayment(
-            amount: asAmount(_c[field]!.text),
-            method: method,
-            at: _purchasedAt,
-          ),
-    if (!_split && _paidNow > 0 && _payMethod != null)
-      SellerPayment(amount: _paidNow, method: _payMethod!, at: _purchasedAt),
+      if (_split)
+        for (final (method, field) in const [
+          ('Cash', 'splitCash'),
+          ('UPI', 'splitUpi'),
+        ])
+          if (asAmount(_c[field]!.text) > 0)
+            SellerPayment(
+              amount: asAmount(_c[field]!.text),
+              method: method,
+              at: _purchasedAt,
+            ),
+      if (!_split && _paidNow > 0 && _payMethod != null)
+        SellerPayment(amount: _paidNow, method: _payMethod!, at: _purchasedAt),
     ],
   ];
 

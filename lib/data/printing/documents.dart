@@ -38,6 +38,7 @@ import '../../domain/reports/sales_breakdown.dart';
 import '../../domain/reports/shop_report.dart';
 import '../../domain/sales/gst.dart';
 import '../../domain/sales/card_charge.dart';
+import '../../domain/sales/exchange.dart';
 import '../../domain/sales/sale.dart';
 import '../../domain/service/intake_condition.dart';
 import '../../domain/service/service_order.dart';
@@ -1024,6 +1025,9 @@ List<(String, String)> billPaymentLines(Sale sale) {
     if (atCounter > 0) out.add((sale.paymentMethod, rupees(atCounter)));
   }
   if (sale.walletUsed > 0) out.add(('Wallet', rupees(sale.walletUsed)));
+  if (sale.exchangePays > 0) {
+    out.add(('Exchange: ${sale.exchange!.title}', rupees(sale.exchangePays)));
+  }
   // Paid on a repair on this bill before it was handed back.
   if (sale.repairAdvance > 0) {
     out.add(('Advance paid on the repair', rupees(sale.repairAdvance)));
@@ -1076,6 +1080,14 @@ List<(String, String)> cancelledBillLines(Sale sale) {
       ),
     if (toWallet > 0) ('To wallet', rupees(toWallet)),
     if (kept > 0) ('Shop kept', rupees(kept)),
+    if (sale.exchange case final old?)
+      if (sale.completedAt != null)
+        (
+          'Old phone',
+          old.onCancel == kExchangeReturned
+              ? '${old.title} given back'
+              : '${old.title} kept by the shop',
+        ),
   ];
 }
 
@@ -1309,6 +1321,30 @@ Future<Uint8List> buildInvoicePdf({
                 ),
                 pw.SizedBox(height: 2),
                 _netTotal('Net Total', rupees(totals.total)),
+                // The old phone they gave, and what was left to pay.
+                if (sale.exchange case final old?) ...[
+                  _totalRow(
+                    'Exchange: ${old.title}'
+                        '${old.imei.isEmpty ? '' : ' (IMEI ${old.imei})'}',
+                    '- ${rupees(old.value)}',
+                  ),
+                  sale.exchangeExtra > 0
+                      ? _totalRow(
+                          'Given to the customer'
+                          '${old.extraWay.isEmpty ? '' : ' (${old.extraWay})'}',
+                          rupees(sale.exchangeExtra),
+                        )
+                      : _totalRow(
+                          'Customer pays',
+                          rupees(
+                            roundMoney(
+                              totals.total -
+                                  sale.repairAdvance -
+                                  sale.exchangePays,
+                            ),
+                          ),
+                        ),
+                ],
                 // Paid by card (owner, 2026-12-22): the charge on its own
                 // line, no GST on it, and what the customer paid with it.
                 ..._cardChargeRows(sale.cardChargeLines, totals.total),
@@ -2244,9 +2280,8 @@ Future<Uint8List> buildPayslipsPdf({
               pw.SizedBox(height: 6),
               _panel('Late and left early, by day', [
                 pw.Text(
-                  [
-                    for (final c in m.minuteCuts) _payslipCutText(c),
-                  ].join('  ·  '),
+                  [for (final c in m.minuteCuts) _payslipCutText(c)]
+                      .join('  ·  '),
                   style: _small,
                 ),
               ]),
@@ -2487,6 +2522,8 @@ Future<Uint8List> buildShopReportPdf({
           ),
         if (split.wallet > 0)
           _totalRow('Customer wallet used', rupees(split.wallet)),
+        if (split.exchange > 0)
+          _totalRow('Paid with old phones', rupees(split.exchange)),
         if (split.owed > 0)
           _totalRow('Still owed by customers', rupees(split.owed)),
         if (book != null) ...[

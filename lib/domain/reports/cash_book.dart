@@ -277,7 +277,10 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
 /// paid, so that counts as cash.
 Map<String, num> _oldCounterMoney(Sale sale) {
   final paid = roundMoney(
-    sale.amountPaid - sale.walletUsed - sale.collectedLater,
+    sale.amountPaid -
+        sale.walletUsed -
+        sale.exchangePays -
+        sale.collectedLater,
   );
   if (paid <= 0) return const {};
   final method = sale.paymentMethod.trim();

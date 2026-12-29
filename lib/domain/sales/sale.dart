@@ -709,11 +709,13 @@ SaleValidation validateSale(Sale sale) {
   if (sale.walletUsed > sale.total) {
     errors['walletUsed'] = 'More from the wallet than the whole bill';
   } else if (sale.walletUsed + sale.repairAdvance > sale.total) {
-    errors['walletUsed'] = 'The wallet and the advance come to more than '
+    errors['walletUsed'] =
+        'The wallet and the advance come to more than '
         'the bill';
   } else if (sale.walletUsed + sale.repairAdvance + sale.exchangePays >
       sale.total) {
-    errors['walletUsed'] = 'The wallet and the old phone come to more than '
+    errors['walletUsed'] =
+        'The wallet and the old phone come to more than '
         'the bill';
   }
 

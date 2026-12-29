@@ -13663,4 +13663,79 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get imeiCheckDigit =>
       'கடைசி இலக்கம் பொருந்தவில்லை. எண்ணைச் சரிபாருங்கள்.';
+
+  @override
+  String get exchangeAdd => 'பழைய போனை மாற்று';
+
+  @override
+  String exchangeNamed(String phone) {
+    return 'மாற்று: $phone';
+  }
+
+  @override
+  String get exchangeRemove => 'பழைய போனை நீக்கு';
+
+  @override
+  String get exchangeCustomerPays => 'வாடிக்கையாளர் செலுத்துவது';
+
+  @override
+  String exchangeExtraHow(String amount) {
+    return '$amount வாடிக்கையாளருக்குத் தர வேண்டும். எப்படி?';
+  }
+
+  @override
+  String exchangeTakenOff(String phone) {
+    return '$phone இந்த பில்லில் இருந்து நீக்கப்பட்டது. அது மொபைல்களில் இருக்கும், இன்னும் பணம் தரவில்லை.';
+  }
+
+  @override
+  String get exchangeOffBill => 'அவர்களின் பில்லில் கழிக்கப்படும்';
+
+  @override
+  String get exchangeWhich => 'எந்த போனைத் தருகிறார்கள்?';
+
+  @override
+  String get exchangeAnother => 'வேறு போனைச் சேர்';
+
+  @override
+  String exchangeOldPhone(String phone) {
+    return 'அவர்களின் பழைய போன்: $phone';
+  }
+
+  @override
+  String get exchangeGiveBack => 'திருப்பிக் கொடு';
+
+  @override
+  String get exchangeKeep => 'கடை வைத்துக்கொள்ளும்';
+
+  @override
+  String exchangeKeepOwes(String amount) {
+    return 'அப்போது கடை அதற்கு $amount தர வேண்டும்.';
+  }
+
+  @override
+  String exchangeBackTakes(String amount) {
+    return 'அவர்கள் $amount திருப்பித் தர வேண்டும்.';
+  }
+
+  @override
+  String get exchangePickCancel =>
+      'பழைய போனை என்ன செய்வது என்பதைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String exchangeWalletShort(String amount) {
+    return '$amount அவர்களின் வாலட்டில் இருந்து திரும்ப எடுக்க முடியவில்லை: பயன்படுத்திவிட்டார்கள்.';
+  }
+
+  @override
+  String get exchangePaidPart => 'மாற்றாகத் தந்த பழைய போன்';
+
+  @override
+  String get exchangeOpenPhone => 'பழைய போனைத் திற';
+
+  @override
+  String get exchangeStateBack => 'திருப்பிக் கொடுத்தது';
+
+  @override
+  String get exchangeReport => 'பழைய போன்களால் செலுத்தியது';
 }

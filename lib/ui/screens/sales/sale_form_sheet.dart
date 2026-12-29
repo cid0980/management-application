@@ -2614,10 +2614,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 helperText: context.l10n.walletCovers(
                   formatIndianNumber(walletBalance),
                   formatIndianNumber(
-                    walletCoverage(
-                      walletBalance,
-                      totals.total - _exchangePays,
-                    ),
+                    walletCoverage(walletBalance, totals.total - _exchangePays),
                   ),
                 ),
               ),
@@ -3095,6 +3092,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           onBill: {
             for (final i in _items)
               if (i.source == LineSource.secondHand) ?i.recordId,
+            // Nor the one they are giving.
+            ?_exchange?.phoneId,
           },
           // The scanner beside the search: the list closes, the camera
           // opens and stays open (owner, 2026-12-24).
@@ -3259,6 +3258,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       samePhone: (p) => samePhone(p, phone),
       taken: _readOr<SalesRepository, Set<String>>(
         (r) => {
+          for (final i in _items) ?i.recordId,
           for (final s in r.sales)
             if (s.id != widget.existing?.id && !s.cancelled)
               ?s.exchange?.phoneId,
