@@ -52,6 +52,25 @@ void main() {
     expect(changes, isEmpty);
   });
 
+  testWidgets('Cancel is over the paper, undo and Done under it for the '
+      'thumb (one-hand review, owner 29 Dec)', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('signature-pad')));
+    await tester.pumpAndSettle();
+    final paper = tester.getRect(find.byKey(const Key('signature-full-pad')));
+    expect(
+      tester.getCenter(find.byKey(const Key('signature-close'))).dy,
+      lessThan(paper.top),
+    );
+    for (final key in ['signature-undo', 'signature-done']) {
+      expect(
+        tester.getCenter(find.byKey(Key(key))).dy,
+        greaterThan(paper.bottom),
+        reason: key,
+      );
+    }
+  });
+
   testWidgets('a stroke on the page, then Done, signs the box', (tester) async {
     final changes = await pump(tester);
     await tester.tap(find.byKey(const Key('signature-pad')));

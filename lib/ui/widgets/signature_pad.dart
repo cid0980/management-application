@@ -300,8 +300,9 @@ class _SignPage extends StatefulWidget {
   State<_SignPage> createState() => _SignPageState();
 }
 
-/// Cancel, undo and Done on top and white paper under them, nothing else
-/// (owner, 2026-12-22).
+/// Cancel on top, white paper, and undo and Done at the bottom where a thumb
+/// reaches them (owner, 2026-12-22; Undo and Done moved down 29 Dec, one-hand
+/// review: "All as you suggest").
 class _SignPageState extends State<_SignPage> {
   final List<List<Offset>> _strokes = [];
   Size _paper = Size.zero;
@@ -328,50 +329,43 @@ class _SignPageState extends State<_SignPage> {
           children: [
             _top(context),
             Expanded(child: _paperView(context)),
+            _bottom(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _top(BuildContext context) {
-    final l10n = context.l10n;
-    // From the theme, so the words keep the app's own letters.
-    final letters = Theme.of(context).textTheme.labelLarge!;
-    final word = TextButton.styleFrom(
+  /// The words' look: from the theme, so they keep the app's own letters.
+  TextStyle _letters(BuildContext context) =>
+      Theme.of(context).textTheme.labelLarge!;
+
+  ButtonStyle _word(BuildContext context) => TextButton.styleFrom(
       backgroundColor: Colors.transparent,
       disabledBackgroundColor: Colors.transparent,
       foregroundColor: const Color(0xFF1F7A10),
       side: BorderSide.none,
       minimumSize: const Size(48, 48),
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      textStyle: letters.copyWith(fontSize: 17, fontWeight: FontWeight.w500),
+      textStyle: _letters(
+        context,
+      ).copyWith(fontSize: 17, fontWeight: FontWeight.w500),
     );
-    final round = IconButton.styleFrom(
-      backgroundColor: Colors.transparent,
-      disabledBackgroundColor: Colors.transparent,
-      foregroundColor: AppTheme.text,
-      side: BorderSide.none,
+
+  /// Cancel and the page's name.
+  Widget _top(BuildContext context) {
+    final l10n = context.l10n;
+    final cancel = TextButton(
+      key: const Key('signature-close'),
+      style: _word(context),
+      onPressed: () => Navigator.of(context).pop(),
+      child: Text(l10n.cancel),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
       child: Row(
         children: [
-          TextButton(
-            key: const Key('signature-close'),
-            style: word,
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.cancel),
-          ),
-          IconButton(
-            key: const Key('signature-undo'),
-            tooltip: l10n.signatureUndo,
-            style: round,
-            onPressed: _strokes.isEmpty || _saving
-                ? null
-                : () => setState(_strokes.removeLast),
-            icon: const Icon(SolarIconsOutline.undoLeftRound, size: 26),
-          ),
+          cancel,
           Expanded(
             child: Text(
               l10n.signaturePageTitle,
@@ -381,11 +375,55 @@ class _SignPageState extends State<_SignPage> {
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
+          // As wide as Cancel, so the name stays in the middle.
+          Visibility(
+            visible: false,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: ExcludeSemantics(
+              child: TextButton(
+                style: _word(context),
+                onPressed: null,
+                child: Text(l10n.cancel),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Undo and Done, low on the page for the thumb.
+  Widget _bottom(BuildContext context) {
+    final l10n = context.l10n;
+    final round = IconButton.styleFrom(
+      backgroundColor: Colors.transparent,
+      disabledBackgroundColor: Colors.transparent,
+      foregroundColor: AppTheme.text,
+      side: BorderSide.none,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      child: Row(
+        children: [
+          IconButton(
+            key: const Key('signature-undo'),
+            tooltip: l10n.signatureUndo,
+            style: round,
+            onPressed: _strokes.isEmpty || _saving
+                ? null
+                : () => setState(_strokes.removeLast),
+            icon: const Icon(SolarIconsOutline.undoLeftRound, size: 26),
+          ),
+          const Spacer(),
           TextButton(
             key: const Key('signature-done'),
-            style: word.copyWith(
+            style: _word(context).copyWith(
               textStyle: WidgetStatePropertyAll(
-                letters.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                _letters(
+                  context,
+                ).copyWith(fontSize: 17, fontWeight: FontWeight.w700),
               ),
             ),
             onPressed: _strokes.isEmpty || _saving ? null : _done,

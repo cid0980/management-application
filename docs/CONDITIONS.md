@@ -170,8 +170,9 @@ condition changes an old one, change the old one too.
   more options"): Home, Mobiles, Repairs, Sales and More, for the owner and
   staff. Settings is used only when needed, so it is the first row in More.
   The picture on Home opens the person's profile, not More.
-- **Signing page:** Cancel, undo and Done on top, white paper, nothing at the
-  bottom. No pens, colours or eraser.
+- **Signing page:** Cancel and the name on top, white paper, undo and Done
+  at the bottom for the thumb (owner, 29 December: "All as you suggest"; it
+  was all on top from 22 December). No pens, colours or eraser.
 - **One hand** (24 December): every page must work with one thumb. The main
   buttons sit in the bottom half, nothing needs two hands, and small things
   to tap are at least 34 high. A sheet's one or two buttons stay at its
