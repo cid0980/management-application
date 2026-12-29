@@ -214,15 +214,16 @@ void main() {
         ),
       ],
     );
-    // Phone 5,000 + cover 1,500 + kept 500 - tea 100; the wallet refund
-    // is not a cost.
-    expect(_text(t, 'summary-profit-amount'), '₹6,900');
-    expect(_text(t, 'report-profit-total'), '₹6,900');
+    // Phone 5,000 + kept 500 - tea 100 (the typed cover line is not a
+    // product, so it adds no product profit); the wallet refund is not a
+    // cost.
+    expect(_text(t, 'summary-profit-amount'), '₹5,400');
+    expect(_text(t, 'report-profit-total'), '₹5,400');
     // The card's row (its key is on the amount).
     expect(_text(t, 'report-profit-kept'), '₹500');
     await t.tap(find.byKey(const Key('summary-profit')));
     await t.pumpAndSettle();
-    expect(_text(t, 'sheet-total'), '₹6,900');
+    expect(_text(t, 'sheet-total'), '₹5,400');
     final kept = find.byKey(const Key('profit-kept'));
     expect(kept, findsOneWidget);
     expect(

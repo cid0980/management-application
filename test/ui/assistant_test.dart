@@ -433,7 +433,10 @@ void main() {
       finalPrice: 1500,
       completedAt: DateTime.now(),
     );
-    await _pump(tester, orders: [_ready(), done]);
+    await _pump(tester, orders: [done]);
+    // A tall screen, so the sheet builds every message, this one included.
+    tester.view.physicalSize = const Size(400, 3000);
+    await tester.pumpAndSettle();
     await tester.tap(_bubble);
     await tester.pumpAndSettle();
     expect(find.textContaining('profit today'), findsWidgets);
