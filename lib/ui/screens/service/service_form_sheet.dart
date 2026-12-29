@@ -21,6 +21,7 @@ import '../../widgets/input_rules.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../../data/bill_points.dart';
 import '../../../data/customer_repository.dart';
 import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
@@ -1611,13 +1612,22 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     await drafts.clear(_draftKey);
 
     // The customer joins the book if they are new — after the save, unawaited.
+    // A new customer's advance earns its wallet points once they are in the
+    // book (flow review 39); one already in it got them with the save.
     unawaited(
       fileCustomer(
         customers,
         name: order.customerName,
         phone: order.customerPhone,
         address: _c['customerAddress']!.text,
-      ),
+      ).then((filed) async {
+        if (filed == null || (stored.customerId ?? '').isNotEmpty) return;
+        await giveRepairPoints(
+          customers: customers,
+          settings: settings.settings,
+          order: stored,
+        );
+      }).then<void>((_) {}, onError: (Object _) {}),
     );
 
     // The outside person's usual price for this problem, when the tick says
