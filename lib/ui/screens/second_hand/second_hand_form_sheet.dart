@@ -813,11 +813,9 @@ class _PurchaseFormState extends State<PurchaseForm>
   bool _submitted = false;
 
   /// "+ Add new customer" is open on the Seller step.
-  bool _addingCustomer = false;
 
   /// What was typed when "+ Add … as a new customer" was tapped, so the new
   /// customer form opens with it already filled in.
-  String _newCustomerSeed = '';
 
   /// The one search box for the seller: name or phone.
   final _sellerQuery = TextEditingController();
@@ -1030,6 +1028,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     // The box, or the line that says how it was split.
     'paidNow' => [const Key('purchase-paidNow'), const Key('purchase-split')],
     'payMethod' => [const Key('purchase-pay-method')],
+    // In a small form: the line that opens it says what is wrong.
+    'sellerAltPhone' || 'sellerAddress' => [const Key('purchase-seller-more')],
     'photos' => [const Key('photo-front')],
     'sellerSignature' => [const Key('signature-pad')],
     'sellerIdVerified' => [const Key('idcard-front')],
@@ -1568,6 +1568,27 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// Paid now partly in cash and partly by UPI.
   bool get _split => _payMethod == kSplitWay;
+
+  /// Split: how much in cash and how much by UPI, in a small form over this
+  /// one. Split is picked only when it is filled (owner, 2026-12-29).
+  Future<void> _editSplit() async {
+    final typed = await showInputSheet<({String cash, String upi})>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => _SplitSheet(
+        price: asAmount(_c['purchasePrice']!.text),
+        cash: _c['splitCash']!.text,
+        upi: _c['splitUpi']!.text,
+      ),
+    );
+    if (typed == null || !mounted) return;
+    setState(() {
+      _payMethod = kSplitWay;
+      _c['splitCash']!.text = typed.cash;
+      _c['splitUpi']!.text = typed.upi;
+    });
+    _recompute();
+  }
 
   /// Each way the seller was paid now, as its own payment.
   List<SellerPayment> get _paymentsNow => [
@@ -2199,7 +2220,6 @@ class _PurchaseFormState extends State<PurchaseForm>
       _noId = false;
       _sellerQuery.clear();
       _sellerFieldsOpen = false;
-      _addingCustomer = false;
       _imeiStays = false;
       _laptopFills = false;
       _locksClear = false;
@@ -2609,18 +2629,6 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
           _altPhone(errors),
         ])
-      else if (_addingCustomer)
-        _NewCustomer(
-          name: _looksLikePhone(_newCustomerSeed) ? '' : _newCustomerSeed,
-          phone: _looksLikePhone(_newCustomerSeed) ? _newCustomerSeed : '',
-          onCancel: () => setState(() => _addingCustomer = false),
-          onSave: (c) async {
-            final saved = await guardSave(context, () => customers.save(c));
-            if (saved == null || !mounted) return;
-            setState(() => _addingCustomer = false);
-            _pickCustomer(saved);
-          },
-        )
       else if (_hasSeller && _sellerFieldsOpen && !picked)
         // A typed seller with something wrong: the boxes, to fix it in.
         _Panel([
@@ -2696,10 +2704,7 @@ class _PurchaseFormState extends State<PurchaseForm>
               isExisting: (q) => findByPhone(customers.customers, q) != null,
               createKey: const Key('add-customer'),
               createLabel: context.l10n.addAsNewCustomer,
-              onCreate: (q) => setState(() {
-                _newCustomerSeed = q;
-                _addingCustomer = true;
-              }),
+              onCreate: (q) => unawaited(_addCustomer(customers, q)),
               decoration: InputDecoration(
                 label: FieldLabel(
                   context.l10n.sellerSearchLabel,
@@ -2724,12 +2729,11 @@ class _PurchaseFormState extends State<PurchaseForm>
       // the card is in hand. The same photos step 6 asks for: taken here,
       // they show as done there (fix prompt 108, B6).
       // The card's kind and number sit with them, in the open (look B, owner,
-      // 2026-12-19). While a new customer is typed in, their own form asks
-      // for the ID. It shows once the seller is chosen, so a customer's ID
+      // 2026-12-19). It shows once the seller is chosen, so a customer's ID
       // already on file is filled in rather than asked again (owner,
       // 2026-12-21); anything already given (a draft, an edit) keeps it in
       // sight.
-      if (!_addingCustomer && (_hasSeller || _hasSellerId)) ...[
+      if (_hasSeller || _hasSellerId) ...[
         const _PartLine(),
         // Bought from a repair customer the ID is needed, so it is not
         // called optional there.
@@ -2778,19 +2782,20 @@ class _PurchaseFormState extends State<PurchaseForm>
             ),
           ),
         // What the scan read, kept with this purchase until it is saved:
-        // every line as a box to correct, and where it goes (owner,
-        // 2026-12-17: "not showing where we store").
+        // a line that opens every detail as a box to correct, and says where
+        // it goes (owner, 2026-12-17: "not showing where we store").
         if (_scannedIdText.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: IdDetailsEditor(
-              keyPrefix: 'purchase-seller',
-              text: _scannedIdText,
-              savedTo: context.l10n.idScanSavesPurchase,
-              onChanged: (t) {
-                _scannedIdText = t;
-                _saveDraft();
-              },
+            child: _SmallFormLine(
+              key: const Key('purchase-seller-id-details'),
+              title: context.l10n.idDetailsTitle,
+              value: _scannedIdText.trim().replaceAll(
+                RegExp(r'\s*\n\s*'),
+                ' · ',
+              ),
+              action: context.l10n.edit,
+              onTap: _editIdDetails,
             ),
           ),
         const SizedBox(height: 10),
@@ -2845,9 +2850,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   static bool _looksLikePhone(String s) =>
       RegExp(r'^[+\d][\d\s-]*$').hasMatch(s.trim());
 
-  /// The second number and the address. What the picked customer [who]
+  /// The second number and the address: one line, which opens them as a small
+  /// form (owner, 2026-12-29). What the picked customer [who]
   /// already has on their record is not asked again (owner, 2026-12-19): it
-  /// is in this purchase all the same, and Edit changes it. A box stays when
+  /// is in this purchase all the same, and Edit changes it. The line stays when
   /// this purchase says something else, or has something to fix.
   Widget _altPhone(Map<String, String> errors, {Customer? who}) {
     bool onRecord(String key, String? saved) =>
@@ -2860,30 +2866,50 @@ class _PurchaseFormState extends State<PurchaseForm>
     final hasNumber =
         onRecord('sellerAltPhone', who?.altPhone) &&
         (hasAddress || who!.altPhone.trim() != '');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!hasNumber)
-          _field(
-            'sellerAltPhone',
-            context.l10n.fieldAltPhone,
-            context.l10n.helpAltPhone,
-            errors,
-            keyboard: TextInputType.phone,
-          ),
-        if (!hasAddress) ...[
-          // Where the seller lives: on the declaration, and filed on their
-          // record so the next purchase and every other form already has it.
-          const SizedBox(height: 12),
-          AddressFields(
-            roomy: true,
-            controller: _c['sellerAddress']!,
-            keyPrefix: 'purchase-sellerAddress',
-            onChanged: _recompute,
-          ),
-        ],
-      ],
+    if (hasNumber && hasAddress) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final given = [
+      if (!hasNumber) _c['sellerAltPhone']!.text.trim(),
+      if (!hasAddress) _c['sellerAddress']!.text.trim(),
+    ].where((v) => v.isNotEmpty).join(' · ');
+    return _SmallFormLine(
+      key: const Key('purchase-seller-more'),
+      title: l10n.wizMoreDetails,
+      value: given.isEmpty ? l10n.sellerMoreHint : given,
+      action: given.isEmpty ? l10n.add : l10n.edit,
+      error: errors['sellerAltPhone'] ?? errors['sellerAddress'],
+      onTap: () => _editMore(number: !hasNumber, address: !hasAddress),
     );
+  }
+
+  Future<void> _editMore({required bool number, required bool address}) async {
+    final typed = await showInputSheet<({String number, String address})>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => _SellerMoreSheet(
+        who: _c['sellerName']!.text.trim(),
+        firstNumber: _c['sellerPhone']!.text,
+        number: _c['sellerAltPhone']!.text,
+        address: _c['sellerAddress']!.text,
+        asksNumber: number,
+        asksAddress: address,
+      ),
+    );
+    if (typed == null || !mounted) return;
+    if (number) _c['sellerAltPhone']!.text = typed.number;
+    if (address) _c['sellerAddress']!.text = typed.address;
+    _recompute();
+  }
+
+  Future<void> _editIdDetails() async {
+    final text = await showInputSheet<String>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => _IdDetailsSheet(text: _scannedIdText),
+    );
+    if (text == null || !mounted) return;
+    setState(() => _scannedIdText = text);
+    _saveDraft();
   }
 
   /// "Change": back to an empty search box. What came with a picked customer
@@ -2931,6 +2957,26 @@ class _PurchaseFormState extends State<PurchaseForm>
     _recompute();
   }
 
+  /// "+ Add": a small form over this one (owner, 2026-12-29). Who it saves is
+  /// the seller.
+  Future<void> _addCustomer(CustomerRepository book, String typed) async {
+    final number = _looksLikePhone(typed);
+    final saved = await showInputSheet<Customer>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => _NewCustomerSheet(
+        name: number ? '' : typed,
+        phone: number ? typed : '',
+        // Asked when Save is tapped, not when the form opens: the sheet is
+        // over the page and cannot see the shop's records itself.
+        known: () => book.customers,
+        onSave: (c) => guardSave(context, () => book.save(c)),
+      ),
+    );
+    if (saved == null || !mounted) return;
+    _pickCustomer(saved);
+  }
+
   /// "Edit" on a picked seller: the customer's own form, over this one. What
   /// it saves is their record everywhere, and comes back into this purchase.
   Future<void> _editSeller(CustomerRepository book) async {
@@ -2969,7 +3015,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// and number are on their record). The card says what is wrong either way.
   Future<void> _openSellerProblem(Iterable<String> problems) async {
     final customers = _maybe<CustomerRepository>(context);
-    if (customers == null || _addingCustomer || !_hasSeller) return;
+    if (customers == null || !_hasSeller) return;
     if (!problems.any((k) => k == 'sellerName' || k == 'sellerPhone')) {
       return;
     }
@@ -3628,7 +3674,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       // Staff open the phone to check it: the lock first (owner,
       // 2026-12-28). The repair form's pieces, with the four locks asked for.
       const _PartLine(),
-      _lockPanel(errors),
+      _lockPanel(),
       const _PartLine(),
       if (_c['brand']!.text.trim().isEmpty)
         Padding(
@@ -3864,6 +3910,11 @@ class _PurchaseFormState extends State<PurchaseForm>
             key: const Key('purchase-pay-method'),
             picked: _payMethod,
             onPicked: (m) {
+              // Two boxes to fill: a small form over this one.
+              if (m == kSplitWay) {
+                unawaited(_editSplit());
+                return;
+              }
               setState(() => _payMethod = m);
               _recompute();
             },
@@ -3875,34 +3926,22 @@ class _PurchaseFormState extends State<PurchaseForm>
             ),
           if (_split) ...[
             const SizedBox(height: 10),
-            Row(
+            _SmallFormLine(
               key: const Key('purchase-split'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _field(
-                    'splitCash',
-                    shopValue(context, 'Cash'),
-                    context.l10n.paidNowHelp,
-                    errors,
-                    keyboard: TextInputType.number,
-                    money: true,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _field(
-                    'splitUpi',
-                    shopValue(context, 'UPI'),
-                    context.l10n.paidNowHelp,
-                    errors,
-                    keyboard: TextInputType.number,
-                    money: true,
-                  ),
-                ),
-              ],
+              title: shopValue(context, kSplitWay),
+              value: [
+                for (final (way, field) in const [
+                  ('Cash', 'splitCash'),
+                  ('UPI', 'splitUpi'),
+                ])
+                  if (asAmount(_c[field]!.text) > 0)
+                    '${shopValue(context, way)} '
+                        '${rupees(asAmount(_c[field]!.text))}',
+              ].join(' · '),
+              action: context.l10n.edit,
+              error: errors['paidNow'],
+              onTap: _editSplit,
             ),
-            if (errors['paidNow'] case final e?) _ErrorText(e),
           ],
         ],
       ]),
@@ -4934,7 +4973,25 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// A PIN or password is typed (number keyboard for a PIN); a pattern is
   /// drawn on its own page, as on the repair form. The code may stay empty:
   /// the phone page then says "Not given".
-  Widget _lockPanel(Map<String, String> errors) {
+  Future<void> _editLockCode(String type) async {
+    final code = await showInputSheet<String>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => _LockCodeSheet(
+        type: type,
+        // Another kind of lock: the code typed for the old one goes.
+        code: type == _lockType ? _c['lockValue']!.text : '',
+      ),
+    );
+    if (code == null || !mounted) return;
+    setState(() {
+      _lockType = type;
+      _c['lockValue']!.text = code;
+    });
+    _recompute();
+  }
+
+  Widget _lockPanel() {
     final pattern = _c['lockValue']!.text.trim();
     return _Panel([
       _StepTitle(
@@ -4950,9 +5007,17 @@ class _PurchaseFormState extends State<PurchaseForm>
         wrap: true,
         findBox: false,
         onPicked: (t) {
+          // The one picked, tapped again: nothing changes.
+          if (t.isEmpty || t == _lockType) return;
+          // A code to type opens over the form; the lock is picked with it,
+          // so Cancel leaves the old one (owner, 2026-12-29).
+          if (t != 'Pattern' && t != kScreenLockNone) {
+            unawaited(_editLockCode(t));
+            return;
+          }
           setState(() {
             // Another kind of lock: the code typed for the old one goes.
-            if (t != _lockType) _c['lockValue']!.clear();
+            _c['lockValue']!.clear();
             _lockType = t;
           });
           _recompute();
@@ -4989,12 +5054,16 @@ class _PurchaseFormState extends State<PurchaseForm>
           ],
         )
       else if (_lockType != kScreenLockNone)
-        _field(
-          'lockValue',
-          context.l10n.code,
-          context.l10n.buyLockCodeHelp,
-          errors,
-          keyboard: _lockType == 'PIN' ? TextInputType.number : null,
+        _SmallFormLine(
+          key: const Key('purchase-lock-code'),
+          title: context.l10n.code,
+          value: _c['lockValue']!.text.trim().isEmpty
+              ? context.l10n.codeNotTyped
+              : _c['lockValue']!.text.trim(),
+          action: _c['lockValue']!.text.trim().isEmpty
+              ? context.l10n.add
+              : context.l10n.edit,
+          onTap: () => _editLockCode(_lockType),
         ),
     ]);
   }
@@ -5393,31 +5462,494 @@ class _SellerCard extends StatelessWidget {
   }
 }
 
-/// "+ Add new customer", inline: name, phone, the ID they showed and its
-/// number, as the counter app asks. Saved to the shop's customers and picked
+/// A LINE THAT OPENS A SMALL FORM OVER THIS ONE (owner, 2026-12-29: "every
+/// subform"). It says what is in it; the word at its end is Add or Edit.
+class _SmallFormLine extends StatelessWidget {
+  const _SmallFormLine({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.action,
+    required this.onTap,
+    this.error,
+  });
+
+  final String title;
+  final String value;
+  final String action;
+  final VoidCallback onTap;
+
+  /// Something typed in the small form is wrong: said here, where it shows.
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Semantics(
+        container: true,
+        button: true,
+        child: Material(
+          color: AppTheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: error == null
+                  ? context.look.line
+                  : Theme.of(context).colorScheme.error,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: context.look.ink,
+                          ),
+                        ),
+                        if (value.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            value,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: context.look.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    action,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: context.look.accentInk,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      if (error case final e?) _ErrorText(e),
+    ],
+  );
+}
+
+/// The shape of every small form: the word that was tapped, a line under it,
+/// the boxes, Cancel and Done. ×, Back and a tap outside ask first when
+/// something was typed; Cancel changes nothing.
+class _SmallForm extends StatelessWidget {
+  const _SmallForm({
+    required this.title,
+    required this.typed,
+    required this.doneKey,
+    required this.onDone,
+    required this.children,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final bool Function() typed;
+  final Key doneKey;
+  final VoidCallback onDone;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => AskBeforeClose(
+    typed: typed,
+    child: InputSheet(
+      title: Text(title),
+      subtitle: subtitle,
+      closable: true,
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+      actions: [
+        TextButton(
+          key: const Key('small-form-cancel'),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          key: doneKey,
+          onPressed: onDone,
+          child: Text(context.l10n.done),
+        ),
+      ],
+    ),
+  );
+}
+
+/// SPLIT: how much in cash, how much by UPI.
+class _SplitSheet extends StatefulWidget {
+  const _SplitSheet({
+    required this.price,
+    required this.cash,
+    required this.upi,
+  });
+
+  final num price;
+  final String cash;
+  final String upi;
+
+  @override
+  State<_SplitSheet> createState() => _SplitSheetState();
+}
+
+class _SplitSheetState extends State<_SplitSheet> {
+  late final _cash = TextEditingController(text: widget.cash);
+  late final _upi = TextEditingController(text: widget.upi);
+  bool _tried = false;
+
+  @override
+  void dispose() {
+    _cash.dispose();
+    _upi.dispose();
+    super.dispose();
+  }
+
+  num get _total => asAmount(_cash.text) + asAmount(_upi.text);
+
+  /// The form's own two rules, said here where the boxes are.
+  String? get _wrong => widget.price > 0 && _total > widget.price
+      ? 'Paid now cannot be more than the price'
+      : _tried && _total <= 0
+      ? 'Say how much was paid each way'
+      : null;
+
+  void _done() {
+    setState(() => _tried = true);
+    if (_wrong != null) return;
+    Navigator.of(context).pop((cash: _cash.text.trim(), upi: _upi.text.trim()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final left = widget.price - _total;
+    Widget box(String field, String way, TextEditingController c) => Expanded(
+      child: TextField(
+        key: Key('purchase-$field'),
+        controller: c,
+        autofocus: field == 'splitCash',
+        textInputAction: field == 'splitCash'
+            ? TextInputAction.next
+            : TextInputAction.done,
+        keyboardType: TextInputType.number,
+        inputFormatters: inputRuleFor(field),
+        onChanged: (_) => setState(() {}),
+        style: Theme.of(context).textTheme.headlineSmall
+            ?.copyWith(fontWeight: FontWeight.w800),
+        decoration: InputDecoration(
+          label: FieldLabel(shopValue(context, way)),
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          prefixText: '₹ ',
+        ),
+      ),
+    );
+    return _SmallForm(
+      title: shopValue(context, kSplitWay),
+      subtitle: widget.price > 0
+          ? '${l10n.paidToSeller}: ${rupees(widget.price)}'
+          : null,
+      typed: () => _cash.text != widget.cash || _upi.text != widget.upi,
+      doneKey: const Key('split-done'),
+      onDone: _done,
+      children: [
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            box('splitCash', 'Cash', _cash),
+            const SizedBox(width: 10),
+            box('splitUpi', 'UPI', _upi),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (_wrong case final wrong?)
+          _ErrorText(ruleText(context, wrong))
+        else if (widget.price > 0 && _total > 0)
+          Text(
+            left > 0
+                ? l10n.balanceToSeller(rupees(left))
+                : l10n.splitAllPaid(rupees(_total)),
+            key: const Key('split-left'),
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: left > 0
+                  ? context.shopColors.wait
+                  : context.shopColors.good,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// THE CODE OF THE PHONE'S LOCK, a PIN or a password.
+class _LockCodeSheet extends StatefulWidget {
+  const _LockCodeSheet({required this.type, required this.code});
+
+  /// One of [kScreenLocks].
+  final String type;
+  final String code;
+
+  @override
+  State<_LockCodeSheet> createState() => _LockCodeSheetState();
+}
+
+class _LockCodeSheetState extends State<_LockCodeSheet> {
+  late final _code = TextEditingController(text: widget.code);
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  void _done() => Navigator.of(context).pop(_code.text.trim());
+
+  @override
+  Widget build(BuildContext context) => _SmallForm(
+    title: shopValue(context, widget.type),
+    subtitle: context.l10n.lockMayStayEmpty,
+    typed: () => _code.text != widget.code,
+    doneKey: const Key('lock-done'),
+    onDone: _done,
+    children: [
+      HelpAbove(
+        title: context.l10n.code,
+        body: context.l10n.buyLockCodeHelp,
+        child: TextField(
+          key: const Key('purchase-lockValue'),
+          controller: _code,
+          autofocus: true,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _done(),
+          keyboardType: widget.type == 'PIN'
+              ? TextInputType.number
+              : keyboardFor('lockValue'),
+          textCapitalization: capitalizationFor('lockValue'),
+          inputFormatters: inputRuleFor('lockValue'),
+          decoration: InputDecoration(label: FieldLabel(context.l10n.code)),
+        ),
+      ),
+    ],
+  );
+}
+
+/// THE SELLER'S SECOND NUMBER AND ADDRESS.
+class _SellerMoreSheet extends StatefulWidget {
+  const _SellerMoreSheet({
+    required this.who,
+    required this.firstNumber,
+    required this.number,
+    required this.address,
+    required this.asksNumber,
+    required this.asksAddress,
+  });
+
+  final String who;
+
+  /// Their first number: the second one has to be another.
+  final String firstNumber;
+  final String number;
+  final String address;
+
+  /// What their record has already is not asked again.
+  final bool asksNumber;
+  final bool asksAddress;
+
+  @override
+  State<_SellerMoreSheet> createState() => _SellerMoreSheetState();
+}
+
+class _SellerMoreSheetState extends State<_SellerMoreSheet> {
+  late final _number = TextEditingController(text: widget.number);
+  late final _address = TextEditingController(text: widget.address);
+  String? _wrong;
+
+  @override
+  void dispose() {
+    _number.dispose();
+    _address.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final number = _number.text.trim();
+    // The purchase's own rules (purchase_validation.dart), said here where
+    // the box is.
+    final wrong = !widget.asksNumber || number.isEmpty
+        ? null
+        : normalizePhone(number) == normalizePhone(widget.firstNumber)
+        ? 'That is the same number as above'
+        : !isDiallablePhone(number)
+        ? 'That is not a ten-digit mobile number'
+        : null;
+    if (wrong != null) {
+      setState(() => _wrong = wrong);
+      return;
+    }
+    Navigator.of(context).pop((number: number, address: _address.text.trim()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _SmallForm(
+      title: l10n.wizMoreDetails,
+      subtitle: widget.who.isEmpty ? null : widget.who,
+      typed: () =>
+          _number.text != widget.number || _address.text != widget.address,
+      doneKey: const Key('seller-more-done'),
+      onDone: _done,
+      children: [
+        if (widget.asksNumber)
+          // Its own node for screen readers (report 2 #14).
+          Semantics(
+            container: true,
+            child: HelpAbove(
+              title: l10n.fieldAltPhone,
+              body: l10n.helpAltPhone,
+              child: TextField(
+                key: const Key('purchase-sellerAltPhone'),
+                controller: _number,
+                textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.phone,
+                inputFormatters: phoneInput(),
+                maxLength: kPhoneDigits,
+                onChanged: (_) {
+                  if (_wrong != null) setState(() => _wrong = null);
+                },
+                decoration: InputDecoration(
+                  label: FieldLabel(l10n.fieldAltPhone),
+                  errorText: _wrong == null ? null : ruleText(context, _wrong!),
+                ),
+              ),
+            ),
+          ),
+        if (widget.asksNumber && widget.asksAddress) const SizedBox(height: 12),
+        // Where the seller lives: on the declaration, and filed on their
+        // record so the next purchase and every other form already has it.
+        if (widget.asksAddress)
+          AddressFields(
+            roomy: true,
+            controller: _address,
+            keyPrefix: 'purchase-sellerAddress',
+          ),
+      ],
+    );
+  }
+}
+
+/// WHAT THE ID CARD SAID, every line as a box to correct.
+class _IdDetailsSheet extends StatefulWidget {
+  const _IdDetailsSheet({required this.text});
+
+  final String text;
+
+  @override
+  State<_IdDetailsSheet> createState() => _IdDetailsSheetState();
+}
+
+class _IdDetailsSheetState extends State<_IdDetailsSheet> {
+  late final _lines = splitIdDetails(widget.text);
+  late final _before = _joined;
+
+  String get _joined =>
+      joinIdDetails([for (final (name, box) in _lines) (name, box.text)]);
+
+  @override
+  void initState() {
+    super.initState();
+    // Read now, before anything is typed.
+    _before;
+  }
+
+  @override
+  void dispose() {
+    for (final (_, box) in _lines) {
+      box.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _SmallForm(
+    title: context.l10n.idDetailsTitle,
+    subtitle: context.l10n.idDetailsFix,
+    typed: () => _joined != _before,
+    doneKey: const Key('id-details-done'),
+    onDone: () => Navigator.of(context).pop(_joined),
+    children: [
+      for (final (i, (name, box)) in _lines.indexed)
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 10),
+          child: TextField(
+            key: Key('purchase-seller-id-detail-$i'),
+            controller: box,
+            minLines: 1,
+            maxLines: 4,
+            decoration: InputDecoration(labelText: name.isEmpty ? null : name),
+          ),
+        ),
+      Text(
+        context.l10n.idScanSavesPurchase,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ],
+  );
+}
+
+/// "+ Add new customer", as a small form over this one: name, phone, the ID
+/// they showed and its number, as the counter app asks. Saved to the shop's customers and picked
 /// as the seller in one go.
-class _NewCustomer extends StatefulWidget {
-  const _NewCustomer({
+class _NewCustomerSheet extends StatefulWidget {
+  const _NewCustomerSheet({
     required this.name,
     required this.phone,
-    required this.onCancel,
+    required this.known,
     required this.onSave,
   });
 
   final String name;
   final String phone;
-  final VoidCallback onCancel;
-  final Future<void> Function(Customer) onSave;
+
+  /// The shop's customers, to refuse a number that is somebody's already.
+  final List<Customer> Function() known;
+
+  /// The customer as saved, or null when that failed (which it says itself).
+  final Future<Customer?> Function(Customer) onSave;
 
   @override
-  State<_NewCustomer> createState() => _NewCustomerState();
+  State<_NewCustomerSheet> createState() => _NewCustomerSheetState();
 }
 
-class _NewCustomerState extends State<_NewCustomer> {
+class _NewCustomerSheetState extends State<_NewCustomerSheet> {
   late final _name = TextEditingController(text: widget.name);
   late final _phone = TextEditingController(text: widget.phone);
-  final _nameFocus = FocusNode();
-  final _phoneFocus = FocusNode();
   // "Aadhaar" to start: the number pad is open from the first tap.
   final _idProof = TextEditingController(text: kAadhaar);
   final _address = TextEditingController();
@@ -5426,24 +5958,11 @@ class _NewCustomerState extends State<_NewCustomer> {
   bool _saving = false;
 
   @override
-  void initState() {
-    super.initState();
-    // The cursor goes on where typing left off: a name typed in the search
-    // waits for its number, a number for its name.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      (widget.phone.isEmpty ? _phoneFocus : _nameFocus).requestFocus();
-    });
-  }
-
-  @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
     _idProof.dispose();
     _address.dispose();
-    _nameFocus.dispose();
-    _phoneFocus.dispose();
     super.dispose();
   }
 
@@ -5466,10 +5985,7 @@ class _NewCustomerState extends State<_NewCustomer> {
       // that customer, not a second record (FM #9).
       ...ruleTexts(
         context,
-        validateCustomer(
-          customer,
-          existing: _maybe<CustomerRepository>(context)?.customers ?? const [],
-        ).errors,
+        validateCustomer(customer, existing: widget.known()).errors,
       ),
     };
     if (errors.isNotEmpty) {
@@ -5478,48 +5994,53 @@ class _NewCustomerState extends State<_NewCustomer> {
     }
     setState(() => _saving = true);
     try {
-      await widget.onSave(customer);
+      final saved = await widget.onSave(customer);
+      if (saved != null && mounted) Navigator.of(context).pop(saved);
     } finally {
-      // A save that failed (said by guardSave) leaves the box to try again,
-      // not stuck on "Saving..." (bug review 2026-12-23, #36). One that
-      // worked has closed this box already.
+      // A save that failed (said by guardSave) leaves the form to try again,
+      // not stuck on "Saving..." (bug review 2026-12-23, #36).
       if (mounted) setState(() => _saving = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+    return AskBeforeClose(
+      typed: () =>
+          _name.text != widget.name ||
+          _phone.text != widget.phone ||
+          _address.text.isNotEmpty ||
+          _idDetails.isNotEmpty ||
+          splitIdProof(_idProof.text, kIdTypes).number.isNotEmpty,
+      child: InputSheet(
+        title: Text(context.l10n.addNewCustomer),
+        subtitle: context.l10n.newCustomerNote,
+        closable: true,
+        actions: [
+          TextButton(
+            key: const Key('small-form-cancel'),
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            child: Text(context.l10n.cancel),
+          ),
+          BusyButton(
+            key: const Key('new-customer-save'),
+            busy: _saving,
+            busyLabel: context.l10n.savingNow,
+            onPressed: _save,
+            label: context.l10n.saveAndSelect,
+          ),
+        ],
+        content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Icon(SolarIconsOutline.userPlus, color: context.look.accentInk),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    context.l10n.addNewCustomer,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(SolarIconsOutline.closeCircle),
-                  tooltip: context.l10n.cancel,
-                  onPressed: widget.onCancel,
-                ),
-              ],
-            ),
             const SizedBox(height: 8),
             TextField(
               textInputAction: TextInputAction.next,
               key: const Key('new-customer-name'),
               controller: _name,
-              focusNode: _nameFocus,
+              // The cursor goes on where typing left off: a name typed in the
+              // search waits for its number, a number for its name.
+              autofocus: widget.phone.isNotEmpty,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 label: FieldLabel(context.l10n.fieldSellerName, lift: true),
@@ -5534,7 +6055,7 @@ class _NewCustomerState extends State<_NewCustomer> {
                 textInputAction: TextInputAction.next,
                 key: const Key('new-customer-phone'),
                 controller: _phone,
-                focusNode: _phoneFocus,
+                autofocus: widget.phone.isEmpty,
                 keyboardType: TextInputType.phone,
                 inputFormatters: phoneInput(),
                 maxLength: kPhoneDigits,
@@ -5581,14 +6102,6 @@ class _NewCustomerState extends State<_NewCustomer> {
               controller: _address,
               keyPrefix: 'new-customer-address',
             ),
-            const SizedBox(height: 12),
-            BusyButton(
-              key: const Key('new-customer-save'),
-              busy: _saving,
-              busyLabel: context.l10n.savingNow,
-              onPressed: _save,
-              label: context.l10n.saveAndSelect,
-            ),
           ],
         ),
       ),
@@ -5596,15 +6109,6 @@ class _NewCustomerState extends State<_NewCustomer> {
   }
 }
 
-/// One checklist line: its words, and two answers. "Working / Not working",
-/// or "Yes / No" for a fault question, where "Yes" is the fault and so is the
-/// red one. Starts on the passing answer; tap the other to mark a fault.
-/// One check as a tile: what it is, and a tick or a cross. Every check
-/// starts as passing, so staff tap only what is wrong — one tap flips it.
-///
-/// The key names the answer the tap gives, so a test (or anyone reading the
-/// tree) can tell which way a tap will go: `-no` marks a fault, `-yes` takes
-/// it back.
 /// HOW THE SELLER WAS PAID: four square tiles, a picture and a word each
 /// (owner, 2026-12-29: no round buttons here). The picked one has a black
 /// line round it.
@@ -6087,6 +6591,15 @@ class _HandEnd extends StatelessWidget {
   }
 }
 
+/// One checklist line: its words, and two answers. "Working / Not working",
+/// or "Yes / No" for a fault question, where "Yes" is the fault and so is the
+/// red one. Starts on the passing answer; tap the other to mark a fault.
+/// One check as a tile: what it is, and a tick or a cross. Every check
+/// starts as passing, so staff tap only what is wrong — one tap flips it.
+///
+/// The key names the answer the tap gives, so a test (or anyone reading the
+/// tree) can tell which way a tap will go: `-no` marks a fault, `-yes` takes
+/// it back.
 class _CheckTile extends StatelessWidget {
   const _CheckTile({
     required this.item,

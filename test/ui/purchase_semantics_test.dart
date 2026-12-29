@@ -14,6 +14,8 @@ void main() {
       const Customer(id: 'c-mani', name: 'Ramesh Mani', phone: '9000011112'),
     );
     await pf.pickSeller(tester, 'mani', 'c-mani');
+    // In its small form over the page (owner, 2026-12-29).
+    await pf.tapKey(tester, 'purchase-seller-more');
     final box = find.byKey(const Key('purchase-sellerAltPhone'));
     final editable = find.descendant(
       of: box,

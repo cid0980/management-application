@@ -248,6 +248,28 @@ Future<void> payInFull(WidgetTester tester, {String method = 'Cash'}) async {
   if (method != 'Split') await tapKey(tester, 'purchase-paid-all');
 }
 
+/// Split, in its small form over the page (owner, 2026-12-29).
+Future<void> fillSplit(WidgetTester tester, String cash, String upi) async {
+  await tapKey(tester, 'purchase-pay-Split');
+  await fill(tester, 'splitCash', cash);
+  await fill(tester, 'splitUpi', upi);
+  await tapKey(tester, 'split-done');
+}
+
+/// The seller's second number and address, in their small form.
+Future<void> fillMore(
+  WidgetTester tester, {
+  String? line,
+  String? city,
+  String? number,
+}) async {
+  await tapKey(tester, 'purchase-seller-more');
+  if (number != null) await fill(tester, 'sellerAltPhone', number);
+  if (line != null) await fill(tester, 'sellerAddress-line', line);
+  if (city != null) await fill(tester, 'sellerAddress-city', city);
+  await tapKey(tester, 'seller-more-done');
+}
+
 /// A 1x1 PNG, as the signing page would hand back.
 const _signedPng =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
@@ -633,11 +655,11 @@ void main() {
         final store = await pumpForm(tester);
         await fillValid(tester);
         await step(tester, 3);
-        await tapKey(tester, 'purchase-pay-Split');
-        // The one "Paid now" box gives way to one box each way.
+        await fillSplit(tester, '3000', '2000');
+        // The one "Paid now" box gives way to a line that says both.
         expect(find.byKey(const Key('purchase-paidNow')), findsNothing);
-        await fill(tester, 'splitCash', '3000');
-        await fill(tester, 'splitUpi', '2000');
+        expect(find.byKey(const Key('purchase-splitCash')), findsNothing);
+        expect(find.text('Cash ₹3,000 · UPI ₹2,000'), findsOneWidget);
         expect(find.text('To pay the seller later: ₹1,000'), findsOneWidget);
         await tapText(tester, 'Save');
         final saved = store.devices.single;
@@ -665,22 +687,62 @@ void main() {
         await fillValid(tester);
         await step(tester, 3);
         await tapKey(tester, 'purchase-pay-Split');
-        // Not red before anything is typed: only once Save is tried.
+        // Not red before anything is typed: only once Done is tried.
         expect(find.text('Say how much was paid each way'), findsNothing);
-        await tapText(tester, 'Save');
-        expect(store.devices, isEmpty);
-        await step(tester, 3);
-        // Under the two boxes, and in the list of what is missing.
-        expect(find.text('Say how much was paid each way'), findsWidgets);
+        await tapKey(tester, 'split-done');
+        expect(find.text('Say how much was paid each way'), findsOneWidget);
         await fill(tester, 'splitCash', '4000');
         await fill(tester, 'splitUpi', '4000');
         expect(
           find.text('Paid now cannot be more than the price'),
           findsOneWidget,
         );
+        await tapKey(tester, 'split-done');
+        expect(find.byKey(const Key('purchase-splitCash')), findsOneWidget);
         await fill(tester, 'splitUpi', '2000');
+        expect(
+          find.text('Total ₹6,000. Nothing left to pay the seller.'),
+          findsOneWidget,
+        );
+        await tapKey(tester, 'split-done');
         await tapText(tester, 'Save');
         expect(store.devices.single.owedToSeller, 0);
+      });
+
+      testWidgets('Cancel leaves how the seller was paid as it was; the × '
+          'asks first when something was typed', (tester) async {
+        await pumpForm(tester);
+        await fillValid(tester);
+        await step(tester, 3);
+        await tapKey(tester, 'purchase-pay-Split');
+        await fill(tester, 'splitCash', '3000');
+        await tapKey(tester, 'sheet-close');
+        expect(find.byKey(const Key('discard-confirm')), findsOneWidget);
+        await tapKey(tester, 'confirm-no');
+        expect(find.byKey(const Key('purchase-splitCash')), findsOneWidget);
+        await tapKey(tester, 'small-form-cancel');
+        expect(find.byKey(const Key('purchase-splitCash')), findsNothing);
+        expect(find.byKey(const Key('purchase-split')), findsNothing);
+        expect(find.byKey(const Key('purchase-paidNow')), findsOneWidget);
+      });
+
+      testWidgets('a split over a price lowered later is said on its line', (
+        tester,
+      ) async {
+        final store = await pumpForm(tester);
+        await fillValid(tester);
+        await step(tester, 3);
+        await fillSplit(tester, '3000', '3000');
+        await fill(tester, 'purchasePrice', '5000');
+        await tapText(tester, 'Save');
+        expect(store.devices, isEmpty);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('purchase-split')),
+            matching: find.text('Paid now cannot be more than the price'),
+          ),
+          findsOneWidget,
+        );
       });
 
       testWidgets('a draft keeps the split', (tester) async {
@@ -688,9 +750,7 @@ void main() {
         await pumpForm(tester, drafts: drafts);
         await fillValid(tester);
         await step(tester, 3);
-        await tapKey(tester, 'purchase-pay-Split');
-        await fill(tester, 'splitCash', '2500');
-        await fill(tester, 'splitUpi', '1500');
+        await fillSplit(tester, '2500', '1500');
         await tester.pumpAndSettle();
         final draft = (await drafts.list(kPurchaseDraftPrefix)).single;
         expect(draft.values['payMethod'], 'Split');
@@ -704,7 +764,8 @@ void main() {
         );
         await tester.pumpAndSettle();
         await step(tester, 3);
-        expect(find.byKey(const Key('purchase-split')), findsOneWidget);
+        expect(find.text('Cash ₹2,500 · UPI ₹1,500'), findsOneWidget);
+        await tapKey(tester, 'purchase-split');
         String text(String k) => tester
             .widget<EditableText>(
               find.descendant(
@@ -1755,6 +1816,22 @@ void main() {
       expect(find.textContaining('Your customer'), findsOneWidget);
     });
 
+    testWidgets('a new customer with a number already in the book is refused '
+        'in the small form', (tester) async {
+      await pumpForm(tester);
+      final before = lastCustomers.customers.length;
+      await fill(tester, 'sellerSearch', 'Anbu');
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'add-customer');
+      await tester.enterText(
+        find.byKey(const Key('new-customer-phone')),
+        '9876543210',
+      );
+      await tapKey(tester, 'new-customer-save');
+      expect(find.byKey(const Key('new-customer-save')), findsOneWidget);
+      expect(lastCustomers.customers, hasLength(before));
+    });
+
     testWidgets('search finds a seller by phone number as well as by name', (
       tester,
     ) async {
@@ -2486,8 +2563,20 @@ void main() {
         expect(find.byKey(Key('option-purchase-lock-$l')), findsOneWidget);
       }
       expect(find.byKey(const Key('purchase-lockValue')), findsNothing);
+      // Cancel: still None (owner, 2026-12-29: a small form on top).
+      await tapKey(tester, 'option-purchase-lock-PIN');
+      await tapKey(tester, 'small-form-cancel');
+      expect(find.byKey(const Key('purchase-lock-code')), findsNothing);
       await tapKey(tester, 'option-purchase-lock-PIN');
       await fill(tester, 'lockValue', '4821');
+      await tapKey(tester, 'lock-done');
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('purchase-lock-code')),
+          matching: find.text('4821'),
+        ),
+        findsOneWidget,
+      );
       await tapText(tester, 'Save');
       await tester.pumpAndSettle();
       final saved = store.devices.single;
@@ -2501,6 +2590,7 @@ void main() {
         home: PurchaseForm(existing: saved),
       );
       await step(tester, 2);
+      await tapKey(tester, 'purchase-lock-code');
       final box = tester.widget<EditableText>(
         find.descendant(
           of: find.byKey(const Key('purchase-lockValue')),
@@ -2508,9 +2598,10 @@ void main() {
         ),
       );
       expect(box.controller.text, '4821');
-      // A pattern is drawn, not typed: the box goes, the button comes.
+      await tapKey(tester, 'small-form-cancel');
+      // A pattern is drawn, not typed: the line goes, the button comes.
       await tapKey(tester, 'option-purchase-lock-Pattern');
-      expect(find.byKey(const Key('purchase-lockValue')), findsNothing);
+      expect(find.byKey(const Key('purchase-lock-code')), findsNothing);
       expect(find.byKey(const Key('purchase-pattern-open')), findsOneWidget);
       await tapKey(tester, 'option-purchase-lock-None');
       await tapText(tester, 'Save');
@@ -2528,6 +2619,7 @@ void main() {
       await step(tester, 2);
       await tapKey(tester, 'option-purchase-lock-Password');
       await fill(tester, 'lockValue', 'ravi2026');
+      await tapKey(tester, 'lock-done');
       await tapText(tester, 'Send to repair after saving');
       await tapText(tester, 'Save');
       await tester.tap(
@@ -2908,8 +3000,7 @@ void main() {
         'on the phone and on the seller\'s record', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
-      await fill(tester, 'sellerAddress-line', '12 Main Road');
-      await fill(tester, 'sellerAddress-city', 'Salem');
+      await fillMore(tester, line: '12 Main Road', city: 'Salem');
       await tapText(tester, 'Save');
       await tester.pumpAndSettle();
       expect(store.devices.single.sellerAddress, '12 Main Road, Salem');
@@ -2917,15 +3008,35 @@ void main() {
       expect(lastCustomers.byId('c-ramesh')!.address, '12 Main Road, Salem');
     });
 
-    testWidgets('no address on their record: the boxes are there, and stay '
-        'while it is typed', (tester) async {
+    testWidgets('no address on their record: it is asked for, and the line '
+        'stays with what was typed', (tester) async {
       await pumpForm(tester);
       await pickSeller(tester, 'rames', 'c-ramesh');
       // The second number is on the record, the address is not.
+      await tapKey(tester, 'purchase-seller-more');
       expect(find.byKey(const Key('purchase-sellerAltPhone')), findsNothing);
-      await fill(tester, 'sellerAddress-line', '12 Main Road');
-      await fill(tester, 'sellerAddress-city', 'Salem');
-      expect(_addressBoxes(tester), ('12 Main Road', 'Salem', ''));
+      await tapKey(tester, 'small-form-cancel');
+      await fillMore(tester, line: '12 Main Road', city: 'Salem');
+      expect(await _addressBoxes(tester), ('12 Main Road', 'Salem', ''));
+    });
+
+    testWidgets('a second number that is wrong is said in the small form, '
+        'and a right one is saved', (tester) async {
+      final store = await pumpForm(tester);
+      await lastCustomers.save(
+        const Customer(id: 'c-mani', name: 'Mani S', phone: '9000011112'),
+      );
+      await fillValid(tester);
+      await tapKey(tester, 'change-seller');
+      await pickSeller(tester, 'mani', 'c-mani');
+      await tapKey(tester, 'purchase-no-id');
+      await fillMore(tester, number: '9000011112');
+      expect(find.text('That is the same number as above'), findsOneWidget);
+      await fill(tester, 'sellerAltPhone', '9000011113');
+      await tapKey(tester, 'seller-more-done');
+      await sign(tester);
+      await tapText(tester, 'Save');
+      expect(store.devices.single.sellerAltPhone, '9000011113');
     });
 
     testWidgets('a seller picked from the book comes with their address', (
@@ -2942,14 +3053,7 @@ void main() {
       );
       await pickSeller(tester, 'meena', 'c-meena');
       // On their record already, so not asked again (owner, 2026-12-19).
-      for (final box in [
-        'purchase-sellerAddress-line',
-        'purchase-sellerAddress-city',
-        'purchase-sellerAddress-pincode',
-        'purchase-sellerAltPhone',
-      ]) {
-        expect(find.byKey(Key(box)), findsNothing, reason: box);
-      }
+      expect(find.byKey(const Key('purchase-seller-more')), findsNothing);
       // Edit still has all of it.
       await tapKey(tester, 'edit-seller');
       expect(
@@ -3035,7 +3139,7 @@ void main() {
       expect(find.text('Selvi P'), findsOneWidget);
       expect(find.text('9012345678'), findsOneWidget);
       expect(find.byKey(const Key('purchase-sellerSearch')), findsNothing);
-      expect(_addressBoxes(tester), ('12 Gandhi Road', 'Madurai', ''));
+      expect(await _addressBoxes(tester), ('12 Gandhi Road', 'Madurai', ''));
       await step(tester, 1);
       expect(box(tester, 'brand'), 'Honor');
       expect(box(tester, 'model'), 'Hot 30');
@@ -3183,13 +3287,17 @@ void main() {
   });
 }
 
-/// What the three address boxes hold: line, city, pincode.
-(String, String, String) _addressBoxes(WidgetTester tester) {
+/// What the three address boxes hold: line, city, pincode. Opens their small
+/// form and closes it again.
+Future<(String, String, String)> _addressBoxes(WidgetTester tester) async {
+  await tapKey(tester, 'purchase-seller-more');
   String text(String box) => tester
       .widget<TextField>(find.byKey(Key('purchase-sellerAddress-$box')))
       .controller!
       .text;
-  return (text('line'), text('city'), text('pincode'));
+  final held = (text('line'), text('city'), text('pincode'));
+  await tapKey(tester, 'small-form-cancel');
+  return held;
 }
 
 /// A label registry with no number to give: no internet, none kept on the

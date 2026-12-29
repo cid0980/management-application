@@ -203,6 +203,14 @@ void main() {
     );
     expect(find.byKey(const Key('purchase-resumed')), findsOneWidget);
     expect(find.byKey(const Key('purchase-seller-id-details')), findsOneWidget);
+    // The line opens the card's words, each as a box to correct.
+    await tapKey(tester, 'purchase-seller-id-details');
+    await tester.enterText(
+      find.byKey(const Key('purchase-seller-id-detail-0')),
+      'Older Seller',
+    );
+    await tapKey(tester, 'id-details-done');
+    expect(find.text('Name: Older Seller'), findsOneWidget);
     await tapKey(tester, 'purchase-start-fresh');
     expect(find.byKey(const Key('purchase-seller-id-details')), findsNothing);
     await fill(tester, 'purchasePrice', '5000');
