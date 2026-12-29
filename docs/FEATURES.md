@@ -166,6 +166,18 @@ and dates.
 - Use a part from stock on the repair. The stock goes down.
 - Write down work done outside the shop, who did it, and what was paid.
 - Message the customer on WhatsApp when it is ready.
+- **Repair status page** (30 December): the WhatsApp message after a new
+  repair carries a link. The customer opens it at any time, with no app and
+  no sign-in, and sees the phone, the repair number, where it is now
+  (received, being repaired, waiting for a part, ready, given back or
+  returned) with the time of each step, and the promised date. It follows the
+  status set in the app. It is in English, Tamil or Hindi. It never shows the
+  customer's name, their number, the lock code or any money.
+  More > **Send status link** sends it again. The link is added only while the
+  page answers; without it the message goes as before.
+- **Call button on that page:** it rings the technician on the repair. For
+  outside labour, when nobody is picked, or when that technician has no
+  number, it rings the owner, else the shop. Numbers: Settings > Call numbers.
 - The shop's repair warranty is printed on the bill.
 
 **Give the phone back (24 December: paid on the bill):**

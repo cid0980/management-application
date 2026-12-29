@@ -83,6 +83,10 @@ import 'settings_screen.dart' show SettingsPage;
       line: l10n.lineSetWeb,
       more: l10n.publicWebAddressHint,
     ),
+    SettingsPage.callNumbers => (
+      line: l10n.lineSetCallNumbers,
+      more: l10n.callNumbersHelp,
+    ),
     SettingsPage.ratingAnswers => (
       line: l10n.lineSetAnswers,
       more: l10n.setRatingAnswersHelp,

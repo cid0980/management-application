@@ -74,6 +74,7 @@ import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/service/raw_buy.dart';
 import '../../../domain/service/service_order.dart';
 import 'repair_for_bill_page.dart' show RepairForBill;
+import 'send_status_link.dart';
 import 'hand_over_page.dart';
 import 'intake_parts.dart';
 import 'missing_details.dart';
@@ -837,6 +838,15 @@ class _Actions extends StatelessWidget {
           icon: SolarIconsOutline.transferHorizontal,
           label: l10n.moreChangeStatus,
           onTap: () => _changeStatus(context),
+        ),
+      // The page where the customer sees where their phone is (owner,
+      // 2026-12-29); sent with the first message, again from here.
+      if (open && !order.isShopStock)
+        MoreAction(
+          key: 'more-status-link',
+          icon: SolarIconsOutline.linkRound,
+          label: l10n.sendStatusLink,
+          onTap: () => sendStatusLink(context, order),
         ),
       if (open && !order.isShopStock)
         MoreAction(

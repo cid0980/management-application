@@ -23089,6 +23089,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Older repairs could not be read. Only the ones on this phone are shown.'**
   String get supplierRawFailed;
+
+  /// No description provided for @waStatusLink.
+  ///
+  /// In en, this message translates to:
+  /// **'See its status any time: {link}'**
+  String waStatusLink(String link);
+
+  /// No description provided for @afterSaveWhatsAppLink.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp with status link'**
+  String get afterSaveWhatsAppLink;
+
+  /// No description provided for @sendStatusLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send status link'**
+  String get sendStatusLink;
+
+  /// No description provided for @statusPageNotUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The status page is not set up yet, so nothing was sent.'**
+  String get statusPageNotUp;
+
+  /// No description provided for @statusPageOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet, so the link was not sent. Try again.'**
+  String get statusPageOffline;
+
+  /// No description provided for @statusNoWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No WhatsApp number on this repair, so the message was copied.'**
+  String get statusNoWhatsApp;
+
+  /// No description provided for @callNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Call numbers'**
+  String get callNumbers;
+
+  /// No description provided for @lineSetCallNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Who the customer calls from the status page'**
+  String get lineSetCallNumbers;
+
+  /// No description provided for @callNumbersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer\'s status page has a Call button. It rings the technician on the repair. For outside labour, when nobody is picked, or when the technician has no number here, it rings the owner.'**
+  String get callNumbersHelp;
+
+  /// No description provided for @callOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get callOwner;
+
+  /// No description provided for @callOwnerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No number: the shop\'s number is called'**
+  String get callOwnerNone;
+
+  /// No description provided for @callStaffNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No number: owner is called'**
+  String get callStaffNone;
+
+  /// No description provided for @callStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technicians'**
+  String get callStaffTitle;
+
+  /// No description provided for @callNumberOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Number for {name}'**
+  String callNumberOf(String name);
+
+  /// No description provided for @callNumberSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Number saved'**
+  String get callNumberSaved;
 }
 
 class _AppLocalizationsDelegate

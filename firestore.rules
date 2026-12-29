@@ -586,6 +586,16 @@ service cloud.firestore {
       allow list: if false;
     }
 
+    // What a customer sees of their repair (owner, 2026-12-29), keyed by the
+    // unguessable code in the link the shop sent them. Anyone may read the
+    // one whose code they have; nobody may list them, and nobody may write
+    // one: the server does (functions/status.js), with only what a customer
+    // may see.
+    match /repairStatus/{token} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
     // Customer ratings of a finished job (FLOW §10), keyed by an unguessable
     // token. Top-level because the customer who rates has no account: they
     // cannot be a member of anything, so the token in their link is the only

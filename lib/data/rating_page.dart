@@ -33,8 +33,6 @@ enum RatingPageState {
 class RatingPageHost {
   const RatingPageHost();
 
-  static final Set<String> _up = {};
-
   /// This app's Firebase project, or null when Firebase did not start.
   String? get projectId {
     try {
@@ -46,37 +44,58 @@ class RatingPageHost {
   }
 
   /// Whether the rating page answers at [address].
-  Future<RatingPageState> check(String address) async {
-    if (_up.contains(address)) return RatingPageState.up;
-    final base = Uri.tryParse(address.endsWith('/') ? address : '$address/');
-    if (base == null || !base.hasScheme) return RatingPageState.notPublished;
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
-    try {
-      final request = await client
-          .getUrl(base.resolve('rate/check'))
-          .timeout(const Duration(seconds: 8));
-      final response = await request.close().timeout(
-        const Duration(seconds: 8),
-      );
-      final body = await response
-          .transform(utf8.decoder)
-          .join()
-          .timeout(const Duration(seconds: 8));
-      if (response.statusCode == 200 && body.contains('shop-rating-page')) {
-        _up.add(address);
-        return RatingPageState.up;
-      }
-      return RatingPageState.notPublished;
-    } on SocketException {
-      return RatingPageState.unreachable;
-    } on TimeoutException {
-      return RatingPageState.unreachable;
-    } on HttpException {
-      return RatingPageState.unreachable;
-    } catch (_) {
-      return RatingPageState.notPublished;
-    } finally {
-      client.close(force: true);
+  Future<RatingPageState> check(String address) =>
+      askPublicPage(address, 'rate/check', 'shop-rating-page');
+}
+
+/// THE CUSTOMER'S REPAIR STATUS PAGE (hosting/status.html), at the same
+/// address as the rating page and asked for the same way before a link to
+/// it goes out.
+class StatusPageHost {
+  const StatusPageHost();
+
+  String? get projectId => const RatingPageHost().projectId;
+
+  Future<RatingPageState> check(String address) =>
+      askPublicPage(address, 'status/check', 'shop-status-page');
+}
+
+final Set<Uri> _up = {};
+
+/// Whether [path] at [address] answers with the page that carries [mark].
+Future<RatingPageState> askPublicPage(
+  String address,
+  String path,
+  String mark,
+) async {
+  final base = Uri.tryParse(address.endsWith('/') ? address : '$address/');
+  if (base == null || !base.hasScheme) return RatingPageState.notPublished;
+  final page = base.resolve(path);
+  if (_up.contains(page)) return RatingPageState.up;
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+  try {
+    final request = await client
+        .getUrl(page)
+        .timeout(const Duration(seconds: 8));
+    final response = await request.close().timeout(const Duration(seconds: 8));
+    final body = await response
+        .transform(utf8.decoder)
+        .join()
+        .timeout(const Duration(seconds: 8));
+    if (response.statusCode == 200 && body.contains(mark)) {
+      _up.add(page);
+      return RatingPageState.up;
     }
+    return RatingPageState.notPublished;
+  } on SocketException {
+    return RatingPageState.unreachable;
+  } on TimeoutException {
+    return RatingPageState.unreachable;
+  } on HttpException {
+    return RatingPageState.unreachable;
+  } catch (_) {
+    return RatingPageState.notPublished;
+  } finally {
+    client.close(force: true);
   }
 }

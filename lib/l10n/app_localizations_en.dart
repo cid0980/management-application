@@ -13819,4 +13819,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get supplierRawFailed =>
       'Older repairs could not be read. Only the ones on this phone are shown.';
+
+  @override
+  String waStatusLink(String link) {
+    return 'See its status any time: $link';
+  }
+
+  @override
+  String get afterSaveWhatsAppLink => 'WhatsApp with status link';
+
+  @override
+  String get sendStatusLink => 'Send status link';
+
+  @override
+  String get statusPageNotUp =>
+      'The status page is not set up yet, so nothing was sent.';
+
+  @override
+  String get statusPageOffline =>
+      'No internet, so the link was not sent. Try again.';
+
+  @override
+  String get statusNoWhatsApp =>
+      'No WhatsApp number on this repair, so the message was copied.';
+
+  @override
+  String get callNumbers => 'Call numbers';
+
+  @override
+  String get lineSetCallNumbers =>
+      'Who the customer calls from the status page';
+
+  @override
+  String get callNumbersHelp =>
+      'The customer\'s status page has a Call button. It rings the technician on the repair. For outside labour, when nobody is picked, or when the technician has no number here, it rings the owner.';
+
+  @override
+  String get callOwner => 'Owner';
+
+  @override
+  String get callOwnerNone => 'No number: the shop\'s number is called';
+
+  @override
+  String get callStaffNone => 'No number: owner is called';
+
+  @override
+  String get callStaffTitle => 'Technicians';
+
+  @override
+  String callNumberOf(String name) {
+    return 'Number for $name';
+  }
+
+  @override
+  String get callNumberSaved => 'Number saved';
 }

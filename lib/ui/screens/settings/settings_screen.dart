@@ -64,6 +64,7 @@ import '../../tour/app_tour.dart';
 import 'print_designs.dart';
 import 'sticker_kinds.dart';
 import 'paper_kinds.dart';
+import 'call_numbers_section.dart';
 import 'rating_answers_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
@@ -438,6 +439,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 : settings.publicWebAddress,
           ),
           item(
+            SettingsPage.callNumbers,
+            SolarIconsOutline.phoneCalling,
+            l10n.callNumbers,
+            sub: l10n.lineSetCallNumbers,
+          ),
+          item(
             SettingsPage.ratingAnswers,
             SolarIconsOutline.star,
             l10n.setRatingAnswers,
@@ -555,6 +562,7 @@ enum SettingsPage {
   papers,
   labelDesign,
   web,
+  callNumbers,
   ratingAnswers;
 
   /// The page for a simple list, or null for lists with their own page. Lock
@@ -611,6 +619,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.labelDesign => l10n.setLabelDesign,
     SettingsPage.reminders => l10n.settingsReminders,
     SettingsPage.web => l10n.publicWebAddressTitle,
+    SettingsPage.callNumbers => l10n.callNumbers,
     SettingsPage.ratingAnswers => l10n.setRatingAnswers,
     SettingsPage.discounts => l10n.setDiscounts,
     SettingsPage.attendance => l10n.navAttendance,
@@ -762,6 +771,9 @@ class SettingsPageScreen extends StatelessWidget {
       SettingsPage.reminders => [const _RemindersSection()],
       SettingsPage.web => [
         _PublicWebAddressSection(url: settings.publicWebAddress),
+      ],
+      SettingsPage.callNumbers => [
+        CallNumbersSection(phones: settings.callPhones),
       ],
       SettingsPage.ratingAnswers => [
         RatingAnswersSection(choices: settings.ratingChoices),

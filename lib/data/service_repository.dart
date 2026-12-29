@@ -30,6 +30,7 @@ import '../domain/service/order_validation.dart';
 import '../domain/service/raw_buy.dart';
 import '../domain/service/repair_history.dart';
 import '../domain/service/service_order.dart';
+import '../domain/service/status_link.dart';
 import '../domain/sales/sale.dart' show Collection;
 
 abstract class ServiceRepository extends ChangeNotifier {
@@ -72,6 +73,10 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// above zero): the Outside labour page adds them up per person. Reads
   /// only; already-loaded jobs may come back too.
   Future<List<ServiceOrder>> fetchOutsideLabourJobs();
+
+  /// The job with the code for its customer's status link, given now to one
+  /// from before the link (or left as it is).
+  Future<ServiceOrder> ensureStatusToken(String id);
 
   /// Every job with raw material bought from [supplier], closed ones too:
   /// for the supplier's page, once when it opens.
@@ -401,6 +406,14 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   ];
 
   @override
+  Future<ServiceOrder> ensureStatusToken(String id) async {
+    final order = byId(id);
+    if (order == null) throw NoSuchOrder(id);
+    if (order.statusToken.isNotEmpty) return order;
+    return _replace(order.copyWith(statusToken: statusTokenFor(order, order)));
+  }
+
+  @override
   Future<List<ServiceOrder>> fetchRawMaterialJobs(String supplier) async => [
     for (final o in _orders)
       if (o.boughtRawFrom(supplier)) o,
@@ -483,6 +496,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       // Carry the ticks that still have an item, and drop the ones that do not.
       checklist: carryOver(_checklist, order.checklist),
       updatedAt: now,
+      statusToken: statusTokenFor(existing, order),
     );
     stored = withHistory(existing, stored, now);
     if (existing != null) _pointsCheck(existing, stored);

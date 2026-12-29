@@ -7,6 +7,7 @@ import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/contact_buttons.dart';
 import 'repair_print.dart';
+import 'send_status_link.dart';
 import 'service_detail_screen.dart' show serviceCustomerMessage;
 
 /// What the counter picked after a new repair was saved.
@@ -44,6 +45,10 @@ Future<void> offerAfterNewRepair(
   final messages = {
     for (final o in phones) o.id: serviceCustomerMessage(context, o),
   };
+  // The status link goes in the message once its page has answered; asked
+  // now, so it is known by the time WhatsApp is tapped.
+  final words = context.l10n;
+  final address = statusAddressIfUp(statusPageOf(context));
   ServiceOrder? toSend;
   final next = await showModalBottomSheet<_Next>(
     context: context,
@@ -80,7 +85,14 @@ Future<void> offerAfterNewRepair(
                         : 'after-save-whatsapp-${o.id}',
                   ),
                   leading: const Icon(SolarIconsOutline.chatRoundDots),
-                  title: Text(l10n.repairsAfterSaveWhatsApp),
+                  title: FutureBuilder<String?>(
+                    future: address,
+                    builder: (_, up) => Text(
+                      up.data != null && o.statusToken.isNotEmpty
+                          ? l10n.afterSaveWhatsAppLink
+                          : l10n.repairsAfterSaveWhatsApp,
+                    ),
+                  ),
                   // Which phone, when the visit has more than one.
                   subtitle: several
                       ? Text('${o.orderNumber} · ${o.device}')
@@ -110,9 +122,14 @@ Future<void> offerAfterNewRepair(
       await printRepairPaper(root, order);
     case _Next.whatsApp:
       final o = toSend ?? order;
+      final up = await address;
+      if (!root.mounted) return;
       await openContactLink(
         root,
-        whatsAppUri(o.customerPhone, messages[o.id] ?? ''),
+        whatsAppUri(
+          o.customerPhone,
+          withStatusLink(words, messages[o.id] ?? '', up, o.statusToken),
+        ),
       );
     case _Next.open:
       router?.go('/service/${order.id}');

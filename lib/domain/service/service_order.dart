@@ -87,6 +87,7 @@ class ServiceOrder {
     this.visitId = '',
     this.stockDeviceId = '',
     this.previousOrderId = '',
+    this.statusToken = '',
     this.payments = const [],
     this.creditLeft = 0,
     this.duePayments = const [],
@@ -148,6 +149,11 @@ class ServiceOrder {
   /// ("Repair this phone again" on the intake form). A link only: the earlier
   /// job, its bill and its payments are never touched. Empty otherwise.
   final String previousOrderId;
+
+  /// The unguessable code in the link the customer opens to see where their
+  /// repair is (status_link.dart). Given once, when the job is first saved;
+  /// empty on jobs from before until a link is sent.
+  final String statusToken;
 
   /// `SO-20260304-007`, from the atomic counter. Empty until the order is
   /// saved for the first time.
@@ -534,6 +540,7 @@ class ServiceOrder {
     String? visitId,
     String? stockDeviceId,
     String? previousOrderId,
+    String? statusToken,
     List<Collection>? payments,
     num? creditLeft,
     List<Collection>? duePayments,
@@ -548,6 +555,7 @@ class ServiceOrder {
     visitId: visitId ?? this.visitId,
     stockDeviceId: stockDeviceId ?? this.stockDeviceId,
     previousOrderId: previousOrderId ?? this.previousOrderId,
+    statusToken: statusToken ?? this.statusToken,
     payments: payments ?? this.payments,
     creditLeft: creditLeft ?? this.creditLeft,
     duePayments: duePayments ?? this.duePayments,
@@ -704,6 +712,7 @@ class ServiceOrder {
     visitId: _str(map['visitId']),
     stockDeviceId: _str(map['stockDeviceId']),
     previousOrderId: _str(map['previousOrderId']),
+    statusToken: _str(map['statusToken']),
     payments: map['payments'] is Iterable
         ? [
             for (final e in map['payments'] as Iterable)
@@ -730,6 +739,7 @@ class ServiceOrder {
     if (visitId.isNotEmpty) 'visitId': visitId,
     if (stockDeviceId.isNotEmpty) 'stockDeviceId': stockDeviceId,
     if (previousOrderId.isNotEmpty) 'previousOrderId': previousOrderId,
+    if (statusToken.isNotEmpty) 'statusToken': statusToken,
     if (payments.isNotEmpty) 'payments': [for (final p in payments) p.toMap()],
     if (creditLeft > 0) 'creditLeft': creditLeft,
     if (discount > 0) 'discount': discount,
@@ -1420,6 +1430,8 @@ FormEdit repairEdit({
     current: current.toMap(),
     skip: {
       'orderNumber',
+      // Given once and kept: the customer has the link already.
+      'statusToken',
       'history',
       'checklist',
       'payments',

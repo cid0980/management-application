@@ -339,6 +339,11 @@ condition changes an old one, change the old one too.
   raw material cost is typed, one or more of the shop's suppliers can be
   picked, with what was paid to each. It is a record only and is never added
   to what the shop owes a supplier.
+- **The customer can see their repair's status** (owner, 29 December): a link
+  goes with the message after a new repair, and the page follows the status
+  set in the app. Its Call button rings the technician on the job; for
+  outside labour it rings the owner. The admin types those numbers in
+  Settings. Nothing private is on the page.
 - **Every button feels like a button** (owner, 29 December): a light buzz on
   each tap, a firmer one when the next page, form or step opens, and it
   presses in. A switch in Settings turns the buzz off. Anything that can be

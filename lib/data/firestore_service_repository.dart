@@ -41,6 +41,7 @@ import '../domain/service/order_validation.dart';
 import '../domain/service/raw_buy.dart';
 import '../domain/service/repair_history.dart';
 import '../domain/service/service_order.dart';
+import '../domain/service/status_link.dart';
 import 'bill_points.dart';
 import 'customer_repository.dart';
 import 'firestore_counter.dart';
@@ -262,6 +263,15 @@ class FirestoreServiceStore extends ChangeNotifier
   }
 
   @override
+  Future<ServiceOrder> ensureStatusToken(String id) => _transact(
+    id,
+    (order) => {
+      if (order.statusToken.isEmpty && !order.isShopStock)
+        'statusToken': statusTokenFor(order, order),
+    },
+  );
+
+  @override
   Future<List<ServiceOrder>> fetchRawMaterialJobs(String supplier) async {
     final snap = await scope.serviceOrders
         .where('rawMaterialSuppliers', arrayContains: rawSupplierKey(supplier))
@@ -352,6 +362,7 @@ class FirestoreServiceStore extends ChangeNotifier
       // in: carry the ticks that still have an item.
       checklist: carryOver(_checklist, order.checklist),
       updatedAt: DateTime.now(),
+      statusToken: statusTokenFor(existing, order),
     );
     stored = withHistory(existing, stored, DateTime.now());
     // Money given back that takes points off the wallet waits for internet

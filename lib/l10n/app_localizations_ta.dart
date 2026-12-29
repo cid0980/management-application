@@ -13782,4 +13782,58 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get supplierRawFailed =>
       'பழைய பழுதுபார்ப்புகளைப் படிக்க முடியவில்லை. இந்த போனில் உள்ளவை மட்டும் காட்டப்படுகின்றன.';
+
+  @override
+  String waStatusLink(String link) {
+    return 'எப்போது வேண்டுமானாலும் நிலையைப் பார்க்க: $link';
+  }
+
+  @override
+  String get afterSaveWhatsAppLink => 'நிலை இணைப்புடன் WhatsApp';
+
+  @override
+  String get sendStatusLink => 'நிலை இணைப்பை அனுப்பு';
+
+  @override
+  String get statusPageNotUp =>
+      'நிலைப் பக்கம் இன்னும் அமைக்கப்படவில்லை, அதனால் எதுவும் அனுப்பப்படவில்லை.';
+
+  @override
+  String get statusPageOffline =>
+      'இணையம் இல்லை, அதனால் இணைப்பு அனுப்பப்படவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get statusNoWhatsApp =>
+      'இந்த பழுதுபார்ப்பில் WhatsApp எண் இல்லை, அதனால் செய்தி நகலெடுக்கப்பட்டது.';
+
+  @override
+  String get callNumbers => 'அழைப்பு எண்கள்';
+
+  @override
+  String get lineSetCallNumbers =>
+      'நிலைப் பக்கத்திலிருந்து வாடிக்கையாளர் யாரை அழைப்பார்';
+
+  @override
+  String get callNumbersHelp =>
+      'வாடிக்கையாளரின் நிலைப் பக்கத்தில் அழைப்பு பட்டன் உள்ளது. அது பழுதுபார்ப்பில் உள்ள டெக்னீஷியனை அழைக்கும். வெளி வேலை, யாரும் தேர்ந்தெடுக்கப்படாதபோது, அல்லது டெக்னீஷியனுக்கு இங்கே எண் இல்லாதபோது உரிமையாளரை அழைக்கும்.';
+
+  @override
+  String get callOwner => 'உரிமையாளர்';
+
+  @override
+  String get callOwnerNone => 'எண் இல்லை: கடையின் எண் அழைக்கப்படும்';
+
+  @override
+  String get callStaffNone => 'எண் இல்லை: உரிமையாளர் அழைக்கப்படுவார்';
+
+  @override
+  String get callStaffTitle => 'டெக்னீஷியன்கள்';
+
+  @override
+  String callNumberOf(String name) {
+    return '$name எண்';
+  }
+
+  @override
+  String get callNumberSaved => 'எண் சேமிக்கப்பட்டது';
 }

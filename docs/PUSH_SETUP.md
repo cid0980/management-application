@@ -78,3 +78,11 @@ neither.
 Cloud Functions on Blaze has a free monthly allowance (millions of calls);
 a single shop's usage is far below it. Set a budget alert in Google Cloud
 console → Billing as a safety net.
+
+## The repair status page (added 30 December)
+
+`repairStatusPage` and `repairStatusNumbers` (`functions/status.js`) keep one
+small public copy of each repair that has a link, in `repairStatus/{code}`.
+`hosting/status.html` shows it. The page needs all three parts live: the two
+functions, the `repairStatus` rule in `firestore.rules`, and hosting. Until
+then the app sends its messages without a link.

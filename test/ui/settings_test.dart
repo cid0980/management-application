@@ -908,6 +908,7 @@ void main() {
       SettingsPage.rewards,
       SettingsPage.usualPay,
       SettingsPage.web,
+      SettingsPage.callNumbers,
       SettingsPage.ratingAnswers,
     ]) {
       testWidgets('${page.name}: a short line and longer words behind the '

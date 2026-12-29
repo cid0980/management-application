@@ -61,6 +61,8 @@ Future<String?> askSupplierNumber(
   String initial = '',
   String? title,
   bool canClear = false,
+  String? label,
+  String? help,
 }) => showInputSheet<String>(
   context: context,
   builder: (sheet) => _NumberSheet(
@@ -68,6 +70,8 @@ Future<String?> askSupplierNumber(
     initial: initial,
     title: title,
     canClear: canClear,
+    label: label,
+    help: help,
   ),
 );
 
@@ -77,12 +81,18 @@ class _NumberSheet extends StatefulWidget {
     this.initial = '',
     this.title,
     this.canClear = false,
+    this.label,
+    this.help,
   });
 
   final String supplier;
   final String initial;
   final String? title;
   final bool canClear;
+
+  /// The box's name and its (i), when the number is not a supplier's.
+  final String? label;
+  final String? help;
 
   @override
   State<_NumberSheet> createState() => _NumberSheetState();
@@ -119,8 +129,8 @@ class _NumberSheetState extends State<_NumberSheet> {
       content: CountAbove(
         box: _c,
         most: kPhoneDigits,
-        help: l10n.supplierPhoneHelp,
-        name: l10n.supplierPhoneLabel,
+        help: widget.help ?? l10n.supplierPhoneHelp,
+        name: widget.label ?? l10n.supplierPhoneLabel,
         child: TextField(
           key: const Key('supplier-number'),
           controller: _c,
@@ -130,7 +140,7 @@ class _NumberSheetState extends State<_NumberSheet> {
           maxLength: kPhoneDigits,
           buildCounter: noCounter,
           decoration: InputDecoration(
-            label: FieldLabel(l10n.supplierPhoneLabel),
+            label: FieldLabel(widget.label ?? l10n.supplierPhoneLabel),
             errorText: _error,
           ),
           onChanged: (_) => setState(() => _error = null),

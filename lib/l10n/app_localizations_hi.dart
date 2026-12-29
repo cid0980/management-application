@@ -13560,4 +13560,57 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get supplierRawFailed =>
       'पुरानी रिपेयर नहीं पढ़ी जा सकीं। केवल इस फ़ोन पर मौजूद दिखाई गई हैं।';
+
+  @override
+  String waStatusLink(String link) {
+    return 'कभी भी स्थिति देखें: $link';
+  }
+
+  @override
+  String get afterSaveWhatsAppLink => 'स्थिति लिंक के साथ WhatsApp';
+
+  @override
+  String get sendStatusLink => 'स्थिति लिंक भेजें';
+
+  @override
+  String get statusPageNotUp =>
+      'स्थिति पेज अभी तैयार नहीं है, इसलिए कुछ नहीं भेजा गया।';
+
+  @override
+  String get statusPageOffline =>
+      'इंटरनेट नहीं है, इसलिए लिंक नहीं भेजा गया। फिर कोशिश करें।';
+
+  @override
+  String get statusNoWhatsApp =>
+      'इस रिपेयर पर WhatsApp नंबर नहीं है, इसलिए संदेश कॉपी कर दिया गया।';
+
+  @override
+  String get callNumbers => 'कॉल नंबर';
+
+  @override
+  String get lineSetCallNumbers => 'स्थिति पेज से ग्राहक किसे कॉल करे';
+
+  @override
+  String get callNumbersHelp =>
+      'ग्राहक के स्थिति पेज पर कॉल बटन है। यह रिपेयर वाले टेक्नीशियन को कॉल करता है। बाहर का काम हो, कोई न चुना हो, या टेक्नीशियन का नंबर यहाँ न हो, तो मालिक को कॉल जाती है।';
+
+  @override
+  String get callOwner => 'मालिक';
+
+  @override
+  String get callOwnerNone => 'नंबर नहीं: दुकान के नंबर पर कॉल जाएगी';
+
+  @override
+  String get callStaffNone => 'नंबर नहीं: मालिक को कॉल जाएगी';
+
+  @override
+  String get callStaffTitle => 'टेक्नीशियन';
+
+  @override
+  String callNumberOf(String name) {
+    return '$name का नंबर';
+  }
+
+  @override
+  String get callNumberSaved => 'नंबर सेव हो गया';
 }

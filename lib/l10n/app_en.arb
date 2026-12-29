@@ -15014,5 +15014,22 @@
   "supplierRawTitle": "Raw material for repairs",
   "supplierRawTotal": "Total: {amount}",
   "@supplierRawTotal": {"placeholders": {"amount": {"type": "String"}}},
-  "supplierRawFailed": "Older repairs could not be read. Only the ones on this phone are shown."
+  "supplierRawFailed": "Older repairs could not be read. Only the ones on this phone are shown.",
+  "waStatusLink": "See its status any time: {link}",
+  "@waStatusLink": {"placeholders": {"link": {"type": "String"}}},
+  "afterSaveWhatsAppLink": "WhatsApp with status link",
+  "sendStatusLink": "Send status link",
+  "statusPageNotUp": "The status page is not set up yet, so nothing was sent.",
+  "statusPageOffline": "No internet, so the link was not sent. Try again.",
+  "statusNoWhatsApp": "No WhatsApp number on this repair, so the message was copied.",
+  "callNumbers": "Call numbers",
+  "lineSetCallNumbers": "Who the customer calls from the status page",
+  "callNumbersHelp": "The customer's status page has a Call button. It rings the technician on the repair. For outside labour, when nobody is picked, or when the technician has no number here, it rings the owner.",
+  "callOwner": "Owner",
+  "callOwnerNone": "No number: the shop's number is called",
+  "callStaffNone": "No number: owner is called",
+  "callStaffTitle": "Technicians",
+  "callNumberOf": "Number for {name}",
+  "@callNumberOf": {"placeholders": {"name": {"type": "String"}}},
+  "callNumberSaved": "Number saved"
 }
