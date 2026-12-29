@@ -50,10 +50,10 @@ owner already asked for the fix.
 
 ## Open
 
-### R-98 to R-135: found by the bug hunt of 24 December 2026, not fixed yet
-- **Found:** 24 Dec 2026, by reading the code (nothing was run). The owner
-  stopped the hunt before fixes ("only fix and add things I asked"), so none
-  of these are fixed. Each still needs a check on a phone before fixing.
+### R-98 to R-104 and R-107: left from the bug hunt of 24 December 2026, not fixed yet
+- **Found:** 24 Dec 2026, by reading the code. Checked again on 28 Dec: still there.
+- **Why not fixed yet:** they sit in the bill, payment and repair-print code that
+  the flow review and payment work was changing at the same time (29 Dec).
 - **Bills:** R-98 "To pay with card" shows the whole bill on a split, wallet or
   part-credit card bill; R-99 two tills (or a bill waiting for internet) can
   sell the same phone, nothing refuses it inside the save; R-100 cancelling a
@@ -63,40 +63,9 @@ owner already asked for the fix.
   be collected on a bill cancelled a moment ago on another phone; R-103
   cancelling a bill older than about 90 days leaves its phone Sold.
 - **Repairs:** R-104 a Cash+UPI advance goes back one way only, so the cash book
-  is off; R-105 a closed job can still be returned (twice), reopened or
-  re-priced from a stale page or a second phone; R-106 changing the outside
-  person moves money already paid to the new person; R-107 a closed job's bill
-  can be refused for printing (₹0 warranty job, old job); R-108 warranty over
-  90 days is not noticed at intake; R-109 the hand-over page writes back costs
-  and the outside person as they were when it opened; R-110 Remove part works
-  by position, so another phone's change can take off the wrong part; R-111 a
-  refused hand-over shows nothing; R-112 a shop phone's job closed from its
-  hand-over page stays "being repaired".
-- **Buy phone:** R-113 Buy another from this seller on a later day joins the
-  old declaration; R-114 Sold elsewhere takes ₹0 and cannot be undone; R-115 a
-  stock repair's cost changed after Repair done never reaches the phone; R-116
-  the Mobiles header profit counts phones still waiting for a price; R-117 the
-  thank-you names only the last phone of the visit; R-118 Save again after "Not
-  confirmed" can make a second phone; R-119 a new seller signature after Change
-  seller is replaced by the old one when the app restarts.
-- **Reports and assistant:** R-120 money kept on a returned bill is missing
-  from Profit; R-121 a wallet refund counts as an expense in Profit (owner to
-  decide); R-122 "Most of it came from" can name the wrong part and disagree
-  with the assistant; R-123 My day "Phones sold" counts drafts and waiting
-  bills; R-124 the assistant says "Pay X" when X owes the shop, and lowers the
-  to-pay figure; R-125 the home-screen widget's "owed" leaves out repairs;
-  R-126 staff who may see costs get today's profit without salaries (owner to
-  decide); R-127 "1 more customers owe" (no singular).
-- **Security, offline, staff:** R-128 any shop's owner can overwrite another
-  shop's waiting staff invite (rules); R-129 one job can earn its rating reward
-  more than once (several rating links); R-130 a photo that times out waiting
-  for its number can upload twice; R-131 a waiting bill can be marked "record
-  is gone" if it is checked before stock has loaded; R-132 a bonus or cut line
-  on a salary month cannot be taken off; R-133 a day with no punch out also
-  gets the late cut (owner to decide); R-134 the salary card can save a month
-  without its lines if opened before they load; R-135 a rating whose old job
-  could not be fetched earns nothing until the app restarts.
-- **Harm:** money for most; R-128 is security.
+  is off; R-107 a closed job's bill can be refused for printing (Rs 0 warranty
+  job, old job).
+- **Harm:** money.
 
 ### R-25: the address read off an ID card stays out of the customer's address
 - **Found:** 22 Dec 2026, by the owner
@@ -217,6 +186,38 @@ The bugs found on 18 December by using the app like a shop worker are in
 ---
 
 ## Fixed
+
+### R-105, R-106, R-108 to R-135: the rest of the bug hunt of 24 December 2026 (owner: "Yes, do the 39 bugs", 28 Dec)
+- **Fixed:** 29 Dec 2026. Each has a unit or widget test; checked by the
+  GitHub build (flutter analyze and flutter test). **Not tried on a phone.**
+- **Repairs:** R-105 a closed job refuses return, status change, new price and
+  parts (inside the save); R-106 the outside person cannot be changed once
+  something was paid to them; R-108 the warranty check also looks up older jobs
+  by IMEI; R-109 the hand-over writes only what was changed on it; R-110 Remove
+  part finds the part itself, not its place; R-111 a bill that could not hand
+  back a repair says so; R-112 a shop phone's job closes with Repair done on the
+  phone; R-115 Edit costs on a stock repair updates the phone's repair line.
+- **Buy phone:** R-113 only the same visit joins one declaration; R-114 Back on
+  the shelf undoes Sold elsewhere (owner's pick, owner switch only); R-116 phones
+  with no price are left out of the header profit; R-117 the thank-you names
+  every phone of the visit; R-118 Save again writes the same phone; R-119 a new
+  signature is kept when the old file cannot be replaced.
+- **Reports and assistant:** R-120 Kept on returns is in Profit (owner's pick);
+  R-121 wallet refunds are left out of Profit, still money out in the cash book
+  (owner's pick); R-122 Reports and the assistant use one rule for "most of it
+  came from"; R-123 My day counts finished bills only; R-124 a person who owes
+  the shop gets Open, not Pay; R-125 the widget's owed includes repairs; R-126
+  today's profit only for those who may open Reports and see costs (owner's
+  pick); R-127 "1 more customer owes".
+- **Security, offline, staff:** R-128 the invite rule checks the stored shop
+  (needs `firebase deploy --only firestore:rules`); R-129 one rating reward per
+  job; R-130 a photo whose number comes late is not sent; R-131 waiting bills
+  wait for stock and products to load; R-132 bonus and cut lines have a bin
+  button (owner's pick); R-133 no late cut on a day with no punch out (owner's
+  pick); R-134 the salary card waits for the month's lines; R-135 a failed
+  fetch of an old job is tried again.
+- **Also (owner, 29 Dec):** repair papers (job card, final bill) no longer print
+  the outside labour person's name.
 
 ### R-5: two prints at once can let go of the printer in the middle of a label
 - **Found:** 21 Dec 2026, reviewing "printer shared by several phones" (703e4c5)
