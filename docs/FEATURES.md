@@ -996,4 +996,7 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
   white below, how-to words behind the ⓘ.
 - **A new outside person** is added with a mobile number too, wherever one is
   picked.
-- Explaining words are behind the ⓘ on all of these pages.
+- Explaining words are behind the ⓘ on all of these pages, and in the other
+  forms and sheets too: Repair, Sales, Enquiry, Customer, Product, Receive and
+  Count, Staff, attendance and pay, Print. "(optional)" is gone from the names
+  of boxes. Reports and the sticker and paper editors still show a few lines.
