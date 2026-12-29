@@ -181,7 +181,21 @@ and dates.
   back on bill ..." and opens the bill; the bill's repair line opens the
   repair. Money still owed is on the bill (Due payments).
 - Cancelling that bill opens the repair again, to bill again.
-- The shop's own phone is not billed: the checks are all it needs.
+- The shop's own phone is not billed: the checks are all it needs. Its job
+  is closed by **Repair done** on the phone's page, which takes the phone off
+  the bench and puts the job's cost on it (R-112). Costs put right on that
+  job later change the job's line on the phone too; its price stays (R-115).
+- A bill that saved but could not hand a repair back says so: "Bill saved,
+  but repair ... is not marked handed back" (R-111).
+- A job already handed back or returned cannot be returned again, moved to
+  another status, re-priced, or have parts put on or taken off from an old
+  page or a second phone (R-105). Remove part takes off the part picked, not
+  the one at its place in the list (R-110).
+- The outside person of a job cannot be changed once they were paid on it
+  (R-106). The hand-over page writes only the costs and person changed on it
+  (R-109).
+- The warranty note at intake also finds a job on the same IMEI older than
+  the 90 days the list keeps (R-108).
 - Repairs handed back before 24 December keep their money on the repair,
   and what they still owe is collected from the repair as before.
 - Give it back unrepaired: return the advance, or keep some as a fee.
