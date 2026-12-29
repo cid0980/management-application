@@ -7289,10 +7289,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get contactEditOutside => 'வெளி ஆளைத் திருத்து';
 
   @override
-  String get contactPhoneOptional => 'தொலைபேசி எண் (விருப்பம்)';
+  String get contactPhoneOptional => 'மொபைல் எண்';
 
   @override
-  String get contactNote => 'குறிப்பு (விருப்பம்)';
+  String get contactNote => 'குறிப்பு';
 
   @override
   String get contactNameNeeded => 'பெயரை உள்ளிடவும்';
@@ -13588,9 +13588,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get newCustomerNote => 'வாடிக்கையாளர்களிலும் சேமிக்கப்படும்';
-
-  @override
   String get sellerMoreHint => 'மற்றொரு எண், முகவரி';
 
   @override
@@ -13666,4 +13663,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get gradeMeansD => 'சேதம், வளைவு அல்லது iCloud பூட்டு';
+
+  @override
+  String get customerIdLine => 'அடையாள அட்டை';
 }

@@ -16,7 +16,6 @@ import '../../widgets/id_proof_field.dart';
 import '../../widgets/id_card_address.dart';
 import '../../../domain/customers/aadhaar_text.dart';
 import '../../../domain/customers/id_proof.dart';
-import '../../widgets/busy_button.dart';
 import '../../../domain/inventory/imei_reuse.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
@@ -86,7 +85,7 @@ import '../../widgets/field_help.dart';
 
 import 'package:solar_icons/solar_icons.dart';
 
-import '../../widgets/customer_picker.dart' show KeysSwitch;
+import '../../widgets/customer_picker.dart' show NewCustomerForm, KeysSwitch;
 import '../../widgets/form_steps.dart';
 import '../../widgets/checkup_scan.dart';
 import '../../widgets/form_jump.dart';
@@ -3050,20 +3049,33 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// the seller.
   Future<void> _addCustomer(CustomerRepository book, String typed) async {
     final number = _looksLikePhone(typed);
-    final saved = await showInputSheet<Customer>(
+    final done = await showInputSheet<({Customer who, bool known})>(
       context: context,
       askBeforeClose: true,
-      builder: (_) => _NewCustomerSheet(
+      builder: (_) => NewCustomerForm(
+        keyPrefix: 'purchase',
+        nameNeeded: true,
         name: number ? '' : typed,
         phone: number ? typed : '',
         // Asked when Save is tapped, not when the form opens: the sheet is
         // over the page and cannot see the shop's records itself.
-        known: () => book.customers,
+        // Hidden customers too: the number is still theirs.
+        known: () => book.withHidden,
         onSave: (c) => guardSave(context, () => book.save(c)),
       ),
     );
-    if (saved == null || !mounted) return;
-    _pickCustomer(saved);
+    if (done == null || !mounted) return;
+    var who = done.who;
+    if (who.hidden) {
+      // Back on the lists first, as the customer box of the other forms does.
+      final back = await guardSave(
+        context,
+        () => book.save(who.copyWith(hidden: false)),
+      );
+      if (back == null || !mounted) return;
+      who = back;
+    }
+    _pickCustomer(who);
   }
 
   /// "Edit" on a picked seller: the customer's own form, over this one. What
@@ -5660,204 +5672,6 @@ class _IdDetailsSheetState extends State<_IdDetailsSheet> {
         ),
     ],
   );
-}
-
-/// "+ Add new customer", as a small form over this one: name, phone, the ID
-/// they showed and its number, as the counter app asks. Saved to the shop's customers and picked
-/// as the seller in one go.
-class _NewCustomerSheet extends StatefulWidget {
-  const _NewCustomerSheet({
-    required this.name,
-    required this.phone,
-    required this.known,
-    required this.onSave,
-  });
-
-  final String name;
-  final String phone;
-
-  /// The shop's customers, to refuse a number that is somebody's already.
-  final List<Customer> Function() known;
-
-  /// The customer as saved, or null when that failed (which it says itself).
-  final Future<Customer?> Function(Customer) onSave;
-
-  @override
-  State<_NewCustomerSheet> createState() => _NewCustomerSheetState();
-}
-
-class _NewCustomerSheetState extends State<_NewCustomerSheet> {
-  late final _name = TextEditingController(text: widget.name);
-  late final _phone = TextEditingController(text: widget.phone);
-  // "Aadhaar" to start: the number pad is open from the first tap.
-  final _idProof = TextEditingController(text: kAadhaar);
-  final _address = TextEditingController();
-  String _idDetails = '';
-  Map<String, String> _errors = const {};
-  bool _saving = false;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _phone.dispose();
-    _idProof.dispose();
-    _address.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final id = splitIdProof(_idProof.text, kIdTypes);
-    final customer = Customer(
-      id: 'c-${DateTime.now().millisecondsSinceEpoch}',
-      name: _name.text.trim(),
-      phone: _phone.text.trim(),
-      idType: id.type,
-      idNumber: id.number,
-      idDetails: _idDetails,
-      address: _address.text.trim(),
-    );
-    final idProblem = idNumberProblem(id.type, id.number);
-    final errors = <String, String>{
-      if (customer.name.isEmpty) 'name': context.l10n.fieldSellerName,
-      if (idProblem != null) 'id': ruleText(context, idProblem),
-      // The same check as Customers > Add: a number already in the book is
-      // that customer, not a second record (FM #9).
-      ...ruleTexts(
-        context,
-        validateCustomer(customer, existing: widget.known()).errors,
-      ),
-    };
-    if (errors.isNotEmpty) {
-      setState(() => _errors = errors);
-      return;
-    }
-    setState(() => _saving = true);
-    try {
-      final saved = await widget.onSave(customer);
-      if (saved != null && mounted) Navigator.of(context).pop(saved);
-    } finally {
-      // A save that failed (said by guardSave) leaves the form to try again,
-      // not stuck on "Saving..." (bug review 2026-12-23, #36).
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AskBeforeClose(
-      typed: () =>
-          _name.text != widget.name ||
-          _phone.text != widget.phone ||
-          _address.text.isNotEmpty ||
-          _idDetails.isNotEmpty ||
-          splitIdProof(_idProof.text, kIdTypes).number.isNotEmpty,
-      child: InputSheet(
-        title: Text(context.l10n.addNewCustomer),
-        subtitle: context.l10n.newCustomerNote,
-        closable: true,
-        actions: [
-          TextButton(
-            key: const Key('small-form-cancel'),
-            // Not while saving; it is not drawn grey (busy_button_test).
-            onPressed: () {
-              if (!_saving) Navigator.of(context).pop();
-            },
-            child: Text(context.l10n.cancel),
-          ),
-          BusyButton(
-            key: const Key('new-customer-save'),
-            busy: _saving,
-            busyLabel: context.l10n.savingNow,
-            onPressed: _save,
-            label: context.l10n.saveAndSelect,
-          ),
-        ],
-        content: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 8),
-            TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('new-customer-name'),
-              controller: _name,
-              // The cursor goes on where typing left off: a name typed in the
-              // search waits for its number, a number for its name.
-              autofocus: widget.phone.isNotEmpty,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                label: FieldLabel(context.l10n.fieldSellerName, lift: true),
-                errorText: _errors.containsKey('name') ? _errors['name'] : null,
-              ),
-            ),
-            const SizedBox(height: 20),
-            CountAbove(
-              box: _phone,
-              most: kPhoneDigits,
-              lift: true,
-              child: NextWhenFull(
-                digits: kPhoneDigits,
-                controller: _phone,
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  key: const Key('new-customer-phone'),
-                  controller: _phone,
-                  autofocus: widget.phone.isEmpty,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: phoneInput(),
-                  maxLength: kPhoneDigits,
-                  buildCounter: noCounter,
-                  decoration: InputDecoration(
-                    label: FieldLabel(
-                      context.l10n.fieldSellerPhone,
-                      lift: true,
-                    ),
-                    errorText: _errors['phone'],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            HelpAbove(
-              title: context.l10n.idNumberLabel,
-              body: context.l10n.helpIdNumber,
-              child: IdProofField(
-                controller: _idProof,
-                keyPrefix: 'new-customer-id',
-                helpInside: false,
-                errorText: _errors['id'],
-                savedTo: context.l10n.idScanSavesCustomer,
-                onScanned: (d) {
-                  setState(() {
-                    _idDetails = d.toText();
-                    if (_name.text.trim().isEmpty) _name.text = d.name;
-                  });
-                  // Address, City and Pincode from the card (filled when
-                  // empty, asked about when different).
-                  unawaited(takeIdCardAddress(context, _address, d));
-                },
-              ),
-            ),
-            if (_idDetails.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              IdDetailsEditor(
-                keyPrefix: 'new-customer',
-                text: _idDetails,
-                savedTo: context.l10n.idScanSavesCustomer,
-                onChanged: (t) => setState(() => _idDetails = t),
-                onRemove: () => setState(() => _idDetails = ''),
-              ),
-            ],
-            const SizedBox(height: 20),
-            AddressFields(
-              roomy: true,
-              controller: _address,
-              keyPrefix: 'new-customer-address',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// A question that heads part of the Money step (board BuyFive-1).

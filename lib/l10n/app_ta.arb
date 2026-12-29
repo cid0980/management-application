@@ -2027,8 +2027,8 @@
   "contactEditSupplier": "சப்ளையரைத் திருத்து",
   "contactAddOutside": "வெளி ஆளைச் சேர்",
   "contactEditOutside": "வெளி ஆளைத் திருத்து",
-  "contactPhoneOptional": "தொலைபேசி எண் (விருப்பம்)",
-  "contactNote": "குறிப்பு (விருப்பம்)",
+  "contactPhoneOptional": "மொபைல் எண்",
+  "contactNote": "குறிப்பு",
   "contactNameNeeded": "பெயரை உள்ளிடவும்",
   "contactNameTaken": "{name} ஏற்கனவே உங்கள் பட்டியலில் உள்ளார். மாற்ற அவர்களின் அட்டையைத் திறக்கவும்.",
   "contactNameFixed": "அவர்களின் பழைய பில்களும் பழுதுகளும் பொருந்த, பெயர் மாறாது.",
@@ -3768,7 +3768,6 @@
   "handOverReadyFirst": "முதலில் விலையுடன் தயார் எனக் குறிக்கவும்",
   "othersFine": "மற்றவை சரி",
   "splitAllPaid": "மொத்தம் {amount}. விற்றவருக்குக் கொடுக்க மீதி இல்லை.",
-  "newCustomerNote": "வாடிக்கையாளர்களிலும் சேமிக்கப்படும்",
   "sellerMoreHint": "மற்றொரு எண், முகவரி",
   "lockMayStayEmpty": "விற்பவர் சொல்லாவிட்டால் காலியாக விடலாம்",
   "codeNotTyped": "இன்னும் தட்டச்சு செய்யவில்லை",
@@ -3789,5 +3788,6 @@
   "gradeMeansA": "எல்லாம் வேலை செய்கிறது",
   "gradeMeansB": "1 முதல் 3 வேலை செய்யவில்லை",
   "gradeMeansC": "4 அல்லது அதற்கு மேல் வேலை செய்யவில்லை, அல்லது திரை மாற்றப்பட்டது",
-  "gradeMeansD": "சேதம், வளைவு அல்லது iCloud பூட்டு"
+  "gradeMeansD": "சேதம், வளைவு அல்லது iCloud பூட்டு",
+  "customerIdLine": "அடையாள அட்டை"
 }

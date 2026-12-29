@@ -7360,10 +7360,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactEditOutside => 'Edit outside person';
 
   @override
-  String get contactPhoneOptional => 'Phone number (optional)';
+  String get contactPhoneOptional => 'Mobile number';
 
   @override
-  String get contactNote => 'Note (optional)';
+  String get contactNote => 'Note';
 
   @override
   String get contactNameNeeded => 'Type a name';
@@ -13625,9 +13625,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get newCustomerNote => 'Saved in Customers too';
-
-  @override
   String get sellerMoreHint => 'Another number, address';
 
   @override
@@ -13701,4 +13698,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gradeMeansD => 'Damaged, bent or iCloud locked';
+
+  @override
+  String get customerIdLine => 'ID card';
 }

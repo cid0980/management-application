@@ -132,7 +132,7 @@ void main() {
             .where((f) => f.path.endsWith('_form_sheet.dart'))) {
       final src = f.readAsStringSync();
       final asksPhone = RegExp(
-        r"'(customerPhone|sellerPhone|phone)'|sale-phone|new-customer-phone",
+        r"'(customerPhone|sellerPhone|phone)'|sale-phone|-new-phone",
       ).hasMatch(src);
       if (asksPhone && !RegExp('[Aa]ddress').hasMatch(src)) {
         problems.add(

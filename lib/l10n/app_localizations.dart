@@ -12307,13 +12307,13 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Phone number (optional)'**
+  /// **'Mobile number'**
   String get contactPhoneOptional;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Note (optional)'**
+  /// **'Note'**
   String get contactNote;
 
   /// UI text
@@ -22760,12 +22760,6 @@ abstract class AppLocalizations {
   /// **'Total {amount}. Nothing left to pay the seller.'**
   String splitAllPaid(String amount);
 
-  /// No description provided for @newCustomerNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved in Customers too'**
-  String get newCustomerNote;
-
   /// No description provided for @sellerMoreHint.
   ///
   /// In en, this message translates to:
@@ -22891,6 +22885,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Damaged, bent or iCloud locked'**
   String get gradeMeansD;
+
+  /// No description provided for @customerIdLine.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card'**
+  String get customerIdLine;
 }
 
 class _AppLocalizationsDelegate

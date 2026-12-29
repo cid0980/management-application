@@ -8711,11 +8711,11 @@
   "@contactEditOutside": {
     "description": "UI text"
   },
-  "contactPhoneOptional": "Phone number (optional)",
+  "contactPhoneOptional": "Mobile number",
   "@contactPhoneOptional": {
     "description": "UI text"
   },
-  "contactNote": "Note (optional)",
+  "contactNote": "Note",
   "@contactNote": {
     "description": "UI text"
   },
@@ -14952,7 +14952,6 @@
   "othersFine": "The rest are fine",
   "splitAllPaid": "Total {amount}. Nothing left to pay the seller.",
   "@splitAllPaid": {"placeholders": {"amount": {"type": "String"}}},
-  "newCustomerNote": "Saved in Customers too",
   "sellerMoreHint": "Another number, address",
   "lockMayStayEmpty": "It can stay empty if the seller does not say",
   "codeNotTyped": "Not typed yet",
@@ -14987,5 +14986,6 @@
   "gradeMeansA": "Everything works",
   "gradeMeansB": "1 to 3 things do not work",
   "gradeMeansC": "4 or more do not work, or the screen was changed",
-  "gradeMeansD": "Damaged, bent or iCloud locked"
+  "gradeMeansD": "Damaged, bent or iCloud locked",
+  "customerIdLine": "ID card"
 }

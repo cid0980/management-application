@@ -95,19 +95,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<TextField>(find.byKey(const Key('new-customer-name')))
+          .widget<TextField>(find.byKey(const Key('purchase-new-name')))
           .controller!
           .text,
       'Asen',
     );
     // The name came along; the cursor waits in the number box.
-    expect(_hasCursor(tester, const Key('new-customer-phone')), isTrue);
+    expect(_hasCursor(tester, const Key('purchase-new-phone')), isTrue);
 
     await tester.enterText(
-      find.byKey(const Key('new-customer-phone')),
+      find.byKey(const Key('purchase-new-phone')),
       '9000099999',
     );
-    final save = find.byKey(const Key('new-customer-save'));
+    final save = find.byKey(const Key('purchase-new-save'));
     await tester.ensureVisible(save);
     await tester.pumpAndSettle();
     await tester.tap(save);

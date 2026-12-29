@@ -118,8 +118,38 @@ void main() {
     await tester.tap(find.byKey(const Key('x-new-save')));
     await tester.pumpAndSettle();
     expect(customers.customers.single.phone, '9988776655');
+    // The ID line was not touched: no kind of card is kept for them.
+    expect(customers.customers.single.idType, isEmpty);
     expect(tester.state<_HostState>(find.byType(_Host)).picked?.name, 'Ravi');
     expect(find.byKey(const Key('x-customer-card')), findsOneWidget);
+  });
+
+  testWidgets('a new customer\'s ID card is filled in its own small form '
+      '(owner, 2026-12-29)', (tester) async {
+    final customers = await _pump(tester);
+    await tester.enterText(find.byKey(const Key('x-customerSearch')), 'Ravi');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('x-add-customer')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('x-new-phone')), '9988776655');
+    final line = find.byKey(const Key('x-new-id-line'));
+    await tester.ensureVisible(line);
+    await tester.pumpAndSettle();
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    // A wrong number is said here, where the box is.
+    await tester.enterText(find.byKey(const Key('x-new-id')), '1234');
+    await tester.tap(find.byKey(const Key('x-new-id-done')));
+    await tester.pumpAndSettle();
+    expect(find.text('An Aadhaar number is exactly 12 digits'), findsWidgets);
+    await tester.enterText(find.byKey(const Key('x-new-id')), '123456789012');
+    await tester.tap(find.byKey(const Key('x-new-id-done')));
+    await tester.pumpAndSettle();
+    expect(find.text('Aadhaar 123456789012'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('x-new-save')));
+    await tester.pumpAndSettle();
+    expect(customers.customers.single.idType, 'Aadhaar');
+    expect(customers.customers.single.idNumber, '123456789012');
   });
 
   testWidgets('a hidden customer\'s number offers that customer, not "Add as '

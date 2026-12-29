@@ -7165,10 +7165,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get contactEditOutside => 'बाहरी व्यक्ति बदलें';
 
   @override
-  String get contactPhoneOptional => 'फ़ोन नंबर (ज़रूरी नहीं)';
+  String get contactPhoneOptional => 'मोबाइल नंबर';
 
   @override
-  String get contactNote => 'नोट (ज़रूरी नहीं)';
+  String get contactNote => 'नोट';
 
   @override
   String get contactNameNeeded => 'नाम लिखें';
@@ -13367,9 +13367,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get newCustomerNote => 'ग्राहकों में भी सेव होगा';
-
-  @override
   String get sellerMoreHint => 'दूसरा नंबर, पता';
 
   @override
@@ -13443,4 +13440,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get gradeMeansD => 'टूटा, मुड़ा या iCloud लॉक';
+
+  @override
+  String get customerIdLine => 'पहचान पत्र';
 }

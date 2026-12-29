@@ -193,12 +193,12 @@ Future<void> addSeller(
   await tester.tap(find.byKey(const Key('add-customer')));
   await tester.pumpAndSettle();
   if (name.isNotEmpty) {
-    await tester.enterText(find.byKey(const Key('new-customer-name')), name);
+    await tester.enterText(find.byKey(const Key('purchase-new-name')), name);
   }
   if (phone.isNotEmpty) {
-    await tester.enterText(find.byKey(const Key('new-customer-phone')), phone);
+    await tester.enterText(find.byKey(const Key('purchase-new-phone')), phone);
   }
-  await tester.tap(find.byKey(const Key('new-customer-save')));
+  await tester.tap(find.byKey(const Key('purchase-new-save')));
   await tester.pumpAndSettle();
   // A new seller has no ID on file: said with the tick (owner, 2026-12-24).
   // A test that types an ID still can; the ID then counts.
@@ -1777,10 +1777,10 @@ void main() {
       expect(find.byKey(const Key('customer-c-ramesh')), findsOneWidget);
       await tapKey(tester, 'add-customer');
       await tester.enterText(
-        find.byKey(const Key('new-customer-phone')),
+        find.byKey(const Key('purchase-new-phone')),
         '9000022222',
       );
-      await tapKey(tester, 'new-customer-save');
+      await tapKey(tester, 'purchase-new-save');
       expect(known.customers, hasLength(count + 1));
       expect(known.byId('c-ramesh')!.phone, ramesh.phone);
       expect(known.byPhone('9000022222')!.id, isNot('c-ramesh'));
@@ -1797,22 +1797,26 @@ void main() {
       // What was typed comes along into the new customer form.
       expect(
         tester
-            .widget<TextField>(find.byKey(const Key('new-customer-name')))
+            .widget<TextField>(find.byKey(const Key('purchase-new-name')))
             .controller!
             .text,
         'Anbu',
       );
       await tester.enterText(
-        find.byKey(const Key('new-customer-phone')),
+        find.byKey(const Key('purchase-new-phone')),
         '9000011111',
       );
-      await tapKey(tester, 'new-customer-id-type');
-      await tapKey(tester, 'new-customer-id-type-PAN');
+      // The ID card has a small form of its own.
+      await tapKey(tester, 'purchase-new-id-line');
+      await tapKey(tester, 'purchase-new-id-type');
+      await tapKey(tester, 'purchase-new-id-type-PAN');
       await tester.enterText(
-        find.byKey(const Key('new-customer-id')),
+        find.byKey(const Key('purchase-new-id')),
         'ABCDE1234F',
       );
-      await tester.tap(find.byKey(const Key('new-customer-save')));
+      await tapKey(tester, 'purchase-new-id-done');
+      expect(find.text('PAN ABCDE1234F'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('purchase-new-save')));
       await tester.pumpAndSettle();
 
       final added = lastCustomers.customers.firstWhere((c) => c.name == 'Anbu');
@@ -1829,11 +1833,11 @@ void main() {
       await tester.pumpAndSettle();
       await tapKey(tester, 'add-customer');
       await tester.enterText(
-        find.byKey(const Key('new-customer-phone')),
+        find.byKey(const Key('purchase-new-phone')),
         '9876543210',
       );
-      await tapKey(tester, 'new-customer-save');
-      expect(find.byKey(const Key('new-customer-save')), findsOneWidget);
+      await tapKey(tester, 'purchase-new-save');
+      expect(find.byKey(const Key('purchase-new-save')), findsOneWidget);
       expect(lastCustomers.customers, hasLength(before));
     });
 
@@ -1867,7 +1871,7 @@ void main() {
       await tapKey(tester, 'add-customer');
       expect(
         tester
-            .widget<TextField>(find.byKey(const Key('new-customer-phone')))
+            .widget<TextField>(find.byKey(const Key('purchase-new-phone')))
             .controller!
             .text,
         '9000022222',

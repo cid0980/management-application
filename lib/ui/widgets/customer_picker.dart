@@ -8,11 +8,17 @@ import 'package:provider/provider.dart';
 
 import '../../data/customer_repository.dart';
 import '../../domain/common/form_draft.dart';
+import '../../domain/customers/aadhaar_text.dart';
 import '../../domain/customers/customer.dart';
+import '../../domain/customers/id_proof.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/rule_messages.dart';
+import '../../l10n/value_labels.dart';
 import 'address_fields.dart';
 import 'busy_button.dart';
+import 'id_card_address.dart';
+import 'id_details_editor.dart';
+import 'id_proof_field.dart';
 import 'next_when_full.dart';
 import 'person_card.dart';
 import 'input_rules.dart';
@@ -389,8 +395,10 @@ CustomerRepository? _maybeCustomers(BuildContext context) {
   }
 }
 
-/// Somebody new, in a small form over the form: name, number (on the number keypad) and an
-/// address if wanted. Saved to the customer book, then chosen.
+/// SOMEBODY NEW: the one form for it, over whichever form is open (Buy phone,
+/// Repair, Sales, Enquiry; owner, 2026-12-29). Name, number (on the number
+/// keypad), address, and the ID card on a line that opens its own small form.
+/// Saved to the customer book, then chosen.
 class NewCustomerForm extends StatefulWidget {
   const NewCustomerForm({
     super.key,
@@ -399,7 +407,11 @@ class NewCustomerForm extends StatefulWidget {
     required this.phone,
     required this.known,
     required this.onSave,
+    this.nameNeeded = false,
   });
+
+  /// A seller's name is asked for; a customer may be just a number.
+  final bool nameNeeded;
 
   final String keyPrefix;
   final String name;
@@ -420,6 +432,11 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
   late final _name = TextEditingController(text: widget.name);
   late final _phone = TextEditingController(text: widget.phone);
   final _address = TextEditingController();
+
+  /// The ID card, as the ID box writes it ("PAN ABCDE1234F"), and the card's
+  /// own words when it was scanned.
+  String _idProof = '';
+  String _idDetails = '';
   Map<String, String> _errors = const {};
   bool _saving = false;
 
@@ -434,17 +451,50 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
     super.dispose();
   }
 
+  Future<void> _editId() async {
+    final got = await showInputSheet<_IdTyped>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => _CustomerIdForm(
+        keyPrefix: widget.keyPrefix,
+        proof: _idProof,
+        details: _idDetails,
+      ),
+    );
+    if (got == null || !mounted) return;
+    setState(() {
+      _idProof = got.proof;
+      _idDetails = got.details;
+      if (got.card case final card? when _name.text.trim().isEmpty) {
+        _name.text = card.name;
+      }
+    });
+    // Address, City and Pincode from the card (filled when empty, asked
+    // about when different).
+    if (got.card case final card?) {
+      await takeIdCardAddress(context, _address, card);
+    }
+  }
+
   Future<void> _save() async {
+    final id = splitIdProof(_idProof, kIdTypes);
     final customer = Customer(
       id: 'c-${DateTime.now().millisecondsSinceEpoch}',
       name: _name.text.trim(),
       phone: _phone.text.trim(),
       address: _address.text.trim(),
+      idType: id.type,
+      idNumber: id.number,
+      idDetails: _idDetails,
     );
-    final errors = ruleTexts(
-      context,
-      validateCustomer(customer, existing: widget.known()).errors,
-    );
+    final errors = {
+      if (widget.nameNeeded && customer.name.isEmpty)
+        'name': context.l10n.contactNameNeeded,
+      ...ruleTexts(
+        context,
+        validateCustomer(customer, existing: widget.known()).errors,
+      ),
+    };
     if (errors.isNotEmpty) {
       setState(() {
         _errors = errors;
@@ -463,6 +513,18 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
     }
   }
 
+  /// The ID on its line: the kind in the app's language, and the number.
+  String get _idWords {
+    final id = splitIdProof(_idProof, kIdTypes);
+    if (id.number.isEmpty) {
+      return _idDetails.isEmpty ? '' : context.l10n.idDetailsTitle;
+    }
+    return [
+      if (id.type.isNotEmpty) shopValue(context, id.type),
+      id.number,
+    ].join(' ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -471,10 +533,11 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
       typed: () =>
           _name.text != widget.name ||
           _phone.text != widget.phone ||
-          _address.text.isNotEmpty,
+          _address.text.isNotEmpty ||
+          _idProof.isNotEmpty ||
+          _idDetails.isNotEmpty,
       child: InputSheet(
         title: Text(l10n.addNewCustomer),
-        subtitle: l10n.newCustomerNote,
         closable: true,
         actions: [
           TextButton(
@@ -506,7 +569,11 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                label: FieldLabel(l10n.name, lift: true),
+                label: FieldLabel(
+                  l10n.name,
+                  lift: true,
+                  required: widget.nameNeeded,
+                ),
                 errorText: _errors['name'],
               ),
             ),
@@ -528,7 +595,11 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
                   maxLength: kPhoneDigits,
                   buildCounter: noCounter,
                   decoration: InputDecoration(
-                    label: FieldLabel(l10n.phoneNumber, lift: true),
+                    label: FieldLabel(
+                      l10n.phoneNumber,
+                      lift: true,
+                      required: true,
+                    ),
                     errorText: _errors['phone'],
                   ),
                 ),
@@ -558,9 +629,110 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
               controller: _address,
               keyPrefix: '$k-new-address',
             ),
+            const SizedBox(height: 12),
+            SmallFormLine(
+              key: Key('$k-new-id-line'),
+              title: l10n.customerIdLine,
+              value: _idWords,
+              action: _idWords.isEmpty ? l10n.add : l10n.edit,
+              onTap: _editId,
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The ID as typed, the scanned card's words, and the card itself when it was
+/// scanned just now.
+typedef _IdTyped = ({String proof, String details, AadhaarDetails? card});
+
+/// THE ID CARD of somebody new: which one, its number (or a scan of it), and
+/// what the scan read, to correct.
+class _CustomerIdForm extends StatefulWidget {
+  const _CustomerIdForm({
+    required this.keyPrefix,
+    required this.proof,
+    required this.details,
+  });
+
+  final String keyPrefix;
+  final String proof;
+  final String details;
+
+  @override
+  State<_CustomerIdForm> createState() => _CustomerIdFormState();
+}
+
+class _CustomerIdFormState extends State<_CustomerIdForm> {
+  // "Aadhaar" to start: the number pad is open from the first tap.
+  late final _proof = TextEditingController(
+    text: widget.proof.isEmpty ? kAadhaar : widget.proof,
+  );
+  late String _details = widget.details;
+  AadhaarDetails? _card;
+  String? _wrong;
+
+  @override
+  void dispose() {
+    _proof.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final id = splitIdProof(_proof.text, kIdTypes);
+    final problem = idNumberProblem(id.type, id.number);
+    if (problem != null) {
+      setState(() => _wrong = ruleText(context, problem));
+      return;
+    }
+    Navigator.of(context).pop((
+      // A kind with no number is no ID.
+      proof: id.number.isEmpty ? '' : _proof.text.trim(),
+      details: _details.trim(),
+      card: _card,
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final k = '${widget.keyPrefix}-new-id';
+    return SmallForm(
+      title: l10n.customerIdLine,
+      help: '${l10n.helpIdNumber}\n\n${l10n.idScanSavesCustomer}',
+      typed: () =>
+          _details != widget.details ||
+          splitIdProof(_proof.text, kIdTypes).number !=
+              splitIdProof(widget.proof, kIdTypes).number,
+      doneKey: Key('$k-done'),
+      onDone: _done,
+      children: [
+        const SizedBox(height: 8),
+        IdProofField(
+          controller: _proof,
+          keyPrefix: k,
+          helpInside: false,
+          errorText: _wrong,
+          savedTo: l10n.idScanSavesCustomer,
+          onScanned: (d) => setState(() {
+            _card = d;
+            _details = d.toText();
+            _wrong = null;
+          }),
+        ),
+        if (_details.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          IdDetailsEditor(
+            keyPrefix: k,
+            text: _details,
+            savedTo: l10n.idScanSavesCustomer,
+            onChanged: (t) => setState(() => _details = t),
+            onRemove: () => setState(() => _details = ''),
+          ),
+        ],
+      ],
     );
   }
 }

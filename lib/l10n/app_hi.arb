@@ -2027,8 +2027,8 @@
   "contactEditSupplier": "सप्लायर बदलें",
   "contactAddOutside": "बाहरी व्यक्ति जोड़ें",
   "contactEditOutside": "बाहरी व्यक्ति बदलें",
-  "contactPhoneOptional": "फ़ोन नंबर (ज़रूरी नहीं)",
-  "contactNote": "नोट (ज़रूरी नहीं)",
+  "contactPhoneOptional": "मोबाइल नंबर",
+  "contactNote": "नोट",
   "contactNameNeeded": "नाम लिखें",
   "contactNameTaken": "{name} पहले से आपकी सूची में हैं। बदलने के लिए उनका कार्ड खोलें।",
   "contactNameFixed": "नाम वही रहता है, ताकि उनके पुराने बिल और रिपेयर मिलते रहें।",
@@ -3768,7 +3768,6 @@
   "handOverReadyFirst": "पहले कीमत के साथ तैयार करें",
   "othersFine": "बाकी सब ठीक है",
   "splitAllPaid": "कुल {amount}। बेचने वाले को कुछ देना बाकी नहीं।",
-  "newCustomerNote": "ग्राहकों में भी सेव होगा",
   "sellerMoreHint": "दूसरा नंबर, पता",
   "lockMayStayEmpty": "बेचने वाला न बताए तो खाली छोड़ सकते हैं",
   "codeNotTyped": "अभी नहीं लिखा",
@@ -3789,5 +3788,6 @@
   "gradeMeansA": "सब कुछ चलता है",
   "gradeMeansB": "1 से 3 चीज़ें नहीं चलतीं",
   "gradeMeansC": "4 या ज़्यादा नहीं चलतीं, या डिस्प्ले बदला गया",
-  "gradeMeansD": "टूटा, मुड़ा या iCloud लॉक"
+  "gradeMeansD": "टूटा, मुड़ा या iCloud लॉक",
+  "customerIdLine": "पहचान पत्र"
 }
