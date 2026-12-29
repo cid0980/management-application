@@ -494,15 +494,16 @@ MessageGroup groupOf(Need need) => switch (need) {
         ready += 1;
       case Need.readyRepairs:
         ready += m.count;
+      // Only what is owed: a figure below zero never lowers a chip (R-124).
       case Need.customerOwes || Need.moreCustomersOwe:
-        collect += m.amount;
+        if (m.amount > 0) collect += m.amount;
       case Need.sellerOwed ||
           Need.moreSellersOwed ||
           Need.labourOwed ||
           Need.supplierOwed ||
           Need.payDue ||
           Need.rewardDue:
-        pay += m.amount;
+        if (m.amount > 0) pay += m.amount;
       default:
         break;
     }
@@ -554,7 +555,9 @@ Mention _repairOf(ServiceOrder o) => Mention(
 /// read" message rather than a quiet nothing, as on Home.
 ///
 /// [isAdmin] shows money (dues, what the shop owes, pay, prices to set);
-/// [canSeeProfit] shows today's profit ([canSeeMargins] on the screen).
+/// [canSeeProfit] shows today's profit: on the screen, only for those who
+/// may open Reports (`Perm.reports`, where its Open goes) and see cost and
+/// profit there ([canSeeMargins]), R-126.
 /// [fallbackCost] is the Reports page's cost for a bill line with no saved
 /// cost, so today's profit is the Reports figure.
 List<ShopMessage> shopMessages({
@@ -984,13 +987,16 @@ List<ShopMessage> shopMessages({
 
     // STAFF: last month's pay not marked paid, and who was late today.
     for (final p in pay) {
+      // Advances above the month's pay: they owe the shop, there is nothing
+      // to pay. No amount and Open, not "Pay" (R-124).
+      final owesShop = (p.amount ?? 0) < 0;
       out.add(
         ShopMessage(
           key: 'pay-${p.uid}-${p.year}-${p.month}',
           need: Need.payDue,
           rank: 55,
-          act: NextAct.pay,
-          amount: p.amount ?? 0,
+          act: owesShop ? NextAct.open : NextAct.pay,
+          amount: owesShop ? 0 : p.amount ?? 0,
           month: DateTime(p.year, p.month),
           who: Mention(kind: MentionKind.staff, label: p.name, id: p.uid),
           // The month the pay is for, where Mark paid is (flow review 33).
@@ -1102,9 +1108,10 @@ List<ShopMessage> shopMessages({
 
 /// Today's profit as one message, or null on a day with nothing sold,
 /// handed back or spent yet. The total is [buildProfit]'s for today (the
-/// Reports figure). "Mostly from" names the biggest of repairs, phones and
-/// products; when phones made most and one phone made more than half of
-/// that, it is that phone.
+/// Reports figure, kept on returns included). "Mostly from" is the Reports
+/// page's own rule ([profitMostly]): the biggest part when it made more
+/// than half of what made money; when that is phones and one phone made
+/// more than half of them, that phone.
 ShopMessage? todayProfit({
   required DateTime now,
   required Iterable<Sale> sales,
@@ -1126,6 +1133,7 @@ ShopMessage? todayProfit({
       p.jobs == 0 &&
       p.handsetsSold == 0 &&
       p.products.profit == 0 &&
+      p.kept == 0 &&
       p.expenses == 0;
   if (nothing) return null;
   if (p.total < 0) {
@@ -1139,33 +1147,25 @@ ShopMessage? todayProfit({
       route: '/reports?period=today',
     );
   }
-  ProfitSource? mostly;
-  final parts = {
-    ProfitSourceKind.repairs: p.repairs,
-    ProfitSourceKind.phones: p.handsets,
-    ProfitSourceKind.products: p.products.profit,
-  };
-  final top = parts.entries.reduce((a, b) => b.value > a.value ? b : a);
-  if (top.value > 0 && p.total > 0) {
-    if (top.key == ProfitSourceKind.phones) {
-      final lines = phoneProfitLines(range: range, stock: stock);
-      final best = lines.isEmpty
-          ? null
-          : lines.reduce((a, b) => b.profit > a.profit ? b : a);
-      mostly = best != null && best.profit * 2 > p.handsets
-          ? ProfitSource(
-              ProfitSourceKind.phone,
-              phone: Mention(
-                kind: MentionKind.phone,
-                label: best.title,
-                id: best.id,
-              ),
-            )
-          : const ProfitSource(ProfitSourceKind.phones);
-    } else {
-      mostly = ProfitSource(top.key);
-    }
-  }
+  // The Reports page's own rule (profitMostly, R-122).
+  final from = profitMostly(p, phoneProfitLines(range: range, stock: stock));
+  final phone = from?.phone;
+  final ProfitSource? mostly = from == null
+      ? null
+      : phone != null
+      ? ProfitSource(
+          ProfitSourceKind.phone,
+          phone: Mention(
+            kind: MentionKind.phone,
+            label: phone.title,
+            id: phone.id,
+          ),
+        )
+      : ProfitSource(switch (from.part) {
+          ProfitPart.repairs => ProfitSourceKind.repairs,
+          ProfitPart.phones => ProfitSourceKind.phones,
+          ProfitPart.products => ProfitSourceKind.products,
+        });
   return ShopMessage(
     key: 'profit-today',
     need: Need.profitToday,

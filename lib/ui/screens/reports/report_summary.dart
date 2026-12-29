@@ -311,6 +311,12 @@ class ReportSummaryCard extends StatelessWidget {
           label: l10n.reportProfitProducts,
           amount: p.products.profit,
         ),
+        if (p.kept > 0)
+          _Line(
+            key: const Key('profit-kept'),
+            label: l10n.figKept,
+            amount: p.kept,
+          ),
         _Line(
           key: const Key('profit-expenses'),
           label: l10n.reportProfitExpenses,
@@ -724,10 +730,11 @@ class _EntriesButton extends StatelessWidget {
   );
 }
 
-/// What most of the profit came from, said only when it is true: one phone
-/// that made more than half of it, or else repairs, phones or products when
-/// one of them made more than half. Null when nothing made more than half,
-/// or there is no profit.
+/// What most of the profit came from, in the page's words, by the one rule
+/// the assistant uses too ([profitMostly], R-122): the biggest part when it
+/// made more than half of what made money, and inside phones the one phone
+/// that made more than half of them. Null when nothing did, or there is no
+/// profit.
 ({String thing, String? phoneId})? mostlyFrom(
   ProfitSummary p,
   List<PhoneProfitLine> phones, {
@@ -735,17 +742,15 @@ class _EntriesButton extends StatelessWidget {
   required String secondHand,
   required String products,
 }) {
-  final total = p.total;
-  if (total <= 0) return null;
-  final half = total / 2;
-  if (phones.isNotEmpty) {
-    final best = phones.reduce((a, b) => b.profit > a.profit ? b : a);
-    if (best.profit > half) return (thing: best.title, phoneId: best.id);
-  }
-  if (p.repairs > half) return (thing: repairs, phoneId: null);
-  if (p.handsets > half) return (thing: secondHand, phoneId: null);
-  if (p.products.profit > half) return (thing: products, phoneId: null);
-  return null;
+  final m = profitMostly(p, phones);
+  if (m == null) return null;
+  final phone = m.phone;
+  if (phone != null) return (thing: phone.title, phoneId: phone.id);
+  return switch (m.part) {
+    ProfitPart.repairs => (thing: repairs, phoneId: null),
+    ProfitPart.phones => (thing: secondHand, phoneId: null),
+    ProfitPart.products => (thing: products, phoneId: null),
+  };
 }
 
 /// The top card talking: a few short sentences made from the same numbers
@@ -783,7 +788,8 @@ class _TalkLines extends StatelessWidget {
           p.total == 0 &&
           p.jobs == 0 &&
           p.handsetsSold == 0 &&
-          p.products.lines == 0;
+          p.products.lines == 0 &&
+          p.kept == 0;
       if (nothing) {
         say(
           'talk-profit',

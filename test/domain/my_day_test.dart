@@ -140,6 +140,29 @@ void main() {
       ];
       expect(phonesSoldToday(sales, 'ravi', now: now), 0);
     });
+
+    test('a draft or a bill waiting to complete sold nothing yet (R-123)',
+        () {
+      final sales = [
+        // Started today, never finished.
+        Sale(
+          id: '1',
+          soldByUid: 'ravi',
+          createdAt: today,
+          items: const [phone],
+        ),
+        // Waiting on the phone to complete: still a draft, no completed date.
+        Sale(
+          id: '2',
+          soldByUid: 'ravi',
+          status: SaleStatus.draft,
+          createdAt: today,
+          completedAt: today,
+          items: const [withImei],
+        ),
+      ];
+      expect(phonesSoldToday(sales, 'ravi', now: now), 0);
+    });
   });
 
   test('my rating is the average of answered ratings on my jobs', () {

@@ -123,12 +123,18 @@ AssistantData readAssistant(
       : null;
   final settings = shopSettingsOf(context);
 
+  // Today's profit only for those who may open Reports, where its Open
+  // goes, and see cost and profit there (R-126): the message and the page
+  // always agree.
+  final canSeeProfit = auth.can(Perm.reports) && canSeeMargins(context);
+
   // A list that could not be read is said, never counted as nothing.
   final unreadable = <String>[
     if (orders?.error != null) l10n.areaServiceOrders,
     if (sales?.error != null) l10n.areaSales,
     if (isAdmin && stock?.error != null) l10n.areaSecondHandStock,
-    if (isAdmin && expenses?.error != null) l10n.areaExpenses,
+    if ((isAdmin || canSeeProfit) && expenses?.error != null)
+      l10n.areaExpenses,
     if (isAdmin && suppliers?.error != null) l10n.areaSupplierPurchases,
   ];
 
@@ -223,7 +229,7 @@ AssistantData readAssistant(
   final messages = shopMessages(
     now: now,
     isAdmin: isAdmin,
-    canSeeProfit: canSeeMargins(context),
+    canSeeProfit: canSeeProfit,
     orders: orderList,
     sales: saleList,
     enquiries: enquiryList,

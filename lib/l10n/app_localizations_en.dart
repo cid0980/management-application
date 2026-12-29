@@ -12140,6 +12140,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String asstOwesMoreOne(String amount) {
+    return '1 more customer owes $amount.';
+  }
+
+  @override
   String asstSellerOne(String who, String amount, String what) {
     return 'You still owe $who $amount for the $what.';
   }
@@ -12152,6 +12157,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String asstSellersMore(String count, String amount) {
     return 'You owe $count more sellers $amount in all.';
+  }
+
+  @override
+  String asstSellersMoreOne(String amount) {
+    return 'You owe 1 more seller $amount.';
   }
 
   @override

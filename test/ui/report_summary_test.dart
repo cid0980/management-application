@@ -24,7 +24,11 @@ import 'package:fm_shop/ui/screens/reports/report_summary.dart';
 import 'package:fm_shop/ui/screens/reports/reports_screen.dart';
 import 'package:provider/provider.dart';
 
-Future<void> _pump(WidgetTester t) async {
+Future<void> _pump(
+  WidgetTester t, {
+  List<Sale> moreSales = const [],
+  List<Expense> moreExpenses = const [],
+}) async {
   t.view.physicalSize = const Size(800, 4000);
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
@@ -64,6 +68,7 @@ Future<void> _pump(WidgetTester t) async {
         completedAt: at(0),
         items: const [SaleItem(description: 'Cover', unitPrice: 1500)],
       ),
+      ...moreSales,
     ],
   );
   await t.pumpWidget(
@@ -77,7 +82,10 @@ Future<void> _pump(WidgetTester t) async {
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         ChangeNotifierProvider<ExpenseRepository>.value(
           value: InMemoryExpenseStore(
-            seed: [Expense(id: 'tea', amount: 100, kind: 'Tea', spentAt: now)],
+            seed: [
+              Expense(id: 'tea', amount: 100, kind: 'Tea', spentAt: now),
+              ...moreExpenses,
+            ],
           ),
         ),
         ChangeNotifierProvider<SupplierRepository>.value(
@@ -179,6 +187,60 @@ void main() {
     await _closeSheet(t);
   });
 
+  testWidgets('money kept on a returned bill is a part of the profit, and a '
+      'wallet refund is not taken off it (R-120, R-121)', (t) async {
+    final now = DateTime.now();
+    final back = DateTime(now.year, now.month, now.day, 1);
+    await _pump(
+      t,
+      moreSales: [
+        // 10,000 paid, 9,500 given back: 500 kept.
+        Sale(
+          id: 'r1',
+          invoiceNumber: 'INV-2',
+          status: SaleStatus.cancelled,
+          paymentMethod: 'Cash',
+          amountPaid: 10000,
+          refund: Collection(amount: 9500, method: 'Cash', at: back),
+          updatedAt: back,
+        ),
+      ],
+      moreExpenses: [
+        Expense(
+          id: 'wr',
+          amount: 300,
+          kind: kWalletRefundKind,
+          spentAt: back,
+        ),
+      ],
+    );
+    // Phone 5,000 + cover 1,500 + kept 500 - tea 100; the wallet refund
+    // is not a cost.
+    expect(_text(t, 'summary-profit-amount'), '₹6,900');
+    expect(_text(t, 'report-profit-total'), '₹6,900');
+    // The card's row (its key is on the amount).
+    expect(_text(t, 'report-profit-kept'), '₹500');
+    await t.tap(find.byKey(const Key('summary-profit')));
+    await t.pumpAndSettle();
+    expect(_text(t, 'sheet-total'), '₹6,900');
+    final kept = find.byKey(const Key('profit-kept'));
+    expect(kept, findsOneWidget);
+    expect(
+      find.descendant(of: kept, matching: find.text('Kept on returns')),
+      findsOneWidget,
+    );
+    await _closeSheet(t);
+  });
+
+  testWidgets('no kept row when nothing was kept', (t) async {
+    await _pump(t);
+    expect(find.byKey(const Key('report-profit-kept')), findsNothing);
+    await t.tap(find.byKey(const Key('summary-profit')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('profit-kept')), findsNothing);
+    await _closeSheet(t);
+  });
+
   testWidgets('the ? on that card says what the numbers mean', (t) async {
     await _pump(t);
     final help = find.descendant(
@@ -208,13 +270,17 @@ void main() {
   });
 
   test('"most of it" is said only when one part made more than half', () {
-    ProfitSummary p({num repairs = 0, num handsets = 0, num products = 0}) =>
-        ProfitSummary(
-          repairs: repairs,
-          handsets: handsets,
-          products: ProductProfit(profit: products),
-          expenses: 0,
-        );
+    ProfitSummary p({
+      num repairs = 0,
+      num handsets = 0,
+      num products = 0,
+      num expenses = 0,
+    }) => ProfitSummary(
+      repairs: repairs,
+      handsets: handsets,
+      products: ProductProfit(profit: products),
+      expenses: expenses,
+    );
     const a = PhoneProfitLine(
       id: 'a',
       title: 'A14',
@@ -246,5 +312,9 @@ void main() {
     expect(say(p(repairs: 3000, products: 3000), const []), isNull);
     // A loss: nothing said.
     expect(say(p(repairs: -100), const []), isNull);
+    // Repairs 4,000 and the M31's 3,000, less 2,000 spent: the phone is
+    // more than half of the 5,000 left, but repairs made most, as the
+    // assistant says (R-122).
+    expect(say(p(repairs: 4000, handsets: 3000, expenses: 2000), [b]), 'repairs');
   });
 }

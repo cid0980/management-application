@@ -12,6 +12,7 @@ import '../reports/sales_breakdown.dart';
 import '../sales/due_payments.dart';
 import '../sales/sale.dart';
 import '../service/order_state.dart';
+import '../service/repair_dues.dart';
 import '../service/service_order.dart';
 import 'board.dart';
 import '../enquiries/enquiry.dart';
@@ -229,6 +230,10 @@ WidgetSummary summarizeForWidget({
     late: queues[BenchKind.late]!.length,
     dueToday: queues[BenchKind.dueToday]!.length,
     ready: queues[BenchKind.ready]!.length,
-    owed: includeOwed ? totalOutstanding(sales) : null,
+    // Bills and repairs handed back part paid, as Home's Due payments row
+    // adds them (R-125).
+    owed: includeOwed
+        ? combinedDues(dueAccounts(sales), repairDueAccounts(orders)).total
+        : null,
   );
 }

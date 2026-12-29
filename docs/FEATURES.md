@@ -303,7 +303,11 @@ and dates.
   customers owe you and what you owe sellers (and suppliers). Each has a
   one-line note, and a tap shows where it comes from (how it was paid, what
   it was for, each phone sold) with how it is worked out and an example. Share it as a PDF, or export bills, repairs or stock as a
-  spreadsheet.
+  spreadsheet. Profit is repairs, second-hand phones, products and what was
+  kept on returned bills ("Kept on returns", shown only when there is some),
+  less expenses; a wallet refund is money out in the cash book but not taken
+  off the profit. "Most of it came from" names a part only when it made more
+  than half of what made money, and the assistant uses the same rule.
 
 ### Staff
 
@@ -439,7 +443,7 @@ and dates.
 
 ### Outside the app's pages
 
-- **Home-screen widget:** today's sales, repairs waiting and money owed.
+- **Home-screen widget:** today's sales, repairs waiting and money owed (bills and repairs, the same figure as Home's Due payments).
 - **Icon shortcuts:** press and hold the app icon.
 - **Reminders:** a morning summary and repair alarms.
 - **Notifications:** a new repair, phone, bill or punch request by someone
@@ -520,7 +524,8 @@ and dates.
   promised for today; call-backs due; what customers owe; what you owe
   sellers, outside labour and suppliers; last month's pay not marked paid;
   rating rewards still to give; staff late today and the cut; phones waiting for a price; low stock;
-  unfinished bills; today's profit and where most of it came from. Each has
+  unfinished bills; today's profit and where most of it came from (only for
+  those who may open Reports and see cost and profit there). Each has
   its own button (Hand over, Collect, Pay, Call, Set price, Open). Names in
   a sentence open a small sheet with Call, WhatsApp, what they owe and
   Collect; a repair or phone opens its page. Staff see the work, not the

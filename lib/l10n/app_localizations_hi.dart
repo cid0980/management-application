@@ -11907,6 +11907,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String asstOwesMoreOne(String amount) {
+    return '1 और ग्राहक को $amount देने हैं।';
+  }
+
+  @override
   String asstSellerOne(String who, String amount, String what) {
     return '$what के लिए आपको अभी $who को $amount देने हैं।';
   }
@@ -11919,6 +11924,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String asstSellersMore(String count, String amount) {
     return '$count और बेचने वालों को कुल $amount देने हैं।';
+  }
+
+  @override
+  String asstSellersMoreOne(String amount) {
+    return '1 और बेचने वाले को $amount देने हैं।';
   }
 
   @override
