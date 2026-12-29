@@ -181,6 +181,7 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 | Form, field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Product: all fields | same names | product page, list | OK |
+| Product: compatible models | `compatibleModels` (list; only a comma separates, never a space) | product page, form, search | OK (30 Dec: one long text stays one model) |
 | Product: hidden | `hidden` | lists | OK (X1: an edit keeps hidden and deleted) |
 | Product: supplier | `supplier` (text) | product page, opens the supplier page (owner only) | OK |
 | Expense: amount, kind, method, note, date, paid by | same names | expenses, Money out, reports | OK |

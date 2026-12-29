@@ -277,7 +277,8 @@ and dates.
 
 - Stock goes down with each sale or repair, and every change is listed.
 - A low stock warning for each product.
-- Which phone models a product fits.
+- Which phone models a product fits. A space makes the comma while typing;
+  a list stored as one text (the glass from the old app) stays one model.
 - Send the order list to the supplier on WhatsApp.
 
 ### Enquiries

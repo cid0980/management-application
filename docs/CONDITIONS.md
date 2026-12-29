@@ -308,6 +308,9 @@ condition changes an old one, change the old one too.
   on while a needed box on the step on screen is empty. It stays, goes to the
   first box missing and says what it needs, with the same rules and words as
   Save. Back is never stopped.
+- **Glass from the old app** (30 December): its phone models were typed with no
+  commas, so each list is stored as one model, as it was typed. The app never
+  cuts a stored model at a space.
 
 ## 6. Languages
 
