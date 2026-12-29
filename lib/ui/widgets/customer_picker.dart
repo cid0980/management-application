@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +15,9 @@ import 'address_fields.dart';
 import 'busy_button.dart';
 import 'next_when_full.dart';
 import 'input_rules.dart';
+import 'input_sheet.dart';
 import 'save_guard.dart';
+import 'small_form.dart';
 import 'shop_ui.dart' show FieldLabel;
 import 'smart_autocomplete.dart';
 import '../theme/label_above_border.dart' show boxIcon;
@@ -25,8 +29,8 @@ import '../screens/customers/customer_form_sheet.dart' show openCustomerSheet;
 /// What people expect from any app: one box, type a name or a number, tap who
 /// you meant; somebody new is added right there with "Add ... as a new
 /// customer". Once somebody is chosen their card shows, with "Edit" (their
-/// own record: name, number), "Change" and an "Add more details" fold for the
-/// address.
+/// own record: name, number), "Change" and an "Add more details" line for the
+/// address. Somebody new and the address open as a small form over the form.
 ///
 /// The form keeps its own [nameController] and [phoneController] (and
 /// [addressController]): this box only fills and clears them, so each form's
@@ -37,7 +41,7 @@ import '../screens/customers/customer_form_sheet.dart' show openCustomerSheet;
 /// Keys: `<keyPrefix>-customerSearch` (the search box), `-add-customer`
 /// (the "Add" row), `-customer-card`, `-customer-edit`, `-customer-change`,
 /// `-customer-more`
-/// (the fold) and, in the new-customer form, `-new-name`, `-new-phone`,
+/// (the address line) and, in the new-customer form, `-new-name`, `-new-phone`,
 /// `-new-save`.
 class CustomerPicker extends StatefulWidget {
   const CustomerPicker({
@@ -73,7 +77,7 @@ class CustomerPicker extends StatefulWidget {
   final TextEditingController nameController;
   final TextEditingController phoneController;
 
-  /// When given, the card has an "Add more details" fold with the address.
+  /// When given, the card has an "Add more details" line for the address.
   final TextEditingController? addressController;
 
   /// A customer was chosen or just added. The form fills itself from them.
@@ -90,56 +94,52 @@ class CustomerPicker extends StatefulWidget {
   State<CustomerPicker> createState() => _CustomerPickerState();
 }
 
-/// A new customer half typed in the picker. Kept with the form's own name
-/// box, which lives as long as the form: a step form drops the picker when
-/// the worker moves to the next step, and the name, number and address typed
-/// for somebody new were lost on the way back (bug review 7).
-class _NewCustomerDraft {
-  _NewCustomerDraft(this.seed);
-  final String seed;
-  String? name;
-  String? phone;
-  String address = '';
-}
-
-final _newDrafts = Expando<_NewCustomerDraft>('newCustomerDraft');
-
 class _CustomerPickerState extends State<CustomerPicker> {
   late final _query = widget.queryController ?? TextEditingController();
 
   /// The search box starts on letters: staff type the name first (owner,
   /// 2026-12-23). "123" in the box switches to the number pad, "ABC" back.
   bool _letters = true;
-  bool _adding = false;
-  String _seed = '';
-  bool _moreOpen = false;
 
-  _NewCustomerDraft? get _draft => _newDrafts[widget.nameController];
-  set _draft(_NewCustomerDraft? d) => _newDrafts[widget.nameController] = d;
-
-  @override
-  void initState() {
-    super.initState();
-    // Somebody new was being added when the picker was last shown: the
-    // new-customer form comes back with what was typed in it.
-    final draft = _draft;
-    if (draft != null) {
-      _adding = true;
-      _seed = draft.seed;
+  /// "Add ... as a new customer": a small form over this one (owner,
+  /// 2026-12-29). Who it saves is chosen.
+  Future<void> _add(CustomerRepository customers, String typed) async {
+    final number = _looksLikePhone(typed);
+    final done = await showInputSheet<({Customer who, bool known})>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => NewCustomerForm(
+        keyPrefix: widget.keyPrefix,
+        name: number ? '' : typed,
+        phone: number ? typed : '',
+        // Hidden customers too: the number is still theirs (C2).
+        known: () => customers.withHidden,
+        onSave: (c) => guardSave(context, () => customers.save(c)),
+      ),
+    );
+    if (done == null || !mounted) return;
+    if (done.known) {
+      await _choose(customers, done.who);
+    } else {
+      widget.onPicked(done.who);
     }
   }
 
-  void _startAdding(String seed) {
-    _draft = _NewCustomerDraft(seed);
-    setState(() {
-      _seed = seed;
-      _adding = true;
-    });
-  }
-
-  void _stopAdding() {
-    _draft = null;
-    if (mounted) setState(() => _adding = false);
+  /// "Add more details": the address, in a small form over this one.
+  Future<void> _editAddress() async {
+    final box = widget.addressController!;
+    final name = widget.nameController.text.trim();
+    final address = await showInputSheet<String>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => AddressForm(
+        keyPrefix: '${widget.keyPrefix}-customerAddress',
+        who: name.isEmpty ? widget.phoneController.text.trim() : name,
+        address: box.text,
+      ),
+    );
+    if (address == null || !mounted) return;
+    box.text = address;
   }
 
   /// [c] chosen. A hidden customer is shown in the lists again first: their
@@ -155,7 +155,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
       who = back;
     }
     _query.clear();
-    _stopAdding();
     widget.onPicked(who);
   }
 
@@ -213,7 +212,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
   @override
   Widget build(BuildContext context) {
     final customers = _maybeCustomers(context);
-    final k = widget.keyPrefix;
     return AnimatedBuilder(
       animation: Listenable.merge([
         widget.nameController,
@@ -221,31 +219,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
       ]),
       builder: (context, _) {
         if (customers == null) return _plain(context);
-        if (_adding) {
-          final draft = _draft;
-          return NewCustomerForm(
-            keyPrefix: k,
-            name: draft?.name ?? (_looksLikePhone(_seed) ? '' : _seed),
-            phone: draft?.phone ?? (_looksLikePhone(_seed) ? _seed : ''),
-            address: draft?.address ?? '',
-            onChanged: (name, phone, address) {
-              final d = _draft;
-              if (d == null) return;
-              d
-                ..name = name
-                ..phone = phone
-                ..address = address;
-            },
-            onCancel: _stopAdding,
-            onExisting: (c) => _choose(customers, c),
-            onSave: (c) async {
-              final saved = await guardSave(context, () => customers.save(c));
-              if (saved == null || !mounted) return;
-              _stopAdding();
-              widget.onPicked(saved);
-            },
-          );
-        }
         if (_has) return _card(context);
         return _search(context, customers);
       },
@@ -270,10 +243,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
               suggestCustomers(_searchable(customers, q), q, limit: 5),
           titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
           subtitleOf: (c) => c.hidden
-              ? [
-                  if (c.name.isNotEmpty) c.phone,
-                  l10n.recHiddenPill,
-                ].join(' · ')
+              ? [if (c.name.isNotEmpty) c.phone, l10n.recHiddenPill].join(' · ')
               : (c.name.isEmpty ? null : c.phone),
           leadingOf: (c) => const Icon(SolarIconsOutline.user, size: 20),
           optionKey: (c) => Key('customer-${c.id}'),
@@ -288,7 +258,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
           isExisting: (q) => findByPhone(customers.withHidden, q) != null,
           createKey: Key('$k-add-customer'),
           createLabel: l10n.addAsNewCustomer,
-          onCreate: _startAdding,
+          onCreate: (q) => unawaited(_add(customers, q)),
           decoration: InputDecoration(
             label: FieldLabel(l10n.customer, required: widget.required),
             hintText: widget.hint ?? l10n.customerSearchHint,
@@ -366,15 +336,10 @@ class _CustomerPickerState extends State<CustomerPicker> {
                     ],
                   ),
                 ),
-                // The fold sits in the same card (owner, 2026-12-23).
+                // The address's line sits in the same card (owner, 2026-12-23).
                 if (widget.addressController != null) ...[
                   Divider(height: 1, color: context.look.stepOff),
                   _moreRow(context),
-                  if (_moreOpen)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                      child: _moreFields(),
-                    ),
                 ],
               ],
             ),
@@ -390,11 +355,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
         if (widget.oneLine && widget.addressController != null) ...[
           const SizedBox(height: 2),
           Material(color: Colors.transparent, child: _moreRow(context)),
-          if (_moreOpen)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: _moreFields(),
-            ),
         ],
       ],
     );
@@ -426,49 +386,58 @@ class _CustomerPickerState extends State<CustomerPicker> {
     ];
   }
 
-  /// "Add more details": opens and folds the address.
-  Widget _moreRow(BuildContext context) => InkWell(
-    key: Key('${widget.keyPrefix}-customer-more'),
-    onTap: () => setState(() => _moreOpen = !_moreOpen),
-    child: Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: widget.oneLine ? 0 : 14,
-        vertical: 12,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            _moreOpen
-                ? SolarIconsOutline.minusCircle
-                : SolarIconsOutline.addCircle,
-            size: 20,
-            color: context.look.accentInk,
+  /// "Add more details": opens the address, and says it once there is one.
+  Widget _moreRow(BuildContext context) => AnimatedBuilder(
+    animation: widget.addressController!,
+    builder: (context, _) {
+      final address = widget.addressController!.text.trim();
+      final colour = context.look.accentInk;
+      return InkWell(
+        key: Key('${widget.keyPrefix}-customer-more'),
+        onTap: _editAddress,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.oneLine ? 0 : 14,
+            vertical: 12,
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              _moreOpen
-                  ? context.l10n.wizHideDetails
-                  : context.l10n.wizMoreDetails,
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(color: context.look.accentInk),
-            ),
+          child: Row(
+            children: [
+              Icon(
+                address.isEmpty
+                    ? SolarIconsOutline.addCircle
+                    : SolarIconsOutline.mapPoint,
+                size: 20,
+                color: colour,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: address.isEmpty
+                    ? Text(
+                        context.l10n.wizMoreDetails,
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(color: colour),
+                      )
+                    : Text(
+                        address,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+              ),
+              const SizedBox(width: 10),
+              if (address.isEmpty)
+                Icon(SolarIconsOutline.altArrowRight, size: 20, color: colour)
+              else
+                Text(
+                  context.l10n.edit,
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: colour),
+                ),
+            ],
           ),
-          Icon(
-            _moreOpen
-                ? SolarIconsOutline.altArrowUp
-                : SolarIconsOutline.altArrowDown,
-            size: 20,
-            color: context.look.accentInk,
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Widget _moreFields() => AddressFields(
-    controller: widget.addressController!,
-    keyPrefix: '${widget.keyPrefix}-customerAddress',
+        ),
+      );
+    },
   );
 
   Widget _line(BuildContext context, String name, String phone) {
@@ -582,7 +551,7 @@ CustomerRepository? _maybeCustomers(BuildContext context) {
   }
 }
 
-/// Somebody new, added in place: name, number (on the number keypad) and an
+/// Somebody new, in a small form over the form: name, number (on the number keypad) and an
 /// address if wanted. Saved to the customer book, then chosen.
 class NewCustomerForm extends StatefulWidget {
   const NewCustomerForm({
@@ -590,32 +559,20 @@ class NewCustomerForm extends StatefulWidget {
     required this.keyPrefix,
     required this.name,
     required this.phone,
-    required this.onCancel,
+    required this.known,
     required this.onSave,
-    this.nameRequired = false,
-    this.address = '',
-    this.onChanged,
-    this.onExisting,
   });
 
   final String keyPrefix;
   final String name;
   final String phone;
-  final String address;
 
-  /// Each change to the name, number or address, for a picker that keeps
-  /// them while its form is on another step.
-  final void Function(String name, String phone, String address)? onChanged;
+  /// Every customer, hidden ones too: a number that is somebody's already is
+  /// refused, and the form offers to pick them instead.
+  final List<Customer> Function() known;
 
-  /// The number typed is somebody's already (a hidden customer too): the
-  /// form offers to pick them instead of refusing in a dead end.
-  final ValueChanged<Customer>? onExisting;
-
-  /// The name is optional, as on the full customer form; a form that needs
-  /// one says so here.
-  final bool nameRequired;
-  final VoidCallback onCancel;
-  final Future<void> Function(Customer) onSave;
+  /// The customer as saved, or null when that failed (which it says itself).
+  final Future<Customer?> Function(Customer) onSave;
 
   @override
   State<NewCustomerForm> createState() => _NewCustomerFormState();
@@ -624,39 +581,18 @@ class NewCustomerForm extends StatefulWidget {
 class _NewCustomerFormState extends State<NewCustomerForm> {
   late final _name = TextEditingController(text: widget.name);
   late final _phone = TextEditingController(text: widget.phone);
-  late final _address = TextEditingController(text: widget.address);
-  final _nameFocus = FocusNode();
-  final _phoneFocus = FocusNode();
+  final _address = TextEditingController();
   Map<String, String> _errors = const {};
   bool _saving = false;
 
   /// The customer the number typed belongs to, when Save found one.
   Customer? _known;
 
-  void _changed() =>
-      widget.onChanged?.call(_name.text, _phone.text, _address.text);
-
-  @override
-  void initState() {
-    super.initState();
-    _name.addListener(_changed);
-    _phone.addListener(_changed);
-    _address.addListener(_changed);
-    // The cursor goes on where typing left off: a name typed in the search
-    // waits for its number, a number for its name.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      (widget.phone.isEmpty ? _phoneFocus : _nameFocus).requestFocus();
-    });
-  }
-
   @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
     _address.dispose();
-    _nameFocus.dispose();
-    _phoneFocus.dispose();
     super.dispose();
   }
 
@@ -667,97 +603,86 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
       phone: _phone.text.trim(),
       address: _address.text.trim(),
     );
-    CustomerRepository? repo;
-    try {
-      repo = context.read<CustomerRepository>();
-    } on ProviderNotFoundException {
-      repo = null;
-    }
-    final errors = <String, String>{
-      if (widget.nameRequired && customer.name.isEmpty)
-        'name': context.l10n.setDiscountNeedName,
-      ...ruleTexts(
-        context,
-        validateCustomer(
-          customer,
-          // Hidden customers too: the number is still theirs (C2).
-          existing: repo?.withHidden ?? const [],
-        ).errors,
-      ),
-    };
+    final errors = ruleTexts(
+      context,
+      validateCustomer(customer, existing: widget.known()).errors,
+    );
     if (errors.isNotEmpty) {
       setState(() {
         _errors = errors;
-        _known = widget.onExisting == null
-            ? null
-            : findByPhone(repo?.withHidden ?? const [], customer.phone);
+        _known = findByPhone(widget.known(), customer.phone);
       });
       return;
     }
     setState(() => _saving = true);
-    await widget.onSave(customer);
-    if (mounted) setState(() => _saving = false);
+    try {
+      final saved = await widget.onSave(customer);
+      if (saved != null && mounted) {
+        Navigator.of(context).pop((who: saved, known: false));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     final k = widget.keyPrefix;
-    return Card(
-      color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+    return AskBeforeClose(
+      typed: () =>
+          _name.text != widget.name ||
+          _phone.text != widget.phone ||
+          _address.text.isNotEmpty,
+      child: InputSheet(
+        title: Text(l10n.addNewCustomer),
+        subtitle: l10n.newCustomerNote,
+        closable: true,
+        actions: [
+          TextButton(
+            key: Key('$k-new-cancel'),
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
+          ),
+          BusyButton(
+            key: Key('$k-new-save'),
+            busy: _saving,
+            busyLabel: l10n.savingNow,
+            onPressed: _save,
+            label: l10n.saveAndSelect,
+          ),
+        ],
+        content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Icon(
-                  SolarIconsOutline.userPlus,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.addNewCustomer,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                ),
-                IconButton(
-                  key: Key('$k-new-cancel'),
-                  icon: const Icon(SolarIconsOutline.closeCircle),
-                  tooltip: l10n.cancel,
-                  onPressed: widget.onCancel,
-                ),
-              ],
-            ),
             const SizedBox(height: 8),
             TextField(
               key: Key('$k-new-name'),
               controller: _name,
-              focusNode: _nameFocus,
+              // The cursor goes on where typing left off: a name typed in the
+              // search waits for its number, a number for its name.
+              autofocus: widget.phone.isNotEmpty,
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: l10n.name,
+                label: FieldLabel(l10n.name, lift: true),
                 errorText: _errors['name'],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 20),
             NextWhenFull(
               digits: kPhoneDigits,
               controller: _phone,
               child: TextField(
                 key: Key('$k-new-phone'),
                 controller: _phone,
-                focusNode: _phoneFocus,
+                autofocus: widget.phone.isEmpty,
                 textInputAction: TextInputAction.next,
                 keyboardType: TextInputType.phone,
                 inputFormatters: phoneInput(),
                 maxLength: kPhoneDigits,
                 decoration: InputDecoration(
-                  labelText: l10n.phoneNumber,
+                  label: FieldLabel(l10n.phoneNumber, lift: true),
                   errorText: _errors['phone'],
                 ),
               ),
@@ -767,24 +692,24 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   key: Key('$k-new-pick-known'),
-                  icon: const Icon(SolarIconsOutline.userCheckRounded, size: 20),
+                  icon: const Icon(
+                    SolarIconsOutline.userCheckRounded,
+                    size: 20,
+                  ),
                   label: Text(
                     l10n.pickKnownCustomer(
                       _known!.name.isEmpty ? _known!.phone : _known!.name,
                     ),
                   ),
-                  onPressed: () => widget.onExisting?.call(_known!),
+                  onPressed: () =>
+                      Navigator.of(context).pop((who: _known!, known: true)),
                 ),
               ),
-            const SizedBox(height: 4),
-            AddressFields(controller: _address, keyPrefix: '$k-new-address'),
             const SizedBox(height: 12),
-            BusyButton(
-              key: Key('$k-new-save'),
-              busy: _saving,
-              busyLabel: l10n.savingNow,
-              onPressed: _save,
-              label: l10n.saveAndSelect,
+            AddressFields(
+              roomy: true,
+              controller: _address,
+              keyPrefix: '$k-new-address',
             ),
           ],
         ),

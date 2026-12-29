@@ -7,8 +7,7 @@ import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/ui/widgets/customer_picker.dart';
 
-/// A form that keeps its own boxes and can take the picker away, as a step
-/// form does when the worker moves to the next step.
+/// A form that keeps its own boxes.
 class _Host extends StatefulWidget {
   const _Host();
 
@@ -20,30 +19,23 @@ class _HostState extends State<_Host> {
   final name = TextEditingController();
   final phone = TextEditingController();
   final query = TextEditingController();
-  bool shown = true;
   Customer? picked;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: ListView(
       children: [
-        TextButton(
-          key: const Key('host-toggle'),
-          onPressed: () => setState(() => shown = !shown),
-          child: const Text('Step'),
+        CustomerPicker(
+          keyPrefix: 'x',
+          nameController: name,
+          phoneController: phone,
+          queryController: query,
+          onPicked: (c) => setState(() {
+            picked = c;
+            name.text = c.name;
+            phone.text = c.phone;
+          }),
         ),
-        if (shown)
-          CustomerPicker(
-            keyPrefix: 'x',
-            nameController: name,
-            phoneController: phone,
-            queryController: query,
-            onPicked: (c) => setState(() {
-              picked = c;
-              name.text = c.name;
-              phone.text = c.phone;
-            }),
-          ),
       ],
     ),
   );
@@ -79,9 +71,12 @@ const _hidden = Customer(
 );
 
 void main() {
-  testWidgets('a new customer half typed comes back after the form moves to '
-      'another step and back (bug review 7)', (tester) async {
-    await _pump(tester);
+  // It opens over the form (owner, 2026-12-29), so the form cannot move to
+  // another step under it: what is typed is lost only on purpose (bug
+  // review 7).
+  testWidgets('a new customer half typed is not lost by closing by mistake; '
+      'Cancel changes nothing', (tester) async {
+    final customers = await _pump(tester);
     await tester.enterText(find.byKey(const Key('x-customerSearch')), 'Ravi');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('x-add-customer')));
@@ -89,16 +84,37 @@ void main() {
     await tester.enterText(find.byKey(const Key('x-new-phone')), '9988776655');
     await tester.pump();
 
-    await tester.tap(find.byKey(const Key('host-toggle')));
+    await tester.tap(find.byKey(const Key('sheet-close')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('x-new-phone')), findsNothing);
-    await tester.tap(find.byKey(const Key('host-toggle')));
+    await tester.tap(find.byKey(const Key('confirm-no')));
     await tester.pumpAndSettle();
-
     String text(String key) =>
         tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
     expect(text('x-new-name'), 'Ravi');
     expect(text('x-new-phone'), '9988776655');
+
+    await tester.tap(find.byKey(const Key('x-new-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('x-new-phone')), findsNothing);
+    expect(find.byKey(const Key('x-customerSearch')), findsOneWidget);
+    expect(customers.customers, isEmpty);
+    expect(tester.state<_HostState>(find.byType(_Host)).picked, isNull);
+  });
+
+  testWidgets('a new customer saved in the small form is picked', (
+    tester,
+  ) async {
+    final customers = await _pump(tester);
+    await tester.enterText(find.byKey(const Key('x-customerSearch')), 'Ravi');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('x-add-customer')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('x-new-phone')), '9988776655');
+    await tester.tap(find.byKey(const Key('x-new-save')));
+    await tester.pumpAndSettle();
+    expect(customers.customers.single.phone, '9988776655');
+    expect(tester.state<_HostState>(find.byType(_Host)).picked?.name, 'Ravi');
+    expect(find.byKey(const Key('x-customer-card')), findsOneWidget);
   });
 
   testWidgets('a hidden customer\'s number offers that customer, not "Add as '
@@ -138,7 +154,9 @@ void main() {
     final host = tester.state<_HostState>(find.byType(_Host));
     expect(host.picked?.id, 'c-h');
     expect(customers.customers.map((c) => c.id), contains('c-h'));
-    expect(customers.withHidden.where((c) => c.phone == '9123456780'),
-        hasLength(1));
+    expect(
+      customers.withHidden.where((c) => c.phone == '9123456780'),
+      hasLength(1),
+    );
   });
 }
