@@ -10,6 +10,7 @@ import '../../../app/auth_state.dart';
 import '../../../app/checkup_watch.dart';
 import '../../../data/service_repository.dart';
 import '../../../data/settings_repository.dart';
+import '../../../domain/inventory/second_hand_device.dart' show kRepairLocks;
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/inventory/imei.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
@@ -290,11 +291,6 @@ class _FillSheetState extends State<_FillSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locks = context
-        .watch<SettingsRepository>()
-        .settings
-        .list(OptionKind.lockTypes)
-        .values;
     return InputSheet(
       title: Text(l10n.repFillTitle),
       closable: true,
@@ -341,23 +337,15 @@ class _FillSheetState extends State<_FillSheet> {
             const SizedBox(height: 6),
             PickRow(
               keyPrefix: 'fill-lock',
-              values: [
-                kLockUnchecked,
-                if (!locks.contains('None')) 'None',
-                ...locks,
-              ],
+              // "None" stays here: it is the answer that there is no lock,
+              // apart from "not checked yet".
+              values: const [kLockUnchecked, 'None', ...kRepairLocks],
               typed: _lock,
               // [typed] is the lock picked, not a box.
               findBox: true,
-              onPicked: (v) {
-                setState(() {
-                  _lock = v;
-                  _code.clear();
-                });
-                _toCode(v);
-              },
-              onAdd: (v) {
-                fileOption(context, OptionKind.lockTypes, v);
+              onPicked: (picked) {
+                // Tapped again: back to not checked.
+                final v = picked.isEmpty ? kLockUnchecked : picked;
                 setState(() {
                   _lock = v;
                   _code.clear();

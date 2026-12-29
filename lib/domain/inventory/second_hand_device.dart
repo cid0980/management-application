@@ -47,6 +47,10 @@ const List<String> kScreenLocks = [
   'Password',
 ];
 
+/// What the repair form offers (owner, 2026-12-29: "only three"). Nothing
+/// picked is no lock, and is saved as [kScreenLockNone].
+const List<String> kRepairLocks = ['PIN', 'Pattern', 'Password'];
+
 /// A stored lock as one of [kScreenLocks]: empty or missing is None. Any
 /// other word (from a newer app) is kept as it is, so it is not lost.
 String screenLockOf(Object? raw) {

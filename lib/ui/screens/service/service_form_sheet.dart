@@ -2088,17 +2088,24 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             _ErrorText(errors['complaints']!),
         ]),
         _Section(null, [
-          // Four or five answers: one tap each, no menu to open.
+          // PIN, Pattern or Password; the picked one tapped again comes off,
+          // and nothing picked is no lock (owner, 2026-12-29).
           IntakeQuestion(context.l10n.repHowLocked),
           PickRow(
             key: const Key('service-lockType'),
             values: _lockTypeOptions,
-            typed: _lockType,
+            typed: _lockType == 'None' ? '' : _lockType,
             keyPrefix: 'lock',
-            // [typed] is the lock picked, not a box: a find box of its own
-            // once the shop's list is long.
+            // [typed] is the lock picked, not a box.
             findBox: true,
-            onPicked: (t) {
+            onPicked: (picked) {
+              // Taken off: no lock. A phone nobody could check goes back to
+              // "Can't check now" first.
+              final t = picked.isNotEmpty
+                  ? picked
+                  : _untestable && _lockType != kLockUnchecked
+                  ? kLockUnchecked
+                  : 'None';
               // A code to type opens over the form; the lock is picked with
               // it, so Cancel leaves the old one (owner, 2026-12-29).
               if (_typesCode(t) && t != _lockType) {
@@ -2107,13 +2114,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               }
               setState(() => _pickLock(t));
               _recompute();
-            },
-            addLabel: context.l10n.addOptionNamed,
-            onAdd: (t) {
-              fileOption(context, OptionKind.lockTypes, t);
-              setState(() => _pickLock(t));
-              _recompute();
-              if (_typesCode(t)) unawaited(_editLockCode(t));
             },
           ),
           // A phone that cannot be unlocked cannot be tested, and an
@@ -2844,17 +2844,16 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     return context.l10n.noModelsYet(brand);
   }
 
-  List<String> get _lockTypeOptions {
-    final values = [
-      if (_untestable || _lockType == kLockUnchecked) kLockUnchecked,
-      ..._withExisting(OptionKind.lockTypes, [
-        if (_lockType != kLockUnchecked) _lockType,
-      ]),
-    ];
-    // 'None' has to be offerable even if somebody removed it from settings:
-    // it is the value a form opens on.
-    return values.contains('None') ? values : ['None', ...values];
-  }
+  List<String> get _lockTypeOptions => [
+    if (_untestable || _lockType == kLockUnchecked) kLockUnchecked,
+    ...kRepairLocks,
+    // An old repair keeps the lock it was saved with.
+    if (_lockType.isNotEmpty &&
+        _lockType != 'None' &&
+        _lockType != kLockUnchecked &&
+        !kRepairLocks.contains(_lockType))
+      _lockType,
+  ];
 
   List<String> get _complaintOptions =>
       _withExisting(OptionKind.complaintTypes, _complaints);

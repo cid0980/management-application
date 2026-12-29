@@ -264,7 +264,10 @@ void main() {
     expect(k('intake-untested'), findsNothing);
     expect(issue('Display broken'), isFalse);
     expect(k('option-lock-$kLockUnchecked'), findsNothing);
-    expect(lock('None'), isTrue);
+    expect(
+      [lock('PIN'), lock('Pattern'), lock('Password')],
+      [false, false, false],
+    );
   });
 
   testWidgets('an issue picked by a person stays when the answer changes', (
@@ -286,14 +289,18 @@ void main() {
     );
   });
 
-  testWidgets('Fingerprint and Face Unlock are not offered; an old repair '
+  testWidgets('only PIN, Pattern and Password are offered; an old repair '
       'keeps its own (owner, 2026-12-29)', (tester) async {
     await show(tester, form);
     await tap(tester, 'intake-works');
     await tap(tester, 'step-1');
-    expect(k('option-lock-PIN'), findsOneWidget);
-    expect(k('option-lock-Fingerprint'), findsNothing);
-    expect(k('option-lock-Face Unlock'), findsNothing);
+    for (final l in ['PIN', 'Pattern', 'Password']) {
+      expect(k('option-lock-$l'), findsOneWidget);
+    }
+    for (final l in ['None', 'Other', 'Fingerprint', 'Face Unlock']) {
+      expect(k('option-lock-$l'), findsNothing);
+    }
+    expect(k('new-lock'), findsNothing);
 
     final old = deadJob(
       condition: '',
@@ -983,8 +990,15 @@ void main() {
     await tap(tester, 'option-lock-Pattern');
     expect(k('service-lock-code'), findsNothing);
     expect(k('service-lockValue'), findsNothing);
-    await tap(tester, 'option-lock-None');
-    expect(k('service-lockValue'), findsNothing);
+    // The picked one tapped again comes off: no lock, nothing asked.
+    await tap(tester, 'option-lock-Pattern');
+    expect(
+      tester.widget<ChoiceChip>(k('option-lock-Pattern')).selected,
+      isFalse,
+    );
+    expect(k('pattern-open'), findsNothing);
+    expect(k('lock-no-code'), findsNothing);
+    expect(k('service-lock-code'), findsNothing);
   });
 
   group('Next checks its own step first (owner, 2026-12-25)', () {

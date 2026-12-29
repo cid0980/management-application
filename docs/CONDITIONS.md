@@ -76,9 +76,10 @@ condition changes an old one, change the old one too.
   on the Customer form.
 - **What was left with the phone** is one line that opens a small form with the
   whole list (owner, 29 December), so a list of more than ten is still easy.
-- **No Fingerprint or Face Unlock as a lock type** (owner, 29 December): they
-  cannot be written down, so they are only an extra choice. The phone's code is
-  what is asked. (The fingerprint and face checks of a phone stay.)
+- **"How is it locked?" in Repair has only three: PIN, Pattern, Password**
+  (owner, 29 December). No None, Other, Fingerprint, Face Unlock or New. The
+  picked one tapped again comes off; nothing picked is no lock. (A dead phone
+  also has "Can't check now"; the fingerprint and face checks of a phone stay.)
 - **A phone number and an IMEI count as they are typed** (owner, 29 December):
   0/10 and 0/15 beside the box's name, on every form (`typed_count.dart`).
 - **How it was paid is square tiles, not round buttons**, with nothing picked

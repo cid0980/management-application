@@ -2152,15 +2152,6 @@ void main() {
       );
       expect(find.text('Tripod'), findsOneWidget);
     });
-
-    testWidgets('and so can a lock type', (tester) async {
-      await openForm(tester);
-      await addNew(tester, 'new-lock', 'Iris scan');
-      expect(
-        lastSettings.settings.list(OptionKind.lockTypes).contains('Iris scan'),
-        isTrue,
-      );
-    });
   });
 
   group('what an intake files', () {
@@ -3761,28 +3752,29 @@ void main() {
       expect(by('UPI'), 500);
     });
 
-    testWidgets('another lock takes the old code off (item 22)', (
-      tester,
-    ) async {
-      final job = _o('a').copyWith(lockType: 'PIN', lockValue: '4417');
-      final store = await pumpService(
-        tester,
-        Scaffold(body: ServiceIntakeForm(existing: job)),
-        seed: [job],
-      );
-      final none = find.byKey(const Key('option-lock-None'));
-      await reveal(tester, none);
-      await tester.ensureVisible(none);
-      await tester.pumpAndSettle();
-      await tester.tap(none);
-      await tester.pumpAndSettle();
-      final save = find.byKey(const Key('service-save'));
-      await reveal(tester, save);
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      expect(store.byId('a')!.lockType, 'None');
-      expect(store.byId('a')!.lockValue, isEmpty);
-    });
+    testWidgets(
+      'the picked lock tapped again takes the old code off (item 22)',
+      (tester) async {
+        final job = _o('a').copyWith(lockType: 'PIN', lockValue: '4417');
+        final store = await pumpService(
+          tester,
+          Scaffold(body: ServiceIntakeForm(existing: job)),
+          seed: [job],
+        );
+        final pin = find.byKey(const Key('option-lock-PIN'));
+        await reveal(tester, pin);
+        await tester.ensureVisible(pin);
+        await tester.pumpAndSettle();
+        await tester.tap(pin);
+        await tester.pumpAndSettle();
+        final save = find.byKey(const Key('service-save'));
+        await reveal(tester, save);
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(store.byId('a')!.lockType, 'None');
+        expect(store.byId('a')!.lockValue, isEmpty);
+      },
+    );
 
     testWidgets('the hand-over refuses an outside cost below what was paid, '
         'before anything is written (item 17)', (tester) async {
