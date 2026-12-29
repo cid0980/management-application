@@ -171,6 +171,15 @@ void main() {
       );
     });
 
+    test('a charge or estimate typed in the form does not re-price a job '
+        'closed since (R-105)', () {
+      final after = saved(
+        opened.copyWith(finalPrice: 900, estimatedPrice: 800),
+      );
+      expect(after.finalPrice, 1200);
+      expect(after.estimatedPrice, 1000);
+    });
+
     test('a name emptied in the form comes off', () {
       expect(saved(opened.copyWith(outsideLabourBy: '')).outsideLabourBy, '');
     });

@@ -470,6 +470,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     // Returned has its own door too (markReturned): it asks why, and gives
     // the advance back or keeps it as the fee.
     if (status == 'Returned') throw const StatusNotAllowed('Returned');
+    // Closed on another phone since this page opened (R-105).
+    refuseIfClosed(order);
     if (!statusOptionsFor(order.status, isAdmin: isAdmin).contains(status)) {
       throw StatusNotAllowed(status);
     }
@@ -497,6 +499,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     checkChargeable(price);
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
+    // A closed job's charge is settled (R-105).
+    refuseIfClosed(order);
     return _replace(
       order.copyWith(finalPrice: price, updatedAt: DateTime.now()),
     );
@@ -557,6 +561,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   Future<ServiceOrder> removePart(String id, int index) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
+    // Closed since the page opened: the part stays on it (R-105).
+    refuseIfClosed(order);
     if (index < 0 || index >= order.partsUsed.length) return order;
     return _replace(
       order.copyWith(
@@ -570,6 +576,9 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   Future<ServiceOrder> addPart(String id, PartUse part) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
+    // Closed since the page opened: the caller puts the part back on the
+    // shelf (R-105).
+    refuseIfClosed(order);
     return _replace(
       order.copyWith(
         partsUsed: [...order.partsUsed, part],
@@ -749,6 +758,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     if (reason.trim().isEmpty) throw 'Say why it is going back unrepaired';
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
+    // Returned twice gave the advance back twice (R-105).
+    refuseIfClosed(order);
     final now = DateTime.now();
     final advance = order.advancePaid;
     return _replace(

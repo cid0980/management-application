@@ -386,6 +386,8 @@ class FirestoreServiceStore extends ChangeNotifier
     // the advance back or keeps it as the fee.
     if (status == 'Returned') throw const StatusNotAllowed('Returned');
     return _transact(id, (order) {
+      // Closed on another phone since this page opened (R-105).
+      refuseIfClosed(order);
       // What a status may move to depends on the status it is on NOW, which
       // is why this is read inside the transaction.
       if (!statusOptionsFor(order.status, isAdmin: isAdmin).contains(status)) {
@@ -411,13 +413,14 @@ class FirestoreServiceStore extends ChangeNotifier
   @override
   Future<ServiceOrder> setFinalPrice(String id, num price) {
     checkChargeable(price);
-    return _transact(
-      id,
-      (order) => {
+    return _transact(id, (order) {
+      // A closed job's charge is settled (R-105).
+      refuseIfClosed(order);
+      return {
         'finalPrice': price,
         'updatedAt': DateTime.now().toIso8601String(),
-      },
-    );
+      };
+    });
   }
 
   @override
@@ -478,6 +481,8 @@ class FirestoreServiceStore extends ChangeNotifier
   @override
   Future<ServiceOrder> removePart(String id, int index) {
     return _transact(id, (order) {
+      // Closed since the page opened: the part stays on it (R-105).
+      refuseIfClosed(order);
       if (index < 0 || index >= order.partsUsed.length) return {};
       final left = [...order.partsUsed]..removeAt(index);
       return {
@@ -489,15 +494,17 @@ class FirestoreServiceStore extends ChangeNotifier
 
   @override
   Future<ServiceOrder> addPart(String id, PartUse part) {
-    return _transact(
-      id,
-      (order) => {
+    return _transact(id, (order) {
+      // Closed since the page opened: the caller puts the part back on the
+      // shelf (R-105).
+      refuseIfClosed(order);
+      return {
         // The whole list, read inside the transaction: an arrayUnion would
         // merge two identical batteries fitted the same second into one.
         'partsUsed': [for (final p in order.partsUsed) p.toMap(), part.toMap()],
         'updatedAt': DateTime.now().toIso8601String(),
-      },
-    );
+      };
+    });
   }
 
   @override
@@ -787,6 +794,8 @@ class FirestoreServiceStore extends ChangeNotifier
       throw 'Say why it is going back unrepaired';
     }
     return _transact(id, (order) {
+      // Returned twice gave the advance back twice (R-105).
+      refuseIfClosed(order);
       final now = DateTime.now();
       final advance = order.advancePaid;
       return {

@@ -369,6 +369,75 @@ void main() {
     });
   });
 
+  group('a closed job is not changed from an old page (R-105)', () {
+    const closed = 'This order has already been handed back';
+
+    test('returned twice gives the advance back once', () async {
+      final store = _store(
+        seed: [
+          _o('a').copyWith(
+            advancePaid: 300,
+            payments: [
+              Collection(amount: 300, method: 'Cash', at: DateTime(2026, 3, 1)),
+            ],
+          ),
+        ],
+      );
+      await store.markReturned('a', reason: 'No parts');
+      final once = store.byId('a')!.payments.length;
+      await expectLater(
+        store.markReturned('a', reason: 'No parts'),
+        throwsA(closed),
+      );
+      expect(store.byId('a')!.payments, hasLength(once));
+    });
+
+    test('no status, charge or part on a handed-back job', () async {
+      final store = _store(
+        seed: [
+          _o(
+            'a',
+            checklist: _allTicked(),
+            finalPrice: 1500,
+          ).copyWith(
+            partsUsed: [
+              PartUse(
+                productId: 'p1',
+                name: 'Battery',
+                quantity: 1,
+                unitCost: 400,
+                at: DateTime(2026, 3, 2),
+              ),
+            ],
+          ),
+        ],
+      );
+      expect((await store.complete('a')).allowed, isTrue);
+      await expectLater(
+        store.setStatus('a', 'In Progress', isAdmin: true),
+        throwsA(closed),
+      );
+      await expectLater(store.setFinalPrice('a', 99), throwsA(closed));
+      await expectLater(
+        store.addPart(
+          'a',
+          const PartUse(
+            productId: 'p2',
+            name: 'Screen',
+            quantity: 1,
+            unitCost: 900,
+          ),
+        ),
+        throwsA(closed),
+      );
+      await expectLater(store.removePart('a', 0), throwsA(closed));
+      final job = store.byId('a')!;
+      expect(job.status, 'Completed');
+      expect(job.finalPrice, 1500);
+      expect(job.partsUsed.map((p) => p.name), ['Battery']);
+    });
+  });
+
   group('the checklist follows settings, not the order', () {
     test('ticks for items no longer on the list are dropped on save', () async {
       final store = _store();

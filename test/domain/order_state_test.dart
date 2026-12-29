@@ -134,6 +134,11 @@ void main() {
       );
     });
 
+    test('a job handed back or returned has no status to move to (R-105)', () {
+      expect(statusOptionsFor('Completed'), isEmpty);
+      expect(statusOptionsFor('Returned', isAdmin: true), isEmpty);
+    });
+
     test('an unknown status is still shown, first', () {
       final options = statusOptionsFor('Sent Outside');
       expect(options.first, 'Sent Outside');

@@ -211,6 +211,16 @@ const Map<CompletionBlock, String> kCompletionBlockMessages = {
       'Say what is being charged — zero is allowed, but say it',
 };
 
+/// Refused on a job already handed back or returned unrepaired (R-105): it
+/// cannot be returned again, moved to another status, re-priced, or have a
+/// part put on or taken off, from a page opened before it closed or from a
+/// second phone. Asked inside each write, of the job as it is now.
+void refuseIfClosed(ServiceOrder order) {
+  if (order.closed) {
+    throw kCompletionBlockMessages[CompletionBlock.alreadyClosed]!;
+  }
+}
+
 class CompletionCheck {
   const CompletionCheck(this.blocks, this.remaining);
 

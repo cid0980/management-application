@@ -152,7 +152,11 @@ const String kDateError =
 /// deriving it meant adding a status silently changed what staff could do.
 /// 'Received' is the one you cannot go back to: an order past it has been
 /// looked at, and saying otherwise would hide work that has already happened.
+///
+/// A job already handed back or returned has none (R-105): it is closed, and
+/// a status picked on a page opened before it closed must not open it again.
 List<String> statusOptionsFor(String? current, {bool isAdmin = false}) {
+  if (isClosed(current)) return const [];
   final open = kStatuses.where((s) => s != 'Completed');
   final allowed = isAdmin
       ? open.toList()

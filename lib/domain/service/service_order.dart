@@ -1325,7 +1325,8 @@ List<ServiceOrder> visitOf(ServiceOrder order, Iterable<ServiceOrder> all) {
 /// it is now ([current]): only what was changed there (form_edit.dart).
 ///
 /// - A closed job stays closed. A status asked for on an open job is taken,
-///   except Completed and Returned, which have doors of their own.
+///   except Completed and Returned, which have doors of their own. A job
+///   closed while the form was open keeps its charge and estimate (R-105).
 /// - The ticks, the history and what is still owed are the job's own.
 /// - The advance is money: what the form ADDED to it (or took off) is added
 ///   to the advance as it is now, with its payment line.
@@ -1351,6 +1352,13 @@ FormEdit repairEdit({
       'createdAt',
       'updatedAt',
       if (current.closed || isClosed(edited.status)) 'status',
+      // Closed on another phone while the form was open: its charge was
+      // settled at the hand-over, so the form's old copy does not re-price
+      // it (R-105).
+      if (current.closed && !opened.closed) ...{
+        'finalPrice',
+        'estimatedPrice',
+      },
     },
   );
   final set = {...edit.set};
