@@ -130,6 +130,61 @@ const kPhotoTakenBy = 'takenBy';
 const kPhotoSource = 'source';
 const kPhotoOriginalBytes = 'originalBytes';
 
+/// Waits for a photo's number ([slot]), then [send]s it under that number,
+/// giving up after [wait] in all. On giving up, [stop] stops an upload that
+/// has started.
+///
+/// - A send that fails gives its number back ([giveBack]): nothing was
+///   stored under it, so the next photo may use it. Not after a time-out:
+///   that upload may still finish.
+/// - A number that arrives after the time-out is given back and nothing is
+///   sent: the photo is kept on the phone to send later by then, and
+///   sending it now as well put it up twice (R-130).
+@visibleForTesting
+Future<String> sendUnderSlot({
+  required Future<int> slot,
+  required Duration wait,
+  required Future<String> Function(int number) send,
+  required void Function(int number) giveBack,
+  required Future<void> Function() stop,
+}) async {
+  var timedOut = false;
+  Future<String> go() async {
+    final number = await slot;
+    if (timedOut) {
+      giveBack(number);
+      throw TimeoutException('The photo had its number too late', wait);
+    }
+    try {
+      return await send(number);
+    } catch (_) {
+      if (!timedOut) giveBack(number);
+      rethrow;
+    }
+  }
+
+  try {
+    return await go().timeout(
+      wait,
+      onTimeout: () {
+        // Set here, at the moment of giving up, so a number that arrives
+        // just after it already sees it.
+        timedOut = true;
+        throw TimeoutException('The photo took too long to send', wait);
+      },
+    );
+  } on TimeoutException {
+    timedOut = true;
+    // Stopped, so it cannot finish later as well as being kept.
+    try {
+      await stop();
+    } catch (_) {
+      // Already finished or failed: nothing to stop.
+    }
+    rethrow;
+  }
+}
+
 class FirebasePhotoUploader implements PhotoUploader {
   FirebasePhotoUploader({
     required this.shopId,
@@ -303,7 +358,6 @@ class FirebasePhotoUploader implements PhotoUploader {
   }) async {
     UploadTask? task;
     StreamSubscription<TaskSnapshot>? progress;
-    var timedOut = false;
     Future<String> send(int number) async {
       onProgress?.call(PhotoStage.uploading, null);
       final path = 'shops/$shopId/photos/$month/$number.jpg';
@@ -334,29 +388,16 @@ class FirebasePhotoUploader implements PhotoUploader {
       return 'fs://$path';
     }
 
-    Future<String> go() async {
-      final number = await slot;
-      try {
-        return await send(number);
-      } catch (_) {
-        // Nothing was stored under this number, so the next photo may use
-        // it. Not after a time-out: that upload may still finish.
-        if (!timedOut) _slots.giveBack(month, number);
-        rethrow;
-      }
-    }
-
     try {
-      return await go().timeout(wait);
-    } on TimeoutException {
-      timedOut = true;
-      // Stopped, so it cannot finish later as well as being kept.
-      try {
-        await task?.cancel();
-      } catch (_) {
-        // Already finished or failed: nothing to stop.
-      }
-      rethrow;
+      return await sendUnderSlot(
+        slot: slot,
+        wait: wait,
+        send: send,
+        giveBack: (number) => _slots.giveBack(month, number),
+        stop: () async {
+          await task?.cancel();
+        },
+      );
     } finally {
       await progress?.cancel();
     }

@@ -205,6 +205,51 @@ void main() {
       expect(s.lateDeduction, 250); // half of 15000 / 30
     });
 
+    // R-133: a day with no punch out is not paid yet, so its late mark
+    // costs nothing either, until the punch out is added.
+    group('a late day with no punch out (R-133)', () {
+      final open = Punch(
+        id: 'late-open',
+        uid: 'u',
+        kind: PunchKind.pin,
+        at: DateTime(2026, 11, 5, 10, 20),
+      );
+      final closed = Punch(
+        id: 'late-out',
+        uid: 'u',
+        kind: PunchKind.pout,
+        at: DateTime(2026, 11, 5, 19),
+      );
+
+      test('a fixed amount: no cut while open; the punch out brings it '
+          'back', () {
+        const r = AttendanceRules(
+          opensAt: '10:00',
+          lateRule: LateRule.amount,
+          lateAmount: 50,
+          payDays: PayDays.month,
+        );
+        final whileOpen = calc([...threeLate, open], r, monthly);
+        expect(whileOpen.lateMarks, 3);
+        expect(whileOpen.lateDeduction, 150);
+        final shut = calc([...threeLate, open, closed], r, monthly);
+        expect(shut.lateMarks, 4);
+        expect(shut.lateDeduction, 200);
+      });
+
+      test('half a day per N marks: the open day is not counted', () {
+        const r = AttendanceRules(
+          opensAt: '10:00',
+          lateRule: LateRule.halfDayAfter,
+          lateCount: 3,
+          payDays: PayDays.month,
+        );
+        final early = worked(2026, 11, [2, 3], inH: 10, inM: 20);
+        expect(calc([...early, open], r, monthly).lateDeduction, 0);
+        expect(calc([...early, open, closed], r, monthly).lateDeduction, 250);
+      });
+    });
+
     test('late marks only marked: nothing taken', () {
       const r = AttendanceRules(opensAt: '10:00');
       expect(calc(threeLate, r, monthly).lateDeduction, 0);

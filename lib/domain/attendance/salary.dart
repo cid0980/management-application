@@ -377,7 +377,9 @@ num perMinuteCut(AttendanceRules rules, num dayPay) {
 
 /// The days of [summary] that "Cut by the minute" takes money for, with
 /// [dayPay] as one day's pay. A half day is left out (half its pay is
-/// already off), and one day never loses more than its pay.
+/// already off), and so is a day with no punch out: it is not paid until
+/// the punch out is added, so nothing is cut from it either (R-133). One
+/// day never loses more than its pay.
 List<MinuteCut> minuteCuts(
   MonthSummary summary,
   AttendanceRules rules,
@@ -387,7 +389,7 @@ List<MinuteCut> minuteCuts(
   if (perMinute <= 0) return const [];
   return [
     for (final w in summary.days)
-      if (!w.halfDay && (w.late || w.early))
+      if (!w.halfDay && !w.open && (w.late || w.early))
         MinuteCut(
           day: PayRate.leaveKey(w.date),
           lateMin: w.late ? w.lateByMin : 0,
@@ -694,14 +696,19 @@ SalaryMonth calculateSalary({
   // Late marks cost what the shop says. Hourly pay already loses the minutes,
   // and hourly staff still pay the fixed fine per mark (owner, 2026-12-14);
   // the half-day rule skips them, as they have no day rate.
+  //
+  // A day left open is not paid, so its late mark costs nothing until the
+  // punch out is added; the calendar still shows the mark (R-133). The
+  // "Late ×N" row counts the same days.
+  final lateMarks = summary.days.where((w) => w.late && !w.open).length;
   final num late = switch (rules.lateRule) {
     LateRule.perMinute => cuts.fold<num>(0, (t, c) => t + c.amount),
     LateRule.none => 0,
-    LateRule.amount => summary.lateMarks * rules.lateAmount,
+    LateRule.amount => lateMarks * rules.lateAmount,
     LateRule.halfDayAfter =>
       rate.basis == PayBasis.hourly
           ? 0
-          : (summary.lateMarks ~/ rules.lateCount) * dayRate / 2,
+          : (lateMarks ~/ rules.lateCount) * dayRate / 2,
   };
   final overtimeHours = summary.overtimeMin / 60;
   final num overtime = overtimeHours * otRate;
@@ -729,7 +736,7 @@ SalaryMonth calculateSalary({
     daysWorked: worked,
     paidDays: paidDays,
     hours: double.parse(hours.toStringAsFixed(2)),
-    lateMarks: summary.lateMarks,
+    lateMarks: lateMarks,
     overtimeHours: double.parse(overtimeHours.toStringAsFixed(2)),
     openDays: summary.openDays,
     gross: roundMoney(gross),

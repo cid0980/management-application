@@ -317,8 +317,10 @@ and dates.
 - **Month calendar:** a tick for present, a cross for absent, and an empty day
   for leave.
 - **Salary:** monthly, daily or hourly pay, with overtime, late rules,
-  advances, bonus and deductions. Save the month, mark it paid, and print a
-  pay slip.
+  advances, bonus and deductions. A bonus or deduction line can be taken
+  off again with its bin, until the month is paid. A late mark on a day with
+  no punch out costs nothing until the punch out is added. Save the month,
+  mark it paid, and print a pay slip.
 - **Cut by the minute (default late rule):** each minute late, and each
   minute left before closing time, comes off the day's pay, split over the
   person's working minutes (10 to 6 at ₹200 a day: about ₹0.42 a minute), or

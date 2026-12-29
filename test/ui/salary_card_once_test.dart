@@ -10,6 +10,7 @@ import 'package:fm_shop/domain/attendance/punch.dart';
 import 'package:fm_shop/domain/attendance/salary.dart';
 import 'package:fm_shop/domain/expenses/expense.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/ui/widgets/busy_button.dart';
 import 'package:fm_shop/ui/screens/attendance/attendance_screens.dart';
 import 'package:provider/provider.dart';
 
@@ -17,8 +18,25 @@ import '../more.dart';
 
 /// Paying a month waits for [gate], as on a slow line.
 class _SlowSalaryStore extends InMemorySalaryStore {
+  _SlowSalaryStore({super.months, this.monthsReady = true});
+
   final gate = Completer<void>();
   int paidCalls = 0;
+
+  /// False: the saved months are still being read, as on a slow line
+  /// (R-134). Until then none is in [months].
+  bool monthsReady;
+
+  @override
+  bool get monthsLoaded => monthsReady;
+
+  @override
+  List<SalaryMonth> get months => monthsReady ? super.months : const [];
+
+  void monthsArrive() {
+    monthsReady = true;
+    notifyListeners();
+  }
 
   @override
   Future<void> markPaid(
@@ -139,6 +157,84 @@ void main() {
     expect(month.paid, isFalse);
     expect(month.lines.single.label, 'Diwali');
     expect(month.lines.single.amount, 500);
+  });
+
+  testWidgets('a bonus or cut line can be taken off again, and the month '
+      'is kept without it (R-132)', (tester) async {
+    final salary = InMemorySalaryStore();
+    final expenses = InMemoryExpenseStore(seed: const []);
+    await _pumpCard(tester, salary: salary, expenses: expenses);
+
+    await tapMoreRow(tester, 'salary-more', 'salary-line');
+    await tester.enterText(find.byKey(const Key('line-label')), 'Diwali');
+    await tester.enterText(find.byKey(const Key('line-amount')), '500');
+    await tester.tap(find.byKey(const Key('line-save')));
+    await tester.pumpAndSettle();
+    expect(salary.months.single.lines, hasLength(1));
+
+    final bin = find.byKey(const Key('salary-line-remove-0'));
+    await tester.ensureVisible(bin);
+    await tester.tap(bin);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('salary-line-remove-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(salary.months.single.lines, isEmpty);
+    expect(find.byKey(const Key('salary-line-remove-0')), findsNothing);
+  });
+
+  testWidgets('the card opened before the saved months are read does not '
+      'save the month without its lines (R-134)', (tester) async {
+    final now = DateTime.now();
+    final kept = SalaryMonth(
+      uid: 'u',
+      year: now.year,
+      month: now.month,
+      basis: PayBasis.daily,
+      rate: 600,
+      rules: const {},
+      daysWorked: 1,
+      paidDays: 1,
+      hours: 9,
+      lateMarks: 0,
+      overtimeHours: 0,
+      openDays: 0,
+      gross: 600,
+      lateDeduction: 0,
+      overtimePay: 0,
+      advances: 0,
+      lines: const [SalaryLine('Diwali', 500)],
+      net: 1100,
+    );
+    final salary = _SlowSalaryStore(months: [kept], monthsReady: false);
+    final expenses = InMemoryExpenseStore(seed: const []);
+    await _pumpCard(tester, salary: salary, expenses: expenses);
+
+    // Still reading: nothing that saves the month can be tapped.
+    final pay = tester.widget<BusyButton>(
+      find.byKey(const Key('salary-mark-paid')),
+    );
+    expect(pay.onPressed, isNull);
+    await openMore(tester, 'salary-more');
+    expect(find.byKey(const Key('salary-line')), findsNothing);
+    expect(find.byKey(const Key('salary-save')), findsNothing);
+    // Giving an advance does not save the month, so it stays.
+    expect(find.byKey(const Key('salary-advance')), findsOneWidget);
+    Navigator.of(tester.element(find.byKey(const Key('salary-advance')))).pop();
+    await tester.pumpAndSettle();
+
+    salary.monthsArrive();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('salary-line-remove-0')), findsOneWidget);
+    expect(
+      tester
+          .widget<BusyButton>(find.byKey(const Key('salary-mark-paid')))
+          .onPressed,
+      isNotNull,
+    );
+
+    await tapMoreRow(tester, 'salary-more', 'salary-save');
+    expect(salary.months.single.lines.single.label, 'Diwali');
   });
 
   test('an advance whose expense cannot be removed stays, and the refusal '

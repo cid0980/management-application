@@ -23,6 +23,34 @@ class _Settings extends InMemorySettingsStore {
   }
 }
 
+/// Stock that has not finished loading until [loaded] is called, as the
+/// real store is in the first moments after the app opens.
+class _SlowStock extends InMemorySecondHandStore {
+  bool _slow = true;
+
+  @override
+  bool get loading => _slow;
+
+  void loaded() {
+    _slow = false;
+    notifyListeners();
+  }
+}
+
+class _SlowProducts extends InMemoryProductStore {
+  _SlowProducts() : super(seed: const []);
+
+  bool _slow = true;
+
+  @override
+  bool get loading => _slow;
+
+  void loaded() {
+    _slow = false;
+    notifyListeners();
+  }
+}
+
 ({InMemorySalesStore sales, _Settings settings}) _stores(Sale pending) {
   final stock = InMemorySecondHandStore();
   final products = InMemoryProductStore(seed: const []);
@@ -68,6 +96,50 @@ void main() {
     expect(done.status, SaleStatus.completed);
     expect(done.pendingCompletion, isFalse);
     expect(done.invoiceNumber, isNotEmpty);
+  });
+
+  test('waits while stock or products are still loading, so a bill is not '
+      'marked "record is gone" (R-131)', () async {
+    final stock = _SlowStock();
+    final products = _SlowProducts();
+    final customers = InMemoryCustomerStore(seed: const []);
+    final sales = InMemorySalesStore(
+      seed: [cover],
+      stock: stock,
+      products: products,
+      customers: customers,
+    );
+    final settings = _Settings();
+    final completer = PendingBillCompleter(
+      sales: sales,
+      settings: settings,
+      stock: stock,
+      products: products,
+    );
+    addTearDown(() {
+      completer.dispose();
+      sales.dispose();
+      stock.dispose();
+      products.dispose();
+      customers.dispose();
+      settings.dispose();
+    });
+
+    settings.online = true;
+    await pumpEventQueue();
+    expect(sales.byId('p-1')!.status, SaleStatus.draft);
+    expect(sales.byId('p-1')!.pendingCompletion, isTrue);
+
+    stock.loaded();
+    await pumpEventQueue();
+    expect(sales.byId('p-1')!.status, SaleStatus.draft);
+    expect(sales.byId('p-1')!.pendingCompletion, isTrue);
+
+    products.loaded();
+    await pumpEventQueue();
+    final done = sales.byId('p-1')!;
+    expect(done.status, SaleStatus.completed);
+    expect(done.autoCompleteProblem, isEmpty);
   });
 
   // Flow review 21: the money came in the day the bill was made, so that

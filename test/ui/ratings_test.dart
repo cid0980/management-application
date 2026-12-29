@@ -17,6 +17,7 @@ import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/ui/screens/ratings/rating_button.dart';
 import 'package:fm_shop/domain/ratings/rating.dart';
 import 'package:fm_shop/domain/ratings/rating_parts.dart';
+import 'package:fm_shop/domain/ratings/rating_rewards.dart' show walletFor;
 import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
@@ -24,6 +25,7 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/ratings/rate_screen.dart';
 import 'package:fm_shop/ui/screens/ratings/ratings_screen.dart';
 import 'package:fm_shop/ui/screens/ratings/reward_wallet_screen.dart';
+import 'package:fm_shop/ui/screens/ratings/reward_wallets.dart';
 
 ServiceOrder _order(
   String id, {
@@ -86,6 +88,29 @@ class _FarJobs extends InMemoryServiceStore {
     notifyListeners();
     return super.byId(id);
   }
+}
+
+/// Jobs not in the live list; the first [fetchById] fails, as with no
+/// internet, and later ones find the job.
+class _FlakyJobs extends InMemoryServiceStore {
+  _FlakyJobs(List<ServiceOrder> all) : super(seed: all);
+  final asked = <String>[];
+  final _got = <String>{};
+
+  @override
+  ServiceOrder? byId(String id) => _got.contains(id) ? super.byId(id) : null;
+
+  @override
+  Future<ServiceOrder?> fetchById(String id) async {
+    asked.add(id);
+    if (asked.length == 1) throw StateError('no internet');
+    _got.add(id);
+    notifyListeners();
+    return super.byId(id);
+  }
+
+  /// Something else changed: the page builds again.
+  void poke() => notifyListeners();
 }
 
 /// The rating page's address and whether it answers, without the internet.
@@ -486,6 +511,45 @@ void main() {
       await tester.pump();
       expect(far.fetched, ['o1']);
       expect(find.text('Ratings for Kumar'), findsOneWidget);
+    });
+
+    testWidgets('an older job that could not be fetched is asked for again, '
+        'not left earning for nobody until a restart (R-135)', (tester) async {
+      final kumar = _order('o1', technician: 'Kumar', technicianUid: 'u1');
+      final store = InMemoryRatingStore(shopId: 's1');
+      final settings = InMemorySettingsStore();
+      await settings.setRatingRewards([0, 0, 0, 20, 50]);
+      final a = await store.requestFor(kumar, shopName: 'FM');
+      await store.answer(a.token, 5, '');
+      final far = _FlakyJobs([kumar]);
+      await tester.pumpWidget(
+        ChangeNotifierProvider<SettingsRepository>.value(
+          value: settings,
+          child: _app(
+            Builder(
+              builder: (context) {
+                final data = RewardData.of(context);
+                final earned = data == null
+                    ? 0
+                    : walletFor('uid:u1', data.wallets).earned;
+                return Text('earned $earned');
+              },
+            ),
+            store,
+            jobs: far,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(far.asked, ['o1']);
+      expect(find.text('earned 0'), findsOneWidget);
+
+      far.poke();
+      await tester.pump();
+      await tester.pump();
+      expect(far.asked, ['o1', 'o1']);
+      expect(find.text('earned 50'), findsOneWidget);
     });
 
     testWidgets('which part is weak, and why; the repair stars count for the '

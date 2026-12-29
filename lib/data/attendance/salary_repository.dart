@@ -63,6 +63,11 @@ abstract class SalaryRepository extends ChangeNotifier {
   /// Whether the pay rates have been read (an empty map before that is not
   /// "no pay set").
   bool get ratesLoaded => true;
+
+  /// Whether the saved months have been read. Before that a month not in
+  /// [months] may still be on the server, with its bonus and cut lines: a
+  /// save then would write it without them (R-134).
+  bool get monthsLoaded => true;
   List<SalaryAdvance> get advances;
   List<SalaryMonth> get months;
 
@@ -356,6 +361,7 @@ class FirestoreSalaryStore extends SalaryRepository {
     _subs.clear();
     _error = null;
     _started = false;
+    _monthsLoaded = false;
     notifyListeners();
     await load();
   }
@@ -363,6 +369,9 @@ class FirestoreSalaryStore extends SalaryRepository {
   bool _ratesLoaded = false;
   @override
   bool get ratesLoaded => _ratesLoaded;
+  bool _monthsLoaded = false;
+  @override
+  bool get monthsLoaded => _monthsLoaded;
   @override
   Map<String, PayRate> get rates => _rates;
   @override
@@ -439,6 +448,7 @@ class FirestoreSalaryStore extends SalaryRepository {
     _subs.add(
       mine(_monthCol).snapshots().listen((s) {
         _months = [for (final d in s.docs) SalaryMonth.fromMap(d.data())];
+        _monthsLoaded = true;
         _ok();
       }, onError: _fail),
     );

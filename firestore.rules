@@ -572,9 +572,17 @@ service cloud.firestore {
         && (email == myEmail()
             || (resource.data.shopId is string
                 && can(resource.data.shopId, 'staffManage')));
-      allow create, update: if signedIn()
+      allow create: if signedIn()
         && request.resource.data.shopId is string
         && managesPerson(request.resource.data.shopId, request.resource.data);
+      // Changing a waiting invite is for the shop that STORED it, and it stays
+      // that shop's. Checking only the new shopId let any shop's owner write
+      // their own shopId over another shop's waiting invite and take that
+      // person (R-128).
+      allow update: if signedIn()
+        && resource.data.shopId is string
+        && request.resource.data.shopId == resource.data.shopId
+        && managesPerson(resource.data.shopId, request.resource.data);
       allow list: if false;
     }
 

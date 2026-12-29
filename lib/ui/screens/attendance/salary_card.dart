@@ -174,13 +174,18 @@ class _SalaryCardState extends State<SalaryCard> {
     }
     final id = SalaryMonth.monthId(widget.uid, widget.year, widget.month);
     final saved = repo.months.where((m) => m.id == id).firstOrNull;
-    // The owner's lines start from the saved month, once per month shown.
-    if (_linesFor != id) {
+    // The owner's lines start from the saved month, once per month shown,
+    // and only once the saved months are read: before that "nothing saved"
+    // may be "not read yet", and the lines would start empty and be saved
+    // that way (R-134). Until then Save, Add line and Mark paid wait.
+    final monthsReady = repo.monthsLoaded;
+    if (monthsReady && _linesFor != id) {
       _linesFor = id;
       _lines
         ..clear()
         ..addAll(saved?.lines ?? const []);
     }
+    final lines = _linesFor == id ? _lines : const <SalaryLine>[];
     final rate = repo.rates[widget.uid];
     final rules = rulesForPerson(widget.rules, rate);
     final monthAdvances = repo.advances
@@ -201,7 +206,7 @@ class _SalaryCardState extends State<SalaryCard> {
             rules: rules,
             summary: widget.summary,
             advances: monthAdvances,
-            lines: List.of(_lines),
+            lines: List.of(lines),
           );
     // A month wholly before the person joined or after they left has no
     // pay (fix prompt 113, A1). One already closed still shows what it was.
@@ -396,6 +401,27 @@ class _SalaryCardState extends State<SalaryCard> {
                       ),
                   ],
                 ),
+              // Each bonus or cut can be taken off again, like an advance
+              // (R-132).
+              if (saved?.paid != true)
+                for (final (i, l) in lines.indexed)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text('${l.label}: ${_signed(l.amount)}'),
+                      ),
+                      IconButton(
+                        key: Key('salary-line-remove-$i'),
+                        tooltip: l10n.remove,
+                        icon: const Icon(
+                          SolarIconsOutline.trashBinMinimalistic,
+                        ),
+                        onPressed: monthsReady && !_busy
+                            ? () => _removeLine(i)
+                            : null,
+                      ),
+                    ],
+                  ),
             ],
             // One clear step, Mark paid, and More beside it for the rest
             // (owner, 16 Dec 2026: too many buttons on the pay card).
@@ -408,6 +434,7 @@ class _SalaryCardState extends State<SalaryCard> {
                 saved: saved,
                 shown: shown,
                 live: live,
+                monthsReady: monthsReady,
               ),
             ],
           ],
@@ -425,6 +452,7 @@ class _SalaryCardState extends State<SalaryCard> {
     required SalaryMonth? saved,
     required SalaryMonth? shown,
     required SalaryMonth? live,
+    required bool monthsReady,
   }) {
     final l10n = context.l10n;
     final open = saved?.paid != true;
@@ -437,13 +465,14 @@ class _SalaryCardState extends State<SalaryCard> {
           label: l10n.salGiveAdvance,
           onTap: () => _advance(repo),
         ),
-        MoreAction(
-          key: 'salary-line',
-          icon: SolarIconsOutline.addCircle,
-          label: l10n.salAddLine,
-          onTap: _addLine,
-        ),
-        if (live != null)
+        if (monthsReady)
+          MoreAction(
+            key: 'salary-line',
+            icon: SolarIconsOutline.addCircle,
+            label: l10n.salAddLine,
+            onTap: _addLine,
+          ),
+        if (live != null && monthsReady)
           MoreAction(
             key: 'salary-save',
             icon: SolarIconsOutline.diskette,
@@ -501,7 +530,7 @@ class _SalaryCardState extends State<SalaryCard> {
                 minimumSize: const Size.fromHeight(52),
               ),
               busy: _busy,
-              onPressed: () => _markPaid(repo, live),
+              onPressed: monthsReady ? () => _markPaid(repo, live) : null,
               icon: SolarIconsOutline.checkCircle,
               label: l10n.salMarkPaid,
             ),
@@ -550,13 +579,17 @@ class _SalaryCardState extends State<SalaryCard> {
         : l10n.salJoinedOn(formatDay(s.start!));
   }
 
+  /// "₹500", or "− ₹200" for money taken off.
+  static String _signed(num amount) =>
+      amount < 0 ? '− ${rupees(-amount)}' : rupees(amount);
+
   Widget _row(String label, num amount, {bool bold = false}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: Row(
       children: [
         Expanded(child: Text(label)),
         Text(
-          amount < 0 ? '− ${rupees(-amount)}' : rupees(amount),
+          _signed(amount),
           style: TextStyle(fontWeight: bold ? FontWeight.w800 : null),
         ),
       ],
@@ -736,6 +769,37 @@ class _SalaryCardState extends State<SalaryCard> {
     // Kept at once, as a draft of the month: a bonus or a cut added and the
     // page left before Save was lost (bug review 47). The month worked out
     // with the new line is the one the next build makes.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final live = _live;
+      if (!mounted || live == null) return;
+      if (await _write(() => repo.saveMonth(live))) {
+        messenger.showSnackBar(SnackBar(content: Text(said)));
+      }
+    });
+  }
+
+  /// Takes the bonus or cut at [index] off the month, after asking, and
+  /// keeps the month without it at once, as adding one does (R-132).
+  Future<void> _removeLine(int index) async {
+    if (_busy || index >= _lines.length) return;
+    final line = _lines[index];
+    final repo = context.read<SalaryRepository>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final said = l10n.salSaved;
+    final sure = await confirmSheet(
+      context,
+      title: l10n.removeValue(line.label),
+      yes: l10n.remove,
+      no: l10n.cancel,
+      yesKey: const Key('salary-line-remove-confirm'),
+    );
+    if (!sure || !mounted) return;
+    final at = _lines.indexOf(line);
+    if (at < 0) return;
+    setState(() => _lines.removeAt(at));
+    // The month worked out without the line is the one the next build
+    // makes.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final live = _live;
       if (!mounted || live == null) return;
