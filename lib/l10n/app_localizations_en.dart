@@ -5455,13 +5455,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get updGettingNote => 'You can close this. The download goes on while the app is open.';
+  String get updGettingNote =>
+      'You can close this. The download goes on while the app is open.';
 
   @override
-  String get updReadyBody => 'It is downloaded and checked. Save your work first: the app closes while the phone installs it. Then tap Update on the phone\'s screen.';
+  String get updReadyBody =>
+      'It is downloaded and checked. Save your work first: the app closes while the phone installs it. Then tap Update on the phone\'s screen.';
 
   @override
-  String get updAllowBody => 'The phone asks once. Turn on "Allow from this source" for Shop Manager, then come back here.';
+  String get updAllowBody =>
+      'The phone asks once. Turn on \"Allow from this source\" for Shop Manager, then come back here.';
 
   @override
   String get updInstall => 'Install';
@@ -5479,16 +5482,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updOpenSetting => 'Open setting';
 
   @override
-  String get updNoInternet => 'No internet. The app tries again when the phone is back online.';
+  String get updNoInternet =>
+      'No internet. The app tries again when the phone is back online.';
 
   @override
-  String get updCheckFailed => 'Could not check for a new build. Try again in a while.';
+  String get updCheckFailed =>
+      'Could not check for a new build. Try again in a while.';
 
   @override
-  String get updDownloadFailed => 'The download stopped. Tap Try again. It goes on from where it stopped.';
+  String get updDownloadFailed =>
+      'The download stopped. Tap Try again. It goes on from where it stopped.';
 
   @override
-  String get updBadFile => 'The downloaded file was broken, so it was deleted. Tap Try again.';
+  String get updBadFile =>
+      'The downloaded file was broken, so it was deleted. Tap Try again.';
 
   @override
   String updNoSpace(String mb) {
@@ -5496,10 +5503,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get updInstallFailed => 'The phone\'s install screen did not open. Tap Try again.';
+  String get updInstallFailed =>
+      'The phone\'s install screen did not open. Tap Try again.';
 
   @override
-  String get updOff => 'This is a test build, not from GitHub, so it does not update here.';
+  String get updOff =>
+      'This is a test build, not from GitHub, so it does not update here.';
 
   @override
   String get openSaved => 'Open';
@@ -12906,10 +12915,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get handOverTicksFirst => 'Tick every check to make the bill';
 
   @override
-  String get handOverBillHint => 'The price, discount, wallet and payment are set on the bill. Phones and products can go on the same bill.';
+  String get handOverBillHint =>
+      'The price, discount, wallet and payment are set on the bill. Phones and products can go on the same bill.';
 
   @override
-  String get handOverBillWaiting => 'The bill waits for the internet. The phone shows as handed back once it goes through.';
+  String get handOverBillWaiting =>
+      'The bill waits for the internet. The phone shows as handed back once it goes through.';
 
   @override
   String get repairAdvancePaid => 'Advance paid on the repair';
@@ -12923,7 +12934,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get handOverNextCosts => 'Next: costs';
 
   @override
-  String get handOverCostsAll => 'What this job cost the shop. Tap No cost when there was none.';
+  String get handOverCostsAll =>
+      'What this job cost the shop. Tap No cost when there was none.';
 
   @override
   String get handOverNoCost => 'No cost';
@@ -12966,7 +12978,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pickAdvanceBackOrKept => 'Pick whether the advance was given back or kept';
+  String get pickAdvanceBackOrKept =>
+      'Pick whether the advance was given back or kept';
 
   @override
   String get costNoneTap => 'No cost';
@@ -12981,7 +12994,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sellerHasNoId => 'Seller has no ID';
 
   @override
-  String get paidNowPartHelp => 'What was handed over now. The rest stays owed and is paid from the phone\'s page.';
+  String get paidNowPartHelp =>
+      'What was handed over now. The rest stays owed and is paid from the phone\'s page.';
 
   @override
   String get sellerNoIdBadge => 'No ID';
@@ -13016,7 +13030,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get financeToReceiveHint => 'What finance companies still owe the shop on financed bills. The customers owe nothing on these.';
+  String get financeToReceiveHint =>
+      'What finance companies still owe the shop on financed bills. The customers owe nothing on these.';
 
   @override
   String financeLoanNumber(String number) {
@@ -13051,7 +13066,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get productCostWhy => 'It has no cost price, so its profit is not known.';
+  String get productCostWhy =>
+      'It has no cost price, so its profit is not known.';
 
   @override
   String get productCostLabel => 'Cost of one';
@@ -13068,7 +13084,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get productsMissingCostHint => 'Their whole selling price counts as profit until the cost is set.';
+  String get productsMissingCostHint =>
+      'Their whole selling price counts as profit until the cost is set.';
 
   @override
   String get outsideCostNotKnownYet => 'Not known yet';
@@ -13124,13 +13141,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get handOverAddToBill => 'Add to the bill';
 
   @override
-  String get handOverAddHint => 'It goes on the sale you are making. The price, discount and payment are set there.';
+  String get handOverAddHint =>
+      'It goes on the sale you are making. The price, discount and payment are set there.';
 
   @override
   String get repairForBillTitle => 'Get it ready for the bill';
 
   @override
-  String get repairForBillNote => 'Your sale is kept as you left it. Make this repair ready, then tap Hand the phone back. After the checks and costs it goes on the sale.';
+  String get repairForBillNote =>
+      'Your sale is kept as you left it. Make this repair ready, then tap Hand the phone back. After the checks and costs it goes on the sale.';
 
   @override
   String get backToSale => 'Back to the sale';
@@ -13150,7 +13169,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stkMakePrimary => 'Make this the primary';
 
   @override
-  String get stkPrimaryNote => 'Every sticker prints with this design unless you pick another when printing.';
+  String get stkPrimaryNote =>
+      'Every sticker prints with this design unless you pick another when printing.';
 
   @override
   String stkNotPrimaryNote(String n) {
@@ -13194,7 +13214,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stkNotPrinted => 'sticker not printed';
 
   @override
-  String get stkForEveryoneToPick => 'Every phone in the shop can pick this design';
+  String get stkForEveryoneToPick =>
+      'Every phone in the shop can pick this design';
 
   @override
   String get stkSavedPick => 'Saved. Every phone can now pick this design.';
@@ -13230,10 +13251,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleTechnician => 'Technician';
 
   @override
-  String get staffRoleTechnicianShort => 'Technician: takes and updates repairs, adds expenses and reprints stickers.';
+  String get staffRoleTechnicianShort =>
+      'Technician: takes and updates repairs, adds expenses and reprints stickers.';
 
   @override
-  String get makeTechnicianBody => 'They will work on repairs only. You choose what else they can do under Who can do what.';
+  String get makeTechnicianBody =>
+      'They will work on repairs only. You choose what else they can do under Who can do what.';
 
   @override
   String get rolesOwnerLine => 'Can do everything. This can\'t be changed.';
@@ -13299,37 +13322,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permBillCancel => 'Cancel a finished bill';
 
   @override
-  String get permBillCancelHelp => 'Gives money back, and phones go back to stock.';
+  String get permBillCancelHelp =>
+      'Gives money back, and phones go back to stock.';
 
   @override
   String get permCollectDue => 'Collect due money';
 
   @override
-  String get permCollectDueHelp => 'Take the money still owed on a bill or a repair.';
+  String get permCollectDueHelp =>
+      'Take the money still owed on a bill or a repair.';
 
   @override
   String get permFinanceReceived => 'Mark finance money received';
 
   @override
-  String get permFinanceReceivedHelp => 'Say the finance company has paid its share.';
+  String get permFinanceReceivedHelp =>
+      'Say the finance company has paid its share.';
 
   @override
   String get permWallet => 'Add and spend wallet money';
 
   @override
-  String get permWalletHelp => 'Add credit or spend from a customer\'s wallet, on the customer page.';
+  String get permWalletHelp =>
+      'Add credit or spend from a customer\'s wallet, on the customer page.';
 
   @override
   String get permRepairTake => 'Take and update repairs';
 
   @override
-  String get permRepairTakeHelp => 'Make repair jobs, change their status and hand them back.';
+  String get permRepairTakeHelp =>
+      'Make repair jobs, change their status and hand them back.';
 
   @override
   String get permRepairTechnician => 'Change who does a job';
 
   @override
-  String get permRepairTechnicianHelp => 'Pick another person or outside labour for a repair.';
+  String get permRepairTechnicianHelp =>
+      'Pick another person or outside labour for a repair.';
 
   @override
   String get permRepairBack => 'Move a job back to Received';
@@ -13341,7 +13370,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permRepairCosts => 'Change costs after hand-over';
 
   @override
-  String get permRepairCostsHelp => 'Fix a repair\'s parts and labour costs at any time.';
+  String get permRepairCostsHelp =>
+      'Fix a repair\'s parts and labour costs at any time.';
 
   @override
   String get permPhoneBuy => 'Buy phones';
@@ -13359,7 +13389,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permSellersPay => 'See and pay what sellers are owed';
 
   @override
-  String get permSellersPayHelp => 'Owed to sellers, and paying a seller from a phone\'s page.';
+  String get permSellersPayHelp =>
+      'Owed to sellers, and paying a seller from a phone\'s page.';
 
   @override
   String get permProductEdit => 'Add and edit products';
@@ -13371,19 +13402,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permStockInCost => 'Stock in with cost';
 
   @override
-  String get permStockInCostHelp => 'Add stock with what it cost and what was paid to the supplier.';
+  String get permStockInCostHelp =>
+      'Add stock with what it cost and what was paid to the supplier.';
 
   @override
-  String get permSuppliersHelp => 'Open Suppliers: what was bought and what is owed to them.';
+  String get permSuppliersHelp =>
+      'Open Suppliers: what was bought and what is owed to them.';
 
   @override
   String get permDeleteRecords => 'Delete or hide products and customers';
 
   @override
-  String get permDeleteRecordsHelp => 'Take a product or a customer off the lists.';
+  String get permDeleteRecordsHelp =>
+      'Take a product or a customer off the lists.';
 
   @override
-  String get permImportContactsHelp => 'Bring customers in from the phone\'s contacts.';
+  String get permImportContactsHelp =>
+      'Bring customers in from the phone\'s contacts.';
 
   @override
   String get permSeeCosts => 'See cost and profit';
@@ -13401,10 +13436,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permExpenseEdit => 'Change or delete expenses';
 
   @override
-  String get permExpenseEditHelp => 'Change or delete an expense after it is saved.';
+  String get permExpenseEditHelp =>
+      'Change or delete an expense after it is saved.';
 
   @override
-  String get permOutsideLabourHelp => 'Open Outside labour and pay outside workers.';
+  String get permOutsideLabourHelp =>
+      'Open Outside labour and pay outside workers.';
 
   @override
   String get permReportsHelp => 'Open Reports: takings, profit and exports.';
@@ -13413,13 +13450,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permHomeMoney => 'Money on Home';
 
   @override
-  String get permHomeMoneyHelp => 'Due payments, pending bills and what the shop owes, on Home and in the helper.';
+  String get permHomeMoneyHelp =>
+      'Due payments, pending bills and what the shop owes, on Home and in the helper.';
 
   @override
   String get permAttendanceAll => 'Everyone\'s attendance';
 
   @override
-  String get permAttendanceAllHelp => 'See everyone\'s attendance, mark leave and add punches.';
+  String get permAttendanceAllHelp =>
+      'See everyone\'s attendance, mark leave and add punches.';
 
   @override
   String get permSalary => 'Pay salary';
@@ -13443,17 +13482,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permStaffManage => 'Add or remove people';
 
   @override
-  String get permStaffManageHelp => 'Open Staff: invite people, remove them and change their role. Only the owner or an admin makes someone an admin.';
+  String get permStaffManageHelp =>
+      'Open Staff: invite people, remove them and change their role. Only the owner or an admin makes someone an admin.';
 
   @override
-  String get permSettingsHelp => 'Open Settings: shop details, language, discounts, points, card charge, printer.';
+  String get permSettingsHelp =>
+      'Open Settings: shop details, language, discounts, points, card charge, printer.';
 
   @override
   String get permLabelsHelp => 'Open Labels and reprint stickers.';
 
   @override
   String repairReopenLater(String numbers) {
-    return 'Repair ${numbers} is not open again yet. The app will try again by itself.';
+    return 'Repair $numbers is not open again yet. The app will try again by itself.';
   }
 
   @override
@@ -13464,7 +13505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String enquiryCameInSticker(String number) {
-    return 'Sticker ${number} · tap to open';
+    return 'Sticker $number · tap to open';
   }
 
   @override
@@ -13472,12 +13513,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String repairImeiIsShopPhone(String phone) {
-    return 'This IMEI is the shop\'s own phone (${phone}). Do not make a customer job: open it in Mobiles and send it to repair from there.';
+    return 'This IMEI is the shop\'s own phone ($phone). Do not make a customer job: open it in Mobiles and send it to repair from there.';
   }
 
   @override
   String saleScanRepairFound(String number) {
-    return 'Repair ${number} found. Its checks come next.';
+    return 'Repair $number found. Its checks come next.';
   }
 
   @override
@@ -13485,7 +13526,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String supplierPhonesPart(String amount) {
-    return '${amount} of it is for phones';
+    return '$amount of it is for phones';
   }
 
   @override
@@ -13493,17 +13534,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String removeOpenRepairs(String count) {
-    return 'Repairs still on them: ${count}. Give each one to someone else from the repair page.';
+    return 'Repairs still on them: $count. Give each one to someone else from the repair page.';
   }
 
   @override
   String rewardSumsUnknown(String earned) {
-    return 'Earned ${earned} from ratings. Paid and still to give: –';
+    return 'Earned $earned from ratings. Paid and still to give: –';
   }
 
   @override
   String salRewardPaidMonth(String amount) {
-    return 'Rating reward paid this month: ${amount}. It is paid apart from the salary above.';
+    return 'Rating reward paid this month: $amount. It is paid apart from the salary above.';
   }
 
   @override
@@ -13513,32 +13554,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSalesCounts => 'All bills made today, paid or not';
 
   @override
-  String get reportTakingsCounts => 'Bills made, paid or not. Repairs are in Service revenue.';
+  String get reportTakingsCounts =>
+      'Bills made, paid or not. Repairs are in Service revenue.';
 
   @override
-  String get cashBookCounts => 'Only money that really came in or went out, on the day it moved';
+  String get cashBookCounts =>
+      'Only money that really came in or went out, on the day it moved';
 
   @override
   String get pickFinanceCompany => 'Pick the finance company';
 
   @override
   String shopStillOwes(String name, String amount) {
-    return 'We still owe ${name} ${amount}';
+    return 'We still owe $name $amount';
   }
 
   @override
   String shopStillOwesThem(String amount) {
-    return 'We still owe them ${amount}';
+    return 'We still owe them $amount';
   }
 
   @override
   String splitStaysDue(String amount) {
-    return '${amount} stays due.';
+    return '$amount stays due.';
   }
 
   @override
   String splitStillToPay(String amount) {
-    return '${amount} is still to pay.';
+    return '$amount is still to pay.';
   }
 
   @override
@@ -13546,7 +13589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String handOverVisitReady(String count) {
-    return '${count} more phones from this visit are ready.';
+    return '$count more phones from this visit are ready.';
   }
 
   @override
@@ -13566,7 +13609,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String repairOtherCustomer(String owner, String bill) {
-    return 'This repair is ${owner}\'s. Put it on ${bill}\'s bill?';
+    return 'This repair is $owner\'s. Put it on $bill\'s bill?';
   }
 
   @override
@@ -13574,4 +13617,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handOverReadyFirst => 'Mark it Ready first, with its price';
+
+  @override
+  String get othersFine => 'The rest are fine';
+
+  @override
+  String splitAllPaid(String amount) {
+    return 'Total $amount. Nothing left to pay the seller.';
+  }
+
+  @override
+  String get newCustomerNote => 'Saved in Customers too';
+
+  @override
+  String get sellerMoreHint => 'Another number, address';
+
+  @override
+  String get lockMayStayEmpty => 'It can stay empty if the seller does not say';
+
+  @override
+  String get codeNotTyped => 'Not typed yet';
+
+  @override
+  String get idDetailsFix => 'Fix a wrong letter here';
 }

@@ -9171,13 +9171,13 @@ abstract class AppLocalizations {
   /// Settings / app update
   ///
   /// In en, this message translates to:
-  /// **"It is downloaded and checked. Save your work first: the app closes while the phone installs it. Then tap Update on the phone's screen."**
+  /// **'It is downloaded and checked. Save your work first: the app closes while the phone installs it. Then tap Update on the phone\'s screen.'**
   String get updReadyBody;
 
   /// Settings / app update
   ///
   /// In en, this message translates to:
-  /// **'The phone asks once. Turn on "Allow from this source" for Shop Manager, then come back here.'**
+  /// **'The phone asks once. Turn on \"Allow from this source\" for Shop Manager, then come back here.'**
   String get updAllowBody;
 
   /// Settings / app update
@@ -9243,7 +9243,7 @@ abstract class AppLocalizations {
   /// Settings / app update
   ///
   /// In en, this message translates to:
-  /// **"The phone's install screen did not open. Tap Try again."**
+  /// **'The phone\'s install screen did not open. Tap Try again.'**
   String get updInstallFailed;
 
   /// Settings / app update
@@ -21713,7 +21713,7 @@ abstract class AppLocalizations {
   /// No description provided for @paidNowPartHelp.
   ///
   /// In en, this message translates to:
-  /// **'What was handed over now. The rest stays owed and is paid from the phone's page.'**
+  /// **'What was handed over now. The rest stays owed and is paid from the phone\'s page.'**
   String get paidNowPartHelp;
 
   /// No description provided for @sellerNoIdBadge.
@@ -21863,13 +21863,13 @@ abstract class AppLocalizations {
   /// No description provided for @imeiCannotRead.
   ///
   /// In en, this message translates to:
-  /// **'Can't read the IMEI'**
+  /// **'Can\'t read the IMEI'**
   String get imeiCannotRead;
 
   /// No description provided for @lockCustomerWontSay.
   ///
   /// In en, this message translates to:
-  /// **'No code, or the customer won't say'**
+  /// **'No code, or the customer won\'t say'**
   String get lockCustomerWontSay;
 
   /// Title of the repair picker on a new sale
@@ -21899,7 +21899,7 @@ abstract class AppLocalizations {
   /// Repair picker: heading over repairs that cannot be picked
   ///
   /// In en, this message translates to:
-  /// **'Can't go on this bill'**
+  /// **'Can\'t go on this bill'**
   String get pickRepairCannot;
 
   /// A scan in the repair picker found nothing
@@ -21929,7 +21929,7 @@ abstract class AppLocalizations {
   /// A shop phone's repair cannot go on a bill
   ///
   /// In en, this message translates to:
-  /// **'The shop's own phone is not billed'**
+  /// **'The shop\'s own phone is not billed'**
   String get repairShopPhoneNoBill;
 
   /// A repair was added to the sale
@@ -22129,6 +22129,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move down'**
   String get stkNudgeDown;
+
   /// No description provided for @roleTechnician.
   ///
   /// In en, this message translates to:
@@ -22150,7 +22151,7 @@ abstract class AppLocalizations {
   /// No description provided for @rolesOwnerLine.
   ///
   /// In en, this message translates to:
-  /// **'Can do everything. This can't be changed.'**
+  /// **'Can do everything. This can\'t be changed.'**
   String get rolesOwnerLine;
 
   /// No description provided for @rolesCountOn.
@@ -22186,7 +22187,7 @@ abstract class AppLocalizations {
   /// No description provided for @permNotForYou.
   ///
   /// In en, this message translates to:
-  /// **'Your role can't do this. Ask the owner.'**
+  /// **'Your role can\'t do this. Ask the owner.'**
   String get permNotForYou;
 
   /// No description provided for @permGroupSales.
@@ -22300,7 +22301,7 @@ abstract class AppLocalizations {
   /// No description provided for @permWalletHelp.
   ///
   /// In en, this message translates to:
-  /// **'Add credit or spend from a customer's wallet, on the customer page.'**
+  /// **'Add credit or spend from a customer\'s wallet, on the customer page.'**
   String get permWalletHelp;
 
   /// No description provided for @permRepairTake.
@@ -22348,7 +22349,7 @@ abstract class AppLocalizations {
   /// No description provided for @permRepairCostsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Fix a repair's parts and labour costs at any time.'**
+  /// **'Fix a repair\'s parts and labour costs at any time.'**
   String get permRepairCostsHelp;
 
   /// No description provided for @permPhoneBuy.
@@ -22366,7 +22367,7 @@ abstract class AppLocalizations {
   /// No description provided for @permPhonePrice.
   ///
   /// In en, this message translates to:
-  /// **'Set a phone's selling price'**
+  /// **'Set a phone\'s selling price'**
   String get permPhonePrice;
 
   /// No description provided for @permPhonePriceHelp.
@@ -22384,7 +22385,7 @@ abstract class AppLocalizations {
   /// No description provided for @permSellersPayHelp.
   ///
   /// In en, this message translates to:
-  /// **'Owed to sellers, and paying a seller from a phone's page.'**
+  /// **'Owed to sellers, and paying a seller from a phone\'s page.'**
   String get permSellersPayHelp;
 
   /// No description provided for @permProductEdit.
@@ -22432,7 +22433,7 @@ abstract class AppLocalizations {
   /// No description provided for @permImportContactsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Bring customers in from the phone's contacts.'**
+  /// **'Bring customers in from the phone\'s contacts.'**
   String get permImportContactsHelp;
 
   /// No description provided for @permSeeCosts.
@@ -22498,13 +22499,13 @@ abstract class AppLocalizations {
   /// No description provided for @permAttendanceAll.
   ///
   /// In en, this message translates to:
-  /// **'Everyone's attendance'**
+  /// **'Everyone\'s attendance'**
   String get permAttendanceAll;
 
   /// No description provided for @permAttendanceAllHelp.
   ///
   /// In en, this message translates to:
-  /// **'See everyone's attendance, mark leave and add punches.'**
+  /// **'See everyone\'s attendance, mark leave and add punches.'**
   String get permAttendanceAllHelp;
 
   /// No description provided for @permSalary.
@@ -22600,7 +22601,7 @@ abstract class AppLocalizations {
   /// No description provided for @repairImeiIsShopPhone.
   ///
   /// In en, this message translates to:
-  /// **"This IMEI is the shop's own phone ({phone}). Do not make a customer job: open it in Mobiles and send it to repair from there."**
+  /// **'This IMEI is the shop\'s own phone ({phone}). Do not make a customer job: open it in Mobiles and send it to repair from there.'**
   String repairImeiIsShopPhone(String phone);
 
   /// No description provided for @saleScanRepairFound.
@@ -22744,7 +22745,7 @@ abstract class AppLocalizations {
   /// No description provided for @repairOtherCustomer.
   ///
   /// In en, this message translates to:
-  /// **"This repair is {owner}'s. Put it on {bill}'s bill?"**
+  /// **'This repair is {owner}\'s. Put it on {bill}\'s bill?'**
   String repairOtherCustomer(String owner, String bill);
 
   /// No description provided for @repairOtherCustomerYes.
@@ -22758,6 +22759,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark it Ready first, with its price'**
   String get handOverReadyFirst;
+
+  /// No description provided for @othersFine.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest are fine'**
+  String get othersFine;
+
+  /// No description provided for @splitAllPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {amount}. Nothing left to pay the seller.'**
+  String splitAllPaid(String amount);
+
+  /// No description provided for @newCustomerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in Customers too'**
+  String get newCustomerNote;
+
+  /// No description provided for @sellerMoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Another number, address'**
+  String get sellerMoreHint;
+
+  /// No description provided for @lockMayStayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'It can stay empty if the seller does not say'**
+  String get lockMayStayEmpty;
+
+  /// No description provided for @codeNotTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not typed yet'**
+  String get codeNotTyped;
+
+  /// No description provided for @idDetailsFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix a wrong letter here'**
+  String get idDetailsFix;
 }
 
 class _AppLocalizationsDelegate

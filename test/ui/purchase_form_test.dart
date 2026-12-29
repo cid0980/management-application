@@ -807,9 +807,8 @@ void main() {
       expect(find.textContaining('Wi-Fi'), findsWidgets);
       expect(find.text('Faults: Wi-Fi'), findsOneWidget);
 
-      await tapKey(tester, 'check-line-Display-toggle');
+      // For a person to see: always open, under "Check by hand".
       await tapKey(tester, 'check-display_replaced-no');
-      await tapKey(tester, 'check-line-Physical-toggle');
       await tapKey(tester, 'check-physical_damage-no');
       expect(find.textContaining('Physical Damage'), findsWidgets);
     });
@@ -940,7 +939,6 @@ void main() {
       await pumpForm(tester);
       await fill(tester, 'brand', 'Apple');
       await step(tester, 2);
-      await tapKey(tester, 'check-line-Security-toggle');
       expect(find.byKey(const Key('check-icloud_lock-no')), findsOneWidget);
       expect(find.byKey(const Key('check-sd_card_slot-no')), findsNothing);
     });
@@ -981,8 +979,9 @@ void main() {
       );
 
       // Not looked at: neither answer is picked.
-      await tapKey(tester, 'check-line-SIM-toggle');
+      // Not looked at by the checkup, so it moved to "Check by hand".
       expect(find.text('From the checkup'), findsOne);
+      expect(find.text('Check by hand'), findsOne);
       expect(find.byKey(const Key('check-sim_slot_2-yes')), findsOne);
       expect(find.byKey(const Key('check-sim_slot_2-no')), findsOne);
       expect(find.byKey(const Key('check-sim_slot_1-yes')), findsNothing);
@@ -1042,7 +1041,7 @@ void main() {
       await tapKey(tester, 'check-line-Camera-fine');
       scans(nearly);
       await tapKey(tester, 'scan-checkup');
-      // Its line is open, the answer is still the person's.
+      // Under "Check by hand", the answer is still the person's.
       const said = 'Did not work in the checkup: Back camera';
       expect(find.text(said), findsOne);
       await tapKey(tester, 'check-rear_camera-no');
@@ -1075,19 +1074,57 @@ void main() {
         .map((t) => t.data)
         .join(' | ');
 
-    testWidgets('a new phone opens on Display; All fine marks it and opens '
-        'Physical', (tester) async {
+    testWidgets('a new phone starts with every line closed; All fine marks '
+        'one and opens the next', (tester) async {
       await pumpForm(tester);
       await fill(tester, 'brand', 'Samsung');
       await step(tester, 2);
-      expect(find.byKey(const Key('check-display_clarity-no')), findsOne);
       expect(find.byKey(const Key('check-power_button-no')), findsNothing);
-      expect(says(tester, 'Physical'), contains('6 to check'));
+      expect(says(tester, 'Physical'), contains('5 to check'));
 
-      await tapKey(tester, 'check-line-Display-fine');
-      expect(says(tester, 'Display'), contains('All fine'));
-      expect(find.byKey(const Key('check-display_clarity-no')), findsNothing);
+      await tapKey(tester, 'check-line-Physical-toggle');
       expect(find.byKey(const Key('check-power_button-no')), findsOne);
+      await tapKey(tester, 'check-line-Physical-fine');
+      expect(says(tester, 'Physical'), contains('All fine'));
+      expect(find.byKey(const Key('check-power_button-no')), findsNothing);
+      expect(find.byKey(const Key('check-sim_slot_1-no')), findsOne);
+    });
+
+    // Owner, 2026-12-29: what a checkup does by itself in one part, what a
+    // person has to see in another.
+    testWidgets('what only a person can see is open under Check by hand, and '
+        'All fine there never takes back a fault', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await step(tester, 2);
+      for (final k in [
+        'display_clarity',
+        'white_spots',
+        'display_replaced',
+        'physical_damage',
+        'face_unlock',
+        'sd_card_slot',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('check-hand')),
+            matching: find.byKey(Key('check-$k-no')),
+          ),
+          findsOne,
+          reason: k,
+        );
+      }
+      await tapKey(tester, 'check-white_spots-no');
+      expect(find.text('The rest are fine'), findsOne);
+      await tapKey(tester, 'check-hand-fine');
+      expect(find.byKey(const Key('check-hand-fine')), findsNothing);
+      expect(find.byKey(const Key('check-hand-done')), findsOne);
+
+      await tapText(tester, 'Save');
+      final answers = store.devices.single.conditionAnswers;
+      expect(answers['white_spots'], isFalse);
+      expect(answers['face_unlock'], isTrue);
+      expect(store.devices.single.grade, 'C');
     });
 
     testWidgets('a line with a fault says so, and Done goes on without '
@@ -1126,9 +1163,10 @@ void main() {
         home: PurchaseForm(existing: saved),
       );
       await step(tester, 2);
-      expect(find.byKey(const Key('check-display_clarity-no')), findsNothing);
-      expect(says(tester, 'Display'), contains('All fine'));
+      expect(find.byKey(const Key('check-power_button-no')), findsNothing);
+      expect(says(tester, 'Audio'), contains('All fine'));
       expect(says(tester, 'Physical'), contains('1 not working'));
+      expect(find.byKey(const Key('check-hand-done')), findsOne);
     });
   });
 

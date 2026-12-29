@@ -3233,7 +3233,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourNavBody =>
-      'முகப்பு, மொபைல்கள், பழுதுகள், விற்பனை, மேலும் எல்லாப் பக்கத்திலும் இங்கே இருக்கும். அமைப்புகள் "மேலும்" உள்ளே உள்ளது.';
+      'முகப்பு, மொபைல்கள், பழுதுகள், விற்பனை, மேலும் எல்லாப் பக்கத்திலும் இங்கே இருக்கும். அமைப்புகள் \"மேலும்\" உள்ளே உள்ளது.';
 
   @override
   String get tourStockTitle => 'கையிருப்பில் உள்ள போன்கள்';
@@ -5380,13 +5380,16 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get updGettingNote => 'இதை மூடலாம். ஆப் திறந்திருக்கும் வரை டவுன்லோட் தொடரும்.';
+  String get updGettingNote =>
+      'இதை மூடலாம். ஆப் திறந்திருக்கும் வரை டவுன்லோட் தொடரும்.';
 
   @override
-  String get updReadyBody => 'டவுன்லோட் ஆகி சரிபார்க்கப்பட்டது. முதலில் உங்கள் வேலையை சேமிக்கவும்: இன்ஸ்டால் ஆகும்போது ஆப் மூடும். பிறகு போனின் திரையில் Update தட்டவும்.';
+  String get updReadyBody =>
+      'டவுன்லோட் ஆகி சரிபார்க்கப்பட்டது. முதலில் உங்கள் வேலையை சேமிக்கவும்: இன்ஸ்டால் ஆகும்போது ஆப் மூடும். பிறகு போனின் திரையில் Update தட்டவும்.';
 
   @override
-  String get updAllowBody => 'போன் ஒருமுறை கேட்கும். Shop Manager க்கு "Allow from this source" ஐ ஆன் செய்து, இங்கே திரும்பி வாருங்கள்.';
+  String get updAllowBody =>
+      'போன் ஒருமுறை கேட்கும். Shop Manager க்கு \"Allow from this source\" ஐ ஆன் செய்து, இங்கே திரும்பி வாருங்கள்.';
 
   @override
   String get updInstall => 'இன்ஸ்டால்';
@@ -5404,16 +5407,20 @@ class AppLocalizationsTa extends AppLocalizations {
   String get updOpenSetting => 'செட்டிங் திற';
 
   @override
-  String get updNoInternet => 'இன்டர்நெட் இல்லை. இன்டர்நெட் வந்ததும் ஆப் மீண்டும் முயலும்.';
+  String get updNoInternet =>
+      'இன்டர்நெட் இல்லை. இன்டர்நெட் வந்ததும் ஆப் மீண்டும் முயலும்.';
 
   @override
-  String get updCheckFailed => 'புதிய பில்ட் பார்க்க முடியவில்லை. சிறிது நேரம் கழித்து முயலவும்.';
+  String get updCheckFailed =>
+      'புதிய பில்ட் பார்க்க முடியவில்லை. சிறிது நேரம் கழித்து முயலவும்.';
 
   @override
-  String get updDownloadFailed => 'டவுன்லோட் நின்றது. மீண்டும் முயல் தட்டவும். நின்ற இடத்திலிருந்து தொடரும்.';
+  String get updDownloadFailed =>
+      'டவுன்லோட் நின்றது. மீண்டும் முயல் தட்டவும். நின்ற இடத்திலிருந்து தொடரும்.';
 
   @override
-  String get updBadFile => 'டவுன்லோட் ஆன ஃபைல் சரியில்லை, அதனால் நீக்கப்பட்டது. மீண்டும் முயல் தட்டவும்.';
+  String get updBadFile =>
+      'டவுன்லோட் ஆன ஃபைல் சரியில்லை, அதனால் நீக்கப்பட்டது. மீண்டும் முயல் தட்டவும்.';
 
   @override
   String updNoSpace(String mb) {
@@ -5421,10 +5428,12 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get updInstallFailed => 'போனின் இன்ஸ்டால் திரை திறக்கவில்லை. மீண்டும் முயல் தட்டவும்.';
+  String get updInstallFailed =>
+      'போனின் இன்ஸ்டால் திரை திறக்கவில்லை. மீண்டும் முயல் தட்டவும்.';
 
   @override
-  String get updOff => 'இது சோதனை பில்ட், GitHub இல் இருந்து அல்ல, அதனால் இங்கே அப்டேட் ஆகாது.';
+  String get updOff =>
+      'இது சோதனை பில்ட், GitHub இல் இருந்து அல்ல, அதனால் இங்கே அப்டேட் ஆகாது.';
 
   @override
   String get openSaved => 'திற';
@@ -12851,10 +12860,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get handOverTicksFirst => 'பில் போட எல்லா சோதனைகளையும் டிக் செய்யவும்';
 
   @override
-  String get handOverBillHint => 'விலை, தள்ளுபடி, வாலெட், கட்டணம் எல்லாம் பில்லில். போன்களும் பொருட்களும் அதே பில்லில் சேர்க்கலாம்.';
+  String get handOverBillHint =>
+      'விலை, தள்ளுபடி, வாலெட், கட்டணம் எல்லாம் பில்லில். போன்களும் பொருட்களும் அதே பில்லில் சேர்க்கலாம்.';
 
   @override
-  String get handOverBillWaiting => 'பில் இணையத்துக்காக காத்திருக்கிறது. அது முடிந்ததும் போன் ஒப்படைக்கப்பட்டதாகக் காட்டும்.';
+  String get handOverBillWaiting =>
+      'பில் இணையத்துக்காக காத்திருக்கிறது. அது முடிந்ததும் போன் ஒப்படைக்கப்பட்டதாகக் காட்டும்.';
 
   @override
   String get repairAdvancePaid => 'பழுதுக்கு செலுத்திய முன்பணம்';
@@ -12868,13 +12879,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get handOverNextCosts => 'அடுத்து: செலவுகள்';
 
   @override
-  String get handOverCostsAll => 'இந்த வேலைக்கு கடைக்கு ஆன செலவு. செலவு இல்லையென்றால் செலவு இல்லை என்பதைத் தட்டவும்.';
+  String get handOverCostsAll =>
+      'இந்த வேலைக்கு கடைக்கு ஆன செலவு. செலவு இல்லையென்றால் செலவு இல்லை என்பதைத் தட்டவும்.';
 
   @override
   String get handOverNoCost => 'செலவு இல்லை';
 
   @override
-  String get handOverCostNeeded => 'செலவைத் தட்டச்சு செய்யவும், அல்லது செலவு இல்லை என்பதைத் தட்டவும்';
+  String get handOverCostNeeded =>
+      'செலவைத் தட்டச்சு செய்யவும், அல்லது செலவு இல்லை என்பதைத் தட்டவும்';
 
   @override
   String get pickHowPaid => 'எப்படி செலுத்தப்பட்டது என்பதைத் தேர்ந்தெடுக்கவும்';
@@ -12900,7 +12913,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get paidNowPart => 'ஒரு பகுதி';
 
   @override
-  String get pickPaidNow => 'இப்போது எவ்வளவு செலுத்தப்பட்டது என்பதைத் தேர்ந்தெடுக்கவும்';
+  String get pickPaidNow =>
+      'இப்போது எவ்வளவு செலுத்தப்பட்டது என்பதைத் தேர்ந்தெடுக்கவும்';
 
   @override
   String get paidNowPartLabel => 'இப்போது செலுத்திய தொகை';
@@ -12911,22 +12925,26 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get pickAdvanceBackOrKept => 'முன்பணம் திருப்பித் தரப்பட்டதா அல்லது வைத்துக்கொள்ளப்பட்டதா என்பதைத் தேர்ந்தெடுக்கவும்';
+  String get pickAdvanceBackOrKept =>
+      'முன்பணம் திருப்பித் தரப்பட்டதா அல்லது வைத்துக்கொள்ளப்பட்டதா என்பதைத் தேர்ந்தெடுக்கவும்';
 
   @override
   String get costNoneTap => 'செலவு இல்லை';
 
   @override
-  String get costNeededOrNone => 'செலவைத் தட்டச்சு செய்யவும், அல்லது செலவு இல்லை என்பதைத் தட்டவும்';
+  String get costNeededOrNone =>
+      'செலவைத் தட்டச்சு செய்யவும், அல்லது செலவு இல்லை என்பதைத் தட்டவும்';
 
   @override
-  String get soldPriceNeeded => 'எந்த விலைக்கு விற்கப்பட்டது என்பதைத் தட்டச்சு செய்யவும்';
+  String get soldPriceNeeded =>
+      'எந்த விலைக்கு விற்கப்பட்டது என்பதைத் தட்டச்சு செய்யவும்';
 
   @override
   String get sellerHasNoId => 'விற்பவரிடம் அடையாள அட்டை இல்லை';
 
   @override
-  String get paidNowPartHelp => 'இப்போது கொடுத்தது. மீதி நிலுவையில் இருக்கும், போனின் பக்கத்திலிருந்து செலுத்தலாம்.';
+  String get paidNowPartHelp =>
+      'இப்போது கொடுத்தது. மீதி நிலுவையில் இருக்கும், போனின் பக்கத்திலிருந்து செலுத்தலாம்.';
 
   @override
   String get sellerNoIdBadge => 'அடையாள அட்டை இல்லை';
@@ -12961,7 +12979,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get financeToReceiveHint => 'ஃபைனான்ஸ் பில்களில் நிறுவனங்கள் கடைக்கு இன்னும் தர வேண்டியது. இவற்றில் வாடிக்கையாளர்கள் எதுவும் தர வேண்டியதில்லை.';
+  String get financeToReceiveHint =>
+      'ஃபைனான்ஸ் பில்களில் நிறுவனங்கள் கடைக்கு இன்னும் தர வேண்டியது. இவற்றில் வாடிக்கையாளர்கள் எதுவும் தர வேண்டியதில்லை.';
 
   @override
   String financeLoanNumber(String number) {
@@ -12980,7 +12999,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get financeRefNeeded => 'கடன் எண்ணைத் தட்டச்சு செய்யவும், அல்லது இன்னும் எண் இல்லை என்பதை டிக் செய்யவும்';
+  String get financeRefNeeded =>
+      'கடன் எண்ணைத் தட்டச்சு செய்யவும், அல்லது இன்னும் எண் இல்லை என்பதை டிக் செய்யவும்';
 
   @override
   String get financeNoRefYet => 'இன்னும் எண் இல்லை';
@@ -12996,7 +13016,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get productCostWhy => 'இதற்கு அடக்க விலை இல்லை, அதனால் லாபம் தெரியவில்லை.';
+  String get productCostWhy =>
+      'இதற்கு அடக்க விலை இல்லை, அதனால் லாபம் தெரியவில்லை.';
 
   @override
   String get productCostLabel => 'ஒன்றின் அடக்க விலை';
@@ -13013,7 +13034,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get productsMissingCostHint => 'அடக்க விலை இடும் வரை அவற்றின் முழு விற்பனை விலையும் லாபமாகக் கணக்கிடப்படும்.';
+  String get productsMissingCostHint =>
+      'அடக்க விலை இடும் வரை அவற்றின் முழு விற்பனை விலையும் லாபமாகக் கணக்கிடப்படும்.';
 
   @override
   String get outsideCostNotKnownYet => 'இன்னும் தெரியாது';
@@ -13022,7 +13044,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get imeiCannotRead => 'IMEI-ஐப் படிக்க முடியவில்லை';
 
   @override
-  String get lockCustomerWontSay => 'குறியீடு இல்லை, அல்லது வாடிக்கையாளர் சொல்லவில்லை';
+  String get lockCustomerWontSay =>
+      'குறியீடு இல்லை, அல்லது வாடிக்கையாளர் சொல்லவில்லை';
 
   @override
   String get pickRepairTitle => 'பழுதைத் தேர்வு செய்';
@@ -13055,7 +13078,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get repairOnWaitingBill => 'இணையத்துக்காக காத்திருக்கும் பில்லில் உள்ளது';
+  String get repairOnWaitingBill =>
+      'இணையத்துக்காக காத்திருக்கும் பில்லில் உள்ளது';
 
   @override
   String get repairShopPhoneNoBill => 'கடையின் சொந்த போனுக்கு பில் இல்லை';
@@ -13069,13 +13093,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get handOverAddToBill => 'பில்லில் சேர்';
 
   @override
-  String get handOverAddHint => 'நீங்கள் போடும் விற்பனையில் இது சேரும். விலை, தள்ளுபடி, கட்டணம் அங்கே.';
+  String get handOverAddHint =>
+      'நீங்கள் போடும் விற்பனையில் இது சேரும். விலை, தள்ளுபடி, கட்டணம் அங்கே.';
 
   @override
   String get repairForBillTitle => 'பில்லுக்குத் தயார் செய்';
 
   @override
-  String get repairForBillNote => 'உங்கள் விற்பனை அப்படியே இருக்கிறது. இந்த பழுதைத் தயார் செய்து, பின் போனை ஒப்படை என்பதைத் தட்டவும். சோதனைகளும் செலவுகளும் முடிந்ததும் அது விற்பனையில் சேரும்.';
+  String get repairForBillNote =>
+      'உங்கள் விற்பனை அப்படியே இருக்கிறது. இந்த பழுதைத் தயார் செய்து, பின் போனை ஒப்படை என்பதைத் தட்டவும். சோதனைகளும் செலவுகளும் முடிந்ததும் அது விற்பனையில் சேரும்.';
 
   @override
   String get backToSale => 'விற்பனைக்குத் திரும்பு';
@@ -13095,7 +13121,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get stkMakePrimary => 'இதை முதன்மையாக்கு';
 
   @override
-  String get stkPrimaryNote => 'அச்சிடும்போது வேறொன்றைத் தேர்ந்தெடுக்காவிட்டால் ஒவ்வொரு ஸ்டிக்கரும் இந்த வடிவத்தில் அச்சாகும்.';
+  String get stkPrimaryNote =>
+      'அச்சிடும்போது வேறொன்றைத் தேர்ந்தெடுக்காவிட்டால் ஒவ்வொரு ஸ்டிக்கரும் இந்த வடிவத்தில் அச்சாகும்.';
 
   @override
   String stkNotPrimaryNote(String n) {
@@ -13139,10 +13166,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get stkNotPrinted => 'ஸ்டிக்கர் அச்சிடவில்லை';
 
   @override
-  String get stkForEveryoneToPick => 'கடையின் ஒவ்வொரு போனும் இந்த வடிவத்தைத் தேர்ந்தெடுக்கலாம்';
+  String get stkForEveryoneToPick =>
+      'கடையின் ஒவ்வொரு போனும் இந்த வடிவத்தைத் தேர்ந்தெடுக்கலாம்';
 
   @override
-  String get stkSavedPick => 'சேமித்தது. ஒவ்வொரு போனும் இப்போது இந்த வடிவத்தைத் தேர்ந்தெடுக்கலாம்.';
+  String get stkSavedPick =>
+      'சேமித்தது. ஒவ்வொரு போனும் இப்போது இந்த வடிவத்தைத் தேர்ந்தெடுக்கலாம்.';
 
   @override
   String get stkSwitchTitle => 'சேமிக்காமல் வேறு வடிவத்தைத் திறக்கவா?';
@@ -13175,10 +13204,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get roleTechnician => 'டெக்னீஷியன்';
 
   @override
-  String get staffRoleTechnicianShort => 'டெக்னீஷியன்: பழுது வேலைகளை எடுத்து மாற்றலாம், செலவு சேர்க்கலாம், ஸ்டிக்கர் மீண்டும் அச்சிடலாம்.';
+  String get staffRoleTechnicianShort =>
+      'டெக்னீஷியன்: பழுது வேலைகளை எடுத்து மாற்றலாம், செலவு சேர்க்கலாம், ஸ்டிக்கர் மீண்டும் அச்சிடலாம்.';
 
   @override
-  String get makeTechnicianBody => 'அவர் பழுது வேலை மட்டும் செய்வார். வேறு என்ன செய்யலாம் என்பதை ‘யார் என்ன செய்யலாம்’ இல் நீங்கள் தேர்வு செய்யலாம்.';
+  String get makeTechnicianBody =>
+      'அவர் பழுது வேலை மட்டும் செய்வார். வேறு என்ன செய்யலாம் என்பதை ‘யார் என்ன செய்யலாம்’ இல் நீங்கள் தேர்வு செய்யலாம்.';
 
   @override
   String get rolesOwnerLine => 'எல்லாம் செய்யலாம். இதை மாற்ற முடியாது.';
@@ -13205,7 +13236,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get permNotForYou => 'உங்கள் பங்கிற்கு இது அனுமதி இல்லை. உரிமையாளரிடம் கேளுங்கள்.';
+  String get permNotForYou =>
+      'உங்கள் பங்கிற்கு இது அனுமதி இல்லை. உரிமையாளரிடம் கேளுங்கள்.';
 
   @override
   String get permGroupSales => 'விற்பனை & பில்';
@@ -13238,43 +13270,50 @@ class AppLocalizationsTa extends AppLocalizations {
   String get permBillDiscount => 'தள்ளுபடி தரலாம்';
 
   @override
-  String get permBillDiscountHelp => 'பில் அல்லது ஒரு வரியில் பணம் குறைக்கலாம்.';
+  String get permBillDiscountHelp =>
+      'பில் அல்லது ஒரு வரியில் பணம் குறைக்கலாம்.';
 
   @override
   String get permBillCancel => 'முடிந்த பில்லை ரத்து செய்யலாம்';
 
   @override
-  String get permBillCancelHelp => 'பணம் திரும்பத் தரப்படும், போன்கள் ஸ்டாக்குக்குத் திரும்பும்.';
+  String get permBillCancelHelp =>
+      'பணம் திரும்பத் தரப்படும், போன்கள் ஸ்டாக்குக்குத் திரும்பும்.';
 
   @override
   String get permCollectDue => 'நிலுவைப் பணம் வசூலிக்கலாம்';
 
   @override
-  String get permCollectDueHelp => 'பில் அல்லது பழுதில் இன்னும் தர வேண்டிய பணத்தை வாங்கலாம்.';
+  String get permCollectDueHelp =>
+      'பில் அல்லது பழுதில் இன்னும் தர வேண்டிய பணத்தை வாங்கலாம்.';
 
   @override
   String get permFinanceReceived => 'ஃபைனான்ஸ் பணம் வந்ததாகக் குறிக்கலாம்';
 
   @override
-  String get permFinanceReceivedHelp => 'ஃபைனான்ஸ் நிறுவனம் தன் பங்கைக் கட்டியதாகச் சொல்லலாம்.';
+  String get permFinanceReceivedHelp =>
+      'ஃபைனான்ஸ் நிறுவனம் தன் பங்கைக் கட்டியதாகச் சொல்லலாம்.';
 
   @override
   String get permWallet => 'வாலெட் பணம் சேர்க்க, செலவிட';
 
   @override
-  String get permWalletHelp => 'வாடிக்கையாளர் பக்கத்தில் அவர் வாலெட்டில் பணம் சேர்க்கலாம் அல்லது எடுக்கலாம்.';
+  String get permWalletHelp =>
+      'வாடிக்கையாளர் பக்கத்தில் அவர் வாலெட்டில் பணம் சேர்க்கலாம் அல்லது எடுக்கலாம்.';
 
   @override
   String get permRepairTake => 'பழுது வேலை எடுத்து மாற்றலாம்';
 
   @override
-  String get permRepairTakeHelp => 'பழுது வேலை போட்டு, நிலையை மாற்றி, திருப்பித் தரலாம்.';
+  String get permRepairTakeHelp =>
+      'பழுது வேலை போட்டு, நிலையை மாற்றி, திருப்பித் தரலாம்.';
 
   @override
   String get permRepairTechnician => 'வேலை யார் செய்வது என மாற்றலாம்';
 
   @override
-  String get permRepairTechnicianHelp => 'பழுதுக்கு வேறு நபரையோ வெளி ஆளையோ தேர்வு செய்யலாம்.';
+  String get permRepairTechnicianHelp =>
+      'பழுதுக்கு வேறு நபரையோ வெளி ஆளையோ தேர்வு செய்யலாம்.';
 
   @override
   String get permRepairBack => 'வேலையைப் பின்னுக்கு மாற்றலாம்';
@@ -13286,7 +13325,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get permRepairCosts => 'திருப்பித் தந்த பின் செலவை மாற்றலாம்';
 
   @override
-  String get permRepairCostsHelp => 'பழுதின் பாகம், கூலிச் செலவை எப்போதும் திருத்தலாம்.';
+  String get permRepairCostsHelp =>
+      'பழுதின் பாகம், கூலிச் செலவை எப்போதும் திருத்தலாம்.';
 
   @override
   String get permPhoneBuy => 'போன் வாங்கலாம்';
@@ -13298,13 +13338,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String get permPhonePrice => 'போனின் விற்பனை விலை வைக்கலாம்';
 
   @override
-  String get permPhonePriceHelp => 'பழைய போன் என்ன விலைக்கு விற்கும் என முடிவு செய்யலாம்.';
+  String get permPhonePriceHelp =>
+      'பழைய போன் என்ன விலைக்கு விற்கும் என முடிவு செய்யலாம்.';
 
   @override
-  String get permSellersPay => 'விற்றவர்களுக்குத் தர வேண்டியதைப் பார்த்து கட்டலாம்';
+  String get permSellersPay =>
+      'விற்றவர்களுக்குத் தர வேண்டியதைப் பார்த்து கட்டலாம்';
 
   @override
-  String get permSellersPayHelp => 'விற்றவர்களுக்குத் தர வேண்டியது, போன் பக்கத்திலிருந்து அவருக்குப் பணம் கட்டுவது.';
+  String get permSellersPayHelp =>
+      'விற்றவர்களுக்குத் தர வேண்டியது, போன் பக்கத்திலிருந்து அவருக்குப் பணம் கட்டுவது.';
 
   @override
   String get permProductEdit => 'பொருள் சேர்க்க, மாற்ற';
@@ -13316,25 +13359,30 @@ class AppLocalizationsTa extends AppLocalizations {
   String get permStockInCost => 'செலவுடன் ஸ்டாக் சேர்க்கலாம்';
 
   @override
-  String get permStockInCostHelp => 'என்ன விலை, சப்ளையருக்கு எவ்வளவு கட்டியது என்பதுடன் ஸ்டாக் சேர்க்கலாம்.';
+  String get permStockInCostHelp =>
+      'என்ன விலை, சப்ளையருக்கு எவ்வளவு கட்டியது என்பதுடன் ஸ்டாக் சேர்க்கலாம்.';
 
   @override
-  String get permSuppliersHelp => 'சப்ளையர்களைத் திறக்கலாம்: வாங்கியதும் அவர்களுக்குத் தர வேண்டியதும்.';
+  String get permSuppliersHelp =>
+      'சப்ளையர்களைத் திறக்கலாம்: வாங்கியதும் அவர்களுக்குத் தர வேண்டியதும்.';
 
   @override
   String get permDeleteRecords => 'பொருள், வாடிக்கையாளரை நீக்க அல்லது மறைக்க';
 
   @override
-  String get permDeleteRecordsHelp => 'பொருளையோ வாடிக்கையாளரையோ பட்டியலிலிருந்து எடுக்கலாம்.';
+  String get permDeleteRecordsHelp =>
+      'பொருளையோ வாடிக்கையாளரையோ பட்டியலிலிருந்து எடுக்கலாம்.';
 
   @override
-  String get permImportContactsHelp => 'போன் தொடர்புகளிலிருந்து வாடிக்கையாளர்களைச் சேர்க்கலாம்.';
+  String get permImportContactsHelp =>
+      'போன் தொடர்புகளிலிருந்து வாடிக்கையாளர்களைச் சேர்க்கலாம்.';
 
   @override
   String get permSeeCosts => 'அடக்க விலை, லாபம் பார்க்கலாம்';
 
   @override
-  String get permSeeCostsHelp => 'கடை என்ன கொடுத்தது, என்ன சம்பாதிக்கிறது என்பதைக் காட்டும்.';
+  String get permSeeCostsHelp =>
+      'கடை என்ன கொடுத்தது, என்ன சம்பாதிக்கிறது என்பதைக் காட்டும்.';
 
   @override
   String get permExpenseAdd => 'செலவு சேர்க்கலாம்';
@@ -13346,37 +13394,44 @@ class AppLocalizationsTa extends AppLocalizations {
   String get permExpenseEdit => 'செலவை மாற்ற அல்லது நீக்க';
 
   @override
-  String get permExpenseEditHelp => 'சேமித்த பின் செலவை மாற்றலாம் அல்லது நீக்கலாம்.';
+  String get permExpenseEditHelp =>
+      'சேமித்த பின் செலவை மாற்றலாம் அல்லது நீக்கலாம்.';
 
   @override
-  String get permOutsideLabourHelp => 'வெளி ஆட்களைத் திறந்து அவர்களுக்குப் பணம் கட்டலாம்.';
+  String get permOutsideLabourHelp =>
+      'வெளி ஆட்களைத் திறந்து அவர்களுக்குப் பணம் கட்டலாம்.';
 
   @override
-  String get permReportsHelp => 'அறிக்கைகளைத் திறக்கலாம்: வசூல், லாபம், ஏற்றுமதி.';
+  String get permReportsHelp =>
+      'அறிக்கைகளைத் திறக்கலாம்: வசூல், லாபம், ஏற்றுமதி.';
 
   @override
   String get permHomeMoney => 'முகப்பில் பணம்';
 
   @override
-  String get permHomeMoneyHelp => 'முகப்பிலும் உதவியாளரிலும் நிலுவைகள், காத்திருக்கும் பில்கள், கடை தர வேண்டியவை.';
+  String get permHomeMoneyHelp =>
+      'முகப்பிலும் உதவியாளரிலும் நிலுவைகள், காத்திருக்கும் பில்கள், கடை தர வேண்டியவை.';
 
   @override
   String get permAttendanceAll => 'எல்லோரின் வருகை';
 
   @override
-  String get permAttendanceAllHelp => 'எல்லோரின் வருகையைப் பார்த்து, விடுப்பு குறித்து, பஞ்ச் சேர்க்கலாம்.';
+  String get permAttendanceAllHelp =>
+      'எல்லோரின் வருகையைப் பார்த்து, விடுப்பு குறித்து, பஞ்ச் சேர்க்கலாம்.';
 
   @override
   String get permSalary => 'சம்பளம் கொடுக்கலாம்';
 
   @override
-  String get permSalaryHelp => 'சம்பளம் வைத்து, முன்பணம் தந்து, மாதச் சம்பளம் கொடுக்கலாம்.';
+  String get permSalaryHelp =>
+      'சம்பளம் வைத்து, முன்பணம் தந்து, மாதச் சம்பளம் கொடுக்கலாம்.';
 
   @override
   String get permRatings => 'மதிப்பீடுகள், பரிசுகள்';
 
   @override
-  String get permRatingsHelp => 'மதிப்பீடுகளைத் திறந்து பரிசுப் பணம் கொடுக்கலாம்.';
+  String get permRatingsHelp =>
+      'மதிப்பீடுகளைத் திறந்து பரிசுப் பணம் கொடுக்கலாம்.';
 
   @override
   String get permTasksGive => 'வேலைகள் கொடுக்கலாம்';
@@ -13388,28 +13443,32 @@ class AppLocalizationsTa extends AppLocalizations {
   String get permStaffManage => 'ஆட்களைச் சேர்க்க அல்லது நீக்க';
 
   @override
-  String get permStaffManageHelp => 'பணியாளர்களைத் திறக்கலாம்: அழைக்க, நீக்க, பங்கை மாற்ற. ஒருவரை நிர்வாகி ஆக்க உரிமையாளர் அல்லது நிர்வாகி மட்டுமே முடியும்.';
+  String get permStaffManageHelp =>
+      'பணியாளர்களைத் திறக்கலாம்: அழைக்க, நீக்க, பங்கை மாற்ற. ஒருவரை நிர்வாகி ஆக்க உரிமையாளர் அல்லது நிர்வாகி மட்டுமே முடியும்.';
 
   @override
-  String get permSettingsHelp => 'அமைப்புகளைத் திறக்கலாம்: கடை விவரம், மொழி, தள்ளுபடி, புள்ளிகள், கார்டு கட்டணம், அச்சுப்பொறி.';
+  String get permSettingsHelp =>
+      'அமைப்புகளைத் திறக்கலாம்: கடை விவரம், மொழி, தள்ளுபடி, புள்ளிகள், கார்டு கட்டணம், அச்சுப்பொறி.';
 
   @override
-  String get permLabelsHelp => 'லேபிள்களைத் திறந்து ஸ்டிக்கர் மீண்டும் அச்சிடலாம்.';
+  String get permLabelsHelp =>
+      'லேபிள்களைத் திறந்து ஸ்டிக்கர் மீண்டும் அச்சிடலாம்.';
 
   @override
   String repairReopenLater(String numbers) {
-    return 'பழுது ${numbers} இன்னும் மீண்டும் திறக்கப்படவில்லை. ஆப் தானாக மீண்டும் முயலும்.';
+    return 'பழுது $numbers இன்னும் மீண்டும் திறக்கப்படவில்லை. ஆப் தானாக மீண்டும் முயலும்.';
   }
 
   @override
-  String get changeBackPickWay => 'மீதிப் பணத்திற்கு ரொக்கம் அல்லது UPI-ஐ தட்டவும்';
+  String get changeBackPickWay =>
+      'மீதிப் பணத்திற்கு ரொக்கம் அல்லது UPI-ஐ தட்டவும்';
 
   @override
   String get enquiryCameIn => 'வந்த போன்';
 
   @override
   String enquiryCameInSticker(String number) {
-    return 'ஸ்டிக்கர் ${number} · திறக்க தட்டவும்';
+    return 'ஸ்டிக்கர் $number · திறக்க தட்டவும்';
   }
 
   @override
@@ -13417,20 +13476,21 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String repairImeiIsShopPhone(String phone) {
-    return 'இந்த IMEI கடையின் சொந்த போன் (${phone}). வாடிக்கையாளர் வேலையாகச் சேர்க்க வேண்டாம்: மொபைல்-இல் அதைத் திறந்து அங்கிருந்து பழுதுக்கு அனுப்பவும்.';
+    return 'இந்த IMEI கடையின் சொந்த போன் ($phone). வாடிக்கையாளர் வேலையாகச் சேர்க்க வேண்டாம்: மொபைல்-இல் அதைத் திறந்து அங்கிருந்து பழுதுக்கு அனுப்பவும்.';
   }
 
   @override
   String saleScanRepairFound(String number) {
-    return 'பழுது ${number} கிடைத்தது. அடுத்து அதன் சரிபார்ப்புகள்.';
+    return 'பழுது $number கிடைத்தது. அடுத்து அதன் சரிபார்ப்புகள்.';
   }
 
   @override
-  String get supplierPhonesTitle => 'இவரிடம் வாங்கிய போன்கள், இன்னும் கொடுக்க வேண்டியது';
+  String get supplierPhonesTitle =>
+      'இவரிடம் வாங்கிய போன்கள், இன்னும் கொடுக்க வேண்டியது';
 
   @override
   String supplierPhonesPart(String amount) {
-    return 'இதில் ${amount} போன்களுக்கு';
+    return 'இதில் $amount போன்களுக்கு';
   }
 
   @override
@@ -13438,52 +13498,55 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String removeOpenRepairs(String count) {
-    return 'இவர் பெயரில் இன்னும் உள்ள பழுதுகள்: ${count}. ஒவ்வொன்றையும் பழுது பக்கத்தில் வேறு ஒருவருக்குக் கொடுங்கள்.';
+    return 'இவர் பெயரில் இன்னும் உள்ள பழுதுகள்: $count. ஒவ்வொன்றையும் பழுது பக்கத்தில் வேறு ஒருவருக்குக் கொடுங்கள்.';
   }
 
   @override
   String rewardSumsUnknown(String earned) {
-    return 'மதிப்பீடுகளால் ${earned} ஈட்டினார். கொடுத்தது, இன்னும் கொடுக்க வேண்டியது: –';
+    return 'மதிப்பீடுகளால் $earned ஈட்டினார். கொடுத்தது, இன்னும் கொடுக்க வேண்டியது: –';
   }
 
   @override
   String salRewardPaidMonth(String amount) {
-    return 'இந்த மாதம் கொடுத்த மதிப்பீட்டு வெகுமதி: ${amount}. இது மேலே உள்ள சம்பளத்திலிருந்து தனியாகக் கொடுக்கப்பட்டது.';
+    return 'இந்த மாதம் கொடுத்த மதிப்பீட்டு வெகுமதி: $amount. இது மேலே உள்ள சம்பளத்திலிருந்து தனியாகக் கொடுக்கப்பட்டது.';
   }
 
   @override
   String get saleResumed => 'முடிக்காத பில்லிலிருந்து தொடர்கிறது';
 
   @override
-  String get homeSalesCounts => 'இன்று போட்ட எல்லா பில்களும், பணம் வந்ததோ இல்லையோ';
+  String get homeSalesCounts =>
+      'இன்று போட்ட எல்லா பில்களும், பணம் வந்ததோ இல்லையோ';
 
   @override
-  String get reportTakingsCounts => 'போட்ட பில்கள், பணம் வந்ததோ இல்லையோ. பழுது வேலைகள் சர்வீஸ் வருமானத்தில் உள்ளன.';
+  String get reportTakingsCounts =>
+      'போட்ட பில்கள், பணம் வந்ததோ இல்லையோ. பழுது வேலைகள் சர்வீஸ் வருமானத்தில் உள்ளன.';
 
   @override
-  String get cashBookCounts => 'உண்மையில் வந்த, போன பணம் மட்டும், அது நடந்த நாளில்';
+  String get cashBookCounts =>
+      'உண்மையில் வந்த, போன பணம் மட்டும், அது நடந்த நாளில்';
 
   @override
   String get pickFinanceCompany => 'ஃபைனான்ஸ் நிறுவனத்தைத் தேர்ந்தெடுக்கவும்';
 
   @override
   String shopStillOwes(String name, String amount) {
-    return '${name} அவர்களுக்கு இன்னும் ${amount} தர வேண்டும்';
+    return '$name அவர்களுக்கு இன்னும் $amount தர வேண்டும்';
   }
 
   @override
   String shopStillOwesThem(String amount) {
-    return 'அவர்களுக்கு இன்னும் ${amount} தர வேண்டும்';
+    return 'அவர்களுக்கு இன்னும் $amount தர வேண்டும்';
   }
 
   @override
   String splitStaysDue(String amount) {
-    return '${amount} நிலுவையாக இருக்கும்.';
+    return '$amount நிலுவையாக இருக்கும்.';
   }
 
   @override
   String splitStillToPay(String amount) {
-    return '${amount} இன்னும் கொடுக்க வேண்டும்.';
+    return '$amount இன்னும் கொடுக்க வேண்டும்.';
   }
 
   @override
@@ -13491,7 +13554,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String handOverVisitReady(String count) {
-    return 'இந்த வருகையின் இன்னும் ${count} போன்கள் தயார்.';
+    return 'இந்த வருகையின் இன்னும் $count போன்கள் தயார்.';
   }
 
   @override
@@ -13511,7 +13574,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String repairOtherCustomer(String owner, String bill) {
-    return 'இந்தப் பழுது ${owner} உடையது. ${bill} பில்லில் சேர்க்கவா?';
+    return 'இந்தப் பழுது $owner உடையது. $bill பில்லில் சேர்க்கவா?';
   }
 
   @override
@@ -13519,4 +13582,27 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get handOverReadyFirst => 'முதலில் விலையுடன் தயார் எனக் குறிக்கவும்';
+
+  @override
+  String get othersFine => 'மற்றவை சரி';
+
+  @override
+  String splitAllPaid(String amount) {
+    return 'மொத்தம் $amount. விற்றவருக்குக் கொடுக்க மீதி இல்லை.';
+  }
+
+  @override
+  String get newCustomerNote => 'வாடிக்கையாளர்களிலும் சேமிக்கப்படும்';
+
+  @override
+  String get sellerMoreHint => 'மற்றொரு எண், முகவரி';
+
+  @override
+  String get lockMayStayEmpty => 'விற்பவர் சொல்லாவிட்டால் காலியாக விடலாம்';
+
+  @override
+  String get codeNotTyped => 'இன்னும் தட்டச்சு செய்யவில்லை';
+
+  @override
+  String get idDetailsFix => 'தவறான எழுத்தை இங்கே திருத்தவும்';
 }

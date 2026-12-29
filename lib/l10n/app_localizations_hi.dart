@@ -3171,7 +3171,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourNavBody =>
-      'होम, मोबाइल, रिपेयर, बिक्री और "और" हर पेज पर यहीं रहते हैं। सेटिंग्स "और" के अंदर है।';
+      'होम, मोबाइल, रिपेयर, बिक्री और \"और\" हर पेज पर यहीं रहते हैं। सेटिंग्स \"और\" के अंदर है।';
 
   @override
   String get tourStockTitle => 'स्टॉक में फ़ोन';
@@ -5272,13 +5272,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get updGettingNote => 'इसे बंद कर सकते हैं। ऐप खुला रहने तक डाउनलोड चलता रहेगा।';
+  String get updGettingNote =>
+      'इसे बंद कर सकते हैं। ऐप खुला रहने तक डाउनलोड चलता रहेगा।';
 
   @override
-  String get updReadyBody => 'डाउनलोड और जाँच हो गई। पहले अपना काम सेव करें: इंस्टॉल के समय ऐप बंद होगा। फिर फ़ोन की स्क्रीन पर Update दबाएँ।';
+  String get updReadyBody =>
+      'डाउनलोड और जाँच हो गई। पहले अपना काम सेव करें: इंस्टॉल के समय ऐप बंद होगा। फिर फ़ोन की स्क्रीन पर Update दबाएँ।';
 
   @override
-  String get updAllowBody => 'फ़ोन एक बार पूछेगा। Shop Manager के लिए "Allow from this source" चालू करें, फिर यहाँ वापस आएँ।';
+  String get updAllowBody =>
+      'फ़ोन एक बार पूछेगा। Shop Manager के लिए \"Allow from this source\" चालू करें, फिर यहाँ वापस आएँ।';
 
   @override
   String get updInstall => 'इंस्टॉल';
@@ -5296,16 +5299,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get updOpenSetting => 'सेटिंग खोलें';
 
   @override
-  String get updNoInternet => 'इंटरनेट नहीं है। इंटरनेट आने पर ऐप फिर से कोशिश करेगा।';
+  String get updNoInternet =>
+      'इंटरनेट नहीं है। इंटरनेट आने पर ऐप फिर से कोशिश करेगा।';
 
   @override
-  String get updCheckFailed => 'नया बिल्ड नहीं देख सके। थोड़ी देर बाद कोशिश करें।';
+  String get updCheckFailed =>
+      'नया बिल्ड नहीं देख सके। थोड़ी देर बाद कोशिश करें।';
 
   @override
-  String get updDownloadFailed => 'डाउनलोड रुक गया। फिर से कोशिश दबाएँ। जहाँ रुका वहीं से चलेगा।';
+  String get updDownloadFailed =>
+      'डाउनलोड रुक गया। फिर से कोशिश दबाएँ। जहाँ रुका वहीं से चलेगा।';
 
   @override
-  String get updBadFile => 'डाउनलोड हुई फ़ाइल ख़राब थी, इसलिए हटा दी गई। फिर से कोशिश दबाएँ।';
+  String get updBadFile =>
+      'डाउनलोड हुई फ़ाइल ख़राब थी, इसलिए हटा दी गई। फिर से कोशिश दबाएँ।';
 
   @override
   String updNoSpace(String mb) {
@@ -5313,10 +5320,12 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get updInstallFailed => 'फ़ोन की इंस्टॉल स्क्रीन नहीं खुली। फिर से कोशिश दबाएँ।';
+  String get updInstallFailed =>
+      'फ़ोन की इंस्टॉल स्क्रीन नहीं खुली। फिर से कोशिश दबाएँ।';
 
   @override
-  String get updOff => 'यह टेस्ट बिल्ड है, GitHub से नहीं, इसलिए यहाँ अपडेट नहीं होता।';
+  String get updOff =>
+      'यह टेस्ट बिल्ड है, GitHub से नहीं, इसलिए यहाँ अपडेट नहीं होता।';
 
   @override
   String get openSaved => 'खोलें';
@@ -12654,10 +12663,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get handOverTicksFirst => 'बिल बनाने के लिए हर जाँच पर टिक करें';
 
   @override
-  String get handOverBillHint => 'कीमत, छूट, वॉलेट और भुगतान बिल पर तय होते हैं। फ़ोन और सामान उसी बिल पर जोड़ सकते हैं।';
+  String get handOverBillHint =>
+      'कीमत, छूट, वॉलेट और भुगतान बिल पर तय होते हैं। फ़ोन और सामान उसी बिल पर जोड़ सकते हैं।';
 
   @override
-  String get handOverBillWaiting => 'बिल इंटरनेट का इंतज़ार कर रहा है। पूरा होते ही फ़ोन वापस दिया गया दिखेगा।';
+  String get handOverBillWaiting =>
+      'बिल इंटरनेट का इंतज़ार कर रहा है। पूरा होते ही फ़ोन वापस दिया गया दिखेगा।';
 
   @override
   String get repairAdvancePaid => 'मरम्मत पर दिया गया अग्रिम';
@@ -12671,7 +12682,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get handOverNextCosts => 'आगे: ख़र्च';
 
   @override
-  String get handOverCostsAll => 'इस काम में दुकान का कितना ख़र्च हुआ। ख़र्च न हो तो कोई ख़र्च नहीं दबाएँ।';
+  String get handOverCostsAll =>
+      'इस काम में दुकान का कितना ख़र्च हुआ। ख़र्च न हो तो कोई ख़र्च नहीं दबाएँ।';
 
   @override
   String get handOverNoCost => 'कोई ख़र्च नहीं';
@@ -12729,7 +12741,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sellerHasNoId => 'बेचने वाले के पास आईडी नहीं';
 
   @override
-  String get paidNowPartHelp => 'अभी जो दिया गया। बाक़ी बकाया रहेगा और फ़ोन के पेज से चुकाया जाएगा।';
+  String get paidNowPartHelp =>
+      'अभी जो दिया गया। बाक़ी बकाया रहेगा और फ़ोन के पेज से चुकाया जाएगा।';
 
   @override
   String get sellerNoIdBadge => 'आईडी नहीं';
@@ -12764,7 +12777,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get financeToReceiveHint => 'फ़ाइनेंस वाले बिलों पर कंपनियों को दुकान को अभी जो देना है। इन पर ग्राहकों पर कुछ बकाया नहीं।';
+  String get financeToReceiveHint =>
+      'फ़ाइनेंस वाले बिलों पर कंपनियों को दुकान को अभी जो देना है। इन पर ग्राहकों पर कुछ बकाया नहीं।';
 
   @override
   String financeLoanNumber(String number) {
@@ -12799,7 +12813,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get productCostWhy => 'इसकी लागत कीमत नहीं है, इसलिए मुनाफ़ा पता नहीं।';
+  String get productCostWhy =>
+      'इसकी लागत कीमत नहीं है, इसलिए मुनाफ़ा पता नहीं।';
 
   @override
   String get productCostLabel => 'एक की लागत';
@@ -12816,7 +12831,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get productsMissingCostHint => 'लागत डालने तक इनकी पूरी बिक्री कीमत मुनाफ़ा गिनी जाती है।';
+  String get productsMissingCostHint =>
+      'लागत डालने तक इनकी पूरी बिक्री कीमत मुनाफ़ा गिनी जाती है।';
 
   @override
   String get outsideCostNotKnownYet => 'अभी पता नहीं';
@@ -12872,13 +12888,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get handOverAddToBill => 'बिल में जोड़ें';
 
   @override
-  String get handOverAddHint => 'यह आपकी चल रही बिक्री में जुड़ेगी। कीमत, छूट और भुगतान वहीं तय होंगे।';
+  String get handOverAddHint =>
+      'यह आपकी चल रही बिक्री में जुड़ेगी। कीमत, छूट और भुगतान वहीं तय होंगे।';
 
   @override
   String get repairForBillTitle => 'बिल के लिए तैयार करें';
 
   @override
-  String get repairForBillNote => 'आपकी बिक्री वैसी ही रखी है। इस मरम्मत को तैयार करें, फिर फ़ोन वापस दें पर टैप करें। जाँच और खर्च के बाद यह बिक्री में जुड़ जाएगी।';
+  String get repairForBillNote =>
+      'आपकी बिक्री वैसी ही रखी है। इस मरम्मत को तैयार करें, फिर फ़ोन वापस दें पर टैप करें। जाँच और खर्च के बाद यह बिक्री में जुड़ जाएगी।';
 
   @override
   String get backToSale => 'बिक्री पर वापस';
@@ -12898,7 +12916,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stkMakePrimary => 'इसे मुख्य बनाएँ';
 
   @override
-  String get stkPrimaryNote => 'प्रिंट करते समय दूसरा न चुनें तो हर स्टिकर इसी डिज़ाइन में छपता है।';
+  String get stkPrimaryNote =>
+      'प्रिंट करते समय दूसरा न चुनें तो हर स्टिकर इसी डिज़ाइन में छपता है।';
 
   @override
   String stkNotPrimaryNote(String n) {
@@ -12978,10 +12997,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get roleTechnician => 'टेक्नीशियन';
 
   @override
-  String get staffRoleTechnicianShort => 'टेक्नीशियन: रिपेयर ले और बदल सकता है, खर्च जोड़ सकता है, स्टिकर दोबारा छाप सकता है।';
+  String get staffRoleTechnicianShort =>
+      'टेक्नीशियन: रिपेयर ले और बदल सकता है, खर्च जोड़ सकता है, स्टिकर दोबारा छाप सकता है।';
 
   @override
-  String get makeTechnicianBody => 'वह सिर्फ़ रिपेयर का काम करेगा। और क्या कर सकता है, यह आप ‘कौन क्या कर सकता है’ में चुनें।';
+  String get makeTechnicianBody =>
+      'वह सिर्फ़ रिपेयर का काम करेगा। और क्या कर सकता है, यह आप ‘कौन क्या कर सकता है’ में चुनें।';
 
   @override
   String get rolesOwnerLine => 'सब कुछ कर सकते हैं। इसे बदला नहीं जा सकता।';
@@ -13047,7 +13068,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get permBillCancel => 'पूरा बिल रद्द कर सकते हैं';
 
   @override
-  String get permBillCancelHelp => 'पैसे वापस होते हैं, फ़ोन स्टॉक में लौट जाते हैं।';
+  String get permBillCancelHelp =>
+      'पैसे वापस होते हैं, फ़ोन स्टॉक में लौट जाते हैं।';
 
   @override
   String get permCollectDue => 'बकाया पैसा ले सकते हैं';
@@ -13059,25 +13081,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get permFinanceReceived => 'फ़ाइनेंस का पैसा आया दर्ज कर सकते हैं';
 
   @override
-  String get permFinanceReceivedHelp => 'फ़ाइनेंस कंपनी ने अपना हिस्सा दे दिया, यह दर्ज करें।';
+  String get permFinanceReceivedHelp =>
+      'फ़ाइनेंस कंपनी ने अपना हिस्सा दे दिया, यह दर्ज करें।';
 
   @override
   String get permWallet => 'वॉलेट में पैसा जोड़ें और खर्च करें';
 
   @override
-  String get permWalletHelp => 'ग्राहक के पेज पर उसके वॉलेट में पैसा जोड़ें या खर्च करें।';
+  String get permWalletHelp =>
+      'ग्राहक के पेज पर उसके वॉलेट में पैसा जोड़ें या खर्च करें।';
 
   @override
   String get permRepairTake => 'रिपेयर ले और बदल सकते हैं';
 
   @override
-  String get permRepairTakeHelp => 'रिपेयर का काम बनाएँ, उसकी स्थिति बदलें और वापस दें।';
+  String get permRepairTakeHelp =>
+      'रिपेयर का काम बनाएँ, उसकी स्थिति बदलें और वापस दें।';
 
   @override
   String get permRepairTechnician => 'काम कौन करेगा, बदल सकते हैं';
 
   @override
-  String get permRepairTechnicianHelp => 'रिपेयर के लिए दूसरा व्यक्ति या बाहर का कारीगर चुनें।';
+  String get permRepairTechnicianHelp =>
+      'रिपेयर के लिए दूसरा व्यक्ति या बाहर का कारीगर चुनें।';
 
   @override
   String get permRepairBack => 'काम को वापस पिछली स्थिति में कर सकते हैं';
@@ -13089,7 +13115,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get permRepairCosts => 'वापस देने के बाद खर्च बदल सकते हैं';
 
   @override
-  String get permRepairCostsHelp => 'रिपेयर के पार्ट और मज़दूरी का खर्च कभी भी ठीक करें।';
+  String get permRepairCostsHelp =>
+      'रिपेयर के पार्ट और मज़दूरी का खर्च कभी भी ठीक करें।';
 
   @override
   String get permPhoneBuy => 'फ़ोन ख़रीद सकते हैं';
@@ -13107,7 +13134,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get permSellersPay => 'बेचने वालों का बकाया देखें और दें';
 
   @override
-  String get permSellersPayHelp => 'बेचने वालों का बकाया, और फ़ोन के पेज से उन्हें पैसे देना।';
+  String get permSellersPayHelp =>
+      'बेचने वालों का बकाया, और फ़ोन के पेज से उन्हें पैसे देना।';
 
   @override
   String get permProductEdit => 'सामान जोड़ें और बदलें';
@@ -13119,10 +13147,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get permStockInCost => 'लागत के साथ स्टॉक जोड़ें';
 
   @override
-  String get permStockInCostHelp => 'लागत और सप्लायर को दिए पैसे के साथ स्टॉक जोड़ें।';
+  String get permStockInCostHelp =>
+      'लागत और सप्लायर को दिए पैसे के साथ स्टॉक जोड़ें।';
 
   @override
-  String get permSuppliersHelp => 'सप्लायर खोलें: क्या ख़रीदा और उनका कितना बाकी है।';
+  String get permSuppliersHelp =>
+      'सप्लायर खोलें: क्या ख़रीदा और उनका कितना बाकी है।';
 
   @override
   String get permDeleteRecords => 'सामान और ग्राहक हटाएँ या छिपाएँ';
@@ -13152,7 +13182,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get permExpenseEditHelp => 'सेव होने के बाद खर्च बदलें या हटाएँ।';
 
   @override
-  String get permOutsideLabourHelp => 'बाहर के कारीगर खोलें और उन्हें पैसे दें।';
+  String get permOutsideLabourHelp =>
+      'बाहर के कारीगर खोलें और उन्हें पैसे दें।';
 
   @override
   String get permReportsHelp => 'रिपोर्ट खोलें: कमाई, मुनाफ़ा और एक्सपोर्ट।';
@@ -13161,19 +13192,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get permHomeMoney => 'होम पर पैसा';
 
   @override
-  String get permHomeMoneyHelp => 'होम और सहायक में बकाया, रुके बिल और दुकान का देना।';
+  String get permHomeMoneyHelp =>
+      'होम और सहायक में बकाया, रुके बिल और दुकान का देना।';
 
   @override
   String get permAttendanceAll => 'सबकी हाज़िरी';
 
   @override
-  String get permAttendanceAllHelp => 'सबकी हाज़िरी देखें, छुट्टी लगाएँ और पंच जोड़ें।';
+  String get permAttendanceAllHelp =>
+      'सबकी हाज़िरी देखें, छुट्टी लगाएँ और पंच जोड़ें।';
 
   @override
   String get permSalary => 'तनख़्वाह दे सकते हैं';
 
   @override
-  String get permSalaryHelp => 'तनख़्वाह तय करें, एडवांस दें और महीने का भुगतान करें।';
+  String get permSalaryHelp =>
+      'तनख़्वाह तय करें, एडवांस दें और महीने का भुगतान करें।';
 
   @override
   String get permRatings => 'रेटिंग और इनाम';
@@ -13191,17 +13225,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get permStaffManage => 'लोग जोड़ें या हटाएँ';
 
   @override
-  String get permStaffManageHelp => 'स्टाफ़ खोलें: लोगों को बुलाएँ, हटाएँ और भूमिका बदलें। किसी को एडमिन सिर्फ़ मालिक या एडमिन बना सकता है।';
+  String get permStaffManageHelp =>
+      'स्टाफ़ खोलें: लोगों को बुलाएँ, हटाएँ और भूमिका बदलें। किसी को एडमिन सिर्फ़ मालिक या एडमिन बना सकता है।';
 
   @override
-  String get permSettingsHelp => 'सेटिंग्स खोलें: दुकान की जानकारी, भाषा, छूट, पॉइंट, कार्ड चार्ज, प्रिंटर।';
+  String get permSettingsHelp =>
+      'सेटिंग्स खोलें: दुकान की जानकारी, भाषा, छूट, पॉइंट, कार्ड चार्ज, प्रिंटर।';
 
   @override
   String get permLabelsHelp => 'लेबल खोलें और स्टिकर दोबारा छापें।';
 
   @override
   String repairReopenLater(String numbers) {
-    return 'मरम्मत ${numbers} अभी फिर से नहीं खुली। ऐप खुद फिर से कोशिश करेगा।';
+    return 'मरम्मत $numbers अभी फिर से नहीं खुली। ऐप खुद फिर से कोशिश करेगा।';
   }
 
   @override
@@ -13212,7 +13248,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String enquiryCameInSticker(String number) {
-    return 'स्टिकर ${number} · खोलने के लिए दबाएँ';
+    return 'स्टिकर $number · खोलने के लिए दबाएँ';
   }
 
   @override
@@ -13220,12 +13256,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String repairImeiIsShopPhone(String phone) {
-    return 'यह IMEI दुकान का अपना फ़ोन है (${phone})। इसे ग्राहक का काम न बनाएँ: मोबाइल में इसे खोलें और वहीं से रिपेयर में भेजें।';
+    return 'यह IMEI दुकान का अपना फ़ोन है ($phone)। इसे ग्राहक का काम न बनाएँ: मोबाइल में इसे खोलें और वहीं से रिपेयर में भेजें।';
   }
 
   @override
   String saleScanRepairFound(String number) {
-    return 'रिपेयर ${number} मिला। अब इसकी जाँच होगी।';
+    return 'रिपेयर $number मिला। अब इसकी जाँच होगी।';
   }
 
   @override
@@ -13233,7 +13269,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String supplierPhonesPart(String amount) {
-    return 'इसमें से ${amount} फ़ोन के लिए है';
+    return 'इसमें से $amount फ़ोन के लिए है';
   }
 
   @override
@@ -13241,17 +13277,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String removeOpenRepairs(String count) {
-    return 'इनके नाम पर अभी खुली रिपेयर: ${count}. हर एक को रिपेयर पेज से किसी और को दें।';
+    return 'इनके नाम पर अभी खुली रिपेयर: $count. हर एक को रिपेयर पेज से किसी और को दें।';
   }
 
   @override
   String rewardSumsUnknown(String earned) {
-    return 'रेटिंग से ${earned} कमाए। दिए गए और अभी देने हैं: –';
+    return 'रेटिंग से $earned कमाए। दिए गए और अभी देने हैं: –';
   }
 
   @override
   String salRewardPaidMonth(String amount) {
-    return 'इस महीने दिया गया रेटिंग इनाम: ${amount}. यह ऊपर की सैलरी से अलग दिया गया है।';
+    return 'इस महीने दिया गया रेटिंग इनाम: $amount. यह ऊपर की सैलरी से अलग दिया गया है।';
   }
 
   @override
@@ -13261,32 +13297,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeSalesCounts => 'आज बने सारे बिल, पैसा आया हो या नहीं';
 
   @override
-  String get reportTakingsCounts => 'बने बिल, पैसा आया हो या नहीं. रिपेयर सर्विस की कमाई में हैं.';
+  String get reportTakingsCounts =>
+      'बने बिल, पैसा आया हो या नहीं. रिपेयर सर्विस की कमाई में हैं.';
 
   @override
-  String get cashBookCounts => 'सिर्फ़ असल में आया और गया पैसा, जिस दिन आया-गया';
+  String get cashBookCounts =>
+      'सिर्फ़ असल में आया और गया पैसा, जिस दिन आया-गया';
 
   @override
   String get pickFinanceCompany => 'फ़ाइनेंस कंपनी चुनें';
 
   @override
   String shopStillOwes(String name, String amount) {
-    return '${name} को अभी ${amount} देना बाकी है';
+    return '$name को अभी $amount देना बाकी है';
   }
 
   @override
   String shopStillOwesThem(String amount) {
-    return 'उन्हें अभी ${amount} देना बाकी है';
+    return 'उन्हें अभी $amount देना बाकी है';
   }
 
   @override
   String splitStaysDue(String amount) {
-    return '${amount} बाकी रहेगा।';
+    return '$amount बाकी रहेगा।';
   }
 
   @override
   String splitStillToPay(String amount) {
-    return '${amount} अभी देना बाकी है।';
+    return '$amount अभी देना बाकी है।';
   }
 
   @override
@@ -13294,7 +13332,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String handOverVisitReady(String count) {
-    return 'इस विज़िट के ${count} और फ़ोन तैयार हैं।';
+    return 'इस विज़िट के $count और फ़ोन तैयार हैं।';
   }
 
   @override
@@ -13314,7 +13352,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String repairOtherCustomer(String owner, String bill) {
-    return 'यह मरम्मत ${owner} की है। ${bill} के बिल पर डालें?';
+    return 'यह मरम्मत $owner की है। $bill के बिल पर डालें?';
   }
 
   @override
@@ -13322,4 +13360,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get handOverReadyFirst => 'पहले कीमत के साथ तैयार करें';
+
+  @override
+  String get othersFine => 'बाकी सब ठीक है';
+
+  @override
+  String splitAllPaid(String amount) {
+    return 'कुल $amount। बेचने वाले को कुछ देना बाकी नहीं।';
+  }
+
+  @override
+  String get newCustomerNote => 'ग्राहकों में भी सेव होगा';
+
+  @override
+  String get sellerMoreHint => 'दूसरा नंबर, पता';
+
+  @override
+  String get lockMayStayEmpty => 'बेचने वाला न बताए तो खाली छोड़ सकते हैं';
+
+  @override
+  String get codeNotTyped => 'अभी नहीं लिखा';
+
+  @override
+  String get idDetailsFix => 'गलत अक्षर यहाँ ठीक करें';
 }

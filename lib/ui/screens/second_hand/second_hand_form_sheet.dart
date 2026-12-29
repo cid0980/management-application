@@ -405,8 +405,8 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// The Condition step's closed lines (board BuyFour, owner 2026-12-17):
   /// the one open now, and those already looked at. Only how the step
-  /// looks; nothing here is saved. A new phone opens on the first line.
-  String? _openLine = '';
+  /// looks; nothing here is saved. All closed to start (owner, 2026-12-29).
+  String? _openLine;
 
   /// Edit was tapped on the Phone step's card: the boxes show again.
   bool _phoneEdit = false;
@@ -460,14 +460,29 @@ class _PurchaseFormState extends State<PurchaseForm>
         if (!works) _gradeOverride = null;
       }
       _checkup = checkup;
-      // Straight to where a person said it works and the checkup did not.
-      _openLine = checklistFor(_c['brand']!.text)
-          .where((i) => _faultOverruled(i.key))
-          .firstOrNull
-          ?.category;
+      _openLine = null;
     });
     _recompute();
+    // Straight to where a person said it works and the checkup did not.
+    if (checklistFor(_c['brand']!.text).any((i) => _faultOverruled(i.key))) {
+      await _showByHand();
+    }
   }
+
+  /// "Check by hand", brought into sight.
+  Future<void> _showByHand() async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    await jumpToFirstError(context, const [Key('check-hand')]);
+  }
+
+  /// A check the checkup answers, shown under "From the checkup". Before a
+  /// scan that is every check it can do; after one, what it really did, so a
+  /// check it could not do moves down to "Check by hand" (owner, 2026-12-29:
+  /// the checks done by themselves in one part, the rest in another).
+  bool _byCheckup(ConditionItem item) => _checkup == null
+      ? kConditionParts.containsKey(item.key)
+      : _fromCheckup.contains(item.key);
 
   /// The checkup found this not working, and a person's answer says it does.
   /// Theirs stands, but the fault is said under it.
@@ -493,8 +508,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       }
       _recompute();
     } else {
-      setState(() => _openLine = left.first.category);
       _goTo(_kCondition);
+      unawaited(_showByHand());
     }
     return fine;
   }
@@ -2166,7 +2181,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _fromCheckup.clear();
       _byHand.clear();
       _seenLines.clear();
-      _openLine = '';
+      _openLine = null;
       _phoneEdit = false;
       _gradeOverride = null;
       _repairs.clear();
@@ -3454,10 +3469,10 @@ class _PurchaseFormState extends State<PurchaseForm>
     final grade = gradeFrom(_answers, checklist: checklist);
     final shown = _gradeOverride ?? grade.grade;
 
-    // One closed line per part of the phone, in the board's order; Physical
-    // holds the checks every phone has and this kind's own.
+    // What the checkup answers: one closed line per part of the phone, in
+    // the board's order. What only a person can see is under it, open.
     final lines = <String, List<ConditionItem>>{};
-    for (final item in checklist) {
+    for (final item in checklist.where(_byCheckup)) {
       lines.putIfAbsent(item.category, () => []).add(item);
     }
     final order = [
@@ -3466,8 +3481,16 @@ class _PurchaseFormState extends State<PurchaseForm>
       for (final c in lines.keys)
         if (!_kLineOrder.contains(c)) c,
     ];
+    // What it could not do comes first, then the checks that are always for
+    // a person.
+    final byHand = [
+      for (final i in checklist)
+        if (!_byCheckup(i) && kConditionParts.containsKey(i.key)) i,
+      for (final i in checklist)
+        if (!_byCheckup(i) && !kConditionParts.containsKey(i.key)) i,
+    ];
     // A phone being edited, or a line with an answer kept, has been looked
-    // at. A new phone starts on the first line.
+    // at.
     final scanned = _checkup != null;
     int left(String line) => scanned
         ? lines[line]!.where((i) => !_answers.containsKey(i.key)).length
@@ -3483,9 +3506,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                 lines[c]!.any((i) => _answers.containsKey(i.key))))
           c,
     };
-    final open = _openLine == ''
-        ? (widget.existing != null ? null : order.firstOrNull)
-        : _openLine;
+    final open = _openLine;
 
     void close(String line, {required bool allFine}) {
       setState(() {
@@ -3509,12 +3530,38 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (allFine) _recompute();
     }
 
+    Widget tile(ConditionItem item) => _CheckTile(
+      item: item,
+      label: checklistLabel(context, item.key, item.label),
+      passed: scanned && !_answers.containsKey(item.key)
+          ? null
+          : passed(item, _answers),
+      note: _faultOverruled(item.key)
+          ? context.l10n.ckBroken(
+              phonePartLabel(context, kConditionParts[item.key]!),
+            )
+          : null,
+      onChanged: (ok) {
+        // A check was changed, so the letter follows the checks again. A
+        // grade picked by hand used to stay put and the checks seemed to do
+        // nothing; pick the letter again after the checks if it should be
+        // different.
+        setState(() {
+          _answers[item.key] = ok;
+          _byHand.add(item.key);
+          _gradeOverride = null;
+        });
+        _recompute();
+      },
+    );
+
     Widget checkLine(String line) {
       final items = lines[line]!;
       final bad = items.where((i) => !passed(i, _answers)).length;
       final isOpen = open == line;
       return _CheckLine(
         line: line,
+        first: line == order.first,
         name: checklistCategoryLabel(context, line),
         open: isOpen,
         bad: bad,
@@ -3532,50 +3579,10 @@ class _PurchaseFormState extends State<PurchaseForm>
         }),
         onFine: () => close(line, allFine: bad == 0),
         children: [
-          // After a scan: what it answered, then what is for a person.
-          for (final (heading, group) in [
-            if (scanned) ...[
-              (
-                context.l10n.ckFrom,
-                items.where((i) => _fromCheckup.contains(i.key)),
-              ),
-              (
-                context.l10n.ckByHand,
-                items.where((i) => !_fromCheckup.contains(i.key)),
-              ),
-            ] else
-              ('', items),
-          ])
-            if (group.isNotEmpty) ...[
-              if (heading.isNotEmpty) _CheckHeading(heading),
-              for (final (n, item) in group.indexed) ...[
-                if (n > 0) Divider(height: 1, color: context.look.line),
-                _CheckTile(
-                  item: item,
-                  label: checklistLabel(context, item.key, item.label),
-                  passed: scanned && !_answers.containsKey(item.key)
-                      ? null
-                      : passed(item, _answers),
-                  note: _faultOverruled(item.key)
-                      ? context.l10n.ckBroken(
-                          phonePartLabel(context, kConditionParts[item.key]!),
-                        )
-                      : null,
-                  onChanged: (ok) {
-                    // A check was changed, so the letter follows the checks
-                    // again. A grade picked by hand used to stay put and the
-                    // checks seemed to do nothing; pick the letter again
-                    // after the checks if it should be different.
-                    setState(() {
-                      _answers[item.key] = ok;
-                      _byHand.add(item.key);
-                      _gradeOverride = null;
-                    });
-                    _recompute();
-                  },
-                ),
-              ],
-            ],
+          for (final (n, item) in items.indexed) ...[
+            if (n > 0) Divider(height: 1, color: context.look.line),
+            tile(item),
+          ],
         ],
       );
     }
@@ -3640,7 +3647,13 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         ),
       _Panel([
-        Text(context.l10n.checkThePhone, style: theme.textTheme.titleSmall),
+        // A phone that cannot be tested has no checkup to come from.
+        _StepTitle(
+          icon: _untestable
+              ? SolarIconsOutline.smartphone
+              : SolarIconsOutline.qrCode,
+          title: _untestable ? context.l10n.checkThePhone : context.l10n.ckFrom,
+        ),
         const SizedBox(height: 10),
         // A phone that cannot be tested cannot show a code either.
         if (!_untestable) ...[
@@ -3662,7 +3675,49 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
           const SizedBox(height: 12),
         ],
-        for (final line in order) checkLine(line),
+        if (order.isNotEmpty)
+          _CheckCard(children: [for (final line in order) checkLine(line)]),
+      ]),
+      const _PartLine(),
+      _Panel([
+        _StepTitle(
+          icon: SolarIconsOutline.checklistMinimalistic,
+          title: context.l10n.ckByHand,
+        ),
+        const SizedBox(height: 10),
+        _CheckCard(
+          key: const Key('check-hand'),
+          children: [
+            for (final (n, item) in byHand.indexed) ...[
+              if (n > 0)
+                Divider(
+                  height: 1,
+                  indent: 14,
+                  endIndent: 14,
+                  color: context.look.line,
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: tile(item),
+              ),
+            ],
+            _HandEnd(
+              bad: byHand.where((i) => !passed(i, _answers)).length,
+              left: byHand.where((i) => !_answers.containsKey(i.key)).length,
+              onFine: () {
+                // Only what nobody answered: a fault that was tapped stays.
+                setState(() {
+                  for (final i in byHand) {
+                    if (_answers.containsKey(i.key)) continue;
+                    _answers[i.key] = true;
+                    _byHand.add(i.key);
+                  }
+                });
+                _recompute();
+              },
+            ),
+          ],
+        ),
       ]),
       const _PartLine(),
       _Panel([
@@ -5768,6 +5823,7 @@ const _kLineOrder = [
 class _CheckLine extends StatelessWidget {
   const _CheckLine({
     required this.line,
+    required this.first,
     required this.name,
     required this.open,
     required this.bad,
@@ -5780,6 +5836,9 @@ class _CheckLine extends StatelessWidget {
   });
 
   final String line;
+
+  /// The top one of the card: no line over it.
+  final bool first;
   final String name;
   final bool open;
   final int bad;
@@ -5791,6 +5850,17 @@ class _CheckLine extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onFine;
   final List<Widget> children;
+
+  static IconData _iconOf(String line) => switch (line) {
+    'Physical' => SolarIconsOutline.smartphone,
+    'SIM' => SolarIconsOutline.simCard,
+    'Camera' => SolarIconsOutline.camera,
+    'Audio' => SolarIconsOutline.volumeLoud,
+    'Connectivity' => SolarIconsOutline.wifiRouter,
+    'Security' => SolarIconsOutline.shieldCheck,
+    'Battery' => SolarIconsOutline.batteryHalf,
+    _ => SolarIconsOutline.smartphone2,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -5807,23 +5877,23 @@ class _CheckLine extends StatelessWidget {
           );
     return Container(
       key: Key('check-line-$line'),
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: open ? context.look.ink : context.look.line),
-      ),
+      decoration: first
+          ? null
+          : BoxDecoration(
+              border: Border(top: BorderSide(color: context.look.line)),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
             key: Key('check-line-$line-toggle'),
-            borderRadius: BorderRadius.circular(16),
             onTap: onToggle,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+              padding: const EdgeInsets.fromLTRB(14, 15, 12, 15),
               child: Row(
                 children: [
+                  Icon(_iconOf(line), size: 20, color: context.look.inkMuted),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       name,
@@ -5885,24 +5955,76 @@ class _CheckLine extends StatelessWidget {
   }
 }
 
-/// "From the checkup" / "Check by hand", inside a line after a scan.
-class _CheckHeading extends StatelessWidget {
-  const _CheckHeading(this.text);
+/// The white card round a list of checks.
+class _CheckCard extends StatelessWidget {
+  const _CheckCard({super.key, required this.children});
 
-  final String text;
+  final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 8, bottom: 2),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 12.5,
-        fontWeight: FontWeight.w700,
-        color: context.look.inkMuted,
-      ),
+  Widget build(BuildContext context) => Material(
+    color: AppTheme.surface,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: BorderSide(color: context.look.line),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
     ),
   );
+}
+
+/// The end of "Check by hand": All fine for what nobody answered yet, then
+/// what came of it.
+class _HandEnd extends StatelessWidget {
+  const _HandEnd({required this.bad, required this.left, required this.onFine});
+
+  final int bad;
+  final int left;
+  final VoidCallback onFine;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.shopColors;
+    final colour = bad > 0 ? c.stop : c.good;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+      child: left > 0
+          ? OutlinedButton.icon(
+              key: const Key('check-hand-fine'),
+              onPressed: onFine,
+              icon: const Icon(SolarIconsOutline.checkCircle, size: 18),
+              label: Text(bad == 0 ? l10n.allFine : l10n.othersFine),
+            )
+          : Row(
+              key: const Key('check-hand-done'),
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  bad > 0
+                      ? SolarIconsOutline.dangerCircle
+                      : SolarIconsOutline.checkCircle,
+                  size: 18,
+                  color: colour,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    bad > 0 ? l10n.notWorkingCount(bad) : l10n.allFine,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: colour,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
 }
 
 class _CheckTile extends StatelessWidget {

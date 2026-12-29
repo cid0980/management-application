@@ -3767,5 +3767,12 @@
   "cashSourceWalletIn": "வாலெட்டில் செலுத்தியது",
   "repairOtherCustomer": "இந்தப் பழுது {owner} உடையது. {bill} பில்லில் சேர்க்கவா?",
   "repairOtherCustomerYes": "ஆம், சேர்",
-  "handOverReadyFirst": "முதலில் விலையுடன் தயார் எனக் குறிக்கவும்"
+  "handOverReadyFirst": "முதலில் விலையுடன் தயார் எனக் குறிக்கவும்",
+  "othersFine": "மற்றவை சரி",
+  "splitAllPaid": "மொத்தம் {amount}. விற்றவருக்குக் கொடுக்க மீதி இல்லை.",
+  "newCustomerNote": "வாடிக்கையாளர்களிலும் சேமிக்கப்படும்",
+  "sellerMoreHint": "மற்றொரு எண், முகவரி",
+  "lockMayStayEmpty": "விற்பவர் சொல்லாவிட்டால் காலியாக விடலாம்",
+  "codeNotTyped": "இன்னும் தட்டச்சு செய்யவில்லை",
+  "idDetailsFix": "தவறான எழுத்தை இங்கே திருத்தவும்"
 }

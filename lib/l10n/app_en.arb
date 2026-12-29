@@ -14946,5 +14946,13 @@
   "repairOtherCustomer": "This repair is {owner}'s. Put it on {bill}'s bill?",
   "@repairOtherCustomer": {"placeholders": {"owner": {"type": "String"}, "bill": {"type": "String"}}},
   "repairOtherCustomerYes": "Yes, add it",
-  "handOverReadyFirst": "Mark it Ready first, with its price"
+  "handOverReadyFirst": "Mark it Ready first, with its price",
+  "othersFine": "The rest are fine",
+  "splitAllPaid": "Total {amount}. Nothing left to pay the seller.",
+  "@splitAllPaid": {"placeholders": {"amount": {"type": "String"}}},
+  "newCustomerNote": "Saved in Customers too",
+  "sellerMoreHint": "Another number, address",
+  "lockMayStayEmpty": "It can stay empty if the seller does not say",
+  "codeNotTyped": "Not typed yet",
+  "idDetailsFix": "Fix a wrong letter here"
 }

@@ -3767,5 +3767,12 @@
   "cashSourceWalletIn": "वॉलेट में जमा",
   "repairOtherCustomer": "यह मरम्मत {owner} की है। {bill} के बिल पर डालें?",
   "repairOtherCustomerYes": "हाँ, जोड़ें",
-  "handOverReadyFirst": "पहले कीमत के साथ तैयार करें"
+  "handOverReadyFirst": "पहले कीमत के साथ तैयार करें",
+  "othersFine": "बाकी सब ठीक है",
+  "splitAllPaid": "कुल {amount}। बेचने वाले को कुछ देना बाकी नहीं।",
+  "newCustomerNote": "ग्राहकों में भी सेव होगा",
+  "sellerMoreHint": "दूसरा नंबर, पता",
+  "lockMayStayEmpty": "बेचने वाला न बताए तो खाली छोड़ सकते हैं",
+  "codeNotTyped": "अभी नहीं लिखा",
+  "idDetailsFix": "गलत अक्षर यहाँ ठीक करें"
 }
