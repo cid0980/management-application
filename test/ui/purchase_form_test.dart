@@ -849,7 +849,7 @@ void main() {
       expect(find.widgetWithText(ListTile, 'Auto fare'), findsNothing);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(
         [
           for (final c in store.devices.single.otherCosts)
@@ -873,7 +873,7 @@ void main() {
       // Said while it is typed, and nothing was refused yet.
       expect(shake().wrong, isTrue);
       expect(shake().tries, 0);
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       expect(store.devices, isEmpty);
       expect(shake().wrong, isTrue);
       expect(shake().tries, 1);
@@ -907,7 +907,7 @@ void main() {
             .text,
         '1,25,000',
       );
-      await tapText(tester, 'Save');
+      await saveOnly(tester);
       final saved = store.devices.single;
       expect(saved.askingPrice, 125000);
       expect(saved.purchasePrice, 6000);

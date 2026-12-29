@@ -479,7 +479,7 @@ GoRouter buildRouter(AuthState auth) {
               const SizedBox(height: 16),
               FilledButton.icon(
                 key: const Key('not-found-home'),
-                onPressed: () => context.go('/'),
+                onPressed: () => context.go('/dashboard'),
                 icon: const Icon(SolarIconsOutline.home),
                 label: Text(context.l10n.goToHome),
               ),
