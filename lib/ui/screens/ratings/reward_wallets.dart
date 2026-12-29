@@ -133,7 +133,11 @@ class RewardData {
         try {
           await get(id);
         } catch (_) {
-          // No internet: its rating counts for nobody until it is read.
+          // No internet: its rating counts for nobody until it is read, so
+          // it is asked for again at the next build, not only after the
+          // app is opened again (R-135). A job that is not there (null)
+          // stays asked: asking again would find nothing either.
+          asked.remove(id);
         }
       }
     });
