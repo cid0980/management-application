@@ -10,6 +10,7 @@ import '../../domain/products/product.dart';
 import '../../domain/products/product_list.dart';
 import '../../l10n/l10n.dart';
 import 'contact_buttons.dart';
+import 'shop_ui.dart' show FieldLabel;
 import 'input_rules.dart';
 import 'input_sheet.dart';
 
@@ -118,6 +119,8 @@ class _NumberSheetState extends State<_NumberSheet> {
       content: CountAbove(
         box: _c,
         most: kPhoneDigits,
+        help: l10n.supplierPhoneHelp,
+        name: l10n.supplierPhoneLabel,
         child: TextField(
           key: const Key('supplier-number'),
           controller: _c,
@@ -127,8 +130,7 @@ class _NumberSheetState extends State<_NumberSheet> {
           maxLength: kPhoneDigits,
           buildCounter: noCounter,
           decoration: InputDecoration(
-            labelText: l10n.supplierPhoneLabel,
-            helperText: l10n.supplierPhoneHelp,
+            label: FieldLabel(l10n.supplierPhoneLabel),
             errorText: _error,
           ),
           onChanged: (_) => setState(() => _error = null),

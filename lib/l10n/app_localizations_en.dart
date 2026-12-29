@@ -742,7 +742,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howTheShopFindsThem => 'How the shop finds them again';
 
   @override
-  String get nameOptionalHelp => 'Optional — a number on its own is a customer';
+  String get nameOptionalHelp =>
+      'Can stay empty: a number on its own is a customer.';
 
   @override
   String savedNamed(String what) {
@@ -1683,9 +1684,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The point of recording this is ringing them back';
 
   @override
-  String get nameOptionalEnough => 'Optional — a number on its own is enough';
-
-  @override
   String get inTheirWordsHelp =>
       'In their words where you can — this is what makes the record worth keeping';
 
@@ -2040,7 +2038,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goesOnEveryBill => 'Goes on every bill and job card';
 
   @override
-  String get gstinOptional => 'Optional. Printed on bills if you have one';
+  String get gstinOptional =>
+      'Printed on bills if you have one. Can stay empty.';
 
   @override
   String get createTheShop => 'Create the shop';
@@ -4281,7 +4280,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rateHowDidWeDo => 'How did we do?';
 
   @override
-  String get rateCommentHint => 'Anything to add? (optional)';
+  String get rateCommentHint => 'Anything to add?';
 
   @override
   String get rateSend => 'Send rating';
@@ -5809,9 +5808,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoLoadFailed =>
       'This photo could not be loaded. Check the internet and try again.';
-
-  @override
-  String get addressOptionalHelp => 'Optional. Kept on the customer\'s page.';
 
   @override
   String get sendToRepairTitle => 'Send to repair';
@@ -7728,7 +7724,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Leave empty if nothing was paid yet — the rest stays owed until you pay it';
 
   @override
-  String get purchaseInvoice => 'Bill number (optional)';
+  String get purchaseInvoice => 'Bill number';
 
   @override
   String get purchaseNeedSupplier => 'Pick the supplier';
@@ -7743,7 +7739,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeOwedSuppliers => 'Owed to suppliers';
 
   @override
-  String get receiveCostTitle => 'What this delivery cost (optional)';
+  String get receiveCostTitle => 'What this delivery cost';
 
   @override
   String get receiveCostHelp => 'Adds it to what you owe the supplier';
@@ -8369,7 +8365,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set each staff member\'s pay on their attendance page.';
 
   @override
-  String get salOvertimeRate => 'Overtime pay per hour (optional)';
+  String get salOvertimeRate => 'Overtime pay per hour';
 
   @override
   String get salOvertimeHelp =>
@@ -9748,7 +9744,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payHoursOptional =>
-      'Optional. Leave the pay empty to set it later from their attendance page.';
+      'Leave the pay empty to set it later from their attendance page.';
 
   @override
   String get payType => 'Pay type';

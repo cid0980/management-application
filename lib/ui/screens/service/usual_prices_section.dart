@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/shop_ui.dart';
+import '../../widgets/field_help.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
@@ -208,20 +210,23 @@ class _PriceSheetState extends State<_PriceSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            key: const Key('usual-price-problem'),
-            controller: _problem,
-            autofocus: widget.problem == null,
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l10n.usualPriceProblem,
-              helperText: l10n.usualPriceProblemHint,
-              errorText: _problemError,
+          HelpAbove(
+            title: l10n.usualPriceProblem,
+            body: l10n.usualPriceProblemHint,
+            child: TextField(
+              key: const Key('usual-price-problem'),
+              controller: _problem,
+              autofocus: widget.problem == null,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.usualPriceProblem),
+                errorText: _problemError,
+              ),
+              onChanged: (_) {
+                if (_problemError != null) setState(() => _problemError = null);
+              },
             ),
-            onChanged: (_) {
-              if (_problemError != null) setState(() => _problemError = null);
-            },
           ),
           if (widget.suggestions.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -267,9 +272,9 @@ class _PriceSheetState extends State<_PriceSheet> {
         if (widget.problem != null)
           TextButton(
             key: const Key('usual-price-remove'),
-            onPressed: () => Navigator.of(
-              context,
-            ).pop((problem: widget.problem!, price: null)),
+            onPressed: () =>
+                Navigator.of(context)
+                    .pop((problem: widget.problem!, price: null)),
             child: Text(l10n.remove),
           ),
         FilledButton(

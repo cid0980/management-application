@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/field_help.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
@@ -133,7 +134,11 @@ class RatingButton extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(SolarIconsOutline.smartphone),
                 title: Text(l10n.rateHereTitle),
-                subtitle: Text(l10n.rateHereHelp),
+                trailing: HelpButton(
+                  title: l10n.rateHereTitle,
+                  body: l10n.rateHereHelp,
+                  size: 18,
+                ),
                 onTap: () => Navigator.of(sheet).pop(true),
               ),
               ListTile(
@@ -141,7 +146,11 @@ class RatingButton extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(SolarIconsOutline.chatRoundDots),
                 title: Text(l10n.rateLinkTitle),
-                subtitle: Text(l10n.rateLinkHelp),
+                trailing: HelpButton(
+                  title: l10n.rateLinkTitle,
+                  body: l10n.rateLinkHelp,
+                  size: 18,
+                ),
                 onTap: () => Navigator.of(sheet).pop(false),
               ),
             ],

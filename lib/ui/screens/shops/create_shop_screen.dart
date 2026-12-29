@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/field_help.dart';
 import '../../widgets/typed_count.dart';
 
 import '../../widgets/plain_notes.dart';
@@ -162,20 +163,23 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 24),
-              TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('shop-name'),
-                controller: _name,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  label: FieldLabel(context.l10n.shopName, required: true),
-                  helperText: context.l10n.goesOnEveryBill,
-                  errorText: _fieldErrors['name'],
+              HelpAbove(
+                title: context.l10n.shopName,
+                body: context.l10n.goesOnEveryBill,
+                child: TextField(
+                  textInputAction: TextInputAction.next,
+                  key: const Key('shop-name'),
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    label: FieldLabel(context.l10n.shopName, required: true),
+                    errorText: _fieldErrors['name'],
+                  ),
+                  onChanged: (_) => setState(() {
+                    _error = null;
+                    _fieldErrors = const {};
+                  }),
                 ),
-                onChanged: (_) => setState(() {
-                  _error = null;
-                  _fieldErrors = const {};
-                }),
               ),
               const SizedBox(height: 12),
               CountAbove(
@@ -203,17 +207,20 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
               const SizedBox(height: 12),
               AddressFields(controller: _address, keyPrefix: 'shop-address'),
               const SizedBox(height: 12),
-              TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('shop-gstin'),
-                controller: _gstin,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  labelText: context.l10n.shopGstin,
-                  helperText: context.l10n.gstinOptional,
-                  errorText: _fieldErrors['gstin'],
+              HelpAbove(
+                title: context.l10n.shopGstin,
+                body: context.l10n.gstinOptional,
+                child: TextField(
+                  textInputAction: TextInputAction.next,
+                  key: const Key('shop-gstin'),
+                  controller: _gstin,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    label: FieldLabel(context.l10n.shopGstin),
+                    errorText: _fieldErrors['gstin'],
+                  ),
+                  onChanged: (_) => setState(() {}),
                 ),
-                onChanged: (_) => setState(() {}),
               ),
 
               const SizedBox(height: 24),

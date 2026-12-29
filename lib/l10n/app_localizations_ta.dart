@@ -717,7 +717,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get nameOptionalHelp =>
-      'விருப்பம் — எண் மட்டுமே இருந்தாலும் வாடிக்கையாளர் தான்';
+      'காலியாக விடலாம்: எண் மட்டுமே இருந்தாலும் வாடிக்கையாளர் தான்.';
 
   @override
   String savedNamed(String what) {
@@ -1644,9 +1644,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'இதைப் பதிவு செய்வதன் நோக்கமே திரும்ப அழைப்பதுதான்';
 
   @override
-  String get nameOptionalEnough => 'விருப்பம் — எண் மட்டுமே போதும்';
-
-  @override
   String get inTheirWordsHelp =>
       'முடிந்தவரை அவர்கள் சொன்னபடியே — அதுதான் இந்தப் பதிவை பயனுள்ளதாக்கும்';
 
@@ -1996,7 +1993,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get goesOnEveryBill => 'ஒவ்வொரு பில்லிலும் ஜாப் கார்டிலும் வரும்';
 
   @override
-  String get gstinOptional => 'விருப்பம் — இருந்தால் பில்லில் அச்சிடப்படும்';
+  String get gstinOptional =>
+      'இருந்தால் பில்லில் அச்சிடப்படும். காலியாக விடலாம்.';
 
   @override
   String get createTheShop => 'கடையை உருவாக்கு';
@@ -4233,7 +4231,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get rateHowDidWeDo => 'நாங்கள் எப்படிச் செய்தோம்?';
 
   @override
-  String get rateCommentHint => 'ஏதாவது சொல்ல வேண்டுமா? (விருப்பம்)';
+  String get rateCommentHint => 'ஏதாவது சொல்ல வேண்டுமா?';
 
   @override
   String get rateSend => 'மதிப்பீட்டை அனுப்பு';
@@ -5735,10 +5733,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get photoLoadFailed =>
       'இந்தப் படத்தைத் திறக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.';
-
-  @override
-  String get addressOptionalHelp =>
-      'விருப்பம். வாடிக்கையாளர் பக்கத்தில் இருக்கும்.';
 
   @override
   String get sendToRepairTitle => 'பழுதுக்கு அனுப்பு';
@@ -7659,7 +7653,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'இன்னும் செலுத்தவில்லை என்றால் காலியாக விடவும் — மீதம் செலுத்தும் வரை நிலுவையில் இருக்கும்';
 
   @override
-  String get purchaseInvoice => 'பில் / இன்வாய்ஸ் எண் (விருப்பம்)';
+  String get purchaseInvoice => 'பில் / இன்வாய்ஸ் எண்';
 
   @override
   String get purchaseNeedSupplier => 'சப்ளையரைத் தேர்ந்தெடுக்கவும்';
@@ -7674,7 +7668,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get homeOwedSuppliers => 'சப்ளையர்களுக்கு தர வேண்டியது';
 
   @override
-  String get receiveCostTitle => 'இந்த சரக்கின் விலை (விருப்பம்)';
+  String get receiveCostTitle => 'இந்த சரக்கின் விலை';
 
   @override
   String get receiveCostHelp => 'சப்ளையருக்குத் தர வேண்டியதில் சேர்க்கப்படும்';
@@ -8306,8 +8300,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'ஒவ்வொரு ஊழியரின் சம்பளத்தையும் அவர்களின் வருகைப் பக்கத்தில் அமையுங்கள்.';
 
   @override
-  String get salOvertimeRate =>
-      'கூடுதல் நேரத்திற்கு ஒரு மணிக்கான சம்பளம் (விருப்பம்)';
+  String get salOvertimeRate => 'கூடுதல் நேரத்திற்கு ஒரு மணிக்கான சம்பளம்';
 
   @override
   String get salOvertimeHelp =>
@@ -9675,7 +9668,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get payHoursOptional =>
-      'விருப்பத்தேர்வு. சம்பளத்தைக் காலியாக விட்டால், பின்னர் அவர்களின் வருகைப் பக்கத்தில் அமைக்கலாம்.';
+      'சம்பளத்தைக் காலியாக விட்டால், பின்னர் அவர்களின் வருகைப் பக்கத்தில் அமைக்கலாம்.';
 
   @override
   String get payType => 'சம்பள வகை';

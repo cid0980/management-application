@@ -686,7 +686,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get howTheShopFindsThem => 'दुकान उन्हें फिर कैसे ढूँढेगी';
 
   @override
-  String get nameOptionalHelp => 'वैकल्पिक — सिर्फ़ नंबर भी ग्राहक है';
+  String get nameOptionalHelp =>
+      'ख़ाली छोड़ सकते हैं: सिर्फ़ नंबर भी ग्राहक है।';
 
   @override
   String savedNamed(String what) {
@@ -1599,9 +1600,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pointIsRingingBack => 'इसे दर्ज करने का मतलब ही वापस कॉल करना है';
 
   @override
-  String get nameOptionalEnough => 'वैकल्पिक — सिर्फ़ नंबर काफ़ी है';
-
-  @override
   String get inTheirWordsHelp =>
       'जितना हो सके उन्हीं के शब्दों में — इसी से रिकॉर्ड काम का बनता है';
 
@@ -1949,7 +1947,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get goesOnEveryBill => 'हर बिल और जॉब कार्ड पर आएगा';
 
   @override
-  String get gstinOptional => 'वैकल्पिक — हो तो बिल पर छपेगा';
+  String get gstinOptional => 'हो तो बिल पर छपेगा। ख़ाली छोड़ सकते हैं।';
 
   @override
   String get createTheShop => 'दुकान बनाएँ';
@@ -4145,7 +4143,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rateHowDidWeDo => 'हमारा काम कैसा रहा?';
 
   @override
-  String get rateCommentHint => 'कुछ और कहना है? (वैकल्पिक)';
+  String get rateCommentHint => 'कुछ और कहना है?';
 
   @override
   String get rateSend => 'रेटिंग भेजें';
@@ -5626,9 +5624,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get photoLoadFailed =>
       'यह फ़ोटो नहीं खुल सकी। इंटरनेट देखें और फिर से कोशिश करें।';
-
-  @override
-  String get addressOptionalHelp => 'वैकल्पिक। ग्राहक के पेज पर रहेगा।';
 
   @override
   String get sendToRepairTitle => 'रिपेयर में भेजें';
@@ -7533,7 +7528,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'अभी कुछ नहीं चुकाया तो ख़ाली छोड़ें — बाक़ी तब तक बकाया रहेगा';
 
   @override
-  String get purchaseInvoice => 'बिल / इनवॉइस नंबर (वैकल्पिक)';
+  String get purchaseInvoice => 'बिल / इनवॉइस नंबर';
 
   @override
   String get purchaseNeedSupplier => 'सप्लायर चुनें';
@@ -7548,7 +7543,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeOwedSuppliers => 'सप्लायरों का बकाया';
 
   @override
-  String get receiveCostTitle => 'इस माल की लागत (वैकल्पिक)';
+  String get receiveCostTitle => 'इस माल की लागत';
 
   @override
   String get receiveCostHelp => 'सप्लायर के बकाया में जुड़ेगा';
@@ -8171,7 +8166,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'हर स्टाफ़ का वेतन उनके हाज़िरी पेज पर तय करें।';
 
   @override
-  String get salOvertimeRate => 'ओवरटाइम का प्रति घंटा वेतन (ज़रूरी नहीं)';
+  String get salOvertimeRate => 'ओवरटाइम का प्रति घंटा वेतन';
 
   @override
   String get salOvertimeHelp =>
@@ -9524,7 +9519,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get payHoursOptional =>
-      'ज़रूरी नहीं। वेतन खाली छोड़ें तो बाद में उनके हाज़िरी पेज से भर सकते हैं।';
+      'वेतन ख़ाली छोड़ें तो बाद में उनके हाज़िरी पेज से भर सकते हैं।';
 
   @override
   String get payType => 'वेतन का प्रकार';

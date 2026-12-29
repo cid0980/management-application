@@ -2017,8 +2017,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 'IMEI',
                 errors,
                 keyboard: TextInputType.number,
-                // Short label, the advice under the box (#21).
-                help: context.l10n.imeiOffPhoneHint,
+                about: context.l10n.imeiOffPhoneHint,
                 // The phone is in the hand. If it switches on, *#06# puts the
                 // IMEI barcode on its own screen.
                 suffix: ImeiScanButton(
@@ -3025,59 +3024,57 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       padding: const EdgeInsets.only(bottom: 10),
       child: _withLaptop(
         key,
-        _aboutOver(
-          label,
-          about,
-          CountAbove(
-            box: _c[key]!,
-            most: maxDigitsFor(key),
-            child: NextWhenFull(
-              digits: maxDigitsFor(key),
-              controller: _c[key]!,
-              child: TextField(
-                textInputAction: lines == 1
-                    ? TextInputAction.next
-                    : TextInputAction.newline,
-                key: Key('service-$key'),
-                controller: _c[key],
-                focusNode: focus,
-                keyboardType: keyboardFor(key) ?? keyboard,
-                textCapitalization: capitalizationFor(key),
-                maxLines: lines,
-                // The app-wide typing rule for this kind of box (input_rules.dart).
-                inputFormatters: inputRuleFor(key),
-                maxLength: maxDigitsFor(key),
-                buildCounter: noCounter,
-                // Money is written big, as in Buy phone (board A, owner
-                // 2026-12-22).
-                style: money
-                    ? Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800)
-                    : null,
-                decoration: InputDecoration(
-                  label: FieldLabel(
-                    label,
-                    required: required,
-                    mark: _measured(key)
-                        ? MeasuredMark(narrow: key == 'ram' || key == 'storage')
-                        : null,
-                  ),
-                  floatingLabelBehavior: money
-                      ? FloatingLabelBehavior.always
+        CountAbove(
+          box: _c[key]!,
+          most: maxDigitsFor(key),
+          help: about,
+          name: label,
+          child: NextWhenFull(
+            digits: maxDigitsFor(key),
+            controller: _c[key]!,
+            child: TextField(
+              textInputAction: lines == 1
+                  ? TextInputAction.next
+                  : TextInputAction.newline,
+              key: Key('service-$key'),
+              controller: _c[key],
+              focusNode: focus,
+              keyboardType: keyboardFor(key) ?? keyboard,
+              textCapitalization: capitalizationFor(key),
+              maxLines: lines,
+              // The app-wide typing rule for this kind of box (input_rules.dart).
+              inputFormatters: inputRuleFor(key),
+              maxLength: maxDigitsFor(key),
+              buildCounter: noCounter,
+              // Money is written big, as in Buy phone (board A, owner
+              // 2026-12-22).
+              style: money
+                  ? Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w800)
+                  : null,
+              decoration: InputDecoration(
+                label: FieldLabel(
+                  label,
+                  required: required,
+                  mark: _measured(key)
+                      ? MeasuredMark(narrow: key == 'ram' || key == 'storage')
                       : null,
-                  // The ₹ in front says "money" before the name is read.
-                  prefixText: money ? '₹ ' : null,
-                  // A search over the chips under it (the boards, 2026-12-08).
-                  hintText: search,
-                  prefixIcon: boxIcon(
-                    search == null
-                        ? null
-                        : const Icon(SolarIconsOutline.magnifier, size: 20),
-                  ),
-                  errorText: errors[key],
-                  helperText: help,
-                  suffixIcon: boxIcon(suffix),
                 ),
+                floatingLabelBehavior: money
+                    ? FloatingLabelBehavior.always
+                    : null,
+                // The ₹ in front says "money" before the name is read.
+                prefixText: money ? '₹ ' : null,
+                // A search over the chips under it (the boards, 2026-12-08).
+                hintText: search,
+                prefixIcon: boxIcon(
+                  search == null
+                      ? null
+                      : const Icon(SolarIconsOutline.magnifier, size: 20),
+                ),
+                errorText: errors[key],
+                helperText: help,
+                suffixIcon: boxIcon(suffix),
               ),
             ),
           ),
@@ -3085,10 +3082,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       ),
     ),
   );
-
-  /// The ⓘ on the name line, as in Buy phone (board A, owner 2026-12-22).
-  Widget _aboutOver(String label, String? about, Widget box) =>
-      about == null ? box : HelpAbove(title: label, body: about, child: box);
 
   /// The box, and under it what the laptop read when that is something else.
   Widget _withLaptop(String key, Widget box) {

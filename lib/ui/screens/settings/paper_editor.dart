@@ -113,9 +113,8 @@ class PaperWords {
   static List<String>? termsFrom(String text, List<String> standard) {
     final lines = PrintDetails.linesOf(text);
     if (lines.length == standard.length &&
-        [
-          for (var i = 0; i < lines.length; i++) lines[i] == standard[i],
-        ].every((same) => same)) {
+        [for (var i = 0; i < lines.length; i++) lines[i] == standard[i]]
+            .every((same) => same)) {
       return null;
     }
     return lines;
@@ -471,7 +470,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
       context: context,
       builder: (sheet) => InputSheet(
         title: Text(l10n.printLogoTitle),
-        subtitle: l10n.printLogoHint,
+        help: l10n.printLogoHint,
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -563,37 +562,37 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
         // message comes up above it.
         bottomNavigationBar: _footer(l10n),
         body: ListView(
-                key: const Key('ppr-scroll'),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                children: [
-                  Text(
-                    kind == PaperKind.payslip
-                        ? '${l10n.pprSharedOnly}. ${l10n.pprTapHint}'
-                        : l10n.pprTapHint,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  _paper(l10n),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.printEnglishNote,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  WideButton(
-                    key: const Key('ppr-real-print'),
-                    onPressed: _seeRealPrint,
-                    icon: SolarIconsOutline.printer,
-                    label: l10n.pprSeeRealPrint,
-                  ),
-                ],
+          key: const Key('ppr-scroll'),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            Text(
+              kind == PaperKind.payslip
+                  ? '${l10n.pprSharedOnly}. ${l10n.pprTapHint}'
+                  : l10n.pprTapHint,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppTheme.textSecondary,
               ),
+            ),
+            const SizedBox(height: 10),
+            _paper(l10n),
+            const SizedBox(height: 12),
+            Text(
+              l10n.printEnglishNote,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            WideButton(
+              key: const Key('ppr-real-print'),
+              onPressed: _seeRealPrint,
+              icon: SolarIconsOutline.printer,
+              label: l10n.pprSeeRealPrint,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -858,11 +857,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
   List<Widget> _body(AppLocalizations l10n) {
     switch (kind) {
       case PaperKind.shared:
-        return [
-          _Filled(l10n.pprFilledIn),
-          const SizedBox(height: 8),
-          _bars(6),
-        ];
+        return [_Filled(l10n.pprFilledIn), const SizedBox(height: 8), _bars(6)];
       case PaperKind.bill:
         return [
           const _Small('Invoice No: INV-0001      Date: 22/12/2026'),
@@ -887,7 +882,10 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
             ),
           ),
           const SizedBox(height: 10),
-          const _Signatures(left: "Customer's Signature", right: 'Authorised Signature'),
+          const _Signatures(
+            left: "Customer's Signature",
+            right: 'Authorised Signature',
+          ),
           const SizedBox(height: 6),
           _footerSpot(),
         ];
@@ -902,7 +900,10 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _panel('CUSTOMER', [_Filled(l10n.pprFilledIn), _bars(2)]),
+                child: _panel('CUSTOMER', [
+                  _Filled(l10n.pprFilledIn),
+                  _bars(2),
+                ]),
               ),
               const SizedBox(width: 6),
               Expanded(child: _panel('DEVICE', [_bars(3)])),
@@ -957,8 +958,10 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
             child: _Terms(
               title: 'WARRANTY TERMS & CONDITIONS',
               lines: [
-                if (_words.warranty.trim().isNotEmpty) _words.warranty.trim()
-                else kStandardRepairWarranty,
+                if (_words.warranty.trim().isNotEmpty)
+                  _words.warranty.trim()
+                else
+                  kStandardRepairWarranty,
               ],
               empty: l10n.pprNothingPrinted,
             ),
@@ -1353,22 +1356,22 @@ class _TextSheetState extends State<_TextSheet> {
                     label: l10n.printUseStandard,
                   ),
             child: TextField(
-            key: Key('print-${widget.id}'),
-            controller: _c,
-            autofocus: true,
-            minLines: widget.many ? 4 : 1,
-            maxLines: widget.many ? 10 : 1,
-            keyboardType: widget.many
-                ? TextInputType.multiline
-                : TextInputType.text,
-            textInputAction: widget.many
-                ? TextInputAction.newline
-                : TextInputAction.done,
-            onSubmitted: widget.many
-                ? null
-                : (_) => Navigator.of(context).pop(_c.text),
-            decoration: InputDecoration(hintText: widget.hint),
-          ),
+              key: Key('print-${widget.id}'),
+              controller: _c,
+              autofocus: true,
+              minLines: widget.many ? 4 : 1,
+              maxLines: widget.many ? 10 : 1,
+              keyboardType: widget.many
+                  ? TextInputType.multiline
+                  : TextInputType.text,
+              textInputAction: widget.many
+                  ? TextInputAction.newline
+                  : TextInputAction.done,
+              onSubmitted: widget.many
+                  ? null
+                  : (_) => Navigator.of(context).pop(_c.text),
+              decoration: InputDecoration(hintText: widget.hint),
+            ),
           ),
         ],
       ),

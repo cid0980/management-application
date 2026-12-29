@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/field_help.dart';
 import '../../widgets/typed_count.dart';
 
 import 'package:provider/provider.dart';
@@ -311,6 +312,8 @@ class _FillSheetState extends State<_FillSheet> {
             CountAbove(
               box: _imei,
               most: maxDigitsFor('imei'),
+              help: l10n.imeiOffPhoneHint,
+              name: 'IMEI',
               child: TextField(
                 key: const Key('fill-imei'),
                 controller: _imei,
@@ -319,8 +322,7 @@ class _FillSheetState extends State<_FillSheet> {
                 maxLength: maxDigitsFor('imei'),
                 buildCounter: noCounter,
                 decoration: InputDecoration(
-                  labelText: 'IMEI',
-                  helperText: l10n.imeiOffPhoneHint,
+                  label: const FieldLabel('IMEI'),
                   errorText: _errors['imei'],
                   suffixIcon: ImeiScanButton(
                     hint: l10n.imeiScanPointPhone,
@@ -548,17 +550,19 @@ class _FaultSheetState extends State<_FaultSheet> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
-          TextField(
-            key: const Key('fault-price'),
-            controller: _price,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              labelText: l10n.repNewPrice,
-              helperText: l10n.repPriceWaits,
-              helperMaxLines: 3,
-              hintText: '${billCharge(widget.order)}',
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+          HelpAbove(
+            title: l10n.repNewPrice,
+            body: l10n.repPriceWaits,
+            child: TextField(
+              key: const Key('fault-price'),
+              controller: _price,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.repNewPrice),
+                hintText: '${billCharge(widget.order)}',
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              ),
             ),
           ),
         ],

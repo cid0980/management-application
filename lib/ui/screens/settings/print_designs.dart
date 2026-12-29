@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/field_help.dart';
 import '../../theme/green_white.dart';
 
 import 'package:printing/printing.dart';
@@ -417,13 +418,12 @@ class _PaperDesignerState extends State<_PaperDesigner> {
               Row(children: [card(0), card(1)]),
               Row(children: [card(2), card(3)]),
               const SizedBox(height: 16),
-              Text(
-                l10n.designChange,
+              HelpTitle(
+                text: l10n.designChange,
                 style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Text(
-                l10n.designThisPhone,
-                style: Theme.of(context).textTheme.bodySmall,
+                help: l10n.designThisPhone,
+                size: 18,
+                beside: true,
               ),
               const SizedBox(height: 12),
               Text(l10n.designColour),

@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -158,7 +159,7 @@ class CollectAllSheet extends StatelessWidget {
     return MoneySheet(
       name: 'collect-all',
       title: l10n.collectFromCustomer,
-      subtitle: l10n.billsCollectOldestFirst,
+      help: l10n.billsCollectOldestFirst,
       owed: owed,
       amountLabel: l10n.amount,
       amountHelper: l10n.owedPartPaymentsFine(formatIndianNumber(owed)),

@@ -1,4 +1,6 @@
+import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -9,7 +11,6 @@ import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../l10n/l10n.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/pay_row.dart';
 import '../../widgets/page_buttons.dart';
@@ -36,7 +37,11 @@ List<Sale> financeToReceive(Iterable<Sale> sales) =>
 /// number and how long it has waited. Received marks the money as come in,
 /// after one question; only an admin can.
 class FinanceToReceiveCard extends StatelessWidget {
-  const FinanceToReceiveCard({super.key, required this.sales, required this.now});
+  const FinanceToReceiveCard({
+    super.key,
+    required this.sales,
+    required this.now,
+  });
 
   final List<Sale> sales;
   final DateTime now;
@@ -78,17 +83,14 @@ class FinanceToReceiveCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.financeToReceiveTitle(rupees(total)),
+            HelpTitle(
+              text: l10n.financeToReceiveTitle(rupees(total)),
               style: theme.textTheme.titleSmall,
+              help: l10n.financeToReceiveHint,
+              size: 18,
+              beside: true,
             ),
             const SizedBox(height: 2),
-            Text(
-              l10n.financeToReceiveHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
-            ),
             for (final s in sales) ...[
               const Divider(height: 18),
               Row(
@@ -176,6 +178,7 @@ class _ReceivedSheetState extends State<_ReceivedSheet> {
     // first read it in dispose, when the settings can no longer be looked up.
     _pay = PayChoice.usualHere(context);
   }
+
   String? _error;
 
   @override

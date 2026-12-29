@@ -1,7 +1,10 @@
 import '../../../domain/shops/permissions.dart';
+
 import 'package:solar_icons/solar_icons.dart';
+
 import '../../widgets/pay_fields.dart';
 import '../../widgets/pay_row.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../widgets/remove_record.dart';
@@ -287,19 +290,21 @@ class CustomerDetailScreen extends StatelessWidget {
             ),
           ),
           if (canDo(context, Perm.wallet))
-          MoreAction(
-            key: 'wallet-add',
-            icon: SolarIconsOutline.card,
-            label: context.l10n.addCredit,
-            onTap: () => _Wallet.move(context, customer, WalletMoveKind.credit),
-          ),
+            MoreAction(
+              key: 'wallet-add',
+              icon: SolarIconsOutline.card,
+              label: context.l10n.addCredit,
+              onTap: () =>
+                  _Wallet.move(context, customer, WalletMoveKind.credit),
+            ),
           if (canDo(context, Perm.wallet))
-          MoreAction(
-            key: 'wallet-spend',
-            icon: SolarIconsOutline.wallet,
-            label: context.l10n.spend,
-            onTap: () => _Wallet.move(context, customer, WalletMoveKind.debit),
-          ),
+            MoreAction(
+              key: 'wallet-spend',
+              icon: SolarIconsOutline.wallet,
+              label: context.l10n.spend,
+              onTap: () =>
+                  _Wallet.move(context, customer, WalletMoveKind.debit),
+            ),
           MoreAction(
             key: 'customer-edit',
             icon: SolarIconsOutline.pen,
@@ -605,13 +610,12 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
     super.dispose();
   }
 
-  bool get _typed =>
-      [
-        _amount,
-        _reason,
-        _pay.cash,
-        _pay.upi,
-      ].any((c) => c.text.trim().isNotEmpty);
+  bool get _typed => [
+    _amount,
+    _reason,
+    _pay.cash,
+    _pay.upi,
+  ].any((c) => c.text.trim().isNotEmpty);
 
   @override
   Widget build(BuildContext context) =>
@@ -635,32 +639,31 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
           // instead.
           if (!(_credit && _pay.isSplit))
             AmountWithAll(
-            amount: widget.kind == WalletMoveKind.debit ? widget.balance : 0,
-            controller: _amount,
-            allKey: const Key('wallet-amount-all'),
-            onFilled: () => setState(() => _amountError = null),
-            field: TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('wallet-amount'),
-              inputFormatters: moneyInput(),
+              amount: widget.kind == WalletMoveKind.debit ? widget.balance : 0,
               controller: _amount,
-              keyboardType: moneyKeyboard,
-              decoration: InputDecoration(
-                labelText: context.l10n.amount,
-                errorText: _amountError,
+              allKey: const Key('wallet-amount-all'),
+              onFilled: () => setState(() => _amountError = null),
+              field: TextField(
+                textInputAction: TextInputAction.next,
+                key: const Key('wallet-amount'),
+                inputFormatters: moneyInput(),
+                controller: _amount,
+                keyboardType: moneyKeyboard,
+                decoration: InputDecoration(
+                  labelText: context.l10n.amount,
+                  errorText: _amountError,
+                ),
+                onChanged: (_) => setState(() => _amountError = null),
               ),
-              onChanged: (_) => setState(() => _amountError = null),
             ),
-          ),
           TextField(
             textInputAction: TextInputAction.next,
             key: const Key('wallet-reason'),
             controller: _reason,
             decoration: InputDecoration(
-              labelText: context.l10n.whatItIsFor,
+              label: FieldLabel(context.l10n.whatItIsFor, required: true),
               // An unexplained line in a wallet history is how an argument at
               // the counter becomes unwinnable.
-              helperText: context.l10n.required,
               errorText: _reasonError,
             ),
             onChanged: (_) => setState(() => _reasonError = null),
@@ -758,10 +761,7 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
               amount: amount,
               reason: _reason.text.trim(),
               paidIn:
-                  _credit &&
-                      how != null &&
-                      how != 'free' &&
-                      how != kSplitWay
+                  _credit && how != null && how != 'free' && how != kSplitWay
                   ? how
                   : '',
             );
@@ -991,9 +991,8 @@ class _ShopOwes extends StatelessWidget {
               name.isEmpty
                   ? l10n.shopStillOwesThem(rupees(owed))
                   : l10n.shopStillOwes(name, rupees(owed)),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/field_help.dart' as tips;
 import '../../widgets/rise_in.dart';
 import '../../../data/firestore_errors.dart';
 
@@ -617,14 +618,22 @@ Future<void> _export(
           key: const Key('export-save'),
           leading: const Icon(SolarIconsOutline.downloadMinimalistic),
           title: Text(l10n.exportSaveToPhone),
-          subtitle: Text(l10n.exportSaveToPhoneHelp),
+          trailing: tips.HelpButton(
+            title: l10n.exportSaveToPhone,
+            body: l10n.exportSaveToPhoneHelp,
+            size: 18,
+          ),
           onTap: () => Navigator.of(sheet).pop('save'),
         ),
         ListTile(
           key: const Key('export-send'),
           leading: const Icon(SolarIconsOutline.share),
           title: Text(l10n.printShare),
-          subtitle: Text(l10n.exportSendHelp),
+          trailing: tips.HelpButton(
+            title: l10n.printShare,
+            body: l10n.exportSendHelp,
+            size: 18,
+          ),
           onTap: () => Navigator.of(sheet).pop('send'),
         ),
       ],

@@ -16,6 +16,7 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../l10n/value_labels.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/field_help.dart';
 import '../../widgets/bar_safe_area.dart';
 import '../../widgets/busy_button.dart';
 import '../../widgets/checkup_scan.dart';
@@ -318,8 +319,7 @@ class _HandOverPageState extends State<HandOverPage>
     bool changedHere(String opened, String box) =>
         opened.trim().isEmpty || asAmount(box) != asAmount(opened);
     final rawChanged = !stock && changedHere(_openedRaw, _raw.text);
-    final outsideChanged =
-        !stock && changedHere(_openedOutside, _outside.text);
+    final outsideChanged = !stock && changedHere(_openedOutside, _outside.text);
     final byChanged = !stock && _outsideBy.trim() != _openedBy.trim();
     // Not less than the outside person was already paid, asked before
     // anything is written (as the Costs sheet does).
@@ -445,9 +445,7 @@ class _HandOverPageState extends State<HandOverPage>
           SnackBar(
             showCloseIcon: true,
             duration: const Duration(seconds: 10),
-            content: Text(
-              context.l10n.repairNotHandedBack(job.orderNumber),
-            ),
+            content: Text(context.l10n.repairNotHandedBack(job.orderNumber)),
           ),
         );
       closeThisPage(false);
@@ -540,90 +538,99 @@ class _HandOverPageState extends State<HandOverPage>
           ),
 
           if (!costs) ...[
-          step(
-            1,
-            l10n.handOverCheck,
-            trailing: Text(
-              l10n.checksTicked(ticked, entries.length),
-              key: const Key('handover-count'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: allTicked ? context.shopColors.good : null,
-                fontWeight: FontWeight.w700,
+            step(
+              1,
+              l10n.handOverCheck,
+              trailing: Text(
+                l10n.checksTicked(ticked, entries.length),
+                key: const Key('handover-count'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: allTicked ? context.shopColors.good : null,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-          if (entries.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: LinearProgressIndicator(
-                value: ticked / entries.length,
-                minHeight: 6,
-                borderRadius: BorderRadius.circular(3),
+            if (entries.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: LinearProgressIndicator(
+                  value: ticked / entries.length,
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(3),
+                ),
               ),
-            ),
-          if (entries.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            CheckupCard(
-              checkup: _checkup,
-              counts: _checkupCounts(entries),
-              onScan: () => _scanCheckup(order, entries),
-            ),
-          ],
-          if (entries.isNotEmpty)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: BoxAction(
-                key: const Key('handover-tick-all'),
-                // One press ticks every check that is still open; when all
-                // are ticked, the same press clears them again.
-                onPressed: () async {
-                  for (final e in entries) {
-                    final isTicked = order.checklist[e.key] == true;
-                    if (isTicked == allTicked) {
-                      await repo.setCheck(order.id, e.key, ticked: !allTicked);
+            if (entries.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              CheckupCard(
+                checkup: _checkup,
+                counts: _checkupCounts(entries),
+                onScan: () => _scanCheckup(order, entries),
+              ),
+            ],
+            if (entries.isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: BoxAction(
+                  key: const Key('handover-tick-all'),
+                  // One press ticks every check that is still open; when all
+                  // are ticked, the same press clears them again.
+                  onPressed: () async {
+                    for (final e in entries) {
+                      final isTicked = order.checklist[e.key] == true;
+                      if (isTicked == allTicked) {
+                        await repo.setCheck(
+                          order.id,
+                          e.key,
+                          ticked: !allTicked,
+                        );
+                      }
                     }
-                  }
-                },
-                label: allTicked ? l10n.importUntickAll : l10n.importTickAll,
+                  },
+                  label: allTicked ? l10n.importUntickAll : l10n.importTickAll,
+                ),
               ),
-            ),
-          const SizedBox(height: 6),
-          if (entries.isEmpty)
-            Text(l10n.noChecklistConfigured, style: theme.textTheme.bodySmall)
-          else
-            Card(
-              child: Column(
-                children: [
-                  for (final e in entries)
-                    _CheckRow(
-                      key: Key('handover-${e.key}'),
-                      label: shopValue(context, e.item),
-                      ticked: order.checklist[e.key] == true,
-                      missing: _showMissing && order.checklist[e.key] != true,
-                      finding: _finding(e),
-                      onChanged: (v) =>
-                          repo.setCheck(order.id, e.key, ticked: v),
-                    ),
-                ],
+            const SizedBox(height: 6),
+            if (entries.isEmpty)
+              Text(l10n.noChecklistConfigured, style: theme.textTheme.bodySmall)
+            else
+              Card(
+                child: Column(
+                  children: [
+                    for (final e in entries)
+                      _CheckRow(
+                        key: Key('handover-${e.key}'),
+                        label: shopValue(context, e.item),
+                        ticked: order.checklist[e.key] == true,
+                        missing: _showMissing && order.checklist[e.key] != true,
+                        finding: _finding(e),
+                        onChanged: (v) =>
+                            repo.setCheck(order.id, e.key, ticked: v),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          if (_showMissing && !allTicked)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
-              child: Text(
-                l10n.handOverChecksLeft(entries.length - ticked),
-                style: TextStyle(color: error, fontWeight: FontWeight.w600),
+            if (_showMissing && !allTicked)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                child: Text(
+                  l10n.handOverChecksLeft(entries.length - ticked),
+                  style: TextStyle(color: error, fontWeight: FontWeight.w600),
+                ),
               ),
-            ),
-
           ],
 
           // What the job cost the shop, its own step before the bill, for
           // everyone who hands a phone back; never the profit.
           if (costs) ...[
-            step(2, l10n.ledgerCosts),
-            Text(l10n.handOverCostsAll, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 10),
+            step(
+              2,
+              l10n.ledgerCosts,
+              trailing: HelpButton(
+                title: l10n.ledgerCosts,
+                body: l10n.handOverCostsAll,
+                size: 18,
+              ),
+            ),
             TextField(
               key: const Key('handover-raw'),
               controller: _raw,
@@ -882,4 +889,3 @@ class _CheckRow extends StatelessWidget {
     );
   }
 }
-

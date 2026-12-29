@@ -60,7 +60,6 @@ class CustomerPicker extends StatefulWidget {
     this.onCleared,
     this.errorText,
     this.required = true,
-    this.helper,
     this.hint,
     this.queryController,
   });
@@ -88,7 +87,6 @@ class CustomerPicker extends StatefulWidget {
 
   final String? errorText;
   final bool required;
-  final String? helper;
 
   @override
   State<CustomerPicker> createState() => _CustomerPickerState();
@@ -272,7 +270,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
               onChanged: (v) => setState(() => _letters = v),
             ),
             errorText: widget.errorText,
-            helperText: widget.helper,
           ),
         ),
       ],

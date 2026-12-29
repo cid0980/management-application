@@ -490,6 +490,8 @@ class _CustomerFormState extends State<CustomerForm>
       child: CountAbove(
         box: _c[key]!,
         most: maxDigitsFor(key),
+        help: help,
+        name: label,
         lift: true,
         child: NextWhenFull(
           digits: maxDigitsFor(key),
@@ -510,7 +512,6 @@ class _CustomerFormState extends State<CustomerForm>
             decoration: InputDecoration(
               label: FieldLabel(label, required: required, lift: true),
               errorText: errors[key],
-              helperText: help,
             ),
           ),
         ),

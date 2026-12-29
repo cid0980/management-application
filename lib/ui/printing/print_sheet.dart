@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../widgets/field_help.dart';
 import '../widgets/busy_button.dart';
 import '../../data/firestore_errors.dart';
 
@@ -184,16 +185,25 @@ class _PrintSheetState extends State<_PrintSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.title, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 4),
-            Text(l10n.printEnglishNote, style: theme.textTheme.bodySmall),
+            HelpTitle(
+              text: widget.title,
+              help: l10n.printEnglishNote,
+              style: theme.textTheme.titleLarge,
+              size: 18,
+              beside: true,
+            ),
             if (widget.offerLockChoice)
               SwitchListTile(
                 key: const Key('print-include-lock'),
                 contentPadding: EdgeInsets.zero,
                 value: _includeLock,
-                title: Text(l10n.printLockCode),
-                subtitle: Text(l10n.printLockCodeHint),
+                title: HelpTitle(
+                  text: l10n.printLockCode,
+                  help: l10n.printLockCodeHint,
+                  style: theme.textTheme.bodyLarge,
+                  size: 18,
+                  beside: true,
+                ),
                 onChanged: (v) => setState(() => _includeLock = v),
               ),
             const SizedBox(height: 12),

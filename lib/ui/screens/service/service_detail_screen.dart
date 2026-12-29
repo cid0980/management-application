@@ -1,3 +1,4 @@
+import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
 
 import 'dart:math' as math;
@@ -1319,23 +1320,26 @@ class _ChargeDialogState extends State<_ChargeDialog> {
               }),
             )
           : null,
-      child: TextField(
-        textInputAction: TextInputAction.next,
-        key: const Key('charge-amount'),
-        inputFormatters: moneyInput(),
-        controller: _controller,
-        keyboardType: moneyKeyboard,
-        decoration: InputDecoration(
-          labelText: context.l10n.finalPrice,
-          // Zero is allowed and has to be said: a completed order with no
-          // price is a phone handed back for free, which is sometimes true
-          // and never implicit.
-          helperText: context.l10n.zeroIsAllowed,
-          errorText: _error,
+      child: HelpAbove(
+        title: context.l10n.finalPrice,
+        body: context.l10n.zeroIsAllowed,
+        child: TextField(
+          textInputAction: TextInputAction.next,
+          key: const Key('charge-amount'),
+          inputFormatters: moneyInput(),
+          controller: _controller,
+          keyboardType: moneyKeyboard,
+          decoration: InputDecoration(
+            label: FieldLabel(context.l10n.finalPrice),
+            // Zero is allowed and has to be said: a completed order with no
+            // price is a phone handed back for free, which is sometimes true
+            // and never implicit.
+            errorText: _error,
+          ),
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
         ),
-        onChanged: (_) {
-          if (_error != null) setState(() => _error = null);
-        },
       ),
     ),
     actions: [
@@ -1408,20 +1412,23 @@ class _ReturnDialogState extends State<_ReturnDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          textInputAction: TextInputAction.next,
-          key: const Key('return-reason'),
-          controller: _controller,
-          decoration: InputDecoration(
-            label: FieldLabel(context.l10n.why, required: true),
-            // No checklist here: there is nothing to verify on a phone nobody
-            // worked on. The reason is what the record needs instead.
-            helperText: context.l10n.goesOnTheRecord,
-            errorText: _error,
+        HelpAbove(
+          title: context.l10n.why,
+          body: context.l10n.goesOnTheRecord,
+          child: TextField(
+            textInputAction: TextInputAction.next,
+            key: const Key('return-reason'),
+            controller: _controller,
+            decoration: InputDecoration(
+              label: FieldLabel(context.l10n.why, required: true),
+              // No checklist here: there is nothing to verify on a phone nobody
+              // worked on. The reason is what the record needs instead.
+              errorText: _error,
+            ),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
           ),
-          onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
-          },
         ),
         // The usual reasons, one tap each; anything else can be typed.
         PickRow(
@@ -1553,17 +1560,16 @@ class _StockPhoneCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.stockPhoneCardTitle,
+                      HelpTitle(
+                        text: l10n.stockPhoneCardTitle,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
+                        help: l10n.stockPhoneCardHint,
+                        size: 18,
+                        beside: true,
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        l10n.stockPhoneCardHint,
-                        style: theme.textTheme.bodyMedium,
-                      ),
                     ],
                   ),
                 ),
@@ -2911,9 +2917,12 @@ class _TechnicianCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.technician,
+                HelpTitle(
+                  text: l10n.technician,
                   style: Theme.of(sheet).textTheme.titleMedium,
+                  help: l10n.technicianPickHint,
+                  size: 18,
+                  beside: true,
                 ),
                 const SizedBox(height: 10),
                 TechnicianPicker(
@@ -2924,10 +2933,6 @@ class _TechnicianCard extends StatelessWidget {
                   onOutsidePicked: (name) => choose((_outsidePick, name)),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  l10n.technicianPickHint,
-                  style: Theme.of(sheet).textTheme.bodySmall,
-                ),
               ],
             ),
           ),

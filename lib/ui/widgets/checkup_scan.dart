@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
 import '../theme/green_white.dart';
+import 'field_help.dart';
 import 'input_sheet.dart';
 import 'scan_camera.dart';
 import 'shop_sound.dart';
@@ -258,28 +259,16 @@ class CheckupCard extends StatelessWidget {
                 Icon(SolarIconsOutline.qrCode, size: 24, color: ink),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.ckScan,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: ink,
-                        ),
-                      ),
-                      Text(
-                        l10n.ckScanHint,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          height: 1.35,
-                          color: GreenWhite.inkMuted,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    l10n.ckScan,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
                   ),
                 ),
+                HelpButton(title: l10n.ckScan, body: l10n.ckScanHint, size: 18),
                 Icon(SolarIconsOutline.altArrowRight, size: 18, color: ink),
               ],
             ),
@@ -370,12 +359,11 @@ Future<bool> askChecksLeft(BuildContext context, List<String> left) async {
               ? l10n.ckLeftTitleOne
               : l10n.ckLeftTitle(left.length),
         ),
+        help: l10n.ckLeftBody,
         closable: true,
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.ckLeftBody, style: const TextStyle(height: 1.4)),
-            const SizedBox(height: 10),
             for (final name in left)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),

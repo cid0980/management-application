@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/field_help.dart';
 import '../../../data/product_repository.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
@@ -34,9 +35,8 @@ Future<num?> askProductCost(BuildContext context, Product product) async {
   if (cost == null || cost <= 0 || !context.mounted) return cost;
   final saved = await guardRun(
     context,
-    () => repo.save(
-      product.copyWith(costPrice: cost, updatedAt: DateTime.now()),
-    ),
+    () =>
+        repo.save(product.copyWith(costPrice: cost, updatedAt: DateTime.now())),
   );
   return saved ? cost : null;
 }
@@ -65,7 +65,7 @@ class _CostSheetState extends State<_CostSheet> {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.productCostQuestion(widget.product.title)),
-      subtitle: l10n.productCostWhy,
+      help: l10n.productCostWhy,
       content: TextField(
         key: const Key('product-cost-box'),
         controller: _cost,
@@ -137,15 +137,14 @@ class MissingCostCard extends StatelessWidget {
                     style: theme.textTheme.titleSmall,
                   ),
                 ),
+                HelpButton(
+                  title: l10n.productsMissingCost(products.length),
+                  body: l10n.productsMissingCostHint,
+                  size: 18,
+                ),
               ],
             ),
             const SizedBox(height: 2),
-            Text(
-              l10n.productsMissingCostHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
-            ),
             // The first few; each one set makes room for the next.
             for (final p in products.take(5))
               ListTile(

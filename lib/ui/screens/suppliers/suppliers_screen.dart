@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:provider/provider.dart';
 
+import '../../widgets/field_help.dart';
 import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/product_repository.dart';
@@ -898,15 +899,14 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             ),
           const SizedBox(height: 12),
           if (showProduct) ...[
-            Text(
-              l10n.purchaseForWhat,
+            HelpTitle(
+              text: l10n.purchaseForWhat,
               style: Theme.of(context).textTheme.titleSmall,
+              help: l10n.purchaseForWhatHint,
+              size: 18,
+              beside: true,
             ),
             const SizedBox(height: 2),
-            Text(
-              l10n.purchaseForWhatHint,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
             const SizedBox(height: 6),
             PickRow(
               keyPrefix: 'purchase-product',

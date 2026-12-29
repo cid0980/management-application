@@ -1,3 +1,4 @@
+import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/shop_picture.dart';
@@ -2080,9 +2081,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           SnackBar(
             showCloseIcon: true,
             duration: const Duration(seconds: 10),
-            content: Text(
-              context.l10n.repairNotHandedBack(missed.join(', ')),
-            ),
+            content: Text(context.l10n.repairNotHandedBack(missed.join(', '))),
           ),
         );
       }
@@ -2574,8 +2573,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             SwitchListTile(
               key: const Key('sale-inter-state'),
               contentPadding: EdgeInsets.zero,
-              title: Text(context.l10n.igstTitle),
-              subtitle: Text(context.l10n.igstHint),
+              title: HelpTitle(
+                text: context.l10n.igstTitle,
+                help: context.l10n.igstHint,
+                style: Theme.of(context).textTheme.bodyLarge,
+                size: 18,
+                beside: true,
+              ),
               value: _interState,
               onChanged: (v) {
                 setState(() => _interState = v);

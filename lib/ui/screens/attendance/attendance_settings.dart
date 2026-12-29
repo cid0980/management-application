@@ -394,8 +394,13 @@ class AttendanceSettingsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(l10n.attOvertimeTitle, style: theme.textTheme.titleSmall),
-              Text(l10n.attOvertimeHint, style: theme.textTheme.bodySmall),
+              HelpTitle(
+                text: l10n.attOvertimeTitle,
+                style: theme.textTheme.titleSmall,
+                help: l10n.attOvertimeHint,
+                size: 18,
+                beside: true,
+              ),
               _MoneyBox(
                 label: l10n.attOvertimeBox,
                 value: r.overtimePerHour,

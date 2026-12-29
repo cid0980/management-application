@@ -37,6 +37,7 @@ class MoneySheet extends StatefulWidget {
     required this.check,
     required this.confirm,
     this.subtitle,
+    this.help,
     this.intro,
     this.owed,
     this.amountRequired = false,
@@ -61,6 +62,9 @@ class MoneySheet extends StatefulWidget {
   final String name;
   final String title;
   final String? subtitle;
+
+  /// Behind the (i) beside the title.
+  final String? help;
 
   /// A line over the amount ("Ravi: ₹3,000 still owed").
   final String? intro;
@@ -203,6 +207,7 @@ class _MoneySheetState extends State<MoneySheet> {
       child: InputSheet(
         title: Text(widget.title),
         subtitle: widget.subtitle,
+        help: widget.help,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

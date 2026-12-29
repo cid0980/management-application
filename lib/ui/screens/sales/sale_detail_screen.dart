@@ -1,5 +1,7 @@
+import '../../widgets/field_help.dart';
 import '../../widgets/margins.dart';
 import '../../../domain/shops/permissions.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
@@ -330,9 +332,7 @@ class _Actions extends StatelessWidget {
         amountLabel: sheet.l10n.amount,
         // Never more than is owed: the extra would be a credit nobody
         // recorded, which is what the wallet is for.
-        amountHelper: sheet.l10n.owedPartPaymentsFine(
-          formatIndianNumber(owed),
-        ),
+        amountHelper: sheet.l10n.owedPartPaymentsFine(formatIndianNumber(owed)),
         check: (amount) {
           final refusal = amount <= 0
               ? CollectionRefusal.notAnAmount
@@ -459,9 +459,7 @@ class _Actions extends StatelessWidget {
     if (notReopened.isNotEmpty) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            context.l10n.repairReopenLater(notReopened.join(', ')),
-          ),
+          content: Text(context.l10n.repairReopenLater(notReopened.join(', '))),
         ),
       );
       return;
@@ -512,6 +510,7 @@ class _CancelDialogState extends State<_CancelDialog> {
   // returned phone with a scratch, a missing box). Never filled in for them
   // (flow review 24).
   final _amount = TextEditingController();
+
   /// How the bill was paid, else the shop's usual way to pay (owner,
   /// 2026-12-29), else Cash as before.
   late String _method =
@@ -548,18 +547,21 @@ class _CancelDialogState extends State<_CancelDialog> {
               : context.l10n.billCancelKept,
         ),
         const SizedBox(height: 12),
-        TextField(
-          textInputAction: TextInputAction.next,
-          key: const Key('cancel-reason'),
-          controller: _controller,
-          decoration: InputDecoration(
-            label: FieldLabel(context.l10n.why, required: true),
-            helperText: context.l10n.goesOnTheRecord,
-            errorText: _error,
+        HelpAbove(
+          title: context.l10n.why,
+          body: context.l10n.goesOnTheRecord,
+          child: TextField(
+            textInputAction: TextInputAction.next,
+            key: const Key('cancel-reason'),
+            controller: _controller,
+            decoration: InputDecoration(
+              label: FieldLabel(context.l10n.why, required: true),
+              errorText: _error,
+            ),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
           ),
-          onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
-          },
         ),
         // The usual reasons, one tap each.
         PickRow(
@@ -722,10 +724,7 @@ class _BillPayments extends StatelessWidget {
         ),
       // Taken on the repair before the bill, on its own day.
       if (sale.repairAdvance > 0)
-        LedgerEntry(
-          what: l10n.repairAdvancePaid,
-          amount: sale.repairAdvance,
-        ),
+        LedgerEntry(what: l10n.repairAdvancePaid, amount: sale.repairAdvance),
       for (final c in sale.collections) ...[
         LedgerEntry(
           what: l10n.ledgerCollectedLater,

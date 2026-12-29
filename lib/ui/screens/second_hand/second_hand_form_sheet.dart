@@ -5058,8 +5058,9 @@ class _PurchaseFormState extends State<PurchaseForm>
       askBeforeClose: true,
       builder: (_) => LockCodeForm(
         keyPrefix: 'purchase',
-        subtitle: context.l10n.lockMayStayEmpty,
-        help: context.l10n.buyLockCodeHelp,
+        help:
+            '${context.l10n.buyLockCodeHelp} '
+            '${context.l10n.lockMayStayEmpty}.',
         type: type,
         // Another kind of lock: the code typed for the old one goes.
         code: type == _lockType ? _c['lockValue']!.text : '',

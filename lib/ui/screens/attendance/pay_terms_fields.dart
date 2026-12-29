@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/field_help.dart';
 import '../../../domain/attendance/attendance_rules.dart';
 import '../../../domain/attendance/salary.dart';
 import '../../../domain/common/dates.dart';
@@ -273,13 +274,23 @@ class PayTermsFields extends StatelessWidget {
           onChanged: (_) => onChanged(),
         ),
         const SizedBox(height: 16),
-        Text(l10n.payWorkHoursTitle, style: theme.textTheme.titleSmall),
-        Text(l10n.payTimesHelp, style: small),
+        HelpTitle(
+          text: l10n.payWorkHoursTitle,
+          style: theme.textTheme.titleSmall,
+          help: l10n.payTimesHelp,
+          size: 18,
+          beside: true,
+        ),
         timeRow(start: true, own: draft.startsAt, shopTime: shop.opensAt),
         timeRow(start: false, own: draft.endsAt, shopTime: shop.closesAt),
         const SizedBox(height: 16),
-        Text(l10n.payHalfDay, style: theme.textTheme.titleSmall),
-        Text(l10n.payHalfDayHelp, style: small),
+        HelpTitle(
+          text: l10n.payHalfDay,
+          style: theme.textTheme.titleSmall,
+          help: l10n.payHalfDayHelp,
+          size: 18,
+          beside: true,
+        ),
         const SizedBox(height: 6),
         ChoiceRow<num>(
           key: const Key('pay-halfday'),
@@ -298,18 +309,20 @@ class PayTermsFields extends StatelessWidget {
           },
         ),
         const SizedBox(height: 16),
-        TextField(
-          key: const Key('salary-overtime'),
-          controller: draft.overtime,
-          keyboardType: moneyKeyboard,
-          inputFormatters: moneyInput(),
-          decoration: InputDecoration(
-            labelText: l10n.salOvertimeRate,
-            helperText: l10n.salOvertimeHelp,
-            helperMaxLines: 3,
-            prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+        HelpAbove(
+          title: l10n.salOvertimeRate,
+          body: l10n.salOvertimeHelp,
+          child: TextField(
+            key: const Key('salary-overtime'),
+            controller: draft.overtime,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.salOvertimeRate),
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+            ),
+            onChanged: (_) => onChanged(),
           ),
-          onChanged: (_) => onChanged(),
         ),
       ],
     );

@@ -11,7 +11,7 @@ import '../../widgets/busy_button.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/discard_guard.dart';
 
-import '../../widgets/field_help.dart' show HelpTitle;
+import '../../widgets/field_help.dart' show HelpAbove, HelpTitle;
 
 import 'package:flutter/material.dart';
 
@@ -699,18 +699,20 @@ class _ProductFormState extends State<ProductForm>
     container: true,
     child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextField(
-        key: const Key('product-compatibleModels'),
-        controller: _c['compatibleModels'],
-        textInputAction: TextInputAction.next,
-        autocorrect: false,
-        enableSuggestions: false,
-        inputFormatters: [modelListInput()],
-        decoration: InputDecoration(
-          prefixIcon: boxIcon(const Icon(SolarIconsOutline.smartphone)),
-          label: FieldLabel(context.l10n.compatibleModels),
-          helperText: context.l10n.compatibleModelsHelp,
-          helperMaxLines: 2,
+      child: HelpAbove(
+        title: context.l10n.compatibleModels,
+        body: context.l10n.compatibleModelsHelp,
+        child: TextField(
+          key: const Key('product-compatibleModels'),
+          controller: _c['compatibleModels'],
+          textInputAction: TextInputAction.next,
+          autocorrect: false,
+          enableSuggestions: false,
+          inputFormatters: [modelListInput()],
+          decoration: InputDecoration(
+            prefixIcon: boxIcon(const Icon(SolarIconsOutline.smartphone)),
+            label: FieldLabel(context.l10n.compatibleModels),
+          ),
         ),
       ),
     ),
@@ -732,6 +734,8 @@ class _ProductFormState extends State<ProductForm>
       child: CountAbove(
         box: _c[key]!,
         most: maxDigitsFor(key),
+        help: help,
+        name: label,
         child: NextWhenFull(
           digits: maxDigitsFor(key),
           controller: _c[key]!,
@@ -760,7 +764,6 @@ class _ProductFormState extends State<ProductForm>
               ),
               label: FieldLabel(label, required: required),
               errorText: errors[key],
-              helperText: help,
             ),
           ),
         ),

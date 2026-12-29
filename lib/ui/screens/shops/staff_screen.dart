@@ -2,6 +2,7 @@ import '../../../data/settings_repository.dart';
 import 'role_switches_screen.dart' show oldStaffSeeCosts, rolePagePath;
 import '../../../app/nav.dart' show openPage;
 import '../../../domain/shops/permissions.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/rise_in.dart';
@@ -16,7 +17,7 @@ import '../../../l10n/rule_messages.dart';
 import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
 
-import '../../widgets/field_help.dart' show HelpTitle;
+import '../../widgets/field_help.dart' show HelpAbove, HelpTitle;
 
 import 'package:flutter/material.dart';
 
@@ -229,7 +230,9 @@ class StaffScreen extends StatelessWidget {
                               shopId: shopId,
                               email: invite.email,
                               actor: me,
-                              canManage: context.read<AuthState>().can(Perm.staffManage),
+                              canManage: context.read<AuthState>().can(
+                                Perm.staffManage,
+                              ),
                             );
                             if (context.mounted) _say(context, result);
                           },
@@ -269,21 +272,23 @@ class StaffScreen extends StatelessWidget {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                textInputAction: TextInputAction.next,
-                controller: controller,
-                autofocus: true,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  labelText: context.l10n.email,
-                  helperText: context.l10n.claimFirstSignIn,
-                  helperMaxLines: 3,
-                  errorText: emailError,
-                  errorMaxLines: 3,
+              HelpAbove(
+                title: context.l10n.email,
+                body: context.l10n.claimFirstSignIn,
+                child: TextField(
+                  textInputAction: TextInputAction.next,
+                  controller: controller,
+                  autofocus: true,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    label: FieldLabel(context.l10n.email),
+                    errorText: emailError,
+                    errorMaxLines: 3,
+                  ),
+                  onChanged: (_) {
+                    if (emailError != null) setState(() => emailError = null);
+                  },
                 ),
-                onChanged: (_) {
-                  if (emailError != null) setState(() => emailError = null);
-                },
               ),
               const SizedBox(height: 16),
               SegmentedButton<ShopRole>(
@@ -308,17 +313,12 @@ class StaffScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    context.l10n.payHoursTitle,
+                  child: HelpTitle(
                     key: const Key('invite-pay-title'),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    context.l10n.payHoursOptional,
-                    style: Theme.of(context).textTheme.bodySmall,
+                    text: context.l10n.payHoursTitle,
+                    help: context.l10n.payHoursOptional,
+                    size: 18,
+                    beside: true,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -775,7 +775,9 @@ class _MemberCard extends StatelessWidget {
                         builder: (_) {
                           final block = roleChangeBlockFor(
                             actor: me,
-                            canManage: context.read<AuthState>().can(Perm.staffManage),
+                            canManage: context.read<AuthState>().can(
+                              Perm.staffManage,
+                            ),
                             target: member,
                             role: role,
                             allMembers: members,
@@ -806,7 +808,9 @@ class _MemberCard extends StatelessWidget {
                     builder: (_) {
                       final block = removeBlockFor(
                         actor: me,
-                        canManage: context.read<AuthState>().can(Perm.staffManage),
+                        canManage: context.read<AuthState>().can(
+                          Perm.staffManage,
+                        ),
                         target: member,
                         allMembers: members,
                       );
@@ -859,10 +863,7 @@ class _MemberCard extends StatelessWidget {
   /// here, so nothing waits on them).
   bool _payoutsKnown(BuildContext context, {bool listen = true}) {
     try {
-      return Provider.of<RatingRepository>(
-        context,
-        listen: listen,
-      ).payoutsRead;
+      return Provider.of<RatingRepository>(context, listen: listen).payoutsRead;
     } on ProviderNotFoundException {
       return true;
     }
@@ -1063,13 +1064,15 @@ class _FormerStaff extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 24),
-            Text(
-              l10n.formerStaff,
+            HelpTitle(
+              text: l10n.formerStaff,
               key: const Key('former-staff-title'),
               style: Theme.of(context).textTheme.titleMedium,
+              help: l10n.formerStaffHint,
+              size: 18,
+              beside: true,
             ),
             const SizedBox(height: 4),
-            Text(l10n.formerStaffHint),
             const SizedBox(height: 8),
             for (final f in all)
               Card(

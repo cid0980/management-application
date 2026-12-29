@@ -286,6 +286,13 @@ void main() {
         final files = RegExp(
           r'(fileOption|addOption|_addTo)\(\s*(context,\s*)?OptionKind\.' + k,
         );
+        // A supplier or an outside person is added in the one form for them,
+        // which files the name (contact_person_form.dart; owner, 2026-12-29).
+        final form = const {
+          'suppliers': 'ContactKind.supplier',
+          'outsideLabour': 'ContactKind.outsidePerson',
+        }[k];
+        if (form != null && src.contains(form)) continue;
         if (!files.hasMatch(src)) {
           problems.add('$name uses OptionKind.$k but never adds to it');
         }

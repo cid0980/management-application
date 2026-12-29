@@ -275,11 +275,10 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
         HelpTitle(
           icon: SolarIconsOutline.userRounded,
           text: l10n.importTitle,
-          help: l10n.helpImport,
+          help: '${l10n.importHint} ${l10n.helpImport}',
           style: theme.textTheme.titleLarge,
         ),
         const SizedBox(height: 4),
-        Text(l10n.importHint, style: theme.textTheme.bodySmall),
         const SizedBox(height: 12),
         // The two easy ways: the phone's own contacts, or an exported file.
         FilledButton.icon(

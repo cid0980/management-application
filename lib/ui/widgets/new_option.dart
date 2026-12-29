@@ -124,6 +124,7 @@ class _NewValueSheetState extends State<_NewValueSheet> {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.pickNewTitle),
+      help: l10n.pickNewHint,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,8 +136,6 @@ class _NewValueSheetState extends State<_NewValueSheet> {
             textCapitalization: TextCapitalization.words,
             onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
           ),
-          const SizedBox(height: 6),
-          Text(l10n.pickNewHint, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
       actions: [

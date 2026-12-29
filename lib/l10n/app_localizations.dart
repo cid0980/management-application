@@ -1309,7 +1309,7 @@ abstract class AppLocalizations {
   /// Helper under the name field
   ///
   /// In en, this message translates to:
-  /// **'Optional — a number on its own is a customer'**
+  /// **'Can stay empty: a number on its own is a customer.'**
   String get nameOptionalHelp;
 
   /// Snack bar after saving a record
@@ -2896,12 +2896,6 @@ abstract class AppLocalizations {
   /// **'The point of recording this is ringing them back'**
   String get pointIsRingingBack;
 
-  /// Helper under the name field
-  ///
-  /// In en, this message translates to:
-  /// **'Optional — a number on its own is enough'**
-  String get nameOptionalEnough;
-
   /// Helper under the question field
   ///
   /// In en, this message translates to:
@@ -3481,7 +3475,7 @@ abstract class AppLocalizations {
   /// Helper under GSTIN
   ///
   /// In en, this message translates to:
-  /// **'Optional. Printed on bills if you have one'**
+  /// **'Printed on bills if you have one. Can stay empty.'**
   String get gstinOptional;
 
   /// Button
@@ -7335,7 +7329,7 @@ abstract class AppLocalizations {
   /// No description provided for @rateCommentHint.
   ///
   /// In en, this message translates to:
-  /// **'Anything to add? (optional)'**
+  /// **'Anything to add?'**
   String get rateCommentHint;
 
   /// No description provided for @rateSend.
@@ -9743,12 +9737,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This photo could not be loaded. Check the internet and try again.'**
   String get photoLoadFailed;
-
-  /// Customer address box under the name
-  ///
-  /// In en, this message translates to:
-  /// **'Optional. Kept on the customer\'s page.'**
-  String get addressOptionalHelp;
 
   /// Shop stock phone sent to Repairs
   ///
@@ -12913,7 +12901,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Bill number (optional)'**
+  /// **'Bill number'**
   String get purchaseInvoice;
 
   /// UI text
@@ -12943,7 +12931,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'What this delivery cost (optional)'**
+  /// **'What this delivery cost'**
   String get receiveCostTitle;
 
   /// UI text
@@ -14040,7 +14028,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Overtime pay per hour (optional)'**
+  /// **'Overtime pay per hour'**
   String get salOvertimeRate;
 
   /// UI text
@@ -16416,7 +16404,7 @@ abstract class AppLocalizations {
   /// No description provided for @payHoursOptional.
   ///
   /// In en, this message translates to:
-  /// **'Optional. Leave the pay empty to set it later from their attendance page.'**
+  /// **'Leave the pay empty to set it later from their attendance page.'**
   String get payHoursOptional;
 
   /// No description provided for @payType.

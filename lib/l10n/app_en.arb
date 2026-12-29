@@ -702,7 +702,7 @@
   "@howTheShopFindsThem": {
     "description": "Helper under the phone field"
   },
-  "nameOptionalHelp": "Optional — a number on its own is a customer",
+  "nameOptionalHelp": "Can stay empty: a number on its own is a customer.",
   "@nameOptionalHelp": {
     "description": "Helper under the name field"
   },
@@ -2049,10 +2049,6 @@
   "@pointIsRingingBack": {
     "description": "Helper under the phone field"
   },
-  "nameOptionalEnough": "Optional — a number on its own is enough",
-  "@nameOptionalEnough": {
-    "description": "Helper under the name field"
-  },
   "inTheirWordsHelp": "In their words where you can — this is what makes the record worth keeping",
   "@inTheirWordsHelp": {
     "description": "Helper under the question field"
@@ -2537,7 +2533,7 @@
   "@goesOnEveryBill": {
     "description": "Helper under the shop name"
   },
-  "gstinOptional": "Optional. Printed on bills if you have one",
+  "gstinOptional": "Printed on bills if you have one. Can stay empty.",
   "@gstinOptional": {
     "description": "Helper under GSTIN"
   },
@@ -4919,7 +4915,7 @@
   "navRatings": "Ratings",
   "rateTitle": "Rate your repair",
   "rateHowDidWeDo": "How did we do?",
-  "rateCommentHint": "Anything to add? (optional)",
+  "rateCommentHint": "Anything to add?",
   "rateSend": "Send rating",
   "rateThanks": "Thank you. Your rating has been sent.",
   "rateAlreadyAnswered": "This job has already been rated. Thank you.",
@@ -6513,10 +6509,6 @@
   "photoLoadFailed": "This photo could not be loaded. Check the internet and try again.",
   "@photoLoadFailed": {
     "description": "Photos: upload and full-screen view"
-  },
-  "addressOptionalHelp": "Optional. Kept on the customer's page.",
-  "@addressOptionalHelp": {
-    "description": "Customer address box under the name"
   },
   "sendToRepairTitle": "Send to repair",
   "@sendToRepairTitle": {
@@ -9269,7 +9261,7 @@
   "@purchasePaidNowHelp": {
     "description": "UI text"
   },
-  "purchaseInvoice": "Bill number (optional)",
+  "purchaseInvoice": "Bill number",
   "@purchaseInvoice": {
     "description": "UI text"
   },
@@ -9289,7 +9281,7 @@
   "@homeOwedSuppliers": {
     "description": "UI text"
   },
-  "receiveCostTitle": "What this delivery cost (optional)",
+  "receiveCostTitle": "What this delivery cost",
   "@receiveCostTitle": {
     "description": "UI text"
   },
@@ -10142,7 +10134,7 @@
   "@punchOwnerSetPay": {
     "description": "UI text"
   },
-  "salOvertimeRate": "Overtime pay per hour (optional)",
+  "salOvertimeRate": "Overtime pay per hour",
   "@salOvertimeRate": {
     "description": "UI text"
   },
@@ -11216,7 +11208,7 @@
   },
   "lpGapAuto": "Gap between stickers: the printer finds it",
   "payHoursTitle": "Pay and work hours",
-  "payHoursOptional": "Optional. Leave the pay empty to set it later from their attendance page.",
+  "payHoursOptional": "Leave the pay empty to set it later from their attendance page.",
   "payType": "Pay type",
   "payAmountMonthly": "Salary a month",
   "payAmountDaily": "Pay for one day",

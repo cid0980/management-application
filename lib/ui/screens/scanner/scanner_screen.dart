@@ -1,6 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../widgets/field_help.dart';
 import '../../widgets/rise_in.dart';
 import '../../../domain/common/money.dart';
 
@@ -15,7 +16,7 @@ import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/labels/shop_match.dart';
 import '../../../domain/products/product.dart';
 import '../../../domain/service/service_order.dart';
-import '../../widgets/shop_ui.dart' show PickTile;
+import '../../widgets/shop_ui.dart' show FieldLabel, PickTile;
 import '../../../domain/devices/tac_registry.dart';
 import '../../../domain/inventory/imei.dart';
 import '../../../domain/labels/intake_prefill.dart';
@@ -249,17 +250,20 @@ class _ScannerScreenState extends State<ScannerScreen> {
         const SizedBox(height: 16),
         Text(context.l10n.scanOrType, style: theme.textTheme.bodySmall),
         const SizedBox(height: 16),
-        TextField(
-          key: const Key('scan-code'),
-          controller: _code,
-          keyboardType: TextInputType.number,
-          // Already read by the camera: no keyboard over the answer.
-          autofocus: (widget.code ?? '').trim().isEmpty,
-          decoration: InputDecoration(
-            labelText: context.l10n.labelNumberOrImei,
-            helperText: context.l10n.labelIsFiveDigits,
+        HelpAbove(
+          title: context.l10n.labelNumberOrImei,
+          body: context.l10n.labelIsFiveDigits,
+          child: TextField(
+            key: const Key('scan-code'),
+            controller: _code,
+            keyboardType: TextInputType.number,
+            // Already read by the camera: no keyboard over the answer.
+            autofocus: (widget.code ?? '').trim().isEmpty,
+            decoration: InputDecoration(
+              label: FieldLabel(context.l10n.labelNumberOrImei),
+            ),
+            onSubmitted: (_) => _scan(),
           ),
-          onSubmitted: (_) => _scan(),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(
@@ -304,7 +308,9 @@ class _Result extends StatelessWidget {
     // A product's barcode is not a label and not an IMEI: the product
     // itself answers, instead of "not a number this shop uses".
     final product = match.product;
-    if (product != null && outcome is! ScanOpensRecord && outcome is! ScanIsImei) {
+    if (product != null &&
+        outcome is! ScanOpensRecord &&
+        outcome is! ScanIsImei) {
       return _ProductFound(product: product);
     }
     return switch (outcome) {
@@ -589,7 +595,8 @@ class _ShopFound extends StatelessWidget {
               WideButton(
                 key: const Key('scan-open-phone'),
                 filled: true,
-                onPressed: () => context.go('/inventory/second-hand/${here.id}'),
+                onPressed: () =>
+                    context.go('/inventory/second-hand/${here.id}'),
                 icon: SolarIconsOutline.squareArrowRightUp,
                 label: l10n.scanOpenPhone,
               ),

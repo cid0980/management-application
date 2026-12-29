@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/field_help.dart';
 import '../../widgets/typed_count.dart';
 
 import '../../../l10n/value_labels.dart';
@@ -437,29 +438,32 @@ class _EnquiryFormState extends State<EnquiryForm>
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          _Section(context.l10n.whoAsked, [
-            CustomerPicker(
-              keyPrefix: 'enquiry',
-              nameController: _c['customerName']!,
-              phoneController: _c['customerPhone']!,
-              addressController: _c['customerAddress']!,
-              errorText: errors['customerPhone'],
-              helper: context.l10n.pointIsRingingBack,
-              onPicked: (c) {
-                setState(() {
-                  _customer = c;
-                  _c['customerName']!.text = c.name;
-                  _c['customerPhone']!.text = c.phone;
-                  _c['customerAddress']!.text = c.address;
-                });
-                _recompute();
-              },
-              onCleared: () {
-                setState(() => _customer = null);
-                _recompute();
-              },
-            ),
-          ]),
+          _Section(
+            context.l10n.whoAsked,
+            help: context.l10n.pointIsRingingBack,
+            [
+              CustomerPicker(
+                keyPrefix: 'enquiry',
+                nameController: _c['customerName']!,
+                phoneController: _c['customerPhone']!,
+                addressController: _c['customerAddress']!,
+                errorText: errors['customerPhone'],
+                onPicked: (c) {
+                  setState(() {
+                    _customer = c;
+                    _c['customerName']!.text = c.name;
+                    _c['customerPhone']!.text = c.phone;
+                    _c['customerAddress']!.text = c.address;
+                  });
+                  _recompute();
+                },
+                onCleared: () {
+                  setState(() => _customer = null);
+                  _recompute();
+                },
+              ),
+            ],
+          ),
           _Section(context.l10n.whatTheyAsked, [
             // One sideways row, not a pop-up list.
             Text(
@@ -707,6 +711,8 @@ class _EnquiryFormState extends State<EnquiryForm>
       child: CountAbove(
         box: _c[key]!,
         most: maxDigitsFor(key),
+        help: help,
+        name: label,
         child: NextWhenFull(
           digits: maxDigitsFor(key),
           controller: _c[key]!,
@@ -726,7 +732,6 @@ class _EnquiryFormState extends State<EnquiryForm>
             decoration: InputDecoration(
               label: FieldLabel(label, required: required),
               errorText: errors[key],
-              helperText: help,
             ),
           ),
         ),
@@ -750,7 +755,10 @@ const List<String> _fields = [
 ];
 
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.children);
+  const _Section(this.title, this.children, {this.help});
+
+  /// Behind the (i) after the title.
+  final String? help;
 
   final String title;
   final List<Widget> children;
@@ -758,6 +766,17 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    children: [FormSection(title), ...children],
+    children: [
+      if (help case final h?)
+        Row(
+          children: [
+            Flexible(child: FormSection(title)),
+            HelpButton(title: title, body: h, size: 18),
+          ],
+        )
+      else
+        FormSection(title),
+      ...children,
+    ],
   );
 }

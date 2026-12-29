@@ -1,3 +1,4 @@
+import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
 import '../../../data/firestore_errors.dart' show plainError;
 
@@ -845,30 +846,35 @@ class _MovementDialogState extends State<_MovementDialog> {
           ),
           // What it cost and what was paid now: the rest is owed to them.
           if (_canCost) ...[
-            TextField(
-              key: const Key('move-cost'),
-              controller: _cost,
-              keyboardType: moneyKeyboard,
-              inputFormatters: moneyInput(),
-              decoration: InputDecoration(
-                labelText: context.l10n.receiveCostTitle,
-                helperText: context.l10n.receiveCostHelp,
-                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                errorText: _costError,
-              ),
-              onChanged: (_) => setState(() => _costError = null),
-            ),
-            if (asAmount(_cost.text) > 0) ...[
-              TextField(
-                key: const Key('move-paid'),
-                controller: _paid,
+            HelpAbove(
+              title: context.l10n.receiveCostTitle,
+              body: context.l10n.receiveCostHelp,
+              child: TextField(
+                key: const Key('move-cost'),
+                controller: _cost,
                 keyboardType: moneyKeyboard,
                 inputFormatters: moneyInput(),
                 decoration: InputDecoration(
-                  labelText: context.l10n.purchasePaidNow,
-                  helperText: context.l10n.purchasePaidNowHelp,
-                  helperMaxLines: 3,
+                  label: FieldLabel(context.l10n.receiveCostTitle),
                   prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText: _costError,
+                ),
+                onChanged: (_) => setState(() => _costError = null),
+              ),
+            ),
+            if (asAmount(_cost.text) > 0) ...[
+              HelpAbove(
+                title: context.l10n.purchasePaidNow,
+                body: context.l10n.purchasePaidNowHelp,
+                child: TextField(
+                  key: const Key('move-paid'),
+                  controller: _paid,
+                  keyboardType: moneyKeyboard,
+                  inputFormatters: moneyInput(),
+                  decoration: InputDecoration(
+                    label: FieldLabel(context.l10n.purchasePaidNow),
+                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  ),
                 ),
               ),
               PayTiles(
@@ -882,19 +888,22 @@ class _MovementDialogState extends State<_MovementDialog> {
             ],
           ],
         ],
-        TextField(
-          textInputAction: TextInputAction.next,
-          key: const Key('move-reason'),
-          controller: _reason,
-          decoration: InputDecoration(
-            labelText: context.l10n.why,
-            // "Why is the count three" has no answer if the lines in the
-            // history do not say.
-            helperText: context.l10n.requiredGoesInHistory,
-            errorText: _reasonError,
-            errorMaxLines: 3,
+        HelpAbove(
+          title: context.l10n.why,
+          body: context.l10n.requiredGoesInHistory,
+          child: TextField(
+            textInputAction: TextInputAction.next,
+            key: const Key('move-reason'),
+            controller: _reason,
+            decoration: InputDecoration(
+              label: FieldLabel(context.l10n.why, required: true),
+              // "Why is the count three" has no answer if the lines in the
+              // history do not say.
+              errorText: _reasonError,
+              errorMaxLines: 3,
+            ),
+            onChanged: (_) => setState(() => _reasonError = null),
           ),
-          onChanged: (_) => setState(() => _reasonError = null),
         ),
         // The usual reasons, one tap each; anything else can be typed.
         PickRow(
@@ -1009,28 +1018,31 @@ class _StockTakeDialogState extends State<_StockTakeDialog> {
       children: [
         Text(context.l10n.recordedCount('${widget.recorded}')),
         const SizedBox(height: 8),
-        TextField(
-          textInputAction: TextInputAction.next,
-          key: const Key('stocktake-counted'),
-          inputFormatters: wholeNumberInput(
-            maxDigits: 5,
-            onRefused: () =>
-                setState(() => _error = context.l10n.wholeNumbersOnly),
+        HelpAbove(
+          title: context.l10n.countedOnShelf,
+          body: context.l10n.differenceGoesInHistory,
+          child: TextField(
+            textInputAction: TextInputAction.next,
+            key: const Key('stocktake-counted'),
+            inputFormatters: wholeNumberInput(
+              maxDigits: 5,
+              onRefused: () =>
+                  setState(() => _error = context.l10n.wholeNumbersOnly),
+            ),
+            controller: _controller,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              label: FieldLabel(context.l10n.countedOnShelf),
+              // The difference is recorded rather than the count being
+              // overwritten, so the fact that it was ever wrong survives.
+              errorText: _error,
+            ),
+            onChanged: (v) {
+              if (_error != context.l10n.wholeNumbersOnly || v.isEmpty) {
+                setState(() => _error = null);
+              }
+            },
           ),
-          controller: _controller,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: context.l10n.countedOnShelf,
-            // The difference is recorded rather than the count being
-            // overwritten, so the fact that it was ever wrong survives.
-            helperText: context.l10n.differenceGoesInHistory,
-            errorText: _error,
-          ),
-          onChanged: (v) {
-            if (_error != context.l10n.wholeNumbersOnly || v.isEmpty) {
-              setState(() => _error = null);
-            }
-          },
         ),
       ],
     ),

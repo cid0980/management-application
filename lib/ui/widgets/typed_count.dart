@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/form_look.dart';
+import 'field_help.dart' show HelpAbove;
 
 /// "4/10": how much of a phone number or an IMEI is typed. It counts by
 /// itself.
@@ -22,15 +23,25 @@ class TypedCount extends StatelessWidget {
 
 /// The count on the line of the box's name, at its end, as in Buy phone
 /// (owner, 2026-12-29). The box itself takes [noCounter], so it is not said
-/// a second time under it. A box with an ⓘ uses `HelpAbove(count:)` instead.
+/// a second time under it. With [help], the box's name line has its (i) at
+/// the end and the count before it.
 class CountAbove extends StatelessWidget {
   const CountAbove({
     super.key,
     required this.box,
     required this.most,
     this.lift = false,
+    this.help,
+    this.name = '',
     required this.child,
-  });
+  }) : assert(help == null || name != '');
+
+  /// What the box is for, behind an (i). No note sits under a box (owner,
+  /// 2026-12-29).
+  final String? help;
+
+  /// The box's name, the title of that bubble.
+  final String name;
 
   final TextEditingController box;
 
@@ -43,6 +54,12 @@ class CountAbove extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (most) {
+    final most when help != null => HelpAbove(
+      title: name,
+      body: help!,
+      count: most == null ? null : TypedCount(box, most),
+      child: child,
+    ),
     null => child,
     final most => Stack(
       clipBehavior: Clip.none,

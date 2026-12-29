@@ -1408,6 +1408,8 @@ class _UsualPaySectionState extends State<_UsualPaySection> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     return _Section(
+      title: l10n.usualPayTitle,
+      help: l10n.usualPayNote,
       children: [
         LinedCard(
           children: [
@@ -1424,11 +1426,6 @@ class _UsualPaySectionState extends State<_UsualPaySection> {
                     keyOf: (v) => Key('usual-pay-${v.isEmpty ? 'none' : v}'),
                     onPicked: (v) => setState(() => _picked = v),
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    l10n.usualPayNote,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
                 ],
               ),
             ),
@@ -1439,9 +1436,9 @@ class _UsualPaySectionState extends State<_UsualPaySection> {
           key: const Key('usual-pay-save'),
           onPressed: () async {
             final lang = Localizations.localeOf(context).languageCode;
-            final result = await context
-                .read<SettingsRepository>()
-                .setUsualPay(_picked);
+            final result = await context.read<SettingsRepository>().setUsualPay(
+              _picked,
+            );
             messenger.showSnackBar(
               SnackBar(
                 content: Text(
