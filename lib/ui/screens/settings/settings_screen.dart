@@ -1,3 +1,4 @@
+import '../../widgets/contact_person_form.dart';
 import '../../widgets/shop_sound.dart';
 import '../../widgets/typed_count.dart';
 import '../../widgets/busy_button.dart';
@@ -1645,6 +1646,26 @@ Future<void> _addOption(
     return;
   }
   value = chosen.value;
+  // A supplier or an outside person is added in the one form for them, with
+  // the mobile number (owner, 2026-12-29).
+  final person = switch (kind) {
+    OptionKind.suppliers => ContactKind.supplier,
+    OptionKind.outsideLabour => ContactKind.outsidePerson,
+    _ => null,
+  };
+  if (person != null) {
+    final name = await addContactPerson(
+      context,
+      person,
+      settings: repo,
+      typed: value,
+    );
+    // Said only when it is really on the list now.
+    if (name != null && repo.settings.list(kind).values.contains(name)) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.addedValue(name))));
+    }
+    return;
+  }
   final result = await whileBusy(context, repo.addOption(kind, value));
   messenger.showSnackBar(
     SnackBar(
