@@ -14,6 +14,7 @@ class StepTitle extends StatelessWidget {
     this.help,
     this.helpTitle,
     this.required = false,
+    this.count,
   });
 
   final IconData icon;
@@ -22,6 +23,9 @@ class StepTitle extends StatelessWidget {
 
   /// The bubble's own title; [title] when left out.
   final String? helpTitle;
+
+  /// How far along, small and grey at the right end ("2 of 6").
+  final String? count;
 
   /// A red * after the words.
   final bool required;
@@ -64,6 +68,15 @@ class StepTitle extends StatelessWidget {
             ),
           ),
         ),
+        if (count case final n?)
+          Text(
+            n,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: context.look.inkMuted,
+            ),
+          ),
         if (help != null) ...[
           HelpButton(title: helpTitle ?? title, body: help!, size: 18),
           // In line with the marks beside the boxes.

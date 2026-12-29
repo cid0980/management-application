@@ -3104,7 +3104,7 @@
   "helpBench": "Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.",
   "helpGrade": "A letter for how good the phone is. A: everything works. B: 1 to 3 things do not work. C: 4 or more do not work, or the screen was changed or has white spots. D: damaged, bent or iCloud locked. The app picks it from the checks. Tap a letter to choose it yourself.",
   "helpChecklist": "Everything starts as Working. Tap Not working only for what is broken. For questions like \"Display replaced\", tap Yes only if it is true.",
-  "helpPhotos": "Take photos of the phone. The first one must be the front. Photos prove what state the phone was in when you bought it.",
+  "helpPhotos": "Take photos of the phone. Only the front is needed. The rest help if the phone comes back: they prove what state it was in when you bought it.",
   "helpSellerName": "Full name of the person who sold you this phone, as on their ID card.",
   "helpSellerPhone": "The seller's 10-digit mobile number. Needed if the police ask about this phone later.",
   "helpIdProof": "Which ID the seller showed, and its last 4 digits. Example: Aadhaar 4412. This protects the shop if the phone turns out to be stolen.",
@@ -4465,10 +4465,6 @@
   },
   "declarationTitle": "Seller's declaration",
   "@declarationTitle": {
-    "description": "Purchase declaration, signature and IMEI scan"
-  },
-  "declarationHint": "Read every line to the seller, then let them sign.",
-  "@declarationHint": {
     "description": "Purchase declaration, signature and IMEI scan"
   },
   "declarationAgreed": "The seller has heard and agreed to all of this",
@@ -11493,17 +11489,6 @@
   "photoSeller": "Seller",
   "wizSign": "Sign",
   "wizPhotosHeading": "Photos of the phone",
-  "wizPhotosTaken": "{taken} of {total} taken · the front is needed, the rest help if the phone comes back.",
-  "@wizPhotosTaken": {
-    "placeholders": {
-      "taken": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "wizHow": "How",
   "wizSaveBuyAnother": "Save, print & buy another",
   "wizBuyAnother": "Buy another",
@@ -14981,5 +14966,16 @@
   "usualPayMore": "The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before.",
   "priceTooLowAskOwner": "This price is too low. Ask the owner.",
   "imeiScanOneRead": "IMEI 1 read. Now scan IMEI 2",
-  "photoNext": "Next photo"
+  "photoNext": "Next photo",
+  "readAllPoints": "Read all {count} points",
+  "@readAllPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extraIdWhich": "Which ID?",
+  "photoAdded": "photo added",
+  "photoMissing": "no photo yet"
 }

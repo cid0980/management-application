@@ -177,7 +177,11 @@ class SignatureField extends StatelessWidget {
               color: bad
                   ? theme.colorScheme.error
                   : signed
-                  ? context.look.brand
+                  // Black once signed: green is the main button's (owner,
+                  // 2026-12-29).
+                  ? context.look.greenWhite
+                        ? context.look.ink
+                        : context.look.brand
                   : context.look.greenWhite
                   ? context.look.line
                   : AppTheme.border,
@@ -341,16 +345,15 @@ class _SignPageState extends State<_SignPage> {
       Theme.of(context).textTheme.labelLarge!;
 
   ButtonStyle _word(BuildContext context) => TextButton.styleFrom(
-      backgroundColor: Colors.transparent,
-      disabledBackgroundColor: Colors.transparent,
-      foregroundColor: const Color(0xFF1F7A10),
-      side: BorderSide.none,
-      minimumSize: const Size(48, 48),
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      textStyle: _letters(
-        context,
-      ).copyWith(fontSize: 17, fontWeight: FontWeight.w500),
-    );
+    backgroundColor: Colors.transparent,
+    disabledBackgroundColor: Colors.transparent,
+    foregroundColor: const Color(0xFF1F7A10),
+    side: BorderSide.none,
+    minimumSize: const Size(48, 48),
+    padding: const EdgeInsets.symmetric(horizontal: 10),
+    textStyle: _letters(context)
+        .copyWith(fontSize: 17, fontWeight: FontWeight.w500),
+  );
 
   /// Cancel and the page's name.
   Widget _top(BuildContext context) {
@@ -421,9 +424,8 @@ class _SignPageState extends State<_SignPage> {
             key: const Key('signature-done'),
             style: _word(context).copyWith(
               textStyle: WidgetStatePropertyAll(
-                _letters(
-                  context,
-                ).copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                _letters(context)
+                    .copyWith(fontSize: 17, fontWeight: FontWeight.w700),
               ),
             ),
             onPressed: _strokes.isEmpty || _saving ? null : _done,

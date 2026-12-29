@@ -2475,7 +2475,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get helpPhotos =>
-      'போனைப் புகைப்படம் எடுங்கள். முதல் படம் முன்பக்கமாக இருக்க வேண்டும். வாங்கும்போது போன் எந்த நிலையில் இருந்தது என்பதற்கு புகைப்படங்களே சான்று.';
+      'போனைப் புகைப்படம் எடுங்கள். முன்பக்கம் மட்டும் கட்டாயம். போன் திரும்பி வந்தால் மற்றவை உதவும்: வாங்கும்போது அது எந்த நிலையில் இருந்தது என்பதற்கு அவையே சான்று.';
 
   @override
   String get helpSellerName =>
@@ -3926,10 +3926,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get declarationTitle => 'விற்றவரின் உறுதிமொழி';
-
-  @override
-  String get declarationHint =>
-      'ஒவ்வொரு வரியையும் விற்றவருக்குப் படித்துக் காட்டி, பிறகு கையொப்பமிடச் சொல்லவும்.';
 
   @override
   String get declarationAgreed =>
@@ -9993,11 +9989,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get wizPhotosHeading => 'போனின் படங்கள்';
 
   @override
-  String wizPhotosTaken(int taken, int total) {
-    return '$total இல் $taken எடுக்கப்பட்டது · முன் பக்கம் தேவை, மற்றவை போன் திரும்பி வந்தால் உதவும்.';
-  }
-
-  @override
   String get wizHow => 'எப்படி';
 
   @override
@@ -13643,4 +13634,18 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get photoNext => 'அடுத்த படம்';
+
+  @override
+  String readAllPoints(int count) {
+    return '$count வரிகளையும் படிக்கவும்';
+  }
+
+  @override
+  String get extraIdWhich => 'எந்த அடையாள அட்டை?';
+
+  @override
+  String get photoAdded => 'படம் சேர்க்கப்பட்டது';
+
+  @override
+  String get photoMissing => 'இன்னும் படம் இல்லை';
 }

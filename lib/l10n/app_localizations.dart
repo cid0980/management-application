@@ -4303,7 +4303,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpPhotos.
   ///
   /// In en, this message translates to:
-  /// **'Take photos of the phone. The first one must be the front. Photos prove what state the phone was in when you bought it.'**
+  /// **'Take photos of the phone. Only the front is needed. The rest help if the phone comes back: they prove what state it was in when you bought it.'**
   String get helpPhotos;
 
   /// No description provided for @helpSellerName.
@@ -6861,12 +6861,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seller\'s declaration'**
   String get declarationTitle;
-
-  /// Purchase declaration, signature and IMEI scan
-  ///
-  /// In en, this message translates to:
-  /// **'Read every line to the seller, then let them sign.'**
-  String get declarationHint;
 
   /// Purchase declaration, signature and IMEI scan
   ///
@@ -16941,12 +16935,6 @@ abstract class AppLocalizations {
   /// **'Photos of the phone'**
   String get wizPhotosHeading;
 
-  /// No description provided for @wizPhotosTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'{taken} of {total} taken · the front is needed, the rest help if the phone comes back.'**
-  String wizPhotosTaken(int taken, int total);
-
   /// No description provided for @wizHow.
   ///
   /// In en, this message translates to:
@@ -22861,6 +22849,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next photo'**
   String get photoNext;
+
+  /// No description provided for @readAllPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Read all {count} points'**
+  String readAllPoints(int count);
+
+  /// No description provided for @extraIdWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which ID?'**
+  String get extraIdWhich;
+
+  /// No description provided for @photoAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'photo added'**
+  String get photoAdded;
+
+  /// No description provided for @photoMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'no photo yet'**
+  String get photoMissing;
 }
 
 class _AppLocalizationsDelegate

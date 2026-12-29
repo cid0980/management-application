@@ -2630,7 +2630,6 @@ class _PurchaseFormState extends State<PurchaseForm>
   bool _costOpen = false;
 
   /// Every point of the declaration is shown, not only the first three.
-  bool _allTerms = false;
 
   static final ButtonStyle _outlinePill = OutlinedButton.styleFrom(
     minimumSize: const Size.fromHeight(52),
@@ -4147,14 +4146,10 @@ class _PurchaseFormState extends State<PurchaseForm>
         icon: SolarIconsOutline.camera,
         title: context.l10n.wizPhotosHeading,
         help: context.l10n.helpPhotos,
-      ),
-      // How far along, and which one is a must (board Buy-5).
-      Text(
-        context.l10n.wizPhotosTaken(
+        count: context.l10n.photoBatch(
           _photos.where((p) => p.isNotEmpty).length,
           _photos.length,
         ),
-        style: const TextStyle(fontSize: 12.5, color: Forest.ink600),
       ),
       const SizedBox(height: 12),
       _PhotoGrid(
@@ -4216,8 +4211,6 @@ class _PurchaseFormState extends State<PurchaseForm>
             context.l10n.purchaseTerm8,
             context.l10n.purchaseTerm9,
           ],
-      showAll: _allTerms,
-      onShowAll: () => setState(() => _allTerms = !_allTerms),
       agreed: _agreedAt != null,
       idVerified: _idVerified,
       signature: _signature,
@@ -4318,55 +4311,39 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// photo (fix prompt 108, B5). Every photo is counted in the shop's
   /// month like any other.
   List<Widget> _extraIdRows(Map<String, String> errors) => [
-    for (var i = 0; i < _extraIds.length; i++) ...[
-      const SizedBox(height: 12),
+    for (final (i, id) in _extraIds.indexed) ...[
+      const SizedBox(height: 10),
       Row(
         children: [
           Expanded(
-            child: Text(
-              context.l10n.extraIdTitle(i + 2),
-              style: Theme.of(context).textTheme.titleSmall,
+            child: SmallFormLine(
+              key: Key('extra-id-$i'),
+              title: id.type.isEmpty
+                  ? context.l10n.extraIdTitle(i + 2)
+                  : shopValue(context, id.type),
+              value: [
+                id.type.isEmpty
+                    ? context.l10n.extraIdWhich
+                    : context.l10n.extraIdTitle(i + 2),
+                id.photo.isEmpty
+                    ? context.l10n.photoMissing
+                    : context.l10n.photoAdded,
+              ].join(' · '),
+              action: context.l10n.edit,
+              onTap: () => _editExtraId(i),
             ),
           ),
           IconButton(
             key: Key('extra-id-remove-$i'),
             tooltip: context.l10n.remove,
-            icon: const Icon(SolarIconsOutline.closeCircle),
+            color: context.shopColors.stop,
+            icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 20),
             onPressed: () {
               setState(() => _extraIds.removeAt(i));
               _recompute();
             },
           ),
         ],
-      ),
-      ChoiceRow<String>(
-        key: Key('extra-id-type-$i'),
-        values: kIdTypes,
-        selected: _extraIds[i].type.isEmpty ? null : _extraIds[i].type,
-        labelOf: (t) => shopValue(context, t),
-        keyOf: (t) => Key('extra-id-$i-$t'),
-        onPicked: (t) {
-          setState(() => _extraIds[i] = _extraIds[i].copyWith(type: t));
-          _recompute();
-        },
-      ),
-      const SizedBox(height: 6),
-      _PhotoGrid(
-        prefix: 'extra-id-$i',
-        keys: const ['photo'],
-        labels: [context.l10n.extraIdPhoto],
-        values: [_extraIds[i].photo],
-        required: const {0},
-        // Camera or gallery, as the card's sides; several from the gallery
-        // fill the other extra IDs too.
-        pick: _photoPicker(),
-        pickMany: _photosPicker(),
-        extraRoom: _extraIdRoom - 1,
-        onExtra: _addExtraIdPhoto,
-        onChanged: (_, v) {
-          setState(() => _extraIds[i] = _extraIds[i].copyWith(photo: v));
-          _recompute();
-        },
       ),
     ],
     if (errors['sellerExtraIds'] != null)
@@ -4381,13 +4358,42 @@ class _PurchaseFormState extends State<PurchaseForm>
           key: const Key('add-extra-id'),
           label: context.l10n.addAnotherId,
           quiet: true,
-          onPressed: () {
-            setState(() => _extraIds.add(const ExtraId()));
-            _recompute();
-          },
+          onPressed: () => _editExtraId(null),
         ),
       ),
   ];
+
+  /// Another ID: which one and its photo, in a small form over this one
+  /// (owner, 2026-12-29). [at] null is a new one; Cancel adds nothing.
+  Future<void> _editExtraId(int? at) async {
+    final number = at ?? _extraIds.length;
+    final got = await showInputSheet<({ExtraId id, List<String> more})>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => _ExtraIdForm(
+        number: number,
+        id: at == null ? const ExtraId() : _extraIds[at],
+        pick: _photoPicker(),
+        pickMany: _photosPicker(),
+        // The photo in the form is one of these.
+        room: at == null || _extraIds[at].photo.isEmpty
+            ? _extraIdRoom - 1
+            : _extraIdRoom,
+      ),
+    );
+    if (got == null || !mounted) return;
+    final empty = got.id.type.isEmpty && got.id.photo.isEmpty;
+    setState(() {
+      if (at != null && at < _extraIds.length) {
+        _extraIds[at] = got.id;
+      } else if (!empty && _extraIds.length < kMaxExtraIds) {
+        _extraIds.add(got.id);
+      }
+    });
+    _recompute();
+    // Several chosen from the gallery at once: the rest are more IDs.
+    got.more.forEach(_addExtraIdPhoto);
+  }
 
   /// Room for photos of more IDs: the extra IDs still without a photo, and
   /// those not added yet.
@@ -6783,7 +6789,12 @@ class _PhotoGrid extends StatefulWidget {
     this.extraRoom = 0,
     this.onExtra,
     this.nextCard = false,
+    this.hidden = const {},
   });
+
+  /// Slots not shown now, and never filled by a batch or the camera; what is
+  /// in them stays (the ID card's sides once "Seller has no ID" is picked).
+  final Set<int> hidden;
 
   /// A big card above the slots for the next photo to take, with Take a
   /// photo and Choose from gallery (board BuySix-1, one after another).
@@ -6846,7 +6857,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
   @override
   Widget build(BuildContext context) {
     final grid = _grid();
-    final next = values.indexWhere((v) => v.isEmpty);
+    final next = _next;
     if (!widget.nextCard || next < 0) return grid;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -6854,7 +6865,16 @@ class _PhotoGridState extends State<_PhotoGrid> {
     );
   }
 
-  /// The next photo to take: its name, which one it is, and the two ways.
+  /// The first slot shown that is still empty; -1 when all are taken. Its
+  /// box has the black line.
+  int get _next {
+    for (var i = 0; i < values.length; i++) {
+      if (values[i].isEmpty && !widget.hidden.contains(i)) return i;
+    }
+    return -1;
+  }
+
+  /// The next photo to take: its name and the two ways.
   Widget _nextCard(BuildContext context, int i) {
     final l10n = context.l10n;
     final busy = _busy != null;
@@ -6894,7 +6914,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
                       ),
                     ),
                     Text(
-                      l10n.photoNOfM(i + 1, keys.length),
+                      l10n.photoNext,
                       style: const TextStyle(
                         fontSize: 12.5,
                         color: AppTheme.textSecondary,
@@ -6945,7 +6965,10 @@ class _PhotoGridState extends State<_PhotoGrid> {
         crossAxisSpacing: 10,
         mainAxisExtent: widget.across >= 3 ? 104 : null,
       ),
-      children: [for (var i = 0; i < keys.length; i++) _tile(context, i)],
+      children: [
+        for (var i = 0; i < keys.length; i++)
+          if (!widget.hidden.contains(i)) _tile(context, i),
+      ],
     );
   }
 
@@ -6954,7 +6977,10 @@ class _PhotoGridState extends State<_PhotoGrid> {
   List<int> _roomFrom(int i) => [
     i,
     for (var j = i + 1; j < keys.length; j++)
-      if (values[j].isEmpty && !widget.cameraOnly.contains(j)) j,
+      if (values[j].isEmpty &&
+          !widget.cameraOnly.contains(j) &&
+          !widget.hidden.contains(j))
+        j,
   ];
 
   /// The slots one camera session fills from slot [i]: [i], then every
@@ -6962,7 +6988,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
   List<int> _shotsFrom(int i) => [
     i,
     for (var j = i + 1; j < keys.length; j++)
-      if (values[j].isEmpty) j,
+      if (values[j].isEmpty && !widget.hidden.contains(j)) j,
   ];
 
   /// Takes (or, with [retake], takes again) the photo for slot [i]. From
@@ -7092,48 +7118,29 @@ class _PhotoGridState extends State<_PhotoGrid> {
     final wrong = errorAt == i;
     final small = widget.across >= 3;
     final busy = _busy == i;
+    // Take again and remove: small, round and black on every photo box
+    // (owner, 2026-12-29). The place to tap is bigger than what is drawn.
     Widget corner(Key k, IconData icon, String tip, VoidCallback onTap) =>
         Material(
-          color: Colors.white,
-          elevation: 1,
-          shape: const CircleBorder(),
+          type: MaterialType.transparency,
           child: InkWell(
             key: k,
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: Tooltip(
               message: tip,
-              // 34 on every tile: 28 was too small for a thumb, beside
-              // Retake (one hand, owner 2026-12-24).
               child: SizedBox(
-                width: 34,
-                height: 34,
-                child: Icon(icon, size: small ? 16 : 18, color: c.stop),
-              ),
-            ),
-          ),
-        );
-    Widget worded(Key k, String words, Color color, VoidCallback onTap) =>
-        Material(
-          color: Colors.white.withValues(alpha: 0.94),
-          shape: StadiumBorder(side: BorderSide(color: context.look.line)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: k,
-            onTap: onTap,
-            child: Container(
-              height: 34,
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  words,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: color,
+                width: 38,
+                height: 38,
+                child: Center(
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: context.look.ink,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(icon, size: 15, color: Colors.white),
                   ),
                 ),
               ),
@@ -7141,13 +7148,11 @@ class _PhotoGridState extends State<_PhotoGrid> {
           ),
         );
     final radius = BorderRadius.circular(16);
-    // The empty slot: its name in the middle, under a camera.
-    // Small ones start at the same height, so a "Required" or a longer name
-    // under one does not push its camera out of line.
-    final empty = Align(
-      alignment: small ? Alignment.topCenter : Alignment.center,
+    // The empty slot: a camera and its name in the middle of the box, a red
+    // star when it must be taken.
+    final empty = Center(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(6, small ? 12 : 0, 6, 0),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -7157,11 +7162,23 @@ class _PhotoGridState extends State<_PhotoGrid> {
               color: AppTheme.text,
             ),
             const SizedBox(height: 6),
-            Text(
-              labels[i],
+            Text.rich(
+              TextSpan(
+                text: labels[i],
+                children: [
+                  if (isRequired)
+                    TextSpan(
+                      text: ' *',
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                ],
+              ),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
+              semanticsLabel: isRequired
+                  ? '${labels[i]}, ${l10n.required}'
+                  : null,
               style: TextStyle(
                 fontSize: small ? 12 : 14,
                 fontWeight: FontWeight.w600,
@@ -7169,11 +7186,6 @@ class _PhotoGridState extends State<_PhotoGrid> {
                 height: 1.2,
               ),
             ),
-            if (isRequired)
-              Text(
-                l10n.required,
-                style: TextStyle(fontSize: 11, color: theme.colorScheme.error),
-              ),
           ],
         ),
       ),
@@ -7217,11 +7229,11 @@ class _PhotoGridState extends State<_PhotoGrid> {
                   : DashedOutline(
                       wrong
                           ? theme.colorScheme.error
-                          : isRequired
+                          : i == _next
                           ? AppTheme.text
                           : context.look.dash,
                       radius: 16,
-                      width: wrong || isRequired ? 2 : 1.5,
+                      width: wrong || i == _next ? 2 : 1.5,
                     ),
               child: Material(
                 color: has
@@ -7248,40 +7260,10 @@ class _PhotoGridState extends State<_PhotoGrid> {
               ),
             ),
           ),
-          // A big tile has room for the two buttons' names (the boards).
-          if (has && !busy && !small)
+          if (has && !busy)
             Positioned(
-              left: 6,
-              right: 6,
-              bottom: 6,
-              child: Row(
-                children: [
-                  if (widget.pick != null) ...[
-                    Expanded(
-                      child: worded(
-                        Key('$prefix-${keys[i]}-retake'),
-                        l10n.photoRetake,
-                        AppTheme.text,
-                        () => _take(i, retake: true),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  Expanded(
-                    child: worded(
-                      Key('$prefix-${keys[i]}-remove'),
-                      l10n.remove,
-                      c.stop,
-                      () => widget.onChanged(i, ''),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (has && !busy && small)
-            Positioned(
-              top: 6,
-              right: 6,
+              top: 0,
+              right: 0,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -7292,7 +7274,6 @@ class _PhotoGridState extends State<_PhotoGrid> {
                       l10n.photoRetake,
                       () => _take(i, retake: true),
                     ),
-                    const SizedBox(width: 6),
                   ],
                   corner(
                     Key('$prefix-${keys[i]}-remove'),
@@ -7307,11 +7288,10 @@ class _PhotoGridState extends State<_PhotoGrid> {
           if (real && !busy)
             Positioned(
               left: 6,
-              top: small ? null : 6,
-              bottom: small ? 6 : null,
+              bottom: 6,
               right: 6,
               child: Align(
-                alignment: small ? Alignment.bottomLeft : Alignment.topLeft,
+                alignment: Alignment.bottomLeft,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -7912,8 +7892,6 @@ class _ProfitLine extends StatelessWidget {
 class _Declaration extends StatelessWidget {
   const _Declaration({
     required this.terms,
-    required this.showAll,
-    required this.onShowAll,
     required this.agreed,
     required this.idVerified,
     required this.signature,
@@ -7929,10 +7907,8 @@ class _Declaration extends StatelessWidget {
 
   final List<String> terms;
 
-  /// Three points first, the rest behind "See more details" (owner,
-  /// 2026-12-15).
-  final bool showAll;
-  final VoidCallback onShowAll;
+  /// Three points first; all of them open in a small form (owner,
+  /// 2026-12-29).
   static const _first = 3;
   final bool agreed;
   final bool idVerified;
@@ -7944,7 +7920,6 @@ class _Declaration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     Widget card(List<Widget> children) => Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
@@ -8007,81 +7982,57 @@ class _Declaration extends StatelessWidget {
           title: l10n.declarationTitle,
           help: l10n.helpDeclaration,
         ),
-        Text(l10n.declarationHint, style: theme.textTheme.bodySmall),
         const SizedBox(height: 12),
         card([
-          for (var i = 0; i < (showAll || !folds ? terms.length : _first); i++)
-            point(i),
-          if (folds) ...[
-            // The next point fades out, so it is plain there are more.
-            if (!showAll)
-              ExcludeSemantics(
-                child: ShaderMask(
-                  shaderCallback: (box) => const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xB3000000), Color(0x00000000)],
-                  ).createShader(box),
-                  blendMode: BlendMode.dstIn,
-                  child: SizedBox(
-                    height: 40,
-                    child: ClipRect(
-                      child: OverflowBox(
-                        alignment: Alignment.topCenter,
-                        maxHeight: double.infinity,
-                        child: point(_first),
-                      ),
+          for (var i = 0; i < (folds ? _first : terms.length); i++) point(i),
+          if (folds)
+            Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 4),
+              child: OutlinedButton(
+                key: const Key('declaration-more'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: context.look.ink,
+                  minimumSize: const Size.fromHeight(46),
+                  shape: const StadiumBorder(),
+                ),
+                onPressed: () => showInputSheet<void>(
+                  context: context,
+                  builder: (sheet) => InputSheet(
+                    title: Text(l10n.declarationTitle),
+                    closable: true,
+                    content: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < terms.length; i++) point(i),
+                      ],
                     ),
+                    actions: [
+                      FilledButton(
+                        key: const Key('declaration-done'),
+                        onPressed: () => Navigator.of(sheet).pop(),
+                        child: Text(l10n.done),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            TextButton(
-              key: const Key('declaration-more'),
-              style: TextButton.styleFrom(
-                foregroundColor: context.look.greenWhite
-                    ? context.look.accentInk
-                    : GreenWhite.greenInk,
-                backgroundColor: Colors.transparent,
-                side: BorderSide.none,
-                minimumSize: const Size.fromHeight(46),
-              ),
-              onPressed: onShowAll,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      showAll
-                          ? l10n.showLess
-                          : l10n.seeMoreDetails(terms.length - _first),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Icon(
-                    showAll
-                        ? SolarIconsOutline.altArrowUp
-                        : SolarIconsOutline.altArrowDown,
-                    size: 18,
-                  ),
-                ],
+                child: Text(l10n.readAllPoints(terms.length)),
               ),
             ),
-          ],
         ]),
         const SizedBox(height: 12),
         card([
           _TickRow(
-            key: const Key('declaration-agreed'),
+            tickKey: const Key('declaration-agreed'),
             value: agreed,
             title: l10n.declarationAgreed,
             onChanged: onAgreed,
           ),
           const Divider(height: 8),
           _TickRow(
-            key: const Key('declaration-id-checked'),
+            tickKey: const Key('declaration-id-checked'),
             value: idVerified,
             title: l10n.idCheckedTitle,
-            subtitle: l10n.idCheckedHint,
+            help: l10n.idCheckedHint,
             onChanged: onIdVerified,
           ),
           if (idPhotos != null)
@@ -8110,22 +8061,27 @@ class _Declaration extends StatelessWidget {
 /// A question with a tick box before it; the whole row is the target.
 class _TickRow extends StatelessWidget {
   const _TickRow({
-    super.key,
+    required this.tickKey,
     required this.value,
     required this.title,
     required this.onChanged,
-    this.subtitle,
+    this.help,
   });
 
+  /// On the tick and its words, not on the (i).
+  final Key tickKey;
   final bool value;
   final String title;
-  final String? subtitle;
+
+  /// Behind the (i) at the end of the row.
+  final String? help;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     // Read out as a tick box, ticked or not.
-    return Semantics(
+    final row = Semantics(
+      key: tickKey,
       checked: value,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -8133,45 +8089,120 @@ class _TickRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // A tick box, not a switch (owner, 2026-12-15). The row does
-              // the work, so the box only shows the answer.
+              // A tick box, not a switch (owner, 2026-12-15). The row does the
+              // work, so the box only shows the answer. Black, not green
+              // (2026-12-29).
               IgnorePointer(
                 child: ExcludeSemantics(
                   child: SizedBox.square(
                     dimension: 24,
                     child: Transform.scale(
                       scale: 1.25,
-                      child: Checkbox(value: value, onChanged: (_) {}),
+                      child: Checkbox(
+                        value: value,
+                        activeColor: context.look.ink,
+                        checkColor: Colors.white,
+                        onChanged: (_) {},
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (subtitle != null)
-                      Text(
-                        subtitle!,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                  ],
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+    return help == null
+        ? row
+        : Row(
+            children: [
+              Expanded(child: row),
+              HelpButton(title: title, body: help!, size: 18),
+            ],
+          );
+  }
+}
+
+/// ANOTHER ID PROOF: which one, and a photo of it.
+class _ExtraIdForm extends StatefulWidget {
+  const _ExtraIdForm({
+    required this.number,
+    required this.id,
+    required this.pick,
+    required this.pickMany,
+    required this.room,
+  });
+
+  /// Its place after the ID card's own, from 0.
+  final int number;
+  final ExtraId id;
+  final _PhotoTaker? pick;
+  final _PhotosTaker? pickMany;
+
+  /// Room for more photos than this one, when several are chosen at once.
+  final int room;
+
+  @override
+  State<_ExtraIdForm> createState() => _ExtraIdFormState();
+}
+
+class _ExtraIdFormState extends State<_ExtraIdForm> {
+  late ExtraId _id = widget.id;
+
+  /// Chosen with this one's photo: they become more IDs on Done.
+  final List<String> _more = [];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final n = widget.number;
+    return SmallForm(
+      title: l10n.extraIdTitle(n + 2),
+      typed: () =>
+          _id.type != widget.id.type ||
+          _id.photo != widget.id.photo ||
+          _more.isNotEmpty,
+      doneKey: const Key('extra-id-done'),
+      onDone: () => Navigator.of(context).pop((id: _id, more: _more)),
+      children: [
+        FieldLabel(l10n.extraIdWhich, required: true),
+        const SizedBox(height: 8),
+        ChoiceRow<String>(
+          key: Key('extra-id-type-$n'),
+          values: kIdTypes,
+          selected: _id.type.isEmpty ? null : _id.type,
+          labelOf: (t) => shopValue(context, t),
+          keyOf: (t) => Key('extra-id-$n-$t'),
+          onPicked: (t) => setState(() => _id = _id.copyWith(type: t)),
+        ),
+        const SizedBox(height: 14),
+        _PhotoGrid(
+          prefix: 'extra-id-$n',
+          keys: const ['photo'],
+          labels: [l10n.extraIdPhoto],
+          values: [_id.photo],
+          required: const {0},
+          // Camera or gallery, as the card's sides; several from the gallery
+          // fill the other extra IDs too.
+          pick: widget.pick,
+          pickMany: widget.pickMany,
+          extraRoom: widget.room - _more.length,
+          onExtra: (url) => setState(() => _more.add(url)),
+          onChanged: (_, v) => setState(() => _id = _id.copyWith(photo: v)),
+        ),
+      ],
     );
   }
 }

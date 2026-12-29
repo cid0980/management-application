@@ -2517,7 +2517,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpPhotos =>
-      'Take photos of the phone. The first one must be the front. Photos prove what state the phone was in when you bought it.';
+      'Take photos of the phone. Only the front is needed. The rest help if the phone comes back: they prove what state it was in when you bought it.';
 
   @override
   String get helpSellerName =>
@@ -3962,10 +3962,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get declarationTitle => 'Seller\'s declaration';
-
-  @override
-  String get declarationHint =>
-      'Read every line to the seller, then let them sign.';
 
   @override
   String get declarationAgreed =>
@@ -10061,11 +10057,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wizPhotosHeading => 'Photos of the phone';
 
   @override
-  String wizPhotosTaken(int taken, int total) {
-    return '$taken of $total taken · the front is needed, the rest help if the phone comes back.';
-  }
-
-  @override
   String get wizHow => 'How';
 
   @override
@@ -13679,4 +13670,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoNext => 'Next photo';
+
+  @override
+  String readAllPoints(int count) {
+    return 'Read all $count points';
+  }
+
+  @override
+  String get extraIdWhich => 'Which ID?';
+
+  @override
+  String get photoAdded => 'photo added';
+
+  @override
+  String get photoMissing => 'no photo yet';
 }

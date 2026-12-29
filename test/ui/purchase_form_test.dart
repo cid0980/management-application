@@ -1518,14 +1518,15 @@ void main() {
         find.descendant(of: card, matching: find.text('Front view')),
         findsOne,
       );
-      expect(find.text('Photo 1 of 6'), findsOne);
+      // How many are taken, beside the heading.
+      expect(find.text('0 of 6'), findsOne);
 
       await tapKey(tester, 'photo-next-camera');
       expect(
         find.descendant(of: card, matching: find.text('Back view')),
         findsOne,
       );
-      expect(find.text('Photo 2 of 6'), findsOne);
+      expect(find.text('1 of 6'), findsOne);
 
       for (var n = 2; n <= 6; n++) {
         await tapKey(tester, 'photo-next-gallery');
@@ -2341,8 +2342,7 @@ void main() {
       expect(find.textContaining(last), findsNothing);
       await tapKey(tester, 'declaration-more');
       expect(find.textContaining(last), findsOneWidget);
-      expect(find.text('Show less'), findsOneWidget);
-      await tapKey(tester, 'declaration-more');
+      await tapKey(tester, 'declaration-done');
       expect(find.textContaining(last), findsNothing);
     });
 
@@ -2967,19 +2967,28 @@ void main() {
       await tapKey(tester, 'idcard-front');
       await tapKey(tester, 'idcard-back');
       await tapKey(tester, 'declaration-id-checked');
+      // Each in a small form of its own; Cancel adds nothing.
       await tapKey(tester, 'add-extra-id');
+      await tapKey(tester, 'small-form-cancel');
+      expect(find.byKey(const Key('extra-id-0')), findsNothing);
       await tapKey(tester, 'add-extra-id');
+      await tapKey(tester, 'extra-id-0-PAN');
+      await tapKey(tester, 'extra-id-done');
+      await tapKey(tester, 'add-extra-id');
+      await tapKey(tester, 'extra-id-1-photo');
+      await tapKey(tester, 'extra-id-done');
       // Two more is the most.
       expect(find.byKey(const Key('add-extra-id')), findsNothing);
       // Half an ID is refused, in a sentence.
-      await tapKey(tester, 'extra-id-0-PAN');
       await tapText(tester, 'Save');
       expect(store.devices, isEmpty);
       expect(
         find.text('Each extra ID needs its type and a photo, or remove it'),
         findsWidgets,
       );
+      await tapKey(tester, 'extra-id-0');
       await tapKey(tester, 'extra-id-0-photo');
+      await tapKey(tester, 'extra-id-done');
       await tapKey(tester, 'extra-id-remove-1');
       await tapText(tester, 'Save');
       final saved = store.devices.single;

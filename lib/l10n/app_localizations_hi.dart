@@ -2419,7 +2419,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpPhotos =>
-      'फ़ोन की फ़ोटो लें। पहली फ़ोटो सामने की होनी चाहिए। ख़रीदते वक़्त फ़ोन किस हालत में था, फ़ोटो उसका सबूत हैं।';
+      'फ़ोन की फ़ोटो लें। सिर्फ़ सामने की फ़ोटो ज़रूरी है। फ़ोन वापस आए तो बाक़ी फ़ोटो काम आती हैं: वे बताती हैं कि ख़रीदते वक़्त फ़ोन किस हालत में था।';
 
   @override
   String get helpSellerName =>
@@ -3846,10 +3846,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get declarationTitle => 'बेचने वाले की घोषणा';
-
-  @override
-  String get declarationHint =>
-      'हर पंक्ति बेचने वाले को पढ़कर सुनाएँ, फिर हस्ताक्षर करवाएँ।';
 
   @override
   String get declarationAgreed => 'बेचने वाले ने यह सब सुना और माना';
@@ -9834,11 +9830,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get wizPhotosHeading => 'फ़ोन की फ़ोटो';
 
   @override
-  String wizPhotosTaken(int taken, int total) {
-    return '$total में से $taken ली गईं · आगे की फ़ोटो ज़रूरी है, बाकी फ़ोन लौटने पर काम आती हैं।';
-  }
-
-  @override
   String get wizHow => 'कैसे';
 
   @override
@@ -13421,4 +13412,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get photoNext => 'अगली फ़ोटो';
+
+  @override
+  String readAllPoints(int count) {
+    return 'सभी $count बातें पढ़ें';
+  }
+
+  @override
+  String get extraIdWhich => 'कौन सी ID?';
+
+  @override
+  String get photoAdded => 'फ़ोटो जोड़ी गई';
+
+  @override
+  String get photoMissing => 'अभी फ़ोटो नहीं';
 }
