@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tap effects and swipes</title>
+<meta name="claude:search" content="Design choices for a phone shop app: three replacements for the square grey tap effect on icons, cards and the bottom bar, and swipe actions on the phone list and the bills list. Everything can be tapped and swiped.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--g:#3cc51a;--gi:#1f7a10;--ink:#111814;--mut:#5d6660;--line:#dfe4e0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+section{padding:40px max(16px,calc((100vw - 1120px)/2))}
+section+section{background:#e3f6dd}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+section>p{margin:0 0 24px;max-width:60ch}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px 24px}
+h2{font-size:20px;margin:0}h2+span{display:block;margin-bottom:12px;min-height:3em;color:#3f4a43}
+.ph{background:#fff;border:1px solid #c9d1cb;border-radius:32px;overflow:hidden;max-width:380px;box-shadow:0 10px 28px #11181414}
+.hd{display:flex;align-items:center;gap:10px;padding:18px 16px 12px}.hd b{font-size:22px;flex:1}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,.sw:focus-visible{outline:3px solid var(--gi);outline-offset:2px}
+.ib{width:46px;height:46px;border-radius:50%;background:#f1f3f1;display:grid;place-items:center}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.cd{display:block;width:calc(100% - 32px);margin:0 16px 14px;border:1px solid var(--line);border-radius:16px;padding:14px;overflow:hidden}
+.cd b,.in b{display:block;font-size:15px;font-weight:600}.cd small,.in small{font-size:13px;color:var(--mut)}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);height:66px}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--mut);overflow:hidden}
+.nav button.on{color:var(--gi);font-weight:700}.nav button.on svg{color:var(--g)}
+.nav span,.ib span{position:relative;display:grid;place-items:center}
+/* A round green glow */
+.A .ib::before,.A .nav span::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--g);opacity:0;scale:.5;transition:opacity .35s,scale .25s}
+.A .nav span::before{inset:-9px -9px}
+.A .down.ib::before,.A .down span::before{opacity:.22;scale:1;transition-duration:.08s,.16s}
+.A .cd{transition:background .35s}.A .cd.down{background:#e3f6dd;transition-duration:.08s}
+/* B ripple */
+.rp{position:absolute;border-radius:50%;background:var(--g);opacity:.26;translate:-50% -50%;pointer-events:none;animation:rp .55s ease-out forwards}
+@keyframes rp{from{scale:0}to{scale:1;opacity:0}}
+.B .ib{overflow:hidden}.B .nav span::before{content:""}
+.B .nav i{position:absolute;inset:5px 10px;border-radius:26px;overflow:hidden}
+/* C only the press */
+.C svg,.C .cd{transition:scale .3s cubic-bezier(.34,1.7,.6,1)}
+.C .down svg{scale:.78;transition:scale .09s}.C .cd.down{scale:.97;transition:scale .09s}
+/* swipe */
+.sw{position:relative;margin:0 16px 12px;border-radius:16px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.sw::after{content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:16px;pointer-events:none}
+.un{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:#fff;font-weight:600;font-size:14px;opacity:0}
+.un span{display:flex;gap:8px;align-items:center}
+.in{background:#fff;padding:14px;position:relative;display:flex;gap:12px;align-items:center}
+.in div{flex:1}.in em{font-style:normal;font-weight:700}
+.pic{flex:none!important;width:44px;height:56px;border-radius:10px;background:#f1f3f1;display:grid;place-items:center;color:#8a968d}
+.grip{flex:none!important;width:4px;height:26px;border-radius:2px;background:#d3d9d5}
+.said{min-height:24px;margin:2px 16px 16px;font-size:14px;color:var(--gi);font-weight:600}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}.rp{animation-duration:.01s}}
+</style></head><body>
+<section><h1>When you tap</h1>
+<p>Tap the icons, the card and the bottom bar in each one. The square grey shape is gone in all three.</p>
+<div class="row" id="tap"></div></section>
+<section><h1>When you swipe</h1>
+<p>Slide a card to the right or the left, the same way as on Repairs. Here nothing is really called or printed.</p>
+<div class="row" id="swipe"></div></section>
+<script>
+{
+const P={help:'<circle cx="12" cy="12" r="9"/><path d="M9.7 9.5a2.4 2.4 0 113.4 2.2c-.8.4-1.1.9-1.1 1.7M12 16.6v.1"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',home:'<path d="M4 11l8-7 8 7v8a1 1 0 01-1 1H5a1 1 0 01-1-1zM12 16v1"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',fix:'<path d="M14 6l4-3 3 3-3 4-2 0L7 19a2 2 0 01-3-3l9-9z"/>',bill:'<path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21zM9 8h6M9 12h6"/>',call:'<path d="M6 3l3 1 1 4-2 2a12 12 0 006 6l2-2 4 1 1 3c0 2-2 3-3 3C10 21 3 14 3 6c0-1 1-3 3-3z"/>',chat:'<path d="M4 20l1.2-4A8 8 0 1112 20a8 8 0 01-4-1zM9 12v.1M12 12v.1M15 12v.1"/>',print:'<path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/>',send:'<path d="M20 4L3 11l6 3 3 6zM9 14l4-4"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+document.getElementById('tap').innerHTML=[['A','Tap A','A soft round green glow behind the icon. Cards turn light green.'],['B','Tap B','A green wave spreads from your finger, inside round corners.'],['C','Tap C','No colour at all. The icon or card only presses in and springs back.']].map(([k,t,d])=>`<div><h2>${t}</h2><span>${d}</span><div class="ph ${k}"><div class="hd"><b>Mobiles</b><button class="ib t" aria-label="Help"><span>${ic('help')}</span></button><button class="ib t" aria-label="Menu"><span>${ic('menu')}</span></button></div><button class="cd t"><b>Samsung Galaxy M14 · 4GB/64GB</b><small>Black · ₹7,500</small></button><button class="cd t"><b>Vivo X100 · 12GB/256GB</b><small>Black · ₹28,000</small></button><div class="nav">${[['home','Home'],['phone','Mobiles'],['fix','Repairs'],['bill','Sales']].map(([i,w],n)=>`<button class="t${n==1?' on':''}">${k==='B'?'<i></i>':''}<span>${ic(i)}</span>${w}</button>`).join('')}</div></div></div>`).join('');
+for(const b of document.querySelectorAll('.t')){
+ const up=()=>setTimeout(()=>b.classList.remove('down'),90);
+ b.addEventListener('pointerdown',e=>{b.classList.add('down');if(b.closest('.B')){const h=b.querySelector('i')||b,q=h.getBoundingClientRect(),r=document.createElement('u');r.className='rp';const s=q.width*2.2;r.style.cssText=`left:${e.clientX-q.left}px;top:${e.clientY-q.top}px;width:${s}px;height:${s}px`;h.append(r);r.addEventListener('animationend',()=>r.remove())}});
+ for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,up);
+ if(b.closest('.nav'))b.addEventListener('click',()=>{for(const o of b.parentNode.children)o.classList.toggle('on',o===b)});
+}
+const card=(l,r,inner)=>`<div class="sw" data-l="${l[2]}" data-r="${r[2]}"><div class="un"><span>${ic(r[0])}${r[1]}</span><span>${l[1]}${ic(l[0])}</span></div><div class="in">${inner}<div class="grip"></div></div></div>`;
+const CR=['call','Call'],W=['chat','WhatsApp'];
+const mob=(n,d,p,who)=>card([...W,`Opens WhatsApp to the ${who}`],[...CR,`Calls the ${who}`],`<div class="pic">${ic('phone')}</div><div><b>${n}</b><small>${d}</small><br><em>${p}</em></div>`);
+const bill=(n,d,p)=>card(['send','Send bill','Sends the bill PDF: pick WhatsApp or another app'],['print','Print','Opens the invoice to print'],`<div><small>${n}</small><b>${d}</b><small>Cash · 2 items</small></div><em style="flex:none">${p}</em>`);
+document.getElementById('swipe').innerHTML=[['Mobiles','Right: call. Left: WhatsApp. In stock it is the seller, sold it is the buyer.',mob('Samsung Galaxy M14','In stock','₹7,500','seller')+mob('Apple iPhone 11','Sold','₹15,400','buyer')],['Sales','Right: print the invoice. Left: send the bill to the customer.',bill('INV-0042','Tempered glass','₹350')+bill('INV-0041','Vivo X100','₹28,000')]].map(([t,d,c])=>`<div><h2>${t}</h2><span>${d}</span><div class="ph"><div class="hd"><b>${t}</b></div>${c}<div class="said" aria-live="polite">Slide a card</div></div></div>`).join('');
+for(const s of document.querySelectorAll('.sw')){
+ const inn=s.querySelector('.in'),un=s.querySelector('.un'),said=s.parentNode.querySelector('.said');let x0=null,dx=0;
+ const set=()=>{inn.style.translate=dx+'px 0';un.style.opacity=Math.min(1,Math.abs(dx)/60);un.style.background=dx>=0?'#2c8a16':'#102418';un.children[0].style.visibility=dx>=0?'':'hidden';un.children[1].style.visibility=dx<0?'':'hidden'};
+ s.addEventListener('pointerdown',e=>{x0=e.clientX;inn.style.transition='none';try{s.setPointerCapture(e.pointerId)}catch(_){}});
+ s.addEventListener('pointermove',e=>{if(x0===null)return;dx=Math.max(-140,Math.min(140,e.clientX-x0));set()});
+ for(const n of['pointerup','pointercancel'])s.addEventListener(n,()=>{if(x0===null)return;x0=null;if(dx>=100)said.textContent=s.dataset.r;if(dx<=-100)said.textContent=s.dataset.l;dx=0;inn.style.transition='translate .32s cubic-bezier(.34,1.4,.6,1)';inn.style.translate='0 0';un.style.opacity=0});
+}
+}
+</script></body></html>

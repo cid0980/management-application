@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paid by, three looks</title>
+<meta name="claude:search" content="Three drawings (A, B, C) of the Payment page in a phone shop app's New sale form. Each splits the ways to pay from the finance companies in a different way, shown as a normal sale and as a finance sale on a phone screen. The choices can be tapped and the amount typed. White page with green buttons.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4ebe2,#131a13);--ink:light-dark(#111,#f2f5f1);--soft:light-dark(#465046,#b4beb3);--pick:light-dark(#1f7a12,#6fe34f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:28px 16px 56px}
+h1{font-size:32px;line-height:1.1;margin:0 0 8px}
+main>p{margin:0;color:var(--soft);max-width:62ch}
+section{padding-top:44px}
+h2{font-size:23px;line-height:1.2;margin:0 0 4px}
+section>p{margin:0 0 18px;color:var(--soft);max-width:62ch}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px}
+figure{margin:0;max-width:390px;width:100%;justify-self:center}
+figcaption{font-weight:600;margin-bottom:8px;color:var(--pick)}
+/* the phone: always the app's own light look */
+.ph{color-scheme:light;background:#fff;color:#111;border-radius:30px;border:7px solid #111;overflow:hidden;font-size:14px;line-height:1.35}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0}
+.hd b{font-size:19px;display:block}.hd span{color:#5f6461;font-size:13px}
+.x{width:36px;height:36px;border:1px solid #e6e8e6;border-radius:50%;display:grid;place-items:center}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:12px 16px 0;text-align:center;font-size:13px;color:#5f6461}
+.bar i{display:block;height:4px;border-radius:2px;background:#111;margin-bottom:5px}
+.bar span:last-child{color:#111;font-weight:700}
+.bd{padding:12px 16px 16px}
+.q{font-size:17px;font-weight:600;margin:2px 0 14px}
+.l{font-weight:600;margin:14px 0 7px;display:flex;justify-content:space-between;align-items:center}
+.l.n{justify-content:flex-start;gap:2px;margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:7px}
+.ph button{font:500 14px/1 Inter,system-ui,sans-serif;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid #e6e8e6;background:#fff;color:#111;cursor:pointer}
+.ph button[aria-pressed=true]{background:#3cc418;border-color:#3cc418;color:#fff;font-weight:600}
+.ph :focus-visible{outline:3px solid #1f7a12;outline-offset:2px}
+.ph .ex{color:#1f7a12;border-color:#3cc418;font-weight:600;font-size:13px}
+.in{border:1px solid #e6e8e6;border-radius:16px;display:flex;align-items:center;padding:0 6px 0 16px;height:48px;gap:4px}
+.in:focus-within{border-color:#3cc418}
+.in input{border:0;outline:0;font:500 16px Inter,system-ui,sans-serif;background:none;flex:1;color:#111;height:100%}
+.ph .i{border:0;padding:0;width:36px;display:grid;place-items:center}
+.say{margin:7px 2px 0;font-size:13.5px;color:#1f7a12;font-weight:600}
+.say.w{color:#b45309}
+.tip{background:#111;color:#fff;border-radius:12px;padding:10px 13px;font-size:13px;margin-top:7px}
+.wal{color:#5f6461;font-size:13px;margin:14px 0 12px}
+.sum{border:1px solid #e6e8e6;border-radius:16px;padding:10px 14px}
+.sum div{display:flex;justify-content:space-between;padding:3px 0;color:#5f6461}
+.sum .t{color:#111;font-weight:700;font-size:16px;border-top:1px solid #e6e8e6;margin-top:5px;padding-top:8px}
+.ft{border-top:1px solid #e6e8e6;padding:10px 16px 16px}
+.ft p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 9px;color:#5f6461;font-size:13px}
+.ft p b{color:#111;font-size:19px}
+.go{display:grid;grid-template-columns:46px 1fr 1.25fr;gap:7px}
+.go span{border:1px solid #c4c8c5;border-radius:24px;height:46px;display:grid;place-items:center;font-weight:600;font-size:13.5px;text-align:center}
+.go span:last-child{background:#3cc418;border-color:#3cc418;color:#fff}
+/* B */
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e6e8e6;border-radius:24px;padding:4px;gap:4px}
+.ph .seg button{border:0;background:#f2f3f2;font-weight:600;min-height:40px;border-radius:20px}
+.ph .seg button[aria-pressed=true]{background:#111;color:#fff}
+/* C */
+.ph .co{width:100%;display:flex;justify-content:space-between;align-items:center;height:48px;border-radius:16px;padding:0 16px;text-align:left}
+.list{border:1px solid #e6e8e6;border-radius:16px;margin-top:6px;overflow:hidden}
+.ph .list button{display:block;width:100%;border:0;border-radius:0;border-bottom:1px solid #e6e8e6;text-align:left;height:44px}
+.ph .list button:last-child{border:0}.list p{margin:0;padding:12px 16px;color:#5f6461}
+</style>
+</head>
+<body>
+<main>
+<h1>Paid by, three looks</h1>
+<p>You can tap the choices and type an amount. The page also shows what you asked for: no "Nobody", no grey box, one simple line, and the ⓘ right after the down payment name. Names and prices are samples.</p>
+<section><h2>A: Finance opens a second row</h2><p>One row for how they pay. Tap Finance and all the companies show under it.</p><div class="pair" data-o="A"></div></section>
+<section><h2>B: Two big buttons first</h2><p>First choose: customer pays, or finance. Then only that kind shows.</p><div class="pair" data-o="B"></div></section>
+<section><h2>C: Finance opens one box (your pick)</h2><p>Type in the box to search for a company, or tap the arrow on the right to see them all.</p><div class="pair" data-o="C"></div></section>
+</main>
+<script>
+{
+const WAYS=['Cash','UPI','Card','Split'],CO=['Bajaj Finance','IDFC Finance','Samsung Finance','Poonawalla','TVS Credit'],T=3800;
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+const chip=(a,v,on)=>`<button type="button" data-a="${a}" data-v="${v}" aria-pressed="${on}">${v}</button>`;
+const chips=(a,list,on)=>`<div class="row">${list.map(v=>chip(a,v,v===on)).join('')}</div>`;
+const info='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.4v.1"/></svg>';
+const arrow=o=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${o?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;
+const found=q=>CO.filter(c=>c.toLowerCase().includes(q.trim().toLowerCase()));
+let n=0;
+function phone(host,opt,fin){
+  const s={fin,way:'Cash',co:CO[0],who:'Ravi (me)',down:fin?'800':'3800',by:'Cash',tip:false,open:false,q:'',split:['3800','0','0']},id='p'+(++n);
+  const f=document.createElement('figure');
+  f.innerHTML=`<figcaption>${fin?'On finance':'A normal sale'}</figcaption><div class="ph"></div>`;
+  host.append(f);const el=f.lastChild;
+  const draw=()=>{
+    const d=Math.max(0,parseInt(s.down)||0),left=Math.max(0,T-d);
+    let pick;
+    if(opt==='B')pick=`<div class="l">Who pays?</div><div class="seg"><button type="button" data-a="kind" data-v="0" aria-pressed="${!s.fin}">Customer pays</button><button type="button" data-a="kind" data-v="1" aria-pressed="${s.fin}">Finance</button></div>`+(s.fin?`<div class="l">Finance company</div>${chips('co',CO,s.co)}`:`<div class="l">Paid by</div>${chips('way',WAYS,s.way)}`);
+    else{pick=`<div class="l">Paid by</div>${chips('way5',[...WAYS,'Finance'],s.fin?'Finance':s.way)}`;
+      if(s.fin)pick+=`<div class="l">Finance company</div>`+(opt==='A'?chips('co',CO,s.co):`<div class="in"><input id="${id}q" data-k="q" autocomplete="off" aria-label="Finance company" placeholder="${s.open?'Search company':''}" value="${s.open?s.q:s.co}"><button type="button" class="i" data-a="open" aria-label="Show all companies" aria-expanded="${s.open}">${arrow(s.open)}</button></div>${s.open?`<div class="list">${found(s.q).map(c=>`<button type="button" data-a="co" data-v="${c}">${c}</button>`).join('')||'<p>No company found</p>'}</div>`:''}`)}
+    const box=(k,v,ex='')=>`<div class="in"><span>₹</span><input id="${id+k}" data-k="${k}" inputmode="numeric" aria-label="Amount" value="${v}">${ex}</div>`;
+    let pay;
+    if(s.fin)pay=`<div class="l n">Down payment at the counter<button type="button" class="i" data-a="tip" aria-label="What is this?">${info}</button></div>${box('down',s.down)}${s.tip?'<div class="tip">Empty means no down payment. The finance company pays it all.</div>':''}`+
+      (left?`<p class="say">${s.co} pays the rest: ${rs(left)}. The customer owes nothing.</p>`:`<p class="say w">${s.co} pays ₹0. Did the customer pay it all? Change Paid by to Cash, UPI or Card.</p>`)+
+      (d?`<div class="l">Down payment paid by</div>${chips('by',['Cash','UPI','Card'],s.by)}`:'')+
+      `<div class="l">Loan / App No</div><div class="in"><input id="${id}loan" aria-label="Loan or app number"></div>`;
+    else if(s.way==='Split')pay=`<div class="l">How much by each</div>`+['Cash','UPI','Card'].map((w,i)=>`<div class="l">${w}</div>${box('s'+i,s.split[i])}`).join('');
+    else pay=`<div class="l">Paid at the counter<button type="button" class="ex" data-a="ex">Exact amount</button></div>${box('down',s.down)}`+(d<T?`<p class="say w">${rs(T-d)} stays owed</p>`:'');
+    const paid=s.fin||s.way!=='Split'?Math.min(d,T):Math.min(T,s.split.reduce((a,b)=>a+(parseInt(b)||0),0));
+    el.innerHTML=`<div class="hd"><div><b>New sale</b><span>Step 2 of 2</span></div><div class="x">✕</div></div>
+<div class="bar"><span><i></i>Bill</span><span><i></i>Payment</span></div>
+<div class="bd"><div class="q">How are they paying?</div><div class="l">Taken by</div>${chips('who',['Ravi (me)','Kumar','Priya'],s.who)}${pick}${pay}
+<p class="wal">This bill puts points on their wallet</p>
+<div class="sum"><div><span>Items</span><span>1</span></div><div><span>Gross</span><span>₹4,000</span></div><div><span>Discount</span><span>₹200</span></div><div class="t"><span>Total</span><span>${rs(T)}</span></div><div><span>Paid</span><span>${rs(paid)}</span></div>${s.fin?`<div><span>${s.co} pays</span><span>${rs(left)}</span></div>`:''}<div><span>${s.fin?'Customer owes':'Balance'}</span><span>${rs(s.fin?0:T-paid)}</span></div></div>
+<div class="l">Notes</div><div class="in"><input id="${id}note" aria-label="Notes"></div></div>
+<div class="ft"><p><span>1 item · ${s.fin?s.co:s.way}</span><span>Total <b>${rs(T)}</b></span></p><div class="go"><span>‹</span><span>Keep as draft</span><span>Complete sale</span></div></div>`;
+  };
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;const {a,v}=b.dataset;if(a!=='open')s.open=false;
+    if(a==='way5'){const was=s.fin;s.fin=v==='Finance';if(!s.fin)s.way=v;if(was!==s.fin)s.down=s.fin?'800':'3800'}
+    else if(a==='kind'){const was=s.fin;s.fin=v==='1';if(was!==s.fin)s.down=s.fin?'800':'3800'}
+    else if(a==='co'){s.co=v;s.open=false}
+    else if(a==='open'){s.open=!s.open;s.q=''}
+    else if(a==='tip')s.tip=!s.tip;
+    else if(a==='ex')s.down=String(T);
+    else s[a]=v;
+    draw();
+    const again=[...el.querySelectorAll('button')].find(x=>x.dataset.a===a&&x.dataset.v===v);if(again)again.focus({preventScroll:true});
+  });
+  el.addEventListener('input',e=>{
+    const k=e.target.dataset.k;if(!k)return;const v=k==='q'?e.target.value:e.target.value.replace(/\D/g,'').slice(0,6);
+    if(k==='q'){s.q=v;s.open=true}else if(k==='down')s.down=v;else s.split[+k[1]]=v;
+    draw();const i=document.getElementById(e.target.id);i.focus({preventScroll:true});i.setSelectionRange(v.length,v.length);
+  });
+  el.addEventListener('focusin',e=>{
+    if(e.target.dataset.k!=='q'||s.open)return;
+    s.open=true;s.q='';draw();document.getElementById(id+'q').focus({preventScroll:true});
+  });
+  draw();
+}
+for(const h of document.querySelectorAll('.pair')){phone(h,h.dataset.o,true);phone(h,h.dataset.o,false)}
+}
+</script>
+</body>
+</html>

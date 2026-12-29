@@ -1,0 +1,537 @@
+{
+  "artboards": [
+    {
+      "file": "C-Home.dc.html",
+      "x": 0,
+      "y": 300,
+      "w": 384,
+      "h": 832,
+      "title": "Home",
+      "is_interactive": true
+    },
+    {
+      "file": "C-Home-open.dc.html",
+      "x": 464,
+      "y": 300,
+      "w": 384,
+      "h": 832,
+      "title": "Home — + menu open",
+      "is_interactive": true
+    },
+    {
+      "file": "Mobiles.dc.html",
+      "x": 928,
+      "y": 300,
+      "w": 384,
+      "h": 832,
+      "title": "Mobiles",
+      "is_interactive": true
+    },
+    {
+      "file": "Repairs-page-A.dc.html",
+      "x": 1392,
+      "y": 300,
+      "w": 384,
+      "h": 832,
+      "title": "Repairs",
+      "is_interactive": true
+    },
+    {
+      "file": "Sales-A.dc.html",
+      "x": 1856,
+      "y": 300,
+      "w": 384,
+      "h": 832,
+      "title": "Sales",
+      "is_interactive": true
+    },
+    {
+      "file": "Repair3-step-1.dc.html",
+      "x": 0,
+      "y": 1732,
+      "w": 384,
+      "h": 850,
+      "title": "New repair 1 · Customer and phone",
+      "is_interactive": true
+    },
+    {
+      "file": "Repair3-step-2.dc.html",
+      "x": 464,
+      "y": 1732,
+      "w": 384,
+      "h": 1168,
+      "title": "New repair 2 · Lock and issues",
+      "is_interactive": true
+    },
+    {
+      "file": "Repair3-step-3.dc.html",
+      "x": 928,
+      "y": 1732,
+      "w": 384,
+      "h": 960,
+      "title": "New repair 3 · Money and dates",
+      "is_interactive": true
+    },
+    {
+      "file": "Scan-B.dc.html",
+      "x": 1392,
+      "y": 1732,
+      "w": 384,
+      "h": 832,
+      "title": "IMEI scan",
+      "is_interactive": true
+    },
+    {
+      "file": "Pat-A.dc.html",
+      "x": 1856,
+      "y": 1732,
+      "w": 384,
+      "h": 832,
+      "title": "Unlock pattern",
+      "is_interactive": true
+    },
+    {
+      "file": "Date-A.dc.html",
+      "x": 2320,
+      "y": 1732,
+      "w": 384,
+      "h": 832,
+      "title": "Date",
+      "is_interactive": true
+    },
+    {
+      "file": "Time-A.dc.html",
+      "x": 2784,
+      "y": 1732,
+      "w": 384,
+      "h": 832,
+      "title": "Time",
+      "is_interactive": true
+    },
+    {
+      "file": "Buy-1.dc.html",
+      "x": 0,
+      "y": 3500,
+      "w": 384,
+      "h": 1000,
+      "title": "Buy phone 1 · Seller (ID details open)",
+      "is_interactive": true
+    },
+    {
+      "file": "Sheet-1-buy.dc.html",
+      "x": 464,
+      "y": 3500,
+      "w": 384,
+      "h": 1201,
+      "title": "Buy phone 2 · Phone",
+      "is_interactive": true
+    },
+    {
+      "file": "Buy-3.dc.html",
+      "x": 928,
+      "y": 3500,
+      "w": 384,
+      "h": 2332,
+      "title": "Buy phone 3 · Condition",
+      "is_interactive": true
+    },
+    {
+      "file": "Buy-4.dc.html",
+      "x": 1392,
+      "y": 3500,
+      "w": 384,
+      "h": 1229,
+      "title": "Buy phone 4 · Money",
+      "is_interactive": true
+    },
+    {
+      "file": "Buy-5.dc.html",
+      "x": 1856,
+      "y": 3500,
+      "w": 384,
+      "h": 897,
+      "title": "Buy phone 5 · Photos",
+      "is_interactive": true
+    },
+    {
+      "file": "Buy-6.dc.html",
+      "x": 2320,
+      "y": 3500,
+      "w": 384,
+      "h": 1236,
+      "title": "Buy phone 6 · Declaration and sign",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-customer.dc.html",
+      "x": 0,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "Customer search — results + add new",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-new-customer.dc.html",
+      "x": 464,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "Add new customer — inside the form",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-new-option.dc.html",
+      "x": 928,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "+ New (brand, model, issue…)",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-similar.dc.html",
+      "x": 1392,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "“Looks like one you already have”",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-discard.dc.html",
+      "x": 1856,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "Throw away this draft?",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-photo.dc.html",
+      "x": 2320,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "Photo: camera or gallery",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-aadhaar.dc.html",
+      "x": 2784,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "Read the Aadhaar card",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-help.dc.html",
+      "x": 3248,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "“What is this?” bubble",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-signature.dc.html",
+      "x": 3712,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "Signature, full screen",
+      "is_interactive": true
+    },
+    {
+      "file": "Pop-thanks.dc.html",
+      "x": 4176,
+      "y": 6432,
+      "w": 384,
+      "h": 832,
+      "title": "After saving: thank you on WhatsApp",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-B1.dc.html",
+      "x": 0,
+      "y": 7864,
+      "w": 384,
+      "h": 900,
+      "title": "New sale 1 · Bill",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-B2.dc.html",
+      "x": 464,
+      "y": 7864,
+      "w": 384,
+      "h": 1099,
+      "title": "New sale 2 · Payment",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-pop-stock.dc.html",
+      "x": 0,
+      "y": 9383,
+      "w": 384,
+      "h": 832,
+      "title": "Phone from stock",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-pop-product.dc.html",
+      "x": 464,
+      "y": 9383,
+      "w": 384,
+      "h": 832,
+      "title": "Product (− 2 + right in the list)",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-pop-other.dc.html",
+      "x": 928,
+      "y": 9383,
+      "w": 384,
+      "h": 832,
+      "title": "Other item (add a line)",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-pop-edit.dc.html",
+      "x": 1392,
+      "y": 9383,
+      "w": 384,
+      "h": 832,
+      "title": "Change price or discount on a line",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-pop-discount.dc.html",
+      "x": 1856,
+      "y": 9383,
+      "w": 384,
+      "h": 832,
+      "title": "Discount on the whole bill",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-pay-split.dc.html",
+      "x": 2320,
+      "y": 9383,
+      "w": 384,
+      "h": 1129,
+      "title": "New sale 2 · Split payment",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-pay-finance.dc.html",
+      "x": 2784,
+      "y": 9383,
+      "w": 384,
+      "h": 1235,
+      "title": "New sale 2 · Finance",
+      "is_interactive": true
+    },
+    {
+      "file": "Sale-pop-thanks.dc.html",
+      "x": 3248,
+      "y": 9383,
+      "w": 384,
+      "h": 832,
+      "title": "After Complete sale: thank you on WhatsApp",
+      "is_interactive": true
+    },
+    {
+      "file": "C-Home-full.dc.html",
+      "x": 0,
+      "y": 11038,
+      "w": 384,
+      "h": 1740,
+      "title": "C Home — whole page"
+    },
+    {
+      "file": "Checklist.dc.html",
+      "x": 464,
+      "y": 11038,
+      "w": 900,
+      "h": 1340,
+      "title": "Nothing removed — check list"
+    },
+    {
+      "file": "Icons.dc.html",
+      "x": 1444,
+      "y": 11038,
+      "w": 1280,
+      "h": 1040,
+      "title": "Icon sets — pick one"
+    },
+    {
+      "file": "Fonts.dc.html",
+      "x": 2804,
+      "y": 11038,
+      "w": 1240,
+      "h": 720,
+      "title": "Font options — pick one"
+    },
+    {
+      "file": "Compare-Home.dc.html",
+      "x": 0,
+      "y": 13178,
+      "w": 1588,
+      "h": 2484,
+      "title": "Old vs new · Home"
+    },
+    {
+      "file": "Compare-Mobiles.dc.html",
+      "x": 1668,
+      "y": 13178,
+      "w": 1588,
+      "h": 1486,
+      "title": "Old vs new · Mobiles"
+    },
+    {
+      "file": "Compare-Repairs.dc.html",
+      "x": 3336,
+      "y": 13178,
+      "w": 1588,
+      "h": 1432,
+      "title": "Old vs new · Repairs"
+    },
+    {
+      "file": "Compare-Sales.dc.html",
+      "x": 5004,
+      "y": 13178,
+      "w": 1588,
+      "h": 1258,
+      "title": "Old vs new · Sales"
+    },
+    {
+      "file": "Compare-New-repair.dc.html",
+      "x": 0,
+      "y": 16082,
+      "w": 1588,
+      "h": 3298,
+      "title": "Old vs new · New repair"
+    },
+    {
+      "file": "Compare-New-sale.dc.html",
+      "x": 1668,
+      "y": 16082,
+      "w": 1588,
+      "h": 2577,
+      "title": "Old vs new · New sale"
+    },
+    {
+      "file": "Compare-Buy-1-3.dc.html",
+      "x": 3336,
+      "y": 16082,
+      "w": 1588,
+      "h": 5310,
+      "title": "Old vs new · Buy 1 3"
+    },
+    {
+      "file": "Compare-Buy-4-6.dc.html",
+      "x": 5004,
+      "y": 16082,
+      "w": 1588,
+      "h": 4182,
+      "title": "Old vs new · Buy 4 6"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "bugNote",
+      "x": 0,
+      "y": 1282,
+      "w": 1400,
+      "maxW": 1800,
+      "text": "Every pop-up ends ABOVE the phone's system buttons (fixes Done/Add hidden behind them today)",
+      "kind": "title1"
+    },
+    {
+      "id": "row0",
+      "x": 0,
+      "y": 0,
+      "w": 1400,
+      "maxW": 2240,
+      "text": "The app — press Play on Home, then tap the dock, the + menu and every button",
+      "kind": "title1"
+    },
+    {
+      "id": "row1",
+      "x": 0,
+      "y": 1432,
+      "w": 1400,
+      "maxW": 3168,
+      "text": "New repair — 3 steps, IMEI scan, pattern, date and time",
+      "kind": "title1"
+    },
+    {
+      "id": "row2",
+      "x": 0,
+      "y": 3200,
+      "w": 1400,
+      "maxW": 2704,
+      "text": "Buy phone — 6 steps",
+      "kind": "title1"
+    },
+    {
+      "id": "row3",
+      "x": 0,
+      "y": 6132,
+      "w": 1400,
+      "maxW": 4560,
+      "text": "Pop-ups in the repair and buy forms",
+      "kind": "title1"
+    },
+    {
+      "id": "row4",
+      "x": 0,
+      "y": 7564,
+      "w": 1400,
+      "maxW": 848,
+      "text": "New sale — picked B: 2 steps, Bill then Payment",
+      "kind": "title1"
+    },
+    {
+      "id": "row5",
+      "x": 0,
+      "y": 9083,
+      "w": 1400,
+      "maxW": 3632,
+      "text": "New sale pop-ups and payment",
+      "kind": "title1"
+    },
+    {
+      "id": "row6",
+      "x": 0,
+      "y": 10738,
+      "w": 1400,
+      "maxW": 4044,
+      "text": "Reference — Home whole page, nothing-removed checklist, icons, fonts",
+      "kind": "title1"
+    },
+    {
+      "id": "cmp0",
+      "x": 0,
+      "y": 12878,
+      "w": 1400,
+      "maxW": 6592,
+      "text": "Old vs new — Home and the tab pages: every function, and where it went",
+      "kind": "title1"
+    },
+    {
+      "id": "cmp1",
+      "x": 0,
+      "y": 15782,
+      "w": 1400,
+      "maxW": 6592,
+      "text": "Old vs new — the forms (teal = added back today, grey = shows only in some cases)",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Customer page</title>
+<script src="../../forest-lime/_runtime/react.js"></script><script src="../../forest-lime/_runtime/react-dom.js"></script><script src="../../forest-lime/_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0C1A3D}a:hover{color:#2A3A63}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F1F3F7; font-family: Roboto, system-ui, sans-serif; color: #151B28; display: flex; flex-direction: column; overflow: hidden">
+  <header style="background: #0C1A3D; color: #FFFFFF; padding: 12px 8px 18px 8px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 4px">
+      <button aria-label="Back" style="width: 44px; height: 44px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div style="width: 44px; height: 44px; border-radius: 999px; background: #DCE3F5; color: #0C1A3D; font-weight: 700; display: flex; align-items: center; justify-content: center">RK</div>
+      <div style="display: flex; flex-direction: column; flex-grow: 1; padding-left: 8px">
+        <span style="font-size: 18px; font-weight: 700">Ramesh K</span>
+        <span style="font-size: 13px; color: #C9D2E8">98765 43210 · Gandhi Road</span>
+      </div>
+      <button aria-label="Edit customer" style="width: 44px; height: 44px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      </button>
+    </div>
+    <div style="display: flex; gap: 8px; padding: 0 8px">
+      <button style="flex: 1 1 0; height: 44px; border-radius: 12px; border: 0; background: #FFFFFF; color: #0C1A3D; font-weight: 600; font-family: inherit">Call</button>
+      <button style="flex: 1 1 0; height: 44px; border-radius: 12px; border: 0; background: #D1FAE5; color: #065F46; font-weight: 600; font-family: inherit">WhatsApp</button>
+      <button style="flex: 1 1 0; height: 44px; border-radius: 12px; border: 1px solid #C9D2E8; background: transparent; color: #FFFFFF; font-weight: 600; font-family: inherit">New bill</button>
+    </div>
+  </header>
+
+  <div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+    <section style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #5B6475">Spent with you</span>
+        <span style="font-size: 17px; font-weight: 700">₹24,600</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #5B6475">Owes you</span>
+        <span style="font-size: 17px; font-weight: 700; color: #991B1B">₹1,100</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #5B6475">Wallet</span>
+        <span style="font-size: 17px; font-weight: 700">₹0</span>
+        <a href="#" style="font-size: 12px; font-weight: 600">Add credit</a>
+      </div>
+    </section>
+
+    <div style="display: flex; gap: 6px; overflow: hidden">
+      <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #0C1A3D; color: #FFFFFF; font-weight: 600; font-family: inherit; white-space: nowrap">All 4</button>
+      <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #D9DEE7; background: #FFFFFF; color: #151B28; font-family: inherit; white-space: nowrap">Repairs 2</button>
+      <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #D9DEE7; background: #FFFFFF; color: #151B28; font-family: inherit; white-space: nowrap">Bills 1</button>
+      <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #D9DEE7; background: #FFFFFF; color: #151B28; font-family: inherit; white-space: nowrap">Sold to us 1</button>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 16px; display: flex; flex-direction: column">
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-decoration: none; color: #151B28; border-bottom: 1px solid #D9DEE7">
+        <div style="width: 40px; height: 40px; border-radius: 12px; background: #FEF3C7; color: #92400E; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+        </div>
+        <div style="display: flex; flex-direction: column; flex-grow: 1">
+          <span style="font-weight: 600">Galaxy M14 · Not charging</span>
+          <span style="font-size: 13px; color: #5B6475">Repair · Waiting for part · 18 Nov</span>
+        </div>
+        <span style="font-weight: 700">₹1,400</span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-decoration: none; color: #151B28; border-bottom: 1px solid #D9DEE7">
+        <div style="width: 40px; height: 40px; border-radius: 12px; background: #DCE3F5; color: #0C1A3D; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2V2l-3 2-3-2-3 2-3-2-3 2z"/></svg>
+        </div>
+        <div style="display: flex; flex-direction: column; flex-grow: 1">
+          <span style="font-weight: 600">INV-2026-014 · Redmi 12</span>
+          <span style="font-size: 13px; color: #5B6475">Bill · Paid UPI · 2 Nov</span>
+        </div>
+        <span style="font-weight: 700">₹9,800</span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-decoration: none; color: #151B28; border-bottom: 1px solid #D9DEE7">
+        <div style="width: 40px; height: 40px; border-radius: 12px; background: #D1FAE5; color: #065F46; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        </div>
+        <div style="display: flex; flex-direction: column; flex-grow: 1">
+          <span style="font-weight: 600">Galaxy A54 8/128</span>
+          <span style="font-size: 13px; color: #5B6475">Sold to the shop · 20 Oct</span>
+        </div>
+        <span style="font-weight: 700">₹14,500</span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-decoration: none; color: #151B28">
+        <div style="width: 40px; height: 40px; border-radius: 12px; background: #DBEAFE; color: #1D4ED8; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div style="display: flex; flex-direction: column; flex-grow: 1">
+          <span style="font-weight: 600">Asked for iPhone 13</span>
+          <span style="font-size: 13px; color: #5B6475">Enquiry · call back Fri</span>
+        </div>
+      </a>
+    </div>
+    <span style="font-size: 12px; color: #5B6475">One history list with a filter row replaces five separate cards. Totals on top answer "is this a good customer, do they owe us?"</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

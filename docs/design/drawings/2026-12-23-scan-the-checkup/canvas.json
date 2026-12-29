@@ -1,0 +1,155 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T12:02:54Z"
+ },
+ "title": "Scan the checkup",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1. Checkup is finished",
+   "radius": 28
+  },
+  "Code.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2. The code to scan",
+   "radius": 28
+  },
+  "BuyBefore.dc.html": {
+   "x": 0,
+   "y": 1284,
+   "w": 390,
+   "h": 1070,
+   "title": "3. Buy phone: tap Scan checkup",
+   "radius": 28
+  },
+  "Camera.dc.html": {
+   "x": 470,
+   "y": 1284,
+   "w": 390,
+   "h": 844,
+   "title": "4. The same scan camera as today",
+   "radius": 28
+  },
+  "BuyAfter.dc.html": {
+   "x": 940,
+   "y": 1284,
+   "w": 390,
+   "h": 1150,
+   "title": "5. The form fills itself",
+   "radius": 28
+  },
+  "BuyLines.dc.html": {
+   "x": 1410,
+   "y": 1284,
+   "w": 390,
+   "h": 860,
+   "title": "6. Inside a line: tap to change any answer",
+   "radius": 28
+  },
+  "Other.dc.html": {
+   "x": 1880,
+   "y": 1284,
+   "w": 390,
+   "h": 844,
+   "title": "7. Names do not match, or it is old",
+   "radius": 28
+  },
+  "Left.dc.html": {
+   "x": 2350,
+   "y": 1284,
+   "w": 390,
+   "h": 844,
+   "title": "8. New: asked when they tap Next",
+   "radius": 28
+  },
+  "RepairBefore.dc.html": {
+   "x": 0,
+   "y": 2874,
+   "w": 390,
+   "h": 1070,
+   "title": "9. Repair: tap Scan checkup",
+   "radius": 28
+  },
+  "RepairAfter.dc.html": {
+   "x": 470,
+   "y": 2874,
+   "w": 390,
+   "h": 1190,
+   "title": "10. Passed tests are ticked",
+   "radius": 28
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 4504,
+   "w": 390,
+   "h": 844,
+   "title": "11. Settings: which test ticks each line",
+   "radius": 28
+  },
+  "Pick.dc.html": {
+   "x": 470,
+   "y": 4504,
+   "w": 390,
+   "h": 844,
+   "title": "12. Pick one test, or By hand",
+   "radius": 28
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Code.dc.html",
+  "BuyBefore.dc.html",
+  "Camera.dc.html",
+  "BuyAfter.dc.html",
+  "BuyLines.dc.html",
+  "Other.dc.html",
+  "Left.dc.html",
+  "RepairBefore.dc.html",
+  "RepairAfter.dc.html",
+  "Settings.dc.html",
+  "Pick.dc.html"
+ ],
+ "notes": {
+  "t0": {
+   "x": 0,
+   "y": -230,
+   "text": "In the marketplace app",
+   "kind": "title1",
+   "maxW": 1500
+  },
+  "t1": {
+   "x": 0,
+   "y": 1054,
+   "text": "Buy phone, Condition step",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "t2": {
+   "x": 0,
+   "y": 2644,
+   "text": "Repair, hand the phone back",
+   "kind": "title1",
+   "maxW": 1500
+  },
+  "t3": {
+   "x": 0,
+   "y": 4274,
+   "text": "Settings",
+   "kind": "title1",
+   "maxW": 1500
+  }
+ },
+ "designSystems": []
+}

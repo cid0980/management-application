@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Printing a sticker: before and after</title>
+<script src="../../forest-lime/_runtime/react.js"></script><script src="../../forest-lime/_runtime/react-dom.js"></script><script src="../../forest-lime/_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff;color:#111;font-family:Inter,system-ui,sans-serif}
+a{color:#1F7A12}a:hover{color:#111}
+</style>
+</helmet>
+<div style="max-width: 1240px; margin: 0 auto; padding: 40px 20px 64px; display: flex; flex-direction: column; gap: 48px">
+
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+<h1 style="margin: 0; font-size: 44px; line-height: 1.05; font-weight: 700">Printing a sticker: what would change</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; color: #5F6461">Nothing here is built yet. Part 1 is the Print button on the phone, product and repair pages. Part 2 is the three things that make the sticker editor hard to use. Each one only moves or adds to what is already on the screen.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 28px; line-height: 1.15">1. The printer is picked in the Print sheet, not in Settings</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #5F6461; max-width: 760px">Today a phone with no printer picked, or with Bluetooth off, only says "go to Settings", and staff cannot open Settings. After: the Print sticker sheet that already asks for the design and copies gets one row on top for the printer. It opens the same list of paired printers that Settings shows.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; align-items: center">
+<div style="font-size: 13px; font-weight: 600; color: #B45309; align-self: flex-start">Before</div>
+<div style="width: 320px; height: 600px; border: 8px solid #111; border-radius: 36px; background: #F2F3F2; position: relative; overflow: hidden; box-sizing: border-box">
+<div style="padding: 20px 18px 0; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 18px; font-weight: 700">Galaxy A54</div>
+<div style="background: #fff; border-radius: 14px; padding: 14px; font-size: 14px; line-height: 1.5; color: #5F6461">Price 18,500 · IMEI 35… · Good condition</div>
+<div style="background: #fff; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between">Print sticker<span style="color: #5F6461">›</span></div>
+</div>
+<div style="position: absolute; left: 12px; right: 12px; bottom: 16px; background: #111; color: #fff; border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.45">No label printer chosen. Pick one in Settings.<span style="float: right; color: #3CC418; font-weight: 600; margin-left: 8px">✕</span></div>
+</div>
+<div style="font-size: 14px; color: #5F6461; max-width: 320px; line-height: 1.5">Staff stop here: Settings is for the owner only. With Bluetooth off it says "Bluetooth is off" and nothing more.</div>
+</div>
+
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; align-items: center">
+<div style="font-size: 13px; font-weight: 600; color: #1F7A12; align-self: flex-start">After</div>
+<div style="width: 320px; height: 600px; border: 8px solid #111; border-radius: 36px; background: rgba(17,17,17,0.45); position: relative; overflow: hidden; box-sizing: border-box">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 22px 22px 0 0; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 18px; font-weight: 700">Print sticker</div>
+<div style="font-size: 12px; font-weight: 600; color: #5F6461">Label printer</div>
+<div style="border: 2px solid #3CC418; background: #E9F9E4; border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F7A12" stroke-width="1.8" aria-hidden="true"><rect x="6" y="3" width="12" height="6" rx="1"></rect><rect x="3" y="9" width="18" height="8" rx="2"></rect><rect x="7" y="14" width="10" height="7" rx="1"></rect></svg>
+<div style="flex: 1; font-size: 14px; line-height: 1.35"><b>Choose printer</b><br><span style="color: #5F6461">No printer on this phone yet</span></div>
+<span style="color: #1F7A12; font-weight: 600; font-size: 14px">Pick</span>
+</div>
+<div style="font-size: 12px; font-weight: 600; color: #5F6461">Designs</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<div style="height: 44px; border-radius: 8px; border: 2px solid #3CC418; background: #fff"></div>
+<div style="height: 44px; border-radius: 8px; border: 1px solid #E6E8E6"></div>
+<div style="height: 44px; border-radius: 8px; border: 1px solid #E6E8E6"></div>
+<div style="height: 44px; border-radius: 8px; border: 1px solid #E6E8E6"></div>
+</div>
+<div style="font-size: 12px; font-weight: 600; color: #5F6461">Copies</div>
+<div style="display: flex; align-items: center; gap: 16px; font-size: 15px"><span style="width: 36px; height: 36px; border-radius: 18px; background: #F2F3F2; display: inline-flex; align-items: center; justify-content: center">−</span>1 sticker<span style="width: 36px; height: 36px; border-radius: 18px; background: #F2F3F2; display: inline-flex; align-items: center; justify-content: center">+</span></div>
+<div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 4px"><span style="padding: 12px 14px; font-size: 15px; color: #1F7A12">Cancel</span><span style="padding: 12px 22px; border-radius: 22px; background: #3CC418; color: #fff; font-weight: 600; font-size: 15px">Print</span></div>
+</div>
+</div>
+<div style="font-size: 14px; color: #5F6461; max-width: 320px; line-height: 1.5">The row says the printer's name once it is picked ("LD0801, Change"). With Bluetooth off it says "Bluetooth is off" with "Turn on", which opens the phone's own Bluetooth switch. Designs and copies stay as they are today.</div>
+</div>
+
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 28px; line-height: 1.15">2. The sticker editor: the three hardest parts</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+<sc-for list="{{problems}}" as="p" hint-placeholder-count="3">
+<div style="border: 1px solid #E6E8E6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 18px; font-weight: 700; line-height: 1.25">{{p.title}}</div>
+<div style="font-size: 13px; font-weight: 600; color: #B45309">Before</div>
+<div style="font-size: 15px; line-height: 1.5">{{p.before}}</div>
+<div style="font-size: 13px; font-weight: 600; color: #1F7A12">After</div>
+<div style="font-size: 15px; line-height: 1.5">{{p.after}}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; align-items: center">
+<div style="font-size: 13px; font-weight: 600; color: #B45309; align-self: flex-start">Before: a part picked, its settings scrolled into view</div>
+<div style="width: 320px; height: 600px; border: 8px solid #111; border-radius: 36px; background: #fff; overflow: hidden; box-sizing: border-box; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 24px; border-radius: 6px; background: #DFE4DA; opacity: 0.5"></div>
+<div style="font-size: 12px; color: #5F6461">The sticker is up here, out of sight</div>
+<div style="font-size: 13px; font-weight: 600">Writing size</div>
+<div style="height: 6px; border-radius: 3px; background: #E6E8E6"><div style="width: 55%; height: 6px; border-radius: 3px; background: #3CC418"></div></div>
+<div style="font-size: 13px; font-weight: 600">How dark</div>
+<div style="display: flex; gap: 6px"><span style="padding: 8px 10px; border-radius: 8px; background: #F2F3F2; font-size: 13px">Lighter</span><span style="padding: 8px 10px; border-radius: 8px; background: #E9F9E4; font-size: 13px">Normal</span><span style="padding: 8px 10px; border-radius: 8px; background: #F2F3F2; font-size: 13px">Darker</span></div>
+<div style="font-size: 13px; font-weight: 600">Sticker size</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="padding: 8px 10px; border-radius: 8px; background: #F2F3F2; font-size: 13px">48 × 28</span><span style="padding: 8px 10px; border-radius: 8px; background: #E9F9E4; font-size: 13px">50 × 30</span><span style="padding: 8px 10px; border-radius: 8px; background: #F2F3F2; font-size: 13px">40 × 30</span></div>
+<div style="font-size: 13px; font-weight: 600">On the sticker</div>
+<div style="font-size: 14px; padding: 10px; border-radius: 10px; background: #E9F9E4">Model name</div>
+<div style="font-size: 14px; padding: 10px; border-radius: 10px; background: #F2F3F2">Price</div>
+</div>
+</div>
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; align-items: center">
+<div style="font-size: 13px; font-weight: 600; color: #1F7A12; align-self: flex-start">After: the sticker stays on top, arrows move the picked part</div>
+<div style="width: 320px; height: 600px; border: 8px solid #111; border-radius: 36px; background: #fff; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="padding: 16px 18px 12px; background: #DFE4DA; display: flex; flex-direction: column; gap: 10px">
+<div style="background: #fff; height: 150px; border-radius: 6px; position: relative">
+<div style="position: absolute; left: 14px; top: 14px; padding: 2px 4px; border: 2px solid #3D9A1F; font-size: 15px; font-weight: 700">Galaxy A54</div>
+<div style="position: absolute; left: 14px; top: 56px; font-size: 22px; font-weight: 700">₹18,500</div>
+<div style="position: absolute; right: 14px; top: 46px; width: 64px; height: 64px; background: repeating-linear-gradient(90deg,#111 0 3px,#fff 3px 6px)"></div>
+</div>
+<div style="align-self: center; display: flex; gap: 4px; background: #111; border-radius: 12px; padding: 4px">
+<span style="width: 44px; height: 40px; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 18px">←</span>
+<span style="width: 44px; height: 40px; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 18px">↑</span>
+<span style="width: 44px; height: 40px; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 18px">↓</span>
+<span style="width: 44px; height: 40px; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 18px">→</span>
+</div>
+</div>
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 600">Writing size</div>
+<div style="height: 6px; border-radius: 3px; background: #E6E8E6"><div style="width: 55%; height: 6px; border-radius: 3px; background: #3CC418"></div></div>
+<div style="font-size: 13px; font-weight: 600">How dark</div>
+<div style="display: flex; gap: 6px"><span style="padding: 8px 10px; border-radius: 8px; background: #F2F3F2; font-size: 13px">Lighter</span><span style="padding: 8px 10px; border-radius: 8px; background: #E9F9E4; font-size: 13px">Normal</span><span style="padding: 8px 10px; border-radius: 8px; background: #F2F3F2; font-size: 13px">Darker</span></div>
+<div style="font-size: 12px; color: #5F6461">Only this part scrolls</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      problems: [
+        { title: 'The sticker scrolls away', before: 'The sticker is in the same scrolling page as its settings. Change the writing size or how dark it is, and the sticker is already off the top of the screen, so you cannot see what changed.', after: 'The sticker stays fixed at the top of the page. Only the settings under it scroll, so every change shows at once.' },
+        { title: 'Small parts are hard to move exactly', before: 'A 50 mm sticker is drawn about 7 cm wide on the phone, so a line of writing is a few millimetres tall. Moving it a little means dragging it with a finger that covers it.', after: 'The dark bar over a picked part gets four arrows. Each tap moves the part half a millimetre. Dragging still works as today.' },
+        { title: 'Too much above the sticker', before: 'The four design pictures, a note line and the undo row come first, so the sticker starts low on the screen and gets smaller.', after: 'The four designs stay, as one shorter row of small pictures. The sticker moves up and can be drawn bigger.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

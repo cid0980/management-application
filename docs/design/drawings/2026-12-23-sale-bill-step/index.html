@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sale bill step: customer, items, discount</title>
+<meta name="claude:search" content="One finished design for the first step of New sale in a phone shop app, shown as six working phone screens: start, item added, giving a discount, a bargained price, done, and a bill with two items. Tap the buttons and type prices. White phone screens with green buttons.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4ebe2,#131a13);--ink:light-dark(#111,#f2f5f1);--soft:light-dark(#465046,#b4beb3);--pick:light-dark(#1f7a12,#6fe34f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:auto;padding:28px 16px 56px}
+h1{font-size:32px;line-height:1.1;margin:0 0 8px}main>p{margin:0 0 28px;color:var(--soft);max-width:64ch}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:34px 26px}
+figure{margin:0;max-width:380px;width:100%;justify-self:center}
+figcaption{margin-bottom:10px;min-height:66px}figcaption b{display:block;font-size:19px;color:var(--pick)}figcaption span{color:var(--soft);font-size:15px;line-height:1.35;display:block}
+.ph{color-scheme:light;background:#fff;color:#111;border-radius:32px;border:7px solid #111;overflow:hidden;font-size:14px;line-height:1.35;position:relative;display:flex;flex-direction:column;height:770px}
+.ph button,.ph input{font:500 14px/1.2 Inter,system-ui,sans-serif;color:#111}
+.ph button{cursor:pointer;border:0;background:none;padding:0}
+.ph :focus-visible{outline:2px solid #1f7a12;outline-offset:1px}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:15px 16px 0}.hd b{font-size:19px;display:block}.hd span{color:#5f6461;font-size:13px}
+.x{width:38px;height:38px;border:1px solid #e6e8e6!important;border-radius:50%;display:grid;place-items:center;flex:none}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:11px 16px 0;text-align:center;font-size:13px;color:#5f6461}
+.bar i{display:block;height:4px;border-radius:2px;background:#e6e8e6;margin-bottom:5px}.bar :first-child{color:#111;font-weight:700}.bar :first-child i{background:#111}
+.bd{padding:6px 16px 16px;flex:1;overflow-y:auto}
+.l{font-weight:600;margin:16px 2px 7px;display:flex;justify-content:space-between}.l small{font-weight:400;font-size:13px;color:#5f6461}
+.c{border:1px solid #e6e8e6;border-radius:18px;overflow:hidden}
+.r{display:flex;align-items:center;gap:11px;padding:11px 6px 11px 13px}.r>div{flex:1}
+.r b{display:block;font-size:15px}.r small{display:block;font-size:13px;color:#5f6461}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:#e9f9e4;color:#1f7a12;font-weight:700;display:grid;place-items:center}
+.av.q{border-radius:13px;background:#f2f3f2;align-self:flex-start}
+.ph .ic{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;flex:none}.ph .ic:hover{background:#f2f3f2}
+.ics{display:flex;flex:none}.ics.v{flex-direction:column}.ics.v .ic{height:38px}
+.pr{font-weight:700;font-size:16px;margin-top:3px}.pr s,.go s{font-weight:400;font-size:13px;color:#5f6461;margin-right:6px}
+.ph .c>*+*{border-top:1px solid #eceeec}
+.ph .f{width:100%;display:flex;align-items:center;gap:9px;padding:0 14px;min-height:46px;text-align:left;font-weight:600;color:#1f7a12}.f em{margin-left:auto;font-style:normal;color:#5f6461;font-weight:400}
+.d{display:flex;align-items:center;background:#e9f9e4;padding-right:6px}.d .f{flex:1;width:auto;padding-right:4px}.d em{color:#1f7a12;font-weight:700;font-size:15px}
+.ad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.ph .ad button{border:1px solid #e6e8e6;border-radius:21px;min-height:42px;font-weight:600}.ph .ad.b button{border-radius:16px;min-height:84px}.ad svg{display:block;margin:0 auto 7px}
+.in{border:1px solid #e6e8e6;border-radius:16px;display:flex;align-items:center;padding:0 14px;height:50px;gap:8px}.ph button.in{padding:0 14px;border:1px solid #e6e8e6}.scan{background:#3cc418;color:#fff;border-radius:18px;padding:9px 9px 9px 14px;display:flex;align-items:center;gap:11px;margin-top:10px}.scan div{flex:1;font-weight:600}.scan small{display:block;font-weight:400;font-size:13px}.ph .scan button{background:#fff;color:#1f7a12;font-weight:600;border-radius:20px;height:40px;padding:0 18px}
+.in:focus-within{border-color:#3cc418}
+.in input{border:0;outline:0!important;background:none;flex:1;height:100%;font-size:16px}
+.ft{border-top:1px solid #e6e8e6;padding:10px 16px 16px;background:#fff}
+.go{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}.go small{display:block;color:#5f6461;font-size:13px}.go b{font-size:21px;white-space:nowrap}
+.go>span,.ph .save{background:#3cc418;color:#fff;border-radius:26px;height:50px;display:grid;place-items:center;font-weight:600}.ph .save{width:100%;margin-top:14px}
+.off{opacity:.4}
+.sh{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.sh>div{background:#fff;border-radius:26px 26px 0 0;padding:8px 16px 16px;width:100%}.sh .hd{padding:6px 0 12px}
+.gr{width:44px;height:4px;border-radius:2px;background:#c4c8c5;margin:0 auto}
+@media(prefers-reduced-motion:no-preference){.up{animation:f .2s}.up>div{animation:u .26s cubic-bezier(.2,.8,.3,1)}@keyframes u{from{transform:translateY(60%)}}@keyframes f{from{background:rgba(0,0,0,0)}}}
+.g{display:grid;gap:8px}.ph .g button{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border:1px solid #e6e8e6;border-radius:16px;min-height:52px;padding:0 15px;text-align:left}
+.g b{font-size:15px;font-weight:600}.g em{font-style:normal;color:#1f7a12;font-weight:700}.g span{color:#5f6461;font-size:13px}.ph .g .sel{border-color:#3cc418;background:#e9f9e4}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f2f3f2;border-radius:22px;padding:4px;margin-bottom:9px}.ph .seg button{min-height:38px;border-radius:19px;font-weight:600}.ph .seg [aria-pressed=true]{background:#111;color:#fff}
+.big{height:62px}.big span{font-size:22px;color:#5f6461}.ph .big input{font-size:26px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:7px}.ph .row button{border:1px solid #e6e8e6;border-radius:18px;min-height:36px;padding:0 13px}.ph .row [aria-pressed=true]{background:#3cc418;border-color:#3cc418;color:#fff;font-weight:600}
+.new{display:flex;justify-content:space-between;align-items:center;background:#e9f9e4;border-radius:16px;padding:11px 14px;margin-top:13px}.new b{font-size:19px}.new small{display:block;color:#1f7a12;font-weight:600;font-size:13px}.new.w{background:#fef3c7}.new.w small{color:#b45309}
+.err{color:#b91c1c;font-size:13px;margin:8px 2px 0}
+</style></head><body><main>
+<h1>Bill step, one finished design</h1>
+<p>Everything on the page now is still here, only tidier. Six moments of the same page, in order. Every screen works: tap the buttons, type a price, remove things and add them again. Names and prices are samples.</p>
+<div class="all"></div>
+</main><script>
+{
+const G=[['Friends',5],['Regular',3],['Family',10]],WHY=['Regular customer','Bargained','Round off'];
+const IPH={n:'Apple iPhone 11 3GB/64GB',m:'IMEI 350000000000000',p:4000,q:1,own:0,cost:2600,i:'ph'},COV={n:'Back cover',m:'Label 0412',p:250,q:2,own:50,cost:120,i:'bx'};
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+const sv=(d,c='#111')=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={qr:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 8h3v3H8zM13 13h3v3h-3zM13 8h3v3h-3zM8 13h3v3H8z"/>',ph:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',bx:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',pl:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',pen:'<path d="M4 20l1-4.500L16 4.500a2 2 0 013 0l.5.5a2 2 0 010 3L8.500 19zM14 6.500l3.500 3.500"/>',sw:'<path d="M4 9h15l-4-4M20 15H5l4 4"/>',bin:'<path d="M4 7h16M9 7V4.500h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',tag:'<path d="M4 4h7.500L20 12.500 12.500 20 4 11.500zM8.300 8.300v.1"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',s:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/>',dn:'<path d="M7 10l5 5 5-5"/>'};
+const F=[
+['1. Start','Nothing on the bill, so no discount is shown.',{cust:false,items:[]}],
+['2. Item added','One card holds the items and the discount line.',{}],
+['3. Tap "Add discount"','Each choice says how much comes off. One tap and it is done.',{open:1}],
+['4. Bargained price','Type the price you agreed. The app works out the discount.',{open:2,mode:'Final price',amt:'3800',why:'Bargained'}],
+['5. Done','Tap the green line to change it, or ✕ to remove it.',{kind:'Family'}],
+['6. Two items','The cover has its own ₹50 off. The bigger discount wins on each item.',{kind:'Friends',items:[IPH,COV]}]];
+let n=0;
+for(const [t,sub,init] of F){
+  const s={cust:true,items:[IPH],kind:'',own:0,ownWhy:'',open:0,mode:'₹ off',amt:'',why:'',err:'',up:false,...init},id='p'+(++n);
+  const f=document.createElement('figure');f.innerHTML=`<figcaption><b>${t}</b><span>${sub}</span></figcaption><div class="ph"></div>`;document.querySelector('.all').append(f);const el=f.lastChild;
+  const gross=i=>i.p*i.q,sum=g=>s.items.reduce((a,b)=>a+g(b),0);
+  const lineOff=(i,k)=>{const g=G.find(z=>z[0]===k);return Math.max(i.own,g?Math.round(gross(i)*g[1]/100):0)};
+  const base=()=>sum(i=>gross(i)-i.own);
+  const total=k=>k==='Own'?base()-s.own:sum(i=>gross(i)-lineOff(i,k));
+  const typed=()=>{const a=parseInt(s.amt)||0,b=base();return s.mode==='₹ off'?a:s.mode==='% off'?Math.round(b*a/100):s.amt?b-a:0};
+  const chips=(a,l,on)=>l.map(v=>`<button type="button" data-a="${a}" data-v="${v}" aria-pressed="${v===on}">${v}</button>`).join('');
+  const sheet=()=>{
+    const own=s.open===2,o=typed(),nt=base()-o,left=nt-sum(i=>i.cost*i.q);
+    return `<div class="sh ${s.up?'up':''}"><div role="dialog" aria-label="Discount"><div class="gr"></div><div class="hd"><b>${own?'Your own discount':'Discount'}</b><button type="button" class="x" data-a="shut" aria-label="Close">${sv(I.x)}</button></div>`+(own?
+    `<div class="seg">${chips('mode',['₹ off','% off','Final price'],s.mode)}</div><div class="in big"><span>${s.mode==='% off'?'%':'₹'}</span><input id="${id}a" data-k="amt" inputmode="numeric" aria-label="${s.mode}" placeholder="0" value="${s.amt}"></div>
+    <div class="l">Why</div><div class="row">${chips('why',WHY,s.why)}</div><div class="in" style="margin-top:8px"><input id="${id}w" data-k="why" aria-label="Why" placeholder="Or type why" value="${WHY.includes(s.why)?'':s.why}"></div>
+    <div class="new ${left<0?'w':''}"><div>${rs(base())} − ${rs(Math.max(0,o))}<small>${left<0?rs(-left)+' below what you paid':rs(left)+' profit left'}</small></div><b>${rs(Math.max(0,nt))}</b></div>${s.err?`<p class="err">${s.err}</p>`:''}<button type="button" class="save" data-a="save">Save</button>`:
+    `<div class="g">${G.map(([k,p])=>`<button type="button" class="${s.kind===k?'sel':''}" data-a="pick" data-v="${k}"><b>${k} <span>${p}%</span></b><em>− ${rs(sum(gross)-total(k))}</em><span>${rs(total(k))}</span></button>`).join('')}<button type="button" class="${s.kind==='Own'?'sel':''}" data-a="own"><b>Your own amount</b><span>₹, % or final price</span><span>›</span></button></div>`)+`</div></div>`};
+  const draw=()=>{
+    const has=s.items.length>0,tt=has?total(s.kind):0,gr=sum(gross),g=G.find(z=>z[0]===s.kind);
+    const cust=s.cust?`<div class="c"><div class="r"><span class="av">R</span><div><b>Ravi</b><small>98765 43210</small></div><span class="ics"><button type="button" class="ic" aria-label="Edit customer">${sv(I.pen)}</button><button type="button" class="ic" data-a="cust" aria-label="Change customer">${sv(I.sw)}</button></span></div><button type="button" class="f">Add more details<em>Optional</em>${sv(I.dn,'#1f7a12')}</button></div>`
+      :`<button type="button" class="in" data-a="cust" style="width:100%;border:1px solid #e6e8e6">${sv(I.s)}<span style="flex:1;text-align:left;color:#5f6461">Leave empty for walk-in</span><b>123</b></button>`;
+    const items=has?`<div class="c">${s.items.map((i,x)=>{const o=lineOff(i,s.kind);return `<div class="r"><span class="av q">${sv(I[i.i])}</span><div><b>${i.n}</b><small>${i.m}</small><small>${rs(i.p)} × ${i.q}</small><div class="pr">${o?`<s>${rs(gross(i))}</s>`:''}${rs(gross(i)-o)}</div></div><span class="ics v"><button type="button" class="ic" aria-label="Edit ${i.n}">${sv(I.pen)}</button><button type="button" class="ic" data-a="del" data-v="${x}" aria-label="Remove ${i.n}">${sv(I.bin)}</button></span></div>`}).join('')}${s.kind?`<div class="d"><button type="button" class="f" data-a="open">${sv(I.tag,'#1f7a12')}${g?`${g[0]} ${g[1]}%`:s.ownWhy}<em>− ${rs(s.kind==='Own'?s.own:sum(i=>lineOff(i,s.kind)))}</em></button><button type="button" class="ic" data-a="none" aria-label="Remove the discount">${sv(I.x)}</button></div>`:`<button type="button" class="f" data-a="open">${sv(I.tag,'#1f7a12')}Add discount</button>`}</div>`:'';
+    const add=[['Phone','ph'],['Product','bx'],['Other','pl']].map(([k,i])=>`<button type="button" data-a="add" data-v="${k}">${has?'+ ':sv(I[i],'#1f7a12')}${k}</button>`).join('');
+    const pcs=s.items.reduce((a,b)=>a+b.q,0),y=el.querySelector('.bd')?.scrollTop||0;
+    el.innerHTML=`<div class="hd"><div><b>New sale</b><span>Step 1 of 2</span></div><span class="x">${sv(I.x)}</span></div><div class="bar"><span><i></i>Bill</span><span><i></i>Payment</span></div><div class="bd"><div class="scan">${sv(I.qr,"#fff")}<div>Scan a phone or product<small>It goes straight onto the bill</small></div><button type="button">Scan</button></div><div class="l">Customer</div>${cust}<div class="l">Items${has?`<small>${s.items.length} ${s.items.length>1?'lines':'line'} · ${pcs} ${pcs>1?'pieces':'piece'}</small>`:''}</div>${items}<div class="ad ${has?'':'b'}" ${has?'':'style="margin-top:0"'}>${add}</div></div>
+<div class="ft"><div class="go"><div><small>${pcs} ${pcs===1?'item':'items'}${tt<gr?` <s>${rs(gr)}</s>`:''}</small><b>${rs(tt)}</b></div><span class="${has?'':'off'}">Next: Payment ›</span></div></div>${s.open?sheet():''}`;
+    el.querySelector('.bd').scrollTop=y;s.up=false;
+  };
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {a,v}=b.dataset;if(!a)return;s.err='';
+    if(a==='open'){s.open=s.kind==='Own'?2:1;s.up=true}else if(a==='own'){s.open=2}else if(a==='shut')s.open=0;
+    else if(a==='pick'){s.kind=v;s.open=0}else if(a==='none')s.kind='';
+    else if(a==='mode'){s.mode=v;s.amt=''}else if(a==='why')s.why=v;else if(a==='cust')s.cust=!s.cust;
+    else if(a==='del'){s.items=s.items.filter((_,i)=>i!=v);if(!s.items.length||s.kind==='Own')s.kind=''}
+    else if(a==='add')s.items=[...s.items,v==='Phone'?IPH:v==='Product'?COV:{n:'Screen guard',m:'Typed by hand',p:150,q:1,own:0,cost:60,i:'pl'}];
+    else if(a==='save'){const o=typed();if(o<=0)s.err=s.mode==='Final price'?'Type a price below '+rs(base()):'Type the amount';else if(o>base())s.err='The discount cannot be more than '+rs(base());else if(!s.why.trim())s.err='Say why';else{s.own=o;s.ownWhy=s.why;s.kind='Own';s.open=0}}
+    draw()});
+  el.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(k==='why'){s.why=e.target.value.replace(/[&<>"]/g,'');return}
+    s.amt=e.target.value.replace(/\D/g,'').slice(0,6);if(s.mode==='% off'&&+s.amt>100)s.amt='100';draw();const i=document.getElementById(id+'a');i.focus({preventScroll:true});i.setSelectionRange(9,9)});
+  draw();
+}
+}
+</script></body></html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board vs app review</title>
+<meta name="claude:search" content="A review page that puts each design board next to a screenshot of the app at phone size, screen by screen. Readers leave comments on any picture or note to point at what still does not match. It looks like a print proof sheet with pairs of phone screens on a light ground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a proof sheet, calm, the screens do the talking
+   IDEA: a printer's proof: the drawn board and the printed app side by side
+   PICTURE: pairs of phone screens at the same scale
+   COLOUR and TYPE: the app's own forest #13231A and lime #A6E36E on a pale canvas; Inter
+   LAYOUT: one band per screen, board left, app right, notes under */
+:root{color-scheme:light dark;--bg:light-dark(#EFF1EC,#0F1712);--card:light-dark(#FFFFFF,#18231C);--ink:light-dark(#111713,#E7ECE6);--soft:light-dark(#566159,#9AA79D);--forest:#13231A;--lime:#A6E36E;--line:light-dark(#DDE2DA,#26332B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--forest);color:#fff;padding:clamp(28px,4vw,48px) max(5vw,16px)}
+header h1{margin:0 0 6px;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700;text-wrap:balance}
+header p{margin:0;max-width:62ch;color:#C9D3CB}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav a{background:var(--lime);color:var(--forest);text-decoration:none;font-weight:600;padding:10px 16px;border-radius:22px;min-height:44px;display:inline-flex;align-items:center}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h2{font-size:28px;line-height:1.1;margin:0 0 4px}
+.sub{color:var(--soft);margin:0 0 22px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,3vw,40px);justify-items:center}
+figure{margin:0;width:100%;max-width:340px}
+figcaption{font-weight:600;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between}
+figcaption span{color:var(--soft);font-weight:400}
+.phone{border-radius:26px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(0,0,0,.45);background:var(--card)}
+.phone img{display:block;width:100%;height:auto}
+.stack .phone+.phone{margin-top:10px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.note{background:var(--card);border-radius:16px;padding:16px 18px}
+.note h3{margin:0 0 6px;font-size:16px}
+.note ul{margin:0;padding-left:18px}.note li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:9px;padding:2px 8px;margin-right:6px}
+.ok{background:#DCFCE7;color:#166534}.keep{background:#FEF3C7;color:#92400E}
+.hint{font-size:14px;color:var(--soft);margin-top:10px}
+@media(max-width:600px){.notes{grid-template-columns:1fr}.pair{gap:10px}figcaption{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Board vs app, screen by screen</h1>
+  <p>Each screen shows the design board (left) and the app as it is now (right), at your phone's size, with practice data. Comment right on a picture or a note to say what still doesn't match.</p>
+  <nav><a href="#home">Home</a><a href="#repairs">Repairs</a></nav>
+</header>
+
+<section class="band" id="home">
+  <h2>Home</h2>
+  <p class="sub">Board C-Home. The app's sales figures differ because the practice data is different.</p>
+  <div class="pair">
+    <figure id="home-board"><figcaption>Board <span>C-Home</span></figcaption>
+      <div class="phone"><img src="img/board-C-Home.jpg" alt="Board: Home, top of the page"></div>
+      <div class="phone" style="margin-top:10px"><img src="img/board-C-Home-full.jpg" alt="Board: Home, whole page"></div>
+    </figure>
+    <figure id="home-app" class="stack"><figcaption>App now <span>3 scrolls</span></figcaption>
+      <div class="phone"><img src="img/app-home-top.jpg" alt="App: Home, top"></div>
+      <div class="phone"><img src="img/app-home-mid.jpg" alt="App: Home, repairs, pickup, call-backs"></div>
+      <div class="phone"><img src="img/app-home-low.jpg" alt="App: Home, also on the board"></div>
+    </figure>
+  </div>
+  <div class="notes">
+    <div class="note" id="home-done"><h3><span class="tag ok">Matched</span>Changed to the board</h3><ul>
+      <li>Margins 18, search box 43 tall, smaller scan and round buttons</li>
+      <li>"₹1,860 spent" at the right edge</li>
+      <li>Board line height (rows were about 11 dp taller per job)</li>
+      <li>"All" without a count on Ready and Call-backs</li>
+      <li>Row names: Open enquiries, Low stock, Pending bills, Credit due</li>
+      <li>"Most asked: Galaxy A54 ×2, Redmi 13C"</li>
+      <li>Attendance card option C: "Not in yet", Punch in, and "Forgot to punch? Add it by hand"</li>
+    </ul></div>
+    <div class="note" id="home-kept"><h3><span class="tag keep">Kept</span>Different on purpose</h3><ul>
+      <li>"This month" button (you asked for it back on 8 Dec)</li>
+      <li>Price under the time on repair rows (what's left to collect)</li>
+      <li>The + in the dock is the circled + (your call)</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="band" id="repairs">
+  <h2>Repairs</h2>
+  <p class="sub">Board Repairs-page-A. Option B: swipe handle instead of the round Call button.</p>
+  <div class="pair">
+    <figure id="repairs-board"><figcaption>Board <span>Repairs-page-A</span></figcaption>
+      <div class="phone"><img src="img/board-rep-board.jpg" alt="Board: Repairs list"></div>
+    </figure>
+    <figure id="repairs-app"><figcaption>App now <span>top of list</span></figcaption>
+      <div class="phone"><img src="img/app-repairs.jpg" alt="App: Repairs list"></div>
+    </figure>
+  </div>
+  <div class="notes">
+    <div class="note" id="repairs-done"><h3><span class="tag ok">Matched</span>Changed to the board</h3><ul>
+      <li>No outline on cards; board corners and spacing</li>
+      <li>Status pill colours: blue in progress, amber held up, green ready</li>
+      <li>"2 days late" as a tag in the card's top-right corner</li>
+      <li>Price and date centred; "Today 5:00 PM"; Paid tag</li>
+      <li>Phone shown as 98765 43210</li>
+      <li>Swipe handle; swipe right calls, left opens WhatsApp</li>
+      <li>Swipe colour is its own rounded block, so the card's corners stay round</li>
+    </ul></div>
+    <div class="note" id="repairs-kept"><h3><span class="tag keep">Kept</span>Different on purpose</h3><ul>
+      <li>Job numbers like SO-20261018-001 are longer than JB-1042 (real data)</li>
+      <li>Dates as 07/12/2026, not "5 Dec" (one date style everywhere)</li>
+      <li>"Waiting For Spare" is your shop's own status, written as you typed it</li>
+    </ul></div>
+  </div>
+  <p class="hint">The swipe itself can't be shown in a still picture; try it in the preview or on the phone.</p>
+</section>
+</body>
+</html>

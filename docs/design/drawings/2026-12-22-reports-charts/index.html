@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports with charts</title>
+<meta name="claude:search" content="Two drawings of the Reports page of a phone shop app with more charts: Look A uses bars, Look B uses rings and lines. Both show takings, profit, takings day by day, money in and out, how it was paid, activity, best sellers, money out and what is not settled.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--g:#3cc418;--gi:#1f7a12;--soft:#e9f9e4;--ink:#111;--mut:#5f6461;--line:#e6e8e6;--red:#b91c1c;--amb:#b45309}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:36px max(16px,calc((100vw - 1200px)/2))}
+section:nth-of-type(odd){background:#eef7ea}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}header p{margin:0 0 16px;max-width:62ch;color:#3f4a43}
+nav{display:flex;flex-wrap:wrap;gap:8px}nav a{color:var(--gi);font-weight:600;text-decoration:none;border:1px solid #cfe3c8;border-radius:22px;padding:10px 16px;min-height:44px}
+h2{font-size:28px;margin:0 0 20px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:36px 28px;align-items:start}
+h3{font-size:20px;margin:0}h3+p{margin:2px 0 14px;color:#3f4a43;font-size:15px;min-height:4.4em}
+.ph{background:#fff;border:1px solid #c9d1cb;border-radius:30px;overflow:hidden;max-width:390px;box-shadow:0 10px 28px #11181414;padding-bottom:18px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.hd{display:flex;align-items:center;gap:14px;padding:18px 16px 12px}.hd b{font-size:20px;flex:1}
+.se{margin:0 16px 12px;height:46px;border:1px solid var(--line);border-radius:23px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mut);font-size:15px}
+.se span{flex:1}.se i{width:38px;height:38px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;margin-right:-11px}
+.in{padding:0 16px}
+small{font-size:13px;color:var(--mut);display:block;font-weight:400}
+.nt{background:#111;color:#fff;border-radius:18px;padding:14px 16px;position:relative}.nt small{color:#c9cdc9}
+.nt strong{display:block;font-size:32px;line-height:1.2;letter-spacing:-.02em}.nt .q{position:absolute;top:12px;right:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*+*{border-left:1px solid #333;padding-left:14px}.two strong{font-size:25px}
+.cd{border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden;background:#fff}
+.tp{display:flex;gap:10px;align-items:center;padding:14px}.tp>div{flex:1}.tp b{font-size:16px}
+.am{font-weight:700;font-size:17px;white-space:nowrap}.red{color:var(--red)}.grn{color:var(--gi)}.amb{color:var(--amb)}
+.ln{display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);font-size:14.5px;min-height:54px}.ln>div{flex:1}.ln b{font-weight:600;white-space:nowrap}.cd>.ln:first-child{border:0}.ln>svg{width:17px;color:var(--mut)}
+.ic{flex:none!important;width:36px;height:36px;border-radius:10px;background:var(--soft);color:var(--gi);display:grid;place-items:center;font-weight:700;font-size:14px}.ic.r{border-radius:50%}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:11px;padding:2px 9px;font-size:12px;font-weight:600;background:#f0f1f0;color:#434946;white-space:nowrap}.tag svg{width:13px;height:13px}
+.tag.red{background:#fdeaea}.tag.grn{background:var(--soft)}.tag.amb{background:#fdf0dc}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.grip{width:4px;height:26px;border-radius:2px;background:#d3d9d5;flex:none}
+.st{display:grid;grid-template-columns:repeat(3,1fr);padding:0 14px 12px;font-weight:700;font-size:15px}
+.bt{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.b{flex:1;min-height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;color:var(--gi);text-align:center;padding:4px 10px}.b.g{background:var(--g);color:#fff}.b.o{border:1px solid var(--line);color:var(--ink)}
+.sm{flex:none;min-height:36px;padding:4px 14px;font-size:13px}
+.ch{display:flex;gap:6px;overflow:hidden;margin:0 0 12px;padding:4px;border:1px solid var(--line);border-radius:22px;font-size:13px;font-weight:600;white-space:nowrap}.ch span{padding:7px 12px;border-radius:17px;background:#f2f3f2;flex:none}.ch .on{background:var(--g);color:#fff}
+.dy{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin:16px 4px 0}
+.hh{padding:10px 14px 4px;font-size:13px;font-weight:600;color:var(--mut)}
+.bar{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.5}.bar i{flex:1;height:7px;border-radius:4px;background:#333;overflow:hidden}.bar u{display:block;height:100%;background:var(--g)}
+.plus{margin:14px 0 0 auto;width:52px;height:52px;border-radius:15px;background:var(--g);color:#fff;display:grid;place-items:center}
+.star{color:#c98a00;font-weight:700;white-space:nowrap}
+
+.row{grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),390px));gap:36px 64px;justify-content:start}
+.rc{padding:14px}.rt{display:flex;align-items:center;gap:10px;margin-bottom:12px}.rt b{flex:1;font-size:16px}.rt em{font-style:normal;font-size:12px;font-weight:700;color:var(--mut)}
+.big{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.hb{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin-top:10px}.hb b{font-weight:600}.hb i{grid-column:1/-1;height:10px;display:flex}.hb i u{height:100%;border-radius:0 4px 4px 0;background:var(--c1)}
+:root{--c1:#2ea80f;--c2:#3a66c4;--c3:#d98a00;--ink2:#111}
+.k u{background:var(--ink2)!important}
+.lg{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 0}.lg span{flex:1}.lg b{font-weight:600}.sw{width:12px;height:12px;border-radius:3px;flex:none!important}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:0 0 6px}.key div{display:flex;gap:6px;align-items:center}
+svg.c{width:100%;height:auto;stroke:none;fill:currentColor;overflow:visible}svg.c text{font:500 11px Inter,sans-serif;fill:#5f6461}
+svg.c .hit{fill:transparent;cursor:pointer}
+.ph button{all:unset;cursor:pointer}
+.t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.t3 div{background:#f5f7f5;border-radius:12px;padding:9px 10px}.t3 b{font-size:15px;white-space:nowrap}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 2px;font-variant-numeric:tabular-nums}.tb th{font-weight:500;color:var(--mut);text-align:right;padding:4px 0}.tb td{text-align:right;padding:6px 0;border-top:1px solid var(--line)}.tb th:first-child,.tb td:first-child{text-align:left}
+.lk{color:var(--gi);font-weight:600;font-size:14px;padding-top:12px;display:block}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:8px}.act div{background:#f5f7f5;border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mut)}.act b{display:block;font-size:20px;color:var(--ink)}
+.sub{font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 0}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.two2 div{background:#f5f7f5;border-radius:12px;padding:10px 12px}
+</style></head><body>
+<header><h1>Reports with charts</h1><p>Two looks for the whole page. Both keep every card, number and button, in the order you have today. Each card has a number, so you can mix them, like “A, but card 4 from B”. All amounts are made up.</p></header>
+<main><section><div class="row" id="m"></div></section></main>
+<script>
+{
+const P={back:'<path d="M20 12H4m6-6l-6 6 6 6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.7 9.5a2.4 2.4 0 113.4 2.2c-.8.4-1.1.9-1.1 1.7M12 16.6v.1"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',go:'<path d="M9 5l7 7-7 7"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>',tea:'<path d="M5 9h11v6a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h2a2 2 0 010 5h-2M8 3v3M12 3v3"/>',chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',car:'<path d="M4 16v-4l2-5h12l2 5v4zM7 16v2M17 16v2M4 12h16"/>',box:'<path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/>',fix:'<path d="M14 6l4-3 3 3-3 4-2 0L7 19a2 2 0 01-3-3l9-9z"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',call:'<path d="M6 3l3 1 1 4-2 2a12 12 0 006 6l2-2 4 1 1 3c0 2-2 3-3 3C10 21 3 14 3 6c0-1 1-3 3-3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',print:'<path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/>',open:'<path d="M13 5h6v6M19 5l-9 9M10 6H5v13h13v-5"/>',chat:'<path d="M4 20l1.2-4A8 8 0 1112 20a8 8 0 01-4-1z"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',dot:'<circle cx="12" cy="12" r="9"/>',rep:'<path d="M5 9h12l-3-3M19 15H7l3 3"/>',warn:'<path d="M12 4l9 16H3zM12 10v4M12 17v.1"/>',undo:'<path d="M9 7L4 12l5 5M4 12h10a5 5 0 010 10"/>',send:'<path d="M12 16V4m-5 5l5-5 5 5M5 14v6h14v-6"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',wal:'<path d="M4 7h15v12H4zM4 7l11-3v3M15 13h4"/>'};
+
+const i=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const f=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN');
+const take=[900,1200,0,2400,1850,700,0,1500,6900,950,1250,0,2100,7600,1650,800,1950,0,7200,2600,1100,2300];
+const bills=[1,1,0,2,2,1,0,1,2,1,2,0,2,3,1,1,2,0,3,2,2,2];
+const rep={2:1200,4:900,6:1400,8:800,9:1500,11:1100,13:600,14:1700,16:1300,17:900,19:1600,21:1300};
+const inn=take.map((t,n)=>t+(rep[n+1]||0)-(n==21?1500:0));
+const out=[3000,60,0,1800,0,6000,0,60,0,5000,120,0,600,60,0,1200,6000,0,60,120,360,1860];
+const N=31,W=330;
+const card=(n,ic,t,body,tr='')=>`<div class="cd rc"><div class="rt"><span class="ic">${i(ic)}</span><b>${t}</b>${tr}<em>${n}</em></div>${body}</div>`;
+const hb=(t,v,m,c='',d='',s='')=>`<div class="hb ${c}"><span>${t}${d?` <small style="display:inline">${d}</small>`:''}</span><b>${s||f(v)}</b><i><u style="width:${v/m*100}%"></u></i></div>`;
+const lg=(c,t,v,r='')=>`<div class="lg"><span class="sw" style="background:${c}"></span><span>${t}</span><b class="${r}">${f(v)}</b></div>`;
+const sl=W/N,cx=n=>sl*n+sl/2;
+const ax=y=>[1,16,31].map((d,k)=>`<text x="${cx(d-1)}" y="${y}" text-anchor="${['start','middle','end'][k]}" ${k==0?'dx="-4"':k==2?'dx="4"':''}>${d}/12</text>`).join('');
+const top=(x,y,w,h,c,o=1)=>`<path d="M${x} ${y+h}v${-(h-Math.min(3,h))}q0 -3 3 -3h${w-6}q3 0 3 3v${h-Math.min(3,h)}z" fill="${c}" opacity="${o}"/>`;
+const line=(y0,H,mx,col,area)=>{const pt=take.map((v,n)=>[cx(n),y0-v/mx*H]);const d='M'+pt.map(p=>p.map(q=>q.toFixed(1)).join(' ')).join('L');return `${area?`<path d="${d}L${pt[21][0]} ${y0}L${pt[0][0]} ${y0}z" fill="${col}" opacity=".12"/>`:''}<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`};
+// 4 day by day; tap a day
+const pick={A:13,B:13};
+const days=k=>{const p=pick[k],H=120,y0=140,mx=8000;
+ const grid=[0,4000,8000].map(v=>`<line x1="0" x2="${W}" y1="${y0-v/mx*H}" y2="${y0-v/mx*H}" stroke="#e6e8e6"/>${v?`<text x="${W}" y="${y0-v/mx*H-4}" text-anchor="end">${f(v)}</text>`:''}`).join('');
+ const g=k=='A'?take.map((v,n)=>v?top(cx(n)-3.8,y0-v/mx*H,7.6,v/mx*H,'#2ea80f',n==p?1:.38):'').join('')
+  :line(y0,H,mx,'#2ea80f',1)+`<line x1="${cx(p)}" x2="${cx(p)}" y1="14" y2="${y0}" stroke="#5f6461" stroke-width="1"/><circle cx="${cx(p)}" cy="${y0-take[p]/mx*H}" r="5" fill="#2ea80f" stroke="#fff" stroke-width="2"/>`;
+ return `<b>${p+1}/12 · ${f(take[p])} · ${bills[p]} ${bills[p]==1?'bill':'bills'}</b><small style="margin-bottom:8px">${p==13?'Best day 14/12 · ₹7,600':'Tap a day to see it'}</small><svg class="c" viewBox="0 0 ${W} 160" role="img" aria-label="Takings for each day of December">${grid}${g}${ax(156)}${take.map((v,n)=>`<rect class="hit" data-k="${k}" data-n="${n}" x="${sl*n}" y="0" width="${sl}" height="145"><title>${n+1}/12 · ${f(v)}</title></rect>`).join('')}</svg>`};
+const updown=()=>{const z=95,s=80/10000;return `<svg class="c" viewBox="0 0 ${W} 170" role="img" aria-label="Money in above the line and money out below it for each day">${inn.map((v,n)=>v?top(cx(n)-3.8,z-1-v*s,7.6,v*s,'#2ea80f'):'').join('')}${out.map((v,n)=>v?`<g transform="translate(0 ${2*z}) scale(1 -1)">${top(cx(n)-3.8,z-1-Math.max(v*s,2),7.6,Math.max(v*s,2),'#111')}</g>`:'').join('')}<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="#c9d1cb"/>${ax(166)}${inn.map((v,n)=>`<rect class="hit" x="${sl*n}" y="0" width="${sl}" height="152"><title>${n+1}/12 · in ${f(v)} · out ${f(out[n])}</title></rect>`).join('')}</svg>`};
+const steps=()=>{const it=[['Repairs',9800,0],['Phones',5000,9800],['Products',4220,14800],['Expenses',-8700,19020],['Profit',10320,0]],H=120,mx=20000,y0=140,bw=W/5;
+ return `<svg class="c" viewBox="0 0 ${W} 160" role="img" aria-label="How the profit adds up">${it.map(([t,v,b],n)=>{const a=v<0?b+v:b,h=Math.abs(v)/mx*H,y=y0-(a+Math.abs(v))/mx*H,x=n*bw+bw/2-12;const nx=n<4?`<line x1="${x+24}" x2="${x+bw}" y1="${y0-(b+v)/mx*H}" y2="${y0-(b+v)/mx*H}" stroke="#c9d1cb"/>`:'';return nx+(n==0||n==4?top(x,y,24,h,'#2ea80f'):`<rect x="${x}" y="${y}" width="24" height="${h}" rx="3" fill="${v<0?'#111':'#2ea80f'}"/>`)+`<text x="${x+12}" y="${y-5}" text-anchor="middle" style="fill:#111;font-weight:600">${f(v)}</text><text x="${x+12}" y="156" text-anchor="middle">${t}</text>`}).join('')}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#c9d1cb"/></svg>`};
+const paid=[['UPI',21400,'#2ea80f','17 bills'],['Card',8200,'#3a66c4','5 bills'],['Cash',13850,'#d98a00','12 bills']],PT=43450;
+const ring=()=>{const R=54,C=2*Math.PI*R;let a=0;return `<svg class="c" style="width:148px;flex:none" viewBox="0 0 148 148" role="img" aria-label="How it was paid"><g transform="rotate(-90 74 74)" fill="none" stroke-width="18" stroke-linecap="butt">${paid.map(([t,v,c])=>{const L=v/PT*C,r=`<circle cx="74" cy="74" r="${R}" stroke="${c}" stroke-dasharray="${L-2} ${C-L+2}" stroke-dashoffset="${-a}"><title>${t} ${f(v)}</title></circle>`;a+=L;return r}).join('')}</g><text x="74" y="72" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#111">${f(PT)}</text><text x="74" y="88" text-anchor="middle">collected</text></svg>`};
+const pl=paid.map(([t,v,c,d])=>lg(c,`${t} <small style="display:inline">${d}</small>`,v)).join('');
+const ow=`<div class="lg">${i('time')}<span>Still owed by customers</span><b class="red">₹1,500</b></div>`;
+const tb=(h,r)=>`<table class="tb"><tr><th>${h}</th><th>In</th><th>Out</th><th>Net</th></tr>${r.map(([a,b,c])=>`<tr><td>${a}</td><td>${f(b)}</td><td>${f(c)}</td><td><b>${f(b-c)}</b></td></tr>`).join('')}</table>`;
+const meth=[['UPI',29400,15000],['Card',8200,0],['Cash',20150,11300]];
+const profRows=`${lg('#2ea80f','Repairs handed back (14)',9800)}${lg('#2ea80f','Second-hand phones sold (3)',5000)}${lg('#2ea80f','Products sold',4220)}<div class="lg"><span class="sw" style="background:#111"></span><span>Expenses taken off</span><b>- ₹8,700</b></div>`;
+const outs=[['Phones bought (paid to sellers)',12000],['Supplier payment',5000],['Parts',4800],['Rent',3000],['Tea & food',900],['Outside labour paid',600]];
+const page=k=>{const A=k=='A';return `<div class="ph"><div class="hd">${i('back')}<b>Reports</b>${i('help')}</div><div class="in">
+<div class="ch"><span class="on">This month</span><span>Today</span><span>Last 7 days</span><span>Last 30 days</span></div><small>01/12/2026 – 31/12/2026 · 31 days</small>
+<div style="display:flex;gap:8px;margin:8px 0 12px"><div class="b o">${i('send')}Share report</div><div class="b o">Export</div></div>
+<div class="nt"><span class="q">${i('help')}</span><small>Takings</small><strong>₹44,950</strong><small>from 31 records</small>${A?'':`<svg class="c" style="margin-top:8px" viewBox="0 0 ${cx(21)+6} 44" aria-hidden="true">${line(40,36,8000,'#3cc418',1)}<circle cx="${cx(21)}" cy="${40-2300/8000*36}" r="4" fill="#3cc418"/></svg>`}</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[['fix','₹14,300','Service revenue'],['phone','₹5,000','Second-hand margin'],['time','₹3,500','Still owed','red']].map(([q,a,b,c])=>`<div class="cd" style="padding:10px"><span class="ic">${i(q)}</span><b class="${c||''}" style="display:block;margin-top:6px">${a}</b><small>${b}</small></div>`).join('')}</div>
+<small style="margin:8px 4px 0">Phones sold for ₹17,500 · cost ₹12,500</small>
+${card(1,'box','Profit for this period',`<div class="big">₹10,320</div>`+(A?hb('Repairs handed back (14)',9800,9800)+hb('Second-hand phones sold (3)',5000,9800)+hb('Products sold',4220,9800)+hb('Expenses taken off',8700,9800,'k','','- ₹8,700'):steps()+profRows)+`<small style="margin-top:10px">What was charged less what it cost, then expenses taken off. Phones bought and supplier bills count when the phone or product is sold.</small>`)}
+${card(2,'time','Takings day by day',`<div id="d${k}">${days(k)}</div>`)}
+${card(3,'wal','Money in &amp; out',`<div class="t3"><div><small>Money in</small><b>₹57,750</b></div><div><small>Money out</small><b>₹26,300</b></div><div><small>Left over</small><b>₹31,450</b></div></div><div class="key"><div><span class="sw" style="background:#2ea80f"></span>Money in</div><div><span class="sw" style="background:#111"></span>Money out</div></div>`+(A?meth.map(([t,a,b])=>`<div class="hb"><b>${t}</b><b>${f(a-b)}</b><i><u style="width:${a/294}%"></u></i>${b?`<i class="k"><u style="width:${b/294}%;background:#111"></u></i>`:''}</div>`).join(''):updown())+`<div class="sub">How it moved</div>${tb('',meth)}<div class="sub">Day by day</div>${tb('',[22,21,20].map(d=>[d+'/12',inn[d-1],out[d-1]]))}<span class="lk">Show all 18 days</span><span class="lk">See every entry</span>`)}
+${card(4,'chat','How it was paid',A?`<div style="display:flex;gap:2px;height:28px;margin-bottom:10px;color:#fff;font-size:12px;font-weight:600">${paid.map(([t,v,c])=>`<div style="flex:${v};background:${c};border-radius:4px;padding:5px 7px;color:${c=='#3a66c4'?'#fff':'#111'}">${Math.round(v/PT*100)}%</div>`).join('')}</div>${pl}${ow}`:`<div style="display:flex;gap:14px;align-items:center">${ring()}<div style="flex:1">${paid.map(([t,v,c,d])=>`<div class="lg" style="align-items:start"><span class="sw" style="background:${c};margin-top:5px"></span><span>${t}<small>${d}</small></span><b>${f(v)}</b></div>`).join('')}</div></div>${ow}`)}
+${card(5,'rep','Activity',A?`<div class="act">${[['31','Bills completed'],['1','Bills cancelled'],['17','Jobs taken in'],['14','Jobs completed'],['2','Handsets bought'],['3','Handsets sold'],['9','Customers added']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>`:[['Bills completed',31],['Bills cancelled',1],['Jobs taken in',17],['Jobs completed',14],['Handsets bought',2],['Handsets sold',3],['Customers added',9]].map(([t,v])=>hb(t,v,31,'','',String(v))).join(''))}
+${card(6,'ok','What sold best',[['1. Vivo V20',6900,'1 sold'],['2. Redmi Note 11',5600,'1 sold'],['3. Samsung M12',5000,'1 sold'],['4. Tempered glass',4800,'32 sold'],['5. Spigen case A54',3600,'8 sold']].map(([t,v,d])=>hb(t,v,6900,'',d)).join(''))}
+${card(7,'send','Money out',outs.map(([t,v])=>hb(t,v,12000,'k')).join('')+`<small style="margin-top:12px">Still owed to sellers: ₹3,000</small><div class="two2"><div><b>₹31,450</b><small>Left after money out</small></div><div><b>₹8,850</b><small>Cash left in the drawer</small><small>All cash in, less all cash out.</small></div></div>`,'<b style="flex:none">₹26,300</b>')}
+${card(8,'warn','Not settled yet',(A?'':`<div class="key"><div><span class="sw" style="background:#2ea80f"></span>Owed to you ₹3,500</div><div><span class="sw" style="background:#111"></span>You owe ₹10,120</div></div><div style="display:flex;gap:2px;height:14px"><div style="flex:3500;background:#2ea80f;border-radius:4px"></div><div style="flex:10120;background:#111;border-radius:4px"></div></div>`)+hb('Customers owe you',3500,7000,'','3 records')+hb('You owe phone sellers',3000,7000,'k','1 record')+hb('You owe suppliers',7000,7000,'k','1 record')+hb('Wallet credit owed to customers',120,7000,'k','1 record')+hb('Advances held on repairs in the shop',1000,7000,'k','2 records')+`<div class="sub" style="border-top:1px solid var(--line);padding-top:12px">Costs with no payment record</div><div class="lg"><span>Repair raw material <small>4 records</small></span><b>₹2,400</b></div>`)}
+</div></div>`};
+document.getElementById('m').innerHTML=[['A','Bars','Easy to compare amounts. Tap any day to see it.'],['B','Rings and lines','You see the shape first: a trend line, steps for profit, a ring for payments. Tap any day to see it.']].map(([k,t,d])=>`<div><h3>Look ${k}: ${t}</h3><p>${d}</p>${page(k)}</div>`).join('');
+document.addEventListener('click',e=>{const r=e.target.closest('.hit[data-k]');if(!r)return;const k=r.dataset.k;pick[k]=+r.dataset.n;document.getElementById('d'+k).innerHTML=days(k)});
+}
+</script></body></html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop app review: before and after</title>
+<meta name="claude:search" content="A before and after review page for a phone shop management app. It shows phone-sized mockups side by side: the bottom bar and More page organized, one-hand thumb reach fixes, screen changes from flow fixes, and plain English word swaps. Like a design review board or redline sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef0f2);--mut:light-dark(#566159,#a9b0ab);--line:light-dark(#e6e8e6,#2a3036);--hi:#ffd84a;--card:light-dark(#f6f7f6,#171c21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:8px 0 12px;font-weight:800}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:48px 0 6px;font-weight:800}
+h3{font-size:18px;margin:0 0 4px}
+p{max-width:70ch;margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+.figs{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.fig b{display:block;font-size:30px;line-height:1.1}
+.fig.k{background:var(--hi);color:#101418;border-color:var(--hi)}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:8px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700}
+.case{border-top:1px solid var(--line);padding:22px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:2px}
+.t-move{background:#e9f9e4;color:#1f7a12}.t-add{background:#fee2e2;color:#991b1b}.t-ask{background:#fef3c7;color:#92400e}.t-fix{background:#dbeafe;color:#1d4ed8}
+.pair{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px;align-items:flex-start}
+.side{flex:0 1 300px}
+.side>.lab{font-weight:800;font-size:14px;margin-bottom:6px}
+.why{flex:1 1 260px;align-self:center}
+.why li{margin:4px 0}
+/* phone mockup in the app's own look */
+.ph{width:300px;max-width:100%;height:560px;border-radius:34px;border:8px solid #1b1d1c;background:#fff;color:#111;font:14px/1.35 Inter,sans-serif;position:relative;overflow:hidden;box-shadow:0 8px 24px #0002}
+.ph .top{display:flex;align-items:center;gap:8px;padding:14px 14px 8px}
+.ph .ttl{font-weight:700;font-size:20px;flex:1}
+.rb{width:38px;height:38px;border-radius:50%;background:#f2f3f2;display:grid;place-items:center;font-weight:700;color:#111;flex:none;font-size:15px}
+.rb.bad,.chg{outline:3px dashed #e11d48;outline-offset:2px}
+.good{outline:3px solid #3cc418;outline-offset:2px}
+.body{padding:0 12px;overflow:hidden;height:calc(100% - 128px)}
+.grp{color:#566159;font-size:12px;font-weight:600;margin:10px 2px 4px}
+.cardx{border:1px solid #e6e8e6;border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #e6e8e6;font-size:14px}
+.row:first-child{border-top:0}
+.ic{width:20px;height:20px;border-radius:6px;background:#e9f9e4;flex:none}
+.bar{position:absolute;left:0;right:0;bottom:0;height:62px;background:#fff;border-top:1px solid #e6e8e6;box-shadow:0 -4px 16px #0000000f;display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#5f6461;gap:3px}
+.tab i{width:22px;height:22px;border-radius:7px;background:#dfe2df;display:block}
+.tab.on{color:#1f7a12;font-weight:700}.tab.on i{background:#3cc418}
+.plus{position:absolute;right:14px;bottom:74px;width:52px;height:52px;border-radius:16px;background:#3cc418;color:#fff;font-size:30px;display:grid;place-items:center;box-shadow:0 6px 16px #00000024}
+.btn{height:46px;border-radius:14px;background:#3cc418;color:#fff;font-weight:600;display:grid;place-items:center;margin:8px 0}
+.btn.o{background:#fff;color:#111;border:1px solid #c4c8c5}
+.pin{position:absolute;left:12px;right:12px;bottom:14px}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600}
+.p-good{background:#e9f9e4;color:#1f7a12}.p-wait{background:#fef3c7;color:#92400e}.p-stop{background:#fee2e2;color:#991b1b}
+.box{border:1px solid #e6e8e6;border-radius:16px;padding:10px 12px;margin:8px 0}
+.big{font-size:22px;font-weight:700}
+.thumb::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 78% 105%,#3cc41838 0 46%,transparent 46.5%),linear-gradient(#e11d4814,#e11d4814 22%,transparent 22%)}
+.cam{background:#0d0f0e;color:#fff}
+.cam .vf{position:absolute;inset:60px 30px 150px;border:2px solid #ffffff88;border-radius:18px}
+.cbtn{position:absolute;width:44px;height:44px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font-size:12px;color:#fff}
+.shut{position:absolute;bottom:40px;left:50%;margin-left:-34px;width:68px;height:68px;border-radius:50%;border:5px solid #fff}
+.note{position:absolute;left:10px;right:10px;font-size:11px;font-weight:700;color:#e11d48;background:#fff;border-radius:8px;padding:3px 6px}
+.cam .note{background:#000;color:#ff6b88}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:10px 0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.w{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.w s{color:var(--mut)}
+ol.list{padding-left:22px}ol.list li{margin:3px 0}
+@media(max-width:600px){.why{flex-basis:100%}}
+@media(prefers-reduced-motion:no-preference){.scroll a{transition:background .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="mut">Shop Manager · review of main as of build 355 · 25 Dec 2026 · updated with the new-on-screen list for your friend</p>
+<h1>50 flow problems, a tidier bar, and what one hand can't reach yet</h1>
+<p>Every phone below is a mockup drawn from the app's own code (its colours, Inter font, 14 and 16 corners, the white bottom bar). They are not screenshots. Red dashes mark what changes. Each change is tagged so your friend can judge it.</p>
+<div class="legend">
+<span><span class="tag t-move">Move / remove</span> no new button</span>
+<span><span class="tag t-fix">Fix</span> same button, does the right thing</span>
+<span><span class="tag t-add">Adds</span> a new button or screen</span>
+<span><span class="tag t-ask">Ask first</span> undoes an earlier pick of yours</span>
+</div>
+<div class="figs">
+<div class="fig k"><b>50</b>flow problems</div>
+<div class="fig"><b>10</b>high harm</div>
+<div class="fig"><b>11</b>duplicate entry points</div>
+<div class="fig"><b>11</b>one-hand spots left</div>
+<div class="fig"><b>54</b>hard words</div>
+<div class="fig"><b>8</b>changes that add a button</div>
+</div>
+<nav class="scroll">
+<a href="#friend">Show your friend</a><a href="#flow">Flow fixes you can see</a><a href="#organize">Bar and More</a><a href="#onehand">One hand</a><a href="#words">Plain words (dropped)</a><a href="#adds">What adds</a><a href="#all">All 50</a>
+</nav>
+
+<section id="friend"><h2>New on screen: show your friend first</h2>
+<p>Nothing in this section is built yet. Each one adds a button, a box or a line that is not in the app today, so it waits until you and your friend say yes. Reply with the numbers that are OK (for example "A, B, D"), or "all".</p>
+<div id="friendCases"></div>
+<h3 style="margin-top:28px">Your call, not a button</h3>
+<ul>
+<li><b>23. Discount limit for staff:</b> today staff can give any discount and never see the below-cost warning. Choices: leave it, or a limit you set in Settings (staff then see "Ask the owner for more than ₹X off").</li>
+<li><b>39. Points on an advance:</b> today a repair advance and money paid later earn no customer points. Choices: leave it, or give points on every rupee paid.</li>
+<li><b>Signing page Done at the bottom</b> and <b>Suppliers New purchase swap</b>: both undo your 22 Dec picks (shown in One hand below).</li>
+</ul>
+</section>
+<section id="flow"><h2>Flow fixes you can see on screen</h2>
+<p class="mut">Most of the 50 are behind the screens (money, stock, rules). These five change what a page shows.</p>
+<div id="flowCases"></div></section>
+
+<section id="organize"><h2>Organize: daily in the bar, weekly on More, set-once in Settings</h2>
+<div id="orgCases"></div></section>
+
+<section id="onehand"><h2>One hand: what the thumb still can't reach</h2>
+<p>Build 338 already pinned sheet buttons at the bottom of about 70 sheets and made small taps bigger. Green circle is the easy thumb zone for a right hand; the red band at the top is the hard zone.</p>
+<div id="ohCases"></div>
+<p class="mut">Already fine: date pickers, the sticker design and copies sheet, the repair picker in New sale, enquiry alerts, the sticker and paper editors.</p>
+</section>
+
+<section id="words" style="opacity:.55"><h2>Plain words for staff: dropped</h2>
+<p><b>You said to keep every word as it is (25 Dec). Nothing here will be changed.</b> Simple words are used only for new labels.</p>
+<p>"Enquiries" stays as it is. 54 hard words found, about 120 labels. Tamil and Hindi already have all labels, many already plain, so mostly the English changes.</p>
+<div id="wordCase"></div>
+<div class="words" id="wordList"></div></section>
+
+<section id="adds"><h2>Changes that add a button or screen</h2>
+<p>Everything else moves, merges, removes, or makes an existing button do the right thing. These eight are new on screen, so they can be judged one by one.</p>
+<ol class="list" id="addList"></ol></section>
+
+<section id="all"><h2>All 50 flow problems, most harmful first</h2>
+<p class="mut">The full detail with code places is in the review document in the shared folder.</p>
+<ol class="list" id="allList"></ol></section>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tabs=(names,on,chg)=>`<div class="bar">${names.map(n=>`<div class="tab ${n===on?'on':''} ${chg&&chg.includes(n)?'chg':''}"><i></i>${n}</div>`).join('')}</div>`;
+const rows=a=>`<div class="cardx">${a.map(r=>{const [t,c]=Array.isArray(r)?r:[r,''];return `<div class="row ${c}"><span class="ic"></span>${t}</div>`}).join('')}</div>`;
+const phone=(title,body,{bar='',right='',cls='',plus=false}={})=>`<div class="ph ${cls}"><div class="top"><span class="rb">‹</span><span class="ttl">${title}</span>${right}</div><div class="body">${body}</div>${plus?'<div class="plus">+</div>':''}${bar}</div>`;
+const tagOf={move:'<span class="tag t-move">Move / remove</span>',fix:'<span class="tag t-fix">Fix</span>',add:'<span class="tag t-add">Adds</span>',ask:'<span class="tag t-ask">Ask first</span>'};
+const kase=c=>`<div class="case"><h3>${c.n?c.n+'. ':''}${c.t} ${c.tags.map(x=>tagOf[x]).join('')}</h3><div class="pair"><div class="side"><div class="lab">Before</div>${c.b}</div><div class="side"><div class="lab">After</div>${c.a}</div><div class="why"><ul>${c.w.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>`;
+const stdBar=tabs(['Home','Mobiles','Repairs','Sales','Settings'],'Repairs');
+
+const flow=[
+{n:6,t:'Repair page after it is on a sale bill',tags:['fix'],
+b:phone('Repair #R-1042',`<div class="box"><div class="mut" style="color:#5f6461">Samsung A14 · Screen</div><div class="big">₹2,500</div><span class="pill p-good">Handed back</span></div><div class="box">Still due <b>₹0</b></div><div class="box" style="color:#5f6461">Paper says: FINAL BILL · FULLY PAID</div><div class="pin"><div class="btn chg">Print final bill</div></div>`),
+a:phone('Repair #R-1042',`<div class="box"><div style="color:#5f6461">Samsung A14 · Screen</div><div class="big">₹2,500</div><span class="pill p-good">Handed back</span></div><div class="box chg">On bill <b>#B-318</b> · ₹800 still due</div><div class="pin"><div class="btn chg">Open the bill</div></div>`),
+w:['Today the main button prints a second "fully paid" bill with its own GST, even when the shop bill is part paid.','Same spot, same button style. It opens the real bill, and the repair shows the bill number and what is due.']},
+{n:4,t:'Enquiry match: Make a bill',tags:['fix','add'],
+b:phone('New sale',`<div class="grp">Items</div><div class="box chg">Redmi Note 12 (typed line)<br><span style="color:#5f6461">no IMEI · stock not touched</span></div><div class="box">Total <b>₹11,000</b></div><div class="pin"><div class="btn">Complete</div></div>`),
+a:phone('New sale',`<div class="grp">Items</div><div class="box chg">Redmi Note 12 · 6/128<br><span style="color:#5f6461">IMEI 8612…4421 · from stock</span></div><div class="box">Total <b>₹11,000</b></div><div class="pin"><div class="btn">Complete</div></div>`),
+w:['Today the phone goes on as typed text: the stock phone stays in stock and can be sold twice.','After: the alert opens the phone that came in, and Make a bill adds it through the existing From stock line. Selling it closes the enquiry.','Adds: one card on the enquiry page showing which phone came in.']},
+{n:1,t:'Bill page for staff',tags:['move'],
+b:phone('Bill #B-318',`<div class="box"><div class="big">₹14,200</div><span class="pill p-good">Paid</span></div><div class="grp">More</div>${rows(['Print invoice',['Cancel this bill','chg']])}`),
+a:phone('Bill #B-318',`<div class="box"><div class="big">₹14,200</div><span class="pill p-good">Paid</span></div><div class="grp">More</div>${rows(['Print invoice'])}<p style="font-size:12px;color:#5f6461;margin:8px 2px">Cancel shows only for the owner.</p>`),
+w:['Today staff can cancel a finished bill and refund money, and phones go back to stock.','Same check as Collect: hidden for staff, and the database refuses it too. Same goes for wallet Add credit and Spend on the customer page (#2).']},
+{n:29,t:'Labels row for staff',tags:['move'],
+b:phone('More',`<div class="grp">Stock</div>${rows(['Products',['Labels → bounces to Home','chg'],'Scanner','Label printer'])}`),
+a:phone('More',`<div class="grp">Stock</div>${rows(['Products'])}<p style="font-size:12px;color:#5f6461;margin:8px 2px">Labels hidden for staff (or opened to them, your call).</p>`),
+w:['Today staff tap Labels and land on Home with no message. The scanner\'s "Open the registry" does the same.']},
+{n:16,t:'Repair costs: one sheet everywhere',tags:['fix'],
+b:phone('Edit costs',`<div class="box">Parts <b>0</b><br><span style="color:#5f6461">empty box saved as 0</span></div><div class="box">Outside cost <b>0</b><br><span style="color:#5f6461">shows "No amount yet"</span></div><div class="pin"><div class="btn">Save</div></div>`),
+a:phone('Costs',`<div class="box">Parts <b>tap a number</b> <span class="pill p-wait">No cost</span></div><div class="box">Outside cost <b>tap a number</b> <span class="pill p-wait">No cost</span></div><div class="pin"><div class="btn">Save</div></div>`),
+w:['Three screens follow three rules today (repair form, hand-over, Costs sheet). Staff can still edit costs after the bill from the Money card.','Use the hand-over step 2 sheet you already approved, everywhere. No new screen.']}
+];
+
+const more=(groups)=>groups.map(([g,r])=>`<div class="grp">${g}</div>${rows(r)}`).join('');
+const org=[
+{t:'Owner bottom bar (you decided this; being built now)',tags:['move'],
+b:phone('Repairs','<p style="color:#5f6461">More opens only from this top-right ≡</p>',{right:'<span class="rb bad">≡</span>',bar:tabs(['Home','Mobiles','Repairs','Sales','Settings'],'Repairs',['Settings']),plus:true}),
+a:phone('Repairs','<p style="color:#5f6461">No ≡ at the top. More is one thumb tap away.</p>',{bar:tabs(['Home','Mobiles','Repairs','Sales','More'],'Repairs',['More']),plus:true}),
+w:['Settings is set-once, so it gives its tab to More and becomes a row at the bottom of More.','More is already a tab in the code; the bar just leaves it out. Same tab look.','The ≡ on Mobiles, Repairs, Sales and Settings goes. Home\'s initials circle opens Profile.']},
+{t:'Staff bottom bar (you decided this; being built now)',tags:['add'],
+b:phone('Sales','<p style="color:#5f6461">Staff reach More only from the top right.</p>',{right:'<span class="rb bad">≡</span>',bar:tabs(['Home','Mobiles','Repairs','Sales'],'Sales'),plus:true}),
+a:phone('Sales','',{bar:tabs(['Home','Mobiles','Repairs','Sales','More'],'Sales',['More']),plus:true}),
+w:['Adds a fifth tab for staff, matching the owner\'s bar. You chose this on the call, so it is no longer waiting on a decision.']},
+{t:'More page: 4 groups to 3, plus one setup card',tags:['move'],
+b:phone('More',more([['Money',['Due Payments','Expenses','Suppliers','Outside labour','Reports']],['Stock',['Products','Labels',['Scanner','chg']]],['People',['Customers','Staff','Attendance',['Import contacts','chg']]],['Work',[['Enquiries','chg'],['Tasks','chg'],['Ratings','chg']]]])),
+a:phone('More',more([['Money',['Due payments','Expenses','Suppliers','Outside labour','Reports']],['People',['Customers',['Enquiries','chg'],'Staff','Attendance',['Tasks','chg'],['Ratings','chg']]],['Stock',['Products','Labels']],['Setup',[['Settings','chg'],'App tours']]])),
+w:['Work merges into People (tasks, ratings and enquiries are about people).','Scanner row goes: the scan button is already in every search box.','Import contacts is a one-time job, so it moves to Settings.','Settings arrives here from the bar.']},
+{t:'Settings: 9 groups to 5, no row lost',tags:['move'],
+b:phone('Settings',more([['Help',['App tour','Get your shop ready']],['Shop',['Your shop','Bill and print details','Language']],['Money',['Discounts','Wallet points','Card charge']],['Phones & stock lists',['Brands & models','…7 more']],['Repairs',['Problems','…3 more']],['Reminders',['Morning reminder']],['Printing',['Paper designs','…']]])),
+a:phone('Settings',more([['Shop',['Your shop','Bill and print details','Language','Customer links','Morning reminder']],['Printing',['Label printer','Sticker look','Bill look']],['Money rules',['Discounts','Customer points','Card charge','…2 more']],['Lists',['Brands & models','…12 more']],['Staff & setup',['Attendance setup','…2 more']]])),
+w:['Groups with one row merge into neighbours. App tour stays on More and behind every ?, so its Settings copy goes.']}
+];
+
+const ohCases=[
+{t:'Scan camera: torch and gallery at the top',tags:['move'],
+b:`<div class="ph cam thumb"><span class="cbtn chg" style="top:14px;left:14px">Torch</span><span class="cbtn chg" style="top:14px;right:14px">Gallery</span><div class="vf"></div><div class="shut"></div></div>`,
+a:`<div class="ph cam thumb"><div class="vf"></div><span class="cbtn chg" style="bottom:52px;left:26px">Torch</span><span class="cbtn chg" style="bottom:52px;right:26px">Gallery</span><div class="shut"></div></div>`,
+w:['Torch and Gallery move down beside the zoom and shutter, inside the thumb zone.','Photo camera (the several-photos one) has no torch at all: adding one is a new button (listed under Adds).']},
+{t:'Hand-over step 1: Tick all near the top',tags:['move'],
+b:phone('Hand back · checks',`<div class="box chg" style="text-align:center">Tick all</div><div class="box">☐ Screen works</div><div class="box">☐ Charging</div><div class="box">☐ Camera</div><div class="pin"><div class="btn">Next: costs</div></div>`,{cls:'thumb'}),
+a:phone('Hand back · checks',`<div class="box">☐ Screen works</div><div class="box">☐ Charging</div><div class="box">☐ Camera</div><div class="pin"><div class="btn o chg">Tick all</div><div class="btn">Next: costs</div></div>`,{cls:'thumb'}),
+w:['Tick all moves to sit above the bottom button.']},
+{t:'Signing page: Done at the top right',tags:['ask'],
+b:phone('Seller signs','<div class="box" style="height:300px;color:#c4c8c5;display:grid;place-items:center">sign here</div>',{right:'<span class="rb bad" style="width:auto;padding:0 12px;border-radius:14px">Done</span>',cls:'thumb'}),
+a:phone('Seller signs','<div class="box" style="height:300px;color:#c4c8c5;display:grid;place-items:center">sign here</div><div class="pin" style="display:flex;gap:8px"><div class="btn o chg" style="flex:1">Undo</div><div class="btn chg" style="flex:2">Done</div></div>',{cls:'thumb'}),
+w:['You picked this layout on 22 Dec, so this one waits for your word.']},
+{t:'Small scan and Scan buttons',tags:['move'],
+b:phone('Scanner',`<div class="btn chg">Scan</div><p style="color:#5f6461">Point at an IMEI, sticker or code.</p>`,{cls:'thumb'}),
+a:phone('Scanner',`<p style="color:#5f6461">Point at an IMEI, sticker or code.</p><div class="pin"><div class="btn chg">Scan</div></div>`,{cls:'thumb'}),
+w:['Scanner\'s big Scan button sits in the top third; it moves to the bottom.','New sale scan button (36 high) and Home scan (32×32) get the 46 size the rest of the app uses.','Suppliers: New purchase near the top. Swapping it with + undoes your 22 Dec pick, so ask first.']}
+];
+
+const wordBefore=more([['Money',['Due Payments','Expenses','Suppliers','Outside labour','Reports']],['People',['Customers','Attendance','Import contacts']],['Stock',['Products','Labels','Label printer']]]);
+const wordAfter=more([['Money',[['Money to collect','chg'],['Money spent','chg'],['Where we buy','chg'],['Work by outside people','chg'],['Shop numbers','chg']]],['People',['Customers',['Who came in','chg'],['Add from phone contacts','chg']]],['Stock',[['Items for sale','chg'],['Stickers','chg'],['Sticker printer','chg']]]]);
+const words=[['Take advance','Take money now'],['Advance paid','Paid before'],['Technician','Repair person'],['Estimate quoted','Price told'],['Parts awaiting','Waiting for parts'],['Awaiting customer approval','Waiting for customer OK'],['Pending Bills','Bills not paid'],['Overdue','Late'],["Seller's declaration","Seller's promise form"],['Punch in / Punch out','I came / I am going'],['Send to the bench','Send to repair'],['Buy this handset','Buy this phone'],['Discard','Throw away'],['Nobody is in yet','No staff came yet'],['Wallet points','Customer points'],['Apply','OK']];
+const adds=['More as a fifth tab for staff (you decided this; being built now).','An "Owed to sellers" row on More (today it shows only on Home when money is owed).','A torch button on the photo camera.','A staff view of Labels, if you open it to them instead of hiding it.','A card on the enquiry page showing which phone came in (flow #4).','A question when a repair goes on another customer\'s bill (flow #11).','A "Shop owes them" line with Pay seller on the customer page (flow #36).','The visit\'s other Ready phones offered on Make the bill (flow #15).'];
+const all=['Staff can cancel a finished bill and refund money','Anyone can add free wallet credit or take wallet money as cash; wallet money never reaches the cash book','Finance company money counts on the bill day; "Received" changes nothing','Enquiry "Make a bill" types the phone as text, so the stock phone can be sold twice','One repair can be charged on two bills','Repair page prints "Final bill, fully paid" after the repair is on a part-paid sale bill','Salary can be paid from the Expense form and then paid again','Staff can rate their own job on the shop phone and earn the reward','Scanning the shop\'s phone offers a customer repair; it stays sellable on the bench','Three ways to bring products in; none updates the cost price','A repair can go on another customer\'s bill with no question','Two rating requests per repair visit; reward can be paid twice','The Ready step and price question can be skipped','A kept draft bill puts back the repair\'s old price','A visit with several phones is billed one phone at a time','Repair costs follow three rules on three screens','Cancelling a bill keeps the repair discount; reopen can fail silently','Hand-over then New bill closes the wrong screen (likely)','"Sold elsewhere" sells with none of the bill\'s checks','Staff can see and pay what\'s owed to a seller from the phone page','Offline bill is dated the day the internet comes back','Today\'s sales shows three different numbers on three pages','No discount limit for staff; below-cost warning hidden (your call)','Money choices still pre-picked on six screens','"Call now" alert for phones not ready to sell','Four different IMEI rules; duplicate phone records','Bill scan doesn\'t find repair stickers','Supplier phones owed under Owed to sellers','Labels sends staff back to Home','"Sticker out of date" never clears','Offline, an older sticker reads as never printed','Staff can read cost prices and write bills through the database','Assistant Pay buttons don\'t land on the payment','"Still to give" shows all unpaid while loading','Buy phone\'s own customer box makes duplicate customers','Customer page doesn\'t show what the shop owes them','New sale keeps no draft','Big advance always goes back in cash','Advance and later balances earn no points (your call)','Collect sheet copied; pay row written 13 times','Last payment method saved but never read','After closing, Home still says "You\'re in"','Salary and rewards are two pay flows','Removing staff doesn\'t warn about open repairs','"No code" and "Can\'t read IMEI" ticks not saved','Staff see Collect and are refused after tapping','Small money sheets lose typing on a swipe','Customers page lacks the black number box','First Buy phone sticker differs from a reprint','Labels list uses its own print step'];
+const hi=10;
+const set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+
+const chip=(t,on)=>`<span style="display:inline-block;border:1px solid ${on?'#3cc418':'#c4c8c5'};${on?'background:#e9f9e4;color:#1f7a12;':''}border-radius:12px;padding:6px 12px;margin:3px 4px 3px 0;font-weight:600;font-size:13px">${t}</span>`;
+const inbox=(l,v)=>`<div class="box" style="flex:1;margin:4px 0"><span style="color:#5f6461;font-size:12px">${l}</span><br><b>${v}</b></div>`;
+const friend=[
+{n:'A',t:'Split: Cash and UPI in every pay sheet',tags:['add'],
+b:phone('Collect ₹3,000',`<div class="box">Amount <b style="color:#c4c8c5">type</b> <span class="pill p-good">All ₹3,000</span></div><div class="grp">How it was paid</div>${chip('Cash')}${chip('UPI')}${chip('Card')}<div class="pin"><div class="btn">Collect</div></div>`),
+a:phone('Collect ₹3,000',`<div class="grp">How it was paid</div>${chip('Cash')}${chip('UPI')}${chip('Card')}<span class="chg">${chip('Split',true)}</span><div class="chg" style="display:flex;gap:8px">${inbox('Cash','₹1,000')}${inbox('UPI','₹1,500')}</div><p class="chg" style="font-size:13px;margin:6px 2px">₹500 stays due on the bill.</p><div class="pin"><div class="btn">Collect ₹2,500</div></div>`),
+w:['One chip, Split, added after Card. It opens a Cash box and a UPI box, the same two boxes Buy phone and the repair advance already have.','Whatever is not typed stays due, as bills already do. Each part is saved as its own payment, so Reports and the cash book count cash and UPI apart.','Goes on: Collect on a bill, Collect all on a customer, the bill\'s down payment on finance, the repair advance when a job is edited, Pay seller, Pay supplier, Expenses, Stock in and Sold elsewhere. New sale already has Split; it stays as it is.']},
+{n:'B',t:'Enquiry page: which phone came in (flow 4)',tags:['add','fix'],
+b:phone('Enquiry · Ravi',`<div class="box">Redmi Note 12 · budget ₹11,000</div><span class="pill p-good">Call now</span><div class="pin"><div class="btn o">Make a bill</div><div class="btn">Call Ravi</div></div>`),
+a:phone('Enquiry · Ravi',`<div class="box">Redmi Note 12 · budget ₹11,000</div><div class="box chg"><span style="color:#5f6461;font-size:12px">Came in</span><br><b>Redmi Note 12 · 6/128 · ₹10,500</b><br><span style="color:#5f6461">Sticker 1043 · tap to open</span></div><div class="pin"><div class="btn o">Make a bill</div><div class="btn">Call Ravi</div></div>`),
+w:['A card shows the stock phone that matched. Tapping it opens that phone.','Make a bill then puts that stock phone on the bill (no typed line), so it can\'t be sold twice. Selling it closes the enquiry. That part is a fix and gets built anyway.']},
+{n:'C',t:'Question when a repair is on another customer\'s bill (flow 11)',tags:['add'],
+b:phone('New sale · Kumar',`<div class="grp">Items</div><div class="box chg">Repair R-1042 · Samsung A14 · ₹2,500<br><span style="color:#5f6461">Ravi\'s repair, no question asked</span></div><div class="pin"><div class="btn">Complete</div></div>`),
+a:phone('New sale · Kumar',`<div class="grp">Items</div><div class="box chg" style="border-color:#e11d48"><b>This repair is Ravi\'s.</b><br>Put it on Kumar\'s bill?<div style="display:flex;gap:8px;margin-top:8px"><div class="btn o" style="flex:1;margin:0">No</div><div class="btn" style="flex:1;margin:0">Yes, add it</div></div></div><div class="pin"><div class="btn">Complete</div></div>`),
+w:['Today Ravi\'s advance, due and points silently move to Kumar.','The question opens from the bottom like every other question in the app. Repairs of the bill\'s own customer go on with no question.']},
+{n:'D',t:'Customer page: what the shop owes them (flow 36)',tags:['add'],
+b:phone('Ravi',`<div class="box">Owes the shop <b>₹0</b></div><div class="grp">Sold to the shop</div>${rows(['iPhone 11 · ₹18,000 · in stock'])}`),
+a:phone('Ravi',`<div class="box">Owes the shop <b>₹0</b></div><div class="grp">Sold to the shop</div>${rows(['iPhone 11 · ₹18,000 · in stock'])}<div class="box chg">We still owe Ravi <b>₹5,000</b></div><div style="text-align:right"><span class="pill p-good chg" style="font-size:13px;padding:6px 12px">Pay seller</span></div>`),
+w:['The figure comes from the same place as Owed to sellers. Pay seller opens the sheet that page already uses.','Owner only, like Owed to sellers.']},
+{n:'E',t:'Make the bill: add the visit\'s other ready phones (flow 15)',tags:['add'],
+b:phone('Hand back · done',`<div class="box">Samsung A14 checked</div><div class="pin"><div class="btn">Make the bill</div></div>`),
+a:phone('Hand back · done',`<div class="box">Samsung A14 checked</div><div class="box chg">2 more phones from this visit are ready.<br>${chip('Add them to the bill',true)}</div><div class="pin"><div class="btn">Make the bill</div></div>`),
+w:['Each added phone still goes through its own checks and costs, the same steps New sale uses for a repair.','Without it: one bill per phone, two card charges and two thank-you messages for one visit.']},
+{n:'F',t:'Owed to sellers row on More',tags:['add'],
+b:phone('More',more([['Money',['Due payments','Expenses','Suppliers','Outside labour','Reports']]])),
+a:phone('More',more([['Money',['Due payments',['Owed to sellers','chg'],'Expenses','Suppliers','Outside labour','Reports']]])),
+w:['Today the page opens only from a Home row, and only while money is owed. Owner only.']},
+{n:'G',t:'Torch on the photo camera',tags:['add'],
+b:`<div class="ph cam"><div class="vf"></div><span class="cbtn" style="bottom:52px;left:26px">Skip</span><span class="cbtn" style="bottom:52px;right:26px">Done</span><div class="shut"></div></div>`,
+a:`<div class="ph cam"><div class="vf"></div><span class="cbtn" style="bottom:52px;left:26px">Skip</span><span class="cbtn chg" style="bottom:120px;left:26px">Torch</span><span class="cbtn" style="bottom:52px;right:26px">Done</span><div class="shut"></div></div>`,
+w:['The scan camera has a torch; the several-photos camera does not. Same round button, low on the left.']},
+{n:'H',t:'Labels for staff: hide or open',tags:['add'],
+b:phone('More (staff)',more([['Stock',['Products',['Labels: goes to Home','chg']]]])),
+a:phone('More (staff)',more([['Stock',['Products',['Labels (print only, no prices)','chg']]]])),
+w:['Hiding Labels for staff is a fix and is built anyway. This is the other choice: open Labels to staff so they can reprint stickers themselves. Say which.']},
+{n:'I',t:'More as a fifth tab for staff',tags:['add'],
+b:phone('Sales','',{right:'<span class="rb bad">≡</span>',bar:tabs(['Home','Mobiles','Repairs','Sales'],'Sales')}),
+a:phone('Sales','',{bar:tabs(['Home','Mobiles','Repairs','Sales','More'],'Sales',['More'])}),
+w:['You already decided this on the call, and it is being built in its own job. Shown so your friend sees it too.']}
+];
+set('friendCases',friend.map(kase).join(''));
+set('flowCases',flow.map(kase).join(''));
+set('orgCases',org.map(kase).join(''));
+set('ohCases',ohCases.map(kase).join(''));
+set('wordCase',kase({t:'More page in plain words',tags:['move'],b:phone('More',wordBefore),a:phone('More',wordAfter),w:['Only the words change. Same rows, same order, same look.']}));
+set('wordList',words.map(([a,b])=>`<div class="w"><s>${esc(a)}</s> → <b>${esc(b)}</b></div>`).join(''));
+set('addList',adds.map(x=>`<li>${esc(x)}</li>`).join(''));
+set('allList',all.map((x,i)=>`<li>${esc(x)}${i<hi?' <span class="tag t-add">high</span>':''}</li>`).join(''));
+}
+</script>
+</body>
+</html>

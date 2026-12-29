@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan and sign options</title>
+<meta name="claude:search" content="A simple signing page for a phone shop app: Cancel, undo and Done on top, and white paper under them. It works: a person signs with a finger and takes back the last stroke with undo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#dcebd6;color:#111814;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{padding:36px max(16px,calc((100vw - 860px)/2)) 48px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 8px;letter-spacing:-.02em}
+p{margin:0 0 28px;max-width:60ch}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 32px}
+h2{font-size:20px;margin:0}h2+span{display:block;margin-bottom:12px;min-height:3em}
+.ph{background:#fff;border-radius:38px;overflow:hidden;max-width:400px;box-shadow:0 14px 36px #1118142e;position:relative}
+.bar{color:#111814;display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:22px 10px 8px}
+.bar b{font-size:17px;text-align:center}.bar button{flex:none}.bar div{display:flex;align-items:center;gap:2px}.bar div:last-child{justify-content:flex-end}
+button{font:400 17px/1 Inter,system-ui,sans-serif;background:none;border:0;color:#1f7a10;min-height:44px;min-width:40px;padding:0 6px;cursor:pointer}
+button.ok{font-weight:700}
+button:focus-visible{outline:3px solid #5fb4ff;outline-offset:-3px;border-radius:12px}
+.r svg{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:#111814;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bin.r svg{stroke:#fff}.r:disabled svg{stroke:#a3aaa5}
+canvas{display:block;width:100%;height:560px;touch-action:none;cursor:crosshair;background:#fff}
+.hint{position:absolute;left:32px;right:32px;bottom:36px;border-top:1.5px solid #b9c2bb;color:#5d6660;font-size:14px;padding-top:6px;text-align:center;pointer-events:none}
+.dock[hidden]{display:none}.dock{background:#2f3130;height:132px;align-items:flex-end;padding:0 12px;overflow:hidden}
+.tool{flex:0 1 56px;min-width:40px;height:124px;padding:0;translate:0 26px;transition:translate .16s}
+.tool[aria-pressed=true]{translate:0 4px}
+.tool svg{width:40px;height:124px;display:block;margin:auto}
+.end{align-self:center;flex:none;display:flex;gap:8px;align-items:center}
+.ink{min-width:40px;width:40px;min-height:40px;height:40px;border-radius:50%;padding:0;border:3px solid #2f3130;box-shadow:0 0 0 2px #777a78}
+.ink[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.bin{width:44px;border-radius:50%;background:#4a4d4b;padding:0}
+@media(prefers-reduced-motion:reduce){.tool{transition:none}}
+</style></head><body><main>
+<h1>The simple signing page</h1>
+<p>It works. Sign with your finger. Tap the arrow on top to take away only the last part.</p>
+<div class="row" id="sign"></div></main>
+<script>
+{
+const body=(id,a,b,c)=>`<defs><linearGradient id="${id}"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>`;
+let k=0;
+const art={
+pen:()=>{const i='g'+k++;return body(i,'#2c9a12','#5fe03c','#1f7a10')+`<path d="M21 4h2l1 14h-4z" fill="#e9ebe9"/><path d="M20 4h4" stroke="#999" stroke-width=".6"/><path d="M17 18h10l3 16H14z" fill="url(#${i})"/><rect x="13" y="34" width="18" height="90" fill="url(#${i})"/><rect x="13" y="74" width="18" height="4" fill="#e9ebe9"/>`},
+marker:()=>{const i='g'+k++;return body(i,'#2c9a12','#5fe03c','#1f7a10')+`<path d="M16 14L28 5v17H16z" fill="#e9ebe9"/><path d="M16 14L28 5" stroke="#aaa" stroke-width="1"/><rect x="14" y="22" width="16" height="12" fill="url(#${i})"/><path d="M14 34h16l4 12H10z" fill="url(#${i})"/><rect x="10" y="46" width="24" height="78" fill="url(#${i})"/><rect x="10" y="74" width="24" height="11" fill="#cfd3cf"/>`},
+eraser:()=>{const i='g'+k++;return body(i,'#2c9a12','#5fe03c','#1f7a10')+body(i+'p','#a9e698','#dcf8d3','#93d480')+`<rect x="9" y="8" width="26" height="28" rx="7" fill="url(#${i}p)"/><rect x="9" y="34" width="26" height="22" fill="#c9cdca"/><path d="M9 40h26M9 46h26M9 51h26" stroke="#8f9490" stroke-width="1.4"/><rect x="9" y="56" width="26" height="68" fill="url(#${i})"/>`},
+pencil:()=>{const i='g'+k++;return body(i,'#2c9a12','#5fe03c','#1f7a10')+`<path d="M20 12L22 4l2 8z" fill="#222"/><path d="M14 34L20 12h4l6 22z" fill="#e9c79c"/><path d="M14 34q4-5 8 0 4-5 8 0" fill="#e9c79c"/><rect x="14" y="34" width="16" height="90" fill="url(#${i})"/><path d="M19 34v90M25 34v90" stroke="#0004" stroke-width="1"/>`}};
+const names={pen:'Pen',marker:'Marker',eraser:'Eraser',pencil:'Pencil'};
+const un='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M10 8l-3 3 3 3M7 11h7a3 3 0 010 6h-2"/></svg>',re='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M14 8l3 3-3 3M17 11h-7a3 3 0 000 6h2"/></svg>',bin='<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
+const host=document.getElementById('sign');
+host.innerHTML=[['Cancel, undo and Done','Nothing at the bottom.',[],0]].map(([t,d,tools,ink])=>`<div><h2>${t}</h2><span>${d}</span><div class="ph"><div class="bar"><div><button data-a="cancel">Cancel</button><button class="r" data-a="undo" aria-label="Undo">${un}</button></div><b>Sign</b><div><button class="ok">Done</button></div></div><canvas aria-label="Sign here"></canvas><div class="hint">Seller's signature</div><div class="dock" hidden>${tools.map(n=>`<button class="tool" data-t="${n}" aria-label="${names[n]}"><svg viewBox="0 0 44 124" aria-hidden="true">${art[n]()}</svg></button>`).join('')}<div class="end">${ink?'<button class="ink" data-c="#111814" aria-label="Black ink" style="background:#111814"></button><button class="ink" data-c="#ffffff" aria-label="White ink" style="background:#fff"></button>':''}<button class="bin r" data-a="clear" aria-label="Clear all">${bin}</button></div></div></div></div>`).join('');
+const curve=(f,n)=>Array.from({length:n},(_,i)=>f(i/(n-1)));
+const W={pen:2.8,marker:8,eraser:24,pencil:1.8};
+for(const ph of host.querySelectorAll('.ph')){
+ const c=ph.querySelector('canvas'),x=c.getContext('2d');let tool='pen',ink='#111814',gone=[],cur=null;
+ const mk=(f,n)=>({t:'pen',c:ink,p:curve(f,n)});
+ let st=[mk(t=>[.12+.5*t,.5+.16*Math.sin(t*19)*(1-t*.6)],80),mk(t=>[.6+.27*t,.5-.05*Math.sin(t*16)],40),mk(t=>[.18+.62*t,.68-.06*t],20)];
+ const draw=()=>{const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*r;c.height=h*r;x.scale(r,r);x.lineCap=x.lineJoin='round';
+  for(const s of st){x.globalCompositeOperation=s.t==='eraser'?'destination-out':'source-over';x.globalAlpha=s.t==='pencil'?.75:1;x.lineWidth=W[s.t];x.strokeStyle=s.c;x.beginPath();s.p.forEach(([a,b],i)=>i?x.lineTo(a*w,b*h):x.moveTo(a*w,b*h));if(s.p.length===1)x.lineTo(s.p[0][0]*w+.1,s.p[0][1]*h);x.stroke()}
+  ph.querySelectorAll('[data-t]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.t===tool));ph.querySelectorAll('[data-c]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.c===ink));
+  ph.querySelector('[data-a=undo]').disabled=ph.querySelector('[data-a=clear]').disabled=!st.length;};
+ const at=e=>{const q=c.getBoundingClientRect();return[(e.clientX-q.left)/q.width,(e.clientY-q.top)/q.height]};
+ c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}cur={t:tool,c:ink,p:[at(e)]};st.push(cur);gone=[];draw()});
+ c.addEventListener('pointermove',e=>{if(cur){cur.p.push(at(e));draw()}});
+ for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>{cur=null});
+ ph.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{a,t,c:col}=b.dataset;
+  if(t)tool=t;if(col){ink=col;if(tool==='eraser')tool='pen'}
+  if(a==='undo')gone.push(st.pop());if(a==='redo')st.push(gone.pop());if(a==='clear'){st=[];gone=[];tool='pen'}draw()});
+ const ro=new ResizeObserver(draw);ro.observe(c);draw();
+}
+}
+</script></body></html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sticker label editor: A as a mini canvas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--forest:#102418;--lime:#9EE66E;--bg:#EEF0EA;--line:#DDE3D8;--ink:#102418;--muted:#5f6b62;--sel:#3d9a1f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:#d9ddd5;color:var(--ink);padding:32px}
+  h1{font-size:22px;font-weight:600;margin-bottom:6px}
+  .lead{font-size:14px;color:var(--muted);margin-bottom:24px;max-width:1500px;line-height:1.5}
+  .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .tag{font-size:15px;font-weight:600;max-width:384px}
+  .tag small{display:block;font-weight:400;font-size:12px;color:var(--muted);line-height:1.45;margin-top:3px}
+  .phone{width:384px;height:832px;background:var(--bg);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+  .status{height:38px;flex:none}
+  .bar{display:flex;align-items:center;gap:12px;padding:4px 16px 10px;flex:none}
+  .round{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;font-size:18px;flex:none}
+  .bar h2{font-size:20px;font-weight:600;flex:1}
+  .unsaved{font-size:12px;color:#9a5b00;background:#fff3dc;border-radius:10px;padding:2px 8px;font-weight:600}
+  .scroll{flex:1;overflow:hidden;padding:0 16px}
+  .card{background:#fff;border-radius:16px;padding:12px 14px}
+  .label{font-size:13px;font-weight:600;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center}
+  .help{font-size:12px;color:var(--muted);line-height:1.4}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{height:32px;border-radius:16px;padding:0 12px;display:flex;align-items:center;font-size:13px;font-weight:500;background:#fff;border:1px solid var(--line);white-space:nowrap}
+  .chip.on{background:var(--forest);color:#fff;border-color:var(--forest);font-weight:600}
+  .foot{flex:none;padding:10px 16px 58px;background:var(--bg);display:flex;gap:10px;border-top:1px solid var(--line)}
+  .btn{height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex:1;border:1px solid var(--line);background:#fff}
+  .btn.main{background:var(--lime);border-color:var(--lime)}
+  .sys{position:absolute;bottom:0;left:0;right:0;height:48px;background:#f2f2f2;display:flex;justify-content:space-around;align-items:center;color:#777;font-size:18px}
+  /* canvas */
+  .stage{background:#dfe4da;border-radius:16px;padding:30px 14px 14px;display:flex;justify-content:center;position:relative}
+  .zoom{position:absolute;right:10px;top:6px;font-size:11px;color:var(--muted);display:flex;gap:8px}
+  .sticker{width:320px;height:240px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.15);position:relative;
+    background-image:radial-gradient(#d6dcd2 1px,transparent 1px);background-size:16px 16px;font-family:Inter,sans-serif;color:#000}
+  .el{position:absolute;white-space:nowrap;line-height:1.05}
+  .bc{background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 3px,#000 3px 6px,#fff 6px 8px,#000 8px 9px,#fff 9px 12px)}
+  .qr{background:
+      linear-gradient(#000,#000) 0 0/30% 30% no-repeat,linear-gradient(#000,#000) 100% 0/30% 30% no-repeat,linear-gradient(#000,#000) 0 100%/30% 30% no-repeat,
+      repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/16% 16%;outline:4px solid #fff;outline-offset:-4px}
+  .qr::before,.qr::after{content:""}
+  .sel{outline:2px solid var(--sel);outline-offset:3px}
+  .h{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--sel);border-radius:3px}
+  .guide{position:absolute;border-left:1.5px dashed #e0457b}
+  .guideh{position:absolute;border-top:1.5px dashed #e0457b}
+  .float{position:absolute;display:flex;background:var(--forest);border-radius:12px;padding:4px;gap:2px;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:3}
+  .float div{min-width:34px;height:32px;border-radius:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;padding:0 6px}
+  .float .on{background:rgba(158,230,110,.25);color:var(--lime)}
+  .float .sep{min-width:1px;width:1px;padding:0;background:rgba(255,255,255,.2);margin:4px 2px}
+  /* layer rows */
+  .prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef1ea;font-size:14px}
+  .prow:last-child{border-bottom:none}
+  .prow.on{background:#eef8e6;margin:0 -14px;padding:8px 14px}
+  .ic{width:28px;height:28px;border-radius:8px;background:#eef1ea;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+  .pname{flex:1;font-weight:500}
+  .pname small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .sw{width:36px;height:22px;border-radius:11px;background:var(--forest);position:relative;flex:none}
+  .sw:after{content:"";position:absolute;width:16px;height:16px;border-radius:8px;background:#fff;top:3px;right:3px}
+  .grip{color:#9aa39c;font-size:14px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+  .seg div{flex:1;height:34px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;border-right:1px solid var(--line)}
+  .seg div:last-child{border-right:none}
+  .seg .on{background:var(--forest);color:#fff;font-weight:600}
+  .addbtn{height:40px;border-radius:20px;border:1.5px dashed #9fb39a;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;margin-top:10px;background:#f7faf4}
+  /* sheet */
+  .scrim{position:absolute;inset:0;background:rgba(16,36,24,.45);z-index:4}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;z-index:5;padding:10px 16px 60px}
+  .handle{width:40px;height:4px;border-radius:2px;background:#c5ccc1;margin:0 auto 12px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tile{background:#fff;border-radius:14px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;text-align:center}
+  .tile .g{font-size:20px;height:24px;display:flex;align-items:center}
+  .sub{font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 6px;text-transform:none}
+</style>
+</head>
+<body>
+<h1>A as a mini canvas: drag, resize, add</h1>
+<p class="lead">Base is option A (sticker on top, list of parts below), but the sticker is now a small canvas.
+<b>Drag</b> any part with a finger to put it anywhere; <b>drag a corner</b> to make it bigger or smaller (text grows with it); pink lines show when it lines up with the middle or another part.
+Tap a part: a small dark bar appears over it with <b>Left / Middle / Right</b>, bold, size and more. <b>+ Add</b> brings text, price, IMEI, <b>QR code</b>, barcode, <b>line</b>, box, date and more.
+Nothing changes for others until <b>Save for everyone</b>. Staff phones stay as drawn before (read only picture).</p>
+
+<div class="row">
+
+<!-- 1. Editing -->
+<div class="col">
+  <div class="tag">1 · Moving the price<small>Price picked: green frame and 4 corner handles. Dragging it, the pink line says "lined up with the middle". The dark bar on top: line up the writing Left / Middle / Right, bold, smaller / bigger, copy, delete.</small></div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="bar"><div class="round">←</div><h2>Sticker label</h2><span class="unsaved">Not saved</span></div>
+    <div class="scroll">
+      <div class="stage">
+        <div class="zoom"><span>40 × 30 mm</span><span>↶ ↷</span></div>
+        <div class="sticker">
+          <div class="el" style="left:14px;top:10px;font-size:21px;font-weight:700">Samsung A54 6/128</div>
+          <div class="el" style="left:14px;top:38px;font-size:13px">Good condition</div>
+          <div class="el bc" style="left:14px;top:62px;width:180px;height:60px"></div>
+          <div class="el" style="left:58px;top:126px;font-size:12px;letter-spacing:1px">100245</div>
+          <div class="el qr" style="left:222px;top:60px;width:82px;height:82px"></div>
+          <div class="guide" style="left:160px;top:0;height:240px"></div>
+          <div class="float" style="left:52px;top:118px">
+            <div class="on">⟸</div><div>≡</div><div>⟹</div><div class="sep"></div><div class="on">B</div><div>A−</div><div>A+</div><div class="sep"></div><div>⧉</div><div>🗑</div>
+          </div>
+          <div class="el sel" style="left:92px;top:168px;font-size:30px;font-weight:700;padding:2px 4px">₹18,500</div>
+          <span class="h" style="left:83px;top:160px"></span><span class="h" style="left:229px;top:160px"></span>
+          <span class="h" style="left:83px;top:206px"></span><span class="h" style="left:229px;top:206px"></span>
+        </div>
+      </div>
+      <div class="label">On the sticker <span class="help">top layer first</span></div>
+      <div class="card" style="padding:2px 14px">
+        <div class="prow on"><span class="grip">⋮⋮</span><span class="ic">₹</span><span class="pname">Price<small>30 · bold · middle</small></span><span class="sw"></span></div>
+        <div class="prow"><span class="grip">⋮⋮</span><span class="ic">▦</span><span class="pname">QR code<small>Label number</small></span><span class="sw"></span></div>
+        <div class="prow"><span class="grip">⋮⋮</span><span class="ic">|||</span><span class="pname">Barcode<small>Label number, number under it</small></span><span class="sw"></span></div>
+        <div class="prow"><span class="grip">⋮⋮</span><span class="ic">T</span><span class="pname">Details<small>13</small></span><span class="sw"></span></div>
+      </div>
+      <div class="addbtn">+ Add to the sticker</div>
+    </div>
+    <div class="foot"><div class="btn">Undo all</div><div class="btn main">Save for everyone</div></div>
+    <div class="sys">|||&nbsp;&nbsp;&nbsp;▢&nbsp;&nbsp;&nbsp;‹</div>
+  </div>
+</div>
+
+<!-- 2. Add sheet -->
+<div class="col">
+  <div class="tag">2 · + Add to the sticker<small>Things filled in from the phone or product when printing, and fixed things the owner types or draws. A new part lands in the middle, picked, ready to drag.</small></div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="bar"><div class="round">←</div><h2>Sticker label</h2></div>
+    <div class="scroll"><div class="stage" style="height:280px"></div></div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px;font-weight:600">Add to the sticker</b><div class="round" style="background:#fff;width:34px;height:34px;font-size:14px">✕</div></div>
+      <div class="sub">Filled in when printing</div>
+      <div class="grid">
+        <div class="tile"><span class="g">📱</span>Phone name</div>
+        <div class="tile"><span class="g">T</span>Details</div>
+        <div class="tile"><span class="g">₹</span>Price</div>
+        <div class="tile"><span class="g">#</span>Label number</div>
+        <div class="tile"><span class="g">⌁</span>IMEI</div>
+        <div class="tile"><span class="g">🏬</span>Shop name</div>
+        <div class="tile"><span class="g">★</span>Grade</div>
+        <div class="tile"><span class="g">📅</span>Date</div>
+        <div class="tile"><span class="g">☎</span>Shop phone</div>
+      </div>
+      <div class="sub">Codes and shapes</div>
+      <div class="grid">
+        <div class="tile"><span class="g">|||</span>Barcode</div>
+        <div class="tile"><span class="g">▦</span>QR code</div>
+        <div class="tile"><span class="g">Aa</span>Your own words</div>
+        <div class="tile"><span class="g">―</span>Line</div>
+        <div class="tile"><span class="g">▭</span>Box</div>
+        <div class="tile"><span class="g">🖼</span>Shop logo</div>
+      </div>
+    </div>
+    <div class="sys" style="z-index:6">|||&nbsp;&nbsp;&nbsp;▢&nbsp;&nbsp;&nbsp;‹</div>
+  </div>
+</div>
+
+<!-- 3. QR picked -->
+<div class="col">
+  <div class="tag">3 · QR code picked<small>Corners drag to size it (always square). Under the canvas: switch the same code between Barcode and QR, and choose what it holds. The scanner in the app reads both.</small></div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="bar"><div class="round">←</div><h2>Sticker label</h2><span class="unsaved">Not saved</span></div>
+    <div class="scroll">
+      <div class="stage">
+        <div class="zoom"><span>40 × 30 mm</span><span>↶ ↷</span></div>
+        <div class="sticker">
+          <div class="el" style="left:14px;top:10px;font-size:21px;font-weight:700">Samsung A54 6/128</div>
+          <div class="el" style="left:14px;top:38px;font-size:13px">Good condition</div>
+          <div class="el bc" style="left:14px;top:62px;width:180px;height:60px"></div>
+          <div class="el" style="left:58px;top:126px;font-size:12px;letter-spacing:1px">100245</div>
+          <div class="el qr sel" style="left:222px;top:60px;width:82px;height:82px"></div>
+          <span class="h" style="left:213px;top:51px"></span><span class="h" style="left:303px;top:51px"></span>
+          <span class="h" style="left:213px;top:141px"></span><span class="h" style="left:303px;top:141px"></span>
+          <div class="el" style="left:92px;top:170px;font-size:30px;font-weight:700">₹18,500</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div class="label" style="margin-top:0"><span>Code type</span></div>
+        <div class="seg"><div>|||  Barcode</div><div class="on">▦  QR code</div></div>
+        <div class="label">What the code holds</div>
+        <div class="chips"><div class="chip on">Label number</div><div class="chip">IMEI</div><div class="chip">Link to this phone</div></div>
+        <div class="label">Size · 10 mm</div>
+        <div class="seg"><div>Small</div><div class="on">Medium</div><div>Large</div></div>
+        <div class="help" style="margin-top:8px">Or drag a corner on the sticker.</div>
+      </div>
+    </div>
+    <div class="foot"><div class="btn">Undo all</div><div class="btn main">Save for everyone</div></div>
+    <div class="sys">|||&nbsp;&nbsp;&nbsp;▢&nbsp;&nbsp;&nbsp;‹</div>
+  </div>
+</div>
+
+<!-- 4. Line picked -->
+<div class="col">
+  <div class="tag">4 · A line picked<small>Lines and boxes: drag to place, drag the ends to stretch. Thickness and across / up-down underneath. Long-press any part for Copy, Bring to front, Delete.</small></div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="bar"><div class="round">←</div><h2>Sticker label</h2><span class="unsaved">Not saved</span></div>
+    <div class="scroll">
+      <div class="stage">
+        <div class="zoom"><span>40 × 30 mm</span><span>↶ ↷</span></div>
+        <div class="sticker">
+          <div class="el" style="left:14px;top:10px;font-size:21px;font-weight:700">Samsung A54 6/128</div>
+          <div class="el" style="left:14px;top:38px;font-size:13px">Good condition</div>
+          <div class="el bc" style="left:14px;top:62px;width:180px;height:60px"></div>
+          <div class="el" style="left:58px;top:126px;font-size:12px;letter-spacing:1px">100245</div>
+          <div class="el qr" style="left:222px;top:60px;width:82px;height:82px"></div>
+          <div class="el sel" style="left:14px;top:156px;width:292px;height:3px;background:#000;outline-offset:5px"></div>
+          <span class="h" style="left:4px;top:151px;border-radius:7px"></span><span class="h" style="left:302px;top:151px;border-radius:7px"></span>
+          <div class="el" style="left:92px;top:170px;font-size:30px;font-weight:700">₹18,500</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div class="label" style="margin-top:0">Line</div>
+        <div class="seg"><div class="on">— Across</div><div>| Up and down</div></div>
+        <div class="label">Thickness</div>
+        <div class="seg"><div>Thin</div><div class="on">Medium</div><div>Thick</div></div>
+        <div class="label">Style</div>
+        <div class="seg"><div class="on">Solid</div><div>Dashed</div></div>
+      </div>
+      <div class="label">Sticker size</div>
+      <div class="chips"><div class="chip">50 × 25</div><div class="chip">50 × 30</div><div class="chip on">40 × 30</div><div class="chip">+ Other</div></div>
+    </div>
+    <div class="foot"><div class="btn">Undo all</div><div class="btn main">Save for everyone</div></div>
+    <div class="sys">|||&nbsp;&nbsp;&nbsp;▢&nbsp;&nbsp;&nbsp;‹</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

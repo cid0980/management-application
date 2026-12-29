@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usual way to pay: before and after</title>
+<meta name="claude:search" content="A before and after design review page for a phone shop app. Phone-sized mockups show a new Settings row that sets the usual way to pay, and how the pay buttons on a bill and a collect sheet start on that pick. New parts are outlined in yellow, like a redline sheet.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef0f2);--mut:light-dark(#566159,#a9b0ab);--line:light-dark(#e6e8e6,#2a3036);--card:light-dark(#f6f7f6,#171c21);--new:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:8px 0 10px}
+h2{font-size:clamp(21px,3.4vw,27px);line-height:1.15;margin:40px 0 6px}
+p{max-width:70ch;margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+.pair{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px;align-items:flex-start}
+.side{flex:0 1 300px}
+.lab{font-weight:800;font-size:14px;margin-bottom:6px}
+.why{flex:1 1 260px}
+.why li{margin:5px 0}
+/* phone mockup in the app's own look */
+.ph{width:300px;max-width:100%;min-height:560px;border-radius:34px;border:8px solid #1b1d1c;background:#EFF2EC;color:#111713;font:14px/1.35 system-ui,sans-serif;position:relative;overflow:hidden;box-shadow:0 8px 24px #0002;padding-bottom:70px}
+.top{display:flex;align-items:center;gap:8px;padding:14px 14px 6px}
+.ttl{font-weight:700;font-size:17px;flex:1}
+.steps{display:flex;gap:4px;padding:0 14px 10px}
+.steps i{flex:1;height:4px;border-radius:4px;background:#D8DFD2}
+.steps i.on{background:#102418}
+.body{padding:0 14px}
+.h{font-weight:700;font-size:18px;margin:4px 0 10px}
+.panel{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.panel.new{outline:3px solid var(--new);outline-offset:2px}
+.st{font-weight:600;font-size:14px;margin-bottom:8px}
+.q{font-weight:600;font-size:14px;margin-bottom:8px}
+.grades{display:flex;gap:6px}
+.grades span{flex:1;text-align:center;border:1px solid #DDE3D8;border-radius:10px;padding:6px 0;font-weight:700;background:#fff}
+.grades span.on{background:#102418;color:#F4F7F2;border-color:#102418}
+.box{border:1px solid #DDE3D8;border-radius:10px;padding:9px 10px;color:#6E7A72;background:#fff}
+.box.filled{color:#111713;letter-spacing:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips span{border:1px solid #8A968D;border-radius:99px;padding:5px 12px;background:#fff}
+.chips span.on{background:#102418;color:#F4F7F2;border-color:#102418}
+.line{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E3E8DE;padding:9px 0}
+.line:first-of-type{border-top:0}
+.btn{border:1px solid #8A968D;border-radius:99px;padding:8px 12px;text-align:center;font-weight:600;flex:1;background:#fff}
+.row{display:flex;gap:10px;align-items:center}
+.dock{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 14px 14px;background:#EFF2EC}
+.dock .b{flex:1;text-align:center;border-radius:99px;padding:10px;font-weight:700}
+.dock .back{border:1px solid #8A968D;background:#fff}
+.dock .next{background:#102418;color:#F4F7F2}
+.fold{background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.fold b{font-weight:600}
+.fold .s{color:#566159}
+.fold.new{outline:3px solid var(--new);outline-offset:2px}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}
+.card.new{outline:3px solid var(--new);outline-offset:2px}
+.hero{height:110px;border-radius:14px;background:linear-gradient(135deg,#cfd8c8,#b8c4b0);margin-bottom:8px;display:flex;align-items:flex-end;padding:10px;font-weight:700}
+.key{display:inline-block;background:var(--new);color:#101418;border-radius:6px;padding:0 6px;font-size:13px;font-weight:700}
+svg.pat{display:block}
+.sw{display:inline-block;width:34px;height:20px;border-radius:20px;background:#102418;position:relative}.sw:after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.ic{display:inline-block;width:28px;height:28px;border-radius:8px;background:#E3EBDC;margin-right:10px;vertical-align:middle}
+.mrow{display:flex;align-items:center;padding:10px 0;border-top:1px solid #E3E8DE}.mrow:first-child{border-top:0}.mrow .t{flex:1}.mrow .t small{display:block;color:#566159;font-size:12px}
+.mrow.new{outline:3px solid var(--new);outline-offset:2px;border-radius:8px}
+.gh{color:#566159;font-weight:600;font-size:13px;margin:6px 4px}
+.chips.new{outline:3px solid var(--new);outline-offset:3px;border-radius:12px}
+.big{font-size:22px;font-weight:800;margin:2px 0 8px}
+.all{display:inline-block;background:#E3EBDC;border-radius:99px;padding:3px 10px;font-weight:600;font-size:13px}
+.q li{margin:8px 0}
+</style></head><body><div class="wrap">
+<h1>Usual way to pay</h1>
+<p>You asked for one setting so every pay box starts on the shop's usual way of paying, and staff stop tapping Cash every time. This page shows where it goes. Nothing is built yet.</p>
+<p class="mut">The <span class="key">yellow outline</span> marks what is new or changed. Everything else stays as it is now.</p>
+
+<h2>1. Settings, Money group: one new row</h2>
+<p>It goes first in the Money group, next to Card charge. Settings is the owner's, so only you set it, once, for every phone in the shop.</p>
+<div class="pair"><div class="side"><div class="lab">Before</div><div class="ph"><div class="top"><span>✕</span><span class="ttl">Settings</span></div><div class="body"><div class="gh">Money</div><div class="panel">
+<div class="mrow"><span class="ic"></span><span class="t">Discounts<small>Friend 5%</small></span>›</div>
+<div class="mrow"><span class="ic"></span><span class="t">Wallet points<small>Every ₹1,000: 10 points</small></span>›</div>
+<div class="mrow"><span class="ic"></span><span class="t">Card charge<small>Debit 0%, credit 2%</small></span>›</div>
+<div class="mrow"><span class="ic"></span><span class="t">Rating rewards</span>›</div></div></div><div class="dock"></div></div></div><div class="side"><div class="lab">After</div><div class="ph"><div class="top"><span>✕</span><span class="ttl">Settings</span></div><div class="body"><div class="gh">Money</div><div class="panel">
+<div class="mrow new"><span class="ic"></span><span class="t">Usual way to pay<small>UPI</small></span>›</div>
+<div class="mrow"><span class="ic"></span><span class="t">Discounts<small>Friend 5%</small></span>›</div>
+<div class="mrow"><span class="ic"></span><span class="t">Wallet points<small>Every ₹1,000: 10 points</small></span>›</div>
+<div class="mrow"><span class="ic"></span><span class="t">Card charge<small>Debit 0%, credit 2%</small></span>›</div>
+<div class="mrow"><span class="ic"></span><span class="t">Rating rewards</span>›</div></div></div><div class="dock"></div></div></div>
+<div class="side"><div class="lab">The row opens this</div><div class="ph"><div class="top"><span>✕</span><span class="ttl">Usual way to pay</span></div><div class="body"><div class="h">Usual way to pay</div>
+<div class="panel"><div class="q">Every pay box starts on this</div><div class="chips new"><span class="">Pick each time</span><span class="">Cash</span><span class="on">UPI</span><span class="">Debit card</span><span class="">Credit card</span></div>
+<div class="mut" style="color:#566159">Anyone can still tap another way on the bill. Split and Finance are never picked for you.</div></div></div><div class="dock"><span class="b next">Save</span></div></div></div></div>
+
+<h2>2. New sale, Paid by</h2>
+<div class="pair"><div class="side"><div class="lab">Before</div><div class="ph"><div class="top"><span>✕</span><span class="ttl">New sale</span></div><div class="body"><div class="h">Paid by</div><div class="panel"><div class="chips"><span class="">Cash</span><span class="">UPI</span><span class="">Card</span><span class="">Split</span><span class="">Finance</span></div><div class="box">Amount</div></div><div class="panel"><div class="line"><span>Total</span><b>₹12,500</b></div></div></div><div class="dock"><span class="b next">Make the bill</span></div></div></div><div class="side"><div class="lab">After (shop picked UPI)</div><div class="ph"><div class="top"><span>✕</span><span class="ttl">New sale</span></div><div class="body"><div class="h">Paid by</div><div class="panel"><div class="chips new"><span class="">Cash</span><span class="on">UPI</span><span class="">Card</span><span class="">Split</span><span class="">Finance</span></div><div class="box">Amount</div></div><div class="panel"><div class="line"><span>Total</span><b>₹12,500</b></div></div></div><div class="dock"><span class="b next">Make the bill</span></div></div></div><div class="why"><ul><li>The usual way is already picked. Tap another and it changes for this bill only.</li><li>The amount box still starts empty, with the All ₹ button, as now.</li><li>Debit card or Credit card picks Card, and also picks the card kind when Card charge is on.</li></ul></div></div>
+
+<h2>3. Every other pay box, like Collect</h2>
+<div class="pair"><div class="side"><div class="lab">Before</div><div class="ph"><div class="top"><span>✕</span><span class="ttl">Collect</span></div><div class="body"><div class="h">Collect</div><div class="panel"><div class="big">₹2,000 due</div><div class="box">Amount</div><div style="margin:8px 0"><span class="all">All ₹2,000</span></div><div class="chips"><span class="">Cash</span><span class="">UPI</span><span class="">Card</span><span class="">Split</span></div></div></div><div class="dock"><span class="b next">Collect</span></div></div></div><div class="side"><div class="lab">After (shop picked UPI)</div><div class="ph"><div class="top"><span>✕</span><span class="ttl">Collect</span></div><div class="body"><div class="h">Collect</div><div class="panel"><div class="big">₹2,000 due</div><div class="box">Amount</div><div style="margin:8px 0"><span class="all">All ₹2,000</span></div><div class="chips new"><span class="">Cash</span><span class="on">UPI</span><span class="">Card</span><span class="">Split</span></div></div></div><div class="dock"><span class="b next">Collect</span></div></div></div><div class="why"><p>The same happens wherever money is taken or paid:</p><ul><li>Collect on a bill, and Collect all on Due Payments</li><li>Repair advance, and collecting a repair's balance</li><li>Finance down payment, and Received from the finance company</li><li>Expenses, supplier payments, Pay seller, outside labour pay</li><li>Wallet Add credit</li></ul><p class='mut'>The Split button here is A on the earlier page, already approved.</p></div></div>
+
+<h2>What this changes</h2>
+<ul class="q">
+<li>On 24 December you asked that nothing about money is picked for staff, so every pay box starts with nothing picked. This setting brings back a starting pick, but one the owner chooses, the same on every phone. "Pick each time" keeps today's way.</li>
+<li>"Credit card" here means paid by credit card. Money not paid stays due, as now, and is never the usual way.</li>
+</ul>
+</div></body></html>

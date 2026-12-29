@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticker types: product, second-hand, repair</title>
+<meta name="claude:search" content="Phone-sized mock-ups of a shop app's sticker label editor in forest green and lime. Three ways to keep a separate sticker design for products, second-hand phones and repairs on one settings page, plus the new shop logo and shop phone parts. Each board is a phone screen with a draggable label canvas, a parts list and save buttons.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--forest:#102418;--lime:#9EE66E;--bg:#EEF0EA;--line:#DDE3D8;--ink:#102418;--muted:#5f6b62;--sel:#3d9a1f;--new:#0b7a75}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:Inter,system-ui,sans-serif;background:#d9ddd5;color:var(--ink);padding:28px 20px}
+h1{font-size:28px;font-weight:600;line-height:1.1;margin-bottom:8px}
+h3{font-size:20px;font-weight:600;margin:34px 0 6px}
+.lead{font-size:15px;color:var(--muted);margin-bottom:10px;max-width:980px;line-height:1.5}
+.keep{font-size:13px;background:#fff;border-radius:12px;padding:10px 14px;max-width:980px;line-height:1.5;margin-bottom:6px}
+.keep b{color:var(--new)}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}
+.col{display:flex;flex-direction:column;gap:10px}
+.tag{font-size:15px;font-weight:600;max-width:384px}
+.tag small{display:block;font-weight:400;font-size:13px;color:var(--muted);line-height:1.45;margin-top:3px}
+.phone{width:384px;height:832px;background:var(--bg);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.status{height:38px;flex:none}
+.bar{display:flex;align-items:center;gap:8px;padding:4px 12px 8px 16px;flex:none}
+.round{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;font-size:17px;flex:none;color:var(--ink)}
+.round.dim{color:#a9b2ab}
+.bar h2{font-size:20px;font-weight:600;flex:1;white-space:nowrap}
+.unsaved{font-size:12px;color:#9a5b00;background:#fff3dc;border-radius:10px;padding:2px 8px;font-weight:600;white-space:nowrap}
+.scroll{flex:1;overflow:hidden;padding:0 16px}
+.card{background:#fff;border-radius:16px;padding:12px 14px}
+.label{font-size:13px;font-weight:600;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.help{font-size:12px;color:var(--muted);line-height:1.4;font-weight:400}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:32px;border-radius:16px;padding:0 12px;display:flex;align-items:center;font-size:13px;font-weight:500;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--forest);color:#fff;border-color:var(--forest);font-weight:600}
+.foot{flex:none;padding:10px 16px 58px;background:var(--bg);border-top:1px solid var(--line)}
+.foot .two{display:flex;gap:10px}
+.who{font-size:12px;color:var(--muted);text-align:center;margin-bottom:8px}
+.btn{height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex:1;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.btn.main{background:var(--lime);border-color:var(--lime)}
+.sys{position:absolute;bottom:0;left:0;right:0;height:48px;background:#f2f2f2;display:flex;justify-content:space-around;align-items:center;color:#777;font-size:16px}
+.stage{background:#dfe4da;border-radius:16px;padding:28px 12px 12px;display:flex;justify-content:center;position:relative}
+.zoom{position:absolute;right:12px;top:6px;font-size:11px;color:var(--muted)}
+.sticker{width:320px;height:187px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.15);position:relative;
+  background-image:radial-gradient(#d6dcd2 1px,transparent 1px);background-size:13px 13px;color:#000;overflow:hidden;flex:none}
+.mini .sticker{transform:scale(.5);transform-origin:0 0}
+.el{position:absolute;white-space:nowrap;line-height:1.05}
+.bc{background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 3px,#000 3px 6px,#fff 6px 8px,#000 8px 9px,#fff 9px 12px)}
+.qr{background:linear-gradient(#000,#000) 0 0/30% 30% no-repeat,linear-gradient(#000,#000) 100% 0/30% 30% no-repeat,linear-gradient(#000,#000) 0 100%/30% 30% no-repeat,repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/16% 16%}
+.logo{display:flex;align-items:center;justify-content:center;border:2px solid #000;border-radius:50%;font-weight:800;font-size:13px;letter-spacing:-.5px}
+.sel{outline:2px solid var(--sel);outline-offset:3px}
+.h{position:absolute;width:11px;height:11px;background:#fff;border:2px solid var(--sel);border-radius:3px}
+.prow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eef1ea;font-size:14px}
+.prow:last-child{border-bottom:none}
+.prow.on{background:#eef8e6;margin:0 -14px;padding:7px 14px}
+.ic{width:28px;height:28px;border-radius:8px;background:#eef1ea;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.pname{flex:1;font-weight:500}
+.pname small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.sw{width:36px;height:22px;border-radius:11px;background:var(--forest);position:relative;flex:none}
+.sw:after{content:"";position:absolute;width:16px;height:16px;border-radius:8px;background:#fff;top:3px;right:3px}
+.grip{color:#9aa39c;font-size:13px}
+.seg{display:flex;border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#fff}
+.seg div{flex:1;height:34px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:500;border-right:1px solid var(--line);white-space:nowrap}
+.seg div:last-child{border-right:none}
+.seg .on{background:var(--forest);color:#fff;font-weight:600}
+.dot{width:7px;height:7px;border-radius:4px;background:#e09a00;display:inline-block}
+.addbtn{height:40px;border-radius:20px;border:1.5px dashed #9fb39a;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;margin-top:10px;background:#f7faf4}
+.test{height:40px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--forest);margin-top:6px}
+.new{outline:2px dashed var(--new);outline-offset:2px;border-radius:12px}
+.badge{font-size:10px;font-weight:700;color:#fff;background:var(--new);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+.scrim{position:absolute;inset:0;background:rgba(16,36,24,.45);z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;z-index:5;padding:10px 16px 60px}
+.handle{width:40px;height:4px;border-radius:2px;background:#c5ccc1;margin:0 auto 10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:#fff;border-radius:14px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;text-align:center;padding:0 4px}
+.tile .g{font-size:16px;height:20px;display:flex;align-items:center}
+.sub{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 6px}
+.list .item{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px;margin-bottom:10px}
+.list .thumb{width:160px;height:94px;flex:none;overflow:hidden;border-radius:6px}
+.list .t{flex:1}
+.list .t b{font-size:15px;font-weight:600;display:block}
+.list .t small{font-size:12px;color:var(--muted);display:block;margin-top:3px;line-height:1.4}
+.car{display:flex;gap:10px;overflow:hidden;padding:0 0 4px}
+.car .peek{width:52px;flex:none;border-radius:8px;background:#fff;opacity:.55}
+.pager{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.pager i{width:7px;height:7px;border-radius:4px;background:#b9c2b4}
+.pager i.on{width:18px;background:var(--forest)}
+.note{font-size:12px;line-height:1.45;background:#fff8e6;border-radius:12px;padding:10px 12px;color:#5d4a14}
+</style>
+</head>
+<body>
+<h1>One page, three stickers: product, second-hand phone, repair</h1>
+<p class="lead">Settings › Printing › Sticker label design stays one page. Each kind of sticker gets its own design: its own size, its own parts, its own Save. Pick <b>A, B or C</b> for how you move between the three. Row 2 (logo and shop phone) and row 3 (what each sticker can show) apply to whichever you pick.</p>
+<p class="keep"><b>Nothing removed:</b> every board keeps Back, the "Not saved" tag, Undo and Redo, sticker size chips, the "On the sticker" list with switches and drag grips, + Add to the sticker, "Print this sticker on my printer", Undo all, Save, and the line "Every phone in the shop prints this sticker". New things have a <b>teal dashed outline</b>.</p>
+
+<h3>1 · How to move between the three stickers</h3>
+<div class="row" id="opts"></div>
+
+<h3>2 · Shop logo and shop phone</h3>
+<div class="row" id="logo"></div>
+
+<h3>3 · What each sticker can show (+ Add sheet)</h3>
+<div class="row" id="fields"></div>
+
+<script>
+{
+const SYS='<div class="sys">|||&nbsp;&nbsp;&nbsp;▢&nbsp;&nbsp;&nbsp;‹</div>';
+
+const stickers={
+  product:`<div class="el logo" style="left:10px;top:10px;width:40px;height:40px">FM</div>
+    <div class="el" style="left:58px;top:12px;font-size:17px;font-weight:700">boAt Airdopes 141</div>
+    <div class="el" style="left:58px;top:34px;font-size:11px">Earbuds · Black</div>
+    <div class="el bc" style="left:10px;top:62px;width:170px;height:52px"></div>
+    <div class="el" style="left:56px;top:118px;font-size:11px;letter-spacing:1px">100311</div>
+    <div class="el" style="left:192px;top:70px;font-size:28px;font-weight:700">₹1,299</div>
+    <div class="el" style="left:10px;top:142px;width:300px;height:2px;background:#000"></div>
+    <div class="el" style="left:10px;top:156px;font-size:12px;font-weight:600">FM Shop · 98765 43210</div>`,
+  second:`<div class="el" style="left:10px;top:10px;font-size:18px;font-weight:700">Samsung A54 6/128</div>
+    <div class="el" style="left:10px;top:34px;font-size:11px">Good condition · Grade A</div>
+    <div class="el bc" style="left:10px;top:56px;width:170px;height:52px"></div>
+    <div class="el" style="left:56px;top:112px;font-size:11px;letter-spacing:1px">100245</div>
+    <div class="el qr" style="left:236px;top:12px;width:72px;height:72px"></div>
+    <div class="el" style="left:196px;top:96px;font-size:26px;font-weight:700">₹18,500</div>
+    <div class="el" style="left:10px;top:134px;font-size:10px">IMEI 352345678901234</div>
+    <div class="el logo" style="left:10px;top:150px;width:28px;height:28px;font-size:10px">FM</div>
+    <div class="el" style="left:44px;top:158px;font-size:12px;font-weight:600">98765 43210</div>`,
+  repair:`<div class="el" style="left:10px;top:10px;font-size:20px;font-weight:700">Job 4521</div>
+    <div class="el" style="left:150px;top:14px;font-size:12px;font-weight:600">Due 17/12 · 5 PM</div>
+    <div class="el" style="left:10px;top:38px;font-size:14px;font-weight:600">Ravi K · 98400 12345</div>
+    <div class="el" style="left:10px;top:58px;font-size:12px">Redmi Note 12 · Screen broken</div>
+    <div class="el bc" style="left:10px;top:80px;width:150px;height:46px"></div>
+    <div class="el" style="left:50px;top:130px;font-size:11px;letter-spacing:1px">J4521</div>
+    <div class="el qr" style="left:236px;top:76px;width:70px;height:70px"></div>
+    <div class="el" style="left:10px;top:158px;font-size:11px;font-weight:600">FM Shop · 98765 43210</div>`
+};
+const st=(k,extra='')=>`<div class="sticker">${stickers[k]}${extra}</div>`;
+
+const parts={
+  product:[['🖼','Shop logo','Picture · black and white',1],['T','Product name','17 · bold'],['₹','Price','28 · bold'],['|||','Barcode','Label number, number under it'],['☎','Shop phone','12 · bold',1]],
+  second:[['T','Phone name','18 · bold'],['▦','QR code','Label number'],['₹','Price','26 · bold'],['|||','Barcode','Label number, number under it'],['☎','Shop phone','12',1]],
+  repair:[['#','Job number','20 · bold'],['📅','Due date','12 · bold'],['👤','Customer and phone','14 · bold'],['|||','Barcode','Job number'],['▦','QR code','Job number']]
+};
+const plist=k=>`<div class="label">On the sticker <span class="help">top layer first</span></div>
+  <div class="card" style="padding:2px 14px">${parts[k].map((p,i)=>`<div class="prow${i==0?' on':''}"><span class="grip">⋮⋮</span><span class="ic">${p[0]}</span><span class="pname">${p[1]}${p[3]?'<span class="badge">New</span>':''}<small>${p[2]}</small></span><span class="sw"></span></div>`).join('')}</div>
+  <div class="addbtn">+ Add to the sticker</div><div class="test">🖨  Print this sticker on my printer</div>`;
+
+const bar=(title,unsaved=true,back='←')=>`<div class="status"></div><div class="bar"><div class="round">${back}</div><h2>${title}</h2>${unsaved?'<span class="unsaved">Not saved</span>':''}<div class="round">↶</div><div class="round dim">↷</div></div>`;
+const foot=(what)=>`<div class="foot"><div class="who">Every phone in the shop prints this ${what}</div><div class="two"><div class="btn">Undo all</div><div class="btn main">Save</div></div></div>`;
+const phone=(inner)=>`<div class="phone">${inner}${SYS}</div>`;
+const col=(tag,sm,inner)=>`<div class="col"><div class="tag">${tag}<small>${sm}</small></div>${phone(inner)}</div>`;
+
+const seg=(on)=>`<div class="seg new" style="margin:0 0 10px">${[['product','Product'],['second','Second-hand'],['repair','Repair']].map(([k,n])=>`<div class="${k==on?'on':''}">${n}${k=='repair'&&on!='repair'?' <span class="dot"></span>':''}</div>`).join('')}</div>`;
+
+const sizes=(on='48 × 28')=>`<div class="label">Sticker size</div><div class="chips">${['48 × 28','50 × 25','50 × 30','40 × 30','+ Other'].map(s=>`<div class="chip${s==on?' on':''}">${s}</div>`).join('')}</div>`;
+
+// Option A: tabs
+const A=col('A · Three tabs at the top',
+ 'A Product / Second-hand / Repair switch sits under the title. Everything below it belongs to the picked sticker, including its size. An orange dot marks a tab with unsaved changes. Simplest: one tap to switch.',
+ bar('Sticker labels')+`<div class="scroll">${seg('second')}<div class="stage"><span class="zoom">48 × 28 mm</span>${st('second')}</div>${plist('second')}</div>`+foot('second-hand phone sticker'));
+
+// Option B: list then editor (two boards)
+const B1=col('B · A list first, then the editor (1 of 2)',
+ 'The page opens on three cards, each with a small picture of its sticker, its size and when it was last saved. Tap one to open its editor (next board). Easy to see all three at once.',
+ bar('Sticker labels',false)+`<div class="scroll list new" style="padding-top:6px;margin:0 16px;padding:0">${[['product','Product sticker','Accessories and products · 48 × 28 mm<br>Saved 14 Dec'],['second','Second-hand phone sticker','Phones you buy and sell · 48 × 28 mm<br>Saved 12 Dec'],['repair','Repair sticker','Stuck on the phone left for repair · 48 × 28 mm<br>Not made yet: starts from the standard one']].map(([k,t,s])=>`<div class="item"><div class="thumb mini">${st(k)}</div><div class="t"><b>${t}</b><small>${s}</small></div><span style="color:#9aa39c">›</span></div>`).join('')}<p class="help" style="padding:4px 4px 0">Each sticker has its own design. Tap one to change it.</p></div>`);
+const B2=col('B · The editor for one sticker (2 of 2)',
+ 'Same editor as today; the title says which sticker it is. Back returns to the list (it asks first if you have not saved).',
+ bar('Repair sticker')+`<div class="scroll"><div class="stage"><span class="zoom">48 × 28 mm</span>${st('repair')}</div>${plist('repair')}</div>`+foot('repair sticker'));
+
+// Option C: swipe stage
+const C=col('C · Swipe between stickers on the canvas',
+ 'The three stickers sit side by side in the grey area; swipe left or right to change which one you edit. Its name shows above it, the dots below show where you are. Feels nice, but swiping can fight with dragging parts.',
+ bar('Sticker labels')+`<div class="scroll"><div class="stage new" style="flex-direction:column;align-items:stretch;padding-top:10px"><div style="text-align:center;font-size:13px;font-weight:600;margin-bottom:8px">‹  Repair sticker  ›</div><div style="display:flex;justify-content:center">${st('repair')}</div><div class="pager"><i></i><i></i><i class="on"></i></div></div>${plist('repair')}</div>`+foot('repair sticker'));
+
+document.getElementById('opts').innerHTML=A+B1+B2+C;
+
+// Row 2: logo + phone
+const L1=col('Shop logo picked',
+ 'The logo comes from Settings › Printing (the same picture as on bills); no new upload. The printer only prints black dots, so the logo is turned black and white. Drag a corner to size it; the shape always stays the same.',
+ bar('Sticker labels')+`<div class="scroll">${seg('product')}<div class="stage"><span class="zoom">48 × 28 mm</span>${st('product',`<div class="el sel" style="left:10px;top:10px;width:40px;height:40px;border-radius:50%"></div><span class="h" style="left:2px;top:2px"></span><span class="h" style="left:47px;top:2px"></span><span class="h" style="left:2px;top:47px"></span><span class="h" style="left:47px;top:47px"></span>`)}</div>
+  <div class="card new" style="margin-top:10px"><div class="label" style="margin-top:0">Shop logo <span class="help">from Settings › Printing</span></div>
+  <div class="label">How dark</div><div class="seg"><div>Lighter</div><div class="on">Normal</div><div>Darker</div></div>
+  <div class="label">Colours</div><div class="seg"><div class="on">Black on white</div><div>White on black</div></div>
+  <div class="help" style="margin-top:8px">Or drag a corner on the sticker.</div></div>
+  ${sizes()}</div>`+foot('product sticker'));
+const L2=col('No logo yet',
+ 'If the shop has no logo, the Shop logo tile still shows. Tapping it explains and offers to add one. The sticker never prints an empty box.',
+ bar('Sticker labels',false)+`<div class="scroll">${seg('product')}<div class="stage" style="height:240px"></div></div><div class="scrim"></div>
+  <div class="sheet"><div class="handle"></div><b style="font-size:20px;font-weight:600">No shop logo yet</b>
+  <p class="help" style="font-size:13px;margin:8px 0 14px">Add your logo once in Settings › Printing. It prints on bills and can go on every sticker.</p>
+  <div class="two" style="display:flex;gap:10px"><div class="btn">Not now</div><div class="btn main">Add the logo</div></div></div>`);
+const L3=col('Shop phone picked',
+ 'Shop phone is filled in from the shop\'s details when the sticker prints, so a changed number updates every sticker. It works like any text part: bold, size, left / middle / right.',
+ bar('Sticker labels')+`<div class="scroll">${seg('second')}<div class="stage"><span class="zoom">48 × 28 mm</span>${st('second',`<div class="el sel" style="left:44px;top:156px;width:80px;height:16px"></div><span class="h" style="left:36px;top:148px"></span><span class="h" style="left:121px;top:148px"></span><span class="h" style="left:36px;top:169px"></span><span class="h" style="left:121px;top:169px"></span>`)}</div>
+  <div class="card new" style="margin-top:10px"><div class="label" style="margin-top:0">Shop phone <span class="help">from the shop's details</span></div>
+  <div class="label">Show as</div><div class="chips"><div class="chip on">98765 43210</div><div class="chip">☎ 98765 43210</div><div class="chip">Call 98765 43210</div></div>
+  <div class="label">Line up</div><div class="seg"><div class="on">Left</div><div>Middle</div><div>Right</div></div></div>
+  ${sizes()}</div>`+foot('second-hand phone sticker'));
+document.getElementById('logo').innerHTML=L1+L2+L3;
+
+// Row 3: add sheets per type
+const common=[['🏬','Shop name'],['☎','Shop phone',1],['📅','Date']];
+const shapes=[['|||','Barcode'],['▦','QR code'],['Aa','Your own words'],['―','Line'],['▭','Box'],['🖼','Shop logo',1]];
+const tiles=a=>`<div class="grid">${a.map(t=>`<div class="tile${t[2]?' new':''}"><span class="g">${t[0]}</span>${t[1]}</div>`).join('')}</div>`;
+const add=(k,title,fill,sm)=>col(title,sm,bar('Sticker labels',false)+`<div class="scroll">${seg(k)}<div class="stage" style="height:200px"></div></div><div class="scrim"></div>
+  <div class="sheet"><div class="handle"></div><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px;font-weight:600">Add to the sticker</b><div class="round" style="background:#fff;width:34px;height:34px;font-size:13px">✕</div></div>
+  <div class="sub">Filled in when printing</div>${tiles(fill.concat(common))}
+  <div class="sub">Codes, shapes and pictures</div>${tiles(shapes)}</div>`);
+document.getElementById('fields').innerHTML=
+ add('product','Product sticker',[['T','Product name'],['≡','Details'],['₹','Price'],['#','Label number']],'Accessories and other stock. No IMEI or grade here.')+
+ add('second','Second-hand phone sticker',[['📱','Phone name'],['≡','Details'],['₹','Price'],['#','Label number'],['⌁','IMEI'],['★','Grade']],'Same parts as today\'s sticker, plus shop phone and logo.')+
+ add('repair','Repair sticker',[['#','Job number',1],['👤','Customer name',1],['☏','Customer phone',1],['📱','Phone model',1],['🔧','Problem',1],['⏰','Due date',1]],'All new: filled in from the repair job. The barcode and QR hold the job number, so scanning the sticker opens the job.')+
+ `<div class="col" style="max-width:384px"><div class="tag">Needs your OK: printing the repair sticker</div><p class="note">Repairs can't print a sticker today. A repair sticker needs a <b>Print sticker</b> button in two places: on the repair job page and as <b>Save &amp; print sticker</b> when a new repair is saved. That is new behaviour, so I'll build it only if you say yes. It'll be its own change, kept apart from the design work.<br><br>Also: the lock code and pattern are <b>not</b> offered on the sticker, because anyone could read it.</p></div>`;
+}
+</script>
+</body>
+</html>

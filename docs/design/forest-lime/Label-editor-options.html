@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sticker label editor: options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--forest:#102418;--forest2:#1d3a28;--lime:#9EE66E;--bg:#EEF0EA;--line:#DDE3D8;--ink:#102418;--muted:#5f6b62;--white:#fff;--red:#c0392b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:#d9ddd5;color:var(--ink);padding:32px}
+  h1{font-size:22px;font-weight:600;margin-bottom:6px}
+  .lead{font-size:14px;color:var(--muted);margin-bottom:24px;max-width:1300px;line-height:1.5}
+  .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .tag{font-size:15px;font-weight:600}
+  .tag small{display:block;font-weight:400;font-size:12px;color:var(--muted);max-width:384px;line-height:1.45;margin-top:3px}
+  .phone{width:384px;height:832px;background:var(--bg);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+  .status{height:38px;flex:none}
+  .bar{display:flex;align-items:center;gap:12px;padding:4px 16px 12px;flex:none}
+  .round{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;font-size:18px;flex:none}
+  .bar h2{font-size:20px;font-weight:600;flex:1}
+  .scroll{flex:1;overflow:hidden;padding:0 16px}
+  .card{background:var(--white);border-radius:16px;padding:12px 14px}
+  .label{font-size:13px;font-weight:600;margin:14px 0 6px}
+  .help{font-size:12px;color:var(--muted);line-height:1.4}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{height:34px;border-radius:17px;padding:0 13px;display:flex;align-items:center;font-size:13px;font-weight:500;background:#fff;border:1px solid var(--line);white-space:nowrap}
+  .chip.on{background:var(--forest);color:#fff;border-color:var(--forest);font-weight:600}
+  .foot{flex:none;padding:10px 16px 58px;background:var(--bg);display:flex;gap:10px;border-top:1px solid var(--line)}
+  .btn{height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex:1;border:1px solid var(--line);background:#fff}
+  .btn.main{background:var(--lime);border-color:var(--lime);color:var(--forest)}
+  .sys{position:absolute;bottom:0;left:0;right:0;height:48px;background:#f2f2f2;display:flex;justify-content:space-around;align-items:center;color:#777;font-size:18px}
+  /* sticker */
+  .stage{background:#dfe4da;border-radius:16px;padding:14px;display:flex;justify-content:center}
+  .sticker{width:320px;height:240px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.15);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-family:Inter,sans-serif;color:#000;position:relative}
+  .sticker.sm{width:136px;height:102px;padding:5px 6px;border-radius:6px}
+  .p{line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px}
+  .bc{height:62px;background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 3px,#000 3px 6px,#fff 6px 8px,#000 8px 9px,#fff 9px 12px);}
+  .sm .bc{height:26px}
+  .sel{outline:2.5px solid #6bbf3a;outline-offset:2px;background:rgba(158,230,110,.18)}
+  .size-tag{position:absolute;right:8px;top:-22px;font-size:11px;color:var(--muted)}
+  /* list rows */
+  .prow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef1ea}
+  .prow:last-child{border-bottom:none}
+  .grip{color:#9aa39c;font-size:16px;width:14px}
+  .pname{flex:1;font-size:14px;font-weight:500}
+  .pname.off{color:#a5aea7}
+  .step{display:flex;align-items:center;border:1px solid var(--line);border-radius:17px;height:32px}
+  .step span{width:30px;text-align:center;font-size:14px;font-weight:600}
+  .step b{font-size:13px;font-weight:600;min-width:26px;text-align:center}
+  .sw{width:40px;height:24px;border-radius:12px;background:var(--forest);position:relative;flex:none}
+  .sw:after{content:"";position:absolute;width:18px;height:18px;border-radius:9px;background:#fff;top:3px;right:3px}
+  .sw.off{background:#cfd6cb}.sw.off:after{right:auto;left:3px}
+  .pill{font-size:11px;font-weight:600;padding:3px 8px;border-radius:10px;background:#e6f6da;color:#2f6b14}
+  .seg{display:flex;border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#fff}
+  .seg div{flex:1;height:34px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;border-right:1px solid var(--line)}
+  .seg div:last-child{border-right:none}
+  .seg .on{background:var(--forest);color:#fff;font-weight:600}
+  .slider{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--forest) 0 55%,#d5dbd1 55%);position:relative;margin:14px 4px}
+  .slider:after{content:"";position:absolute;left:55%;top:-8px;width:22px;height:22px;border-radius:11px;background:var(--forest);transform:translateX(-50%)}
+  .note{display:flex;gap:10px;align-items:flex-start;background:#e3f2d6;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.4}
+  .tpl{display:flex;gap:10px;overflow:hidden}
+  .tplc{background:#fff;border-radius:14px;padding:8px;border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px;align-items:center;flex:none}
+  .tplc.on{border-color:var(--forest);box-shadow:0 0 0 1.5px var(--forest)}
+  .tplc .n{font-size:12px;font-weight:600}
+  .unsaved{font-size:12px;color:#9a5b00;background:#fff3dc;border-radius:10px;padding:2px 8px;font-weight:600}
+</style>
+</head>
+<body>
+<h1>Sticker label editor: pick one</h1>
+<p class="lead">The same for every option: the owner edits, nothing changes until <b>Save for everyone</b>, then every phone prints exactly the picture shown here, drawn by the app with its own font, not the printer's.
+The sticker size lives only here (one setting, no clash). Staff see the last board: the same picture, read only. Example sticker: 40 × 30 mm.</p>
+
+<div class="row">
+
+<!-- ================= A ================= -->
+<div class="col">
+  <div class="tag">A · Picture on top, list of parts below<small>The sticker stays pinned at the top while you scroll. Each part is a row: drag to reorder, switch to show or hide, − / + for its text size.</small></div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="bar"><div class="round">←</div><h2>Sticker label</h2><span class="unsaved">Not saved</span></div>
+    <div class="scroll">
+      <div class="stage"><div class="sticker">
+        <div class="p" style="font-size:22px;font-weight:700">Samsung A54 6/128</div>
+        <div class="p" style="font-size:14px">Good condition</div>
+        <div class="bc"></div>
+        <div class="p" style="font-size:13px;text-align:center;letter-spacing:1px">100245</div>
+        <div class="p" style="font-size:26px;font-weight:700">₹18,500</div>
+      </div></div>
+      <div class="label">Sticker size</div>
+      <div class="chips"><div class="chip">50 × 25</div><div class="chip">50 × 30</div><div class="chip on">40 × 30</div><div class="chip">38 × 25</div><div class="chip">+ Other</div></div>
+      <div class="label">What shows, top to bottom</div>
+      <div class="card" style="padding:4px 14px">
+        <div class="prow"><span class="grip">⋮⋮</span><span class="pname off">Shop name</span><div class="step"><span>−</span><b>12</b><span>+</span></div><div class="sw off"></div></div>
+        <div class="prow"><span class="grip">⋮⋮</span><span class="pname">Phone name</span><div class="step"><span>−</span><b>22</b><span>+</span></div><div class="sw"></div></div>
+        <div class="prow"><span class="grip">⋮⋮</span><span class="pname">Details</span><div class="step"><span>−</span><b>14</b><span>+</span></div><div class="sw"></div></div>
+        <div class="prow"><span class="grip">⋮⋮</span><span class="pname">Barcode</span><div class="step"><span>−</span><b>M</b><span>+</span></div><div class="sw"></div></div>
+        <div class="prow"><span class="grip">⋮⋮</span><span class="pname">Price</span><div class="step"><span>−</span><b>26</b><span>+</span></div><div class="sw"></div></div>
+      </div>
+    </div>
+    <div class="foot"><div class="btn">Undo changes</div><div class="btn main">Save for everyone</div></div>
+    <div class="sys">|||&nbsp;&nbsp;&nbsp;▢&nbsp;&nbsp;&nbsp;‹</div>
+  </div>
+</div>
+
+<!-- ================= B ================= -->
+<div class="col">
+  <div class="tag">B · Tap a part on the sticker<small>Tap any part of the picture to pick it (green outline). Its own controls open underneath: size slider, bold, left / middle / right, move up or down, hide.</small></div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="bar"><div class="round">←</div><h2>Sticker label</h2><span class="unsaved">Not saved</span></div>
+    <div class="scroll">
+      <div class="stage"><div class="sticker">
+        <div class="p sel" style="font-size:22px;font-weight:700">Samsung A54 6/128</div>
+        <div class="p" style="font-size:14px">Good condition</div>
+        <div class="bc"></div>
+        <div class="p" style="font-size:13px;text-align:center;letter-spacing:1px">100245</div>
+        <div class="p" style="font-size:26px;font-weight:700">₹18,500</div>
+      </div></div>
+      <p class="help" style="text-align:center;margin-top:8px">Tap a part of the sticker to change it</p>
+      <div class="card" style="margin-top:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:15px">Phone name</b><span class="chip" style="height:30px">Hide</span></div>
+        <div class="label" style="margin-top:10px">Text size · 22</div>
+        <div class="slider"></div>
+        <div class="label">Style</div>
+        <div class="seg"><div>Normal</div><div class="on">Bold</div></div>
+        <div class="label">Line up</div>
+        <div class="seg"><div class="on">Left</div><div>Middle</div><div>Right</div></div>
+        <div class="label">Place</div>
+        <div class="seg"><div>↑ Move up</div><div>↓ Move down</div></div>
+      </div>
+      <div class="label">Sticker size</div>
+      <div class="chips"><div class="chip">50 × 25</div><div class="chip">50 × 30</div><div class="chip on">40 × 30</div><div class="chip">+ Other</div></div>
+    </div>
+    <div class="foot"><div class="btn">Undo changes</div><div class="btn main">Save for everyone</div></div>
+    <div class="sys">|||&nbsp;&nbsp;&nbsp;▢&nbsp;&nbsp;&nbsp;‹</div>
+  </div>
+</div>
+
+<!-- ================= C ================= -->
+<div class="col">
+  <div class="tag">C · Pick a ready design, then fine-tune<small>Four ready stickers to start from (as today). Under the big picture, each shown part gets simple S / M / L / XL sizes instead of numbers.</small></div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="bar"><div class="round">←</div><h2>Sticker label</h2><span class="unsaved">Not saved</span></div>
+    <div class="scroll">
+      <div class="tpl">
+        <div class="tplc on"><div class="sticker sm"><div class="p" style="font-size:9px;font-weight:700">Samsung A54</div><div class="p" style="font-size:7px">Good condition</div><div class="bc"></div><div class="p" style="font-size:10px;font-weight:700">₹18,500</div></div><span class="n">Standard</span></div>
+        <div class="tplc"><div class="sticker sm"><div class="p" style="font-size:9px;font-weight:700">Samsung A54</div><div class="p" style="font-size:16px;font-weight:700">₹18,500</div><div class="bc"></div></div><span class="n">Big price</span></div>
+        <div class="tplc"><div class="sticker sm" style="justify-content:center;gap:4px"><div class="bc" style="height:44px"></div><div class="p" style="font-size:8px;text-align:center">100245</div></div><span class="n">Barcode only</span></div>
+      </div>
+      <div class="stage" style="margin-top:12px"><div class="sticker">
+        <div class="p" style="font-size:22px;font-weight:700">Samsung A54 6/128</div>
+        <div class="p" style="font-size:14px">Good condition</div>
+        <div class="bc"></div>
+        <div class="p" style="font-size:13px;text-align:center;letter-spacing:1px">100245</div>
+        <div class="p" style="font-size:26px;font-weight:700">₹18,500</div>
+      </div></div>
+      <div class="label">Text sizes</div>
+      <div class="card" style="padding:4px 14px">
+        <div class="prow"><span class="pname">Phone name</span><div class="seg" style="width:180px"><div>S</div><div>M</div><div class="on">L</div><div>XL</div></div></div>
+        <div class="prow"><span class="pname">Details</span><div class="seg" style="width:180px"><div class="on">S</div><div>M</div><div>L</div><div>XL</div></div></div>
+        <div class="prow"><span class="pname">Price</span><div class="seg" style="width:180px"><div>S</div><div>M</div><div>L</div><div class="on">XL</div></div></div>
+      </div>
+      <p class="help" style="margin-top:8px">Show, hide, order and sticker size: under "More choices".</p>
+    </div>
+    <div class="foot"><div class="btn">Undo changes</div><div class="btn main">Save for everyone</div></div>
+    <div class="sys">|||&nbsp;&nbsp;&nbsp;▢&nbsp;&nbsp;&nbsp;‹</div>
+  </div>
+</div>
+
+<!-- ================= Staff ================= -->
+<div class="col">
+  <div class="tag">Staff phones (same for A, B, C)<small>Read only: the exact sticker every phone prints, who set it and when. Only the printer choice and darkness stay per phone.</small></div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="bar"><div class="round">←</div><h2>Sticker label</h2></div>
+    <div class="scroll">
+      <div class="note"><span>🔒</span><span>Set by the owner for the whole shop. Every phone prints this exact sticker.<br><b>Saved 9 Dec, 2:10 PM</b></span></div>
+      <div class="stage" style="margin-top:12px"><div class="sticker">
+        <div class="p" style="font-size:22px;font-weight:700">Samsung A54 6/128</div>
+        <div class="p" style="font-size:14px">Good condition</div>
+        <div class="bc"></div>
+        <div class="p" style="font-size:13px;text-align:center;letter-spacing:1px">100245</div>
+        <div class="p" style="font-size:26px;font-weight:700">₹18,500</div>
+        <span class="size-tag">40 × 30 mm</span>
+      </div></div>
+      <div class="label">This phone's printer</div>
+      <div class="card" style="display:flex;align-items:center;gap:12px"><span style="font-size:20px">🖨</span><div style="flex:1"><b style="font-size:15px">PSF-20-951c35</b><div class="help">Connected · Bluetooth</div></div><span class="chip" style="height:30px">Change</span></div>
+      <div class="label">Darkness · 8</div>
+      <div class="slider"></div>
+    </div>
+    <div class="foot"><div class="btn main">Print a test sticker</div></div>
+    <div class="sys">|||&nbsp;&nbsp;&nbsp;▢&nbsp;&nbsp;&nbsp;‹</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

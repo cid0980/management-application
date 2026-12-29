@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>If staff tap Save before the phone is read</title>
+<script src="../../forest-lime/_runtime/react.js"></script><script src="../../forest-lime/_runtime/react-dom.js"></script><script src="../../forest-lime/_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.ph{width:390px;background:#FFFFFF;font-family:Inter,system-ui,sans-serif;color:#111111;border-radius:28px 28px 0 0;overflow:hidden;display:flex;flex-direction:column}
+.bd{padding:8px 16px 24px;display:flex;flex-direction:column;gap:14px}
+.lbl{font-size:13px;font-weight:600;margin:0 0 6px;display:block}
+.box{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 14px;background:#fff;border:1px solid #E6E8E6;border-radius:14px;font-size:15px;color:#5F6461}
+.box .t{flex:1}.box .v{flex:1;color:#111111}
+.q{width:24px;height:24px;border-radius:50%;background:#111111;color:#FFFFFF;font:700 13px Inter,sans-serif;display:grid;place-items:center;border:0;flex:none;margin:0 6px;padding:0}
+.ib{width:36px;height:36px;border:0;background:none;display:grid;place-items:center;padding:0;color:#111111}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:34px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #E6E8E6;font:500 14px Inter,sans-serif;color:#111111;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.on{background:#3CC418;color:#FFFFFF;border-color:#3CC418}
+.new{border-style:dashed;border-color:#8B908D;border-color:#8B908D;color:#5F6461;background:transparent}
+.card{background:#fff;border:1px solid #E6E8E6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.foot{border-top:1px solid #E6E8E6;background:#fff;padding:10px 16px 14px;display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.row{display:flex;gap:10px;align-items:center}
+.next{flex:1;height:56px;border-radius:999px;background:#3CC418;color:#FFFFFF;font:700 16px Inter,sans-serif;border:0;display:flex;align-items:center;justify-content:center;gap:6px}
+.back{width:56px;height:56px;border-radius:50%;background:#fff;border:1px solid #E6E8E6;display:grid;place-items:center;flex:none;color:#111111}
+.out{height:56px;border-radius:999px;background:#fff;border:1px solid #C4C8C5;font:600 15px Inter,sans-serif;color:#111111}
+h2{font-size:19px;margin:4px 0 0;font-weight:600;display:flex;align-items:center;gap:8px}
+.hint{font-size:12.5px;color:#5F6461;margin:0}
+.sw{width:44px;height:26px;border-radius:999px;background:#C9CDC9;position:relative;flex:none;border:0}
+.sw.on{background:#3CC418}.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}.sw.on i{left:21px;background:#FFFFFF}
+</style>
+</helmet>
+<div class="ph" style="height:844px;position:relative">
+<div style="padding:10px 16px 10px">
+<div style="width:40px;height:4px;border-radius:2px;background:#E6E8E6;margin:0 auto 14px"></div>
+<div class="row" style="align-items:flex-start"><div style="flex:1"><div style="font-size:24px;font-weight:700;letter-spacing:-.3px">Take in a repair</div><div style="font-size:13.5px;color:#5F6461;margin-top:2px">Step 3 of 3 · draft saved</div></div>
+<button aria-label="Close" style="width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #E6E8E6;display:grid;place-items:center;color:#111111"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></button></div>
+<div style="display:flex;gap:6px;margin-top:14px"><div style="flex:1;display:flex;flex-direction:column;gap:6px;align-items:center"><div style="height:4px;width:100%;border-radius:2px;background:#111111"></div><span style="font-size:11px;color:#5F6461">Customer and phone</span></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;align-items:center"><div style="height:4px;width:100%;border-radius:2px;background:#111111"></div><span style="font-size:11px;color:#5F6461">Lock and issues</span></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;align-items:center"><div style="height:4px;width:100%;border-radius:2px;background:#111111"></div><span style="font-size:11px;font-weight:700;color:#111111">Money and dates</span></div></div>
+</div>
+<div class="bd"><div style="background:#F2F3F2;color:#111;border-radius:16px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3a9 9 0 109 9"/></svg><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14.500px">Laptop is checking…</div><div style="font-size:12.500px;line-height:1.35">Carry on with the form</div></div><button style="height:40px;padding:0 16px;border-radius:999px;border:1px solid currentColor;background:#fff;color:inherit;font:700 13.500px Inter,sans-serif">Skip</button></div><h2>What did you tell the customer?</h2><div style="display:flex;gap:10px"><div style="flex:1;min-width:0"><span class="lbl">Estimate quoted <span style="color:#B91C1C">*</span></span><div class="box"><span class="v">2,600</span></div></div><div style="flex:1;min-width:0"><span class="lbl">Advance paid</span><div class="box"><span class="v">500</span></div></div></div><div><span class="lbl">How the advance was paid</span><div class="chips"><button class="chip on">Cash</button><button class="chip">UPI</button><button class="chip">Card</button></div></div><div style="display:flex;justify-content:space-between;font-size:15px;border-top:1px solid #E6E8E6;padding-top:12px"><span style="color:#5F6461">Left to pay</span><b>₹2,100</b></div><div><span class="lbl">Promised to the customer <span style="color:#B91C1C">*</span></span><div style="display:flex;gap:10px"><div style="flex:1.500"><div class="box"><span class="v">18/12/2026</span></div></div><div style="flex:1"><div class="box"><span class="v">6:00 PM</span></div></div></div><div style="height:8px"></div><div class="chips" style="flex-wrap:nowrap;overflow:hidden"><button class="chip">Today</button><button class="chip">Tomorrow</button><button class="chip">2 days</button><button class="chip on">3 days</button><button class="chip">1 week</button></div></div></div>
+<div class="foot"><div class="row"><button class="back" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button class="out" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg>Save &amp; print</button><button class="next">Save</button></div><button class="out" style="height:48px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Save &amp; add another phone</button></div>
+<div style="position:absolute;inset:0;background:rgba(0,0,0,.45)"></div><div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 20px 22px;display:flex;flex-direction:column;gap:14px"><div style="width:40px;height:4px;border-radius:2px;background:#E6E8E6;margin:0 auto"></div><div><div style="font-size:20px;font-weight:700">The laptop is still checking</div><div style="font-size:14px;color:#5F6461;margin-top:6px;line-height:1.45">Brand and model are not here yet, so the job cannot be saved. Everything you typed is kept.</div></div><div style="display:flex;flex-direction:column;gap:10px"><button style="min-height:56px;border-radius:999px;border:0;background:#3CC418;color:#fff;font:700 16px Inter,sans-serif">Keep as draft</button><button style="min-height:56px;border-radius:999px;border:1px solid #C4C8C5;background:#fff;color:#111;font:700 16px Inter,sans-serif">Type brand and model myself</button><button style="min-height:56px;border-radius:999px;border:1px solid #C4C8C5;background:#fff;color:#111;font:700 16px Inter,sans-serif">Wait here</button></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

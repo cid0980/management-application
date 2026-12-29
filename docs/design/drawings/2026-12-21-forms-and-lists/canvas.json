@@ -1,0 +1,2451 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-14T17:30:00Z"
+ },
+ "title": "Buy phone form",
+ "launch": {
+  "view": "canvas",
+  "page": "toast"
+ },
+ "pages": [
+  {
+   "id": "form",
+   "name": "Buy phone form"
+  },
+  {
+   "id": "colours",
+   "name": "Colour options"
+  },
+  {
+   "id": "repairs",
+   "name": "Repairs"
+  },
+  {
+   "id": "sales",
+   "name": "Sales"
+  },
+  {
+   "id": "buyGreen",
+   "name": "Buy phone · green"
+  },
+  {
+   "id": "repairForm",
+   "name": "Repair form"
+  },
+  {
+   "id": "saleForm",
+   "name": "Sale form"
+  },
+  {
+   "id": "phoneTest",
+   "name": "Phone test: pick 3"
+  },
+  {
+   "id": "checkup",
+   "name": "Check this phone"
+  },
+  {
+   "id": "repairStart",
+   "name": "Repair: does it work?"
+  },
+  {
+   "id": "repairOne",
+   "name": "Repair screen 1"
+  },
+  {
+   "id": "repairTwo",
+   "name": "Repair screen 2"
+  },
+  {
+   "id": "repairThree",
+   "name": "Repair screen 3"
+  },
+  {
+   "id": "repairFour",
+   "name": "Repair screen 4"
+  },
+  {
+   "id": "repairFive",
+   "name": "Repair screen 5"
+  },
+  {
+   "id": "repairSix",
+   "name": "Repair screen 6"
+  },
+  {
+   "id": "repairSeven",
+   "name": "Repair screen 7"
+  },
+  {
+   "id": "buyOne",
+   "name": "Buy phone screen 1"
+  },
+  {
+   "id": "buyTwo",
+   "name": "Buy phone screen 2"
+  },
+  {
+   "id": "buyThree",
+   "name": "Buy phone screen 3"
+  },
+  {
+   "id": "buyFour",
+   "name": "Buy phone screen 4"
+  },
+  {
+   "id": "buyFive",
+   "name": "Buy phone screen 5"
+  },
+  {
+   "id": "buySix",
+   "name": "Buy phone screen 6"
+  },
+  {
+   "id": "buySeven",
+   "name": "Buy phone screen 7"
+  },
+  {
+   "id": "moreA",
+   "name": "Option A: colour always shown"
+  },
+  {
+   "id": "moreB",
+   "name": "Option B: PICKED · one Colour line that opens"
+  },
+  {
+   "id": "moreC",
+   "name": "Option C: Colour as a row, sheet to pick"
+  },
+  {
+   "id": "moneyA",
+   "name": "Money costs A: list under the profit"
+  },
+  {
+   "id": "moneyB",
+   "name": "Money costs B: PICKED · Colour 1"
+  },
+  {
+   "id": "moneyC",
+   "name": "Money costs C: two lines like Supplier"
+  },
+  {
+   "id": "signA",
+   "name": "Sign A: PICKED · one box, tap it"
+  },
+  {
+   "id": "signB",
+   "name": "Sign B: one Sign button"
+  },
+  {
+   "id": "signC",
+   "name": "Sign C: sign right in the box"
+  },
+  {
+   "id": "priceA",
+   "name": "Price A: \"Needs price\" tab"
+  },
+  {
+   "id": "priceB",
+   "name": "Price B: \"Set price\" on the card"
+  },
+  {
+   "id": "priceC",
+   "name": "Price C: strip + steps"
+  },
+  {
+   "id": "repairMoney",
+   "name": "Repair Money step: Today, A, B, C"
+  },
+  {
+   "id": "cardCharge",
+   "name": "Card charge: settings, bill A/B, split, hand-over, print"
+  },
+  {
+   "id": "toast",
+   "name": "The message after a save: today, A, B, C"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1000,
+   "title": "1 · Seller"
+  },
+  "Seller-picked.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "1b · Seller picked"
+  },
+  "Phone.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1700,
+   "title": "2 · Phone"
+  },
+  "Condition.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 2250,
+   "title": "3 · Condition"
+  },
+  "Money.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1750,
+   "title": "4 · Money"
+  },
+  "Photos.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 1000,
+   "title": "5 · Photos"
+  },
+  "Sign.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 1750,
+   "title": "6 · Sign"
+  },
+  "Colour-A-Mobiles.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · Mobiles list",
+   "page": "colours"
+  },
+  "Colour-A-Buy.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · Buy phone",
+   "page": "colours"
+  },
+  "Colour-B-Mobiles.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B · Mobiles list",
+   "page": "colours"
+  },
+  "Colour-B-Buy.dc.html": {
+   "x": 1510,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B · Buy phone",
+   "page": "colours"
+  },
+  "Colour-C-Mobiles.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C · Mobiles list",
+   "page": "colours"
+  },
+  "Colour-C-Buy.dc.html": {
+   "x": 2550,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C · Buy phone",
+   "page": "colours"
+  },
+  "Colour-D-Mobiles.dc.html": {
+   "x": 3120,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "D · Mobiles list",
+   "page": "colours"
+  },
+  "Colour-D-Buy.dc.html": {
+   "x": 3590,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "D · Buy phone",
+   "page": "colours"
+  },
+  "Colour-D1-Mobiles.dc.html": {
+   "x": 0,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Dock 1 · White",
+   "page": "colours"
+  },
+  "Colour-D2-Mobiles.dc.html": {
+   "x": 470,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Dock 2 · Green",
+   "page": "colours"
+  },
+  "Colour-D3-Mobiles.dc.html": {
+   "x": 940,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Dock 3 · Light green",
+   "page": "colours"
+  },
+  "Repairs-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 · Same as Mobiles",
+   "page": "repairs"
+  },
+  "Repairs-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 · Status in the corner",
+   "page": "repairs"
+  },
+  "Repairs-3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3 · Keeps the New repair button",
+   "page": "repairs"
+  },
+  "Sales-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 · Same as Repairs",
+   "page": "sales"
+  },
+  "Sales-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 · Paid and owed as tags",
+   "page": "sales"
+  },
+  "Buy-green-Seller.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1000,
+   "title": "1 · Seller",
+   "page": "buyGreen"
+  },
+  "Buy-green-Seller-picked.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "1b · Seller picked",
+   "page": "buyGreen"
+  },
+  "Buy-green-Phone.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1700,
+   "title": "2 · Phone",
+   "page": "buyGreen"
+  },
+  "Buy-green-Condition.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 2250,
+   "title": "3 · Condition",
+   "page": "buyGreen"
+  },
+  "Buy-green-Money.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1750,
+   "title": "4 · Money",
+   "page": "buyGreen"
+  },
+  "Buy-green-Photos.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 1000,
+   "title": "5 · Photos",
+   "page": "buyGreen"
+  },
+  "Buy-green-Sign.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 1750,
+   "title": "6 · Sign",
+   "page": "buyGreen"
+  },
+  "Repair-form-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "1 · Customer and phone",
+   "page": "repairForm"
+  },
+  "Repair-form-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1200,
+   "title": "2 · Lock and issues",
+   "page": "repairForm"
+  },
+  "Repair-form-3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1080,
+   "title": "3 · Money and dates",
+   "page": "repairForm"
+  },
+  "Sale-form-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 820,
+   "title": "1 · Bill, empty",
+   "page": "saleForm"
+  },
+  "Sale-form-1-items.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1000,
+   "title": "1b · Bill with items",
+   "page": "saleForm"
+  },
+  "Sale-form-2.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1060,
+   "title": "2 · Payment",
+   "page": "saleForm"
+  },
+  "Cash-A.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 560,
+   "title": "A · Two lines",
+   "page": "phoneTest"
+  },
+  "Cash-B.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 560,
+   "title": "B · Four figures with names",
+   "page": "phoneTest"
+  },
+  "Cash-C.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 560,
+   "title": "C · One sliding line, profit first",
+   "page": "phoneTest"
+  },
+  "Summary-A.dc.html": {
+   "x": 0,
+   "y": 960,
+   "w": 390,
+   "h": 860,
+   "title": "A · A card at the bottom",
+   "page": "phoneTest"
+  },
+  "Summary-B.dc.html": {
+   "x": 470,
+   "y": 960,
+   "w": 390,
+   "h": 860,
+   "title": "B · Total always above Next",
+   "page": "phoneTest"
+  },
+  "Summary-B-open.dc.html": {
+   "x": 940,
+   "y": 960,
+   "w": 390,
+   "h": 860,
+   "title": "B · After tapping the total",
+   "page": "phoneTest"
+  },
+  "Points-A.dc.html": {
+   "x": 0,
+   "y": 2220,
+   "w": 390,
+   "h": 600,
+   "title": "A · See all 9 points button",
+   "page": "phoneTest"
+  },
+  "Points-B.dc.html": {
+   "x": 470,
+   "y": 2220,
+   "w": 390,
+   "h": 600,
+   "title": "B · Fades into See more details",
+   "page": "phoneTest"
+  },
+  "Points-open.dc.html": {
+   "x": 940,
+   "y": 2220,
+   "w": 390,
+   "h": 1000,
+   "title": "A and B, opened",
+   "page": "phoneTest"
+  },
+  "Check-button-A.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 620,
+   "title": "A · Inside the green card",
+   "page": "checkup"
+  },
+  "Check-button-B.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 620,
+   "title": "B · Its own white card",
+   "page": "checkup"
+  },
+  "Check-code.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 390,
+   "h": 700,
+   "title": "1 · The code",
+   "page": "checkup"
+  },
+  "Check-working.dc.html": {
+   "x": 470,
+   "y": 1080,
+   "w": 390,
+   "h": 700,
+   "title": "2 · The laptop is checking",
+   "page": "checkup"
+  },
+  "Check-expired.dc.html": {
+   "x": 940,
+   "y": 1080,
+   "w": 390,
+   "h": 700,
+   "title": "3 · Nobody typed the code in time",
+   "page": "checkup"
+  },
+  "Check-result-A.dc.html": {
+   "x": 0,
+   "y": 2240,
+   "w": 390,
+   "h": 1060,
+   "title": "A · Every check, in groups",
+   "page": "checkup"
+  },
+  "Check-result-B.dc.html": {
+   "x": 470,
+   "y": 2240,
+   "w": 390,
+   "h": 1060,
+   "title": "B · Only what needs attention first",
+   "page": "checkup"
+  },
+  "Check-result-locked.dc.html": {
+   "x": 940,
+   "y": 2240,
+   "w": 390,
+   "h": 1060,
+   "title": "A and B · When a lock is found",
+   "page": "checkup"
+  },
+  "Check-filled.dc.html": {
+   "x": 0,
+   "y": 3760,
+   "w": 390,
+   "h": 1080,
+   "title": "Phone step, filled",
+   "page": "checkup"
+  },
+  "Check-filled-condition.dc.html": {
+   "x": 470,
+   "y": 3760,
+   "w": 390,
+   "h": 1080,
+   "title": "Condition step: read, and not read",
+   "page": "checkup"
+  },
+  "Check-handover.dc.html": {
+   "x": 940,
+   "y": 3760,
+   "w": 390,
+   "h": 1080,
+   "title": "Hand the phone back",
+   "page": "checkup"
+  },
+  "Check-meanwhile-A.dc.html": {
+   "x": 0,
+   "y": 5260,
+   "w": 390,
+   "h": 1080,
+   "title": "A · Strip at the top",
+   "page": "checkup"
+  },
+  "Check-meanwhile-B.dc.html": {
+   "x": 470,
+   "y": 5260,
+   "w": 390,
+   "h": 1080,
+   "title": "B · Strip above Next",
+   "page": "checkup"
+  },
+  "Check-meanwhile-states.dc.html": {
+   "x": 940,
+   "y": 5260,
+   "w": 390,
+   "h": 1080,
+   "title": "A and B · What the strip says",
+   "page": "checkup"
+  },
+  "Check-meanwhile-save.dc.html": {
+   "x": 1410,
+   "y": 5260,
+   "w": 390,
+   "h": 1080,
+   "title": "A and B · Saving before it is done",
+   "page": "checkup"
+  },
+  "Start-ask-A.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 760,
+   "title": "A · Ask first, then the form",
+   "page": "repairStart"
+  },
+  "Start-ask-B.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 760,
+   "title": "B · On top of step 1",
+   "page": "repairStart"
+  },
+  "Start-works-1.dc.html": {
+   "x": 0,
+   "y": 1200,
+   "w": 390,
+   "h": 1180,
+   "title": "1 · Works: the code comes at once",
+   "page": "repairStart"
+  },
+  "Start-works-2.dc.html": {
+   "x": 470,
+   "y": 1200,
+   "w": 390,
+   "h": 1180,
+   "title": "2 · Carry on: lock and issues",
+   "page": "repairStart"
+  },
+  "Start-works-3.dc.html": {
+   "x": 940,
+   "y": 1200,
+   "w": 390,
+   "h": 1180,
+   "title": "3 · The phone’s details fill in",
+   "page": "repairStart"
+  },
+  "Start-dead-1.dc.html": {
+   "x": 0,
+   "y": 2860,
+   "w": 390,
+   "h": 1180,
+   "title": "1 · Dead: customer and phone",
+   "page": "repairStart"
+  },
+  "Start-dead-2.dc.html": {
+   "x": 470,
+   "y": 2860,
+   "w": 390,
+   "h": 1260,
+   "title": "2 · Lock, issues, photos",
+   "page": "repairStart"
+  },
+  "Start-dead-3.dc.html": {
+   "x": 940,
+   "y": 2860,
+   "w": 390,
+   "h": 1180,
+   "title": "3 · Later, on the job page",
+   "page": "repairStart"
+  },
+  "Start-dead-4.dc.html": {
+   "x": 1410,
+   "y": 2860,
+   "w": 390,
+   "h": 1180,
+   "title": "4 · On the job card",
+   "page": "repairStart"
+  },
+  "Start-earlier.dc.html": {
+   "x": 1880,
+   "y": 2860,
+   "w": 390,
+   "h": 560,
+   "title": "Earlier repair: pick 1, 2 or 3",
+   "page": "repairStart"
+  },
+  "Repair1-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "1 · Question on top, all on one screen",
+   "page": "repairOne"
+  },
+  "Repair1-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "2 · PICKED · Customer first, then three big rows",
+   "page": "repairOne"
+  },
+  "Repair1-3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "3 · Two cards: customer, phone",
+   "page": "repairOne"
+  },
+  "Repair2-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "1 · The Works row opens",
+   "page": "repairTwo"
+  },
+  "Repair2-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1000,
+   "title": "2 · The rows shrink to your answer",
+   "page": "repairTwo"
+  },
+  "Repair2-3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "3 · PICKED · The code comes up over the form",
+   "page": "repairTwo"
+  },
+  "Repair3-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "1 · Carry on goes straight to Lock and issues",
+   "page": "repairThree"
+  },
+  "Repair3-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "2 · Staff go on; the laptop is reading",
+   "page": "repairThree"
+  },
+  "Repair3-3A.dc.html": {
+   "x": 1100,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "3A · PICKED · Details fill in by themselves (tap See)",
+   "page": "repairThree"
+  },
+  "Repair3-3B.dc.html": {
+   "x": 1570,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "3B · Details come up first, then fill in",
+   "page": "repairThree"
+  },
+  "Repair3-4.dc.html": {
+   "x": 2200,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "4 · Skipped or not read: fill in by hand",
+   "page": "repairThree"
+  },
+  "Repair4-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1240,
+   "title": "1 · Keep as draft, while the laptop checks",
+   "page": "repairFour"
+  },
+  "Repair4-2A.dc.html": {
+   "x": 630,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2A · Drafts on top of the Repairs list",
+   "page": "repairFour"
+  },
+  "Repair4-2B.dc.html": {
+   "x": 1100,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2B · PICKED · One line that opens the drafts",
+   "page": "repairFour"
+  },
+  "Repair4-3.dc.html": {
+   "x": 2200,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3 · The message, wherever staff are",
+   "page": "repairFour"
+  },
+  "Repair5-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1400,
+   "title": "1 · Lock first, as approved before",
+   "page": "repairFive"
+  },
+  "Repair5-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1400,
+   "title": "2 · PICKED · Problem first, then lock",
+   "page": "repairFive"
+  },
+  "Repair5-3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1560,
+   "title": "3 · Problem first, common ones as big buttons",
+   "page": "repairFive"
+  },
+  "Repair4-2C.dc.html": {
+   "x": 1570,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Tapping the line opens this",
+   "page": "repairFour"
+  },
+  "Repair6-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1120,
+   "title": "1 · As approved before",
+   "page": "repairSix"
+  },
+  "Repair6-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1110,
+   "title": "2 · The customer’s part, then the shop’s part",
+   "page": "repairSix"
+  },
+  "Repair6-3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1060,
+   "title": "3 · PICKED · The shop’s part is folded",
+   "page": "repairSix"
+  },
+  "Repair6-4.dc.html": {
+   "x": 1570,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "If staff tap Save before the phone is read",
+   "page": "repairSix"
+  },
+  "Repair7-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 820,
+   "title": "1 · Dead: customer and phone",
+   "page": "repairSeven"
+  },
+  "Repair7-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1240,
+   "title": "2 · Dead: the problem and lock, photos last",
+   "page": "repairSeven"
+  },
+  "Repair7-3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1240,
+   "title": "2 · No display: the same, with its own words",
+   "page": "repairSeven"
+  },
+  "Repair7-4.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "3 · On the job card",
+   "page": "repairSeven"
+  },
+  "Repair7-5A.dc.html": {
+   "x": 2040,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "1 · Job page: one small line",
+   "page": "repairSeven"
+  },
+  "Repair7-5B.dc.html": {
+   "x": 2510,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "2 · PICKED · Tap Ready: the choices show only here",
+   "page": "repairSeven"
+  },
+  "BuyOne-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 890,
+   "title": "1 · Seller first, like Repair",
+   "page": "buyOne"
+  },
+  "BuyOne-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 890,
+   "title": "2 · PICKED · Phone first, then the seller",
+   "page": "buyOne"
+  },
+  "BuyOne-3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "3 · All on one screen",
+   "page": "buyOne"
+  },
+  "BuyTwo-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 890,
+   "title": "Tapped Works: the code (same as Repair)",
+   "page": "buyTwo"
+  },
+  "BuyTwo-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 890,
+   "title": "After Carry on: fill in the seller",
+   "page": "buyTwo"
+  },
+  "BuyTwo-A.dc.html": {
+   "x": 0,
+   "y": 1250,
+   "w": 390,
+   "h": 890,
+   "title": "A · PICKED · First a sheet stops them, on any step",
+   "page": "buyTwo"
+  },
+  "BuyTwo-B.dc.html": {
+   "x": 470,
+   "y": 1250,
+   "w": 390,
+   "h": 890,
+   "title": "B · PICKED · Then the red card stays on top",
+   "page": "buyTwo"
+  },
+  "BuyTwo-C.dc.html": {
+   "x": 940,
+   "y": 1250,
+   "w": 390,
+   "h": 890,
+   "title": "C · The whole screen",
+   "page": "buyTwo"
+  },
+  "BuyThree-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1080,
+   "title": "1 · Filled boxes, like Repair",
+   "page": "buyThree"
+  },
+  "BuyThree-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 780,
+   "title": "2 · PICKED · One card, only colour to pick",
+   "page": "buyThree"
+  },
+  "BuyThree-3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1080,
+   "title": "3 · Phone and condition on one step",
+   "page": "buyThree"
+  },
+  "BuyThree-4.dc.html": {
+   "x": 0,
+   "y": 1440,
+   "w": 390,
+   "h": 780,
+   "title": "Laptop still checking",
+   "page": "buyThree"
+  },
+  "BuyThree-5.dc.html": {
+   "x": 470,
+   "y": 1440,
+   "w": 390,
+   "h": 780,
+   "title": "No display or Dead",
+   "page": "buyThree"
+  },
+  "BuyFour-2.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1480,
+   "title": "1 · Opens on Display: check it by hand",
+   "page": "buyFour"
+  },
+  "BuyFour-3.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1580,
+   "title": "2 · Display done: it closes, Physical opens",
+   "page": "buyFour"
+  },
+  "BuyFour-4.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1550,
+   "title": "3 · Laptop was wrong: staff open Audio and change it",
+   "page": "buyFour"
+  },
+  "BuyFive-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1070,
+   "title": "1 · PICKED · Two questions, the rest closed",
+   "page": "buyFive"
+  },
+  "BuyFive-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1225,
+   "title": "2 · Profit on top, every box open",
+   "page": "buyFive"
+  },
+  "BuySix-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 970,
+   "title": "1 · PICKED · One after another",
+   "page": "buySix"
+  },
+  "BuySix-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 930,
+   "title": "2 · Six boxes, tap any one",
+   "page": "buySix"
+  },
+  "BuySeven-1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 910,
+   "title": "1 · Three lines, one opens after another",
+   "page": "buySeven"
+  },
+  "BuySeven-2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1220,
+   "title": "2 · PICKED · One long page",
+   "page": "buySeven"
+  },
+  "BuyThree-More-A.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1040,
+   "title": "A · 1. Most used colours, slide for more",
+   "page": "moreA"
+  },
+  "BuyThree-More-B.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1100,
+   "title": "B · 2. Tapped: box and colour line",
+   "page": "moreB"
+  },
+  "BuyThree-More-C.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 960,
+   "title": "C · 2. Change: all colours in a sheet",
+   "page": "moreC"
+  },
+  "BuyThree-More-B0.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 960,
+   "title": "B · 1. Closed: shows the colour",
+   "page": "moreB"
+  },
+  "BuyThree-More-C0.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 960,
+   "title": "C · 1. Colour as a row in the card",
+   "page": "moreC"
+  },
+  "BuyThree-More-A2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1040,
+   "title": "A · 2. 100 colours: type to narrow",
+   "page": "moreA"
+  },
+  "Money-cost-A1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "A · 1. Nothing added yet",
+   "page": "moneyA"
+  },
+  "Money-cost-A2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1330,
+   "title": "A · 2. A repair and a cost added",
+   "page": "moneyA"
+  },
+  "Money-cost-B1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "B · 1. Nothing added yet",
+   "page": "moneyB"
+  },
+  "Money-cost-B2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1260,
+   "title": "B · 2. A repair and a cost added",
+   "page": "moneyB"
+  },
+  "Money-cost-C1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "C · 1. Two closed lines",
+   "page": "moneyC"
+  },
+  "Money-cost-C2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1320,
+   "title": "C · 2. Repair cost opened",
+   "page": "moneyC"
+  },
+  "Money-cost-B2-c1.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1260,
+   "title": "PICKED · Colour 1 · White card, green profit bar",
+   "page": "moneyB"
+  },
+  "Money-cost-B2-c2.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1260,
+   "title": "Colour 2 · White card, light green profit",
+   "page": "moneyB"
+  },
+  "Money-cost-B2-c3.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1260,
+   "title": "Colour 3 · Light grey card, green profit words",
+   "page": "moneyB"
+  },
+  "Sign-A1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1220,
+   "title": "A · 1. One box: tap it",
+   "page": "signA"
+  },
+  "Sign-A2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · 2. The signing page, new look",
+   "page": "signA"
+  },
+  "Sign-A3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1220,
+   "title": "A · 3. Signed",
+   "page": "signA"
+  },
+  "Sign-B1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1220,
+   "title": "B · 1. One button: Sign",
+   "page": "signB"
+  },
+  "Sign-B2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B · 2. The signing page, new look",
+   "page": "signB"
+  },
+  "Sign-B3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1220,
+   "title": "B · 3. Signed",
+   "page": "signB"
+  },
+  "Sign-C1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1240,
+   "title": "C · 1. Sign right in the box",
+   "page": "signC"
+  },
+  "Sign-C2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C · 2. Bigger: the signing page, new look",
+   "page": "signC"
+  },
+  "Sign-C3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1220,
+   "title": "C · 3. Signed",
+   "page": "signC"
+  },
+  "Price-A1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · 1. Mobiles: a \"Needs price\" tab",
+   "page": "priceA"
+  },
+  "Price-A2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · 2. Phone page: amber strip on top",
+   "page": "priceA"
+  },
+  "Price-A3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · 3. Set selling price",
+   "page": "priceA"
+  },
+  "Price-B1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B · 1. Mobiles: \"Set price\" right on the card",
+   "page": "priceB"
+  },
+  "Price-B2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B · 2. Phone page: the price box asks",
+   "page": "priceB"
+  },
+  "Price-B3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B · 3. Set selling price",
+   "page": "priceB"
+  },
+  "Price-C1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C · 1. Mobiles: a strip on top",
+   "page": "priceC"
+  },
+  "Price-C2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C · 2. Phone page: where it is, in steps",
+   "page": "priceC"
+  },
+  "Price-C3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C · 3. Set selling price",
+   "page": "priceC"
+  },
+  "RepairMoney-Today.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "Today · how it looks now",
+   "page": "repairMoney"
+  },
+  "RepairMoney-A.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1320,
+   "title": "A · Like Buy phone: ₹, ⓘ on the name line, Split, profit card",
+   "page": "repairMoney"
+  },
+  "RepairMoney-B.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1360,
+   "title": "B · ⓘ inside the box, customer money in one card, profit pill",
+   "page": "repairMoney"
+  },
+  "RepairMoney-C.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1370,
+   "title": "C · Two cards: Customer, For the shop",
+   "page": "repairMoney"
+  },
+  "Card-Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 620,
+   "title": "Settings: the two card %",
+   "page": "cardCharge"
+  },
+  "Card-A-Bill.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1000,
+   "title": "A · Bill: the charge a line in the total",
+   "page": "cardCharge"
+  },
+  "Card-B-Bill.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1080,
+   "title": "B · Bill: plus a strip that says it at once",
+   "page": "cardCharge"
+  },
+  "Card-Split.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 760,
+   "title": "Split: only the card part is charged",
+   "page": "cardCharge"
+  },
+  "Card-Handover.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 820,
+   "title": "Repair hand-over",
+   "page": "cardCharge"
+  },
+  "Card-Print.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 560,
+   "title": "Printed bill",
+   "page": "cardCharge"
+  },
+  "Toast-Today.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "Today on your phone",
+   "page": "toast"
+  },
+  "Toast-A.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 720,
+   "title": "A · Dark bar across the bottom",
+   "page": "toast"
+  },
+  "Toast-B.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 720,
+   "title": "B · Soft green card with a tick",
+   "page": "toast"
+  },
+  "Toast-C.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 720,
+   "title": "C · Small dark pill in the middle",
+   "page": "toast"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Seller-picked.dc.html",
+  "Phone.dc.html",
+  "Condition.dc.html",
+  "Money.dc.html",
+  "Photos.dc.html",
+  "Sign.dc.html",
+  "Colour-A-Mobiles.dc.html",
+  "Colour-A-Buy.dc.html",
+  "Colour-B-Mobiles.dc.html",
+  "Colour-B-Buy.dc.html",
+  "Colour-C-Mobiles.dc.html",
+  "Colour-C-Buy.dc.html",
+  "Colour-D-Mobiles.dc.html",
+  "Colour-D-Buy.dc.html",
+  "Colour-D1-Mobiles.dc.html",
+  "Colour-D2-Mobiles.dc.html",
+  "Colour-D3-Mobiles.dc.html",
+  "Repairs-1.dc.html",
+  "Repairs-2.dc.html",
+  "Repairs-3.dc.html",
+  "Sales-1.dc.html",
+  "Sales-2.dc.html",
+  "Buy-green-Seller.dc.html",
+  "Buy-green-Seller-picked.dc.html",
+  "Buy-green-Phone.dc.html",
+  "Buy-green-Condition.dc.html",
+  "Buy-green-Money.dc.html",
+  "Buy-green-Photos.dc.html",
+  "Buy-green-Sign.dc.html",
+  "Repair-form-1.dc.html",
+  "Repair-form-2.dc.html",
+  "Repair-form-3.dc.html",
+  "Sale-form-1.dc.html",
+  "Sale-form-1-items.dc.html",
+  "Sale-form-2.dc.html",
+  "Cash-A.dc.html",
+  "Cash-B.dc.html",
+  "Cash-C.dc.html",
+  "Summary-A.dc.html",
+  "Summary-B.dc.html",
+  "Summary-B-open.dc.html",
+  "Points-A.dc.html",
+  "Points-B.dc.html",
+  "Points-open.dc.html",
+  "Check-button-A.dc.html",
+  "Check-button-B.dc.html",
+  "Check-code.dc.html",
+  "Check-working.dc.html",
+  "Check-expired.dc.html",
+  "Check-result-A.dc.html",
+  "Check-result-B.dc.html",
+  "Check-result-locked.dc.html",
+  "Check-filled.dc.html",
+  "Check-filled-condition.dc.html",
+  "Check-handover.dc.html",
+  "Check-meanwhile-A.dc.html",
+  "Check-meanwhile-B.dc.html",
+  "Check-meanwhile-states.dc.html",
+  "Check-meanwhile-save.dc.html",
+  "Start-ask-A.dc.html",
+  "Start-ask-B.dc.html",
+  "Start-works-1.dc.html",
+  "Start-works-2.dc.html",
+  "Start-works-3.dc.html",
+  "Start-dead-1.dc.html",
+  "Start-dead-2.dc.html",
+  "Start-dead-3.dc.html",
+  "Start-dead-4.dc.html",
+  "Start-earlier.dc.html",
+  "Repair1-1.dc.html",
+  "Repair1-2.dc.html",
+  "Repair1-3.dc.html",
+  "Repair2-1.dc.html",
+  "Repair2-2.dc.html",
+  "Repair2-3.dc.html",
+  "Repair3-1.dc.html",
+  "Repair3-2.dc.html",
+  "Repair3-3A.dc.html",
+  "Repair3-3B.dc.html",
+  "Repair3-4.dc.html",
+  "Repair4-1.dc.html",
+  "Repair4-2A.dc.html",
+  "Repair4-2B.dc.html",
+  "Repair4-3.dc.html",
+  "Repair5-1.dc.html",
+  "Repair5-2.dc.html",
+  "Repair5-3.dc.html",
+  "Repair4-2C.dc.html",
+  "Repair6-1.dc.html",
+  "Repair6-2.dc.html",
+  "Repair6-3.dc.html",
+  "Repair6-4.dc.html",
+  "Repair7-1.dc.html",
+  "Repair7-2.dc.html",
+  "Repair7-3.dc.html",
+  "Repair7-4.dc.html",
+  "Repair7-5A.dc.html",
+  "Repair7-5B.dc.html",
+  "BuyOne-1.dc.html",
+  "BuyOne-2.dc.html",
+  "BuyOne-3.dc.html",
+  "BuyTwo-1.dc.html",
+  "BuyTwo-2.dc.html",
+  "BuyTwo-A.dc.html",
+  "BuyTwo-B.dc.html",
+  "BuyTwo-C.dc.html",
+  "BuyThree-1.dc.html",
+  "BuyThree-2.dc.html",
+  "BuyThree-3.dc.html",
+  "BuyThree-4.dc.html",
+  "BuyThree-5.dc.html",
+  "BuyFour-2.dc.html",
+  "BuyFour-3.dc.html",
+  "BuyFour-4.dc.html",
+  "BuyFive-1.dc.html",
+  "BuyFive-2.dc.html",
+  "BuySix-1.dc.html",
+  "BuySix-2.dc.html",
+  "BuySeven-1.dc.html",
+  "BuySeven-2.dc.html",
+  "BuyThree-More-A.dc.html",
+  "BuyThree-More-B.dc.html",
+  "BuyThree-More-C.dc.html",
+  "BuyThree-More-B0.dc.html",
+  "BuyThree-More-C0.dc.html",
+  "BuyThree-More-A2.dc.html",
+  "Money-cost-A1.dc.html",
+  "Money-cost-A2.dc.html",
+  "Money-cost-B1.dc.html",
+  "Money-cost-B2.dc.html",
+  "Money-cost-C1.dc.html",
+  "Money-cost-C2.dc.html",
+  "Money-cost-B2-c1.dc.html",
+  "Money-cost-B2-c2.dc.html",
+  "Money-cost-B2-c3.dc.html",
+  "Sign-A1.dc.html",
+  "Sign-A2.dc.html",
+  "Sign-A3.dc.html",
+  "Sign-B1.dc.html",
+  "Sign-B2.dc.html",
+  "Sign-B3.dc.html",
+  "Sign-C1.dc.html",
+  "Sign-C2.dc.html",
+  "Sign-C3.dc.html",
+  "Price-A1.dc.html",
+  "Price-A2.dc.html",
+  "Price-A3.dc.html",
+  "Price-B1.dc.html",
+  "Price-B2.dc.html",
+  "Price-B3.dc.html",
+  "Price-C1.dc.html",
+  "Price-C2.dc.html",
+  "Price-C3.dc.html",
+  "RepairMoney-Today.dc.html",
+  "RepairMoney-A.dc.html",
+  "RepairMoney-B.dc.html",
+  "RepairMoney-C.dc.html",
+  "Card-Settings.dc.html",
+  "Card-A-Bill.dc.html",
+  "Card-B-Bill.dc.html",
+  "Card-Split.dc.html",
+  "Card-Handover.dc.html",
+  "Card-Print.dc.html",
+  "Toast-Today.dc.html",
+  "Toast-A.dc.html",
+  "Toast-B.dc.html",
+  "Toast-C.dc.html"
+ ],
+ "notes": {
+  "title": {
+   "x": 0,
+   "y": -300,
+   "text": "Buy phone form: every step",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "buttons": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "text": "Every button kept (from today's app):\nHeader: Close (X), step bar (each step can be tapped).\n1: Scan (IMEI card), Seller search + ? , Add \"…\" as a new customer (in the search list), ID details fold, ID type chips, ID number + ?, Read the card with the camera, ID front / ID back / Seller photo tiles, Change (seller), Start fresh, Next.\n2: Scan card, Brand/Model/RAM/Storage boxes + ?, + New and value chips, IMEI scan + ?, IMEI 2 + ?, Serial scan + ?, More details fold, Colour + chips, Back, Next.\n3: grade ? (the title ? merged into it, as you asked), A B C D, Battery %, every Works/Not working and No/Yes, Warranty date, Accessories + ?, Notes + ?, Back, Next.\n4: profit ?, Paid to seller/Paid now/Selling price/Purchase date/Supplier + ?, Cash/UPI, supplier chips, More fold, Other costs + ?, Repairs ?, Remove repair, Add a repair, Send to repair switch + ?, Back, Next.\n5: ? , 6 photo tiles, Retake photo, Remove, Back, Next.\n6: declaration ?, agreed switch, ID checked switch, ID tiles, Add another ID proof, Tap to sign, Sign full screen, Sign again, Back, Save, Save & print label, Save, print & buy another (shown as Buy another).\nAfter saving (a message bar): Open.",
+   "fill": "green",
+   "size": "s"
+  },
+  "how": {
+   "x": -540,
+   "y": 760,
+   "w": 460,
+   "text": "How to use: comment on any part you want changed, or tell me in the chat. Nothing here is hidden: folds are drawn open.",
+   "fill": "orange",
+   "size": "s"
+  },
+  "colourA": {
+   "x": 0,
+   "y": -300,
+   "text": "A · Today (forest and lime)",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "colours"
+  },
+  "colourB": {
+   "x": 1040,
+   "y": -300,
+   "text": "B · Black, green and white",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "colours"
+  },
+  "colourC": {
+   "x": 2080,
+   "y": -300,
+   "text": "C · Full black and green",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "colours"
+  },
+  "colourHow": {
+   "x": 0,
+   "y": 980,
+   "w": 520,
+   "page": "colours",
+   "fill": "green",
+   "size": "s",
+   "text": "Same screens, three colour sets. Only colours change: every layout and button stays as agreed. Bright green fills buttons and highlights; words stay black for reading in the shop. Pick A, B or C (or mix, e.g. B with C's green Next button)."
+  },
+  "colourD": {
+   "x": 3120,
+   "y": -300,
+   "text": "D · Exactly like the picture",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "colours"
+  },
+  "dockTitle": {
+   "x": 0,
+   "y": 1180,
+   "text": "D · Which bottom bar? (pick 1, 2 or 3)",
+   "kind": "title1",
+   "maxW": 1400,
+   "page": "colours"
+  },
+  "repairsTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Repairs in green and white (pick 1, 2 or 3)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "repairs"
+  },
+  "repairsHow": {
+   "x": 0,
+   "y": 930,
+   "w": 520,
+   "page": "repairs",
+   "fill": "green",
+   "size": "s",
+   "text": "Every job detail stays, and swiping a card still calls or opens WhatsApp.\n1: the same as Mobiles. The + adds a new repair.\n2: the status fills the card's corner, like the grade on Mobiles. The + adds a new repair.\n3: like 1, and also keeps the New repair button at the top.\nThe bar and the + slide away when you scroll, as on Mobiles."
+  },
+  "salesTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Sales in green and white (pick 1 or 2)",
+   "kind": "title1",
+   "maxW": 1000,
+   "page": "sales"
+  },
+  "salesHow": {
+   "x": 0,
+   "y": 930,
+   "w": 520,
+   "page": "sales",
+   "fill": "green",
+   "size": "s",
+   "text": "In both, the + adds a new sale, and the red line still opens Due Payments.\n1: today's cards in the new colours.\n2: Paid or the amount owed is a small tag under the total, like Paid on Repairs, so the total is not written twice. The owed line is white.\nThe bar and the + slide away when you scroll, as on Mobiles and Repairs."
+  },
+  "buyGreenTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Buy phone in green and white",
+   "kind": "title1",
+   "maxW": 3210,
+   "page": "buyGreen"
+  },
+  "buyGreenHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "buyGreen",
+   "fill": "green",
+   "size": "s",
+   "text": "The same six steps and every button you agreed on the first page. Only the colours change, to the green and white you picked.\nGreen: the main button, the Scan card, the profit card, chosen answers and switches.\nBlack: the words, the step bar and the ?, which is now drawn as a thin line in a thin round outline, with no fill."
+  },
+  "repairFormTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "New repair form in green and white",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "repairForm"
+  },
+  "repairFormHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "repairForm",
+   "fill": "green",
+   "size": "s",
+   "text": "Every button of today's form is kept.\n1: Close, step bar, Scan, customer search, brand and + New, model, IMEI scan, Next.\n2: lock types and + New, the code (Pattern shows Draw the pattern instead), what was left and + New, issue search, every issue and + New, notes, photos, Back, Next.\n3: estimate, advance with Cash / UPI / Card (shown once an advance is typed), costs, profit for the owner only, technician, both dates and times, quick dates, Back, Save & print, Save, Save & add another phone.\nMessages that only show sometimes stay too: Another phone for…, and Still under warranty."
+  },
+  "saleFormTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "New sale form in green and white",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "saleForm"
+  },
+  "saleFormHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "saleForm",
+   "fill": "green",
+   "size": "s",
+   "text": "Every button of today's form is kept.\n1: Close, step bar, Scan, customer search, Phone from stock, Product, Other item, change and remove on each line, Discount for, Discount on the whole bill, Next.\n2: Taken by, Paid by (slides sideways to the finance companies), amount paid, points, the IGST switch, the bill, Back, Keep as draft, Complete sale.\nBoxes that only show sometimes stay too: the split amounts, the finance number, the down payment and the wallet."
+  },
+  "cashTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "1 · Cash line on Mobiles (pick A, B or C)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "phoneTest"
+  },
+  "summaryTitle": {
+   "x": 0,
+   "y": 680,
+   "text": "2 · Summary on the Money step (pick A or B)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "phoneTest"
+  },
+  "pointsTitle": {
+   "x": 0,
+   "y": 1940,
+   "text": "3 · Seller's declaration (pick A or B)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "phoneTest"
+  },
+  "phoneTestHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "phoneTest",
+   "fill": "green",
+   "size": "s",
+   "text": "Amounts are examples.\n1: every figure can be read. In C the line slides sideways to show the rest.\n2: the Your profit card stays at the top of the step, as you said. It is not drawn here. Staff who cannot see costs will not see the summary.\n3: three points first. Nothing is removed: the button opens all of them."
+  },
+  "ckButton": {
+   "x": 0,
+   "y": -300,
+   "text": "1 · Where the button sits (pick A or B)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "checkup"
+  },
+  "ckCode": {
+   "x": 0,
+   "y": 780,
+   "text": "2 · The code screen",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "checkup"
+  },
+  "ckResult": {
+   "x": 0,
+   "y": 1940,
+   "text": "3 · The result (pick A or B)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "checkup"
+  },
+  "ckFill": {
+   "x": 0,
+   "y": 3460,
+   "text": "4 · Back in the app",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "checkup"
+  },
+  "ckHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "checkup",
+   "fill": "green",
+   "size": "s",
+   "text": "Names and numbers are examples.\nNo button of today's forms is removed: these boards only draw the part that changes.\nMeasured: the laptop read this value. It goes away if staff change it.\nA typed value is never replaced: the form shows what the laptop read and offers it.\nWhat the laptop could not read is never shown as passed.\nOn the hand-over page nothing is ticked by itself."
+  },
+  "ckMeanwhile": {
+   "x": 0,
+   "y": 4960,
+   "text": "5 · Fill the form while the laptop checks (pick A or B)",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "checkup"
+  },
+  "ckMeanwhileHow": {
+   "x": -540,
+   "y": 5260,
+   "w": 460,
+   "page": "checkup",
+   "fill": "green",
+   "size": "s",
+   "text": "Your idea: nobody waits.\nStart the check on step 1, then carry on with the seller, the money and the photos. Scan and Check are on steps 1 and 2.\nWhen the result comes, empty boxes fill by themselves. Anything staff typed is kept.\nIf a lock is found, the result opens at once on any step, so nobody pays the seller first."
+  },
+  "rsAsk": {
+   "x": 0,
+   "y": -300,
+   "text": "1 · The first question (pick A or B)",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "repairStart"
+  },
+  "rsWorks": {
+   "x": 0,
+   "y": 900,
+   "text": "2 · When it works",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "repairStart"
+  },
+  "rsDead": {
+   "x": 0,
+   "y": 2560,
+   "text": "3 · When it is dead, or the display does not work",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "repairStart"
+  },
+  "rsHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "repairStart",
+   "fill": "green",
+   "size": "s",
+   "text": "Names and numbers are examples. Every button of today's New repair form stays.\nWorks: the code shows at once. Type it on the laptop, or tap Skip. Nobody waits: customer, lock, issues and money are filled meanwhile.\nDisplay not working: the same screens as Dead, with Display broken ticked and its own words.\nThe IMEI, model, RAM and storage can be added on the job page when the phone turns on.\nSkip is always there. After Skip, the Scan card and typing work as today."
+  },
+  "r1Title": {
+   "x": 0,
+   "y": -300,
+   "text": "Take in a repair · screen 1 (picked: 2)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "repairOne"
+  },
+  "r1How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "repairOne",
+   "fill": "green",
+   "size": "s",
+   "text": "This is the screen when it first opens, before anything is tapped.\nThe green Scan card is gone from here, as you asked.\nAfter Works: the laptop code and the IMEI box with its scan icon show.\nAfter No display or Dead: no code and no IMEI.\nClose, draft saved, the three steps and Next stay as they are today."
+  },
+  "r2Title": {
+   "x": 0,
+   "y": -300,
+   "text": "After tapping Works · screen 2 (picked: 3)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "repairTwo"
+  },
+  "r2How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "repairTwo",
+   "fill": "green",
+   "size": "s",
+   "text": "Names and numbers are examples.\nThe code shows as soon as Works is tapped. Staff carry on with the form while the laptop reads the phone.\nSkip puts the code away. Brand, model and IMEI are then typed or scanned as today.\nThe laptop fills empty boxes only. What staff typed stays.\nOption 2: Change brings the three rows back.\nOption 3: Carry on with form closes the code; a small line keeps it on the form."
+  },
+  "r3Title": {
+   "x": 0,
+   "text": "While the laptop reads the phone",
+   "maxW": 860,
+   "kind": "title1",
+   "page": "repairThree",
+   "y": -300
+  },
+  "r3Pick": {
+   "x": 1100,
+   "text": "When it is done (picked: A)",
+   "maxW": 860,
+   "kind": "title1",
+   "page": "repairThree",
+   "y": -300
+  },
+  "r3How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "repairThree",
+   "fill": "green",
+   "size": "s",
+   "text": "Names and numbers are examples.\n1: Customer and phone are already done, so Carry on opens Lock and issues. If no customer was picked yet, it asks for that first. Show brings the big code back. Skip stops the check.\n2: The line follows staff onto every step, so nobody waits.\n3A: The line turns green. See opens the filled boxes, each marked Measured.\n3B: The details come up first, then staff tap Fill the form.\n4: After Skip, or if the laptop cannot read the phone, the empty boxes open to type or scan. Try again shows a new code.\nCustomer and Works stay as one small line. Change opens them again.\nIf only some details are read, those are filled and the rest open empty. Some Android phones do not give their IMEI."
+  },
+  "r3Fail": {
+   "x": 2200,
+   "y": -300,
+   "text": "If it does not work",
+   "kind": "title1",
+   "maxW": 500,
+   "page": "repairThree"
+  },
+  "r4a": {
+   "x": 0,
+   "y": -300,
+   "text": "Do other work",
+   "kind": "title1",
+   "maxW": 520,
+   "page": "repairFour"
+  },
+  "r4b": {
+   "x": 630,
+   "y": -300,
+   "text": "Where drafts wait (picked: B)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "repairFour"
+  },
+  "r4c": {
+   "x": 2200,
+   "y": -300,
+   "text": "When it is read",
+   "kind": "title1",
+   "maxW": 520,
+   "page": "repairFour"
+  },
+  "r4How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "repairFour",
+   "fill": "green",
+   "size": "s",
+   "text": "Names and numbers are examples.\n1: Keep as draft closes the form. The laptop goes on reading. Staff can start another repair, a sale or anything else.\n2: Each repair has its own draft. The laptop's details go into the right one by its code. Tap a draft to finish it. Swipe to delete it.\n3: When a phone is read, a message shows on any page. Open goes to that draft. It goes away by itself and the typed sale is kept.\nA draft has no job number and no job card until it is saved.\nDrafts stay on this phone only, as today."
+  },
+  "r5t": {
+   "x": 0,
+   "y": -300,
+   "text": "Lock and issues · screen 5 (picked: 2)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "repairFive"
+  },
+  "r5How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "repairFive",
+   "fill": "green",
+   "size": "s",
+   "text": "Names and numbers are examples.\nAll three have every field of today's form: lock, code, left with the device, issues, what the customer said, photos.\nThe code box shows only when there is a lock. Pattern is drawn, as today.\nThe laptop line at the top shows only while a check runs. After Skip it is not there.\n3: the big buttons are the six issues your shop uses most. The search box finds the rest.\nFor a Dead or No display phone this screen is a little different. That comes later."
+  },
+  "r6t": {
+   "x": 0,
+   "y": -300,
+   "text": "Money and dates · screen 6 (picked: 3)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "repairSix"
+  },
+  "r6s": {
+   "x": 1570,
+   "y": -300,
+   "text": "Saved too early",
+   "kind": "title1",
+   "maxW": 520,
+   "page": "repairSix"
+  },
+  "r6How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "repairSix",
+   "fill": "green",
+   "size": "s",
+   "text": "Names and numbers are examples.\nEvery box and all three save buttons of today's form are in all three.\nLeft to pay is the estimate less the advance. It is new, and only shown, not saved.\n3: the folded lines show what is inside. Tap one to open it.\nThe profit line shows only to people allowed to see it, as today.\nWarnings such as a missing IMEI still show above the buttons.\nSaved too early: shows only when the laptop has not given brand and model yet."
+  },
+  "r7a": {
+   "x": 0,
+   "y": -300,
+   "text": "Dead or No display · taking it in",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "repairSeven"
+  },
+  "r7b": {
+   "x": 2040,
+   "y": -300,
+   "text": "Later, when it turns on (picked: B)",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "repairSeven"
+  },
+  "r7How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "repairSeven",
+   "fill": "green",
+   "size": "s",
+   "text": "Names and numbers are examples.\nNo laptop code and no IMEI box here, because the phone cannot be read.\nAfter a pick, only that answer stays. Change brings the three rows back.\nModel can be Not sure.\nDead / no power, or Display broken, is ticked by itself. Staff can change it.\nFront and back photos are needed, so nobody argues later about scratches.\nMoney and dates is the same as screen 6.\nJob page: one small line only. Add opens the same choices, without Mark it Ready anyway. The line goes away when the details are filled.\nCheck with the laptop shows the same code screen as a new repair. What it reads goes into this job.\nIf it cannot be repaired: Returned, as today."
+  },
+  "b1Title": {
+   "x": 0,
+   "y": -300,
+   "text": "Buy phone · screen 1 (picked: 2)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "buyOne"
+  },
+  "b1How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "buyOne",
+   "fill": "green",
+   "size": "s",
+   "text": "This is the screen when it first opens, before anything is tapped.\nNew here: \"Does the phone work?\", the same question as Repair.\nAfter Works: the laptop code comes up, with Skip and Carry on with form.\nAfter No display or Dead: no code and no IMEI box.\nThe green Scan card is gone from this screen, like Repair. The scan icon stays in the IMEI box on the Phone step, for typing by hand after Skip.\nSeller search, ID details, the three photos, Close, the six steps and Next stay as they are today. ID details is drawn closed."
+  },
+  "b2Title": {
+   "x": 0,
+   "y": -300,
+   "text": "Buy phone · screen 2: after tapping Works",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "buyTwo"
+  },
+  "b2How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "buyTwo",
+   "fill": "green",
+   "size": "s",
+   "text": "Nothing to pick in this row: it is what you already chose for Repair.\nTap Works: the code comes up, with Skip and Carry on with form.\nCarry on: only the picked row stays, with Change. Staff fill in the seller while the laptop checks. The strip stays on all six steps.\nWhen the phone is read and has no lock, the strip turns green and the boxes fill in."
+  },
+  "b2Lock": {
+   "x": 0,
+   "y": 1030,
+   "text": "The laptop finds a lock (picked: A, then B)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "buyTwo"
+  },
+  "b2LockHow": {
+   "x": -540,
+   "y": 1250,
+   "w": 460,
+   "page": "buyTwo",
+   "fill": "orange",
+   "size": "s",
+   "text": "Names and numbers are examples.\nA lock is found: sheet A comes up, on any step.\nCarry on anyway, or closing the sheet: the red card B stays on top of every step until a new check finds no lock. See how opens sheet A again.\nCheck again: a new code, after the seller removes the account.\nDon’t buy this phone: closes the form and asks first, like the X today.\nCarry on anyway is for a phone bought for parts. The lock warns, it does not block saving."
+  },
+  "b3Title": {
+   "x": 0,
+   "y": -300,
+   "text": "Buy phone · screen 3: which phone (picked: 2)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "buyThree"
+  },
+  "b3How": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "buyThree",
+   "fill": "green",
+   "size": "s",
+   "text": "The laptop has read the phone and found no lock.\nMeasured: the laptop read this value. It goes away if staff change it.\n1: every box is shown, filled in. Staff can change any of them.\n2: one card. Edit opens the boxes of 1. Colour is the only thing left to pick, because the laptop does not read it.\n3: the same card, smaller, with the Condition step moved up under it: five steps, not six. The board shows the top; the other checks, warranty, accessories and notes follow below as today.\nAfter Skip: the empty boxes to type, as today, with the scan icon in IMEI."
+  },
+  "b3More": {
+   "x": 0,
+   "y": 1220,
+   "text": "The same step at other times (nothing to pick)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "buyThree"
+  },
+  "b3MoreHow": {
+   "x": -540,
+   "y": 1440,
+   "w": 460,
+   "page": "buyThree",
+   "fill": "green",
+   "size": "s",
+   "text": "Laptop still checking: no empty brand, model or IMEI boxes, as you decided for Repair. Staff can go on to the next step.\nNo display or Dead: no Scan card and no IMEI. Model, RAM and storage can be Not sure."
+  },
+  "b4Title": {
+   "x": 0,
+   "y": -300,
+   "text": "Buy phone · screen 4: condition (picked)",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "buyFour"
+  },
+  "b5Title": {
+   "x": 0,
+   "y": -300,
+   "text": "Buy phone · screen 5: money (picked: 1)",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "buyFive"
+  },
+  "b6Title": {
+   "x": 0,
+   "y": -300,
+   "text": "Buy phone · screen 6: photos (picked: 1)",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "buySix"
+  },
+  "b7Title": {
+   "x": 0,
+   "y": -300,
+   "text": "Buy phone · screen 7: sign (picked: 2)",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "buySeven"
+  },
+  "moreATitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Option A: no \"Add more details\" line",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "moreA"
+  },
+  "moreAHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "moreA",
+   "fill": "green",
+   "size": "s",
+   "text": "Step 2, typed by hand.\nThe colour box and one line of colours always show under the boxes. Nothing to open.\n1. The most used colours come first; the line slides sideways for the rest.\n2. With 100 colours, type 2-3 letters and the line shows only those. This is how the colour box works in the app today."
+  },
+  "moreBTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Option B (PICKED): one Colour line that opens",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "moreB"
+  },
+  "moreBHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "moreB",
+   "fill": "green",
+   "size": "s",
+   "text": "Step 2, typed by hand. Colour only.\n1. Instead of \"Add more details\", one line \"Colour\", showing the colour picked.\n2. Tap it: the colour box and the sliding colour line open under it."
+  },
+  "moreCTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Option C: Colour as a row, sheet to pick",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "moreC"
+  },
+  "moreCHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "moreC",
+   "fill": "green",
+   "size": "s",
+   "text": "Step 2, typed by hand. Colour only.\n1. Colour is one row with Change, like the rows on the laptop card.\n2. Change opens a sheet from the bottom: big colour dots, a find box for long lists, and New colour."
+  },
+  "moneyATitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Money costs A: list under the profit",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "moneyA"
+  },
+  "moneyAHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "moneyA",
+   "fill": "green",
+   "size": "s",
+   "text": "Step 4. Same things as today: repairs, other costs, Add a repair, Add a cost.\nThey sit right under the profit, open, in one card. The two Add buttons side by side.\n1. Nothing added.\n2. A repair and a cost added: the profit goes down."
+  },
+  "moneyBTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Money costs B (PICKED, Colour 1): inside the profit card",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "moneyB"
+  },
+  "moneyBHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "moneyB",
+   "fill": "green",
+   "size": "s",
+   "text": "Step 4. Same things as today.\nThe profit card shows the sum: selling price, minus paid, minus repairs, minus other costs = your profit. \"+ Add a repair\" and \"+ Add a cost\" sit on their lines.\n1. Nothing added.\n2. A repair and a cost added.\n\nColour 1, 2 and 3 (right): the same B screen in three colours. Pick one."
+  },
+  "moneyCTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Money costs C: two lines like Supplier",
+   "kind": "title1",
+   "maxW": 860,
+   "page": "moneyC"
+  },
+  "moneyCHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "moneyC",
+   "fill": "green",
+   "size": "s",
+   "text": "Step 4. Same things as today.\nRepairs and other costs are two closed lines, the same look as Purchase date and Supplier.\n1. Both closed.\n2. Repair cost opened: the repair and Add a repair."
+  },
+  "signATitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Sign A (PICKED): one box, tap it",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "signA"
+  },
+  "signAHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "signA",
+   "fill": "green",
+   "size": "s",
+   "text": "Step 6. The \"Sign full screen\" button goes; the box stays.\n1. Tap the box.\n2. The signing page opens, in the new look: Done at the bottom in green.\n3. Signed: the signature shows in the box, with Sign again.\n\nIn all three, \"Add another ID proof\" has no border (your 21 Dec note)."
+  },
+  "signBTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Sign B: one Sign button",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "signB"
+  },
+  "signBHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "signB",
+   "fill": "green",
+   "size": "s",
+   "text": "Step 6. The box goes; one button \"Sign\" stays.\n1. Tap Sign.\n2. The signing page opens, in the new look.\n3. Signed: the signature shows, with Sign again.\n\nIn all three, \"Add another ID proof\" has no border (your 21 Dec note)."
+  },
+  "signCTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Sign C: sign right in the box",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "signC"
+  },
+  "signCHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "signC",
+   "fill": "green",
+   "size": "s",
+   "text": "Step 6. The seller signs right in the box on the page, no new page. A small \"Bigger\" opens the signing page for more room.\nThis changes how signing works (today the box always opens a page), so it needs your OK.\n1. Sign in the box.\n2. Bigger: the signing page, new look.\n3. Signed.\n\nIn all three, \"Add another ID proof\" has no border (your 21 Dec note)."
+  },
+  "priceATitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Price A: a \"Needs price\" tab",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "priceA"
+  },
+  "priceAHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "priceA",
+   "fill": "green",
+   "size": "s",
+   "text": "New rule: staff buy the phone with only the buy price and \"paid now\". It waits, and can't go on a bill, until an admin sets the selling price.\n\nA: the Mobiles list gets a 4th tab \"Needs price\". The card says \"No price yet\" in amber. The phone page has an amber strip with \"Set selling price\".\n\nSame in all three:\n• Staff's Buy form has no selling price box; an admin sees it, optional.\n• Old phones with no price wait too.\n• 3. \"Set selling price\" sheet: shows cost and profit, Save price moves it to In stock."
+  },
+  "priceBTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Price B: \"Set price\" right on the card",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "priceB"
+  },
+  "priceBHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "priceB",
+   "fill": "green",
+   "size": "s",
+   "text": "B: no new tab. A \"Needs price\" chip under the tabs filters the list. The waiting card has a dashed amber edge and its own \"Set price\" button (admins only). On the phone page the price box itself asks.\n\nSame in all three:\n• Staff's Buy form has no selling price box; an admin sees it, optional.\n• Old phones with no price wait too.\n• 3. \"Set selling price\" sheet: shows cost and profit, Save price moves it to In stock."
+  },
+  "priceCTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Price C: a strip on top + steps",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "priceC"
+  },
+  "priceCHow": {
+   "x": -540,
+   "y": 0,
+   "w": 460,
+   "page": "priceC",
+   "fill": "green",
+   "size": "s",
+   "text": "C: an amber strip on top of the list: \"2 phones wait for a price · Show\". The card says \"Can't sell yet\". The phone page shows where the phone is: Bought, Repaired, Price, Sold.\n\nSame in all three:\n• Staff's Buy form has no selling price box; an admin sees it, optional.\n• Old phones with no price wait too.\n• 3. \"Set selling price\" sheet: shows cost and profit, Save price moves it to In stock."
+  }
+ },
+ "designSystems": []
+}

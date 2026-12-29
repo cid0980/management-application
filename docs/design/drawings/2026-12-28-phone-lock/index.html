@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phone lock on the second-hand phone form: before and after</title>
+<meta name="claude:search" content="A before and after design review page for a phone shop app. It shows phone-sized mockups of a purchase form step and a phone details page, with the new screen lock question and lock card outlined in yellow. Like a design review board or redline sheet.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef0f2);--mut:light-dark(#566159,#a9b0ab);--line:light-dark(#e6e8e6,#2a3036);--card:light-dark(#f6f7f6,#171c21);--new:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:8px 0 10px}
+h2{font-size:clamp(21px,3.4vw,27px);line-height:1.15;margin:40px 0 6px}
+p{max-width:70ch;margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+.pair{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px;align-items:flex-start}
+.side{flex:0 1 300px}
+.lab{font-weight:800;font-size:14px;margin-bottom:6px}
+.why{flex:1 1 260px}
+.why li{margin:5px 0}
+/* phone mockup in the app's own look */
+.ph{width:300px;max-width:100%;min-height:560px;border-radius:34px;border:8px solid #1b1d1c;background:#EFF2EC;color:#111713;font:14px/1.35 system-ui,sans-serif;position:relative;overflow:hidden;box-shadow:0 8px 24px #0002;padding-bottom:70px}
+.top{display:flex;align-items:center;gap:8px;padding:14px 14px 6px}
+.ttl{font-weight:700;font-size:17px;flex:1}
+.steps{display:flex;gap:4px;padding:0 14px 10px}
+.steps i{flex:1;height:4px;border-radius:4px;background:#D8DFD2}
+.steps i.on{background:#102418}
+.body{padding:0 14px}
+.h{font-weight:700;font-size:18px;margin:4px 0 10px}
+.panel{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.panel.new{outline:3px solid var(--new);outline-offset:2px}
+.st{font-weight:600;font-size:14px;margin-bottom:8px}
+.q{font-weight:600;font-size:14px;margin-bottom:8px}
+.grades{display:flex;gap:6px}
+.grades span{flex:1;text-align:center;border:1px solid #DDE3D8;border-radius:10px;padding:6px 0;font-weight:700;background:#fff}
+.grades span.on{background:#102418;color:#F4F7F2;border-color:#102418}
+.box{border:1px solid #DDE3D8;border-radius:10px;padding:9px 10px;color:#6E7A72;background:#fff}
+.box.filled{color:#111713;letter-spacing:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips span{border:1px solid #8A968D;border-radius:99px;padding:5px 12px;background:#fff}
+.chips span.on{background:#102418;color:#F4F7F2;border-color:#102418}
+.line{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E3E8DE;padding:9px 0}
+.line:first-of-type{border-top:0}
+.btn{border:1px solid #8A968D;border-radius:99px;padding:8px 12px;text-align:center;font-weight:600;flex:1;background:#fff}
+.row{display:flex;gap:10px;align-items:center}
+.dock{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 14px 14px;background:#EFF2EC}
+.dock .b{flex:1;text-align:center;border-radius:99px;padding:10px;font-weight:700}
+.dock .back{border:1px solid #8A968D;background:#fff}
+.dock .next{background:#102418;color:#F4F7F2}
+.fold{background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.fold b{font-weight:600}
+.fold .s{color:#566159}
+.fold.new{outline:3px solid var(--new);outline-offset:2px}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}
+.card.new{outline:3px solid var(--new);outline-offset:2px}
+.hero{height:110px;border-radius:14px;background:linear-gradient(135deg,#cfd8c8,#b8c4b0);margin-bottom:8px;display:flex;align-items:flex-end;padding:10px;font-weight:700}
+.key{display:inline-block;background:var(--new);color:#101418;border-radius:6px;padding:0 6px;font-size:13px;font-weight:700}
+svg.pat{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Phone lock on the second-hand phone form</h1>
+<p>You asked for a lock option when the shop buys a second-hand phone: None, PIN, Pattern or Password, with the code kept so staff can open the phone later. This page shows where it goes. Nothing is built yet.</p>
+<p class="mut">The <span class="key">yellow outline</span> marks what is new. Everything else stays as it is now.</p>
+
+<h2>1. Buy phone form, step 3 "What condition is it in?"</h2>
+<p>The lock goes in the condition step, above "Check the phone", because staff need to open the phone to check it. It uses the same pieces the repair form already has: the question "How is it locked?", one-tap choices, a Code box (number keyboard for PIN), and "Draw the pattern" which opens the same pattern page as repairs.</p>
+<div class="pair">
+  <div class="side">
+    <div class="lab">Before</div>
+    <div class="ph">
+      <div class="top"><span>✕</span><span class="ttl">Buy phone</span></div>
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="body">
+        <div class="h">What condition is it in?</div>
+        <div class="panel"><div class="grades"><span class="on">A</span><span>B</span><span>C</span><span>D</span></div></div>
+        <div class="panel"><div class="st">Battery health %</div><div class="box">e.g. 91</div></div>
+        <div class="panel"><div class="st">Check the phone</div>
+          <div class="line"><span>Screen</span><span>›</span></div>
+          <div class="line"><span>Camera</span><span>›</span></div>
+          <div class="line"><span>Physical</span><span>›</span></div>
+        </div>
+      </div>
+      <div class="dock"><span class="b back">Back</span><span class="b next">Next</span></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="lab">After, PIN picked</div>
+    <div class="ph">
+      <div class="top"><span>✕</span><span class="ttl">Buy phone</span></div>
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="body">
+        <div class="h">What condition is it in?</div>
+        <div class="panel"><div class="grades"><span class="on">A</span><span>B</span><span>C</span><span>D</span></div></div>
+        <div class="panel"><div class="st">Battery health %</div><div class="box">e.g. 91</div></div>
+        <div class="panel new"><div class="q">How is it locked?</div>
+          <div class="chips"><span>None</span><span class="on">PIN</span><span>Pattern</span><span>Password</span></div>
+          <div class="st">Code</div><div class="box filled">4821</div>
+        </div>
+        <div class="panel"><div class="st">Check the phone</div>
+          <div class="line"><span>Screen</span><span>›</span></div>
+          <div class="line"><span>Camera</span><span>›</span></div>
+        </div>
+      </div>
+      <div class="dock"><span class="b back">Back</span><span class="b next">Next</span></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="lab">After, Pattern picked</div>
+    <div class="ph">
+      <div class="top"><span>✕</span><span class="ttl">Buy phone</span></div>
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="body">
+        <div class="h">What condition is it in?</div>
+        <div class="panel"><div class="grades"><span class="on">A</span><span>B</span><span>C</span><span>D</span></div></div>
+        <div class="panel"><div class="st">Battery health %</div><div class="box">e.g. 91</div></div>
+        <div class="panel new"><div class="q">How is it locked?</div>
+          <div class="chips"><span>None</span><span>PIN</span><span class="on">Pattern</span><span>Password</span></div>
+          <div class="row">
+            <svg class="pat" width="80" height="80" viewBox="0 0 90 90">
+              <rect width="90" height="90" rx="10" fill="#E3E8DE"/>
+              <polyline points="15,15 45,15 75,15 45,45 15,75 45,75" fill="none" stroke="#102418" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <g fill="#102418"><circle cx="15" cy="15" r="6"/><circle cx="45" cy="15" r="6"/><circle cx="75" cy="15" r="6"/><circle cx="45" cy="45" r="6"/><circle cx="15" cy="75" r="6"/><circle cx="45" cy="75" r="6"/></g>
+              <g fill="#8A968D"><circle cx="15" cy="45" r="4"/><circle cx="75" cy="45" r="4"/><circle cx="75" cy="75" r="4"/></g>
+            </svg>
+            <span class="btn">Draw again</span>
+          </div>
+        </div>
+      </div>
+      <div class="dock"><span class="b back">Back</span><span class="b next">Next</span></div>
+    </div>
+  </div>
+</div>
+<ul class="why">
+  <li>The form opens on <b>None</b>, so a phone with no lock costs staff no extra tap.</li>
+  <li>Only the four choices you named. The repair form keeps its own longer list.</li>
+  <li>No code is needed to go on: if the seller won't tell it, staff leave the box empty and the phone page says "Not given", the same as repairs.</li>
+  <li>Editing a phone opens with its saved lock and code. Picking another lock clears the old code, the same as repairs.</li>
+</ul>
+
+<h2>2. Phone details page</h2>
+<p>A new folded row "Lock" sits under "Device". It shows the kind of lock. The code stays hidden as •••••• until someone taps Show, the same card the repair page uses. A pattern shows as the drawn dots.</p>
+<div class="pair">
+  <div class="side">
+    <div class="lab">Before</div>
+    <div class="ph" style="padding-bottom:12px">
+      <div class="top"><span>←</span><span class="ttl">Phone</span></div>
+      <div class="body">
+        <div class="hero">Samsung A52 · 6/128</div>
+        <div class="fold"><b>Money</b><span class="s">₹ 9,500</span></div>
+        <div class="fold"><b>Device</b><span class="s">IMEI 35281911…</span></div>
+        <div class="fold"><b>Condition</b><span class="s">No faults</span></div>
+        <div class="fold"><b>Seller</b><span class="s">Ravi K</span></div>
+        <div class="fold"><b>Photos</b><span class="s">4</span></div>
+        <div class="fold"><b>Declaration</b><span class="s">Signed</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="lab">After, Lock opened</div>
+    <div class="ph" style="padding-bottom:12px">
+      <div class="top"><span>←</span><span class="ttl">Phone</span></div>
+      <div class="body">
+        <div class="hero">Samsung A52 · 6/128</div>
+        <div class="fold"><b>Money</b><span class="s">₹ 9,500</span></div>
+        <div class="fold"><b>Device</b><span class="s">IMEI 35281911…</span></div>
+        <div class="fold new"><b>Lock</b><span class="s">PIN ▴</span></div>
+        <div class="card new"><div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div><div style="font-weight:600">🔒 Lock</div><div>PIN</div><div style="letter-spacing:2px;font-size:17px">••••••</div></div>
+          <span style="font-weight:600">👁 Show</span></div></div>
+        <div class="fold"><b>Condition</b><span class="s">No faults</span></div>
+        <div class="fold"><b>Seller</b><span class="s">Ravi K</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="why">
+  <li>Owner and staff both see it, behind the Show tap, because staff are the ones who open and test the phone. Tell me if you want it owner only.</li>
+  <li>A phone saved as None shows "Lock: No lock". Old phones saved before this show the same, nothing is rewritten.</li>
+</ul>
+
+<h2>3. What else it connects to</h2>
+<ul class="why">
+  <li><b>Send to repair:</b> when a stock phone goes to Repairs, the repair job gets its lock and code filled in, so the technician doesn't ask again.</li>
+  <li><b>Saved purchase drafts:</b> a half-done purchase keeps the lock you picked when it is opened again.</li>
+  <li><b>Not printed:</b> the code never goes on the sticker, the declaration or the bill. A sticker on a phone in the shelf is seen by customers.</li>
+  <li><b>Not in search:</b> the code is not searchable.</li>
+  <li><b>Offline:</b> it saves with the phone, the same as every other field, with or without internet.</li>
+  <li><b>No new words:</b> every word here already exists in English, Tamil and Hindi in the repair form.</li>
+  <li><b>Declaration:</b> the seller's declaration still says they removed every screen lock. I'm leaving it as it is, as you said earlier.</li>
+</ul>
+</div>
+</body>
+</html>

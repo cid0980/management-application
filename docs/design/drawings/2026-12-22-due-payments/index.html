@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Due Payments looks</title>
+<meta name="claude:search" content="Three looks for the Due Payments page of a phone shop app: A tidy cards, B black total on top, C like a bill. In B, a question mark opens the note and cards slide to call or message.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--g:#3cc418;--gi:#1f7a12;--ink:#111;--mut:#5f6461;--line:#e6e8e6;--red:#b91c1c;--wa:#128c4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+main{padding:36px max(16px,calc((100vw - 1200px)/2)) 56px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+main>p{margin:0 0 28px;max-width:62ch;color:#3f4a43}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px 28px;align-items:start}
+h2{font-size:21px;margin:0}h2+p{margin:2px 0 14px;color:#3f4a43;min-height:3em}
+.ph{border:1px solid #c9d1cb;border-radius:32px;overflow:hidden;max-width:390px;box-shadow:0 10px 28px #11181414;padding-bottom:20px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.hd{display:flex;align-items:center;gap:14px;padding:18px 16px 12px}.hd b{font-size:20px;flex:1}
+.se{margin:0 16px 14px;height:48px;border:1px solid var(--line);border-radius:24px;display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--mut);font-size:15px}
+.in{padding:0 16px}
+small{font-size:13px;color:var(--mut);display:block}
+.cd{border:1px solid var(--line);border-radius:18px;margin-top:14px;overflow:hidden}
+.pt{display:flex;gap:12px;align-items:center;padding:14px}
+.pt>div:nth-last-child(2),.pt>.n{flex:1}.n b{display:block;font-size:16px}
+.am{font-weight:700;font-size:18px;color:var(--red);white-space:nowrap}
+.av{width:42px;height:42px;border-radius:50%;background:#e9f9e4;color:var(--gi);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.gh{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mut);min-height:44px}
+.wa{width:44px;height:44px;display:grid;place-items:center;color:var(--wa);margin-right:-10px}
+.ln{display:flex;gap:10px;align-items:center;padding:9px 0;font-size:14.5px}.ln>span{flex:1}.ln b{font-weight:600}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px 14px}
+.b{height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;border:1px solid var(--line);white-space:nowrap}
+.b.g{background:var(--g);border-color:var(--g);color:#fff}
+.tag{display:inline-block;background:#fdeaea;color:var(--red);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600;margin-top:4px}
+/* A */
+.A .tot{font-size:17px;font-weight:600}
+.A .bx{background:#f2f3f2;border-radius:14px;margin:0 14px 10px;padding:2px 12px 6px}.A .bx .ln+.ln{border-top:1px solid #dfe2df}
+/* B */
+.nt{background:#111;color:#fff;border-radius:20px;padding:18px}.nt small{color:#c9cdc9}.nt strong{display:block;font-size:34px;line-height:1.2;letter-spacing:-.02em;margin:2px 0}
+.nt{position:relative}.nt summary{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;list-style:none;border-radius:50%}.nt summary::-webkit-details-marker{display:none}.nt summary:focus-visible{outline:2px solid #6fe34f}.nt details small{border-top:1px solid #333;margin-top:12px;padding-top:12px}
+.B .cd{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}.B .sl{background:#fff;position:relative}.un{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:#fff;font-weight:600;font-size:14px;opacity:0}.un span{display:flex;gap:8px;align-items:center}
+.grip{width:4px;height:26px;border-radius:2px;background:#d3d9d5;flex:none}.B .gh{min-height:38px}.B .b:not(.g){border-color:transparent;color:var(--gi)}
+.B .gp{padding:0 14px;border-top:1px solid var(--line)}.B .ln{border-top:1px solid var(--line);min-height:52px}.B .ln svg{color:var(--mut);width:18px}
+.B .ic{width:34px;height:34px;border-radius:10px;background:#e9f9e4;display:grid;place-items:center;flex:none}.B .ic svg{color:var(--gi)}
+/* C */
+.C .top{background:#e9f9e4;border-radius:18px;padding:14px 16px}.C .top b{font-size:18px}.C .top small{color:#3f4a43}
+.C .pt{background:#f2f3f2}.C .gp{padding:0 14px}
+.C .sum{display:flex;justify-content:space-between;align-items:center;margin:6px 14px 0;padding:12px 0 2px;border-top:2px dashed #cfd4cf;font-weight:600}
+.C .bt{grid-template-columns:1fr}.C .bt .b{height:48px}
+</style></head><body><main>
+<h1>Due Payments</h1>
+<p>Three looks for the same page. The same bills, repairs and actions are in all three. The names and amounts are made up.</p>
+<div class="row" id="r"></div></main>
+<script>
+const P={call:'<path d="M6 3l3 1 1 4-2 2a12 12 0 006 6l2-2 4 1 1 3c0 2-2 3-3 3C10 21 3 14 3 6c0-1 1-3 3-3z"/>',back:'<path d="M20 12H4m6-6l-6 6 6 6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.7 9.5a2.4 2.4 0 113.4 2.2c-.8.4-1.1.9-1.1 1.7M12 16.6v.1"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',chat:'<path d="M4 20l1.2-4A8 8 0 1112 20a8 8 0 01-4-1zM9 12v.1M12 12v.1M15 12v.1"/>',go:'<path d="M9 5l7 7-7 7"/>',bill:'<path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21zM9 8h6M9 12h6"/>',fix:'<path d="M14 6l4-3 3 3-3 4-2 0L7 19a2 2 0 01-3-3l9-9z"/>',rs:'<path d="M7 5h10M7 9h10M7 5h3a4 4 0 010 8H7l7 7"/>'};
+const i=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const W=[{n:'Anand M',p:'98765 01234',a:'5,300',d:12,m:'1 bill · oldest 12 days',b:[['INV-003','₹9,500 billed · ₹6,000 paid · Cash','₹3,500']],r:[['SO-20261218-002','Vivo Y20','₹1,800']]},{n:'Meena',p:'98765 05678',a:'2,200',d:3,m:'1 bill · oldest 3 days',b:[['INV-007','₹4,200 billed · ₹2,000 paid · UPI','₹2,200']],r:[]}];
+const ini=n=>n.split(' ').map(x=>x[0]).join('');
+const gh=t=>`<div class="gh">${t}<span class="wa" title="Remind on WhatsApp">${i('chat')}</span></div>`;
+const btn='<div class="bt">';
+const F={
+A:{t:'Look A',d:'Neat cards. Bills and repairs sit in soft grey boxes, and the two buttons are the same size.',top:'<div class="tot">₹7,500 owed by 2 customers</div><small>Financed sales are not here. The customer owes nothing, and what the finance company pays you is kept separately.</small>',
+ c:w=>`<div class="pt"><span class="av">${ini(w.n)}</span><div class="n"><b>${w.n}</b><small>${w.p}</small><small>${w.m}</small></div><span class="am">₹${w.a}</span></div>`+[['Bills',w.b],['Repairs',w.r]].filter(g=>g[1].length).map(g=>`<div class="bx">${gh(g[0])}${g[1].map(l=>`<div class="ln"><span>${l[0]}<small>${l[1]}</small></span><b>${l[2]}</b></div>`).join('')}</div>`).join('')+`${btn}<div class="b">Open the customer</div><div class="b g">${i('rs')}Collect</div></div>`},
+B:{t:'Look B',d:'The total in a black box; tap its ? for the note. Slide a card right to call, left to remind on WhatsApp. Try it: nothing is really sent.',top:`<div class="nt"><small>Owed by 2 customers</small><strong>₹7,500</strong><details><summary aria-label="What is not counted here">${i('help')}</summary><small>Financed sales are not here. The customer owes nothing, and what the finance company pays you is kept separately.</small></details></div>`,
+ c:w=>`<div class="un"><span>${i('call')}Call</span><span>WhatsApp${i('chat')}</span></div><div class="sl"><div class="pt"><div class="n"><b>${w.n}</b><small>${w.p} · ${w.m.split(' · ')[0]}</small><span class="tag">${w.m.split(' · ')[1]}</span></div><span class="am">₹${w.a}</span><span class="grip"></span></div>`+[['Bills',w.b,'bill'],['Repairs',w.r,'fix']].filter(g=>g[1].length).map(g=>`<div class="gp"><div class="gh">${g[0]}</div>${g[1].map(l=>`<div class="ln"><span class="ic" style="flex:none">${i(g[2])}</span><span>${l[0]}<small>${l[1]}</small></span><b>${l[2]}</b>${i('go')}</div>`).join('')}</div>`).join('')+`<div style="border-top:1px solid var(--line)">${btn}<div class="b">Open the customer</div><div class="b g">${i('rs')}Collect</div></div></div></div>`},
+C:{t:'Look C',d:'Each person looks like a small bill: the lines first, the total at the bottom, then a wide Collect.',top:'<div class="top"><b>₹7,500 owed by 2 customers</b><small>Financed sales are not here. The customer owes nothing, and what the finance company pays you is kept separately.</small></div>',
+ c:w=>`<div class="pt"><div class="n"><b>${w.n}</b><small>${w.p}</small><small>${w.m}</small></div></div>`+[['Bills',w.b],['Repairs',w.r]].filter(g=>g[1].length).map(g=>`<div class="gp">${gh(g[0])}${g[1].map(l=>`<div class="ln"><span>${l[0]}<small>${l[1]}</small></span><b>${l[2]}</b></div>`).join('')}</div>`).join('')+`<div class="sum">${w.n} owes<span class="am">₹${w.a}</span></div>${btn}<div class="b g">${i('rs')}Collect</div><div class="b">Open the customer</div></div>`}};
+document.getElementById('r').innerHTML=Object.entries(F).map(([k,f])=>`<div><h2>${f.t}</h2><p>${f.d}</p><div class="ph ${k}"><div class="hd">${i('back')}<b>Due Payments</b>${i('help')}</div><div class="se">${i('find')}Name or number</div><div class="in">${f.top}${W.map(w=>`<div class="cd">${f.c(w)}</div>`).join('')}</div></div></div>`).join('');
+for(const c of document.querySelectorAll('.B .cd')){
+ const sl=c.querySelector('.sl'),un=c.querySelector('.un');let x0=null;
+ c.addEventListener('pointerdown',e=>{x0=e.clientX;sl.style.transition='none'});
+ c.addEventListener('pointermove',e=>{if(x0===null)return;const d=Math.max(-140,Math.min(140,e.clientX-x0));if(Math.abs(d)>8)c.setPointerCapture(e.pointerId);sl.style.translate=d+'px';un.style.background=d>0?'#1f7a12':'#111';un.style.opacity=Math.min(1,Math.abs(d)/60)});
+ const end=()=>{x0=null;sl.style.transition='translate .3s cubic-bezier(.34,1.5,.6,1)';sl.style.translate='0px';un.style.opacity=0};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+}
+</script></body></html>

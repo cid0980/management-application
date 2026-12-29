@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1 · Dead: customer and phone</title>
+<script src="../../forest-lime/_runtime/react.js"></script><script src="../../forest-lime/_runtime/react-dom.js"></script><script src="../../forest-lime/_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.ph{width:390px;background:#FFFFFF;font-family:Inter,system-ui,sans-serif;color:#111111;border-radius:28px 28px 0 0;overflow:hidden;display:flex;flex-direction:column}
+.bd{padding:8px 16px 24px;display:flex;flex-direction:column;gap:14px}
+.lbl{font-size:13px;font-weight:600;margin:0 0 6px;display:block}
+.box{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 14px;background:#fff;border:1px solid #E6E8E6;border-radius:14px;font-size:15px;color:#5F6461}
+.box .t{flex:1}.box .v{flex:1;color:#111111}
+.q{width:24px;height:24px;border-radius:50%;background:none;color:#111111;font:700 13px Inter,sans-serif;display:grid;place-items:center;border:0;flex:none;margin:0 6px;padding:0}
+.ib{width:36px;height:36px;border:0;background:none;display:grid;place-items:center;padding:0;color:#111111}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:34px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #E6E8E6;font:500 14px Inter,sans-serif;color:#111111;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.on{background:#3CC418;color:#FFFFFF;border-color:#3CC418}
+.new{border-style:dashed;border-color:#8B908D;border-color:#8B908D;color:#5F6461;background:transparent}
+.card{background:#fff;border:1px solid #E6E8E6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.foot{border-top:1px solid #E6E8E6;background:#fff;padding:10px 16px 14px;display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.row{display:flex;gap:10px;align-items:center}
+.next{flex:1;height:56px;border-radius:999px;background:#3CC418;color:#FFFFFF;font:700 16px Inter,sans-serif;border:0;display:flex;align-items:center;justify-content:center;gap:6px}
+.back{width:56px;height:56px;border-radius:50%;background:#fff;border:1px solid #E6E8E6;display:grid;place-items:center;flex:none;color:#111111}
+.out{height:56px;border-radius:999px;background:#fff;border:1px solid #C4C8C5;font:600 15px Inter,sans-serif;color:#111111}
+h2{font-size:19px;margin:4px 0 0;font-weight:600;display:flex;align-items:center;gap:8px}
+.hint{font-size:12.5px;color:#5F6461;margin:0}
+.sw{width:44px;height:26px;border-radius:999px;background:#C9CDC9;position:relative;flex:none;border:0}
+.sw.on{background:#3CC418}.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}.sw.on i{left:21px;background:#FFFFFF}
+.v2{font-size:15px;font-weight:600}
+.mb{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#E9F9E4;color:#1F7A12;font-size:11.5px;font-weight:700;margin-left:6px}
+.f{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #E6E8E6}.g+.f{border-top:0}
+.f b{font-size:14px;font-weight:600;flex:1}.f span.x{font-size:14px;font-weight:600;text-align:right}
+.g{font-size:11px;font-weight:700;letter-spacing:.44px;color:#5F6461;margin:0}
+.ban{border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.ban strong{display:block;font-size:16px;margin-bottom:2px}.ban span{font-size:13.5px;line-height:1.4}
+</style>
+</helmet>
+<div class="ph" style="height:820px;position:relative">
+<div style="padding:10px 16px 10px">
+<div style="width:40px;height:4px;border-radius:2px;background:#E6E8E6;margin:0 auto 14px"></div>
+<div class="row" style="align-items:flex-start"><div style="flex:1"><div style="font-size:24px;font-weight:700;letter-spacing:-.3px">Take in a repair</div><div style="font-size:13.5px;color:#5F6461;margin-top:2px">Step 1 of 3 · draft saved</div></div>
+<button aria-label="Close" style="width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #E6E8E6;display:grid;place-items:center;color:#111111"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></button></div>
+<div style="display:flex;gap:6px;margin-top:14px"><div style="flex:1;display:flex;flex-direction:column;gap:6px;align-items:center"><div style="height:4px;width:100%;border-radius:2px;background:#111111"></div><span style="font-size:11px;font-weight:700;color:#111111">Customer and phone</span></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;align-items:center"><div style="height:4px;width:100%;border-radius:2px;background:#E6E8E6"></div><span style="font-size:11px;color:#5F6461">Lock and issues</span></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;align-items:center"><div style="height:4px;width:100%;border-radius:2px;background:#E6E8E6"></div><span style="font-size:11px;color:#5F6461">Money and dates</span></div></div>
+</div>
+<div class="bd"><h2 style="margin:0">Whose phone is it?</h2><div style="min-width:0"><span class="lbl">Customer <span style="color:#B91C1C">*</span></span><div class="box"><span style="color:#5F6461;display:grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><span class="v">Priya S · 98765 43210</span><button style="border:0;background:none;height:44px;padding:0 11px 0 8px;color:#1F7A12;font:700 14px Inter,sans-serif;flex:none">Change</button></div></div><div style="display:flex;align-items:center;gap:8px;margin-top:-8px;font-size:13.500px;color:#5F6461"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F6461" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 12a8 8 0 108-8 8 8 0 00-6.500 3.300M4 4v4h4"/><path d="M12 8v4l3 2"/></svg><span style="flex:1">Last repair: Galaxy A16, display · Oct</span><button style="border:0;background:none;padding:8px 0 8px 8px;color:#1F7A12;font:700 14px Inter,sans-serif;flex:none">See</button></div><h2 style="margin:0">Does the phone work?</h2><div style="display:flex;flex-direction:column;gap:10px"><button style="display:flex;align-items:center;gap:14px;text-align:left;min-height:68px;padding:10px 16px;border-radius:16px;border:2px solid #3CC418;background:#fff;color:#111;font-family:Inter,sans-serif"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 4v7"/><path d="M7.500 7a7 7 0 109 0"/></svg><span style="flex:1"><span style="display:block;font-size:16px;font-weight:700">Dead</span><span style="display:block;font-size:13px;color:#5F6461;margin-top:2px">Does not turn on</span></span><span style="color:#1F7A12;font:700 14px Inter,sans-serif">Change</span></button></div><div><span class="lbl">Brand <span style="color:#B91C1C">*</span></span><div class="box"><span class="v">Samsung</span><button class="q" aria-label="What is this?"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M9.700 9.700a2.400 2.400 0 114.100 1.700c-.8.8-1.800 1.100-1.800 2.300M12 16.800v.01"/></svg></button></div></div><div style="flex:1"><span class="lbl">Model <span style="color:#B91C1C">*</span></span><div class="box"><span class="t">Search or type a model</span></div><div style="height:8px"></div><div class="chips"><button class="chip on">Not sure</button><button class="chip">Galaxy A16</button><button class="chip">Galaxy A54</button></div></div></div><div class="foot"><div class="row"><button class="next">Next: Lock and issues<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

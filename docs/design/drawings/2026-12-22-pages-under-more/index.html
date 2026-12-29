@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>More pages, one look</title>
+<meta name="claude:search" content="Drawings of eleven pages of a phone shop app in one shared look: Expenses, Suppliers, Outside labour, Owed to sellers, Reports, Products, Labels, Customers, Enquiries, Tasks and Ratings. Each has a black box on top or tidy white cards, with a short note on what changes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--g:#3cc418;--gi:#1f7a12;--soft:#e9f9e4;--ink:#111;--mut:#5f6461;--line:#e6e8e6;--red:#b91c1c;--amb:#b45309}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:36px max(16px,calc((100vw - 1200px)/2))}
+section:nth-of-type(odd){background:#eef7ea}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}header p{margin:0 0 16px;max-width:62ch;color:#3f4a43}
+nav{display:flex;flex-wrap:wrap;gap:8px}nav a{color:var(--gi);font-weight:600;text-decoration:none;border:1px solid #cfe3c8;border-radius:22px;padding:10px 16px;min-height:44px}
+h2{font-size:28px;margin:0 0 20px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:36px 28px;align-items:start}
+h3{font-size:20px;margin:0}h3+p{margin:2px 0 14px;color:#3f4a43;font-size:15px;min-height:4.4em}
+.ph{background:#fff;border:1px solid #c9d1cb;border-radius:30px;overflow:hidden;max-width:390px;box-shadow:0 10px 28px #11181414;padding-bottom:18px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.hd{display:flex;align-items:center;gap:14px;padding:18px 16px 12px}.hd b{font-size:20px;flex:1}
+.se{margin:0 16px 12px;height:46px;border:1px solid var(--line);border-radius:23px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mut);font-size:15px}
+.se span{flex:1}.se i{width:38px;height:38px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;margin-right:-11px}
+.in{padding:0 16px}
+small{font-size:13px;color:var(--mut);display:block;font-weight:400}
+.nt{background:#111;color:#fff;border-radius:18px;padding:14px 16px;position:relative}.nt small{color:#c9cdc9}
+.nt strong{display:block;font-size:32px;line-height:1.2;letter-spacing:-.02em}.nt .q{position:absolute;top:12px;right:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*+*{border-left:1px solid #333;padding-left:14px}.two strong{font-size:25px}
+.cd{border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden;background:#fff}
+.tp{display:flex;gap:10px;align-items:center;padding:14px}.tp>div{flex:1}.tp b{font-size:16px}
+.am{font-weight:700;font-size:17px;white-space:nowrap}.red{color:var(--red)}.grn{color:var(--gi)}.amb{color:var(--amb)}
+.ln{display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);font-size:14.5px;min-height:54px}.ln>div{flex:1}.ln b{font-weight:600;white-space:nowrap}.cd>.ln:first-child{border:0}.ln>svg{width:17px;color:var(--mut)}
+.ic{flex:none!important;width:36px;height:36px;border-radius:10px;background:var(--soft);color:var(--gi);display:grid;place-items:center;font-weight:700;font-size:14px}.ic.r{border-radius:50%}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:11px;padding:2px 9px;font-size:12px;font-weight:600;background:#f0f1f0;color:#434946;white-space:nowrap}.tag svg{width:13px;height:13px}
+.tag.red{background:#fdeaea}.tag.grn{background:var(--soft)}.tag.amb{background:#fdf0dc}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.grip{width:4px;height:26px;border-radius:2px;background:#d3d9d5;flex:none}
+.st{display:grid;grid-template-columns:repeat(3,1fr);padding:0 14px 12px;font-weight:700;font-size:15px}
+.bt{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.b{flex:1;min-height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;color:var(--gi);text-align:center;padding:4px 10px}.b.g{background:var(--g);color:#fff}.b.o{border:1px solid var(--line);color:var(--ink)}
+.sm{flex:none;min-height:36px;padding:4px 14px;font-size:13px}
+.ch{display:flex;gap:6px;overflow:hidden;margin:0 0 12px;padding:4px;border:1px solid var(--line);border-radius:22px;font-size:13px;font-weight:600;white-space:nowrap}.ch span{padding:7px 12px;border-radius:17px;background:#f2f3f2;flex:none}.ch .on{background:var(--g);color:#fff}
+.dy{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin:16px 4px 0}
+.hh{padding:10px 14px 4px;font-size:13px;font-weight:600;color:var(--mut)}
+.bar{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.5}.bar i{flex:1;height:7px;border-radius:4px;background:#333;overflow:hidden}.bar u{display:block;height:100%;background:var(--g)}
+.plus{margin:14px 0 0 auto;width:52px;height:52px;border-radius:15px;background:var(--g);color:#fff;display:grid;place-items:center}
+.star{color:#c98a00;font-weight:700;white-space:nowrap}
+.who{position:relative;margin-right:-10px;color:var(--gi)}.who summary{list-style:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 8px 0 10px;border-radius:18px;background:var(--soft);font-size:13px;cursor:pointer}.who summary::-webkit-details-marker{display:none}.who svg{width:16px;height:16px}
+.who div{position:absolute;right:0;top:42px;z-index:2;width:160px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px #11181426;padding:6px}.who button{all:unset;display:block;box-sizing:border-box;width:100%;min-height:44px;padding:11px 12px;border-radius:10px;color:var(--ink);font-size:15px;cursor:pointer}.who button:hover,.who button:focus-visible{background:var(--soft)}
+.sw{position:relative;background:var(--soft)}.sw .tp{position:relative;background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--line)}.sw.r .tp{transform:translateX(128px)}.sw.l .tp{transform:translateX(-134px)}
+.un{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--gi);font-size:13px}.sw.l .un{justify-content:flex-end}
+</style></head><body>
+<header><h1>More pages, one look</h1><p>The same look as Due Payments, on eleven pages. No button or detail is removed; where one moves, the note above the picture says so. Names and amounts are made up.</p>
+<nav><a href="#money">Money</a><a href="#stock">Stock</a><a href="#people">People</a><a href="#work">Work</a></nav></header>
+<main id="m"></main>
+<script>
+{
+const P={back:'<path d="M20 12H4m6-6l-6 6 6 6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.7 9.5a2.4 2.4 0 113.4 2.2c-.8.4-1.1.9-1.1 1.7M12 16.6v.1"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',go:'<path d="M9 5l7 7-7 7"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>',tea:'<path d="M5 9h11v6a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h2a2 2 0 010 5h-2M8 3v3M12 3v3"/>',chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',car:'<path d="M4 16v-4l2-5h12l2 5v4zM7 16v2M17 16v2M4 12h16"/>',box:'<path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/>',fix:'<path d="M14 6l4-3 3 3-3 4-2 0L7 19a2 2 0 01-3-3l9-9z"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',call:'<path d="M6 3l3 1 1 4-2 2a12 12 0 006 6l2-2 4 1 1 3c0 2-2 3-3 3C10 21 3 14 3 6c0-1 1-3 3-3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',print:'<path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/>',open:'<path d="M13 5h6v6M19 5l-9 9M10 6H5v13h13v-5"/>',chat:'<path d="M4 20l1.2-4A8 8 0 1112 20a8 8 0 01-4-1z"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',dot:'<circle cx="12" cy="12" r="9"/>',rep:'<path d="M5 9h12l-3-3M19 15H7l3 3"/>',warn:'<path d="M12 4l9 16H3zM12 10v4M12 17v.1"/>',undo:'<path d="M9 7L4 12l5 5M4 12h10a5 5 0 010 10"/>',send:'<path d="M12 16V4m-5 5l5-5 5 5M5 14v6h14v-6"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',wal:'<path d="M4 7h15v12H4zM4 7l11-3v3M15 13h4"/>'};
+const i=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const se=(t,sc)=>`<div class="se">${i('find')}<span>${t}</span>${sc?`<i>${i('scan')}</i>`:''}</div>`;
+const whoBox=`<div class="se">${i('find')}<span>Search anything</span><details class="who"><summary>${i('user')}<b>Everyone</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary><div><button>Everyone</button><button>Mani</button><button>Suresh</button></div></details></div>`;
+const lb=(n,t,d)=>`<div class="tp">${ic(n,'r')}<div><b>${t}</b>${d}</div>${grip}</div>`;
+const sw=(side,k,t,row)=>`<div class="cd sw ${side}"><div class="un">${i(k)}<b>${t}</b></div>${row}</div>`;
+const nt=(a,b,c='',q=1)=>`<div class="nt">${q?`<span class="q">${i('help')}</span>`:''}<small>${a}</small><strong>${b}</strong>${c?`<small>${c}</small>`:''}</div>`;
+const ic=(n,r='')=>`<span class="ic ${r}">${P[n]?i(n):n}</span>`;
+const ln=(k,t,d,v,e=i('go'))=>`<div class="ln">${k?ic(k):''}<div>${t}<small>${d}</small></div>${v?`<b>${v}</b>`:''}${e}</div>`;
+const cd=(...x)=>`<div class="cd">${x.join('')}</div>`;
+const grip='<span class="grip"></span>',plus=`<div class="plus">${i('plus')}</div>`;
+const tp=(l,t,d,v,c='red',e='')=>`<div class="tp">${l}<div><b>${t}</b>${d}</div>${v?`<span class="am ${c}">${v}</span>`:''}${e}</div>`;
+const st=(...x)=>`<div class="st">${x.map(([a,b,c])=>`<div class="${c||''}"><small>${a}</small>${b}</div>`).join('')}</div>`;
+const ch=(...x)=>`<div class="ch">${x.map((t,n)=>`<span${n?'':' class="on"'}>${t}</span>`).join('')}</div>`;
+const tag=(t,c='',k)=>`<span class="tag ${c}">${k?i(k):''}${t}</span>`;
+const pg=(t,note,body,search)=>`<div><h3>${t}</h3><p>${note}</p><div class="ph"><div class="hd">${i('back')}<b>${t}</b>${i('help')}</div>${search||''}<div class="in">${body}</div></div></div>`;
+const task=(done,t,d,tags,who,due)=>cd(`<div class="tp"><span class="${done?'grn':''}">${i(done?'ok':'dot')}</span><div><b${done?' style="text-decoration:line-through;color:#7a807c"':''}>${t}</b>${d?`<small>${d}</small>`:''}<div class="tags">${tags}</div>${due||''}<small style="margin-top:6px">${who}</small></div></div>`,`<div class="bt">${done?`<div class="b o">${i('undo')}Undo</div>`:`<div class="b g">${i('ok')}Done</div>`}</div>`);
+const S=[
+['money','Money',[
+ pg('Expenses','Today and this month in the black box. Each day is one card, with an icon for each kind.',`<div class="nt two"><div><small>Today</small><strong>₹1,860</strong><small>₹60 in cash</small></div><div><small>This month</small><strong>₹16,980</strong></div></div><div class="dy"><span>Today</span><span>₹1,860</span></div>${cd(ln('chip','A54 display','Parts · UPI','₹1,800'),ln('tea','Tea & food','Cash · Mani','₹60'))}<div class="dy"><span>21/12/2026</span><span>₹120</span></div>${cd(ln('car','Auto to the market','Transport · Cash','₹120'))}${plus}`,se('Search anything')),
+ pg('Suppliers','What you owe in the black box. Tap the name for their page, or a line to open that purchase, as today.',nt('You owe suppliers · 1 to pay','₹7,000','',0)+cd(tp('','Ritchie Mobiles','<div class="tags">'+tag('Owed since 18/12/2026','red')+'</div>','','red',i('go')),st(['Bought','₹12,000'],['Paid','₹5,000'],['Owed','₹7,000','red']),ln('box','Tempered glass × 100 · RM-2041','18/12/2026 · ₹12,000','<span class="red">₹7,000</span>'))+plus,se('Search anything')),
+ pg('Outside labour','<b>New:</b> a search box. <b>Moved:</b> Call and WhatsApp are now a slide on the person’s part, like Due Payments.',nt('You owe for outside work · 1 to pay','₹1,400','',0)+`<div class="b o" style="margin-top:12px">${i('user')}Add an outside person</div>`+cd(tp('','Kumar','<small>98765 04321</small>','₹1,400','red',grip),st(['Agreed','₹2,000'],['Paid','₹600'],['Owed','₹1,400','red']),`<div class="ln"><div>Vivo Y20 · ₹900<small>SO-20261218-002 · 18/12/2026 · Anand</small></div><span class="b o sm">Pay ₹900</span></div>`,`<div class="ln"><div>Honor X9b · ₹500<small>SO-20261216-001 · 16/12/2026 · Meena</small></div><span class="b o sm">Pay ₹500</span></div>`,`<div class="ln"><div>Redmi 12 · ₹600<small>SO-20261210-004 · 10/12/2026 · Ravi</small></div><span class="grn" style="font-size:13px">Paid in full</span></div>`,`<div class="bt"><div class="b">Change their number</div><div class="b g">Pay all ₹1,400</div></div>`),se('Name or number')),
+ pg('Owed to sellers','<b>Moved:</b> the call button is now a slide on the seller’s part. The Pay seller button stays.',nt('Still to pay to 1 seller','₹3,000','',0)+cd(tp('','Ramesh K','<small>98765 43210</small>','₹3,000','red',grip),`<div class="ln">${ic('phone')}<div>Vivo V40 8/256<small>₹3,000 left of ₹15,000 · 20/12/2026</small></div><span class="b g sm">Pay seller</span></div>`),se('Name or number')),
+ pg('Reports','Takings change from the green box to black. The three small boxes stay. The cards further down (cash book, day by day and more) are not drawn; they keep their place and only get the same card style.',ch('This month','Today','Last 7 days','Last 30 days')+`<small>01/12/2026 – 31/12/2026 · 31 days</small><div style="display:flex;gap:8px;margin:8px 0 12px"><div class="b o">${i('send')}Share report</div><div class="b o">Export</div></div>`+nt('Takings','₹28,250','from 3 records')+`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[['fix','₹0','Service revenue'],['phone','₹5,000','Second-hand margin'],['time','₹3,500','Still owed','red']].map(([k,a,b,c])=>`<div class="cd" style="padding:10px">${ic(k)}<b class="${c||''}" style="display:block;margin-top:6px">${a}</b><small>${b}</small></div>`).join('')}</div>`+cd(tp(ic('box'),'Profit for this period','<small>Repairs, phones, products, less expenses</small>','₹4,320','grn')))]],
+['stock','Stock',[
+ pg('Products','The stock count in a black box. The number left is on each row. The supplier messages on “To order” stay (not drawn).',ch('All 24','To order 3','Out of stock 1')+`<div class="nt"><small>24 products · 310 units</small><div class="two"><div><small>Cost</small><strong>₹42,500</strong></div><div><small>Retail</small><strong>₹78,900</strong></div></div></div>`+cd(`<div class="tp">${ic('48','r')}<div><b>Spigen case A54</b><small>Cases · ₹450 · Label 26014</small><small>Reorder at 10</small></div>${tag('In stock','grn')}</div>`)+cd(`<div class="tp">${ic('4','r')}<div><b>Tempered glass M14</b><small>Screen guards · ₹150</small><small>Reorder at 10 · Suggested order 16</small></div>${tag('Low','amb')}</div>`)+cd(`<div class="tp">${ic('0','r')}<div><b>Type-C cable</b><small>Cables · ₹250</small><small>No reorder level set</small></div>${tag('Out of stock','red')}</div>`)+plus,se('Name, brand or SKU',1)),
+ pg('Labels','<b>Swipe:</b> slide a label right to print it again, left to open the record. The two icons on each row are gone. <b>Moved:</b> search goes to the top, and the long note goes behind the ?.',nt('Next label','26019')+cd(lb('018','26018 · Vivo V40 8/256','<small>Second-hand · ₹18,500 · reprinted 1×</small><small class="red">Sticker out of date: price</small>'))+sw('r','print','Print again',lb('017','26017 · Honor X9b','<small>Repair · ₹1,200</small>'))+sw('l','open','Open record',lb('014','26014 · Spigen case A54','<small>Product · ₹450</small>')),se('Label number or item'))]],
+['people','People',[
+ pg('Customers','A light change: same rows and same slide to call, now with the small grip so you can see that it slides.',cd(tp(ic('AM','r'),'Anand M','<small>99887 76655</small>','','',i('go')+grip))+cd(tp(ic('MR','r'),'Meena R','<small>98765 05678</small>','','',tag('₹120','grn','wal')+grip))+cd(tp(ic('user','r'),'98765 01234','<small>No name given</small>','','',i('go')+grip))+plus,se('Name or number'))]],
+['work','Work',[
+ pg('Enquiries','How many became business goes in the black box. Late call-backs are red. Slide to call, as today.',ch('All 9','Due today 1','Overdue 1','Won 3')+nt('3 of 5 closed became business','60%','4 open',0)+cd(`<div class="tp"><div><b>iPhone 13, 128 GB, any colour</b><small>Anand M · 99887 76655 · Mani</small><small class="red">Ring back 21/12/2026, 5:00 PM</small></div>${tag('Overdue','red')}${grip}</div>`)+cd(`<div class="tp"><div><b>Samsung M14 battery price</b><small>Meena R · 98765 05678</small><small>No follow-up set</small></div>${tag('Open','grn')}${grip}</div>`)+plus,se('Name, number or phone')),
+ pg('Tasks','One row of filters now. To see one person’s tasks, tap “Everyone” in the search box and pick a name.',ch('To do 4','Done 2','Daily 3','Weekly 1')+task(0,'Call the display supplier','Ask for ten A54 displays',tag('High','red')+tag('One time','','rep')+tag('Late','red','warn'),'Mani','<small class="red" style="margin-top:6px">Do it by 21/12/2026</small>')+task(1,'Clean the counter','',tag('Low')+tag('Daily','','rep'),'<span class="grn">Done by Suresh</span> · Suresh')+plus,whoBox),
+ pg('Ratings','The average and its bars go in the black box. <b>Moved:</b> the search box goes to the top, like every other page.',`<div class="nt two" style="grid-template-columns:2fr 3fr"><div><small>Average</small><strong>4.6 <span style="color:#ffd84d">★</span></strong><small>8 of 12 answered</small></div><div style="border:0">${[[5,6],[4,1],[3,1],[2,0],[1,0]].map(([a,b])=>`<div class="bar">${a}<i><u style="width:${b/8*100}%"></u></i>${b}</div>`).join('')}</div></div>`+cd(`<div class="hh">By technician<small>Tap a name to see only their ratings.</small></div>`,ln('user','Mani','6 of 8 answered','<span class="star">4.8 ★</span>',''),ln('user','Suresh','2 of 4 answered','<span class="star">4.0 ★</span>',''))+cd(ln('','Anand, Vivo Y20','Quick work, thank you<br>Technician: Mani','<span class="star">★★★★★</span>',''),ln('','Meena, Honor X9b','Waiting for the customer<br>Technician: Suresh','',i('time'))),se('Search anything'))]]];
+document.addEventListener('click',e=>{const b=e.target.closest('.who button');if(!b)return;const d=b.closest('.who');d.querySelector('summary b').textContent=b.textContent;d.open=false});
+document.getElementById('m').innerHTML=S.map(([k,t,p])=>`<section id="${k}"><h2>${t}</h2><div class="row">${p.join('')}</div></section>`).join('');
+}
+</script></body></html>
