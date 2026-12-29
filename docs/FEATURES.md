@@ -701,6 +701,8 @@ These follow the boards the owner picked on 17 December.
   says the code, or both amounts, with Edit. Cancel keeps what was there.
 - **Repair, Sales and Enquiry:** Add new customer and the customer's address
   open as a small form too. Once there is an address, its line shows it.
+- **Every phone number and IMEI box:** how much is typed (0/10, 0/15) is
+  beside the name and counts by itself, as in Buy phone.
 
 ### For testing only
 

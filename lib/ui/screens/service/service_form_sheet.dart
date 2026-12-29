@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+import '../../widgets/typed_count.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../data/last_payment_method.dart';
 import '../../widgets/plain_notes.dart';
@@ -2967,51 +2968,56 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         _aboutOver(
           label,
           about,
-          NextWhenFull(
-            digits: maxDigitsFor(key),
-            controller: _c[key]!,
-            child: TextField(
-              textInputAction: lines == 1
-                  ? TextInputAction.next
-                  : TextInputAction.newline,
-              key: Key('service-$key'),
-              controller: _c[key],
-              focusNode: focus,
-              keyboardType: keyboardFor(key) ?? keyboard,
-              textCapitalization: capitalizationFor(key),
-              maxLines: lines,
-              // The app-wide typing rule for this kind of box (input_rules.dart).
-              inputFormatters: inputRuleFor(key),
-              maxLength: maxDigitsFor(key),
-              // Money is written big, as in Buy phone (board A, owner
-              // 2026-12-22).
-              style: money
-                  ? Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800)
-                  : null,
-              decoration: InputDecoration(
-                label: FieldLabel(
-                  label,
-                  required: required,
-                  mark: _measured(key)
-                      ? MeasuredMark(narrow: key == 'ram' || key == 'storage')
-                      : null,
-                ),
-                floatingLabelBehavior: money
-                    ? FloatingLabelBehavior.always
+          CountAbove(
+            box: _c[key]!,
+            most: maxDigitsFor(key),
+            child: NextWhenFull(
+              digits: maxDigitsFor(key),
+              controller: _c[key]!,
+              child: TextField(
+                textInputAction: lines == 1
+                    ? TextInputAction.next
+                    : TextInputAction.newline,
+                key: Key('service-$key'),
+                controller: _c[key],
+                focusNode: focus,
+                keyboardType: keyboardFor(key) ?? keyboard,
+                textCapitalization: capitalizationFor(key),
+                maxLines: lines,
+                // The app-wide typing rule for this kind of box (input_rules.dart).
+                inputFormatters: inputRuleFor(key),
+                maxLength: maxDigitsFor(key),
+                buildCounter: noCounter,
+                // Money is written big, as in Buy phone (board A, owner
+                // 2026-12-22).
+                style: money
+                    ? Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800)
                     : null,
-                // The ₹ in front says "money" before the name is read.
-                prefixText: money ? '₹ ' : null,
-                // A search over the chips under it (the boards, 2026-12-08).
-                hintText: search,
-                prefixIcon: boxIcon(
-                  search == null
-                      ? null
-                      : const Icon(SolarIconsOutline.magnifier, size: 20),
+                decoration: InputDecoration(
+                  label: FieldLabel(
+                    label,
+                    required: required,
+                    mark: _measured(key)
+                        ? MeasuredMark(narrow: key == 'ram' || key == 'storage')
+                        : null,
+                  ),
+                  floatingLabelBehavior: money
+                      ? FloatingLabelBehavior.always
+                      : null,
+                  // The ₹ in front says "money" before the name is read.
+                  prefixText: money ? '₹ ' : null,
+                  // A search over the chips under it (the boards, 2026-12-08).
+                  hintText: search,
+                  prefixIcon: boxIcon(
+                    search == null
+                        ? null
+                        : const Icon(SolarIconsOutline.magnifier, size: 20),
+                  ),
+                  errorText: errors[key],
+                  helperText: help,
+                  suffixIcon: boxIcon(suffix),
                 ),
-                errorText: errors[key],
-                helperText: help,
-                suffixIcon: boxIcon(suffix),
               ),
             ),
           ),

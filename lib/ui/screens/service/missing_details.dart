@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/typed_count.dart';
+
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -310,19 +313,24 @@ class _FillSheetState extends State<_FillSheet> {
             const SizedBox(height: 10),
           ],
           if (_missing.contains(MissingDetail.imei)) ...[
-            TextField(
-              key: const Key('fill-imei'),
-              controller: _imei,
-              keyboardType: TextInputType.number,
-              inputFormatters: inputRuleFor('imei'),
-              maxLength: maxDigitsFor('imei'),
-              decoration: InputDecoration(
-                labelText: 'IMEI',
-                helperText: l10n.imeiOffPhoneHint,
-                errorText: _errors['imei'],
-                suffixIcon: ImeiScanButton(
-                  hint: l10n.imeiScanPointPhone,
-                  onScanned: (first, _) => _imei.text = first,
+            CountAbove(
+              box: _imei,
+              most: maxDigitsFor('imei'),
+              child: TextField(
+                key: const Key('fill-imei'),
+                controller: _imei,
+                keyboardType: TextInputType.number,
+                inputFormatters: inputRuleFor('imei'),
+                maxLength: maxDigitsFor('imei'),
+                buildCounter: noCounter,
+                decoration: InputDecoration(
+                  labelText: 'IMEI',
+                  helperText: l10n.imeiOffPhoneHint,
+                  errorText: _errors['imei'],
+                  suffixIcon: ImeiScanButton(
+                    hint: l10n.imeiScanPointPhone,
+                    onScanned: (first, _) => _imei.text = first,
+                  ),
                 ),
               ),
             ),

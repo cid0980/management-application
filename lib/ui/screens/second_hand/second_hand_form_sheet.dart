@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+import '../../widgets/typed_count.dart';
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/pay_row.dart' show kSplitWay;
@@ -5113,7 +5114,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             body: help,
             count: maxDigitsFor(key) == null
                 ? null
-                : _TypedCount(_c[key]!, maxDigitsFor(key)!),
+                : TypedCount(_c[key]!, maxDigitsFor(key)!),
             child: NextWhenFull(
               digits: maxDigitsFor(key),
               controller: _c[key]!,
@@ -5132,12 +5133,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                 inputFormatters: inputRuleFor(key),
                 maxLength: maxDigitsFor(key),
                 // The count is beside the name, not under the box.
-                buildCounter: (
-                  _, {
-                  required currentLength,
-                  required isFocused,
-                  required maxLength,
-                }) => null,
+                buildCounter: noCounter,
                 // Money is the number people check twice, so it is written big.
                 style: money
                     ? Theme.of(context).textTheme.headlineSmall
@@ -5553,7 +5549,7 @@ class _SellerMoreSheetState extends State<_SellerMoreSheet> {
             child: HelpAbove(
               title: l10n.fieldAltPhone,
               body: l10n.helpAltPhone,
-              count: _TypedCount(_number, kPhoneDigits),
+              count: TypedCount(_number, kPhoneDigits),
               child: TextField(
                 key: const Key('purchase-sellerAltPhone'),
                 controller: _number,
@@ -5561,12 +5557,7 @@ class _SellerMoreSheetState extends State<_SellerMoreSheet> {
                 keyboardType: TextInputType.phone,
                 inputFormatters: phoneInput(),
                 maxLength: kPhoneDigits,
-                buildCounter: (
-                  _, {
-                  required currentLength,
-                  required isFocused,
-                  required maxLength,
-                }) => null,
+                buildCounter: noCounter,
                 onChanged: (_) {
                   if (_wrong != null) setState(() => _wrong = null);
                 },
@@ -5775,20 +5766,29 @@ class _NewCustomerSheetState extends State<_NewCustomerSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            NextWhenFull(
-              digits: kPhoneDigits,
-              controller: _phone,
-              child: TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('new-customer-phone'),
+            CountAbove(
+              box: _phone,
+              most: kPhoneDigits,
+              lift: true,
+              child: NextWhenFull(
+                digits: kPhoneDigits,
                 controller: _phone,
-                autofocus: widget.phone.isEmpty,
-                keyboardType: TextInputType.phone,
-                inputFormatters: phoneInput(),
-                maxLength: kPhoneDigits,
-                decoration: InputDecoration(
-                  label: FieldLabel(context.l10n.fieldSellerPhone, lift: true),
-                  errorText: _errors['phone'],
+                child: TextField(
+                  textInputAction: TextInputAction.next,
+                  key: const Key('new-customer-phone'),
+                  controller: _phone,
+                  autofocus: widget.phone.isEmpty,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: phoneInput(),
+                  maxLength: kPhoneDigits,
+                  buildCounter: noCounter,
+                  decoration: InputDecoration(
+                    label: FieldLabel(
+                      context.l10n.fieldSellerPhone,
+                      lift: true,
+                    ),
+                    errorText: _errors['phone'],
+                  ),
                 ),
               ),
             ),
@@ -7734,24 +7734,6 @@ class _PartLine extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 18, bottom: 14),
     child: Divider(height: 1, thickness: 1, color: context.look.line),
-  );
-}
-
-/// The white card the step's must-have fields sit on.
-/// "4/15" beside a box's name.
-class _TypedCount extends StatelessWidget {
-  const _TypedCount(this.box, this.most);
-
-  final TextEditingController box;
-  final int most;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: box,
-    builder: (context, _) => Text(
-      '${box.text.length}/$most',
-      style: TextStyle(fontSize: 12.5, color: context.look.inkMuted),
-    ),
   );
 }
 

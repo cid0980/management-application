@@ -1,4 +1,5 @@
 import '../../widgets/shop_sound.dart';
+import '../../widgets/typed_count.dart';
 import '../../widgets/busy_button.dart';
 import '../../../data/firestore_errors.dart';
 
@@ -814,9 +815,7 @@ class _DiscountsSection extends StatelessWidget {
     });
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
-          result.ok ? l10n.saved : ruleTextIn(lang, result.error!),
-        ),
+        content: Text(result.ok ? l10n.saved : ruleTextIn(lang, result.error!)),
       ),
     );
   }
@@ -2014,23 +2013,28 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
       int lines = 1,
     }) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: NextWhenFull(
-        digits: maxDigitsFor(key),
-        controller: c,
-        child: TextField(
-          textInputAction: lines == 1
-              ? TextInputAction.next
-              : TextInputAction.newline,
-          key: Key('shop-$key'),
+      child: CountAbove(
+        box: c,
+        most: maxDigitsFor(key),
+        child: NextWhenFull(
+          digits: maxDigitsFor(key),
           controller: c,
-          keyboardType: keyboardFor(key) ?? keyboard,
-          textCapitalization: capitalizationFor(key),
-          maxLines: lines,
-          inputFormatters: inputRuleFor(key),
-          maxLength: maxDigitsFor(key),
-          decoration: InputDecoration(
-            labelText: label,
-            errorText: _errors[key],
+          child: TextField(
+            textInputAction: lines == 1
+                ? TextInputAction.next
+                : TextInputAction.newline,
+            key: Key('shop-$key'),
+            controller: c,
+            keyboardType: keyboardFor(key) ?? keyboard,
+            textCapitalization: capitalizationFor(key),
+            maxLines: lines,
+            inputFormatters: inputRuleFor(key),
+            maxLength: maxDigitsFor(key),
+            buildCounter: noCounter,
+            decoration: InputDecoration(
+              labelText: label,
+              errorText: _errors[key],
+            ),
           ),
         ),
       ),

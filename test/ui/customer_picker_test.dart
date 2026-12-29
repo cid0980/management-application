@@ -109,7 +109,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('x-add-customer')));
     await tester.pumpAndSettle();
+    // How many digits are typed is beside the name, and counts by itself
+    // (owner, 2026-12-29).
+    expect(find.text('0/10'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('x-new-phone')), '9988776655');
+    await tester.pump();
+    expect(find.text('10/10'), findsOneWidget);
     await tester.tap(find.byKey(const Key('x-new-save')));
     await tester.pumpAndSettle();
     expect(customers.customers.single.phone, '9988776655');

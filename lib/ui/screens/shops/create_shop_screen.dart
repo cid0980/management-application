@@ -1,5 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/typed_count.dart';
+
 import '../../widgets/plain_notes.dart';
 import '../../widgets/busy_button.dart';
 import '../../widgets/address_fields.dart';
@@ -176,21 +178,26 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 }),
               ),
               const SizedBox(height: 12),
-              NextWhenFull(
-                digits: kPhoneDigits,
-                controller: _phone,
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  key: const Key('shop-phone'),
+              CountAbove(
+                box: _phone,
+                most: kPhoneDigits,
+                child: NextWhenFull(
+                  digits: kPhoneDigits,
                   controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: phoneInput(),
-                  maxLength: kPhoneDigits,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.shopPhone,
-                    errorText: _fieldErrors['phone'],
+                  child: TextField(
+                    textInputAction: TextInputAction.next,
+                    key: const Key('shop-phone'),
+                    controller: _phone,
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: phoneInput(),
+                    maxLength: kPhoneDigits,
+                    buildCounter: noCounter,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shopPhone,
+                      errorText: _fieldErrors['phone'],
+                    ),
+                    onChanged: (_) => setState(() {}),
                   ),
-                  onChanged: (_) => setState(() {}),
                 ),
               ),
               const SizedBox(height: 12),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'typed_count.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../data/settings_repository.dart';
@@ -107,9 +110,8 @@ class _ContactSheetState extends State<_ContactSheet> {
       });
       return;
     }
-    Navigator.of(
-      context,
-    ).pop((name: name, phone: phone, note: _note.text.trim()));
+    Navigator.of(context)
+        .pop((name: name, phone: phone, note: _note.text.trim()));
   }
 
   @override
@@ -156,20 +158,26 @@ class _ContactSheetState extends State<_ContactSheet> {
             Text(l10n.contactNameFixed, style: theme.textTheme.bodySmall),
           ],
           const SizedBox(height: 12),
-          TextField(
-            key: const Key('contact-phone'),
-            controller: _phone,
-            autofocus: !_adding,
-            keyboardType: TextInputType.phone,
-            inputFormatters: phoneInput(),
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l10n.contactPhoneOptional,
-              errorText: _phoneError,
+          CountAbove(
+            box: _phone,
+            most: kPhoneDigits,
+            child: TextField(
+              key: const Key('contact-phone'),
+              controller: _phone,
+              autofocus: !_adding,
+              keyboardType: TextInputType.phone,
+              inputFormatters: phoneInput(),
+              maxLength: kPhoneDigits,
+              buildCounter: noCounter,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.contactPhoneOptional,
+                errorText: _phoneError,
+              ),
+              onChanged: (_) {
+                if (_phoneError != null) setState(() => _phoneError = null);
+              },
             ),
-            onChanged: (_) {
-              if (_phoneError != null) setState(() => _phoneError = null);
-            },
           ),
           const SizedBox(height: 12),
           TextField(
@@ -248,9 +256,10 @@ Future<String?> _addOrEdit(
 
     // A name not on the list yet joins it (an edit of someone who is only
     // on old bills puts them on the list too).
-    if (!s.list(list).values.any(
-      (n) => normalizeOption(n) == normalizeOption(picked.name),
-    )) {
+    if (!s
+        .list(list)
+        .values
+        .any((n) => normalizeOption(n) == normalizeOption(picked.name))) {
       await write(
         supplier
             ? settings.addOption(OptionKind.suppliers, picked.name)

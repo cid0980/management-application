@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'typed_count.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../data/settings_repository.dart';
@@ -112,19 +115,25 @@ class _NumberSheetState extends State<_NumberSheet> {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(widget.title ?? l10n.messageSupplierName(widget.supplier)),
-      content: TextField(
-        key: const Key('supplier-number'),
-        controller: _c,
-        autofocus: true,
-        keyboardType: TextInputType.phone,
-        inputFormatters: phoneInput(),
-        decoration: InputDecoration(
-          labelText: l10n.supplierPhoneLabel,
-          helperText: l10n.supplierPhoneHelp,
-          errorText: _error,
+      content: CountAbove(
+        box: _c,
+        most: kPhoneDigits,
+        child: TextField(
+          key: const Key('supplier-number'),
+          controller: _c,
+          autofocus: true,
+          keyboardType: TextInputType.phone,
+          inputFormatters: phoneInput(),
+          maxLength: kPhoneDigits,
+          buildCounter: noCounter,
+          decoration: InputDecoration(
+            labelText: l10n.supplierPhoneLabel,
+            helperText: l10n.supplierPhoneHelp,
+            errorText: _error,
+          ),
+          onChanged: (_) => setState(() => _error = null),
+          onSubmitted: (_) => _done(),
         ),
-        onChanged: (_) => setState(() => _error = null),
-        onSubmitted: (_) => _done(),
       ),
       actions: [
         FilledButton(

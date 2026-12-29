@@ -1,5 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/typed_count.dart';
+
 import '../../../l10n/value_labels.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/discard_guard.dart';
@@ -702,25 +704,30 @@ class _EnquiryFormState extends State<EnquiryForm>
     container: true,
     child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: NextWhenFull(
-        digits: maxDigitsFor(key),
-        controller: _c[key]!,
-        child: TextField(
-          textInputAction: lines == 1
-              ? TextInputAction.next
-              : TextInputAction.newline,
-          key: Key('enquiry-$key'),
-          controller: _c[key],
-          keyboardType: keyboardFor(key) ?? keyboard,
-          textCapitalization: capitalizationFor(key),
-          maxLines: lines,
-          // The app-wide typing rule for this kind of box (input_rules.dart).
-          inputFormatters: inputRuleFor(key),
-          maxLength: maxDigitsFor(key),
-          decoration: InputDecoration(
-            label: FieldLabel(label, required: required),
-            errorText: errors[key],
-            helperText: help,
+      child: CountAbove(
+        box: _c[key]!,
+        most: maxDigitsFor(key),
+        child: NextWhenFull(
+          digits: maxDigitsFor(key),
+          controller: _c[key]!,
+          child: TextField(
+            textInputAction: lines == 1
+                ? TextInputAction.next
+                : TextInputAction.newline,
+            key: Key('enquiry-$key'),
+            controller: _c[key],
+            keyboardType: keyboardFor(key) ?? keyboard,
+            textCapitalization: capitalizationFor(key),
+            maxLines: lines,
+            // The app-wide typing rule for this kind of box (input_rules.dart).
+            inputFormatters: inputRuleFor(key),
+            maxLength: maxDigitsFor(key),
+            buildCounter: noCounter,
+            decoration: InputDecoration(
+              label: FieldLabel(label, required: required),
+              errorText: errors[key],
+              helperText: help,
+            ),
           ),
         ),
       ),

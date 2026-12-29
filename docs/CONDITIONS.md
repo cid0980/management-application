@@ -74,6 +74,8 @@ condition changes an old one, change the old one too.
   what is in it, with Edit. Buy phone and Repair have it, and the customer
   box of every form. Left: Sales (Split, down payment) and the ID card details
   on the Customer form.
+- **A phone number and an IMEI count as they are typed** (owner, 29 December):
+  0/10 and 0/15 beside the box's name, on every form (`typed_count.dart`).
 - **How it was paid is square tiles, not round buttons**, with nothing picked
   at the start (owner, 29 December). How much was paid now is one box under the
   price, with "All" inside it, not a choice of all or part.

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'typed_count.dart';
+
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
@@ -518,18 +520,23 @@ class _CustomerPickerState extends State<CustomerPicker> {
           decoration: InputDecoration(labelText: l10n.name),
         ),
         const SizedBox(height: 10),
-        NextWhenFull(
-          digits: kPhoneDigits,
-          controller: widget.phoneController,
-          child: TextField(
-            key: Key('$k-customerPhone'),
+        CountAbove(
+          box: widget.phoneController,
+          most: kPhoneDigits,
+          child: NextWhenFull(
+            digits: kPhoneDigits,
             controller: widget.phoneController,
-            keyboardType: TextInputType.phone,
-            inputFormatters: phoneInput(),
-            maxLength: kPhoneDigits,
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.phoneNumber, required: widget.required),
-              errorText: widget.errorText,
+            child: TextField(
+              key: Key('$k-customerPhone'),
+              controller: widget.phoneController,
+              keyboardType: TextInputType.phone,
+              inputFormatters: phoneInput(),
+              maxLength: kPhoneDigits,
+              buildCounter: noCounter,
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.phoneNumber, required: widget.required),
+                errorText: widget.errorText,
+              ),
             ),
           ),
         ),
@@ -670,20 +677,26 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
               ),
             ),
             const SizedBox(height: 20),
-            NextWhenFull(
-              digits: kPhoneDigits,
-              controller: _phone,
-              child: TextField(
-                key: Key('$k-new-phone'),
+            CountAbove(
+              box: _phone,
+              most: kPhoneDigits,
+              lift: true,
+              child: NextWhenFull(
+                digits: kPhoneDigits,
                 controller: _phone,
-                autofocus: widget.phone.isEmpty,
-                textInputAction: TextInputAction.next,
-                keyboardType: TextInputType.phone,
-                inputFormatters: phoneInput(),
-                maxLength: kPhoneDigits,
-                decoration: InputDecoration(
-                  label: FieldLabel(l10n.phoneNumber, lift: true),
-                  errorText: _errors['phone'],
+                child: TextField(
+                  key: Key('$k-new-phone'),
+                  controller: _phone,
+                  autofocus: widget.phone.isEmpty,
+                  textInputAction: TextInputAction.next,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: phoneInput(),
+                  maxLength: kPhoneDigits,
+                  buildCounter: noCounter,
+                  decoration: InputDecoration(
+                    label: FieldLabel(l10n.phoneNumber, lift: true),
+                    errorText: _errors['phone'],
+                  ),
                 ),
               ),
             ),
