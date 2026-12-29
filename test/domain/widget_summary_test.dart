@@ -62,6 +62,27 @@ void main() {
     expect(t['w_v_other'], '₹300');
   });
 
+  test("owed is Home's Due payments figure: bills and repairs (R-125)", () {
+    final w = summarizeForWidget(
+      sales: [bill('d', 700, 'Cash', paid: 200)],
+      orders: [
+        // Handed back with 1,200 left to pay.
+        ServiceOrder(
+          id: 'r2',
+          customerId: 'c-ravi',
+          customerPhone: '9876543210',
+          status: 'Completed',
+          finalPrice: 1200,
+          creditLeft: 1200,
+          completedAt: now,
+        ),
+      ],
+      now: now,
+      includeOwed: true,
+    );
+    expect(w.owed, 1700);
+  });
+
   test('staff: no money owed on the widget', () {
     final w = summarizeForWidget(
       sales: const [],

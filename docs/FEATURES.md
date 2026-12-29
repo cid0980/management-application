@@ -426,7 +426,7 @@ and dates.
 
 ### Outside the app's pages
 
-- **Home-screen widget:** today's sales, repairs waiting and money owed.
+- **Home-screen widget:** today's sales, repairs waiting and money owed (bills and repairs, the same figure as Home's Due payments).
 - **Icon shortcuts:** press and hold the app icon.
 - **Reminders:** a morning summary and repair alarms.
 - **Notifications:** a new repair, phone, bill or punch request by someone
