@@ -763,14 +763,27 @@ int? batteryPercent(Object? value) {
 
 /// Every phone bought with [device] from the same seller, [device] included,
 /// oldest first; just [device] when it was bought on its own.
+///
+/// Only phones bought the same day as [device]: "Buy another from this
+/// seller" on a later day once joined the old batch, and those records keep
+/// their batch id. Read this way they print right without being rewritten
+/// (R-113). A phone with no date at all is left in, as before.
 List<SecondHandDevice> batchOf(
   SecondHandDevice device,
   Iterable<SecondHandDevice> all,
 ) {
   if (!device.inBatch) return [device];
+  final day = device.purchasedAt ?? device.createdAt;
+  bool sameDay(SecondHandDevice d) {
+    final their = d.purchasedAt ?? d.createdAt;
+    return day == null || their == null || isSameDay(day, their);
+  }
+
   final phones = [
     for (final d in all)
-      if (d.batchId == device.batchId || d.id == device.batchId) d,
+      if ((d.batchId == device.batchId || d.id == device.batchId) &&
+          sameDay(d))
+        d,
   ];
   if (!phones.any((d) => d.id == device.id)) phones.add(device);
   phones.sort(

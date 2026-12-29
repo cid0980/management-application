@@ -311,6 +311,25 @@ void main() {
       final alone = SecondHandDevice.fromMap('z', const {});
       expect(batchOf(alone, [a, b]).single.id, 'z');
     });
+
+    test('R-113: batchOf leaves out a phone that joined the batch on a later '
+        'day, read either way round', () {
+      final first = SecondHandDevice.fromMap('a', {
+        'batchId': 'a',
+        'purchasedAt': DateTime(2026, 10, 2, 11).toIso8601String(),
+      });
+      final sameDay = SecondHandDevice.fromMap('b', {
+        'batchId': 'a',
+        'purchasedAt': DateTime(2026, 10, 2, 11, 20).toIso8601String(),
+      });
+      final weeksLater = SecondHandDevice.fromMap('c', {
+        'batchId': 'a',
+        'purchasedAt': DateTime(2026, 11, 20, 16).toIso8601String(),
+      });
+      final all = [first, sameDay, weeksLater];
+      expect(batchOf(first, all).map((x) => x.id), ['a', 'b']);
+      expect(batchOf(weeksLater, all).single.id, 'c');
+    });
   });
 }
 
