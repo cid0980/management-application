@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
+import 'field_help.dart';
 
 /// FILLING SOMETHING IN: A SHEET FROM THE BOTTOM, NOT A BOX IN THE MIDDLE
 ///
@@ -102,6 +103,7 @@ class InputSheet extends StatelessWidget {
     super.key,
     this.title,
     this.subtitle,
+    this.help,
     this.closable = false,
     this.content,
     this.actions = const [],
@@ -114,8 +116,13 @@ class InputSheet extends StatelessWidget {
   /// thank-you sheet. Left out, the sheet starts with its title as before.
   final Widget? picture;
 
-  /// One grey line under the title: what the sheet asks.
+  /// One grey line under the title: a fact (a name, an amount), never a note
+  /// that explains. That is [help].
   final String? subtitle;
+
+  /// What the sheet is for, behind the (i) beside the title. No explaining
+  /// note sits on a page (owner, 2026-12-29).
+  final String? help;
 
   /// A round × at the title's end (the Sheet 1 style): closes with nothing.
   final bool closable;
@@ -137,6 +144,7 @@ class InputSheet extends StatelessWidget {
           child: SheetTitle(
             title: title!,
             subtitle: subtitle,
+            help: help,
             closable: closable,
           ),
         ),
@@ -334,12 +342,16 @@ class SheetTitle extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.help,
     this.closable = true,
     this.onClose,
   });
 
   final Widget title;
   final String? subtitle;
+
+  /// Opened by the (i) beside the title.
+  final String? help;
   final bool closable;
 
   /// What × does; closes the sheet with nothing when not given.
@@ -355,11 +367,26 @@ class SheetTitle extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DefaultTextStyle.merge(
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                child: title,
+              Row(
+                children: [
+                  Flexible(
+                    child: DefaultTextStyle.merge(
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      child: title,
+                    ),
+                  ),
+                  if (help case final words?)
+                    HelpButton(
+                      title: switch (title) {
+                        Text(:final data?) => data,
+                        _ => context.l10n.helpWhatIsThis,
+                      },
+                      body: words,
+                      size: 20,
+                    ),
+                ],
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 2),

@@ -34,10 +34,14 @@ class SmallFormLine extends StatelessWidget {
     required this.onTap,
     this.error,
     this.lines = 2,
+    this.leading,
   });
 
   final String title;
   final String value;
+
+  /// A small picture before the words (the pattern).
+  final Widget? leading;
 
   /// The most lines [value] takes; null: all of it, however long.
   final int? lines;
@@ -71,6 +75,10 @@ class SmallFormLine extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
               child: Row(
                 children: [
+                  if (leading case final picture?) ...[
+                    picture,
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,10 +140,14 @@ class SmallForm extends StatelessWidget {
     required this.onDone,
     required this.children,
     this.subtitle,
+    this.help,
   });
 
   final String title;
   final String? subtitle;
+
+  /// What it is for, behind the (i) beside the title.
+  final String? help;
   final bool Function() typed;
   final Key doneKey;
   final VoidCallback onDone;
@@ -147,6 +159,7 @@ class SmallForm extends StatelessWidget {
     child: InputSheet(
       title: Text(title),
       subtitle: subtitle,
+      help: help,
       closable: true,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

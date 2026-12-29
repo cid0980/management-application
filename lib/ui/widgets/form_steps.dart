@@ -113,8 +113,10 @@ extension on SheetTitle {
   );
 }
 
-/// One segment per step, its name under it; done and current segments dark,
-/// the rest light. Each segment is a button back to its step.
+/// One plain line per step, its name under it: a finished step's line is thin
+/// and black, the one on screen is thicker with its name bold, a later one is
+/// grey, one with a problem red. No tick on the line. The same in every form
+/// (owner, 2026-12-29). Each line is a button to its step.
 class FormStepBar extends StatelessWidget {
   const FormStepBar({
     super.key,
@@ -129,7 +131,7 @@ class FormStepBar extends StatelessWidget {
   final List<String> labels;
   final ValueChanged<int> onTap;
 
-  /// Steps finished (a tick on the line when not on screen).
+  /// Steps finished (a black line, also when they come later).
   final Set<int> done;
 
   /// Steps with something to fix (a red segment).
@@ -148,6 +150,8 @@ class FormStepBar extends StatelessWidget {
             child: Semantics(
               label: labels[i],
               selected: i == step,
+              // Said, now that no tick shows it.
+              checked: i != step && done.contains(i) ? true : null,
               button: true,
               child: InkWell(
                 key: Key('step-$i'),
@@ -160,38 +164,20 @@ class FormStepBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Column(
                     children: [
-                      // A finished step's tick sits on its line, so every
-                      // name keeps the same size (owner, 2026-12-29).
                       SizedBox(
                         height: 14,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Container(
-                              height: 4,
-                              decoration: BoxDecoration(
-                                color: problems.contains(i)
-                                    ? c.stop
-                                    : i <= step || done.contains(i)
-                                    ? (look.greenWhite ? look.ink : look.brand)
-                                    : look.stepOff,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
+                        child: Center(
+                          child: Container(
+                            height: i == step ? 7 : 3,
+                            decoration: BoxDecoration(
+                              color: problems.contains(i)
+                                  ? c.stop
+                                  : i <= step || done.contains(i)
+                                  ? (look.greenWhite ? look.ink : look.brand)
+                                  : look.stepOff,
+                              borderRadius: BorderRadius.circular(4),
                             ),
-                            if (i != step && done.contains(i))
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .scaffoldBackgroundColor,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  SolarIconsBold.checkCircle,
-                                  size: 14,
-                                  color: c.good,
-                                ),
-                              ),
-                          ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 1),
