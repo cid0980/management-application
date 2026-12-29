@@ -173,6 +173,34 @@ class BoxAction extends StatelessWidget {
   }
 }
 
+/// The word at the end of a line that opens something (Add, Edit), on a soft
+/// pill so it reads as the button it is (owner, 2026-12-30). It takes no tap
+/// of its own: the whole line does.
+class WordPill extends StatelessWidget {
+  const WordPill(this.word, {super.key});
+
+  final String word;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      color: context.look.soft,
+      shape: const StadiumBorder(),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Text(
+        word,
+        style: TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          color: context.look.accentInk,
+        ),
+      ),
+    ),
+  );
+}
+
 /// AN ICON THAT ACTS ON A ROW (edit, take off, move, message), on a soft round
 /// ground so it reads as a button (owner, 2026-12-30: "some buttons don't
 /// have a padded container"). `danger` is pale red, for taking something off.

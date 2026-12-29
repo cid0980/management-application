@@ -1903,6 +1903,22 @@ void main() {
       expect(sale.cardKind, '');
     });
 
+    testWidgets('the bottom bar names a way to pay only once it is picked '
+        '(R-152)', (tester) async {
+      final settings = InMemorySettingsStore();
+      addTearDown(settings.dispose);
+      await pumpSales(tester, const SaleForm(), settings: settings);
+      await reveal(tester, find.byKey(const Key('sale-next')));
+      await tester.tap(find.byKey(const Key('sale-next')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(' · Cash'), findsNothing);
+      final cash = find.byKey(const Key('sale-method-Cash'));
+      await reveal(tester, cash);
+      await tester.tap(cash);
+      await tester.pumpAndSettle();
+      expect(find.textContaining(' · Cash'), findsOneWidget);
+    });
+
     testWidgets('no rate set: no card question and no charge', (tester) async {
       final settings = InMemorySettingsStore();
       addTearDown(settings.dispose);

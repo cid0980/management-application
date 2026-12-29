@@ -16,6 +16,7 @@
 ///   screen; each area says how many more it has.
 library;
 
+import '../common/money.dart';
 import '../common/phone.dart';
 import '../customers/customer.dart';
 import '../enquiries/enquiry.dart';
@@ -175,7 +176,7 @@ SearchHit billHit(Sale s, [String query = '']) => SearchHit(
   kind: HitKind.bill,
   id: s.id,
   title: s.title,
-  subtitle: _join([s.customerName, '₹${s.total}']),
+  subtitle: _join([s.customerName, '₹${formatIndianNumber(s.total)}']),
   route: '/sales/${s.id}',
   exact: _same(query, [s.invoiceNumber, s.customerPhone]),
 );
@@ -194,7 +195,10 @@ SearchHit productHit(Product p, [String query = '']) => SearchHit(
   id: p.id,
   title: p.title,
   // The models it fits, when it has them: found by "t12", it says why.
-  subtitle: _join(['₹${p.sellingPrice}', p.compatibleModels.join(', ')]),
+  subtitle: _join([
+    '₹${formatIndianNumber(p.sellingPrice)}',
+    p.compatibleModels.join(', '),
+  ]),
   route: '/products/${p.id}',
   exact: _same(query, [p.sku]),
 );

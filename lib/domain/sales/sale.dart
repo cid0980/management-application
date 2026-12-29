@@ -758,7 +758,7 @@ SaleValidation validateSale(Sale sale) {
         'it will not appear in Due Payments';
   } else if (sale.balanceDue > 0) {
     warnings['amountPaid'] =
-        '₹${sale.balanceDue} left on this bill — only an admin may collect it';
+        '₹${formatIndianNumber(sale.balanceDue)} left on this bill — only an admin may collect it';
   }
 
   return SaleValidation(errors, warnings);

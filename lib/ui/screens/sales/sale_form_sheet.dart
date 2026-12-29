@@ -2712,15 +2712,16 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               final earn = rules.rewardFor(
                 _payment.paidBy.values.fold<num>(0, (a, b) => a + b),
               );
+              // Points switched off: nothing to say on a bill (no
+              // explaining note sits on a page; owner, 2026-12-29).
+              if (rules.rewardEvery <= 0) return const SizedBox.shrink();
               // Nothing goes to the wallet: nothing said.
-              if (rules.rewardEvery > 0 && _bookMatch != null && earn <= 0) {
+              if (_bookMatch != null && earn <= 0) {
                 return const SizedBox.shrink();
               }
-              final text = rules.rewardEvery <= 0
-                  ? context.l10n.pointsOffHint
-                  : (_bookMatch == null
-                        ? context.l10n.pointsNeedCustomer
-                        : context.l10n.pointsThisBill(rupees(earn)));
+              final text = _bookMatch == null
+                  ? context.l10n.pointsNeedCustomer
+                  : context.l10n.pointsThisBill(rupees(earn));
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(
@@ -3087,8 +3088,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${context.l10n.itemsCount(pieces)} · '
-                            '${shopValue(context, _method)}',
+                            // How it is paid only once it is picked: it said
+                            // "Cash" with no way picked yet (R-152).
+                            [
+                              context.l10n.itemsCount(pieces),
+                              if (_methodPicked) shopValue(context, _method),
+                            ].join(' · '),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ),

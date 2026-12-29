@@ -13,6 +13,7 @@ import 'address_fields.dart';
 import 'field_help.dart';
 import 'input_rules.dart';
 import 'input_sheet.dart';
+import 'page_buttons.dart' show WordPill;
 import 'pay_row.dart' show kSplitWay;
 import 'shop_ui.dart' show FieldLabel, ToggleRow;
 
@@ -113,26 +114,7 @@ class SmallFormLine extends StatelessWidget {
                   const SizedBox(width: 12),
                   // On a soft pill, so the word reads as the button it is
                   // (owner, 2026-12-30). The whole line still takes the tap.
-                  DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: context.look.soft,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      child: Text(
-                        action,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: context.look.accentInk,
-                        ),
-                      ),
-                    ),
-                  ),
+                  WordPill(action),
                 ],
               ),
             ),

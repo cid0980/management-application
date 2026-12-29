@@ -127,8 +127,9 @@ class PersonMoreRow extends StatelessWidget {
     final words = theme.textTheme.titleSmall?.copyWith(color: colour);
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(
           children: [
             Icon(
@@ -166,7 +167,7 @@ class PersonMoreRow extends StatelessWidget {
             if (value.isEmpty)
               Icon(SolarIconsOutline.altArrowRight, size: 20, color: colour)
             else
-              Text(context.l10n.edit, style: words),
+              WordPill(context.l10n.edit),
           ],
         ),
       ),
