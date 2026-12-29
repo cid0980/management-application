@@ -707,7 +707,15 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
 
   /// Nothing picked until tapped (owner, 2026-12-24), unless the shop has a
   /// usual way to pay (owner, 2026-12-29): it starts on that.
-  late final _pay = PayChoice.usualHere(context);
+  late final PayChoice _pay;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read once here, not on first use: a sheet closed untouched would
+    // first read it in dispose, when the settings can no longer be looked up.
+    _pay = PayChoice.usualHere(context);
+  }
   String? _methodError;
 
   /// The day it was bought; today unless changed (U14).

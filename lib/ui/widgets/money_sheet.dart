@@ -118,12 +118,20 @@ class _MoneySheetState extends State<MoneySheet> {
 
   /// Starts on the shop's usual way to pay (owner, 2026-12-29), by card
   /// with its kind where the kind is asked.
-  late final _pay = widget.initial != null
-      ? PayChoice(initial: widget.initial)
-      : PayChoice.usual(
-          widget.settings ?? shopSettingsOf(context),
-          askKind: widget.cardCharge,
-        );
+  late final PayChoice _pay;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read here, not on first use: a sheet closed untouched would first
+    // read it in dispose, when the settings can no longer be looked up.
+    _pay = widget.initial != null
+        ? PayChoice(initial: widget.initial)
+        : PayChoice.usual(
+            widget.settings ?? shopSettingsOf(context),
+            askKind: widget.cardCharge,
+          );
+  }
 
   /// Said in the sheet, with what was typed kept.
   String? _error;

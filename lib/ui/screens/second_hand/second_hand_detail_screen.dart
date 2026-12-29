@@ -887,7 +887,15 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
   /// picked until tapped (owner, 2026-12-24), unless the shop has a usual
   /// way to pay (owner, 2026-12-29). One way only: the phone keeps one way
   /// it was paid, so there is no Split here.
-  late final _pay = PayChoice.usualHere(context);
+  late final PayChoice _pay;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read once here, not on first use: a sheet closed untouched would
+    // first read it in dispose, when the settings can no longer be looked up.
+    _pay = PayChoice.usualHere(context);
+  }
   String? _priceError;
   String? _methodError;
 
