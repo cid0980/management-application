@@ -116,7 +116,7 @@ void main() {
     expect(h.last.detail, 'Probe Cable × 1');
     expect(h.last.byName, 'Asen');
 
-    await store.removePart('j1', 0);
+    await store.removePart('j1', store.byId('j1')!.partsUsed.first);
     h = store.byId('j1')!.history;
     expect(store.byId('j1')!.partsUsed, isEmpty);
     expect(h.last.kind, 'partRemoved');

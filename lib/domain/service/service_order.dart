@@ -1288,6 +1288,21 @@ class PartUse {
   };
 }
 
+/// Said when the part picked to take off is no longer on the job (taken off
+/// on another phone meanwhile): nothing goes back on the shelf (R-110).
+const String kPartNotOnJob = 'That part is not on this job any more';
+
+/// Where [part] is in [parts]: matched by what it is and when it was fitted,
+/// never by its place in a list another phone may have changed (R-110). -1
+/// when it is not there.
+int partIndexIn(List<PartUse> parts, PartUse part) => parts.indexWhere(
+  (p) =>
+      p.productId == part.productId &&
+      p.name == part.name &&
+      p.quantity == part.quantity &&
+      p.at == part.at,
+);
+
 /// What repairs brought in on [day] — advances taken that day and balances
 /// paid at pickup that day. Home shows it beside the bills, which do not
 /// include repair money.

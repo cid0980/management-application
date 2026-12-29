@@ -132,8 +132,11 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// what went into the phone and what it cost, on the job.
   Future<ServiceOrder> addPart(String id, PartUse part);
 
-  /// Takes the part at [index] off the job (the caller puts the stock back).
-  Future<ServiceOrder> removePart(String id, int index);
+  /// Takes [part] off the job (the caller puts the stock back). Found by
+  /// what it is and when it was fitted, not its place in the list; refused
+  /// with [kPartNotOnJob] when it is no longer there, so no stock goes back
+  /// for a part already taken off (R-110).
+  Future<ServiceOrder> removePart(String id, PartUse part);
 
   /// Hand the phone back. The only way to 'Completed'.
   ///
@@ -561,12 +564,13 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   }
 
   @override
-  Future<ServiceOrder> removePart(String id, int index) async {
+  Future<ServiceOrder> removePart(String id, PartUse part) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
     // Closed since the page opened: the part stays on it (R-105).
     refuseIfClosed(order);
-    if (index < 0 || index >= order.partsUsed.length) return order;
+    final index = partIndexIn(order.partsUsed, part);
+    if (index < 0) throw kPartNotOnJob;
     return _replace(
       order.copyWith(
         partsUsed: [...order.partsUsed]..removeAt(index),

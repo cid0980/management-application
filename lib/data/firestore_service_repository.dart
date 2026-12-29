@@ -482,11 +482,15 @@ class FirestoreServiceStore extends ChangeNotifier
   }
 
   @override
-  Future<ServiceOrder> removePart(String id, int index) {
+  Future<ServiceOrder> removePart(String id, PartUse part) {
     return _transact(id, (order) {
       // Closed since the page opened: the part stays on it (R-105).
       refuseIfClosed(order);
-      if (index < 0 || index >= order.partsUsed.length) return {};
+      // Found by what it is, in the list as it is now: taken off on another
+      // phone already, it is refused, so the caller puts no stock back
+      // (R-110).
+      final index = partIndexIn(order.partsUsed, part);
+      if (index < 0) throw kPartNotOnJob;
       final left = [...order.partsUsed]..removeAt(index);
       return {
         'partsUsed': [for (final p in left) p.toMap()],

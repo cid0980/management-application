@@ -1126,7 +1126,9 @@ class _Actions extends StatelessWidget {
       yesKey: const Key('remove-part-confirm'),
     );
     if (!sure || !context.mounted) return;
-    if (!await guardRun(context, () => repo.removePart(order.id, index))) {
+    // The part itself, not its place: the list may have changed on another
+    // phone since this page drew it (R-110).
+    if (!await guardRun(context, () => repo.removePart(order.id, part))) {
       return;
     }
     if (products != null && part.productId.isNotEmpty) {

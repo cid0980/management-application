@@ -430,11 +430,55 @@ void main() {
         ),
         throwsA(closed),
       );
-      await expectLater(store.removePart('a', 0), throwsA(closed));
+      await expectLater(
+        store.removePart('a', store.byId('a')!.partsUsed.first),
+        throwsA(closed),
+      );
       final job = store.byId('a')!;
       expect(job.status, 'Completed');
       expect(job.finalPrice, 1500);
       expect(job.partsUsed.map((p) => p.name), ['Battery']);
+    });
+  });
+
+  group('a part is taken off by what it is, not where it sits (R-110)', () {
+    final battery = PartUse(
+      productId: 'p1',
+      name: 'Battery',
+      quantity: 1,
+      unitCost: 400,
+      at: DateTime(2026, 3, 2, 10),
+    );
+    final screen = PartUse(
+      productId: 'p2',
+      name: 'Screen',
+      quantity: 1,
+      unitCost: 900,
+      at: DateTime(2026, 3, 2, 11),
+    );
+
+    test('the one picked comes off, whatever came off before it', () async {
+      final store = _store(
+        seed: [_o('a').copyWith(partsUsed: [battery, screen])],
+      );
+      // Another phone took the battery off; this page still lists the
+      // screen second.
+      await store.removePart('a', battery);
+      final job = await store.removePart('a', screen);
+      expect(job.partsUsed, isEmpty);
+    });
+
+    test('a part already taken off is refused, so no stock goes back twice',
+        () async {
+      final store = _store(
+        seed: [_o('a').copyWith(partsUsed: [battery, screen])],
+      );
+      await store.removePart('a', battery);
+      await expectLater(
+        store.removePart('a', battery),
+        throwsA(kPartNotOnJob),
+      );
+      expect(store.byId('a')!.partsUsed.map((p) => p.name), ['Screen']);
     });
   });
 

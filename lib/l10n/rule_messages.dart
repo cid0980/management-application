@@ -465,6 +465,10 @@ const Map<String, (String, String)> kRuleTranslations = {
     'இந்த வேலையில் இன்னும் யாரும் இல்லை',
     'इस काम पर अभी कोई नहीं है',
   ),
+  'That part is not on this job any more': (
+    'அந்த பாகம் இப்போது இந்த வேலையில் இல்லை',
+    'वह पुर्ज़ा अब इस काम पर नहीं है',
+  ),
   'This order has already been handed back': (
     'இந்த ஆர்டர் ஏற்கனவே திருப்பிக் கொடுக்கப்பட்டது',
     'यह ऑर्डर पहले ही लौटाया जा चुका है',
