@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../widgets/typed_count.dart';
 
 import 'package:provider/provider.dart';
-import 'package:solar_icons/solar_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/auth_state.dart';
@@ -354,14 +353,11 @@ class _FillSheetState extends State<_FillSheet> {
               },
             ),
             if (_lock == 'Pattern') ...[
-              if (_code.text.isNotEmpty)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: PatternView(value: _code.text, size: 90),
-                ),
-              OutlinedButton.icon(
+              const SizedBox(height: 8),
+              PatternLine(
                 key: const Key('fill-pattern'),
-                onPressed: () async {
+                value: _code.text.trim(),
+                onTap: () async {
                   final drawn = await drawPatternSheet(
                     context,
                     initial: _code.text,
@@ -370,8 +366,6 @@ class _FillSheetState extends State<_FillSheet> {
                     setState(() => _code.text = drawn);
                   }
                 },
-                icon: const Icon(SolarIconsOutline.routing),
-                label: Text(l10n.patternDrawButton),
               ),
             ] else if (_lock != 'None')
               TextField(

@@ -28,6 +28,18 @@ owner already asked for the fix.
 
 ---
 
+### R-149: the unlock pattern's pad jumped away under the finger
+- **Found:** 29 December 2026, by the owner, drawing a pattern on the phone
+- **Where:** the pattern form of Buy phone, Repair and "Fill in the missing",
+  `lib/ui/widgets/pattern_lock.dart`
+- **Seen:** the first touch made "Order" and "Draw again" appear under the pad,
+  the sheet grew, and the pad moved up under the finger
+- **Should be:** nothing moves while drawing
+- **Harm:** confusing (a wrong dot was easily hit)
+- **Fixed:** 29 December 2026: the order, Undo and Draw again have their room
+  from the start. Tested in `test/ui/pattern_lock_test.dart` (run by GitHub,
+  not on the Mac)
+
 ### R-148: the guided tour of Repair stops at the lock
 - **Found:** 29 December 2026, by the GitHub tests (`tour_audit_test.dart`)
 - **Where:** the Repair tour, step 9 to 19, `lib/ui/tour/app_tour.dart`

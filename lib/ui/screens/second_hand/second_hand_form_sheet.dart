@@ -5098,33 +5098,18 @@ class _PurchaseFormState extends State<PurchaseForm>
       ),
       const SizedBox(height: 8),
       if (_lockType == 'Pattern')
-        Row(
-          children: [
-            if (pattern.isNotEmpty) ...[
-              PatternView(value: pattern, size: 90),
-              const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('purchase-pattern-open'),
-                onPressed: () async {
-                  final drawn = await drawPatternSheet(
-                    context,
-                    initial: _c['lockValue']!.text,
-                  );
-                  if (drawn == null || !mounted) return;
-                  setState(() => _c['lockValue']!.text = drawn);
-                  _recompute();
-                },
-                icon: const Icon(SolarIconsOutline.routing),
-                label: Text(
-                  pattern.isEmpty
-                      ? context.l10n.patternDrawButton
-                      : context.l10n.patternRedraw,
-                ),
-              ),
-            ),
-          ],
+        PatternLine(
+          key: const Key('purchase-pattern-open'),
+          value: pattern,
+          onTap: () async {
+            final drawn = await drawPatternSheet(
+              context,
+              initial: _c['lockValue']!.text,
+            );
+            if (drawn == null || !mounted) return;
+            setState(() => _c['lockValue']!.text = drawn);
+            _recompute();
+          },
         )
       else if (_lockType != kScreenLockNone)
         SmallFormLine(

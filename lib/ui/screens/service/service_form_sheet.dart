@@ -1657,18 +1657,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     // book (flow review 39); one already in it got them with the save.
     unawaited(
       fileCustomer(
-        customers,
-        name: order.customerName,
-        phone: order.customerPhone,
-        address: _c['customerAddress']!.text,
-      ).then((filed) async {
-        if (filed == null || (stored.customerId ?? '').isNotEmpty) return;
-        await giveRepairPoints(
-          customers: customers,
-          settings: settings.settings,
-          order: stored,
-        );
-      }).then<void>((_) {}, onError: (Object _) {}),
+            customers,
+            name: order.customerName,
+            phone: order.customerPhone,
+            address: _c['customerAddress']!.text,
+          )
+          .then((filed) async {
+            if (filed == null || (stored.customerId ?? '').isNotEmpty) return;
+            await giveRepairPoints(
+              customers: customers,
+              settings: settings.settings,
+              order: stored,
+            );
+          })
+          .then<void>((_) {}, onError: (Object _) {}),
     );
 
     // The outside person's usual price for this problem, when the tick says
@@ -2184,46 +2186,22 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           // A pattern is drawn, not typed: the person at the counter is
           // copying a shape off the phone in front of them.
           if (_lockType == 'Pattern') ...[
-            Text(
-              context.l10n.patternTitle,
-              style: Theme.of(context).textTheme.titleSmall,
+            // Drawn in its own sheet: a pad in the middle of a scrolling
+            // form caught ordinary scrolls as patterns (#3).
+            PatternLine(
+              key: const Key('pattern-open'),
+              value: _c['lockValue']!.text.trim(),
+              error: errors['lockValue'],
+              onTap: () async {
+                final drawn = await drawPatternSheet(
+                  context,
+                  initial: _c['lockValue']!.text,
+                );
+                if (drawn == null || !mounted) return;
+                setState(() => _c['lockValue']!.text = drawn);
+                _recompute();
+              },
             ),
-            const SizedBox(height: 8),
-            // Drawn in its own sheet, behind a button: a pad in the middle
-            // of a scrolling form caught ordinary scrolls as patterns (#3).
-            Row(
-              children: [
-                if (_c['lockValue']!.text.trim().isNotEmpty) ...[
-                  PatternView(value: _c['lockValue']!.text, size: 90),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('pattern-open'),
-                    onPressed: () async {
-                      final drawn = await drawPatternSheet(
-                        context,
-                        initial: _c['lockValue']!.text,
-                      );
-                      if (drawn == null) return;
-                      setState(() => _c['lockValue']!.text = drawn);
-                      _recompute();
-                    },
-                    icon: const Icon(SolarIconsOutline.routing),
-                    label: Text(
-                      _c['lockValue']!.text.trim().isEmpty
-                          ? context.l10n.patternDrawButton
-                          : context.l10n.patternRedraw,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (errors['lockValue'] != null)
-              Text(
-                errors['lockValue']!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
             const SizedBox(height: 12),
           ] else if (_lockType != 'None' && _lockType.isNotEmpty) ...[
             SmallFormLine(

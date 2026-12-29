@@ -34,6 +34,54 @@ void main() {
     expect(stored, '1-2-3');
   });
 
+  testWidgets('Undo takes back the last dot and the next stroke goes on; the '
+      'pad stays where it is', (tester) async {
+    String stored = '';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [PatternLock(value: '', onChanged: (v) => stored = v)],
+            ),
+          ),
+        ),
+      ),
+    );
+    final pad = find.byKey(const Key('pattern-lock'));
+    final grid = tester.getTopLeft(pad);
+    Future<void> draw(List<Offset> dots) async {
+      final g = await tester.startGesture(grid + dots.first);
+      for (final d in dots.skip(1)) {
+        await g.moveTo(grid + d);
+      }
+      await g.up();
+      await tester.pump();
+    }
+
+    // Nothing to take back yet: both are there, and do nothing.
+    await tester.tap(find.byKey(const Key('pattern-undo')));
+    await tester.tap(find.byKey(const Key('pattern-clear')));
+    await tester.pump();
+    expect(stored, '');
+
+    await draw(const [Offset(40, 40), Offset(120, 40), Offset(200, 40)]);
+    expect(stored, '1-2-3');
+    // Its room was there all along: the pad did not move under the finger.
+    expect(tester.getTopLeft(pad), grid);
+
+    await tester.tap(find.byKey(const Key('pattern-undo')));
+    await tester.pump();
+    expect(stored, '1-2');
+    await draw(const [Offset(120, 120), Offset(120, 200)]);
+    expect(stored, '1-2-5-8');
+
+    // Any other stroke starts again.
+    await draw(const [Offset(40, 40), Offset(40, 120)]);
+    expect(stored, '1-4');
+  });
+
   testWidgets('the sheet refuses fewer than 4 dots, then gives the pattern', (
     tester,
   ) async {

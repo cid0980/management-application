@@ -3,8 +3,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'input_sheet.dart';
+import 'small_form.dart';
 
 import '../../l10n/l10n.dart';
+import '../../l10n/value_labels.dart';
 import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
 
@@ -50,6 +52,10 @@ class _PatternLockState extends State<PatternLock> {
   late final List<int> _dots = PatternLock.parse(widget.value);
   Offset? _finger;
 
+  /// Undo was just tapped: the next stroke goes on from the last dot, where
+  /// any other stroke starts a new pattern.
+  bool _goOn = false;
+
   Offset _centre(int index, double cell) =>
       Offset(cell * (index % 3 + 0.5), cell * (index ~/ 3 + 0.5));
 
@@ -65,8 +71,20 @@ class _PatternLockState extends State<PatternLock> {
   }
 
   void _clear() {
-    setState(_dots.clear);
+    setState(() {
+      _dots.clear();
+      _goOn = false;
+    });
     widget.onChanged('');
+  }
+
+  /// Takes back only the last dot, as Undo on the signature page does.
+  void _undo() {
+    setState(() {
+      _dots.removeLast();
+      _goOn = _dots.isNotEmpty;
+    });
+    widget.onChanged(PatternLock.format(_dots));
   }
 
   @override
@@ -92,8 +110,9 @@ class _PatternLockState extends State<PatternLock> {
                 _GridPan.new,
                 (r) {
                   r.onDown = (d) {
-                    // A new stroke starts a new pattern.
-                    if (_dots.isNotEmpty) _clear();
+                    // A new stroke starts a new pattern, except after Undo.
+                    if (_dots.isNotEmpty && !_goOn) _clear();
+                    _goOn = false;
                     _hit(d.localPosition, cell);
                   };
                   r.onUpdate = (d) {
@@ -118,22 +137,24 @@ class _PatternLockState extends State<PatternLock> {
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        if (_dots.isEmpty)
-          Text(l10n.patternDraw, style: theme.textTheme.titleSmall)
-        else
-          Row(
-            children: [
-              // The dots in the order drawn, as the job card prints them.
-              Flexible(
-                child: Container(
-                  key: const Key('pattern-order'),
-                  padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: SingleChildScrollView(
+        const SizedBox(height: 12),
+        // Its room is kept from the start: when the first dot made this line
+        // appear, the sheet grew and the pad jumped away under the finger
+        // (owner, 2026-12-29).
+        SizedBox(
+          height: 32,
+          child: Center(
+            child: _dots.isEmpty
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.patternDraw,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  )
+                // The dots in the order drawn, as the job card prints them.
+                : SingleChildScrollView(
+                    key: const Key('pattern-order'),
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -149,7 +170,9 @@ class _PatternLockState extends State<PatternLock> {
                           const SizedBox(width: 6),
                           CircleAvatar(
                             radius: 11,
-                            backgroundColor: theme.colorScheme.primary,
+                            backgroundColor: context.look.greenWhite
+                                ? context.look.ink
+                                : theme.colorScheme.primary,
                             child: Text(
                               '${d + 1}',
                               style: const TextStyle(
@@ -163,20 +186,65 @@ class _PatternLockState extends State<PatternLock> {
                       ],
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                key: const Key('pattern-clear'),
-                onPressed: _clear,
-                icon: const Icon(SolarIconsOutline.refresh),
-                label: Text(l10n.patternClear),
-              ),
-            ],
           ),
+        ),
+        const SizedBox(height: 8),
+        // Both always there, grey until there is something to take back.
+        Row(
+          children: [
+            Expanded(
+              child: _PadButton(
+                key: const Key('pattern-undo'),
+                icon: SolarIconsOutline.undoLeftRound,
+                label: l10n.signatureUndo,
+                onPressed: _dots.isEmpty ? null : _undo,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _PadButton(
+                key: const Key('pattern-clear'),
+                icon: SolarIconsOutline.refresh,
+                label: l10n.patternClear,
+                onPressed: _dots.isEmpty ? null : _clear,
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
+}
+
+/// Undo and Draw again under the pad.
+class _PadButton extends StatelessWidget {
+  const _PadButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      foregroundColor: context.look.ink,
+    ),
+    onPressed: onPressed,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [Icon(icon, size: 18), const SizedBox(width: 6), Text(label)],
+      ),
+    ),
+  );
 }
 
 class _GridPan extends PanGestureRecognizer {
@@ -322,6 +390,35 @@ class _PatternViewPainter extends CustomPainter {
   bool shouldRepaint(_PatternViewPainter old) => old.dots.join() != dots.join();
 }
 
+/// THE PATTERN IN A FORM: one white line, the picture small at its left, the
+/// order under its name, Edit at its end; a tap opens the pad. The same line
+/// in every form that asks for a pattern (owner, 2026-12-29).
+class PatternLine extends StatelessWidget {
+  const PatternLine({
+    super.key,
+    required this.value,
+    required this.onTap,
+    this.error,
+  });
+
+  /// Empty: nothing drawn yet, and the line offers to draw it.
+  final String value;
+  final VoidCallback onTap;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) => SmallFormLine(
+    title: shopValue(context, 'Pattern'),
+    error: error,
+    leading: value.isEmpty ? null : PatternView(value: value, size: 52),
+    value: value.isEmpty
+        ? context.l10n.patternDrawButton
+        : PatternLock.parse(value).map((d) => d + 1).join(' · '),
+    action: value.isEmpty ? context.l10n.add : context.l10n.edit,
+    onTap: onTap,
+  );
+}
+
 /// The pad in a sheet of its own: draw, Clear, Done. Done needs at least 4
 /// dots (a real Android pattern). Null when closed without Done.
 Future<String?> drawPatternSheet(BuildContext context, {String initial = ''}) =>
@@ -349,7 +446,7 @@ class _PatternSheetState extends State<_PatternSheet> {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.patternTitle),
-      subtitle: l10n.patternSheetSub,
+      help: '${l10n.patternSheetSub}.\n\n${l10n.patternSheetHint}',
       closable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -366,11 +463,6 @@ class _PatternSheetState extends State<_PatternSheet> {
                 _error = null;
               }),
             ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            l10n.patternSheetHint,
-            style: Theme.of(context).textTheme.bodySmall,
           ),
           if (_error != null)
             Padding(
