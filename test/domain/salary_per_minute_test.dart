@@ -70,6 +70,28 @@ void main() {
       expect(s.minuteCuts.single.day, '2026-11-02');
     });
 
+    test('a late day with no punch out is not cut until the punch out '
+        'is added (R-133)', () {
+      // No closing time, so a day without its punch out stays open (with
+      // one it would be closed at closing time on its own). ₹1 a minute.
+      const noClose = AttendanceRules(
+        opensAt: '10:00',
+        lateRule: LateRule.perMinute,
+        minuteAmount: 1,
+      );
+      final both = day(2, 10, 10, 18, 0);
+      final whileOpen = calc([both.first], rules: noClose);
+      expect(whileOpen.openDays, 1);
+      expect(whileOpen.minuteCuts, isEmpty);
+      expect(whileOpen.lateDeduction, 0);
+      expect(whileOpen.lateMarks, 0);
+      final shut = calc(both, rules: noClose);
+      expect(shut.openDays, 0);
+      expect(shut.minuteCuts.single.lateMin, 10);
+      expect(shut.lateDeduction, 10);
+      expect(shut.lateMarks, 1);
+    });
+
     test('1 hour late takes ₹25', () {
       expect(calc(day(2, 11, 0, 18, 0)).lateDeduction, 25);
     });
