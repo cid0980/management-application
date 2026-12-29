@@ -10,8 +10,9 @@
 ///   handed back. A job finished today and handed back today counts once.
 ///   Old jobs with no history count by their completed date.
 /// - **A phone sold today** is a handset line (a second-hand phone, or a
-///   line with an IMEI) on a bill this person made today that was not
-///   cancelled. Two phones on one bill are two.
+///   line with an IMEI) on a bill this person made that was completed
+///   today. Drafts, bills waiting to complete and cancelled bills count
+///   nothing. Two phones on one bill are two.
 /// - **Their rating** is the average of answered ratings on jobs where they
 ///   were the technician, the same grouping the Ratings page uses.
 /// - **Who is in** is everybody in the shop but the person looking, in by
@@ -57,9 +58,10 @@ int phonesSoldToday(Iterable<Sale> sales, String uid, {required DateTime now}) {
   if (uid.isEmpty) return 0;
   var n = 0;
   for (final s in sales) {
-    if (s.cancelled || s.soldByUid != uid) continue;
-    final at = s.completedAt ?? s.createdAt;
-    if (!isSameDay(at?.toLocal(), now)) continue;
+    // Only a finished bill sold the phone: a draft or a bill waiting on
+    // the phone sold nothing yet (R-123).
+    if (!s.completed || s.soldByUid != uid) continue;
+    if (!isSameDay(s.completedAt?.toLocal(), now)) continue;
     n += s.items
         .where(
           (i) =>
