@@ -5833,6 +5833,7 @@ class _SellerMoreSheetState extends State<_SellerMoreSheet> {
             child: HelpAbove(
               title: l10n.fieldAltPhone,
               body: l10n.helpAltPhone,
+              count: _TypedCount(_number, kPhoneDigits),
               child: TextField(
                 key: const Key('purchase-sellerAltPhone'),
                 controller: _number,
@@ -5840,6 +5841,12 @@ class _SellerMoreSheetState extends State<_SellerMoreSheet> {
                 keyboardType: TextInputType.phone,
                 inputFormatters: phoneInput(),
                 maxLength: kPhoneDigits,
+                buildCounter: (
+                  _, {
+                  required currentLength,
+                  required isFocused,
+                  required maxLength,
+                }) => null,
                 onChanged: (_) {
                   if (_wrong != null) setState(() => _wrong = null);
                 },
@@ -7855,7 +7862,8 @@ class _PickField extends StatelessWidget {
             ),
           ),
           ?under,
-          const SizedBox(height: 8),
+          // Close to the box it fills (owner's drawing, 2026-12-29).
+          const SizedBox(height: 4),
           if (waiting != null && first != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -8513,6 +8521,11 @@ class _Declaration extends StatelessWidget {
         SignatureField(
           value: signature,
           onChanged: onSigned,
+          heading: _StepTitle(
+            icon: SolarIconsOutline.pen,
+            title: l10n.signatureLabel,
+            required: true,
+          ),
           required: true,
           error: signatureError,
         ),

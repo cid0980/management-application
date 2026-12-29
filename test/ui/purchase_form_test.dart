@@ -1080,8 +1080,8 @@ void main() {
         findsOne,
       );
 
-      // Not looked at: neither answer is picked.
-      // Not looked at by the checkup, so it moved to "Check by hand".
+      // Not looked at by the checkup: neither answer is picked, and it moved
+      // to "Check by hand".
       expect(find.text('From the checkup'), findsOne);
       expect(find.text('Check by hand'), findsOne);
       expect(find.byKey(const Key('check-sim_slot_2-yes')), findsOne);
@@ -1164,8 +1164,7 @@ void main() {
 
   group('condition lines', () {
     // Board BuyFour (owner, 2026-12-17): one closed line per part of the
-    // phone; a new phone opens on the first, and finishing one opens the
-    // next.
+    // phone. All closed to start (2026-12-29); finishing one opens the next.
     String says(WidgetTester tester, String line) => tester
         .widgetList<Text>(
           find.descendant(

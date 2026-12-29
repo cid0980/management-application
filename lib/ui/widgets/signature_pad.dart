@@ -101,6 +101,7 @@ class SignatureField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.label,
+    this.heading,
     this.required = false,
     this.error,
   });
@@ -109,6 +110,9 @@ class SignatureField extends StatelessWidget {
   final String? value;
   final ValueChanged<String?> onChanged;
   final String? label;
+
+  /// The form's own heading in place of the plain name over the box.
+  final Widget? heading;
   final bool required;
   final String? error;
 
@@ -139,19 +143,21 @@ class SignatureField extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text.rich(
-                TextSpan(
-                  text: label ?? l10n.signatureLabel,
-                  children: [
-                    if (required)
-                      TextSpan(
-                        text: ' *',
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
-                  ],
-                ),
-                style: theme.textTheme.titleSmall,
-              ),
+              child:
+                  heading ??
+                  Text.rich(
+                    TextSpan(
+                      text: label ?? l10n.signatureLabel,
+                      children: [
+                        if (required)
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: theme.colorScheme.error),
+                          ),
+                      ],
+                    ),
+                    style: theme.textTheme.titleSmall,
+                  ),
             ),
             if (signed)
               TextButton.icon(
