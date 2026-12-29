@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+import '../../widgets/profit_ring.dart';
 import '../../widgets/typed_count.dart';
 import '../../../l10n/value_labels.dart';
 import '../../widgets/plain_notes.dart';
@@ -50,7 +51,6 @@ import 'technician_picker.dart';
 import '../../widgets/usual_price.dart';
 import 'service_detail_screen.dart' show OutsidePersonRow;
 import '../../widgets/form_steps.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../data/second_hand_repository.dart';
@@ -3178,10 +3178,9 @@ class _PromiseQuickPicks extends StatelessWidget {
   }
 }
 
-/// The estimate, what the job costs the shop, and the profit in a band at
-/// the bottom: green, or red when the quote is below the costs. Only for
-/// people who may see profit; "Owner only" says so (board A, owner
-/// 2026-12-22).
+/// The estimate, what the job costs the shop, and the profit: the same ring
+/// as Buy phone's money box (owner, 2026-12-29: one single style). Only for
+/// people who may see profit; the (i) says so.
 class _RepairCostCard extends StatelessWidget {
   const _RepairCostCard({required this.order});
 
@@ -3189,106 +3188,49 @@ class _RepairCostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = context.look;
-    final loss = order.quotedAtALoss;
-    // The calm look: white under the sums, only the figure is green, as in
-    // Buy phone (owner, 2026-12-29).
-    final words = look.calm ? look.ink : look.onBrand;
-    final figure = !look.calm
-        ? look.onBrand
-        : loss
-        ? context.shopColors.stop
-        : context.shopColors.good;
-    Widget line(String name, num amount, {bool minus = true}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              name,
-              style: TextStyle(fontSize: 14.5, color: look.inkMuted),
-            ),
-          ),
-          Text(
-            '${minus ? '− ' : ''}${rupees(amount)}',
-            style: const TextStyle(fontSize: 14.5),
-          ),
-        ],
-      ),
-    );
+    final l10n = context.l10n;
+    final line = Divider(height: 1, color: context.look.line);
     return Container(
       key: const Key('service-profit'),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: look.line),
+        border: Border.all(color: context.look.line),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-            child: Column(
-              children: [
-                line(
-                  context.l10n.estimateQuoted,
-                  order.estimatedPrice,
-                  minus: false,
-                ),
-                line(context.l10n.rawMaterial, order.rawMaterialCost),
-                line(context.l10n.outsideLabour, order.outsideLabourCost),
-              ],
-            ),
+          ProfitRing(
+            price: order.estimatedPrice,
+            priceName: l10n.estimateQuoted,
+            cost: order.rawMaterialCost + order.outsideLabourCost,
+            profit: order.estimatedProfit,
+            known: order.estimatedPrice > 0,
+            isLoss: order.quotedAtALoss,
+            parts: [
+              (order.rawMaterialCost, ProfitRing.paid),
+              (order.outsideLabourCost, ProfitRing.repairs),
+            ],
+            help: '${l10n.repHelpProfit} ${l10n.ownerOnly}.',
+            amountKey: const Key('service-profit-amount'),
           ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-            decoration: look.calm
-                ? BoxDecoration(
-                    border: Border(top: BorderSide(color: look.line)),
-                  )
-                : BoxDecoration(
-                    color: loss ? context.shopColors.stop : look.brand,
-                  ),
-            child: Row(
+          line,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        loss
-                            ? context.l10n.lossTitle
-                            : context.l10n.profitTitle,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: words,
-                        ),
-                      ),
-                      Text(
-                        context.l10n.ownerOnly,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: look.calm ? look.inkMuted : words,
-                        ),
-                      ),
-                    ],
-                  ),
+                RingLegendRow(
+                  name: l10n.rawMaterial,
+                  colour: ProfitRing.paid,
+                  amount: order.rawMaterialCost,
                 ),
-                Text(
-                  '${loss ? '− ' : ''}${rupees(order.estimatedProfit.abs())}',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: figure,
-                  ),
-                ),
-                HelpButton(
-                  title: context.l10n.profitTitle,
-                  body: context.l10n.repHelpProfit,
-                  onDark: !look.calm,
-                  size: 18,
+                line,
+                RingLegendRow(
+                  name: l10n.outsideLabour,
+                  colour: ProfitRing.repairs,
+                  amount: order.outsideLabourCost,
                 ),
               ],
             ),

@@ -152,6 +152,11 @@ class _PhotoStripState extends State<PhotoStrip> {
     final count =
         shown.length + widget.named.where((n) => isShopPhoto(n.url)).length;
 
+    // The first named place still empty.
+    final nextNamed = [
+      for (final n in widget.named)
+        if (!isShopPhoto(n.url)) n.name,
+    ].firstOrNull;
     final tiles = <Widget>[
       for (final n in widget.named)
         if (isShopPhoto(n.url))
@@ -172,6 +177,7 @@ class _PhotoStripState extends State<PhotoStrip> {
           _EmptySlot(
             key: Key('${widget.keyPrefix}-${n.name}-empty'),
             label: n.label,
+            next: canUpload && n.name == nextNamed,
             error: n.error,
             onTap: canUpload ? () => _add(uploader!, into: n) : null,
           ),
@@ -193,6 +199,7 @@ class _PhotoStripState extends State<PhotoStrip> {
       for (var i = 0; i < empty; i++)
         _EmptySlot(
           key: Key('${widget.keyPrefix}-empty-$i'),
+          next: canUpload && nextNamed == null && i == 0,
           onTap: canUpload ? () => _add(uploader!) : null,
         ),
     ];
@@ -556,7 +563,6 @@ class _PhotoTileState extends State<_PhotoTile> {
     final l10n = context.l10n;
     // Shown as a picture once it is on the phone (opened, or just taken).
     final here = PhotoBytes.instance.cached(widget.url) != null;
-    final stop = Theme.of(context).colorScheme.error;
     return Stack(
       children: [
         Positioned.fill(
@@ -598,38 +604,13 @@ class _PhotoTileState extends State<_PhotoTile> {
         ),
         if (widget.onRemove != null)
           Positioned(
-            left: 6,
-            right: 6,
-            bottom: 6,
-            child: Tooltip(
-              message: l10n.photoRemove,
-              child: Material(
-                color: Colors.white.withValues(alpha: 0.94),
-                shape: StadiumBorder(
-                  side: BorderSide(color: context.look.line),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  key: Key(
-                    '${(widget.key as ValueKey<String>?)?.value}-remove',
-                  ),
-                  onTap: widget.onRemove,
-                  child: SizedBox(
-                    height: 34,
-                    child: Center(
-                      child: Text(
-                        l10n.remove,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: stop,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            top: 0,
+            right: 0,
+            child: PhotoCorner(
+              key: Key('${(widget.key as ValueKey<String>?)?.value}-remove'),
+              icon: SolarIconsOutline.closeCircle,
+              tip: l10n.photoRemove,
+              onTap: widget.onRemove!,
             ),
           ),
       ],
@@ -637,9 +618,60 @@ class _PhotoTileState extends State<_PhotoTile> {
   }
 }
 
+/// Take again and remove: small, round and black on every photo box (owner,
+/// 2026-12-29). The place to tap is bigger than what is drawn.
+class PhotoCorner extends StatelessWidget {
+  const PhotoCorner({
+    super.key,
+    required this.icon,
+    required this.tip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Tooltip(
+        message: tip,
+        child: SizedBox(
+          width: 38,
+          height: 38,
+          child: Center(
+            child: Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: context.look.ink,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 15, color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// Where a photo can go: dashed, with a camera when one can be added here.
 class _EmptySlot extends StatelessWidget {
-  const _EmptySlot({super.key, this.onTap, this.label, this.error});
+  const _EmptySlot({
+    super.key,
+    this.onTap,
+    this.label,
+    this.error,
+    this.next = false,
+  });
+
+  /// The next place to fill: its line is black.
+  final bool next;
 
   final VoidCallback? onTap;
 
@@ -655,7 +687,11 @@ class _EmptySlot extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: CustomPaint(
-        painter: DashedOutline(context.look.dash, radius: 16, width: 1.5),
+        painter: DashedOutline(
+          next ? context.look.ink : context.look.dash,
+          radius: 16,
+          width: next ? 2 : 1.5,
+        ),
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

@@ -3216,7 +3216,6 @@
   "wizConditionTitle": "What condition is it in?",
   "wizPhotosTitle": "Take photos of the phone",
   "saveAndPrintLabel": "Save & print label",
-  "serialAppleHint": "Needed for an iPhone",
   "checklistNeedsBrand": "Choose the brand on the Phone step to see its checks.",
   "labelPrinted": "Saved — label {number} sent to the printer",
   "helpRam": "How much RAM the phone has. Find it in Settings > About phone. Example: 6GB.",
@@ -14973,5 +14972,6 @@
   "lossWord": "Loss",
   "profitWord": "profit",
   "lastFewThings": "Last few things",
-  "findOrAddSupplier": "Find or add a supplier"
+  "findOrAddSupplier": "Find or add a supplier",
+  "imeiCheckDigit": "The last digit does not match. Check the number."
 }

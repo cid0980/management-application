@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../domain/inventory/purchase_costing.dart';
 import '../../l10n/l10n.dart';
 import '../../domain/common/money.dart';
 import '../theme/app_theme.dart';
@@ -12,14 +11,40 @@ import 'field_help.dart' show HelpButton;
 
 /// WHERE THE SELLING PRICE GOES, AS A RING (owner, 2026-12-29)
 ///
-/// Paid to the seller, repairs, other costs, and what is left: the profit,
-/// the only green part. The share is in the middle; the amounts are beside
-/// it. Until both prices are typed there is a dash, never a false 100%. A
+/// What was spent, part by part, and what is left: the profit, the only
+/// green part. The same ring in Buy phone and in a repair. The share is in
+/// the middle; the amounts are beside it. Until the prices are typed
+/// ([known]) there is a dash, never a false 100%. A
 /// price under the cost shows the loss in red, and the ring is the cost.
 class ProfitRing extends StatelessWidget {
-  const ProfitRing({super.key, required this.costing});
+  const ProfitRing({
+    super.key,
+    required this.price,
+    required this.priceName,
+    required this.cost,
+    required this.profit,
+    required this.known,
+    required this.parts,
+    required this.help,
+    this.amountKey,
+    this.isLoss,
+  });
 
-  final Costing costing;
+  final num price;
+  final String priceName;
+  final num cost;
+  final num profit;
+  final bool known;
+
+  /// The costs, amount and colour.
+  final List<(num, Color)> parts;
+
+  /// Behind the (i) beside the name.
+  final String help;
+  final Key? amountKey;
+
+  /// The job's own rule for a loss; under zero when not given.
+  final bool? isLoss;
 
   static const Color paid = Color(0xFF111111);
   static const Color repairs = Color(0xFF7C827E);
@@ -30,9 +55,8 @@ class ProfitRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final look = context.look;
-    final known = costing.askingPrice > 0 && costing.purchasePrice > 0;
-    final loss = known && costing.expectedProfit < 0;
-    final margin = costing.expectedMargin ?? 0;
+    final loss = known && (isLoss ?? profit < 0);
+    final margin = price > 0 ? profit / price : 0;
     final red = context.shopColors.stop;
     Widget fact(String name, num amount) => Padding(
       padding: const EdgeInsets.only(top: 6),
@@ -64,12 +88,7 @@ class ProfitRing extends StatelessWidget {
             dimension: 124,
             child: CustomPaint(
               painter: _RingPainter([
-                if (known) ...[
-                  (costing.purchasePrice, paid),
-                  (costing.repairTotal, repairs),
-                  (costing.otherCost, other),
-                  if (!loss) (costing.expectedProfit, GreenWhite.green),
-                ],
+                if (known) ...[...parts, if (!loss) (profit, GreenWhite.green)],
               ]),
               child: Center(
                 child: SizedBox(
@@ -120,11 +139,7 @@ class ProfitRing extends StatelessWidget {
                         style: TextStyle(fontSize: 13, color: look.inkMuted),
                       ),
                     ),
-                    HelpButton(
-                      title: l10n.profitTitle,
-                      body: l10n.helpProfit,
-                      size: 18,
-                    ),
+                    HelpButton(title: l10n.profitTitle, body: help, size: 18),
                   ],
                 ),
                 FittedBox(
@@ -134,8 +149,8 @@ class ProfitRing extends StatelessWidget {
                     !known
                         ? '—'
                         : '${loss ? '−' : ''}'
-                              '${rupees(costing.expectedProfit.abs())}',
-                    key: const Key('purchase-profit-amount'),
+                              '${rupees(profit.abs())}',
+                    key: amountKey,
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
@@ -148,8 +163,8 @@ class ProfitRing extends StatelessWidget {
                     ),
                   ),
                 ),
-                fact(l10n.fieldAskingPrice, costing.askingPrice),
-                fact(l10n.totalCost, costing.totalCost),
+                fact(priceName, price),
+                fact(l10n.totalCost, cost),
               ],
             ),
           ),

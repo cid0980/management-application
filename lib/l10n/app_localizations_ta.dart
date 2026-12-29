@@ -2805,9 +2805,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get saveAndPrintLabel => 'சேமித்து லேபிள் அச்சிடு';
 
   @override
-  String get serialAppleHint => 'iPhone-க்கு தேவை';
-
-  @override
   String get checklistNeedsBrand =>
       'சோதனைகளைப் பார்க்க \'போன்\' படியில் பிராண்டைத் தேர்ந்தெடுங்கள்.';
 
@@ -13662,4 +13659,8 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get findOrAddSupplier => 'சப்ளையரைத் தேடு அல்லது சேர்';
+
+  @override
+  String get imeiCheckDigit =>
+      'கடைசி இலக்கம் பொருந்தவில்லை. எண்ணைச் சரிபாருங்கள்.';
 }

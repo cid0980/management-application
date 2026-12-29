@@ -2748,9 +2748,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveAndPrintLabel => 'सेव करके लेबल प्रिंट करें';
 
   @override
-  String get serialAppleHint => 'iPhone के लिए ज़रूरी';
-
-  @override
   String get checklistNeedsBrand =>
       'जाँच देखने के लिए \'फ़ोन\' चरण में ब्रांड चुनें।';
 
@@ -13442,4 +13439,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get findOrAddSupplier => 'सप्लायर खोजें या जोड़ें';
+
+  @override
+  String get imeiCheckDigit => 'आख़िरी अंक मेल नहीं खाता। नंबर जाँच लें।';
 }

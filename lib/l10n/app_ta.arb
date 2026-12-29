@@ -805,7 +805,6 @@
   "wizConditionTitle": "அது எந்த நிலையில் உள்ளது?",
   "wizPhotosTitle": "போனைப் புகைப்படங்கள் எடுங்கள்",
   "saveAndPrintLabel": "சேமித்து லேபிள் அச்சிடு",
-  "serialAppleHint": "iPhone-க்கு தேவை",
   "checklistNeedsBrand": "சோதனைகளைப் பார்க்க 'போன்' படியில் பிராண்டைத் தேர்ந்தெடுங்கள்.",
   "labelPrinted": "சேமிக்கப்பட்டது — லேபிள் {number} அச்சுக்கு அனுப்பப்பட்டது",
   "helpRam": "போனில் எவ்வளவு RAM உள்ளது. Settings > About phone-இல் பார்க்கலாம். உதாரணம்: 6GB.",
@@ -3789,5 +3788,6 @@
   "lossWord": "நஷ்டம்",
   "profitWord": "லாபம்",
   "lastFewThings": "கடைசியாகச் சில விவரங்கள்",
-  "findOrAddSupplier": "சப்ளையரைத் தேடு அல்லது சேர்"
+  "findOrAddSupplier": "சப்ளையரைத் தேடு அல்லது சேர்",
+  "imeiCheckDigit": "கடைசி இலக்கம் பொருந்தவில்லை. எண்ணைச் சரிபாருங்கள்."
 }

@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+import '../../widgets/photo_strip.dart' show PhotoCorner;
 import '../../widgets/typed_count.dart';
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/contact_person_form.dart';
@@ -3280,20 +3281,12 @@ class _PurchaseFormState extends State<PurchaseForm>
       StepTitle(
         icon: SolarIconsOutline.smartphone,
         title: context.l10n.wizPhoneTitle,
+        key: _laptopToFill ? const Key('purchase-laptop-fills') : null,
+        help: _laptopToFill ? context.l10n.buyReadsNote : null,
       ),
       const SizedBox(height: 12),
       if (_laptopToFill) ...[
-        // Empty boxes it is about to fill are not shown.
-        Text(
-          context.l10n.buyReadsNote,
-          key: const Key('purchase-laptop-fills'),
-          style: TextStyle(
-            fontSize: 13.5,
-            height: 1.45,
-            color: context.look.inkMuted,
-          ),
-        ),
-        const SizedBox(height: 12),
+        // Empty boxes it is about to fill are not shown; the (i) says so.
         _colourField(errors),
       ] else if (_phoneCardFits(errors, apple)) ...[
         // Board BuyThree-2 (owner, 2026-12-17): what the laptop read in one
@@ -3457,7 +3450,6 @@ class _PurchaseFormState extends State<PurchaseForm>
               context.l10n.serial,
               apple ? context.l10n.helpSerialApple : context.l10n.helpSerial,
               errors,
-              hint: apple ? context.l10n.serialAppleHint : null,
               required: apple && !_untestable,
               // Printed as a barcode on the box label: scanned, not typed.
               action: SerialScanButton(
@@ -4814,10 +4806,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   String? _imeiHelp(String imei) {
     if (imei.isEmpty) return null;
     if (!looksLikeImei(imei)) return null;
-    final tac = tacOf(imei);
-    // The TAC is what the device database is keyed on, so a scan can prefill
-    // brand and model instead of a dropdown of four hundred models.
-    return 'TAC $tac${imei.length == 15 && !passesLuhn(imei) ? ' · check digit does not add up' : ''}';
+    // Only what is wrong is said under the box.
+    return imei.length == 15 && !passesLuhn(imei)
+        ? context.l10n.imeiCheckDigit
+        : null;
   }
 
   /// Costs on this form: always for the owner; for staff only while buying
@@ -4867,7 +4859,20 @@ class _PurchaseFormState extends State<PurchaseForm>
             if (margins) ...[
               KeyedSubtree(
                 key: const Key('purchase-profit'),
-                child: ProfitRing(costing: costing),
+                child: ProfitRing(
+                  price: costing.askingPrice,
+                  priceName: l10n.fieldAskingPrice,
+                  cost: costing.totalCost,
+                  profit: costing.expectedProfit,
+                  known: costing.askingPrice > 0 && costing.purchasePrice > 0,
+                  parts: [
+                    (costing.purchasePrice, ProfitRing.paid),
+                    (costing.repairTotal, ProfitRing.repairs),
+                    (costing.otherCost, ProfitRing.other),
+                  ],
+                  help: l10n.helpProfit,
+                  amountKey: const Key('purchase-profit-amount'),
+                ),
               ),
               line,
             ],
@@ -4924,7 +4929,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         ),
         if (errors['repairs'] case final e?)
           Padding(padding: const EdgeInsets.only(top: 8), child: _ErrorText(e)),
-        if (_repairs.isNotEmpty || _otherCosts.isNotEmpty) ...[
+        if (_repairs.isNotEmpty || (money && _otherCosts.isNotEmpty)) ...[
           const SizedBox(height: 10),
           _ListCard(
             children: [
@@ -6824,35 +6829,6 @@ class _PhotoGridState extends State<_PhotoGrid> {
     final wrong = errorAt == i;
     final small = widget.across >= 3;
     final busy = _busy == i;
-    // Take again and remove: small, round and black on every photo box
-    // (owner, 2026-12-29). The place to tap is bigger than what is drawn.
-    Widget corner(Key k, IconData icon, String tip, VoidCallback onTap) =>
-        Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            key: k,
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: Tooltip(
-              message: tip,
-              child: SizedBox(
-                width: 38,
-                height: 38,
-                child: Center(
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: context.look.ink,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, size: 15, color: Colors.white),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
     final radius = BorderRadius.circular(16);
     // The empty slot: a camera and its name in the middle of the box, a red
     // star when it must be taken.
@@ -6974,18 +6950,18 @@ class _PhotoGridState extends State<_PhotoGrid> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (widget.pick != null) ...[
-                    corner(
-                      Key('$prefix-${keys[i]}-retake'),
-                      SolarIconsOutline.refresh,
-                      l10n.photoRetake,
-                      () => _take(i, retake: true),
+                    PhotoCorner(
+                      key: Key('$prefix-${keys[i]}-retake'),
+                      icon: SolarIconsOutline.refresh,
+                      tip: l10n.photoRetake,
+                      onTap: () => _take(i, retake: true),
                     ),
                   ],
-                  corner(
-                    Key('$prefix-${keys[i]}-remove'),
-                    SolarIconsOutline.closeCircle,
-                    l10n.remove,
-                    () => widget.onChanged(i, ''),
+                  PhotoCorner(
+                    key: Key('$prefix-${keys[i]}-remove'),
+                    icon: SolarIconsOutline.closeCircle,
+                    tip: l10n.remove,
+                    onTap: () => widget.onChanged(i, ''),
                   ),
                 ],
               ),

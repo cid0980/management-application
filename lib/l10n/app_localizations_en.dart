@@ -2847,9 +2847,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAndPrintLabel => 'Save & print label';
 
   @override
-  String get serialAppleHint => 'Needed for an iPhone';
-
-  @override
   String get checklistNeedsBrand =>
       'Choose the brand on the Phone step to see its checks.';
 
@@ -13700,4 +13697,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get findOrAddSupplier => 'Find or add a supplier';
+
+  @override
+  String get imeiCheckDigit =>
+      'The last digit does not match. Check the number.';
 }

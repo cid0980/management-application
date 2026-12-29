@@ -4930,12 +4930,6 @@ abstract class AppLocalizations {
   /// **'Save & print label'**
   String get saveAndPrintLabel;
 
-  /// No description provided for @serialAppleHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Needed for an iPhone'**
-  String get serialAppleHint;
-
   /// No description provided for @checklistNeedsBrand.
   ///
   /// In en, this message translates to:
@@ -22891,6 +22885,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find or add a supplier'**
   String get findOrAddSupplier;
+
+  /// No description provided for @imeiCheckDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'The last digit does not match. Check the number.'**
+  String get imeiCheckDigit;
 }
 
 class _AppLocalizationsDelegate

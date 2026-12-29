@@ -805,7 +805,6 @@
   "wizConditionTitle": "फ़ोन की हालत कैसी है?",
   "wizPhotosTitle": "फ़ोन की फ़ोटो लें",
   "saveAndPrintLabel": "सेव करके लेबल प्रिंट करें",
-  "serialAppleHint": "iPhone के लिए ज़रूरी",
   "checklistNeedsBrand": "जाँच देखने के लिए 'फ़ोन' चरण में ब्रांड चुनें।",
   "labelPrinted": "सेव हुआ — लेबल {number} प्रिंटर को भेजा गया",
   "helpRam": "फ़ोन में कितनी RAM है। Settings > About phone में मिलेगी। उदाहरण: 6GB।",
@@ -3789,5 +3788,6 @@
   "lossWord": "नुकसान",
   "profitWord": "मुनाफ़ा",
   "lastFewThings": "आख़िरी कुछ बातें",
-  "findOrAddSupplier": "सप्लायर खोजें या जोड़ें"
+  "findOrAddSupplier": "सप्लायर खोजें या जोड़ें",
+  "imeiCheckDigit": "आख़िरी अंक मेल नहीं खाता। नंबर जाँच लें।"
 }

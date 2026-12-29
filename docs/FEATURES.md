@@ -1000,3 +1000,7 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
   forms and sheets too: Repair, Sales, Enquiry, Customer, Product, Receive and
   Count, Staff, attendance and pay, Print. "(optional)" is gone from the names
   of boxes. Reports and the sticker and paper editors still show a few lines.
+- A repair's profit is the same ring as Buy phone's. Photo boxes on every page
+  have the same small black button and a black line on the next empty box.
+- Settings > Suppliers and Outside labour add a person with the same form as
+  everywhere else (name and mobile number).
