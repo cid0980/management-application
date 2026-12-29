@@ -13498,6 +13498,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String repairNotHandedBack(String numbers) {
+    return 'Bill saved, but repair $numbers is not marked handed back. Open the repair to check.';
+  }
+
+  @override
   String get changeBackPickWay => 'Tap Cash or UPI for the change';
 
   @override

@@ -13460,6 +13460,11 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String repairNotHandedBack(String numbers) {
+    return 'பில் சேமிக்கப்பட்டது, ஆனால் பழுது $numbers திருப்பிக் கொடுத்ததாகக் குறிக்கப்படவில்லை. பழுதைத் திறந்து பார்க்கவும்.';
+  }
+
+  @override
   String get changeBackPickWay =>
       'மீதிப் பணத்திற்கு ரொக்கம் அல்லது UPI-ஐ தட்டவும்';
 

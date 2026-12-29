@@ -22574,6 +22574,12 @@ abstract class AppLocalizations {
   /// **'Repair {numbers} is not open again yet. The app will try again by itself.'**
   String repairReopenLater(String numbers);
 
+  /// No description provided for @repairNotHandedBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill saved, but repair {numbers} is not marked handed back. Open the repair to check.'**
+  String repairNotHandedBack(String numbers);
+
   /// No description provided for @changeBackPickWay.
   ///
   /// In en, this message translates to:

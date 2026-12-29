@@ -2027,7 +2027,20 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // charge and the bill's number (bill_repairs.dart). One that cannot is
     // finished by the waiting-bills step as soon as it can.
     if (repairs != null && outcome.sale!.repairLines.isNotEmpty) {
-      await handBackRepairsOnBill(repairs, outcome.sale!);
+      final missed = await handBackRepairsOnBill(repairs, outcome.sale!);
+      // A job the hand-back refused is said, not dropped (R-111): the bill
+      // is saved, the repair still reads open.
+      if (mounted && missed.isNotEmpty) {
+        messenger.showSnackBar(
+          SnackBar(
+            showCloseIcon: true,
+            duration: const Duration(seconds: 10),
+            content: Text(
+              context.l10n.repairNotHandedBack(missed.join(', ')),
+            ),
+          ),
+        );
+      }
     }
     // A phone they asked for, sold to them: their open enquiry is Won with
     // this bill's number, however the phone got on the bill (flow review

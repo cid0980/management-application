@@ -88,6 +88,16 @@ List<SaleItem> repairsToHandBack(
   return out;
 }
 
+/// A finished [bill] that carries [job] but left it open: handing it back
+/// on the bill was refused or failed (R-111). The hand-over page says so and
+/// closes as not handed back, rather than as if nothing happened.
+bool billLeftRepairOpen(Sale? bill, ServiceOrder? job) =>
+    bill != null &&
+    bill.completed &&
+    job != null &&
+    !job.closed &&
+    bill.repairLines.any((l) => l.recordId == job.id);
+
 /// The repair lines on a cancelled [sale] whose job still says it went out
 /// on it: what is left to open again (flow review 17). A job opened again
 /// is off the bill, so it drops out of this list.

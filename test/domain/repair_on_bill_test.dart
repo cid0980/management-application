@@ -15,6 +15,7 @@ import 'package:fm_shop/domain/reports/profit.dart';
 import 'package:fm_shop/domain/sales/repair_line.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/sales/sale_item.dart';
+import 'package:fm_shop/domain/service/order_validation.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 
 const _checks = ['Display OK'];
@@ -58,7 +59,64 @@ Sale _bill(List<SaleItem> items, {num paid = 0, num billDiscount = 0}) =>
       billDiscount: billDiscount,
     );
 
+/// A job store whose hand-back always fails, as one that lost its
+/// connection between the bill and the job would.
+class _RefusingRepairs extends InMemoryServiceStore {
+  _RefusingRepairs({super.seed, super.checklist});
+
+  @override
+  Future<CompletionCheck> complete(
+    String id, {
+    num? finalPrice,
+    String method = 'Cash',
+    String? changeMethod,
+    num? paidNow,
+    num walletUsed = 0,
+    num discount = 0,
+    String discountReason = '',
+    String discountBy = '',
+    String cardKind = '',
+    num cardChargePct = 0,
+    num splitCash = 0,
+    String saleId = '',
+    String saleNumber = '',
+    num? changeBack,
+  }) async => throw 'Could not save.';
+}
+
 void main() {
+  group('a job the bill could not hand back is said (R-111)', () {
+    test('its number comes back, and the bill reads as leaving it open',
+        () async {
+      final repairs = _RefusingRepairs(seed: [_job()], checklist: _checks);
+      addTearDown(repairs.dispose);
+      final sales = InMemorySalesStore(
+        stock: InMemorySecondHandStore(seed: const []),
+        products: InMemoryProductStore(seed: const []),
+        customers: InMemoryCustomerStore(),
+      );
+      final outcome = await sales.completeSale(
+        _bill([repairSaleLine(_job()), _glass], paid: 2650),
+      );
+      final done = outcome.sale!;
+      expect(await handBackRepairsOnBill(repairs, done), ['JOB-1043']);
+      expect(billLeftRepairOpen(done, repairs.byId('job-1')), isTrue);
+      // Closed, or not on the bill, or no bill: nothing to say.
+      expect(
+        billLeftRepairOpen(
+          done,
+          repairs.byId('job-1')!.copyWith(status: 'Completed'),
+        ),
+        isFalse,
+      );
+      expect(billLeftRepairOpen(null, repairs.byId('job-1')), isFalse);
+      expect(
+        billLeftRepairOpen(done, ServiceOrder.fromMap('job-2', _job().toMap())),
+        isFalse,
+      );
+    });
+  });
+
   group('the repair line', () {
     test('carries the charge, the discount and the advance of the job', () {
       final line = repairSaleLine(_job());

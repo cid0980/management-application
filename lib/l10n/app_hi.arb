@@ -3737,6 +3737,7 @@
   "permSettingsHelp": "सेटिंग्स खोलें: दुकान की जानकारी, भाषा, छूट, पॉइंट, कार्ड चार्ज, प्रिंटर।",
   "permLabelsHelp": "लेबल खोलें और स्टिकर दोबारा छापें।",
   "repairReopenLater": "मरम्मत {numbers} अभी फिर से नहीं खुली। ऐप खुद फिर से कोशिश करेगा।",
+  "repairNotHandedBack": "बिल सेव हो गया, पर मरम्मत {numbers} को लौटाया हुआ नहीं लिखा गया। मरम्मत खोलकर देखें।",
   "changeBackPickWay": "बाकी पैसे के लिए नकद या UPI दबाएँ",
   "enquiryCameIn": "आया फ़ोन",
   "enquiryCameInSticker": "स्टिकर {number} · खोलने के लिए दबाएँ",

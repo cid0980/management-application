@@ -13241,6 +13241,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String repairNotHandedBack(String numbers) {
+    return 'बिल सेव हो गया, पर मरम्मत $numbers को लौटाया हुआ नहीं लिखा गया। मरम्मत खोलकर देखें।';
+  }
+
+  @override
   String get changeBackPickWay => 'बाकी पैसे के लिए नकद या UPI दबाएँ';
 
   @override

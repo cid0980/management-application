@@ -412,7 +412,7 @@ class _HandOverPageState extends State<HandOverPage>
     final more = _addVisit
         ? [for (final o in _visitReady(job, repo)) o.id]
         : const <String>[];
-    await openSaleSheet(
+    final bill = await openSaleSheet(
       context,
       initialItems: [repairSaleLine(job)],
       initialPhone: job.customerPhone,
@@ -434,6 +434,22 @@ class _HandOverPageState extends State<HandOverPage>
       messenger.showSnackBar(
         SnackBar(content: Text(context.l10n.handOverBillWaiting)),
       );
+      closeThisPage(false);
+    } else if (billLeftRepairOpen(bill, repo.byId(order.id))) {
+      // The bill went through but the job was not handed back on it
+      // (R-111): said once (the bill form may have said it already), and
+      // the page closes as not handed back.
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            showCloseIcon: true,
+            duration: const Duration(seconds: 10),
+            content: Text(
+              context.l10n.repairNotHandedBack(job.orderNumber),
+            ),
+          ),
+        );
       closeThisPage(false);
     }
   }

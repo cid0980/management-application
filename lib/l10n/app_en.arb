@@ -14903,6 +14903,8 @@
   "permLabelsHelp": "Open Labels and reprint stickers.",
   "repairReopenLater": "Repair {numbers} is not open again yet. The app will try again by itself.",
   "@repairReopenLater": {"placeholders": {"numbers": {"type": "String"}}},
+  "repairNotHandedBack": "Bill saved, but repair {numbers} is not marked handed back. Open the repair to check.",
+  "@repairNotHandedBack": {"placeholders": {"numbers": {"type": "String"}}},
   "changeBackPickWay": "Tap Cash or UPI for the change",
   "enquiryCameIn": "Came in",
   "enquiryCameInSticker": "Sticker {number} · tap to open",
