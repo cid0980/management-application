@@ -35,7 +35,7 @@ Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),
 | Brand, model, "model not sure" | `brand`, `model`, `modelNotSure` | details, list, job sheet | OK |
 | IMEI | `imei` | details, job sheet, search | OK |
 | RAM, storage, serial (laptop check) | `ram`, `storage`, `serial`, `checkupId` | repair details (device), job sheet, repair bill | OK (R5 fixed) |
-| Condition, front/back photo, photos | `condition`, `frontPhoto`, `backPhoto`, `photos` | details | OK; camera or gallery (several at once), also from the gallery button inside the camera |
+| Condition, front/back photo, photos | `condition`, `frontPhoto`, `backPhoto`, `photos` | details | OK; at least one photo is a must on a new repair, any side (29 Dec 2026); camera or gallery (several at once), also from the gallery button inside the camera |
 | Lock type and value | `lockType`, `lockValue` | details, job sheet | OK; only PIN, Pattern, Password are offered since 29 Dec; nothing picked is saved as None; an old repair keeps its own |
 | Accessories, complaints, complaint notes | `accessories`, `complaints`, `complaintNotes` | details, list, job sheet | OK |
 | Estimated price, advance, advance method | `estimatedPrice`, `advancePaid`, `advanceMethod`, `payments` | details, job sheet, cash book | OK; a later advance is taken from the details Money card ("Take advance", `addAdvance`): added to `advancePaid` and one more entry in `payments`. Split (new job only, 22 Dec): the form's `splitCash`/`splitUpi` boxes (kept in the draft, not on the job) save one `payments` entry each, `advancePaid` is their sum and `advanceMethod` is the bigger part (Cash or UPI, never "Split") |

@@ -376,8 +376,8 @@ void main() {
     expect(tops, orderedEquals([...tops]..sort()));
   });
 
-  testWidgets('a dead phone is saved with Not sure, with no photos: they are '
-      'not a must (owner, 2026-12-28)', (tester) async {
+  testWidgets('a new repair needs one photo, any side; one is enough (owner, '
+      '2026-12-29)', (tester) async {
     final store = await show(tester, form, photos: _Camera());
     await addCustomer(tester, 'service', phone: '9876543210');
     await tap(tester, 'intake-dead');
@@ -386,10 +386,65 @@ void main() {
     await tap(tester, 'step-2');
     await type(tester, 'service-estimatedPrice', '1500');
     await tap(tester, 'service-save');
-    final none = store.orders.single;
-    expect(none.condition, kIntakeDead);
-    expect((none.frontPhoto, none.backPhoto), ('', ''));
-    expect(none.photos, isEmpty);
+    // Not saved: back on the photos' step, saying what is missing.
+    expect(store.orders, isEmpty);
+    expect(k('intake-photo-error'), findsOneWidget);
+    expect(find.text('Add at least one photo of the phone'), findsWidgets);
+    await photo(tester, 'back');
+    expect(k('intake-photo-error'), findsNothing);
+    await tap(tester, 'step-2');
+    await tap(tester, 'service-save');
+    final o = store.orders.single;
+    expect(o.condition, kIntakeDead);
+    expect((o.frontPhoto, o.backPhoto), ('', o.photos.single));
+  });
+
+  testWidgets('a phone that works needs one photo too, and an ordinary place '
+      'clears the message', (tester) async {
+    final store = await show(tester, form, photos: _Camera());
+    await addCustomer(tester, 'service', phone: '9876543210');
+    await tap(tester, 'intake-works');
+    await type(tester, 'service-brand', 'Samsung');
+    await type(tester, 'service-model', 'Galaxy A16');
+    await type(tester, 'service-imei', '356789104523871');
+    await tap(tester, 'step-1');
+    await tap(tester, 'option-complaint-Not charging');
+    await tap(tester, 'step-2');
+    await type(tester, 'service-estimatedPrice', '900');
+    await tap(tester, 'service-save');
+    expect(store.orders, isEmpty);
+    expect(k('intake-photo-error'), findsOneWidget);
+    await tap(tester, 'intake-photo-empty-0');
+    await tap(tester, 'photo-take');
+    expect(k('intake-photo-error'), findsNothing);
+    await tap(tester, 'step-2');
+    await tap(tester, 'service-save');
+    expect(store.orders.single.photos, hasLength(1));
+  });
+
+  testWidgets('an older repair with no photo still saves; one that has a '
+      'photo keeps at least one', (tester) async {
+    for (final photos in [
+      <String>[],
+      ['https://old.example/1.jpg'],
+      ['fs://shops/s/photos/old/1.jpg'],
+    ]) {
+      final kept = photos.any((p) => p.startsWith('fs://'));
+      final job = deadJob().copyWith(photos: photos);
+      final store = await show(
+        tester,
+        GreenWhiteForm(calm: true, child: ServiceIntakeForm(existing: job)),
+        seed: [job],
+        photos: _Camera(),
+      );
+      await tap(tester, 'step-1');
+      await type(tester, 'service-complaintNotes', 'Fell in water');
+      if (kept) await tap(tester, 'intake-photo-0-remove');
+      await tap(tester, 'step-2');
+      await tap(tester, 'service-save');
+      expect(store.byId('a')!.complaintNotes, kept ? '' : 'Fell in water');
+      expect(k('intake-photo-error'), kept ? findsOneWidget : findsNothing);
+    }
   });
 
   testWidgets('a dead phone keeps its front and back photos when they are '

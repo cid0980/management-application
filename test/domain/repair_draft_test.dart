@@ -67,20 +67,25 @@ void main() {
         'model': 'A16',
         'complaints': ['Not charging'],
         'estimatedPrice': '900',
+        'photos': ['fs://a'],
       }),
       isEmpty,
     );
-    // Photos are never left to take (owner, 2026-12-28), and an old draft
-    // that still says they were needed is not held back by them.
+    // One photo is a must, of any side (owner, 2026-12-29).
     final rest = {
       ...phone,
       'model': 'A16',
       'complaints': ['Not charging'],
       'estimatedPrice': '900',
-      'photosNeeded': true,
     };
-    expect(left(rest), isEmpty);
-    expect(left({...rest, 'frontPhoto': 'f'}), isEmpty);
-    expect(left({...rest, 'condition': 'works'}), isEmpty);
+    expect(left(rest), [IntakeStep.issues]);
+    expect(left({...rest, 'condition': 'works'}), [IntakeStep.issues]);
+    expect(
+      left({
+        ...rest,
+        'photos': ['fs://a'],
+      }),
+      isEmpty,
+    );
   });
 }

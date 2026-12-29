@@ -54,6 +54,7 @@ class PhotoStrip extends StatefulWidget {
     this.named = const [],
     this.note,
     this.required = false,
+    this.error,
   });
 
   /// Places of their own before the rest, each for one photo (Front, Back).
@@ -64,6 +65,9 @@ class PhotoStrip extends StatefulWidget {
 
   /// A red * after the heading.
   final bool required;
+
+  /// Said under the heading when a save was refused for want of a photo.
+  final String? error;
 
   /// The strip's heading; "Photos" when not given.
   final String? title;
@@ -229,6 +233,15 @@ class _PhotoStripState extends State<PhotoStrip> {
               HelpButton(title: title, body: note, size: 20),
           ],
         ),
+        if (widget.error case final error?)
+          Padding(
+            key: Key('${widget.keyPrefix}-error'),
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              error,
+              style: TextStyle(fontSize: 13, color: theme.colorScheme.error),
+            ),
+          ),
 
         const SizedBox(height: 10),
         for (var i = 0; i < tiles.length; i += 2) ...[

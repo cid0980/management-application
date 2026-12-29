@@ -10197,7 +10197,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get repPhotosNeeded =>
-      'फ़ोन जाँचा नहीं जा सकता, इसलिए आगे और पीछे की फ़ोटो काम आती है। ज़रूरी नहीं है।';
+      'फ़ोन जाँचा नहीं जा सकता, इसलिए आगे और पीछे की फ़ोटो काम आती है। एक फ़ोटो ज़रूरी है।';
 
   @override
   String get repPhotoFront => 'आगे';

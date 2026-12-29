@@ -80,6 +80,7 @@ import '../../widgets/date_sheet.dart';
 import '../../widgets/photo_strip.dart';
 import '../../widgets/typing_to_top.dart';
 import '../../../data/photo_uploader.dart';
+import '../../../data/shop_photos.dart' show isShopPhoto;
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../widgets/page_buttons.dart';
 
@@ -476,13 +477,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     }
   }
 
-  /// Photos can be added here at all, so a phone nobody could test shows
-  /// the note that its front and back help. Never required (owner,
-  /// 2026-12-28).
-  bool get _photosNeeded {
-    if (widget.existing != null && widget.existing!.condition == _condition) {
-      return false;
-    }
+  /// One photo is a must, of any side (owner, 2026-12-29): on a new job, and
+  /// on an old one that already had a photo. An older job without one still
+  /// opens and saves.
+  bool get _photoRequired =>
+      _canAddPhotos && (widget.existing?.photos.any(isShopPhoto) ?? true);
+
+  /// Photos can be added here at all: the tour's practice shop cannot.
+  bool get _canAddPhotos {
     try {
       return context.read<PhotoUploader>().isConfigured;
     } on ProviderNotFoundException {
@@ -745,8 +747,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'lockValue' ||
     'accessories' ||
     'complaints' ||
-    'frontPhoto' ||
-    'backPhoto' ||
+    'photos' ||
     'complaintNotes' => 1,
     _ => 2,
   };
@@ -1493,6 +1494,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       warnings.remove('imei');
       if (!_imeiUnreadable) errors.putIfAbsent('imei', () => _kImeiOrTick);
     }
+    if (_photoRequired && !order.photos.any(isShopPhoto)) {
+      errors.putIfAbsent('photos', () => _kPhotoNeeded);
+    }
     if (fresh && _advanceAdded > 0) {
       if (!_advanceMethodPicked) {
         errors.putIfAbsent('advanceMethod', () => _kAdvanceHow);
@@ -1516,6 +1520,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   static const _kLockOrTick =
       "Type the code, or tick that the customer won't say";
   static const _kImeiOrTick = "Type the IMEI, or tick that it can't be read";
+  static const _kPhotoNeeded = 'Add at least one photo of the phone';
   static const _kAdvanceHow = 'Pick how the advance was paid';
   static const _kAdvanceCard = 'Pick which card the advance was paid by';
   static const _kOutsideCostOrTick =
@@ -1754,8 +1759,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'customer' => 'service-customerSearch',
     'complaints' => 'service-complaintFind',
     'condition' => 'service-condition',
-    'frontPhoto' => 'intake-photo-front-empty',
-    'backPhoto' => 'intake-photo-back-empty',
+    'photos' => 'intake-photo-strip',
     'costs' => 'service-rawMaterialCost',
     'expectedCompletionAt' => 'service-expectedAt',
     _ => 'service-$rule',
@@ -2290,7 +2294,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         PhotoStrip(
           keyPrefix: 'intake-photo',
           photos: _photos,
-          note: _untestable && _photosNeeded
+          required: _photoRequired,
+          error: errors['photos'],
+          note: _untestable && _photoRequired
               ? context.l10n.repPhotosNeeded
               : null,
           named: [
@@ -2299,7 +2305,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 name: 'front',
                 label: context.l10n.repPhotoFront,
                 url: _frontPhoto,
-                error: errors['frontPhoto'],
                 onAdd: (url) async {
                   setState(() {
                     _frontPhoto = url;
@@ -2312,7 +2317,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 name: 'back',
                 label: context.l10n.repPhotoBack,
                 url: _backPhoto,
-                error: errors['backPhoto'],
                 onAdd: (url) async {
                   setState(() {
                     _backPhoto = url;
@@ -2325,7 +2329,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           ],
           onAdd: (url) async {
             setState(() => _photos.add(url));
-            _saveDraft();
+            _recompute();
           },
           onRemove: (url) {
             setState(() {

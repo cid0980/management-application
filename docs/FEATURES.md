@@ -147,8 +147,9 @@ and dates.
 - The laptop check works here too.
 - Pick the problems from a list, and add your own.
 - Save the PIN or draw the pattern lock.
-- Photos, and what was left with the phone. Photos are never a must, even for
-  a dead phone (owner, 28 December): Next and Save do not wait for them.
+- Photos, and what was left with the phone. One photo is a must on a
+  new repair, any side (owner, 29 December): Next and Save wait for it. The
+  rest are up to the person.
 - Estimate, advance paid, and the day it is promised.
 - The advance, more advance later and a balance paid later earn wallet
   points for a customer in the book, by the same rule as a bill; money
@@ -619,7 +620,7 @@ it needs under it. Back always goes back. The step names at the top still
 open any step to look at, as in Buy phone; Save still checks every step.
 
 - **Take in a repair:** Whose phone (customer, works or not, brand, model,
-  IMEI) and Lock & issues (lock code, an issue; photos are not a must).
+  IMEI) and Lock & issues (lock code, an issue, one photo).
 - **New sale:** the Bill step (a customer, something on the bill).
 - Buy phone, the repair hand-over and a supplier purchase already checked at
   Next; a rating's Next already waits for the stars.

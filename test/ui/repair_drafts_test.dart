@@ -160,6 +160,7 @@ void main() {
       'brand': 'Samsung',
       'modelNotSure': true,
       'complaints': ['Dead / no power'],
+      'photos': ['fs://shops/s/photos/202603/1.jpg'],
       'estimatedPrice': '1500',
       'receivedAt': '2026-03-01T10:30:00.000',
       'expectedAt': '2026-03-05T18:00:00.000',

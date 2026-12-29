@@ -51,7 +51,8 @@ class RepairDraft extends LaptopDraft {
         text('brand').isEmpty ||
         (text('model').isEmpty && !modelNotSure))
       IntakeStep.customer,
-    if (complaints.isEmpty) IntakeStep.issues,
+    // One photo is a must (owner, 2026-12-29).
+    if (complaints.isEmpty || _list('photos').isEmpty) IntakeStep.issues,
     if ((num.tryParse(text('estimatedPrice')) ?? 0) <= 0) IntakeStep.money,
   ];
 }

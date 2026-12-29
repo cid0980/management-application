@@ -10359,7 +10359,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get repPhotosNeeded =>
-      'போனைச் சோதிக்க முடியாததால் முன், பின் படங்கள் உதவும். கட்டாயம் இல்லை.';
+      'போனைச் சோதிக்க முடியாததால் முன், பின் படங்கள் உதவும். ஒரு படம் கட்டாயம்.';
 
   @override
   String get repPhotoFront => 'முன்பக்கம்';

@@ -59,8 +59,8 @@ void main() {
     expect(refused('', true), isTrue);
   });
 
-  test('front and back photos are never required, even for a dead phone '
-      '(owner, 2026-12-28)', () {
+  test('the shared check never asks for photos, so an older job without one '
+      'still opens and prints; the form asks for the one a new job needs', () {
     expect(validateOrder(job(condition: kIntakeDead)).errors, isEmpty);
     expect(
       validateOrder(

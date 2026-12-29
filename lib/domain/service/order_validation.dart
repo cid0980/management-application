@@ -28,8 +28,9 @@ class OrderValidation {
 }
 
 /// [intake] is true on the form a new repair is taken in with: it asks
-/// whether the phone works. Photos are never required (owner, 2026-12-28):
-/// a phone is saved with or without them. [warrantyReturn]: the
+/// whether the phone works. The one photo a new repair needs is asked by the
+/// form itself (service_form_sheet.dart), which knows whether photos can be
+/// added; never here, so older jobs still open and print. [warrantyReturn]: the
 /// phone came back under the shop's warranty ([isWarrantyReturn]), so a 0
 /// estimate is allowed for it; every other job still needs one.
 OrderValidation validateOrder(
