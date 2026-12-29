@@ -112,7 +112,8 @@ database cannot hide them yet (flow review F11).
   model from the IMEI.
 - **Condition:** a checklist. The grade comes from it.
 - **Phone lock** (28 Dec), on the Condition step above "Check the phone":
-  None, PIN, Pattern or Password. A PIN or password is typed (number keys
+  PIN, Pattern or Password. Tap the picked one again to take it off; nothing
+  picked is no lock. A PIN or password is typed (number keys
   for a PIN), a pattern is drawn. The code can stay empty. The phone's page
   has a Lock row; the code stays hidden until Show. It goes to the repair
   job when the phone is sent to repair, comes from the repair when a repair
@@ -694,6 +695,20 @@ These follow the boards the owner picked on 17 December.
   the form, with Cancel and Done. The line on the page says what was filled
   in, with Edit.
 
+### Sales, and one look for what the forms share (29 December)
+
+- **Sales, less green:** what is picked is black, and the scan box is grey with
+  a black Scan button. The box being typed in moves to the top.
+- **Sales, Paid by:** five square tiles: Cash, UPI, Card, Split and Finance.
+- **Sales, Split** opens a small form with Cash, UPI and Card. **Finance** opens
+  one with the company, the down payment and how it was paid, and the loan
+  number. The bill keeps one line with Edit. Cancel changes nothing. What is
+  missing is said on that line when Complete is tapped.
+- **The same in Buy phone, Repair and Sales:** the payment tiles, Split, the
+  card of the picked customer or seller, and a small picture before each
+  question. Other places that ask how it was paid have the tiles too.
+- **Buy phone, lock:** only PIN, Pattern and Password, as in Repair.
+
 ### Repair and the customer box: small forms on top (29 December)
 
 - **Repair, less green:** what is picked is black, as in Buy phone. Green is
@@ -748,6 +763,7 @@ These follow the boards the owner picked on 17 December.
 | 28 Dec | Buy phone asks how the phone is locked (None, PIN, Pattern, Password) and keeps the code |
 | 29 Dec | Buy phone calmer (less green), checks in two parts, Amount paid now, small forms on top |
 | 29 Dec | Repair: less green, black for what is picked; left with the device as a small form; only PIN, Pattern and Password as lock types; lock code and split advance as small forms; new customer and address too, in Repair, Sales and Enquiry |
+| 29 Dec | Sales: less green, Split and Finance as small forms; the payment tiles, person card and headings are the same in Buy phone, Repair and Sales |
 
 Every change, with its date: `git log`.
 

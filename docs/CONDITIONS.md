@@ -65,19 +65,25 @@ condition changes an old one, change the old one too.
 - **Less green** (owner, 29 December): "I don't like the green. Because the
   app feels everywhere is green, green, green." What is picked, and the box
   you type in, is black. Green stays for the main button, the profit and small
-  ticks. Buy phone and Repair have it (`GreenWhiteForm(calm: true)`); Sales,
+  ticks. Buy phone, Repair and Sales have it (`GreenWhiteForm(calm: true)`);
   Enquiry and Customer follow one by one.
 - **Extra boxes open as a small form on top of the form** (owner, 29
   December): "every subforms". Never more boxes growing down the page. The
   word tapped is the title, with Cancel and Done; Cancel changes nothing, and
   the × asks first when something was typed. The line left on the page says
-  what is in it, with Edit. Buy phone and Repair have it, and the customer
-  box of every form. Left: Sales (Split, down payment) and the ID card details
-  on the Customer form.
+  what is in it, with Edit. Buy phone, Repair and Sales have it, and the
+  customer box of every form. Left: the ID card details on the Customer form.
 - **What was left with the phone** is one line that opens a small form (owner,
   29 December). In it the choices are one row that slides sideways: all of them
   at once looked messy.
-- **"How is it locked?" in Repair has only three: PIN, Pattern, Password**
+- **What the forms share looks the same in all of them** (owner, 29 December):
+  "The details we are exactly used in the three forms." Buy phone, Repair and
+  Sales draw these with one shared piece each: how it was paid (`PayTiles`,
+  "Paid by" over it), Split (`SplitForm`), the picked person (`PersonCard`),
+  the heading of a part (`StepTitle`), the lock choices, and the box typed in
+  going to the top (`TypingToTop`). Change the shared piece, never one form.
+- **"How is it locked?" has only three: PIN, Pattern, Password**, in Repair and
+  Buy phone
   (owner, 29 December). No None, Other, Fingerprint, Face Unlock or New. The
   picked one tapped again comes off; nothing picked is no lock. (A dead phone
   also has "Can't check now"; the fingerprint and face checks of a phone stay.)

@@ -48,7 +48,7 @@ code still uses it; do not use it on anything new.
 in, is black (`ink`). Green is for the main button, the profit and small
 ticks. A form gets this with `GreenWhiteForm(calm: true)`; shared pieces ask
 `context.look`, and `context.look.calm` where the calm look is drawn
-differently. Buy phone and Repair have it; the other forms follow.
+differently. Buy phone, Repair and Sales have it; the other forms follow.
 
 ## Letters
 
@@ -90,7 +90,9 @@ Inter everywhere, set once in `app_theme.dart`. Never set another font.
 | A form in steps | `FormSheetHeader`, `FormStepBar`, `FormFooter` | `form_steps.dart` |
 | Help | `HelpButton` | `field_help.dart` |
 | A line that does not stop a save | `PlainNotes` | `plain_notes.dart` |
-| How it was paid | `PayRow` | `pay_row.dart` |
+| How it was paid | `PayTiles`: square tiles, a picture and a word each; `PayRow` adds Split and the card's charge | `pay_tiles.dart`, `pay_row.dart` |
+| The picked customer or seller | `PersonCard` with `PersonAction` marks | `person_card.dart` |
+| Heading of a part of a form | `StepTitle`: a picture on a grey tile and the question | `step_title.dart` |
 | A day or a time | `pickDateSheet`, `pickTimeSheet` | `date_sheet.dart` |
 | A row that slides | `SwipeCard`, `SwipeToContact` | `contact_buttons.dart` |
 | Scan | `ScanCamera` (full screen) | `scan_camera.dart` |
