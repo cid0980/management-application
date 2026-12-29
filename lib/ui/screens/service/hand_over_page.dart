@@ -305,6 +305,16 @@ class _HandOverPageState extends State<HandOverPage>
       await jumpToFirstError(context, const [Key('handover-outside')]);
       return;
     }
+    // Nor to another outside person once the one on it was paid: the money
+    // would go with the new name (R-106).
+    final moved = stock
+        ? null
+        : outsidePersonChangeProblem(order, _outsideBy);
+    if (moved != null) {
+      setState(() => _outsideError = ruleText(context, moved));
+      await jumpToFirstError(context, const [Key('handover-outside')]);
+      return;
+    }
     final settings = settingsOrNull(context);
     setState(() => _busy = true);
     final saved = await guardSave(context, () async {
@@ -643,6 +653,7 @@ class _HandOverPageState extends State<HandOverPage>
               value: _outsideBy,
               onChanged: (v) => setState(() {
                 _outsideBy = v;
+                _outsideError = null;
                 fillUsualPrice(
                   context,
                   person: v,

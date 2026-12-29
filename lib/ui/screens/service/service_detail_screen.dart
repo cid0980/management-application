@@ -2183,6 +2183,7 @@ class _CostsSheetState extends State<_CostsSheet> {
             value: _by,
             onChanged: (v) => setState(() {
               _by = v;
+              _outsideError = null;
               fillUsualPrice(
                 context,
                 person: v,
@@ -2214,6 +2215,12 @@ class _CostsSheetState extends State<_CostsSheet> {
                   outsideCostBelowPaid(widget.order.outsideLabourPaid),
                 ),
               );
+              return;
+            }
+            // Nor another person once the one on it was paid (R-106).
+            final moved = outsidePersonChangeProblem(widget.order, _by);
+            if (moved != null) {
+              setState(() => _outsideError = ruleText(context, moved));
               return;
             }
             num? typed(TextEditingController c) =>
@@ -2917,6 +2924,13 @@ class _TechnicianCard extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final ok = await guardRun(context, () async {
+      // Asked before the shop's person comes off: a job that already paid
+      // another outside person keeps them (R-106).
+      final moved = outsidePersonChangeProblem(
+        repo.byId(order.id) ?? order,
+        name,
+      );
+      if (moved != null) throw moved;
       if (order.technician.isNotEmpty || order.technicianUid.isNotEmpty) {
         await repo.save(
           order.copyWith(

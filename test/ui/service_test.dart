@@ -1189,6 +1189,47 @@ void main() {
       expect(find.byType(SaleForm), findsOneWidget);
     });
 
+    testWidgets('a job that already paid its outside person keeps them: '
+        'another name is refused before anything is written (R-106)', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a', finalPrice: 1800).copyWith(
+            outsideLabourCost: 200,
+            outsideLabourBy: 'Raju',
+            outsideLabourPayments: [
+              Collection(amount: 100, method: 'Cash', at: DateTime(2026, 3, 2)),
+            ],
+          ),
+        ],
+        isAdmin: true,
+      );
+      await lastSettings.addOption(OptionKind.outsideLabour, 'Mani');
+      await tester.pumpAndSettle();
+      await openHandOver(tester);
+      await toCosts(tester);
+      final chip = find.byKey(const Key('option-outside-person-Mani'));
+      await reveal(tester, chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('handover-raw-none')));
+      await tester.tap(find.byKey(const Key('handover-raw-none')));
+      await tester.pumpAndSettle();
+      await pressConfirm(tester);
+      expect(
+        find.text(
+          'Already paid Raju on this job, so the outside person cannot be '
+          'changed',
+        ),
+        findsOneWidget,
+      );
+      expect(store.byId('a')!.outsideLabourBy, 'Raju');
+      expect(find.byType(SaleForm), findsNothing);
+    });
+
     testWidgets('staff type the costs too, never see the profit, and both '
         'boxes are needed before the bill', (tester) async {
       final store = await pumpService(

@@ -1181,6 +1181,19 @@ String outsideCostBelowPaid(num paid) =>
     'Already paid ₹${paid.round() == paid ? paid.round() : paid} to the '
     'outside person: the cost cannot be less than that';
 
+/// Why the outside person on [o] cannot be changed to [newBy], or null when
+/// it can (R-106). What was already paid on the job is counted for the
+/// person on it, so a new name would take that money with it. A name put on
+/// a job that had none, or the same name again, is fine. [newBy] null means
+/// the person is not being changed.
+String? outsidePersonChangeProblem(ServiceOrder o, String? newBy) {
+  if (newBy == null || o.outsideLabourPaid <= 0) return null;
+  final now = o.outsideLabourBy.trim();
+  if (now.isEmpty || newBy.trim() == now) return null;
+  return 'Already paid $now on this job, so the outside person cannot be '
+      'changed';
+}
+
 /// Why [amount] cannot be paid to the outside person on [o], or null when it
 /// can: it has to be above zero and no more than is still owed to them.
 String? outsideLabourPaymentProblem(ServiceOrder o, num amount) {
@@ -1361,6 +1374,16 @@ FormEdit repairEdit({
       },
     },
   );
+  // The outside person changed in the form, on a job that already paid the
+  // one on it now (R-106).
+  if (edit.set.containsKey('outsideLabourBy') ||
+      edit.cleared.contains('outsideLabourBy')) {
+    final problem = outsidePersonChangeProblem(
+      current,
+      (edit.set['outsideLabourBy'] ?? '').toString(),
+    );
+    if (problem != null) throw problem;
+  }
   final set = {...edit.set};
   final delta = roundMoney(edited.advancePaid - opened.advancePaid);
   // The lines the form added to the ones it opened with: the difference,

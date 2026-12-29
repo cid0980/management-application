@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/domain/sales/sale.dart' show Collection;
 import 'package:fm_shop/domain/service/outside_labour.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
@@ -92,5 +93,51 @@ void main() {
     expect(staff.outsideOnly, isFalse);
     expect(staff.workedBy, 'Suresh');
     expect(_job('b').workedBy, '');
+  });
+
+  group('the outside person of a job already paid stays (R-106)', () {
+    final paid = _job('a', by: 'Raju', cost: 500, paid: [200]);
+
+    test('another name is refused, the same or a first one is not', () {
+      expect(
+        outsidePersonChangeProblem(paid, 'Mani'),
+        'Already paid Raju on this job, so the outside person cannot be '
+        'changed',
+      );
+      expect(outsidePersonChangeProblem(paid, ''), isNotNull);
+      expect(outsidePersonChangeProblem(paid, ' Raju '), isNull);
+      expect(outsidePersonChangeProblem(paid, null), isNull);
+      // Nothing paid yet: free to change.
+      expect(outsidePersonChangeProblem(_job('b', by: 'Raju'), 'Mani'), isNull);
+      // Paid with nobody named: a first name may go on.
+      expect(
+        outsidePersonChangeProblem(_job('c', cost: 300, paid: [100]), 'Mani'),
+        isNull,
+      );
+    });
+
+    test('the costs write keeps the money with Raju', () async {
+      final store = InMemoryServiceStore(seed: [paid]);
+      addTearDown(store.dispose);
+      await expectLater(
+        store.setCosts('a', outsideBy: 'Mani'),
+        throwsA(isA<String>()),
+      );
+      expect(store.byId('a')!.outsideLabourBy, 'Raju');
+      // The cost alone still changes.
+      final after = await store.setCosts('a', outsideLabour: 600);
+      expect(after.outsideLabourCost, 600);
+      expect(after.outsideLabourBy, 'Raju');
+    });
+
+    test('nor does an edit of the repair form move it', () async {
+      final store = InMemoryServiceStore(seed: [paid]);
+      addTearDown(store.dispose);
+      await expectLater(
+        store.save(paid.copyWith(outsideLabourBy: 'Mani'), opened: paid),
+        throwsA(isA<String>()),
+      );
+      expect(store.byId('a')!.outsideLabourBy, 'Raju');
+    });
   });
 }

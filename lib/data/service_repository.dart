@@ -522,6 +522,9 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     if (outsideLabour != null && outsideLabour < order.outsideLabourPaid) {
       throw outsideCostBelowPaid(order.outsideLabourPaid);
     }
+    // What was paid stays with the person it was paid to (R-106).
+    final moved = outsidePersonChangeProblem(order, outsideBy);
+    if (moved != null) throw moved;
     return _replace(
       order.copyWith(
         rawMaterialCost: rawMaterial,
