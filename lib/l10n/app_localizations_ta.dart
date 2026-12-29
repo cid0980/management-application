@@ -13754,4 +13754,32 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get formSaveNoPrint => 'அச்சிடாமல் சேமி';
+
+  @override
+  String get rawBoughtFrom => 'எந்த சப்ளையரிடம் வாங்கியது?';
+
+  @override
+  String get rawAddAnother => 'இன்னொரு சப்ளையரைச் சேர்';
+
+  @override
+  String get rawDoneAnother => 'முடிந்தது, இன்னொன்று சேர்';
+
+  @override
+  String get rawPickSupplier => 'சப்ளையரைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get rawFromHelp =>
+      'மூலப்பொருள் எங்கிருந்து வந்தது, விலை என்ன என்பதை மட்டும் நினைவில் வைக்கும். கடை அவர்களுக்குத் தர வேண்டிய தொகையில் எதுவும் சேராது.';
+
+  @override
+  String get supplierRawTitle => 'பழுதுபார்ப்புக்கான மூலப்பொருள்';
+
+  @override
+  String supplierRawTotal(String amount) {
+    return 'மொத்தம்: $amount';
+  }
+
+  @override
+  String get supplierRawFailed =>
+      'பழைய பழுதுபார்ப்புகளைப் படிக்க முடியவில்லை. இந்த போனில் உள்ளவை மட்டும் காட்டப்படுகின்றன.';
 }

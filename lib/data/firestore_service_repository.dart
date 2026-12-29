@@ -38,6 +38,7 @@ import '../domain/labels/label_entry.dart';
 import '../domain/service/checklist.dart';
 import '../domain/service/order_state.dart';
 import '../domain/service/order_validation.dart';
+import '../domain/service/raw_buy.dart';
 import '../domain/service/repair_history.dart';
 import '../domain/service/service_order.dart';
 import 'bill_points.dart';
@@ -261,6 +262,16 @@ class FirestoreServiceStore extends ChangeNotifier
   }
 
   @override
+  Future<List<ServiceOrder>> fetchRawMaterialJobs(String supplier) async {
+    final snap = await scope.serviceOrders
+        .where('rawMaterialSuppliers', arrayContains: rawSupplierKey(supplier))
+        .get();
+    return [
+      for (final doc in snap.docs) ServiceOrder.fromMap(doc.id, doc.data()),
+    ];
+  }
+
+  @override
   ServiceOrder? byId(String id) {
     for (final order in _orders) {
       if (order.id == id) return order;
@@ -446,6 +457,7 @@ class FirestoreServiceStore extends ChangeNotifier
   Future<ServiceOrder> setCosts(
     String id, {
     num? rawMaterial,
+    List<RawBuy>? rawFrom,
     num? outsideLabour,
     String? outsideBy,
     bool rawNone = false,
@@ -461,12 +473,18 @@ class FirestoreServiceStore extends ChangeNotifier
       // What was paid stays with the person it was paid to (R-106).
       final moved = outsidePersonChangeProblem(order, outsideBy);
       if (moved != null) throw moved;
+      final raw = rawCostWrite(
+        cost: rawMaterial,
+        from: rawFrom,
+        now: order.rawMaterialFrom,
+      );
       return {
         // Left out when null: the job keeps the cost it has now.
-        'rawMaterialCost': ?rawMaterial,
+        'rawMaterialCost': ?raw.cost,
+        if (raw.from != null) ...rawBuysMap(raw.from!),
         'outsideLabourCost': ?outsideLabour,
         // "No cost" on purpose goes with its cost (flow review 16).
-        if (rawMaterial != null) 'rawCostNone': rawMaterial == 0 && rawNone,
+        if (raw.cost != null) 'rawCostNone': raw.cost == 0 && rawNone,
         if (outsideLabour != null)
           'outsideCostNone': outsideLabour == 0 && outsideNone,
         if (outsideBy != null) 'outsideLabourBy': outsideBy.trim(),

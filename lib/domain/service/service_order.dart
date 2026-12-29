@@ -25,6 +25,7 @@ import '../sales/card_charge.dart';
 import '../sales/sale.dart' show Collection;
 import '../sales/payment_methods.dart';
 import 'order_state.dart';
+import 'raw_buy.dart';
 
 class ServiceOrder {
   const ServiceOrder({
@@ -57,6 +58,7 @@ class ServiceOrder {
     this.rawMaterialCost = 0,
     this.outsideLabourCost = 0,
     this.outsideLabourBy = '',
+    this.rawMaterialFrom = const [],
     this.rawCostNone = false,
     this.outsideCostNone = false,
     this.outsideLabourPayments = const [],
@@ -222,6 +224,10 @@ class ServiceOrder {
 
   final num estimatedPrice;
   final num rawMaterialCost;
+
+  /// Which suppliers the raw material was bought from, and what it cost at
+  /// each: their sum is the cost above. A record only (owner, 2026-12-29).
+  final List<RawBuy> rawMaterialFrom;
   final num outsideLabourCost;
 
   /// "No cost" on purpose (flow review 16): the cost above is 0 because the
@@ -229,6 +235,11 @@ class ServiceOrder {
   /// before, where a 0 still reads as not known yet.
   final bool rawCostNone;
   final bool outsideCostNone;
+
+  /// Raw material for this job was bought from [supplier].
+  bool boughtRawFrom(String supplier) => rawMaterialFrom.any(
+    (b) => rawSupplierKey(b.supplier) == rawSupplierKey(supplier),
+  );
 
   /// The raw material cost is known: typed, or "No cost" tapped.
   bool get rawCostKnown => rawMaterialCost > 0 || rawCostNone;
@@ -458,6 +469,7 @@ class ServiceOrder {
     serial,
     technician,
     outsideLabourBy,
+    for (final b in rawMaterialFrom) b.supplier,
     ...complaints,
   ]);
 
@@ -488,6 +500,7 @@ class ServiceOrder {
     String? complaintNotes,
     num? estimatedPrice,
     num? rawMaterialCost,
+    List<RawBuy>? rawMaterialFrom,
     num? outsideLabourCost,
     bool? rawCostNone,
     bool? outsideCostNone,
@@ -570,6 +583,7 @@ class ServiceOrder {
     complaintNotes: complaintNotes ?? this.complaintNotes,
     estimatedPrice: estimatedPrice ?? this.estimatedPrice,
     rawMaterialCost: rawMaterialCost ?? this.rawMaterialCost,
+    rawMaterialFrom: rawMaterialFrom ?? this.rawMaterialFrom,
     outsideLabourCost: outsideLabourCost ?? this.outsideLabourCost,
     rawCostNone: rawCostNone ?? this.rawCostNone,
     outsideCostNone: outsideCostNone ?? this.outsideCostNone,
@@ -630,6 +644,10 @@ class ServiceOrder {
     complaintNotes: _str(map['complaintNotes']),
     estimatedPrice: asAmount(map['estimatedPrice']),
     rawMaterialCost: asAmount(map['rawMaterialCost']),
+    rawMaterialFrom: readRawBuys(
+      map['rawMaterialFrom'],
+      asAmount(map['rawMaterialCost']),
+    ),
     outsideLabourCost: asAmount(map['outsideLabourCost']),
     rawCostNone: map['rawCostNone'] == true,
     outsideCostNone: map['outsideCostNone'] == true,
@@ -756,6 +774,7 @@ class ServiceOrder {
     'complaintNotes': complaintNotes,
     'estimatedPrice': estimatedPrice,
     'rawMaterialCost': rawMaterialCost,
+    ...rawBuysMap(rawMaterialFrom),
     'outsideLabourCost': outsideLabourCost,
     // Written when false too, so a cost typed later clears it.
     'rawCostNone': rawCostNone,

@@ -27,6 +27,7 @@ import '../domain/common/money.dart';
 import '../domain/service/checklist.dart';
 import '../domain/service/order_state.dart';
 import '../domain/service/order_validation.dart';
+import '../domain/service/raw_buy.dart';
 import '../domain/service/repair_history.dart';
 import '../domain/service/service_order.dart';
 import '../domain/sales/sale.dart' show Collection;
@@ -72,6 +73,10 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// only; already-loaded jobs may come back too.
   Future<List<ServiceOrder>> fetchOutsideLabourJobs();
 
+  /// Every job with raw material bought from [supplier], closed ones too:
+  /// for the supplier's page, once when it opens.
+  Future<List<ServiceOrder>> fetchRawMaterialJobs(String supplier);
+
   /// Jobs that moved money in the months from [from] to [to]: an advance
   /// taken on a job handed back later, a balance paid later, outside work
   /// paid (money_months.dart). Jobs last written before this existed are
@@ -116,9 +121,14 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// [rawNone] and [outsideNone]: with that cost 0, the job had none on
   /// purpose ("No cost" tapped); a 0 without it is not known yet (flow
   /// review 16). Written with the cost, never on their own.
+  ///
+  /// [rawFrom]: the suppliers the raw material was bought from. Their sum is
+  /// its cost; an empty list takes them off, null leaves them (unless a cost
+  /// given on its own no longer matches them, [rawCostWrite]).
   Future<ServiceOrder> setCosts(
     String id, {
     num? rawMaterial,
+    List<RawBuy>? rawFrom,
     num? outsideLabour,
     String? outsideBy,
     bool rawNone = false,
@@ -391,6 +401,12 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   ];
 
   @override
+  Future<List<ServiceOrder>> fetchRawMaterialJobs(String supplier) async => [
+    for (final o in _orders)
+      if (o.boughtRawFrom(supplier)) o,
+  ];
+
+  @override
   Future<List<ServiceOrder>> fetchMoneyBetween(
     DateTime from,
     DateTime to,
@@ -536,6 +552,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   Future<ServiceOrder> setCosts(
     String id, {
     num? rawMaterial,
+    List<RawBuy>? rawFrom,
     num? outsideLabour,
     String? outsideBy,
     bool rawNone = false,
@@ -551,11 +568,17 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     // What was paid stays with the person it was paid to (R-106).
     final moved = outsidePersonChangeProblem(order, outsideBy);
     if (moved != null) throw moved;
+    final raw = rawCostWrite(
+      cost: rawMaterial,
+      from: rawFrom,
+      now: order.rawMaterialFrom,
+    );
     return _replace(
       order.copyWith(
-        rawMaterialCost: rawMaterial,
+        rawMaterialCost: raw.cost,
+        rawMaterialFrom: raw.from,
         outsideLabourCost: outsideLabour,
-        rawCostNone: rawMaterial == null ? null : rawMaterial == 0 && rawNone,
+        rawCostNone: raw.cost == null ? null : raw.cost == 0 && rawNone,
         outsideCostNone: outsideLabour == null
             ? null
             : outsideLabour == 0 && outsideNone,

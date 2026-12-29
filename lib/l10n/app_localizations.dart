@@ -23041,6 +23041,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save without printing'**
   String get formSaveNoPrint;
+
+  /// No description provided for @rawBoughtFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from which supplier?'**
+  String get rawBoughtFrom;
+
+  /// No description provided for @rawAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another supplier'**
+  String get rawAddAnother;
+
+  /// No description provided for @rawDoneAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Done, add another'**
+  String get rawDoneAnother;
+
+  /// No description provided for @rawPickSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the supplier'**
+  String get rawPickSupplier;
+
+  /// No description provided for @rawFromHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This only remembers where the raw material came from and what it cost. It adds nothing to what the shop owes them.'**
+  String get rawFromHelp;
+
+  /// No description provided for @supplierRawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw material for repairs'**
+  String get supplierRawTitle;
+
+  /// No description provided for @supplierRawTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String supplierRawTotal(String amount);
+
+  /// No description provided for @supplierRawFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Older repairs could not be read. Only the ones on this phone are shown.'**
+  String get supplierRawFailed;
 }
 
 class _AppLocalizationsDelegate

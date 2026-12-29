@@ -13791,4 +13791,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formSaveNoPrint => 'Save without printing';
+
+  @override
+  String get rawBoughtFrom => 'Bought from which supplier?';
+
+  @override
+  String get rawAddAnother => 'Add another supplier';
+
+  @override
+  String get rawDoneAnother => 'Done, add another';
+
+  @override
+  String get rawPickSupplier => 'Pick the supplier';
+
+  @override
+  String get rawFromHelp =>
+      'This only remembers where the raw material came from and what it cost. It adds nothing to what the shop owes them.';
+
+  @override
+  String get supplierRawTitle => 'Raw material for repairs';
+
+  @override
+  String supplierRawTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String get supplierRawFailed =>
+      'Older repairs could not be read. Only the ones on this phone are shown.';
 }

@@ -335,6 +335,10 @@ condition changes an old one, change the old one too.
 - **Payment note** (owner, 29 December): wherever it is asked how something was
   paid, a note box stands under Cash, UPI and Card. It is never needed. It is
   kept with that payment and shown beside it, for the shop only.
+- **Raw material names its suppliers** (owner, 29 December): where a repair's
+  raw material cost is typed, one or more of the shop's suppliers can be
+  picked, with what was paid to each. It is a record only and is never added
+  to what the shop owes a supplier.
 - **Every button feels like a button** (owner, 29 December): a light buzz on
   each tap, a firmer one when the next page, form or step opens, and it
   presses in. A switch in Settings turns the buzz off. Anything that can be

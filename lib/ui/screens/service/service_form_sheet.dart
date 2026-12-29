@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+import '../../widgets/raw_suppliers.dart';
 import '../../widgets/profit_ring.dart';
 import '../../widgets/typed_count.dart';
 import '../../../l10n/value_labels.dart';
@@ -70,6 +71,7 @@ import '../../../domain/sales/card_charge.dart';
 import '../../widgets/card_charge_picker.dart';
 import '../../../domain/service/order_validation.dart';
 import '../../../domain/sales/sale.dart' show Collection;
+import '../../../domain/service/raw_buy.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pattern_lock.dart';
@@ -833,6 +835,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// existing job's person is changed on its own page (Costs), not here.
   String _outsideBy = '';
 
+  /// The suppliers the raw material was bought from; the cost box is their
+  /// sum.
+  List<RawBuy> _rawFrom = const [];
+
   /// The "Keep as usual price" tick under the outside labour cost: null
   /// until it is touched (usual_price.dart).
   bool? _keepUsual;
@@ -866,6 +872,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _c['rawMaterialCost']!.text = _money(e.rawMaterialCost);
       _c['outsideLabourCost']!.text = _money(e.outsideLabourCost);
       _outsideBy = e.outsideLabourBy;
+      _rawFrom = e.rawMaterialFrom;
       _c['advancePaid']!.text = _money(e.advancePaid);
       _c['payNote']!.text = lastAdvanceNote(e);
       _c['technician']!.text = e.technician;
@@ -1102,6 +1109,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       }
       _technicianUid = (draft.values['technicianUid'] ?? '').toString();
       _outsideBy = (draft.values['outsideLabourBy'] ?? '').toString();
+      _rawFrom = readRawBuys(
+        draft.values['rawMaterialFrom'],
+        asAmount(draft.values['rawMaterialCost']),
+      );
       _enquiryId = (draft.values['enquiryId'] ?? '').toString();
       _previousId = (draft.values['previousOrderId'] ?? '').toString();
       _previousNumber = (draft.values['previousNumber'] ?? '').toString();
@@ -1173,6 +1184,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'cardKind': _cardKind ?? '',
     'technicianUid': _technicianUid,
     'outsideLabourBy': _outsideBy,
+    'rawMaterialFrom': [for (final b in _rawFrom) b.toMap()],
     'receivedAt': _receivedAt?.toIso8601String() ?? '',
     'expectedAt': _expectedAt?.toIso8601String() ?? '',
     'step': _step,
@@ -1258,6 +1270,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     photos: List.of(_photos),
     estimatedPrice: asAmount(_c['estimatedPrice']!.text),
     rawMaterialCost: asAmount(_c['rawMaterialCost']!.text),
+    rawMaterialFrom: _rawFrom,
     outsideLabourCost: asAmount(_c['outsideLabourCost']!.text),
     // A 0 typed is no cost on purpose; an empty box keeps what the job had
     // (an edit shows a 0 as empty), so "No cost" from the hand-over or the
@@ -2615,6 +2628,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                         keyboard: TextInputType.number,
                         money: true,
                         about: context.l10n.repHelpRawMaterial,
+                        // Their sum once a supplier is picked.
+                        readOnly: _rawFrom.isNotEmpty,
                       ),
                       _field(
                         'outsideLabourCost',
@@ -2627,6 +2642,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                     ),
                     if (errors.containsKey('costs'))
                       _ErrorText(errors['costs']!),
+                    RawSuppliers(
+                      value: _rawFrom,
+                      cost: _c['rawMaterialCost']!,
+                      onChanged: (v) {
+                        _rawFrom = v;
+                        _recompute();
+                      },
+                    ),
                     // Picked here, on a new job or an edit, and already
                     // picked when the phone is handed over.
                     const SizedBox(height: 10),
@@ -3018,6 +3041,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     String? search,
     FocusNode? focus,
     bool money = false,
+    bool readOnly = false,
     String? about,
   }) => Semantics(
     // Each box its own node, reported where it is drawn (report 2 #14).
@@ -3040,6 +3064,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   : TextInputAction.newline,
               key: Key('service-$key'),
               controller: _c[key],
+              readOnly: readOnly,
               focusNode: focus,
               keyboardType: keyboardFor(key) ?? keyboard,
               textCapitalization: capitalizationFor(key),

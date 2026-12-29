@@ -1267,6 +1267,66 @@ void main() {
       expect(find.byType(SaleForm), findsOneWidget);
     });
 
+    testWidgets('the raw material from two suppliers: their sum is the cost, '
+        'one taken off lowers it (owner, 2026-12-29)', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+        isAdmin: true,
+      );
+      await lastSettings.addOption(OptionKind.suppliers, 'Ritchie Mobiles');
+      await lastSettings.addOption(OptionKind.suppliers, 'Kumar Traders');
+      await tester.pumpAndSettle();
+      await openHandOver(tester);
+      await toCosts(tester);
+      Future<void> tap(String key) async {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
+
+      TextField box() =>
+          tester.widget<TextField>(find.byKey(const Key('handover-raw')));
+
+      // A cost already typed is the first supplier's.
+      await reveal(tester, find.byKey(const Key('handover-raw')));
+      await tester.enterText(find.byKey(const Key('handover-raw')), '300');
+      await tester.pumpAndSettle();
+      await tap('raw-supplier-add');
+      // Nobody picked yet: said, and nothing closes.
+      await tap('raw-supplier-done');
+      expect(find.text('Pick the supplier'), findsOneWidget);
+      await tap('option-raw-supplier-Ritchie Mobiles');
+      await tap('raw-supplier-another');
+      await tap('option-raw-supplier-Kumar Traders');
+      await tester.enterText(
+        find.byKey(const Key('raw-supplier-amount')),
+        '150',
+      );
+      await tap('raw-supplier-done');
+      expect(box().controller!.text, '450');
+      expect(box().readOnly, isTrue);
+
+      // Changed on its own line, then one taken off.
+      await tap('raw-supplier-0');
+      await tester.enterText(
+        find.byKey(const Key('raw-supplier-amount')),
+        '350',
+      );
+      await tap('raw-supplier-done');
+      expect(box().controller!.text, '500');
+      await tap('raw-supplier-remove-1');
+      expect(box().controller!.text, '350');
+
+      await tap('handover-outside-none');
+      await pressConfirm(tester);
+      final job = store.byId('a')!;
+      expect(job.rawMaterialCost, 350);
+      expect(job.rawMaterialFrom.single.supplier, 'Ritchie Mobiles');
+    });
+
     testWidgets('a job that already paid its outside person keeps them: '
         'another name is refused before anything is written (R-106)', (
       tester,

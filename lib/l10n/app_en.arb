@@ -15005,5 +15005,14 @@
   "settingsBuzz": "Vibrate on every tap",
   "settingsBuzzHelp": "A light buzz when a button is tapped and a firmer one when the next page opens. If nothing is felt, switch on touch vibration in this phone's own settings.",
   "formMoreSaves": "Other ways to save",
-  "formSaveNoPrint": "Save without printing"
+  "formSaveNoPrint": "Save without printing",
+  "rawBoughtFrom": "Bought from which supplier?",
+  "rawAddAnother": "Add another supplier",
+  "rawDoneAnother": "Done, add another",
+  "rawPickSupplier": "Pick the supplier",
+  "rawFromHelp": "This only remembers where the raw material came from and what it cost. It adds nothing to what the shop owes them.",
+  "supplierRawTitle": "Raw material for repairs",
+  "supplierRawTotal": "Total: {amount}",
+  "@supplierRawTotal": {"placeholders": {"amount": {"type": "String"}}},
+  "supplierRawFailed": "Older repairs could not be read. Only the ones on this phone are shown."
 }

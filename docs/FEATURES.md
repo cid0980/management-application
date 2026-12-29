@@ -176,6 +176,12 @@ and dates.
   outside labour, typed by whoever hands it back, staff too (never the
   profit). Both boxes are needed; "No cost" sets one to 0 on purpose, and
   tapped again it clears the box. Back goes back to the checks.
+- **Which supplier the raw material came from** (30 December): under the raw
+  material cost, in the repair form, at the hand-over and in Add or change
+  costs. Pick a supplier, type what it cost there, and **Done, add another**
+  for a second shop. The cost becomes their sum. The repair's Money card has
+  a line for each supplier. It is a record only: it adds nothing to what the
+  shop owes them.
 - The owner can change a job's costs from More > Add or change costs at any
   time, after the bill too.
 - A repair can also be added from a new sale (Sales > New sale > Repair):
@@ -307,6 +313,8 @@ and dates.
   supplier is added: Buy phone, a product, Receive and New purchase. A supplier added this way shows on
   the list before anything is bought from them. New purchase is a button on
   the list and on each supplier's page (22 December).
+- **Raw material for repairs** on a supplier's page (30 December): the total,
+  and each repair it was bought for, which opens on a tap.
 - **Outside labour:** what each outside worker earned, got paid and is still
   owed. Pay one job or all. The + adds a person with the same form, and
   **Edit** on their card changes the number and note. The name stays as it

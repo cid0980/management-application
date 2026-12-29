@@ -13532,4 +13532,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get formSaveNoPrint => 'बिना प्रिंट किए सेव करें';
+
+  @override
+  String get rawBoughtFrom => 'किस सप्लायर से खरीदा?';
+
+  @override
+  String get rawAddAnother => 'एक और सप्लायर जोड़ें';
+
+  @override
+  String get rawDoneAnother => 'हो गया, एक और जोड़ें';
+
+  @override
+  String get rawPickSupplier => 'सप्लायर चुनें';
+
+  @override
+  String get rawFromHelp =>
+      'यह केवल याद रखता है कि कच्चा माल कहाँ से आया और कितने का था। दुकान पर उनका बकाया इससे नहीं बढ़ता।';
+
+  @override
+  String get supplierRawTitle => 'रिपेयर का कच्चा माल';
+
+  @override
+  String supplierRawTotal(String amount) {
+    return 'कुल: $amount';
+  }
+
+  @override
+  String get supplierRawFailed =>
+      'पुरानी रिपेयर नहीं पढ़ी जा सकीं। केवल इस फ़ोन पर मौजूद दिखाई गई हैं।';
 }

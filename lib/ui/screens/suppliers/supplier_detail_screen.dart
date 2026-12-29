@@ -6,6 +6,7 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../../app/nav.dart' show openPage;
 import '../../../data/product_repository.dart';
 import '../../../data/second_hand_repository.dart';
+import '../../../data/service_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../data/supplier_repository.dart';
 import '../../../domain/common/dates.dart';
@@ -13,6 +14,8 @@ import '../../../domain/common/money.dart';
 import '../../../domain/common/search.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/products/product.dart';
+import '../../../domain/service/raw_buy.dart';
+import '../../../domain/service/service_order.dart';
 import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
@@ -295,6 +298,7 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                 ),
               ),
             ),
+          _RawForRepairs(supplier: name),
           Card(
             key: const Key('supplier-purchases'),
             child: Padding(
@@ -374,4 +378,141 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
       messenger.showSnackBar(SnackBar(content: Text(result.error!)));
     }
   }
+}
+
+/// RAW MATERIAL FOR REPAIRS (owner, 2026-12-29)
+///
+/// Every repair whose raw material came from this supplier, newest first,
+/// and what it came to. A tap opens the repair. A record only: none of it is
+/// in the three numbers or in what is owed. Nothing shows when there is none.
+class _RawForRepairs extends StatefulWidget {
+  const _RawForRepairs({required this.supplier});
+
+  final String supplier;
+
+  @override
+  State<_RawForRepairs> createState() => _RawForRepairsState();
+}
+
+class _RawForRepairsState extends State<_RawForRepairs> {
+  /// The jobs this phone does not keep by itself, read once.
+  List<ServiceOrder> _older = const [];
+  bool _failed = false;
+
+  /// Five to start with, so a long history does not push the purchases away.
+  bool _all = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final found = await context
+          .read<ServiceRepository>()
+          .fetchRawMaterialJobs(widget.supplier);
+      if (mounted) setState(() => _older = found);
+    } on ProviderNotFoundException {
+      return;
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final List<ServiceOrder> live;
+    try {
+      live = context.watch<ServiceRepository>().orders;
+    } on ProviderNotFoundException {
+      return const SizedBox.shrink();
+    }
+    // The live copy of a job wins over the one read when the page opened.
+    final byId = {
+      for (final o in _older) o.id: o,
+      for (final o in live) o.id: o,
+    };
+    final jobs = [
+      for (final o in byId.values)
+        if (o.boughtRawFrom(widget.supplier)) o,
+    ]..sort((a, b) => _day(b).compareTo(_day(a)));
+    if (jobs.isEmpty && !_failed) return const SizedBox.shrink();
+    num from(ServiceOrder o) => rawBuysTotal([
+      for (final b in o.rawMaterialFrom)
+        if (sameSupplierName(b.supplier, widget.supplier)) b,
+    ]);
+    final total = roundMoney(jobs.fold<num>(0, (t, o) => t + from(o)));
+    return Card(
+      key: const Key('supplier-raw'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.supplierRawTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (jobs.isNotEmpty)
+              Text(
+                l10n.supplierRawTotal(rupees(total)),
+                key: const Key('supplier-raw-total'),
+                style: theme.textTheme.bodySmall,
+              ),
+            if (_failed)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  l10n.supplierRawFailed,
+                  key: const Key('supplier-raw-failed'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ),
+            for (final o in _all ? jobs : jobs.take(5))
+              ListTile(
+                key: Key('supplier-raw-${o.id}'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(o.title),
+                subtitle: Text(formatDay(_day(o))),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      rupees(from(o)),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(SolarIconsOutline.altArrowRight, size: 18),
+                  ],
+                ),
+                onTap: () => openPage(context, '/service/${o.id}'),
+              ),
+            if (!_all && jobs.length > 5)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: BoxAction(
+                  key: const Key('supplier-raw-all'),
+                  onPressed: () => setState(() => _all = true),
+                  label: l10n.showAllPhones,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static DateTime _day(ServiceOrder o) =>
+      o.receivedAt ?? o.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
 }

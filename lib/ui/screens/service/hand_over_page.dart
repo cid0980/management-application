@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -10,12 +11,14 @@ import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/sales/repair_line.dart';
 import '../../../domain/service/checklist.dart';
 import '../../../domain/service/repair_for_bill.dart' show visitReadyForBill;
+import '../../../domain/service/raw_buy.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../l10n/value_labels.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/raw_suppliers.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/bar_safe_area.dart';
 import '../../widgets/busy_button.dart';
@@ -192,6 +195,10 @@ class _HandOverPageState extends State<HandOverPage>
   }
 
   /// 0: the checks; 1: the costs (not for the shop's own phone).
+  /// The suppliers the raw material came from, and as the page opened.
+  List<RawBuy> _rawFrom = const [];
+  List<RawBuy> _openedRawFrom = const [];
+
   int _step = 0;
 
   /// A cost box left empty when Make the bill was pressed.
@@ -219,7 +226,9 @@ class _HandOverPageState extends State<HandOverPage>
       ),
     );
     _outsideBy = order?.outsideLabourBy ?? '';
+    _rawFrom = order?.rawMaterialFrom ?? const [];
     _openedRaw = _raw.text;
+    _openedRawFrom = _rawFrom;
     _openedOutside = _outside.text;
     _openedBy = _outsideBy;
   }
@@ -323,6 +332,7 @@ class _HandOverPageState extends State<HandOverPage>
     final rawChanged = !stock && changedHere(_openedRaw, _raw.text);
     final outsideChanged = !stock && changedHere(_openedOutside, _outside.text);
     final byChanged = !stock && _outsideBy.trim() != _openedBy.trim();
+    final fromChanged = !stock && !listEquals(_rawFrom, _openedRawFrom);
     // Not less than the outside person was already paid, asked before
     // anything is written (as the Costs sheet does).
     if (outsideChanged && asAmount(_outside.text) < order.outsideLabourPaid) {
@@ -352,12 +362,13 @@ class _HandOverPageState extends State<HandOverPage>
       if (!stock) {
         final raw = asAmount(_raw.text);
         final outside = asAmount(_outside.text);
-        if (rawChanged || outsideChanged || byChanged) {
+        if (rawChanged || fromChanged || outsideChanged || byChanged) {
           await repo.setCosts(
             order.id,
             // Only what was changed here: the rest stays as the job has it
             // now, not as this page opened with it (R-109).
             rawMaterial: rawChanged ? raw : null,
+            rawFrom: fromChanged ? _rawFrom : null,
             outsideLabour: outsideChanged ? outside : null,
             outsideBy: byChanged ? _outsideBy.trim() : null,
             rawNone: raw == 0,
@@ -636,6 +647,8 @@ class _HandOverPageState extends State<HandOverPage>
             TextField(
               key: const Key('handover-raw'),
               controller: _raw,
+              // Their sum once a supplier is picked.
+              readOnly: _rawFrom.isNotEmpty,
               keyboardType: moneyKeyboard,
               inputFormatters: moneyInput(),
               textInputAction: TextInputAction.next,
@@ -653,6 +666,15 @@ class _HandOverPageState extends State<HandOverPage>
                 // A second tap takes it back: the box is empty again and
                 // has to be filled, or No cost tapped again.
                 _raw.text = _raw.text.trim() == '0' ? '' : '0';
+                _rawFrom = const [];
+                _rawMissing = false;
+              }),
+            ),
+            RawSuppliers(
+              value: _rawFrom,
+              cost: _raw,
+              onChanged: (v) => setState(() {
+                _rawFrom = v;
                 _rawMissing = false;
               }),
             ),

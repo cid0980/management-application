@@ -1,3 +1,4 @@
+import '../../widgets/raw_suppliers.dart';
 import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
 
@@ -16,6 +17,7 @@ import '../../widgets/person_label.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -69,6 +71,7 @@ import '../../../domain/service/order_state.dart';
 import '../../../domain/service/order_validation.dart';
 import '../../../domain/service/repair_history.dart';
 import '../../../domain/settings/shop_settings.dart';
+import '../../../domain/service/raw_buy.dart';
 import '../../../domain/service/service_order.dart';
 import 'repair_for_bill_page.dart' show RepairForBill;
 import 'hand_over_page.dart';
@@ -1805,6 +1808,9 @@ class _RepairMoney extends StatelessWidget {
                   ),
                 ),
                 line(l10n.rawMaterial, rupees(order.rawMaterialCost)),
+                // Which suppliers it came from, a part of the line above.
+                for (final b in order.rawMaterialFrom)
+                  line('· ${b.supplier}', rupees(b.amount)),
                 line(l10n.outsideLabour, rupees(order.outsideLabourCost)),
                 if (order.outsideLabourBy.isNotEmpty)
                   line(l10n.outsideLabourPerson, order.outsideLabourBy),
@@ -1971,11 +1977,12 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
 Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
   final repo = context.read<ServiceRepository>();
   // An empty box comes back null: not known yet (flow review 16).
-  final picked = await showInputSheet<(num?, num?, String, bool?)>(
-    context: context,
-    askBeforeClose: true,
-    builder: (_) => _CostsSheet(order: order),
-  );
+  final picked =
+      await showInputSheet<(num?, num?, String, bool?, List<RawBuy>)>(
+        context: context,
+        askBeforeClose: true,
+        builder: (_) => _CostsSheet(order: order),
+      );
   if (picked == null || !context.mounted) return;
   final settings = settingsOrNull(context);
   // The shop's own phone: a job cost as big as what the phone was bought
@@ -2004,6 +2011,7 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
       // Both written, as before; a 0 from "No cost" is kept apart from a
       // box left empty, which is not known yet (flow review 16).
       rawMaterial: picked.$1 ?? 0,
+      rawFrom: picked.$5,
       outsideLabour: picked.$2 ?? 0,
       outsideBy: picked.$3,
       rawNone: picked.$1 == 0,
@@ -2140,6 +2148,7 @@ class _CostsSheetState extends State<_CostsSheet> {
     ),
   );
   late String _by = widget.order.outsideLabourBy;
+  late List<RawBuy> _rawFrom = widget.order.rawMaterialFrom;
   String? _outsideError;
   bool? _keepUsual;
 
@@ -2160,7 +2169,8 @@ class _CostsSheetState extends State<_CostsSheet> {
           (widget.order.outsideLabourCost > 0
               ? '${widget.order.outsideLabourCost}'
               : '') ||
-      _by != widget.order.outsideLabourBy;
+      _by != widget.order.outsideLabourBy ||
+      !listEquals(_rawFrom, widget.order.rawMaterialFrom);
 
   @override
   Widget build(BuildContext context) =>
@@ -2177,7 +2187,9 @@ class _CostsSheetState extends State<_CostsSheet> {
           TextField(
             key: const Key('costs-raw'),
             controller: _raw,
-            autofocus: true,
+            autofocus: _rawFrom.isEmpty,
+            // Their sum once a supplier is picked.
+            readOnly: _rawFrom.isNotEmpty,
             keyboardType: moneyKeyboard,
             inputFormatters: moneyInput(),
             textInputAction: TextInputAction.next,
@@ -2192,9 +2204,14 @@ class _CostsSheetState extends State<_CostsSheet> {
             picked: _raw.text.trim() == '0',
             onTap: () => setState(() {
               _raw.text = _raw.text.trim() == '0' ? '' : '0';
+              _rawFrom = const [];
             }),
           ),
-          const SizedBox(height: 10),
+          RawSuppliers(
+            value: _rawFrom,
+            cost: _raw,
+            onChanged: (v) => setState(() => _rawFrom = v),
+          ),
           TextField(
             key: const Key('costs-outside'),
             controller: _outside,
@@ -2263,7 +2280,7 @@ class _CostsSheetState extends State<_CostsSheet> {
             num? typed(TextEditingController c) =>
                 c.text.trim().isEmpty ? null : asAmount(c.text);
             Navigator.of(context)
-                .pop((typed(_raw), typed(_outside), _by, _keepUsual));
+                .pop((typed(_raw), typed(_outside), _by, _keepUsual, _rawFrom));
           },
           child: Text(l10n.save),
         ),
