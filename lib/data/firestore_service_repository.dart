@@ -732,7 +732,7 @@ class FirestoreServiceStore extends ChangeNotifier
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
-  }) {
+  }) async {
     final ref = scope.serviceOrders.doc(id);
     final now = DateTime.now();
     // Checked against the job as it stands in Firestore: a job handed back
