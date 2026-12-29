@@ -494,15 +494,16 @@ MessageGroup groupOf(Need need) => switch (need) {
         ready += 1;
       case Need.readyRepairs:
         ready += m.count;
+      // Only what is owed: a figure below zero never lowers a chip (R-124).
       case Need.customerOwes || Need.moreCustomersOwe:
-        collect += m.amount;
+        if (m.amount > 0) collect += m.amount;
       case Need.sellerOwed ||
           Need.moreSellersOwed ||
           Need.labourOwed ||
           Need.supplierOwed ||
           Need.payDue ||
           Need.rewardDue:
-        pay += m.amount;
+        if (m.amount > 0) pay += m.amount;
       default:
         break;
     }
@@ -554,7 +555,9 @@ Mention _repairOf(ServiceOrder o) => Mention(
 /// read" message rather than a quiet nothing, as on Home.
 ///
 /// [isAdmin] shows money (dues, what the shop owes, pay, prices to set);
-/// [canSeeProfit] shows today's profit ([canSeeMargins] on the screen).
+/// [canSeeProfit] shows today's profit: on the screen, only for those who
+/// may open Reports (`Perm.reports`, where its Open goes) and see cost and
+/// profit there ([canSeeMargins]), R-126.
 /// [fallbackCost] is the Reports page's cost for a bill line with no saved
 /// cost, so today's profit is the Reports figure.
 List<ShopMessage> shopMessages({
@@ -984,13 +987,16 @@ List<ShopMessage> shopMessages({
 
     // STAFF: last month's pay not marked paid, and who was late today.
     for (final p in pay) {
+      // Advances above the month's pay: they owe the shop, there is nothing
+      // to pay. No amount and Open, not "Pay" (R-124).
+      final owesShop = (p.amount ?? 0) < 0;
       out.add(
         ShopMessage(
           key: 'pay-${p.uid}-${p.year}-${p.month}',
           need: Need.payDue,
           rank: 55,
-          act: NextAct.pay,
-          amount: p.amount ?? 0,
+          act: owesShop ? NextAct.open : NextAct.pay,
+          amount: owesShop ? 0 : p.amount ?? 0,
           month: DateTime(p.year, p.month),
           who: Mention(kind: MentionKind.staff, label: p.name, id: p.uid),
           // The month the pay is for, where Mark paid is (flow review 33).

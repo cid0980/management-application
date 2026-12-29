@@ -356,4 +356,52 @@ void main() {
       "Ravi's Redmi Note 12 is ready to hand over.",
     );
   });
+
+  test('pay that the advances already cover: no amount and Open, not Pay '
+      '(R-124)', () {
+    final en = AppLocalizationsEn();
+    final m = shopMessages(
+      now: DateTime(2026, 12, 22, 18),
+      isAdmin: true,
+      pay: const [
+        PayDue(uid: 'u1', name: 'Puagl', year: 2026, month: 11, amount: -500),
+      ],
+    ).single;
+    expect(actLabel(en, m.act), en.asstOpen);
+    expect(plainSentence(sentenceOf(en, m)), isNot(contains('₹')));
+  });
+
+  testWidgets("staff who see costs get no today's profit: it is the "
+      "owner's, on Reports (R-126)", (tester) async {
+    final done = ServiceOrder(
+      id: 'd1',
+      orderNumber: 'RO-9',
+      customerName: 'Ravi',
+      customerPhone: '9876543210',
+      status: 'Completed',
+      finalPrice: 1500,
+      completedAt: DateTime.now(),
+    );
+    await _pump(tester, isAdmin: false, orders: [_ready(), done]);
+    await tester.tap(_bubble);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('is ready to hand over.'), findsOneWidget);
+    expect(find.textContaining('profit today'), findsNothing);
+  });
+
+  testWidgets("the owner gets today's profit", (tester) async {
+    final done = ServiceOrder(
+      id: 'd1',
+      orderNumber: 'RO-9',
+      customerName: 'Ravi',
+      customerPhone: '9876543210',
+      status: 'Completed',
+      finalPrice: 1500,
+      completedAt: DateTime.now(),
+    );
+    await _pump(tester, orders: [_ready(), done]);
+    await tester.tap(_bubble);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('profit today'), findsWidgets);
+  });
 }

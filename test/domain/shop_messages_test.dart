@@ -683,4 +683,50 @@ void main() {
     );
     expect(page!.part, ProfitPart.repairs);
   });
+
+  test('advances above the pay: no "Pay", no amount, and the to-pay chip '
+      'is not lowered (R-124)', () {
+    final m = shopMessages(
+      now: _now,
+      isAdmin: true,
+      pay: const [
+        PayDue(uid: 'u1', name: 'Puagl', year: 2026, month: 11, amount: -500),
+        PayDue(uid: 'u2', name: 'Mani', year: 2026, month: 11, amount: 8000),
+      ],
+    );
+    final owes = m.singleWhere((x) => x.key == 'pay-u1-2026-11');
+    expect(owes.act, NextAct.open);
+    expect(owes.amount, 0);
+    final due = m.singleWhere((x) => x.key == 'pay-u2-2026-11');
+    expect(due.act, NextAct.pay);
+    expect(due.amount, 8000);
+    expect(summaryOf(m).pay, 8000);
+    // A figure below zero never lowers a chip, whoever made it.
+    expect(
+      summaryOf(const [
+        ShopMessage(
+          key: 'a',
+          need: Need.payDue,
+          rank: 0,
+          act: NextAct.pay,
+          amount: -500,
+        ),
+        ShopMessage(
+          key: 'b',
+          need: Need.sellerOwed,
+          rank: 0,
+          act: NextAct.pay,
+          amount: 1000,
+        ),
+        ShopMessage(
+          key: 'c',
+          need: Need.customerOwes,
+          rank: 0,
+          act: NextAct.collect,
+          amount: -200,
+        ),
+      ]),
+      (late: 0, ready: 0, collect: 0, pay: 1000),
+    );
+  });
 }

@@ -507,7 +507,8 @@ and dates.
   promised for today; call-backs due; what customers owe; what you owe
   sellers, outside labour and suppliers; last month's pay not marked paid;
   rating rewards still to give; staff late today and the cut; phones waiting for a price; low stock;
-  unfinished bills; today's profit and where most of it came from. Each has
+  unfinished bills; today's profit and where most of it came from (only for
+  those who may open Reports and see cost and profit there). Each has
   its own button (Hand over, Collect, Pay, Call, Set price, Open). Names in
   a sentence open a small sheet with Call, WhatsApp, what they owe and
   Collect; a repair or phone opens its page. Staff see the work, not the
