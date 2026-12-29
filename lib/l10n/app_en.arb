@@ -14959,5 +14959,6 @@
   "usualPayEachTime": "Pick each time",
   "lineSetUsualPay": "Every pay box starts on this",
   "usualPayNote": "Anyone can still tap another way. Split and Finance are never picked for you.",
-  "usualPayMore": "The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before."
+  "usualPayMore": "The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before.",
+  "priceTooLowAskOwner": "This price is too low. Ask the owner."
 }

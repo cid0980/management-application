@@ -22831,6 +22831,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before.'**
   String get usualPayMore;
+
+  /// No description provided for @priceTooLowAskOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'This price is too low. Ask the owner.'**
+  String get priceTooLowAskOwner;
 }
 
 class _AppLocalizationsDelegate

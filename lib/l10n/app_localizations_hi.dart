@@ -13398,4 +13398,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get usualPayMore => 'रकम वाले बॉक्स अब भी खाली शुरू होते हैं। क्रेडिट कार्ड का मतलब क्रेडिट कार्ड से भुगतान। जो पैसा नहीं दिया गया वह पहले की तरह बकाया रहता है।';
+
+  @override
+  String get priceTooLowAskOwner => 'यह दाम बहुत कम है। मालिक से पूछें।';
 }

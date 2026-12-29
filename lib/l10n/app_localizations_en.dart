@@ -13655,4 +13655,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usualPayMore => 'The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before.';
+
+  @override
+  String get priceTooLowAskOwner => 'This price is too low. Ask the owner.';
 }

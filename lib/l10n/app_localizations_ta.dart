@@ -13620,4 +13620,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get usualPayMore => 'தொகைப் பெட்டிகள் இன்னும் காலியாகவே தொடங்கும். கிரெடிட் கார்டு என்றால் கிரெடிட் கார்டில் செலுத்தியது. செலுத்தாத பணம் முன்பு போலவே பாக்கியாக இருக்கும்.';
+
+  @override
+  String get priceTooLowAskOwner => 'இந்த விலை மிகக் குறைவு. உரிமையாளரிடம் கேளுங்கள்.';
 }
