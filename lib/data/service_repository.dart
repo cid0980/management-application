@@ -247,7 +247,8 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// [reason] is required. [refundAdvance]: the advance went back to the
   /// customer (recorded as money out today), or was kept as the fee
   /// (recorded as what was charged). [refundCardCharge]: the card charge on
-  /// it goes back with it (Settings).
+  /// it goes back with it (Settings). [refundMethod]: how it went back, each
+  /// part the way it was paid when null ([kSameWay]).
   Future<ServiceOrder> markReturned(
     String id, {
     required String reason,
@@ -854,15 +855,15 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       completedAt: order.completedAt ?? now,
       // The advance: given back today, or kept as what was charged.
       payments: advance > 0 && refundAdvance
-          ? withPayment(
-              order,
-              advanceBack(
+          ? [
+              ...advanceLedger(order),
+              ...advanceGoesBack(
                 order,
-                refundMethod ?? order.advanceMethod,
+                refundMethod ?? kSameWay,
                 now,
                 withCardCharge: refundCardCharge,
               ),
-            )
+            ]
           : null,
       // What it earned: the advance kept as the fee, or nothing. A charge
       // set before it went back is not what was charged.

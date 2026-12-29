@@ -16,6 +16,7 @@ String shopValue(BuildContext context, String value) {
 }
 
 const Map<String, (String, String)> _values = {
+  'Same way': ('அதே வழியில்', 'उसी तरह'),
   // Repair words (older records).
   'Display': ('டிஸ்ப்ளே', 'डिस्प्ले'),
   'Battery': ('பேட்டரி', 'बैटरी'),

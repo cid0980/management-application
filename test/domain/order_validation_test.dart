@@ -62,6 +62,14 @@ void main() {
     });
   });
 
+  test('a job handed back always prints its bill, at Rs 0 or with old gaps '
+      '(R-107)', () {
+    final old = _good(complaints: const []).copyWith(estimatedPrice: 0);
+    expect(validateJobCard(old).isValid, isFalse);
+    expect(validateJobCard(old.copyWith(status: 'Completed')).isValid, isTrue);
+    expect(validateJobCard(old.copyWith(status: 'Returned')).isValid, isTrue);
+  });
+
   group('both dates are mandatory', () {
     test('a missing received date blocks the save', () {
       expect(

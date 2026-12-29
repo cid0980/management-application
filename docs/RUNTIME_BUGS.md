@@ -28,6 +28,33 @@ owner already asked for the fix.
 
 ---
 
+### R-98 to R-104 and R-107: the money bugs left from the hunt of 24 December 2026
+- **Found:** 24 Dec 2026, by reading the code. **Fixed 30 December 2026.** Tested
+  in memory and on the pages; not tried on two real phones at once.
+- **R-98, card on a split bill:** "To pay" beside a card showed the whole bill.
+  Now "On the card machine", with the card's part and its charge only, on the
+  form and on the bill's page. Tested in `test/ui/sales_test.dart`.
+- **R-99, two tills selling one phone:** nothing refused it inside the save. The
+  save now refuses a phone sold on another bill meanwhile, says "already sold",
+  and the second bill gives back what it had taken (products, wallet money).
+  Tested in `test/data/bill_once_test.dart`.
+- **R-100, a Complete that stopped half way, then cancelled:** the phone,
+  products and wallet money it took stayed taken. Cancelling the draft now gives
+  them back, after the app was closed too (`half_done_bill.dart`). Same test.
+- **R-101, Keep as draft on a bill waiting for internet:** wrote paid 0, so money
+  from the wallet, an advance or an old phone was owed again. Kept now. Tested in
+  `test/ui/sales_test.dart`.
+- **R-102, collecting on a bill cancelled a moment ago:** refused now.
+- **R-103, cancelling a bill older than about 90 days:** its phone stayed Sold,
+  as it was not loaded on this phone. It is fetched first now.
+- **R-104, an advance paid in cash and UPI:** returned unrepaired, it went back
+  one way only, so the cash book was off. The sheet now starts at "Same way" and
+  shows the parts (Cash ₹300 · UPI ₹200); one way can still be picked. Tested in
+  `test/ui/service_test.dart` and `test/domain/card_charge_later_test.dart`.
+  An advance made smaller in the repair's edit form still asks for one way.
+- **R-107, a closed job's bill refused for printing:** a Rs 0 job or an old one
+  with gaps always prints now. Tested in `test/domain/order_validation_test.dart`.
+
 ### R-151: a kept draft bill opened on Cash though no way was tapped
 - **Found:** 30 December 2026, checking the usual way to pay
 - **Where:** New sale, a draft bill opened again, `sale_form_sheet.dart`
@@ -83,23 +110,6 @@ owner already asked for the fix.
 - **R-147, a repair on a kept bill:** a repair on a bill that was only kept (Save draft) is not said anywhere before Complete: Make the bill on the repair page and the New sale Repair picker check only finished bills and bills waiting for internet. A second bill can be built for it; its Complete is refused, so nobody is charged twice, but staff learn it only at Complete. Harm: lost work.
 
 ## Open
-
-### R-98 to R-104 and R-107: left from the bug hunt of 24 December 2026, not fixed yet
-- **Found:** 24 Dec 2026, by reading the code. Checked again on 28 Dec: still there.
-- **Why not fixed yet:** they sit in the bill, payment and repair-print code that
-  the flow review and payment work was changing at the same time (29 Dec).
-- **Bills:** R-98 "To pay with card" shows the whole bill on a split, wallet or
-  part-credit card bill; R-99 two tills (or a bill waiting for internet) can
-  sell the same phone, nothing refuses it inside the save; R-100 cancelling a
-  draft left by a Complete that stopped half way does not give back the phone,
-  products or wallet money it took; R-101 Keep as draft on a waiting bill paid
-  from the wallet writes paid 0, so the customer owes it again; R-102 money can
-  be collected on a bill cancelled a moment ago on another phone; R-103
-  cancelling a bill older than about 90 days leaves its phone Sold.
-- **Repairs:** R-104 a Cash+UPI advance goes back one way only, so the cash book
-  is off; R-107 a closed job's bill can be refused for printing (Rs 0 warranty
-  job, old job).
-- **Harm:** money.
 
 ### R-25: the address read off an ID card stays out of the customer's address
 - **Found:** 22 Dec 2026, by the owner

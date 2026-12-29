@@ -1878,6 +1878,16 @@ void main() {
       await tester.tap(find.byKey(const Key('split-done')));
       await tester.pumpAndSettle();
       expect(find.text('On the card machine: ₹10,250'), findsOneWidget);
+      // The bill's own summary says the card's part too, not the whole bill
+      // (R-98).
+      await reveal(tester, find.byKey(const Key('sale-sum-card')));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('sale-sum-card')),
+          matching: find.text('₹10,250'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Change to give back'), findsNothing);
       await completeSale(tester);
       await tester.pumpAndSettle();

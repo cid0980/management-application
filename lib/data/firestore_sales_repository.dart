@@ -53,6 +53,7 @@ import 'firestore_errors.dart';
 import 'offline_write.dart';
 import 'live_window.dart';
 import 'firestore_paths.dart';
+import 'half_done_bill.dart';
 import 'product_repository.dart';
 import 'sales_repository.dart';
 import 'second_hand_repository.dart';
@@ -233,6 +234,22 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
   /// The same for the phones and products such a try took off the shelf.
   final Map<String, ({Set<String> phones, Set<String> products})> _stockTaken =
       {};
+
+  /// What a Complete of [sale] that stopped half way took, put back.
+  Future<void> _giveBack(Sale sale) async {
+    final took = _stockTaken[sale.id];
+    await giveBackHalfDone(
+      sale,
+      stock: stock,
+      products: products,
+      customers: customers,
+      phones: took?.phones ?? const {},
+      pieces: took?.products ?? const {},
+      walletOf: _walletTaken[sale.id],
+    );
+    _stockTaken.remove(sale.id);
+    _walletTaken.remove(sale.id);
+  }
 
   @override
   Future<SaleCompletion> completeSale(Sale sale) async {
@@ -415,16 +432,25 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     for (final line in sale.stockLines) {
       if (line.source == LineSource.secondHand) {
         taking.phones.add(line.recordId!);
-        await stock.markSold(
-          line.recordId!,
-          soldPrice: lineNetOfBillDiscount(sale, line),
-          soldAt: madeAt,
-          // The bill and the buyer go on the phone's record (P3, S9).
-          saleId: sale.id,
-          buyerName: sale.customerName,
-          buyerPhone: sale.customerPhone,
-          buyerCustomerId: sale.customerId ?? '',
-        );
+        try {
+          await stock.markSold(
+            line.recordId!,
+            soldPrice: lineNetOfBillDiscount(sale, line),
+            soldAt: madeAt,
+            // The bill and the buyer go on the phone's record (P3, S9).
+            saleId: sale.id,
+            buyerName: sale.customerName,
+            buyerPhone: sale.customerPhone,
+            buyerCustomerId: sale.customerId ?? '',
+          );
+        } on PhoneAlreadySold {
+          // Another till sold it since the check above (R-99): this bill
+          // gives back what it took and says which phone is gone.
+          await _giveBack(sale);
+          return SaleCompletion.unavailable([
+            UnavailableLine(line, 'already sold'),
+          ]);
+        }
       }
     }
     // Each product once, with every line of it on the bill together: a
@@ -589,7 +615,8 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     if (sale == null) throw NoSuchSale(id);
 
     if (!sale.completed) {
-      // A draft never moved anything, so there is nothing to put back.
+      // A draft moved nothing, unless its Complete stopped half way (R-100).
+      await _giveBack(sale);
       final cancelled = sale.copyWith(
         status: SaleStatus.cancelled,
         notes: _withReason(sale.notes, reason),
@@ -617,7 +644,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     final exchange = sale.exchange;
     if (exchange != null &&
         oldPhone == kExchangeReturned &&
-        (stock.byId(exchange.phoneId)?.isSold ?? true)) {
+        ((await stock.fetchById(exchange.phoneId))?.isSold ?? true)) {
       throw 'The old phone is not in the shop any more, so it cannot be '
           'given back';
     }
@@ -639,6 +666,15 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       }
     }
 
+    // The phones on it, one sold too long ago to be on this phone too: it
+    // stayed Sold for ever (R-103). Read before anything moves.
+    final sold = {
+      for (final line in sale.stockLines)
+        if (line.source == LineSource.secondHand)
+          if (line.recordId case final id? when id.isNotEmpty)
+            id: await stock.fetchById(id),
+    };
+
     // Put the stock back. Handsets go through the one door that can un-sell
     // them — an ordinary save cannot, because `statusForSave` leaves a sold
     // device sold, which is the whole point of it. Product quantities go back
@@ -647,7 +683,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     // again, and what already went back stays back (B-9).
     for (final line in sale.stockLines) {
       if (line.source != LineSource.secondHand) continue;
-      final device = stock.byId(line.recordId ?? '');
+      final device = sold[line.recordId];
       if (device == null) continue;
       // Sold again on another bill since: that sale stands.
       if (device.saleId.isNotEmpty && device.saleId != sale.id) continue;

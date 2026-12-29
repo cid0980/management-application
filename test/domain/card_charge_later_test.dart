@@ -172,6 +172,28 @@ void main() {
     });
   });
 
+  test('an advance in cash and by card goes back the same ways, the card '
+      'part with its charge (R-104)', () async {
+    final job = _job(
+      advance: 1300,
+      payments: [
+        Collection(amount: 300, method: 'Cash', at: _day),
+        _card(1000),
+      ],
+    );
+    final o = await _store(job).markReturned('a', reason: 'No parts');
+    expect(
+      [for (final p in o.payments.skip(2)) (p.method, p.withCharge)],
+      [('Cash', -300), ('Card', -1025)],
+    );
+    expect(advanceParts(o), isEmpty);
+    // All of it in cash, when that is what was picked.
+    final cash = await _store(job)
+        .markReturned('a', reason: 'No parts', refundMethod: 'Cash');
+    expect(cash.payments.last.method, 'Cash');
+    expect(cash.payments.last.amount, -1300);
+  });
+
   test('a repair balance collected later by card', () async {
     final store = _store(
       _job().copyWith(

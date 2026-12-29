@@ -411,6 +411,11 @@ class FirestoreSecondHandStore extends ChangeNotifier
     DateTime? soldAt,
   }) async {
     return _transact(id, (device) {
+      // Sold on another bill, or without one, since this page read it: a phone
+      // is one of a kind (R-99). The same sale again is only a repeat.
+      if (device.isSold && device.saleId != saleId.trim()) {
+        throw const PhoneAlreadySold();
+      }
       final now = DateTime.now();
       final sold = device.copyWith(
         status: kSold,

@@ -135,7 +135,9 @@ class CollectionCheck {
 }
 
 CollectionCheck canCollect(Sale sale, Object? amount, {required bool isAdmin}) {
-  final owed = sale.balanceDue;
+  // Nothing is owed on a bill cancelled a moment ago on another phone
+  // (R-102).
+  final owed = sale.stillOwed;
   if (!isAdmin) {
     return CollectionCheck.refused(CollectionRefusal.notAdmin, owed);
   }

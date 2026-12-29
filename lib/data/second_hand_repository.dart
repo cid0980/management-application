@@ -18,6 +18,7 @@ library;
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
+import 'firestore_errors.dart' show kErrClash;
 import '../domain/common/money.dart' show rupees;
 import '../domain/common/phone.dart';
 import '../domain/common/money_months.dart' show hasMoneyBetween, kMoneyMonths;
@@ -196,6 +197,15 @@ class NoSuchDevice implements Exception {
   final String id;
   @override
   String toString() => 'No second-hand device $id';
+}
+
+/// The phone was sold meanwhile, on another bill or without one (R-99).
+class PhoneAlreadySold implements Exception {
+  const PhoneAlreadySold();
+
+  /// Shown as it is where nobody catches it (guardSave).
+  @override
+  String toString() => kErrClash;
 }
 
 class InMemorySecondHandStore extends ChangeNotifier
@@ -389,6 +399,11 @@ class InMemorySecondHandStore extends ChangeNotifier
   }) async {
     final device = byId(id);
     if (device == null) throw NoSuchDevice(id);
+    // Sold on another bill, or without one, since this page read it: a phone
+    // is one of a kind (R-99). The same sale again is only a repeat.
+    if (device.isSold && device.saleId != saleId.trim()) {
+      throw const PhoneAlreadySold();
+    }
     final now = DateTime.now();
     String? given(String v) => v.trim().isEmpty ? null : v.trim();
     return _replace(

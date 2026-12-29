@@ -254,6 +254,10 @@ class Sale {
   final String cardKind;
   final num cardChargePct;
 
+  /// What is keyed into the card machine: the part paid by card and its
+  /// charge, never the cash, wallet or credit part of the bill (R-98).
+  num get onCardMachine => roundMoney((paidBy?['Card'] ?? 0) + cardCharge);
+
   /// The card charge on everything paid by card for this bill: at the
   /// counter ([cardCharge]) and on balances collected later.
   num get allCardCharge =>

@@ -1257,6 +1257,7 @@ class _Actions extends StatelessWidget {
         advance: order.advancePaid,
         cardCharge: chargeBack ? advanceCardCharge(order) : 0,
         advanceMethod: order.advanceMethod,
+        parts: advanceParts(order),
       ),
     );
     if (picked == null) {
@@ -1383,6 +1384,7 @@ class _ReturnDialog extends StatefulWidget {
     this.advance = 0,
     this.cardCharge = 0,
     this.advanceMethod = 'Cash',
+    this.parts = const {},
   });
 
   /// The card charge that goes back with the advance.
@@ -1393,6 +1395,10 @@ class _ReturnDialog extends StatefulWidget {
 
   /// How the advance came in: where "how did it go back" starts.
   final String advanceMethod;
+
+  /// What was paid in each way: more than one can go back the same ways
+  /// (R-104).
+  final Map<String, num> parts;
 
   @override
   State<_ReturnDialog> createState() => _ReturnDialogState();
@@ -1406,10 +1412,13 @@ class _ReturnDialogState extends State<_ReturnDialog> {
   bool? _refund;
   String? _refundError;
 
+  bool get _twoWays => widget.parts.length > 1;
+
   /// How the advance was paid, else the shop's usual way to pay (owner,
   /// 2026-12-29), else Cash as before.
-  late String _method =
-      const ['Cash', 'UPI', 'Card'].contains(widget.advanceMethod)
+  late String _method = _twoWays
+      ? kSameWay
+      : const ['Cash', 'UPI', 'Card'].contains(widget.advanceMethod)
       ? widget.advanceMethod
       : usualPayHere(context)?.method ?? 'Cash';
   String? _error;
@@ -1493,12 +1502,23 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             const SizedBox(height: 6),
             PayTiles(
               key: const Key('return-refund-method'),
-              ways: const ['Cash', 'UPI', 'Card'],
+              ways: [if (_twoWays) kSameWay, 'Cash', 'UPI', 'Card'],
               picked: _method,
 
               keyOf: (m) => Key('return-refund-$m'),
               onPicked: (m) => setState(() => _method = m),
             ),
+            if (_method == kSameWay) ...[
+              const SizedBox(height: 8),
+              Text(
+                [
+                  for (final e in widget.parts.entries)
+                    '${shopValue(context, e.key)} ${rupees(e.value)}',
+                ].join(' · '),
+                key: const Key('return-back-parts'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
             if (widget.cardCharge > 0) ...[
               const SizedBox(height: 8),
               Text(

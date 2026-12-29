@@ -170,11 +170,9 @@ class SaleDetailScreen extends StatelessWidget {
                   sale.cardKind,
                   sale.cardChargePct,
                 ): '+ ${rupees(sale.cardCharge)}',
-                context.l10n.toPayWithCard: rupees(
-                  // Financed: only the down payment is the customer's.
-                  (sale.isFinanced ? sale.amountPaid : totals.total) +
-                      sale.cardCharge,
-                ),
+                // The card's part only, on a split or part-paid bill too
+                // (R-98).
+                context.l10n.onCardMachine: rupees(sale.onCardMachine),
               },
               if (sale.soldBy.isNotEmpty) context.l10n.takenBy: sale.soldBy,
               // Who gave a discount on the whole bill, and why (B8).

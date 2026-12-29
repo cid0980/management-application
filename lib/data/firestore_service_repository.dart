@@ -889,15 +889,15 @@ class FirestoreServiceStore extends ChangeNotifier
         // The advance: given back today, or kept as what was charged.
         if (advance > 0 && refundAdvance)
           'payments': [
-            for (final p in withPayment(
-              order,
-              advanceBack(
+            for (final p in [
+              ...advanceLedger(order),
+              ...advanceGoesBack(
                 order,
-                refundMethod ?? order.advanceMethod,
+                refundMethod ?? kSameWay,
                 now,
                 withCardCharge: refundCardCharge,
               ),
-            ))
+            ])
               p.toMap(),
           ],
         // What it earned: the advance kept as the fee, or nothing. A charge

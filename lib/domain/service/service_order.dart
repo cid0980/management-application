@@ -1079,20 +1079,42 @@ List<Collection> _advanceRenoted(ServiceOrder o, String? note) {
 /// charge off with it (the card was not used after all). Empty when it is
 /// all [method] already.
 List<Collection> advanceMoved(ServiceOrder o, String method, DateTime at) {
+  final out = _advanceTakenOff(o, at, except: method);
+  if (out.isEmpty) return const [];
+  final moved = roundMoney(out.fold<num>(0, (t, p) => t - p.amount));
+  return [...out, Collection(amount: moved, method: method, at: at)];
+}
+
+/// What [o]'s advance holds in each way it was paid, less what went back.
+Map<String, num> advanceParts(ServiceOrder o) {
   final parts = <String, num>{};
+  for (final p in advanceLedger(o)) {
+    parts[p.method] = roundMoney((parts[p.method] ?? 0) + p.amount);
+  }
+  return {
+    for (final e in parts.entries)
+      if (e.value > 0) e.key: e.value,
+  };
+}
+
+/// Each way's part of [o]'s advance as money going out on [at], but for
+/// [except]; a card part with its card charge when [withCardCharge].
+List<Collection> _advanceTakenOff(
+  ServiceOrder o,
+  DateTime at, {
+  String except = '',
+  bool withCardCharge = true,
+}) {
   final charges = <String, num>{};
   final lastCharged = <String, Collection>{};
   for (final p in advanceLedger(o)) {
-    parts[p.method] = (parts[p.method] ?? 0) + p.amount;
     charges[p.method] = (charges[p.method] ?? 0) + p.charge;
     if (p.charge > 0) lastCharged[p.method] = p;
   }
   final out = <Collection>[];
-  num moved = 0;
-  for (final MapEntry(key: way, value: sum) in parts.entries) {
-    final part = roundMoney(sum);
-    if (way == method || part <= 0) continue;
-    final charge = roundMoney(charges[way] ?? 0);
+  for (final MapEntry(key: way, value: part) in advanceParts(o).entries) {
+    if (way == except) continue;
+    final charge = withCardCharge ? roundMoney(charges[way] ?? 0) : 0;
     final last = lastCharged[way];
     final withIt = charge > 0 && last != null;
     out.add(
@@ -1105,10 +1127,7 @@ List<Collection> advanceMoved(ServiceOrder o, String method, DateTime at) {
         cardChargePct: withIt ? last.cardChargePct : 0,
       ),
     );
-    moved += part;
   }
-  if (out.isEmpty) return const [];
-  out.add(Collection(amount: roundMoney(moved), method: method, at: at));
   return out;
 }
 
@@ -1116,9 +1135,31 @@ List<Collection> advanceMoved(ServiceOrder o, String method, DateTime at) {
 num advanceCardCharge(ServiceOrder o) =>
     roundMoney(advanceLedger(o).fold<num>(0, (t, p) => t + p.charge));
 
-/// The advance of [o] going back to the customer by [method]: with its card
-/// charge when [withCardCharge] (Settings says).
-Collection advanceBack(
+/// The advance goes back each part the way it was paid: ₹300 in cash and
+/// ₹200 by UPI (R-104).
+const String kSameWay = 'Same way';
+
+/// The advance of [o] going back to the customer by [method], or each part
+/// the way it came in ([kSameWay]): with its card charge when
+/// [withCardCharge] (Settings says).
+List<Collection> advanceGoesBack(
+  ServiceOrder o,
+  String method,
+  DateTime at, {
+  bool withCardCharge = true,
+}) {
+  if (method != kSameWay) {
+    return [_advanceBack(o, method, at, withCardCharge: withCardCharge)];
+  }
+  final parts = _advanceTakenOff(o, at, withCardCharge: withCardCharge);
+  // The parts have to come to the advance: an old record's may not.
+  final sum = parts.fold<num>(0, (t, p) => t - p.amount);
+  return roundMoney(sum) == roundMoney(o.advancePaid)
+      ? parts
+      : [_advanceBack(o, o.advanceMethod, at, withCardCharge: withCardCharge)];
+}
+
+Collection _advanceBack(
   ServiceOrder o,
   String method,
   DateTime at, {

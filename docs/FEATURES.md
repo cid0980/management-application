@@ -224,6 +224,8 @@ and dates.
 - Repairs handed back before 24 December keep their money on the repair,
   and what they still owe is collected from the repair as before.
 - Give it back unrepaired: return the advance, or keep some as a fee.
+  An advance paid two ways (cash and UPI) goes back the same two ways unless
+  another way is picked.
 
 ### Sales
 

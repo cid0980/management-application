@@ -1798,9 +1798,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     if (_method != 'Split' && asAmount(_paid.text) == 0) {
       // Written as empty, not left out: left out, a split saved earlier
       // stayed on the stored bill (S1).
-      final map = sale.toMap()
-        ..['paidBy'] = <String, num>{}
-        ..['amountPaid'] = 0;
+      final map = sale.toMap()..['paidBy'] = <String, num>{};
+      // A bill waiting for the internet completes from what is stored: what
+      // the wallet, an advance or an old phone paid stays on it, or the
+      // customer would owe it again (R-101).
+      if (!sale.pendingCompletion) map['amountPaid'] = 0;
       return Sale.fromMap(sale.id, map);
     }
     return sale;
@@ -2610,7 +2612,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             const SizedBox(height: 8),
             Text(
               '${context.l10n.onCardMachine}: '
-              '${rupees((payment.paidBy['Card'] ?? 0) + sale.cardCharge)}',
+              '${rupees(sale.onCardMachine)}',
               key: const Key('sale-card-machine'),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
@@ -2751,21 +2753,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   key: const Key('sale-card-charge'),
                 ),
                 _SummaryRow(
-                  context.l10n.toPayWithCard,
-                  // Financed: the customer pays the down payment, the
-                  // company the rest.
-                  rupees(
-                    (sale.isFinanced
-                            ? sale.amountPaid
-                            : totals.total -
-                                  sale.repairAdvance -
-                                  sale.exchangePays) +
-                        sale.cardCharge,
-                  ),
+                  context.l10n.onCardMachine,
+                  // The card's part only, on a split or part-paid bill too
+                  // (R-98).
+                  rupees(sale.onCardMachine),
+                  key: const Key('sale-sum-card'),
                   bold: true,
                 ),
               ],
-              // With the card charge in it, so it matches "To pay" above.
+              // With the card charge in it, so it matches the line above.
               _SummaryRow(
                 context.l10n.paid,
                 // The old phone has its own line above.

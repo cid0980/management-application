@@ -11,6 +11,7 @@ import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/domain/customers/wallet.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/products/product.dart';
+import 'package:fm_shop/domain/sales/due_payments.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
@@ -62,15 +63,63 @@ class _Book extends InMemoryCustomerStore {
   }
 }
 
+/// The stock as one of two tills sees it.
+class _Stock extends InMemorySecondHandStore {
+  _Stock({super.seed});
+
+  /// Runs once, between this till's check and its sale.
+  Future<void> Function()? otherTill;
+
+  /// A phone sold too long ago to be loaded, until it is asked for.
+  String? old;
+
+  @override
+  SecondHandDevice? byId(String id) => id == old ? null : super.byId(id);
+
+  @override
+  Future<SecondHandDevice?> fetchById(String id) {
+    if (id == old) old = null;
+    return super.fetchById(id);
+  }
+
+  @override
+  Future<SecondHandDevice> markSold(
+    String id, {
+    required num soldPrice,
+    String method = '',
+    String note = '',
+    String saleId = '',
+    String buyerName = '',
+    String buyerPhone = '',
+    String buyerCustomerId = '',
+    DateTime? soldAt,
+  }) async {
+    final first = otherTill;
+    otherTill = null;
+    await first?.call();
+    return super.markSold(
+      id,
+      soldPrice: soldPrice,
+      method: method,
+      note: note,
+      saleId: saleId,
+      buyerName: buyerName,
+      buyerPhone: buyerPhone,
+      buyerCustomerId: buyerCustomerId,
+      soldAt: soldAt,
+    );
+  }
+}
+
 void main() {
-  late InMemorySecondHandStore stock;
+  late _Stock stock;
   late InMemoryProductStore products;
   late _Book book;
   late _Counter counter;
   late InMemorySalesStore sales;
 
   setUp(() {
-    stock = InMemorySecondHandStore(
+    stock = _Stock(
       seed: const [
         SecondHandDevice(
           id: 'sh-1',
@@ -110,8 +159,12 @@ void main() {
     source: LineSource.product,
     recordId: 'p-1',
   );
-  Sale bill({num used = 200, String customer = 'c-1'}) => Sale(
-    id: 's-1',
+  Sale bill({
+    num used = 200,
+    String customer = 'c-1',
+    String id = 's-1',
+  }) => Sale(
+    id: id,
     customerId: customer,
     items: [
       const SaleItem(
@@ -127,6 +180,62 @@ void main() {
     amountPaid: 9200,
     walletUsed: used,
   );
+
+  test('two tills sell the same phone: the second is told, and takes nothing '
+      '(R-99)', () async {
+    stock.otherTill = () =>
+        stock.markSold('sh-1', soldPrice: 8800, saleId: 's-9');
+    final outcome = await sales.completeSale(bill());
+    expect(outcome.completed, isFalse);
+    expect(outcome.message, contains('already sold'));
+    expect(stock.byId('sh-1')!.saleId, 's-9');
+    expect(stock.byId('sh-1')!.soldPrice, 8800);
+    expect(shelf(), 2);
+    expect(wallet('c-1'), 500);
+    expect(sales.byId('s-1')?.completed ?? false, isFalse);
+  });
+
+  test('a draft whose Complete stopped half way gives everything back when it '
+      'is cancelled, after the app was closed too (R-100)', () async {
+    counter.down = true;
+    await expectLater(sales.completeSale(bill()), throwsStateError);
+    expect(stock.byId('sh-1')!.isSold, isTrue);
+    expect(shelf(), 0);
+    expect(wallet('c-1'), 300);
+    final again = InMemorySalesStore(
+      stock: stock,
+      products: products,
+      customers: book,
+      counter: counter,
+    );
+    addTearDown(again.dispose);
+    await again.saveDraft(bill());
+    await again.cancelSale('s-1', reason: 'changed mind', isAdmin: false);
+    expect(stock.byId('sh-1')!.isSold, isFalse);
+    expect(shelf(), 2);
+    expect(wallet('c-1'), 500);
+    // A draft that never took anything moves nothing.
+    await again.saveDraft(bill(id: 's-2'));
+    await again.cancelSale('s-2', reason: 'no', isAdmin: false);
+    expect(shelf(), 2);
+    expect(wallet('c-1'), 500);
+  });
+
+  test('cancelling a bill whose phone is not on this phone any more puts it '
+      'back in stock (R-103)', () async {
+    await sales.completeSale(bill());
+    stock.old = 'sh-1';
+    await sales.cancelSale('s-1', reason: 'came back', isAdmin: true);
+    expect(stock.byId('sh-1')!.isSold, isFalse);
+  });
+
+  test('nothing is collected on a bill cancelled a moment ago (R-102)', () {
+    final owed = bill(used: 0)
+        .copyWith(status: SaleStatus.completed, amountPaid: 9000);
+    expect(canCollect(owed, 200, isAdmin: true).isAllowed, isTrue);
+    final gone = owed.copyWith(status: SaleStatus.cancelled);
+    expect(canCollect(gone, 200, isAdmin: true).isAllowed, isFalse);
+  });
 
   Future<void> failOnce(Sale sale) async {
     counter.down = true;
@@ -176,13 +285,19 @@ void main() {
     await sales.completeSale(bill());
     book.down = true;
     await expectLater(
-      sales.cancelSale(isAdmin: true, 's-1', reason: 'x', refundMethod: 'Wallet'),
+      sales.cancelSale(
+        isAdmin: true,
+        's-1',
+        reason: 'x',
+        refundMethod: 'Wallet',
+      ),
       throwsStateError,
     );
     book.down = false;
     // Sold to somebody else before the cancel was pressed again.
     await stock.markSold('sh-1', soldPrice: 8000, saleId: 's-9');
-    final gone = await sales.cancelSale(isAdmin: true,
+    final gone = await sales.cancelSale(
+      isAdmin: true,
       's-1',
       reason: 'x',
       refundMethod: 'Wallet',
@@ -233,12 +348,22 @@ void main() {
     expect(wallet('c-1'), 390);
     book.losing = walletPointsBackKey('s-1');
     await expectLater(
-      sales.cancelSale(isAdmin: true, 's-1', reason: 'x', refundMethod: 'Wallet'),
+      sales.cancelSale(
+        isAdmin: true,
+        's-1',
+        reason: 'x',
+        refundMethod: 'Wallet',
+      ),
       throwsStateError,
     );
     expect(wallet('c-1'), 500 + 9000);
     book.losing = null;
-    await sales.cancelSale(isAdmin: true, 's-1', reason: 'x', refundMethod: 'Cash');
+    await sales.cancelSale(
+      isAdmin: true,
+      's-1',
+      reason: 'x',
+      refundMethod: 'Cash',
+    );
     // Only the wallet part of the bill is back; the rest went in cash.
     expect(wallet('c-1'), 500);
   });

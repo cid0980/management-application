@@ -2244,6 +2244,41 @@ void main() {
       expect(repairCardCharges(back), isEmpty);
     });
 
+    testWidgets('an advance paid two ways goes back the same two ways '
+        '(R-104)', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a').copyWith(
+            advancePaid: 500,
+            advanceMethod: 'Cash',
+            payments: [
+              Collection(amount: 300, method: 'Cash', at: DateTime(2026, 3, 1)),
+              Collection(amount: 200, method: 'UPI', at: DateTime(2026, 3, 1)),
+            ],
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+      await moreRow(tester, 'more-return');
+      await tester.tap(find.byKey(const Key('advance-refund')));
+      await tester.pumpAndSettle();
+      expect(find.text('Cash ₹300 · UPI ₹200'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('return-reason')),
+        'No parts',
+      );
+      await tester.tap(find.byKey(const Key('return-confirm')));
+      await tester.pumpAndSettle();
+      final back = store.byId('a')!;
+      expect(back.status, 'Returned');
+      expect(
+        [for (final p in back.payments.skip(2)) (p.method, p.amount)],
+        [('Cash', -300), ('UPI', -200)],
+      );
+    });
+
     testWidgets('a handed-back job has no Take advance', (tester) async {
       await pumpService(
         tester,
