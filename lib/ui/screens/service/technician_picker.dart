@@ -7,6 +7,7 @@ import '../../../data/shop_repository.dart';
 import '../../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../../domain/shops/membership.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/contact_person_form.dart';
 import '../../widgets/shop_ui.dart';
 
 /// The person signed in, as the default for any "who" box: the one who is
@@ -198,12 +199,15 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
           : byUid[v]!.label,
       // "+ New" (at the front of the row) adds an outside labour person and
       // puts them on the job; staff come from the staff page.
-      onAdd: onOutside == null
+      onNew: onOutside == null
           ? null
-          : (name) async {
-              final n = name.trim();
-              if (n.isEmpty) return;
-              await settings?.addOption(OptionKind.outsideLabour, n);
+          : () async {
+              final n = await addContactPerson(
+                context,
+                ContactKind.outsidePerson,
+                settings: settings,
+              );
+              if (n == null) return;
               widget.onPicked('', '');
               onOutside(n);
             },

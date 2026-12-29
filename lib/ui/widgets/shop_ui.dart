@@ -1164,6 +1164,7 @@ class PickRow extends StatelessWidget {
     this.leadingOf,
     this.addLabel,
     this.onAdd,
+    this.onNew,
     this.similarWords = false,
     this.wrap = false,
     this.first,
@@ -1266,6 +1267,10 @@ class PickRow extends StatelessWidget {
   final String Function(String typed)? addLabel;
   final ValueChanged<String>? onAdd;
 
+  /// "+ New" with nothing typed: opens a form of the caller's own (a
+  /// supplier, an outside person) in place of the one box for a name.
+  final VoidCallback? onNew;
+
   @override
   Widget build(BuildContext context) {
     if ((findBox ?? typed == null) && values.length > kFindOver) {
@@ -1332,7 +1337,7 @@ class PickRow extends StatelessWidget {
         ? NewChip(
             key: prefix == null ? null : Key('new-$prefix'),
             label: context.l10n.pickNew,
-            onPressed: () => _add(context, null, clear: clear),
+            onPressed: onNew ?? () => _add(context, null, clear: clear),
           )
         : null;
     final addChip = canAdd
@@ -1842,6 +1847,7 @@ class ChoiceRow<T> extends StatefulWidget {
     required this.onPicked,
     this.keyOf,
     this.onAdd,
+    this.onNew,
     this.addKey,
     this.similarWords = true,
     this.findBox,
@@ -1866,6 +1872,9 @@ class ChoiceRow<T> extends StatefulWidget {
   /// A new value for the list (filed by the caller): "+ New" at the end of
   /// the row. For rows of the shop's own words (a type, a category).
   final ValueChanged<String>? onAdd;
+
+  /// "+ New" opens a form of the caller's own instead ([PickRow.onNew]).
+  final Future<void> Function()? onNew;
   final Key? addKey;
   final bool similarWords;
 
@@ -1975,7 +1984,7 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
         child: Row(
           children: [
             // At the front, where it is seen.
-            if (widget.onAdd != null)
+            if (widget.onAdd != null || widget.onNew != null)
               Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: ActionChip(
@@ -1984,7 +1993,7 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
                   label: Text(context.l10n.pickNew),
                   visualDensity: VisualDensity.compact,
                   onPressed: () async {
-                    await widget._add(context);
+                    await (widget.onNew ?? () => widget._add(context))();
                     clear?.call();
                   },
                 ),

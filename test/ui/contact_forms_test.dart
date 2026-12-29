@@ -66,14 +66,15 @@ Widget _opener(Future<void> Function(BuildContext) open) => Scaffold(
 
 void main() {
   group('the supplier form', () {
-    testWidgets('adds a supplier with a number and a note; the card shows '
+    testWidgets('adds a supplier with a number; the card shows '
         'them before anything is bought', (t) async {
       final settings = await _host(t, const SuppliersScreen());
       await t.tap(find.byKey(const Key('suppliers-add')));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('contact-name')), 'Zen Parts');
       await t.enterText(find.byKey(const Key('contact-phone')), '9876543210');
-      await t.enterText(find.byKey(const Key('contact-note')), 'Mondays');
+      // The note is asked on an edit only (owner, 2026-12-29).
+      expect(find.byKey(const Key('contact-note')), findsNothing);
       await t.tap(find.byKey(const Key('contact-save')));
       await t.pumpAndSettle();
 
@@ -82,7 +83,6 @@ void main() {
         contains('Zen Parts'),
       );
       expect(settings.settings.supplierPhone('zen parts'), '9876543210');
-      expect(settings.settings.supplierNote('Zen Parts'), 'Mondays');
       expect(find.byKey(const Key('supplier-Zen Parts')), findsOneWidget);
       expect(
         find.byKey(const Key('supplier-contact-Zen Parts')),
@@ -115,10 +115,7 @@ void main() {
     });
 
     testWidgets('a wrong number is stopped, an empty one is fine', (t) async {
-      final settings = await _host(
-        t,
-        _opener((c) => addOrEditSupplier(c)),
-      );
+      final settings = await _host(t, _opener((c) => addOrEditSupplier(c)));
       await t.tap(find.byKey(const Key('open')));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('contact-name')), 'Arun Spares');
@@ -155,11 +152,17 @@ void main() {
       expect(find.byKey(const Key('contact-name')), findsNothing);
       expect(find.byKey(const Key('contact-name-fixed')), findsOneWidget);
       expect(
-        t.widget<TextField>(find.byKey(const Key('contact-phone'))).controller!.text,
+        t
+            .widget<TextField>(find.byKey(const Key('contact-phone')))
+            .controller!
+            .text,
         '9876543210',
       );
       expect(
-        t.widget<TextField>(find.byKey(const Key('contact-note'))).controller!.text,
+        t
+            .widget<TextField>(find.byKey(const Key('contact-note')))
+            .controller!
+            .text,
         'Near the bus stand',
       );
       await t.enterText(find.byKey(const Key('contact-phone')), '9123456780');
@@ -168,10 +171,7 @@ void main() {
       await t.pumpAndSettle();
       expect(settings.settings.labourPhone('Raju'), '9123456780');
       expect(settings.settings.labourNote('Raju'), '');
-      expect(
-        settings.settings.list(OptionKind.outsideLabour).values,
-        ['Raju'],
-      );
+      expect(settings.settings.list(OptionKind.outsideLabour).values, ['Raju']);
     });
   });
 
@@ -181,8 +181,13 @@ void main() {
         t,
         const Scaffold(body: UsualPricesSection(person: 'Raju')),
       );
-      expect(find.text('No usual prices yet. Add one here, or the app '
-          'remembers one from a repair.'), findsOneWidget);
+      expect(
+        find.text(
+          'No usual prices yet. Add one here, or the app '
+          'remembers one from a repair.',
+        ),
+        findsOneWidget,
+      );
       await t.tap(find.byKey(const Key('usual-price-add-Raju')));
       await t.pumpAndSettle();
       await t.enterText(
@@ -259,7 +264,11 @@ void main() {
       final settings = InMemorySettingsStore();
       await settings.setLabourPrice('Raju', 'Display change', 1500);
       num? used;
-      await _host(t, box(cost: '', onUse: (v) => used = v), settings: settings);
+      await _host(
+        t,
+        box(cost: '', onUse: (v) => used = v),
+        settings: settings,
+      );
       expect(
         find.text('Usually ₹1,500 with Raju for Display change.'),
         findsOneWidget,

@@ -36,7 +36,8 @@ import '../../widgets/empty_state.dart';
 import 'supplier_detail_screen.dart' show openSupplier;
 import '../../shell/shell_plus_scope.dart';
 import '../../../domain/common/phone.dart' show formatPhone;
-import '../../widgets/contact_buttons.dart' show SwipeGrip, SwipeToContact, shopNameOf;
+import '../../widgets/contact_buttons.dart'
+    show SwipeGrip, SwipeToContact, shopNameOf;
 import '../../../domain/common/contact_links.dart' show callUri;
 import '../../widgets/contact_person_form.dart';
 import '../../shell/plus_room.dart';
@@ -105,7 +106,10 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                   ),
                 Expanded(
                   child: ListView(
-                    padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 96)),
+                    padding: PlusRoom.under(
+                      context,
+                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    ),
                     children: riseEach([
                       TotalBox(
                         key: const Key('suppliers-total'),
@@ -138,8 +142,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                       for (final b in shown)
                         _SupplierCard(
                           balance: b,
-                          phone:
-                              settings?.settings.supplierPhone(b.name) ?? '',
+                          phone: settings?.settings.supplierPhone(b.name) ?? '',
                           note: settings?.settings.supplierNote(b.name) ?? '',
                         ),
                       // A new purchase is the daily job, so it is the + (or
@@ -175,11 +178,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
 }
 
 class _SupplierCard extends StatelessWidget {
-  const _SupplierCard({
-    required this.balance,
-    this.phone = '',
-    this.note = '',
-  });
+  const _SupplierCard({required this.balance, this.phone = '', this.note = ''});
 
   final SupplierBalance balance;
 
@@ -207,49 +206,53 @@ class _SupplierCard extends StatelessWidget {
             child: Material(
               color: GreenWhite.surface,
               child: InkWell(
-            key: Key('supplier-open-${balance.name}'),
-            onTap: () => openSupplier(context, balance.name),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(balance.name, style: theme.textTheme.titleMedium),
-                        if (phone.isNotEmpty || note.isNotEmpty)
-                          Text(
-                            [if (phone.isNotEmpty) formatPhone(phone), note]
-                                .where((t) => t.isNotEmpty)
-                                .join(' · '),
-                            key: Key('supplier-contact-${balance.name}'),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        if (since != null) ...[
-                          const SizedBox(height: 4),
-                          StatusPill(
-                            l10n.supplierOwedSince(formatDay(since)),
-                            color: GreenWhite.lossInk,
-                            soft: const Color(0xFFFDEAEA),
-                          ),
-                        ],
+                key: Key('supplier-open-${balance.name}'),
+                onTap: () => openSupplier(context, balance.name),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              balance.name,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            if (phone.isNotEmpty || note.isNotEmpty)
+                              Text(
+                                [
+                                  if (phone.isNotEmpty) formatPhone(phone),
+                                  note,
+                                ].where((t) => t.isNotEmpty).join(' · '),
+                                key: Key('supplier-contact-${balance.name}'),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            if (since != null) ...[
+                              const SizedBox(height: 4),
+                              StatusPill(
+                                l10n.supplierOwedSince(formatDay(since)),
+                                color: GreenWhite.lossInk,
+                                soft: const Color(0xFFFDEAEA),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        SolarIconsOutline.altArrowRight,
+                        size: 18,
+                        color: GreenWhite.inkMuted,
+                      ),
+                      if (callUri(phone) != null) ...[
+                        const SizedBox(width: 10),
+                        const SwipeGrip(),
                       ],
-                    ),
+                    ],
                   ),
-                  const Icon(
-                    SolarIconsOutline.altArrowRight,
-                    size: 18,
-                    color: GreenWhite.inkMuted,
-                  ),
-                  if (callUri(phone) != null) ...[
-                    const SizedBox(width: 10),
-                    const SwipeGrip(),
-                  ],
-                ],
+                ),
               ),
-            ),
-          ),
             ),
           ),
           AmountStrip([
@@ -711,6 +714,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
     // first read it in dispose, when the settings can no longer be looked up.
     _pay = PayChoice.usualHere(context);
   }
+
   String? _methodError;
 
   /// The day it was bought; today unless changed (U14).
@@ -775,6 +779,20 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
     );
     _asking = false;
     if (sure && mounted) navigator.pop();
+  }
+
+  Future<void> _addSupplier(SettingsRepository? settings, String typed) async {
+    final name = await addContactPerson(
+      context,
+      ContactKind.supplier,
+      settings: settings,
+      typed: typed,
+    );
+    if (name == null || !mounted) return;
+    setState(() {
+      _supplier = name;
+      _supplierError = null;
+    });
   }
 
   Future<void> _pickDay() async {
@@ -854,14 +872,8 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             ],
             typed: _supplier,
             addLabel: (v) => l10n.addNamed('"$v"'),
-            onAdd: (v) async {
-              await settings?.addOption(OptionKind.suppliers, v);
-              if (!mounted) return;
-              setState(() {
-                _supplier = v;
-                _supplierError = null;
-              });
-            },
+            onNew: () => _addSupplier(settings, ''),
+            onAdd: (v) => _addSupplier(settings, v),
             onPicked: (v) => setState(() {
               _supplier = v;
               _supplierError = null;
@@ -962,127 +974,127 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             const SizedBox(height: 12),
           ],
           if (_step == 0) ...[
-          TextField(
-            key: const Key('purchase-amount'),
-            controller: _amount,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.purchaseAmount, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _amountError,
+            TextField(
+              key: const Key('purchase-amount'),
+              controller: _amount,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.purchaseAmount, required: true),
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _amountError,
+              ),
+              onChanged: (_) {
+                if (_amountError != null) setState(() => _amountError = null);
+              },
             ),
-            onChanged: (_) {
-              if (_amountError != null) setState(() => _amountError = null);
-            },
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('purchase-invoice'),
-            controller: _invoice,
-            decoration: InputDecoration(labelText: l10n.purchaseInvoice),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('purchase-note'),
-            controller: _note,
-            textCapitalization: TextCapitalization.sentences,
-            maxLines: 2,
-            minLines: 1,
-            decoration: InputDecoration(labelText: l10n.notes),
-          ),
-          ] else ...[
-          // Step 2: what was paid. The amount comes first, so the choices
-          // below can be checked against it.
-          Text(
-            '${l10n.purchaseAmount}: ${rupees(asAmount(_amount.text))}',
-            key: const Key('purchase-amount-line'),
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.paidNowQuestion,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const SizedBox(height: 6),
-          ChoiceRow<String>(
-            key: const Key('purchase-paid-choice'),
-            values: const ['none', 'all', 'part'],
-            selected: _paidChoice,
-            labelOf: (c) => switch (c) {
-              'none' => l10n.paidNowNothing,
-              'all' => l10n.paidNowAll,
-              _ => l10n.paidNowPart,
-            },
-            keyOf: (c) => Key('purchase-paid-$c'),
-            onPicked: (c) => setState(() {
-              // Split is for a part paid now: "All" is one way.
-              if (c != 'part' && _pay.isSplit) {
-                _pay.method = _pay.start;
-                _paid.text = '';
-              }
-              _paidChoice = c;
-              _paidChoiceError = null;
-              _paidError = null;
-            }),
-          ),
-          PickError(_paidChoiceError),
-          if (_paidChoice == 'all' || _paidChoice == 'part') ...[
             const SizedBox(height: 10),
-            // How it was paid (the one row, flow review 40). A part paid now
-            // can be split in cash and UPI: two payments, the rest owed.
-            PayRow(
-              name: 'purchase',
-              choice: _pay,
-              amount: _paidChoice == 'part' ? _paid : null,
-              amountBox: _paidChoice == 'part'
-                  ? Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: TextField(
-                        key: const Key('purchase-paid'),
-                        controller: _paid,
-                        keyboardType: moneyKeyboard,
-                        inputFormatters: moneyInput(),
-                        decoration: InputDecoration(
-                          label: FieldLabel(
-                            l10n.paidNowPartLabel,
-                            required: true,
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.currency_rupee,
-                            size: 20,
-                          ),
-                          errorText: _paidError,
-                        ),
-                        onChanged: (_) {
-                          if (_paidError != null) {
-                            setState(() => _paidError = null);
-                          }
-                        },
-                      ),
-                    )
-                  : null,
-              split: _paidChoice == 'part',
-              rowKey: const Key('purchase-method'),
-              // Money out: no card charge.
-              cardCharge: false,
-              error: _methodError,
-              amountError: _paidError,
-              leftOf: stillToPay(context, asAmount(_amount.text)),
-              onChanged: () => setState(() {
-                _methodError = null;
+            TextField(
+              key: const Key('purchase-invoice'),
+              controller: _invoice,
+              decoration: InputDecoration(labelText: l10n.purchaseInvoice),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              key: const Key('purchase-note'),
+              controller: _note,
+              textCapitalization: TextCapitalization.sentences,
+              maxLines: 2,
+              minLines: 1,
+              decoration: InputDecoration(labelText: l10n.notes),
+            ),
+          ] else ...[
+            // Step 2: what was paid. The amount comes first, so the choices
+            // below can be checked against it.
+            Text(
+              '${l10n.purchaseAmount}: ${rupees(asAmount(_amount.text))}',
+              key: const Key('purchase-amount-line'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.paidNowQuestion,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
+            ChoiceRow<String>(
+              key: const Key('purchase-paid-choice'),
+              values: const ['none', 'all', 'part'],
+              selected: _paidChoice,
+              labelOf: (c) => switch (c) {
+                'none' => l10n.paidNowNothing,
+                'all' => l10n.paidNowAll,
+                _ => l10n.paidNowPart,
+              },
+              keyOf: (c) => Key('purchase-paid-$c'),
+              onPicked: (c) => setState(() {
+                // Split is for a part paid now: "All" is one way.
+                if (c != 'part' && _pay.isSplit) {
+                  _pay.method = _pay.start;
+                  _paid.text = '';
+                }
+                _paidChoice = c;
+                _paidChoiceError = null;
                 _paidError = null;
               }),
             ),
-          ],
-          const SizedBox(height: 12),
-          // The day it was bought: today, or the day on an older bill.
-          OutlinedButton.icon(
-            key: const Key('purchase-date'),
-            onPressed: _pickDay,
-            icon: const Icon(SolarIconsOutline.calendar),
-            label: Text('${l10n.purchaseDate}: ${formatDay(_boughtOn)}'),
-          ),
+            PickError(_paidChoiceError),
+            if (_paidChoice == 'all' || _paidChoice == 'part') ...[
+              const SizedBox(height: 10),
+              // How it was paid (the one row, flow review 40). A part paid now
+              // can be split in cash and UPI: two payments, the rest owed.
+              PayRow(
+                name: 'purchase',
+                choice: _pay,
+                amount: _paidChoice == 'part' ? _paid : null,
+                amountBox: _paidChoice == 'part'
+                    ? Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: TextField(
+                          key: const Key('purchase-paid'),
+                          controller: _paid,
+                          keyboardType: moneyKeyboard,
+                          inputFormatters: moneyInput(),
+                          decoration: InputDecoration(
+                            label: FieldLabel(
+                              l10n.paidNowPartLabel,
+                              required: true,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.currency_rupee,
+                              size: 20,
+                            ),
+                            errorText: _paidError,
+                          ),
+                          onChanged: (_) {
+                            if (_paidError != null) {
+                              setState(() => _paidError = null);
+                            }
+                          },
+                        ),
+                      )
+                    : null,
+                split: _paidChoice == 'part',
+                rowKey: const Key('purchase-method'),
+                // Money out: no card charge.
+                cardCharge: false,
+                error: _methodError,
+                amountError: _paidError,
+                leftOf: stillToPay(context, asAmount(_amount.text)),
+                onChanged: () => setState(() {
+                  _methodError = null;
+                  _paidError = null;
+                }),
+              ),
+            ],
+            const SizedBox(height: 12),
+            // The day it was bought: today, or the day on an older bill.
+            OutlinedButton.icon(
+              key: const Key('purchase-date'),
+              onPressed: _pickDay,
+              icon: const Icon(SolarIconsOutline.calendar),
+              label: Text('${l10n.purchaseDate}: ${formatDay(_boughtOn)}'),
+            ),
           ],
         ],
       ),

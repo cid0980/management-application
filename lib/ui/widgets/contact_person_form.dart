@@ -11,6 +11,7 @@ import '../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../l10n/l10n.dart';
 import 'input_rules.dart';
 import 'input_sheet.dart';
+import 'new_option.dart';
 import 'save_guard.dart';
 
 /// Who the form is for: a supplier the shop buys from, or an outside labour
@@ -22,18 +23,21 @@ typedef ContactDetails = ({String name, String phone, String note});
 
 /// ADD OR EDIT A SUPPLIER OR AN OUTSIDE PERSON
 ///
-/// Name, phone number and a note, in one sheet from the bottom. A supplier
+/// The one form for this, wherever a supplier or an outside person is added
+/// (owner, 2026-12-29): the name and the mobile number, and on an edit a
+/// note too. A supplier
 /// and an outside person are names on bills and repairs, so the name is the
 /// link: it is typed once, when they are added, and then kept as it is, so
 /// every old purchase and job still finds them. The number and the note can
 /// be changed at any time.
 ///
-/// [name] null is a new one; [existing] are the names already on the list,
+/// [name] null is a new one, with [typed] in its name box already; [existing] are the names already on the list,
 /// so the same person is not added twice.
 Future<ContactDetails?> showContactForm(
   BuildContext context, {
   required ContactKind kind,
   String? name,
+  String typed = '',
   String phone = '',
   String note = '',
   List<String> existing = const [],
@@ -42,6 +46,7 @@ Future<ContactDetails?> showContactForm(
   builder: (_) => _ContactSheet(
     kind: kind,
     name: name,
+    typed: typed,
     phone: phone,
     note: note,
     existing: existing,
@@ -52,6 +57,7 @@ class _ContactSheet extends StatefulWidget {
   const _ContactSheet({
     required this.kind,
     required this.name,
+    required this.typed,
     required this.phone,
     required this.note,
     required this.existing,
@@ -59,6 +65,7 @@ class _ContactSheet extends StatefulWidget {
 
   final ContactKind kind;
   final String? name;
+  final String typed;
   final String phone;
   final String note;
   final List<String> existing;
@@ -68,7 +75,7 @@ class _ContactSheet extends StatefulWidget {
 }
 
 class _ContactSheetState extends State<_ContactSheet> {
-  late final _name = TextEditingController(text: widget.name ?? '');
+  late final _name = TextEditingController(text: widget.name ?? widget.typed);
   late final _phone = TextEditingController(text: widget.phone);
   late final _note = TextEditingController(text: widget.note);
   String? _nameError;
@@ -127,6 +134,7 @@ class _ContactSheetState extends State<_ContactSheet> {
     };
     return InputSheet(
       title: Text(title),
+      help: _adding ? null : l10n.contactNameFixed,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -135,7 +143,8 @@ class _ContactSheetState extends State<_ContactSheet> {
             TextField(
               key: const Key('contact-name'),
               controller: _name,
-              autofocus: true,
+              // A name already typed waits for its number.
+              autofocus: widget.typed.isEmpty,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
@@ -154,8 +163,6 @@ class _ContactSheetState extends State<_ContactSheet> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(l10n.contactNameFixed, style: theme.textTheme.bodySmall),
           ],
           const SizedBox(height: 12),
           CountAbove(
@@ -164,12 +171,14 @@ class _ContactSheetState extends State<_ContactSheet> {
             child: TextField(
               key: const Key('contact-phone'),
               controller: _phone,
-              autofocus: !_adding,
+              autofocus: !_adding || widget.typed.isNotEmpty,
               keyboardType: TextInputType.phone,
               inputFormatters: phoneInput(),
               maxLength: kPhoneDigits,
               buildCounter: noCounter,
-              textInputAction: TextInputAction.next,
+              textInputAction: _adding
+                  ? TextInputAction.done
+                  : TextInputAction.next,
               decoration: InputDecoration(
                 labelText: l10n.contactPhoneOptional,
                 errorText: _phoneError,
@@ -179,15 +188,17 @@ class _ContactSheetState extends State<_ContactSheet> {
               },
             ),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('contact-note'),
-            controller: _note,
-            minLines: 1,
-            maxLines: 3,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: l10n.contactNote),
-          ),
+          if (!_adding) ...[
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('contact-note'),
+              controller: _note,
+              minLines: 1,
+              maxLines: 3,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(labelText: l10n.contactNote),
+            ),
+          ],
         ],
       ),
       actions: [
@@ -214,6 +225,89 @@ Future<String?> addOrEditSupplier(BuildContext context, {String? name}) =>
 /// The same for an outside labour person.
 Future<String?> addOrEditOutsidePerson(BuildContext context, {String? name}) =>
     _addOrEdit(context, ContactKind.outsidePerson, name);
+
+/// ADD ONE FROM A FORM: a new supplier or outside person while buying,
+/// billing or repairing, in the same small form. [typed] is what was typed in
+/// the search already.
+///
+/// The name comes back even when keeping it in the shop's list failed (which
+/// is said): the form that asked goes on with it, as before. Null: cancelled.
+/// [settings] is given by the form, which may itself be over the page, where
+/// the shop's settings cannot be looked up.
+Future<String?> addContactPerson(
+  BuildContext context,
+  ContactKind kind, {
+  required SettingsRepository? settings,
+  String typed = '',
+}) async {
+  final list = kind == ContactKind.supplier
+      ? OptionKind.suppliers
+      : OptionKind.outsideLabour;
+  final existing = settings?.settings.list(list).values ?? const <String>[];
+  final got = await showContactForm(
+    context,
+    kind: kind,
+    typed: typed,
+    existing: existing,
+  );
+  if (got == null || !context.mounted) return null;
+  // A name close to one on the list is asked about, as on every list. One
+  // that was typed in the search has been asked about there.
+  if (normalizeOption(got.name) != normalizeOption(typed)) {
+    final sure = await askNewOption(
+      context,
+      existing: existing,
+      typed: got.name,
+    );
+    if (sure == null) return null;
+    if (!sure.isNew) return sure.value;
+  }
+  if (settings == null || !context.mounted) return got.name;
+  await _keep(context, settings, kind, got, isNew: true);
+  return got.name;
+}
+
+/// The name on the shop's list, its number and its note with it.
+Future<bool> _keep(
+  BuildContext context,
+  SettingsRepository settings,
+  ContactKind kind,
+  ContactDetails who, {
+  required bool isNew,
+}) {
+  final supplier = kind == ContactKind.supplier;
+  final list = supplier ? OptionKind.suppliers : OptionKind.outsideLabour;
+  return guardRun(context, () async {
+    Future<void> write(Future<OptionWriteResult> w) async {
+      final r = await w;
+      if (!r.ok) throw r.error ?? '';
+    }
+
+    // A name not on the list yet joins it (an edit of someone who is only
+    // on old bills puts them on the list too).
+    if (!settings.settings
+        .list(list)
+        .values
+        .any((n) => normalizeOption(n) == normalizeOption(who.name))) {
+      await write(settings.addOption(list, who.name));
+    }
+    // A new one has no note box; an empty number clears nothing that an old
+    // bill's supplier may have.
+    if (!isNew || who.phone.isNotEmpty) {
+      await write(
+        supplier
+            ? settings.setSupplierPhone(who.name, who.phone)
+            : settings.setLabourPhone(who.name, who.phone),
+      );
+    }
+    if (isNew) return;
+    await write(
+      supplier
+          ? settings.setSupplierNote(who.name, who.note)
+          : settings.setLabourNote(who.name, who.note),
+    );
+  });
+}
 
 Future<String?> _addOrEdit(
   BuildContext context,
@@ -248,35 +342,13 @@ Future<String?> _addOrEdit(
   if (picked == null || !context.mounted) return null;
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
-  final done = await guardRun(context, () async {
-    Future<void> write(Future<OptionWriteResult> w) async {
-      final r = await w;
-      if (!r.ok) throw r.error ?? '';
-    }
-
-    // A name not on the list yet joins it (an edit of someone who is only
-    // on old bills puts them on the list too).
-    if (!s
-        .list(list)
-        .values
-        .any((n) => normalizeOption(n) == normalizeOption(picked.name))) {
-      await write(
-        supplier
-            ? settings.addOption(OptionKind.suppliers, picked.name)
-            : settings.addOption(OptionKind.outsideLabour, picked.name),
-      );
-    }
-    await write(
-      supplier
-          ? settings.setSupplierPhone(picked.name, picked.phone)
-          : settings.setLabourPhone(picked.name, picked.phone),
-    );
-    await write(
-      supplier
-          ? settings.setSupplierNote(picked.name, picked.note)
-          : settings.setLabourNote(picked.name, picked.note),
-    );
-  });
+  final done = await _keep(
+    context,
+    settings,
+    kind,
+    picked,
+    isNew: name == null,
+  );
   if (!done) return null;
   messenger.showSnackBar(
     SnackBar(content: Text(l10n.contactSaved(picked.name))),

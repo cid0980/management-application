@@ -2,6 +2,7 @@ import '../../../domain/shops/permissions.dart';
 
 import 'dart:math' as math;
 
+import '../../widgets/contact_person_form.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/money_sheet.dart';
 import '../../widgets/pay_row.dart';
@@ -1385,6 +1386,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
   /// 2026-12-24). Null until then.
   bool? _refund;
   String? _refundError;
+
   /// How the advance was paid, else the shop's usual way to pay (owner,
   /// 2026-12-29), else Cash as before.
   late String _method =
@@ -2061,6 +2063,16 @@ class OutsidePersonRow extends StatelessWidget {
     } on ProviderNotFoundException {
       names = const [];
     }
+    Future<void> add(String typed) async {
+      final name = await addContactPerson(
+        context,
+        ContactKind.outsidePerson,
+        settings: settings,
+        typed: typed,
+      );
+      if (name != null) onChanged(name);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2079,10 +2091,8 @@ class OutsidePersonRow extends StatelessWidget {
           ],
           typed: value,
           addLabel: (v) => l10n.addNamed('"$v"'),
-          onAdd: (v) async {
-            await settings?.addOption(OptionKind.outsideLabour, v);
-            onChanged(v);
-          },
+          onNew: () => add(''),
+          onAdd: add,
           onPicked: (v) => onChanged(v == value ? '' : v),
         ),
         if (value.isNotEmpty)
@@ -2325,6 +2335,7 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
     // first read it in dispose, when the settings can no longer be looked up.
     _pay = PayChoice.usualHere(context);
   }
+
   String? _byError;
   String? _amountError;
   String? _methodError;

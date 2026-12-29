@@ -10,6 +10,7 @@ import '../suppliers/suppliers_screen.dart'
     show PurchaseDraft, addSupplierPurchase;
 import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../data/settings_repository.dart';
+import '../../widgets/contact_person_form.dart';
 import '../../widgets/pay_row.dart' show usualPayHere;
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/supplier_message.dart';
@@ -744,6 +745,22 @@ class _MovementDialogState extends State<_MovementDialog> {
     }
   }
 
+  /// A new supplier, in the one form for it.
+  Future<void> _addSupplier(String typed) async {
+    final name = await addContactPerson(
+      context,
+      ContactKind.supplier,
+      settings: context.read<SettingsRepository>(),
+      typed: typed,
+    );
+    if (name == null || !mounted) return;
+    setState(() {
+      _supplier = name;
+      _reason.text = _fromSupplier(name);
+      _reasonError = null;
+    });
+  }
+
   String _fromSupplier(String name) => context.l10n.receivedFromSupplier(name);
 
   @override
@@ -818,18 +835,8 @@ class _MovementDialogState extends State<_MovementDialog> {
                 .list(OptionKind.suppliers)
                 .sorted,
             addLabel: (v) => context.l10n.addNamed('"$v"'),
-            onAdd: (v) async {
-              await context.read<SettingsRepository>().addOption(
-                OptionKind.suppliers,
-                v,
-              );
-              if (!mounted) return;
-              setState(() {
-                _supplier = v;
-                _reason.text = _fromSupplier(v);
-                _reasonError = null;
-              });
-            },
+            onNew: () => _addSupplier(''),
+            onAdd: _addSupplier,
             onPicked: (v) => setState(() {
               _supplier = v;
               _reason.text = _fromSupplier(v);

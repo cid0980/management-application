@@ -46,7 +46,9 @@ import 'package:fm_shop/ui/widgets/checkup_scan.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/service/hand_over_page.dart';
-import 'package:fm_shop/ui/screens/service/hand_over_page.dart' as hand_over show openHandOver;
+import 'package:fm_shop/ui/screens/service/hand_over_page.dart'
+    as hand_over
+    show openHandOver;
 import 'package:fm_shop/ui/screens/service/service_detail_screen.dart';
 
 import '../folds.dart';
@@ -1205,7 +1207,8 @@ void main() {
         Builder(
           builder: (c) => Scaffold(
             body: TextButton(
-              onPressed: () async => done = await hand_over.openHandOver(c, 'a'),
+              onPressed: () async =>
+                  done = await hand_over.openHandOver(c, 'a'),
               child: const Text('open'),
             ),
           ),
@@ -1682,13 +1685,16 @@ void main() {
       await reveal(tester, find.byKey(const Key('new-outside-person')));
       await tester.tap(find.byKey(const Key('new-outside-person')));
       await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const Key('new-value')));
+      // The one form for an outside person: the name and the number.
       await tester.enterText(
-        find.byKey(const Key('new-value')),
+        find.byKey(const Key('contact-name')),
         'Raju Chip Works',
       );
-      await reveal(tester, find.byKey(const Key('new-value-save')));
-      await tester.tap(find.byKey(const Key('new-value-save')));
+      await tester.enterText(
+        find.byKey(const Key('contact-phone')),
+        '9876543210',
+      );
+      await tester.tap(find.byKey(const Key('contact-save')));
       await tester.pumpAndSettle();
       await reveal(tester, find.byKey(const Key('costs-save')));
       await tester.tap(find.byKey(const Key('costs-save')));
@@ -1698,6 +1704,10 @@ void main() {
       expect(lastSettings.settings.list(OptionKind.outsideLabour).values, [
         'Raju Chip Works',
       ]);
+      expect(
+        lastSettings.settings.labourPhone('Raju Chip Works'),
+        '9876543210',
+      );
 
       // Nothing paid yet: all of it is still owed.
       expect(store.byId('a')!.outsideLabourOwed, 500);

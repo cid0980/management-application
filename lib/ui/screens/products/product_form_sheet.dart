@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+import '../../widgets/contact_person_form.dart';
 import '../../widgets/typed_count.dart';
 
 import 'package:solar_icons/solar_icons.dart';
@@ -478,7 +479,8 @@ class _ProductFormState extends State<ProductForm>
               keyPrefix: 'supplier',
               values: _shopSettings.list(OptionKind.suppliers).sorted,
               addLabel: (v) => context.l10n.addNamed('"$v"'),
-              onAdd: (v) => _addTo(OptionKind.suppliers, v, 'supplier'),
+              onNew: () => _addSupplier(''),
+              onAdd: _addSupplier,
               onPicked: (v) {
                 _c['supplier']!.text = v;
                 // The number saved for them, so it is not typed twice.
@@ -650,6 +652,20 @@ class _ProductFormState extends State<ProductForm>
     await _settingsRepo?.addOption(kind, v);
     if (!mounted) return;
     _c[field]!.text = v;
+    _recompute();
+  }
+
+  /// A new supplier, in the one form for it: their number comes too.
+  Future<void> _addSupplier(String typed) async {
+    final name = await addContactPerson(
+      context,
+      ContactKind.supplier,
+      settings: _settingsRepo,
+      typed: typed,
+    );
+    if (name == null || !mounted) return;
+    _c['supplier']!.text = name;
+    _c['supplierPhone']!.text = _phoneOf(name);
     _recompute();
   }
 
