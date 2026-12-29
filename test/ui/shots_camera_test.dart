@@ -16,8 +16,10 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/theme/app_theme.dart';
 import 'package:fm_shop/ui/theme/form_look.dart';
 import 'package:fm_shop/ui/widgets/photo_strip.dart';
+import 'package:fm_shop/ui/widgets/scan_camera.dart';
 import 'package:fm_shop/ui/widgets/shots_camera.dart';
 import 'package:provider/provider.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import 'purchase_form_test.dart' as pf;
 
@@ -100,8 +102,19 @@ class _Shop implements PhotoUploader {
 
 bool filled(String key) => find.byKey(Key('$key-remove')).evaluate().isNotEmpty;
 
-String nextLabel(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const Key('shots-next'))).data!;
+/// The name of the next shot, and which one it is when they are numbered:
+/// "Photo 1 of 3: Front view".
+String nextLabel(WidgetTester tester) {
+  final name = tester.widget<Text>(find.byKey(const Key('shots-next'))).data!;
+  final count = find.byKey(const Key('shots-count'));
+  return count.evaluate().isEmpty
+      ? name
+      : 'Photo ${tester.widget<Text>(count).data}: $name';
+}
+
+/// What to do for this shot, behind the (i).
+String guideWords(WidgetTester tester) =>
+    tester.widget<CameraHelp>(find.byKey(const Key('shots-guide-words'))).body;
 
 Future<void> press(WidgetTester tester, String key) async {
   await tester.tap(find.byKey(Key(key)));
@@ -149,14 +162,18 @@ void main() {
             )
             .first,
       );
-      final behind = Color.alphaBlend(box.color!, Colors.black);
-      expect(behind.computeLuminance(), lessThan(0.1), reason: key);
-      expect(box.textStyle!.color, Colors.white, reason: key);
+      // Black words on white, under the picture (owner, 29 Dec 2026).
+      expect(box.color!.computeLuminance(), greaterThan(0.9), reason: key);
+      expect(
+        box.textStyle!.color!.computeLuminance(),
+        lessThan(0.1),
+        reason: key,
+      );
     }
   });
 
   // Flow review G (owner, 25 Dec 2026): the photo camera gets the scan
-  // camera's torch, low on the left above Skip.
+  // camera's torch; since 29 Dec 2026 at the top, where that one has it.
   testWidgets('the torch turns on and off; a camera without one shows none', (
     tester,
   ) async {
@@ -239,7 +256,14 @@ void main() {
       await press(tester, 'shots-take');
       expect(got, [(0, 'shot-1.jpg')]);
       expect(nextLabel(tester), 'Photo 2 of 3: Back view');
-      expect(find.text('1 photo taken'), findsOneWidget);
+      // The row of small boxes: one has its photo.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('shots-row')),
+          matching: find.byIcon(SolarIconsBold.checkCircle),
+        ),
+        findsOneWidget,
+      );
 
       await press(tester, 'shots-skip');
       expect(nextLabel(tester), 'Photo 3 of 3: Left side');
@@ -363,27 +387,18 @@ void main() {
           ShotGuide.phoneLeft,
         ],
       )();
-      expect(
-        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
-        'Show the front of the phone',
-      );
+      expect(guideWords(tester), 'Show the front of the phone');
       await tester.tap(find.byKey(const Key('shots-take')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       // Mid-turn: the phone is drawn turning over.
       expect(find.byType(ShotGuideAnimation), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
-        'Turn the phone over',
-      );
+      expect(guideWords(tester), 'Turn the phone over');
       // It never stands in the way of the button.
       await tester.tap(find.byKey(const Key('shots-take')));
       await tester.pumpAndSettle();
       expect(got, hasLength(2));
-      expect(
-        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
-        'Turn the phone to show its left side',
-      );
+      expect(guideWords(tester), 'Turn the phone to show its left side');
     });
 
     testWidgets('a camera that will not open says so and gives back null', (
@@ -446,20 +461,11 @@ void main() {
       await pf.pickSeller(tester, 'rames', 'c-ramesh');
       await pf.tapKey(tester, 'step1-idcard-front');
       await press(tester, 'photo-take');
-      expect(
-        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
-        'Show the front of the ID card',
-      );
+      expect(guideWords(tester), 'Show the front of the ID card');
       await press(tester, 'shots-take');
-      expect(
-        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
-        'Turn the ID card over',
-      );
+      expect(guideWords(tester), 'Turn the ID card over');
       await press(tester, 'shots-take');
-      expect(
-        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
-        "Point the camera at the seller's face",
-      );
+      expect(guideWords(tester), "Point the camera at the seller's face");
       await press(tester, 'shots-take');
       expect(find.byKey(const Key('shots-take')), findsNothing);
       expect(filled('step1-idcard-front'), isTrue);
@@ -484,10 +490,7 @@ void main() {
       await press(tester, 'shots-gallery');
       // Only the card's two sides; the seller's face stays live.
       expect(asked, [2]);
-      expect(
-        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
-        "Point the camera at the seller's face",
-      );
+      expect(guideWords(tester), "Point the camera at the seller's face");
       expect(find.byKey(const Key('shots-gallery')), findsNothing);
       await press(tester, 'shots-close');
       expect(shop.taken, ['card-front.jpg', 'card-back.jpg']);

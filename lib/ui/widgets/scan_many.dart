@@ -148,6 +148,8 @@ class _ScanManyState extends State<_ScanMany> {
       onDetect: _onDetect,
       noCamera: l10n.scanNoCamera,
       title: widget.title,
+      help: l10n.saleScanNext,
+      read: _picked.length,
       panel: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -205,25 +207,17 @@ class _ScanManyState extends State<_ScanMany> {
           ],
           const SizedBox(height: 14),
           // Done on the right, as on every camera here (owner, 2026-12-19).
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.saleScanNext,
-                  style: theme.textTheme.bodySmall,
-                ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton(
+              key: const Key('scan-many-done'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(120, 52),
+                shape: const StadiumBorder(),
               ),
-              const SizedBox(width: 12),
-              FilledButton(
-                key: const Key('scan-many-done'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(120, 52),
-                  shape: const StadiumBorder(),
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.imeiScanDone),
-              ),
-            ],
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.imeiScanDone),
+            ),
           ),
         ],
       ),

@@ -4447,7 +4447,7 @@
       }
     }
   },
-  "imeiScanSecond": "Got it. Scan the second IMEI too, or tap Done.",
+  "imeiScanSecond": "A phone can have two IMEIs. Scan the second one too, or tap Done.",
   "@imeiScanSecond": {
     "description": "Purchase declaration, signature and IMEI scan"
   },
@@ -11002,7 +11002,6 @@
   "patternOrder": "Order",
   "patternSheetHint": "The ringed dot is where the customer starts. Draw it while they watch, then ask them to check.",
   "imeiScanWaiting": "Point at the barcode",
-  "imeiScanNextOrSkip": "Scan next, or skip",
   "formDraftSaved": "draft saved",
   "repStepCustomer": "Customer and phone",
   "repStepLock": "Lock and issues",
@@ -14980,5 +14979,7 @@
   "lineSetUsualPay": "Every pay box starts on this",
   "usualPayNote": "Anyone can still tap another way. Split and Finance are never picked for you.",
   "usualPayMore": "The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before.",
-  "priceTooLowAskOwner": "This price is too low. Ask the owner."
+  "priceTooLowAskOwner": "This price is too low. Ask the owner.",
+  "imeiScanOneRead": "IMEI 1 read. Now scan IMEI 2",
+  "photoNext": "Next photo"
 }

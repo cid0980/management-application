@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/widgets/barcode_scan.dart';
 import 'package:fm_shop/ui/widgets/imei_scan.dart';
+import 'package:fm_shop/ui/widgets/scan_camera.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// A camera that starts, zooms, lights its torch and sees what it is told.
@@ -124,6 +125,9 @@ void main() {
       camera.sees('354879104523681');
       await tester.pumpAndSettle();
       expect(find.text('354879104523681'), findsOneWidget);
+      // Said on the picture; where to point it is behind the (i).
+      expect(find.text('IMEI 1 read. Now scan IMEI 2'), findsOneWidget);
+      expect(find.byType(CameraHelp), findsOneWidget);
       expect(got, isNull);
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();

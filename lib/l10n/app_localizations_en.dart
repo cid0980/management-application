@@ -3947,7 +3947,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get imeiScanSecond => 'Got it. Scan the second IMEI too, or tap Done.';
+  String get imeiScanSecond =>
+      'A phone can have two IMEIs. Scan the second one too, or tap Done.';
 
   @override
   String get imeiScanBoth => 'Both IMEIs scanned.';
@@ -9393,9 +9394,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imeiScanWaiting => 'Point at the barcode';
 
   @override
-  String get imeiScanNextOrSkip => 'Scan next, or skip';
-
-  @override
   String get formDraftSaved => 'draft saved';
 
   @override
@@ -13666,11 +13664,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lineSetUsualPay => 'Every pay box starts on this';
 
   @override
-  String get usualPayNote => 'Anyone can still tap another way. Split and Finance are never picked for you.';
+  String get usualPayNote =>
+      'Anyone can still tap another way. Split and Finance are never picked for you.';
 
   @override
-  String get usualPayMore => 'The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before.';
+  String get usualPayMore =>
+      'The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before.';
 
   @override
   String get priceTooLowAskOwner => 'This price is too low. Ask the owner.';
+
+  @override
+  String get imeiScanOneRead => 'IMEI 1 read. Now scan IMEI 2';
+
+  @override
+  String get photoNext => 'Next photo';
 }

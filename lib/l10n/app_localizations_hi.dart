@@ -3833,7 +3833,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get imeiScanSecond =>
-      'मिल गया। दूसरा IMEI भी स्कैन करें, या हो गया दबाएँ।';
+      'एक फ़ोन में दो IMEI हो सकते हैं। दूसरा भी स्कैन करें, या हो गया दबाएँ।';
 
   @override
   String get imeiScanBoth => 'दोनों IMEI स्कैन हो गए।';
@@ -9188,9 +9188,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get imeiScanWaiting => 'बारकोड की ओर करें';
 
   @override
-  String get imeiScanNextOrSkip => 'अगला स्कैन करें, या छोड़ें';
-
-  @override
   String get formDraftSaved => 'ड्राफ़्ट सहेजा गया';
 
   @override
@@ -13409,11 +13406,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lineSetUsualPay => 'हर भुगतान बॉक्स इसी से शुरू होगा';
 
   @override
-  String get usualPayNote => 'कोई भी दूसरा तरीका टैप कर सकता है। बँटा हुआ और फ़ाइनेंस कभी अपने आप नहीं चुने जाते।';
+  String get usualPayNote =>
+      'कोई भी दूसरा तरीका टैप कर सकता है। बँटा हुआ और फ़ाइनेंस कभी अपने आप नहीं चुने जाते।';
 
   @override
-  String get usualPayMore => 'रकम वाले बॉक्स अब भी खाली शुरू होते हैं। क्रेडिट कार्ड का मतलब क्रेडिट कार्ड से भुगतान। जो पैसा नहीं दिया गया वह पहले की तरह बकाया रहता है।';
+  String get usualPayMore =>
+      'रकम वाले बॉक्स अब भी खाली शुरू होते हैं। क्रेडिट कार्ड का मतलब क्रेडिट कार्ड से भुगतान। जो पैसा नहीं दिया गया वह पहले की तरह बकाया रहता है।';
 
   @override
   String get priceTooLowAskOwner => 'यह दाम बहुत कम है। मालिक से पूछें।';
+
+  @override
+  String get imeiScanOneRead => 'IMEI 1 मिल गया। अब IMEI 2';
+
+  @override
+  String get photoNext => 'अगली फ़ोटो';
 }

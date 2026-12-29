@@ -6,6 +6,7 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../l10n/l10n.dart';
 import '../theme/form_look.dart';
+import 'field_help.dart';
 import '../theme/green_white.dart';
 
 /// Opens a scanning page over everything, the whole screen for the camera.
@@ -24,8 +25,9 @@ Future<T?> openScanCamera<T>(BuildContext context, WidgetBuilder builder) =>
 /// THE CAMERA EVERY SCAN BUTTON OPENS
 ///
 /// The owner's pick B (2026-12-19): the picture fills the screen, as in the
-/// phone's own camera, with green corners where the code goes. It reads by
-/// itself. Close, torch, zoom and the gallery are here; what a code means
+/// phone's own camera, with white corners where the code goes, green for a
+/// moment when one is read. It reads by itself. How to do it is behind the
+/// (i) at the top (owner, 2026-12-29). Close, torch, zoom and the gallery are here; what a code means
 /// and when the page closes is the caller's, through [onDetect].
 class ScanCamera extends StatefulWidget {
   const ScanCamera({
@@ -36,6 +38,9 @@ class ScanCamera extends StatefulWidget {
     this.title,
     this.typed,
     this.panel,
+    this.help,
+    this.read = 0,
+    this.wide = false,
   }) : assert(typed == null || panel == null);
 
   final MobileScannerController controller;
@@ -49,6 +54,16 @@ class ScanCamera extends StatefulWidget {
   /// The words under the frame; "Point at the code" when null.
   final String? title;
 
+  /// Where to point it and what comes next, behind the (i) at the top.
+  final String? help;
+
+  /// How many codes were read so far: the frame turns green for a moment
+  /// each time it grows.
+  final int read;
+
+  /// A low, wide frame, the shape of a printed barcode; a QR code's is taller.
+  final bool wide;
+
   /// A number typed instead of scanned: puts a typing box at the bottom.
   final ValueChanged<String>? typed;
 
@@ -59,7 +74,20 @@ class ScanCamera extends StatefulWidget {
   State<ScanCamera> createState() => _ScanCameraState();
 }
 
-class _ScanCameraState extends State<ScanCamera> {
+class _ScanCameraState extends State<ScanCamera>
+    with SingleTickerProviderStateMixin {
+  /// Green for as long as this runs.
+  late final AnimationController _justRead = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void didUpdateWidget(ScanCamera old) {
+    super.didUpdateWidget(old);
+    if (widget.read > old.read) _justRead.forward(from: 0);
+  }
+
   final _number = TextEditingController();
   bool _near = false;
   bool _picking = false;
@@ -71,6 +99,7 @@ class _ScanCameraState extends State<ScanCamera> {
 
   @override
   void dispose() {
+    _justRead.dispose();
     _number.dispose();
     super.dispose();
   }
@@ -200,7 +229,19 @@ class _ScanCameraState extends State<ScanCamera> {
           fit: StackFit.expand,
           children: [
             if (working)
-              const IgnorePointer(child: CustomPaint(painter: _Corners())),
+              IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _justRead,
+                  builder: (_, _) => CustomPaint(
+                    painter: _Corners(
+                      wide: widget.wide,
+                      color: _justRead.isAnimating
+                          ? GreenWhite.green
+                          : Colors.white,
+                    ),
+                  ),
+                ),
+              ),
             Align(
               alignment: const Alignment(0, 0.45),
               child: Padding(
@@ -218,15 +259,22 @@ class _ScanCameraState extends State<ScanCamera> {
                   children: [
                     Row(
                       children: [
-                        _Round(
+                        CameraRound(
                           key: const Key('scan-close'),
                           tooltip: l10n.cancel,
                           icon: SolarIconsOutline.closeCircle,
                           onTap: () => Navigator.of(context).pop(),
                         ),
                         const Spacer(),
+                        if (widget.help case final words?) ...[
+                          CameraHelp(
+                            title: widget.title ?? l10n.scanPoint,
+                            body: words,
+                          ),
+                          const SizedBox(width: 10),
+                        ],
                         if (!typing) ...[
-                          _Round(
+                          CameraRound(
                             key: const Key('scan-photos'),
                             tooltip: l10n.photoChoose,
                             icon: SolarIconsOutline.gallery,
@@ -235,7 +283,7 @@ class _ScanCameraState extends State<ScanCamera> {
                           const SizedBox(width: 10),
                         ],
                         if (working)
-                          _Round(
+                          CameraRound(
                             key: const Key('scan-torch'),
                             tooltip: l10n.scanTorch,
                             icon: camera.torchState == TorchState.on
@@ -313,7 +361,7 @@ class _ScanCameraState extends State<ScanCamera> {
                 final typed = number.text.trim().isNotEmpty;
                 return Padding(
                   padding: const EdgeInsets.all(5),
-                  child: _Round(
+                  child: CameraRound(
                     key: Key(typed ? 'scan-type-go' : 'scan-photos'),
                     tooltip: typed ? l10n.lookItUp : l10n.photoChoose,
                     icon: typed
@@ -357,8 +405,9 @@ class _Words extends StatelessWidget {
         );
 }
 
-class _Round extends StatelessWidget {
-  const _Round({
+/// A round dark button over a camera's picture.
+class CameraRound extends StatelessWidget {
+  const CameraRound({
     super.key,
     required this.tooltip,
     required this.icon,
@@ -385,6 +434,31 @@ class _Round extends StatelessWidget {
           height: 42,
           child: Icon(icon, size: 22, color: Colors.white),
         ),
+      ),
+    ),
+  );
+}
+
+/// The (i) on a camera: the same round button as the torch, opening the
+/// words that used to stand on the picture.
+class CameraHelp extends StatelessWidget {
+  const CameraHelp({super.key, required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0x99000000),
+    shape: const CircleBorder(),
+    child: SizedBox(
+      width: 42,
+      height: 42,
+      child: HelpButton(
+        title: title,
+        body: body,
+        icon: SolarIconsOutline.infoCircle,
+        onDark: true,
       ),
     ),
   );
@@ -440,20 +514,23 @@ class _Zoom extends StatelessWidget {
   );
 }
 
-/// Green corners round the middle of the picture.
+/// Corners round the middle of the picture.
 class _Corners extends CustomPainter {
-  const _Corners();
+  const _Corners({required this.wide, required this.color});
+
+  final bool wide;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final wide = size.width * 0.74;
+    final across = size.width * (wide ? 0.86 : 0.74);
     final r = Rect.fromCenter(
       center: size.center(Offset.zero),
-      width: wide,
-      height: (wide * 0.66).clamp(0, size.height * 0.5),
+      width: across,
+      height: (across * (wide ? 0.38 : 0.66)).clamp(0, size.height * 0.5),
     );
     final p = Paint()
-      ..color = GreenWhite.green
+      ..color = color
       ..strokeWidth = 4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -476,5 +553,5 @@ class _Corners extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Corners old) => false;
+  bool shouldRepaint(_Corners old) => old.color != color || old.wide != wide;
 }

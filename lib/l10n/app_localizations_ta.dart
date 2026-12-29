@@ -3912,7 +3912,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get imeiScanSecond =>
-      'கிடைத்தது. இரண்டாவது IMEI-யையும் ஸ்கேன் செய்யவும், அல்லது முடிந்தது அழுத்தவும்.';
+      'ஒரு ஃபோனில் இரண்டு IMEI இருக்கலாம். இரண்டாவதையும் ஸ்கேன் செய்யுங்கள், அல்லது முடிந்தது அழுத்துங்கள்.';
 
   @override
   String get imeiScanBoth => 'இரண்டு IMEI-களும் ஸ்கேன் ஆனது.';
@@ -9335,10 +9335,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get imeiScanWaiting => 'பார்கோடைக் காட்டுங்கள்';
 
   @override
-  String get imeiScanNextOrSkip =>
-      'அடுத்ததை ஸ்கேன் செய்யுங்கள், அல்லது விடுங்கள்';
-
-  @override
   String get formDraftSaved => 'வரைவு சேமிக்கப்பட்டது';
 
   @override
@@ -13631,11 +13627,20 @@ class AppLocalizationsTa extends AppLocalizations {
   String get lineSetUsualPay => 'ஒவ்வொரு பணப் பெட்டியும் இதிலேயே தொடங்கும்';
 
   @override
-  String get usualPayNote => 'யார் வேண்டுமானாலும் வேறு முறையைத் தட்டலாம். பிரித்து, ஃபைனான்ஸ் ஒருபோதும் தானாகத் தேர்வாகாது.';
+  String get usualPayNote =>
+      'யார் வேண்டுமானாலும் வேறு முறையைத் தட்டலாம். பிரித்து, ஃபைனான்ஸ் ஒருபோதும் தானாகத் தேர்வாகாது.';
 
   @override
-  String get usualPayMore => 'தொகைப் பெட்டிகள் இன்னும் காலியாகவே தொடங்கும். கிரெடிட் கார்டு என்றால் கிரெடிட் கார்டில் செலுத்தியது. செலுத்தாத பணம் முன்பு போலவே பாக்கியாக இருக்கும்.';
+  String get usualPayMore =>
+      'தொகைப் பெட்டிகள் இன்னும் காலியாகவே தொடங்கும். கிரெடிட் கார்டு என்றால் கிரெடிட் கார்டில் செலுத்தியது. செலுத்தாத பணம் முன்பு போலவே பாக்கியாக இருக்கும்.';
 
   @override
-  String get priceTooLowAskOwner => 'இந்த விலை மிகக் குறைவு. உரிமையாளரிடம் கேளுங்கள்.';
+  String get priceTooLowAskOwner =>
+      'இந்த விலை மிகக் குறைவு. உரிமையாளரிடம் கேளுங்கள்.';
+
+  @override
+  String get imeiScanOneRead => 'IMEI 1 கிடைத்தது. இப்போது IMEI 2';
+
+  @override
+  String get photoNext => 'அடுத்த படம்';
 }

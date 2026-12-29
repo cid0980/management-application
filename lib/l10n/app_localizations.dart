@@ -6835,7 +6835,7 @@ abstract class AppLocalizations {
   /// Purchase declaration, signature and IMEI scan
   ///
   /// In en, this message translates to:
-  /// **'Got it. Scan the second IMEI too, or tap Done.'**
+  /// **'A phone can have two IMEIs. Scan the second one too, or tap Done.'**
   String get imeiScanSecond;
 
   /// Purchase declaration, signature and IMEI scan
@@ -15801,12 +15801,6 @@ abstract class AppLocalizations {
   /// **'Point at the barcode'**
   String get imeiScanWaiting;
 
-  /// No description provided for @imeiScanNextOrSkip.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan next, or skip'**
-  String get imeiScanNextOrSkip;
-
   /// No description provided for @formDraftSaved.
   ///
   /// In en, this message translates to:
@@ -22855,6 +22849,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This price is too low. Ask the owner.'**
   String get priceTooLowAskOwner;
+
+  /// No description provided for @imeiScanOneRead.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEI 1 read. Now scan IMEI 2'**
+  String get imeiScanOneRead;
+
+  /// No description provided for @photoNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next photo'**
+  String get photoNext;
 }
 
 class _AppLocalizationsDelegate

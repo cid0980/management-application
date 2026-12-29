@@ -15,7 +15,7 @@ import 'busy.dart';
 import 'photo_source.dart';
 import 'scan_camera.dart';
 import '../theme/app_theme.dart';
-import 'page_buttons.dart';
+import '../theme/form_look.dart';
 
 /// SCANNING AN IMEI
 ///
@@ -159,45 +159,38 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final message = _first == null
-        ? widget.hint ?? l10n.imeiScanPoint
-        : _second == null
-        ? l10n.imeiScanSecond
-        : l10n.imeiScanBoth;
+    final read = [?_first, ?_second].length;
 
     // Full screen like every scan (owner, 2026-12-19), the two numbers and
-    // the buttons on white under the picture.
+    // the buttons on white under the picture. Where to point it is behind
+    // the (i) (owner, 2026-12-29).
     return ScanCamera(
       controller: _controller,
       onDetect: _onDetect,
       noCamera: l10n.imeiScanNoCamera,
-      title: l10n.imeiScanTitle,
+      title: switch (read) {
+        0 => l10n.imeiScanWaiting,
+        1 => l10n.imeiScanOneRead,
+        _ => l10n.imeiScanBoth,
+      },
+      help: '${widget.hint ?? l10n.imeiScanPoint}\n\n${l10n.imeiScanSecond}',
+      read: read,
+      wide: true,
       panel: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The two numbers a phone can have: green when read, dashed while
-          // still to come.
-          Row(
-            children: [
-              Expanded(
-                child: _ImeiSlot(
-                  key: const Key('imei-slot-1'),
-                  label: 'IMEI 1',
-                  value: _first,
-                  waiting: l10n.imeiScanWaiting,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _ImeiSlot(
-                  key: const Key('imei-slot-2'),
-                  label: 'IMEI 2',
-                  value: _second,
-                  waiting: l10n.imeiScanNextOrSkip,
-                ),
-              ),
-            ],
+          // The two numbers a phone can have, each with a tick once read.
+          _ReadRow(
+            key: const Key('imei-slot-1'),
+            label: 'IMEI 1',
+            value: _first,
+          ),
+          const SizedBox(height: 8),
+          _ReadRow(
+            key: const Key('imei-slot-2'),
+            label: 'IMEI 2',
+            value: _second,
           ),
           for (final c in _choices)
             Padding(
@@ -222,27 +215,6 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
                 child: Text(c, style: theme.textTheme.titleSmall),
               ),
             ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(SolarIconsOutline.infoCircle, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    message,
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
-                  ),
-                ),
-              ],
-            ),
-          ),
           if (_note != null) ...[
             const SizedBox(height: 8),
             Text(
@@ -252,38 +224,12 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
               ),
             ),
           ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              if (canReadText) ...[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('read-text'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      shape: const StadiumBorder(),
-                    ),
-                    onPressed: _readText,
-                    icon: const Icon(SolarIconsOutline.text),
-                    label: Text(l10n.readNumbersButton),
-                  ),
-                ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    shape: const StadiumBorder(),
-                  ),
-                  onPressed: _first == null
-                      ? null
-                      : () => Navigator.of(context).pop((_first!, _second)),
-                  child: Text(l10n.imeiScanDone),
-                ),
-              ),
-            ],
+          const SizedBox(height: 14),
+          _ScanButtons(
+            onReadText: _readText,
+            onDone: _first == null
+                ? null
+                : () => Navigator.of(context).pop((_first!, _second)),
           ),
         ],
       ),
@@ -291,73 +237,110 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
   }
 }
 
-/// One IMEI box under the camera.
-class _ImeiSlot extends StatelessWidget {
-  const _ImeiSlot({
+/// Read numbers and Done, side by side under every number scan.
+class _ScanButtons extends StatelessWidget {
+  const _ScanButtons({required this.onReadText, required this.onDone});
+
+  final VoidCallback onReadText;
+
+  /// Null until there is something to take.
+  final VoidCallback? onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        if (canReadText) ...[
+          Expanded(
+            child: OutlinedButton(
+              key: const Key('read-text'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: onReadText,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.readNumbersButton, maxLines: 1),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              shape: const StadiumBorder(),
+            ),
+            onPressed: onDone,
+            child: Text(l10n.imeiScanDone),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One number under the camera: its name, the number (a dash until it is
+/// read) and a small tick.
+class _ReadRow extends StatelessWidget {
+  const _ReadRow({
     super.key,
     required this.label,
     required this.value,
-    required this.waiting,
+    this.trailing,
   });
 
   final String label;
   final String? value;
-  final String waiting;
+
+  /// After the tick (Scan again).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final c = context.shopColors;
     final v = value;
-    final filled = v != null;
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: filled ? c.goodSoft : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
-        border: filled
-            ? null
-            : Border.all(color: theme.colorScheme.outlineVariant),
+        border: Border.all(
+          color: v == null ? context.look.line : context.look.ink,
+        ),
       ),
       child: Row(
         children: [
-          Icon(
-            filled ? SolarIconsOutline.checkCircle : SolarIconsOutline.qrCode,
-            size: 20,
-            color: filled ? c.good : theme.colorScheme.onSurfaceVariant,
+          Text(
+            label,
+            style: TextStyle(fontSize: 13, color: context.look.inkMuted),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: filled ? c.good : theme.colorScheme.onSurfaceVariant,
-                  ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                v ?? '—',
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: context.look.ink,
                 ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    v ?? waiting,
-                    maxLines: 1,
-                    style: filled
-                        ? const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          )
-                        : TextStyle(
-                            fontSize: 13,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
+          if (v != null)
+            Icon(
+              SolarIconsBold.checkCircle,
+              size: 20,
+              color: context.shopColors.good,
+            ),
+          ?trailing,
         ],
       ),
     );
@@ -488,7 +471,10 @@ class _SerialScanDialogState extends State<_SerialScanDialog> {
       controller: _controller,
       onDetect: _onDetect,
       noCamera: l10n.serialScanNoCamera,
-      title: l10n.serialScanTitle,
+      title: _serial == null ? l10n.imeiScanWaiting : l10n.serialScanTitle,
+      help: l10n.serialScanPoint,
+      read: _serial == null ? 0 : 1,
+      wide: true,
       panel: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -509,23 +495,16 @@ class _SerialScanDialogState extends State<_SerialScanDialog> {
                 child: Text(c, style: theme.textTheme.titleSmall),
               ),
             ),
-          if (_serial == null)
-            Text(l10n.serialScanPoint, style: theme.textTheme.bodyMedium)
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${l10n.serial}   $_serial',
-                    style: theme.textTheme.titleSmall,
+          _ReadRow(
+            label: l10n.serial,
+            value: _serial,
+            trailing: _serial == null
+                ? null
+                : TextButton(
+                    onPressed: () => setState(() => _serial = null),
+                    child: Text(l10n.serialScanAgain),
                   ),
-                ),
-                TextButton(
-                  onPressed: () => setState(() => _serial = null),
-                  child: Text(l10n.serialScanAgain),
-                ),
-              ],
-            ),
+          ),
           if (_note != null) ...[
             const SizedBox(height: 8),
             Text(
@@ -535,26 +514,12 @@ class _SerialScanDialogState extends State<_SerialScanDialog> {
               ),
             ),
           ],
-          if (canReadText) ...[
-            const SizedBox(height: ButtonGap.between),
-            WideButton(
-              key: const Key('read-text'),
-              onPressed: _readText,
-              icon: SolarIconsOutline.text,
-              label: l10n.readNumbersButton,
-            ),
-          ],
-          const SizedBox(height: ButtonGap.between),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              shape: const StadiumBorder(),
-            ),
-            onPressed: _serial == null
+          const SizedBox(height: 14),
+          _ScanButtons(
+            onReadText: _readText,
+            onDone: _serial == null
                 ? null
                 : () => Navigator.of(context).pop(_serial),
-            icon: const Icon(SolarIconsOutline.checkCircle),
-            label: Text(l10n.imeiScanDone),
           ),
         ],
       ),

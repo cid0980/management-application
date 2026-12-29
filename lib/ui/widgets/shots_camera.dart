@@ -3,13 +3,18 @@ import 'dart:math' as math;
 
 import 'package:camera/camera.dart' as cam;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../data/photo_uploader.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
+import '../theme/form_look.dart';
+import '../theme/green_white.dart';
 import 'photo_source.dart';
+import 'scan_camera.dart' show CameraHelp, CameraRound;
+import 'shop_ui.dart' show DashedOutline;
 
 /// SEVERAL PHOTOS IN A ROW (owner, 17 Dec 2026)
 ///
@@ -121,7 +126,22 @@ class PluginShotCamera implements ShotCamera, ShotTorch {
   Widget preview() {
     final c = _c;
     if (c == null || !c.value.isInitialized) return const SizedBox.shrink();
-    return cam.CameraPreview(c);
+    final size = c.value.previewSize;
+    if (size == null) return cam.CameraPreview(c);
+    // The whole place for the picture is filled, no black at its sides; the
+    // photo itself keeps everything the camera saw.
+    return SizedBox.expand(
+      child: FittedBox(
+        fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge,
+        // The size is told lying down; the phone is held upright.
+        child: SizedBox(
+          width: size.shortestSide,
+          height: size.longestSide,
+          child: cam.CameraPreview(c),
+        ),
+      ),
+    );
   }
 
   @override
@@ -178,12 +198,14 @@ Future<int?> openShotsCamera(
   return Navigator.of(context, rootNavigator: true).push<int?>(
     MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (_) => ShotsCameraPage(
-        labels: labels,
-        guides: guides,
-        numbered: numbered,
-        liveOnly: liveOnly,
-        onShot: onShot,
+      builder: (_) => GreenWhitePage(
+        child: ShotsCameraPage(
+          labels: labels,
+          guides: guides,
+          numbered: numbered,
+          liveOnly: liveOnly,
+          onShot: onShot,
+        ),
       ),
     ),
   );
@@ -267,10 +289,6 @@ class ShotsCameraPage extends StatefulWidget {
   State<ShotsCameraPage> createState() => _ShotsCameraPageState();
 }
 
-/// Behind the white words of the camera's buttons. Said on each of them: the
-/// shop's look makes such buttons white, and white on white cannot be read.
-const _shade = Color(0x33FFFFFF);
-
 class _ShotsCameraPageState extends State<ShotsCameraPage> {
   late final ShotCamera _camera = makeShotCamera();
   bool _ready = false;
@@ -282,6 +300,9 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
   bool _picking = false;
   int _at = 0;
   int _taken = 0;
+
+  /// The places that have their photo: ticked in the row of small boxes.
+  final Set<int> _got = {};
 
   /// The shot just left out, said on screen so a press of Skip is seen.
   String? _skipped;
@@ -383,6 +404,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
     final chosen = files.take(room.length).toList();
     for (final (k, file) in chosen.indexed) {
       _taken++;
+      _got.add(room[k]);
       widget.onShot(room[k], file);
     }
     final after = chosen.isEmpty ? _at : room[chosen.length - 1] + 1;
@@ -424,6 +446,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
       final file = await _camera.shoot();
       if (!mounted) return;
       _taken++;
+      _got.add(at);
       if (_at == at) _skipped = null;
       widget.onShot(at, file);
       _busy = false;
@@ -440,253 +463,30 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final total = widget.labels.length;
-    const white = TextStyle(color: Colors.white);
     return PopScope(
       canPop: false,
       // Back keeps the photos already taken, the same as Done.
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _finish();
       },
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Column(
+      // The look of the number scanner (owner, 2026-12-29): the picture on
+      // top, the name, the row of small boxes and the buttons on white.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(
+          statusBarColor: Colors.transparent,
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _failed
-                          ? const SizedBox.shrink()
-                          : Column(
-                              children: [
-                                Text(
-                                  widget.numbered
-                                      ? l10n.shotsNext(
-                                          '${_at + 1}',
-                                          '$total',
-                                          widget.labels[_at],
-                                        )
-                                      : widget.labels[_at],
-                                  key: const Key('shots-next'),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: white.copyWith(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  shotGuideWords(l10n, _guide),
-                                  key: const Key('shots-guide-words'),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: white.copyWith(
-                                    fontSize: 13,
-                                    color: Colors.white70,
-                                  ),
-                                ),
-                              ],
-                            ),
-                    ),
-                  ],
+              Expanded(child: _picture(l10n)),
+              Material(
+                color: GreenWhite.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(22),
                 ),
-              ),
-              Expanded(
-                child: _failed
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            l10n.shotsNoCamera,
-                            key: const Key('shots-failed'),
-                            textAlign: TextAlign.center,
-                            style: white.copyWith(fontSize: 16),
-                          ),
-                        ),
-                      )
-                    : Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          if (!_ready)
-                            const Center(
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                              ),
-                            )
-                          else
-                            ClipRect(child: Center(child: _camera.preview())),
-                          // The moving guide, over the picture for a moment
-                          // as each shot comes up. It never blocks a tap.
-                          if (_guide != ShotGuide.any)
-                            IgnorePointer(
-                              child: ShotGuideAnimation(
-                                key: ValueKey('guide-$_at'),
-                                guide: _guide,
-                              ),
-                            ),
-                          // The torch, low on the left above Skip, the same
-                          // round button as the scan camera's (flow review G).
-                          if (_ready && _hasTorch)
-                            Positioned(
-                              left: 24,
-                              bottom: 12,
-                              child: Tooltip(
-                                message: l10n.scanTorch,
-                                child: Material(
-                                  color: const Color(0x99000000),
-                                  shape: const CircleBorder(),
-                                  child: InkWell(
-                                    key: const Key('shots-torch'),
-                                    customBorder: const CircleBorder(),
-                                    onTap: _toggleTorch,
-                                    child: SizedBox(
-                                      width: 48,
-                                      height: 48,
-                                      child: Icon(
-                                        _torchOn
-                                            ? SolarIconsBold.flashlightOn
-                                            : SolarIconsOutline.flashlight,
-                                        size: 22,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-              ),
-              if (_skipped != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    l10n.shotsSkipped(_skipped!),
-                    key: const Key('shots-skipped'),
-                    style: white.copyWith(color: Colors.white70),
-                  ),
-                ),
-              if (_taken > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    l10n.shotsTaken(_taken),
-                    key: const Key('shots-taken'),
-                    style: white.copyWith(color: Colors.white70),
-                  ),
-                ),
-              // Photos already on the phone, for this shot and the ones
-              // after it (never for a live-only shot like the seller's face).
-              if (_canUseGallery && _galleryCount > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: TextButton.icon(
-                    key: const Key('shots-gallery'),
-                    // Taps while a photo is being taken or chosen are ignored
-                    // by _fromGallery itself (no silent disabled button).
-                    onPressed: _fromGallery,
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: _shade,
-                      side: BorderSide.none,
-                      minimumSize: const Size(64, 44),
-                    ),
-                    icon: const Icon(SolarIconsOutline.gallery, size: 20),
-                    label: Text(
-                      _galleryCount > 1
-                          ? l10n.photoChooseMany(_galleryCount)
-                          : l10n.photoChoose,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 15),
-                    ),
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                child: Row(
-                  children: [
-                    // Skip, on the left: leave this shot out and go to the
-                    // next one. Only shown while a named shot follows; on
-                    // the last one, or for plain extra photos, Done is the
-                    // way out.
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: !widget.numbered || _failed || _at + 1 >= total
-                            ? const SizedBox.shrink()
-                            : TextButton(
-                                key: const Key('shots-skip'),
-                                onPressed: _skip,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Colors.white,
-                                  backgroundColor: _shade,
-                                  side: BorderSide.none,
-                                  minimumSize: const Size(64, 48),
-                                ),
-                                child: Text(
-                                  l10n.shotsSkip,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ),
-                      ),
-                    ),
-                    // The one round button: takes this shot, and the next
-                    // is lined up straight away.
-                    Semantics(
-                      button: true,
-                      label: l10n.shotsTake,
-                      child: GestureDetector(
-                        key: const Key('shots-take'),
-                        onTap: _failed ? null : _shoot,
-                        child: Container(
-                          width: 76,
-                          height: 76,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 4),
-                          ),
-                          padding: const EdgeInsets.all(5),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _busy || !_ready
-                                  ? Colors.white38
-                                  : Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    // Done, on the right: close the camera now and keep what
-                    // was taken.
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          key: const Key('shots-close'),
-                          onPressed: _finish,
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            backgroundColor: _shade,
-                            side: BorderSide.none,
-                            minimumSize: const Size(64, 48),
-                          ),
-                          child: Text(
-                            l10n.shotsClose,
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                child: SafeArea(top: false, child: _panel(l10n)),
               ),
             ],
           ),
@@ -694,6 +494,318 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
       ),
     );
   }
+
+  Widget _picture(AppLocalizations l10n) => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (_failed)
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              l10n.shotsNoCamera,
+              key: const Key('shots-failed'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 16),
+            ),
+          ),
+        )
+      else ...[
+        if (!_ready)
+          const Center(child: CircularProgressIndicator(color: Colors.white))
+        else
+          ClipRect(child: Center(child: _camera.preview())),
+        // The moving guide, over the picture for a moment as each shot comes
+        // up. It never blocks a tap.
+        if (_guide != ShotGuide.any)
+          IgnorePointer(
+            child: SafeArea(
+              bottom: false,
+              child: ShotGuideAnimation(
+                key: ValueKey('guide-$_at'),
+                guide: _guide,
+              ),
+            ),
+          ),
+        // What to do and the torch, where the scan camera has them.
+        SafeArea(
+          bottom: false,
+          child: Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CameraHelp(
+                    key: const Key('shots-guide-words'),
+                    title: widget.labels[_at],
+                    body: shotGuideWords(l10n, _guide),
+                  ),
+                  if (_ready && _hasTorch) ...[
+                    const SizedBox(width: 10),
+                    CameraRound(
+                      key: const Key('shots-torch'),
+                      tooltip: l10n.scanTorch,
+                      icon: _torchOn
+                          ? SolarIconsBold.flashlightOn
+                          : SolarIconsOutline.flashlight,
+                      onTap: _toggleTorch,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_skipped != null)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 14),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: const Color(0xCC000000),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    l10n.shotsSkipped(_skipped!),
+                    key: const Key('shots-skipped'),
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ],
+  );
+
+  Widget _panel(AppLocalizations l10n) {
+    final total = widget.labels.length;
+    final outline = OutlinedButton.styleFrom(
+      foregroundColor: GreenWhite.ink,
+      backgroundColor: GreenWhite.surface,
+      side: const BorderSide(color: Color(0xFFB9BDBA)),
+      shape: const StadiumBorder(),
+      minimumSize: const Size(64, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!_failed) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.labels[_at],
+                    key: const Key('shots-next'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    semanticsLabel: widget.numbered
+                        ? l10n.shotsNext(
+                            '${_at + 1}',
+                            '$total',
+                            widget.labels[_at],
+                          )
+                        : null,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: GreenWhite.ink,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                if (widget.numbered)
+                  ExcludeSemantics(
+                    child: Text(
+                      l10n.photoBatch(_at + 1, total),
+                      key: const Key('shots-count'),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: GreenWhite.inkMuted,
+                      ),
+                    ),
+                  )
+                // Extra photos have no set number: how many so far.
+                else if (_taken > 0)
+                  Text(
+                    l10n.shotsTaken(_taken),
+                    key: const Key('shots-taken'),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: GreenWhite.inkMuted,
+                    ),
+                  ),
+              ],
+            ),
+            if (widget.numbered && total > 1) ...[
+              const SizedBox(height: 12),
+              Semantics(
+                key: const Key('shots-row'),
+                label: l10n.shotsTaken(_taken),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < total; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: _ShotBox(got: _got.contains(i), now: i == _at),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+          ],
+          // Photos already on the phone, for this shot and the ones after it
+          // (never for a live-only shot like the seller's face).
+          if (_canUseGallery && _galleryCount > 0) ...[
+            OutlinedButton(
+              key: const Key('shots-gallery'),
+              // Taps while a photo is being taken or chosen are ignored by
+              // _fromGallery itself (no silent disabled button).
+              onPressed: _fromGallery,
+              style: outline,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(SolarIconsOutline.gallery, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      _galleryCount > 1
+                          ? l10n.photoChooseMany(_galleryCount)
+                          : l10n.photoChoose,
+                      maxLines: 1,
+                      style: const TextStyle(fontSize: 15),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
+          Row(
+            children: [
+              // Skip, on the left: leave this shot out and go to the next
+              // one. Only shown while a named shot follows; on the last one,
+              // or for plain extra photos, Done is the way out.
+              Expanded(
+                child: !widget.numbered || _failed || _at + 1 >= total
+                    ? const SizedBox.shrink()
+                    : OutlinedButton(
+                        key: const Key('shots-skip'),
+                        onPressed: _skip,
+                        style: outline,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            l10n.shotsSkip,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                      ),
+              ),
+              const SizedBox(width: 16),
+              // The one round button: takes this shot, and the next is lined
+              // up straight away.
+              Semantics(
+                button: true,
+                label: l10n.shotsTake,
+                child: GestureDetector(
+                  key: const Key('shots-take'),
+                  onTap: _failed ? null : _shoot,
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: GreenWhite.ink, width: 4),
+                    ),
+                    padding: const EdgeInsets.all(4),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _busy || !_ready
+                            ? const Color(0xFFB9BDBA)
+                            : GreenWhite.ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              // Done, on the right: close the camera now and keep what was
+              // taken.
+              Expanded(
+                child: OutlinedButton(
+                  key: const Key('shots-close'),
+                  onPressed: _finish,
+                  style: outline,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.shotsClose,
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One of the small boxes under the picture: filled with a tick once taken,
+/// a black line round the one the camera is on, dashed while still to come.
+class _ShotBox extends StatelessWidget {
+  const _ShotBox({required this.got, required this.now});
+
+  final bool got;
+  final bool now;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 40,
+    child: CustomPaint(
+      foregroundPainter: got || now
+          ? null
+          : const DashedOutline(Color(0xFFA3A8A4), radius: 10, width: 1.5),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: got ? const Color(0xFF59646B) : null,
+          borderRadius: BorderRadius.circular(10),
+          border: now && !got
+              ? Border.all(color: GreenWhite.ink, width: 2)
+              : null,
+        ),
+        child: got
+            ? const Icon(
+                SolarIconsBold.checkCircle,
+                size: 16,
+                color: Colors.white,
+              )
+            : null,
+      ),
+    ),
+  );
 }
 
 /// A phone or an ID card drawn in outline, moving the way the next shot
