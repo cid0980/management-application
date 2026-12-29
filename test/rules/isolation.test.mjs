@@ -262,6 +262,13 @@ await check('staff cannot change the usual way to pay', () =>
 await check('the admin can set the usual way to pay', () =>
   assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
     { usualPay: 'UPI' })));
+// The numbers a customer's Call button rings (owner, 2026-12-29).
+await check('staff cannot change who the customer calls', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { callPhones: { owner: '9000000009' } })));
+await check('the admin can set who the customer calls', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { callPhones: { owner: '9000000001' } })));
 // Rating rewards (owner, 2026-12-22): the amounts per star and the payouts
 // are the owner's alone.
 await check('staff cannot set the rating rewards', () =>
