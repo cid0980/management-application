@@ -3544,6 +3544,8 @@ class _PurchaseFormState extends State<PurchaseForm>
         .where(
           (d) =>
               d.id != widget.existing?.id &&
+              // Nor this phone, stored by a Save not confirmed (R-118).
+              d.id != _newId &&
               normalizePhone(d.sellerPhone) == number,
         )
         .length;
