@@ -2456,6 +2456,51 @@ void main() {
     expect(book.flowOf('UPI').moneyIn, 9500);
   });
 
+  // R-114: "Sold elsewhere" tapped by mistake can be undone, by the same
+  // people, from More; a phone sold on a bill comes back only by cancelling
+  // that bill.
+  testWidgets('sold elsewhere can be put back on the shelf, asked first; '
+      'a phone sold on a bill cannot', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    await openMore(tester, 'phone-more');
+    expect(find.byKey(const Key('sold-elsewhere-undo')), findsNothing);
+    await tester.tap(find.byKey(const Key('sold-without-bill')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('sold-price')), '9500');
+    await tester.tap(find.byKey(const Key('sold-how-UPI')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Mark sold'));
+    await tester.pumpAndSettle();
+    final repo = tester
+        .element(find.byType(Scaffold).first)
+        .read<SecondHandRepository>();
+    expect(repo.byId('sh-1')!.soldWithoutBill, isTrue);
+    void noMessages() => ScaffoldMessenger.of(
+      tester.element(find.byKey(const Key('phone-actions'))),
+    ).clearSnackBars();
+    noMessages();
+    await tester.pumpAndSettle();
+
+    await tapMoreRow(tester, 'phone-more', 'sold-elsewhere-undo');
+    await tester.tap(find.byKey(const Key('sold-elsewhere-undo-yes')));
+    await tester.pumpAndSettle();
+    final back = repo.byId('sh-1')!;
+    expect(back.isSold, isFalse);
+    expect(back.soldPrice, isNull);
+    expect(back.soldMethod, isEmpty);
+
+    // Sold on a bill: not offered.
+    await repo.markSold('sh-1', soldPrice: 9000, saleId: 'sale-1');
+    noMessages();
+    await tester.pumpAndSettle();
+    await openMore(tester, 'phone-more');
+    expect(find.byKey(const Key('sold-elsewhere-undo')), findsNothing);
+  });
+
   // Flow review 19: "Sold elsewhere" is a second way to sell, so it keeps
   // the bill's checks and is the owner's.
   testWidgets('sold without a bill is not offered to staff', (tester) async {

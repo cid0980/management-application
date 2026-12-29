@@ -20,7 +20,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/common/money.dart' show rupees;
 import '../domain/common/phone.dart';
-import '../domain/common/money_months.dart' show hasMoneyBetween;
+import '../domain/common/money_months.dart' show hasMoneyBetween, kMoneyMonths;
 import '../domain/inventory/purchase_costing.dart';
 import '../domain/inventory/second_hand_device.dart';
 import '../domain/service/repair_history.dart' show HistoryActor;
@@ -431,45 +431,29 @@ class InMemorySecondHandStore extends ChangeNotifier
     if (device == null) throw NoSuchDevice(id);
     if (!device.isSold) return device;
 
-    // Rebuilt rather than copied, because copyWith cannot set soldPrice and
-    // soldAt back to null — and leaving them would show a handset on the shelf
-    // with a sale price and a sale date against it.
-    final restored = SecondHandDevice(
-      id: device.id,
-      brand: device.brand,
-      model: device.model,
-      variant: device.variant,
-      colour: device.colour,
-      imei: device.imei,
-      imei2: device.imei2,
-      serial: device.serial,
-      status: kAvailable,
-      grade: device.grade,
-      gradeOverridden: device.gradeOverridden,
-      conditionAnswers: device.conditionAnswers,
-      repairs: device.repairs,
-      purchasePrice: device.purchasePrice,
-      otherCost: device.otherCost,
-      otherCosts: device.otherCosts,
-      askingPrice: device.askingPrice,
-      soldPrice: null,
-      photos: device.photos,
-      sellerName: device.sellerName,
-      sellerPhone: device.sellerPhone,
-      sellerIdProof: device.sellerIdProof,
-      sellerSignature: device.sellerSignature,
-      labelNumber: device.labelNumber,
+    // Only the sale comes off, as in the Firestore store, which deletes these
+    // keys: copyWith cannot set soldPrice and soldAt back to null, and a
+    // record rebuilt field by field dropped what it did not list (the batch,
+    // the seller's payments, their other number, the ID photos; R-114).
+    final restored = SecondHandDevice.fromMap(device.id, {
+      ...device.toMap()
+        ..remove('soldPrice')
+        ..remove('soldAt')
+        ..remove('soldMethod')
+        ..remove('saleId')
+        ..remove('buyerName')
+        ..remove('buyerPhone')
+        ..remove('buyerCustomerId')
+        ..remove(kMoneyMonths),
+      'status': kAvailable,
       // Why it came back goes on the record. A handset that has been sold and
       // returned is worth knowing about when it is sold again.
-      notes: [
+      'notes': [
         device.notes,
         if (reason.trim().isNotEmpty) 'Back in stock: ${reason.trim()}',
       ].where((p) => p.isNotEmpty).join('\n'),
-      purchasedAt: device.purchasedAt,
-      soldAt: null,
-      createdAt: device.createdAt,
-      updatedAt: DateTime.now(),
-    );
+      'updatedAt': DateTime.now().toIso8601String(),
+    });
     return _replace(restored);
   }
 
