@@ -1597,7 +1597,7 @@ abstract class AppLocalizations {
   /// Switch on the purchase form
   ///
   /// In en, this message translates to:
-  /// **'Send to repair after saving'**
+  /// **'Send to repair'**
   String get stillOnTheBench;
 
   /// Under that switch
@@ -1701,12 +1701,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Critical — caps the grade'**
   String get criticalCapsGrade;
-
-  /// Running total on the purchase form
-  ///
-  /// In en, this message translates to:
-  /// **'Cost ₹{amount}'**
-  String costNamed(String amount);
 
   /// Running total on the purchase form
   ///
@@ -4267,7 +4261,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpAsking.
   ///
   /// In en, this message translates to:
-  /// **'The price you want to sell this phone for. The green box below shows your profit straight away. If it turns red, you will lose money at this price.'**
+  /// **'The price you want to sell this phone for. The ring at the top shows your profit straight away; red means you lose money at this price. You can leave it empty: the phone then waits for a price and cannot be sold until it has one.'**
   String get helpAsking;
 
   /// No description provided for @helpProfit.
@@ -17475,12 +17469,6 @@ abstract class AppLocalizations {
   /// **'Go back'**
   String get nothingPaidNo;
 
-  /// No description provided for @benchNext.
-  ///
-  /// In en, this message translates to:
-  /// **'After you save, choose the fault, the technician and the day.'**
-  String get benchNext;
-
   /// No description provided for @addACost.
   ///
   /// In en, this message translates to:
@@ -22891,6 +22879,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ID card'**
   String get customerIdLine;
+
+  /// No description provided for @lossWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss'**
+  String get lossWord;
+
+  /// No description provided for @profitWord.
+  ///
+  /// In en, this message translates to:
+  /// **'profit'**
+  String get profitWord;
+
+  /// No description provided for @lastFewThings.
+  ///
+  /// In en, this message translates to:
+  /// **'Last few things'**
+  String get lastFewThings;
+
+  /// No description provided for @findOrAddSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Find or add a supplier'**
+  String get findOrAddSupplier;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,269 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../domain/inventory/purchase_costing.dart';
+import '../../l10n/l10n.dart';
+import '../../domain/common/money.dart';
+import '../theme/app_theme.dart';
+import '../theme/form_look.dart';
+import '../theme/green_white.dart';
+import 'field_help.dart' show HelpButton;
+
+/// WHERE THE SELLING PRICE GOES, AS A RING (owner, 2026-12-29)
+///
+/// Paid to the seller, repairs, other costs, and what is left: the profit,
+/// the only green part. The share is in the middle; the amounts are beside
+/// it. Until both prices are typed there is a dash, never a false 100%. A
+/// price under the cost shows the loss in red, and the ring is the cost.
+class ProfitRing extends StatelessWidget {
+  const ProfitRing({super.key, required this.costing});
+
+  final Costing costing;
+
+  static const Color paid = Color(0xFF111111);
+  static const Color repairs = Color(0xFF7C827E);
+  static const Color other = Color(0xFFBFC4C0);
+  static const Color empty = Color(0xFFE6E8E6);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final look = context.look;
+    final known = costing.askingPrice > 0 && costing.purchasePrice > 0;
+    final loss = known && costing.expectedProfit < 0;
+    final margin = costing.expectedMargin ?? 0;
+    final red = context.shopColors.stop;
+    Widget fact(String name, num amount) => Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              name,
+              style: TextStyle(fontSize: 13, color: look.inkMuted),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            amount > 0 ? rupees(amount) : '—',
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: look.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 12, 14),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: 124,
+            child: CustomPaint(
+              painter: _RingPainter([
+                if (known) ...[
+                  (costing.purchasePrice, paid),
+                  (costing.repairTotal, repairs),
+                  (costing.otherCost, other),
+                  if (!loss) (costing.expectedProfit, GreenWhite.green),
+                ],
+              ]),
+              child: Center(
+                child: SizedBox(
+                  width: 80,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          !known
+                              ? '—'
+                              : loss
+                              ? l10n.lossWord
+                              : '${(margin * 100).round()}%',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            height: 1.15,
+                            color: loss ? red : look.ink,
+                          ),
+                        ),
+                        if (!loss)
+                          Text(
+                            l10n.profitWord,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: look.inkMuted,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        loss ? l10n.lossWord : l10n.profitTitle,
+                        style: TextStyle(fontSize: 13, color: look.inkMuted),
+                      ),
+                    ),
+                    HelpButton(
+                      title: l10n.profitTitle,
+                      body: l10n.helpProfit,
+                      size: 18,
+                    ),
+                  ],
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    !known
+                        ? '—'
+                        : '${loss ? '−' : ''}'
+                              '${rupees(costing.expectedProfit.abs())}',
+                    key: const Key('purchase-profit-amount'),
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                      color: loss
+                          ? red
+                          : known
+                          ? context.shopColors.good
+                          : look.ink,
+                    ),
+                  ),
+                ),
+                fact(l10n.fieldAskingPrice, costing.askingPrice),
+                fact(l10n.totalCost, costing.totalCost),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One line under the ring: its colour, its name, its amount.
+class RingLegendRow extends StatelessWidget {
+  const RingLegendRow({
+    super.key,
+    required this.name,
+    this.colour,
+    this.help,
+    this.amount,
+  });
+
+  final String name;
+
+  /// The part of the ring it is. Null where there is no ring.
+  final Color? colour;
+  final String? help;
+
+  /// Null: not for this person to see.
+  final num? amount;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 44),
+    child: Row(
+      children: [
+        if (colour case final c?) ...[
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: c,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Flexible(
+          child: Text(
+            name,
+            style: TextStyle(fontSize: 14, color: context.look.ink),
+          ),
+        ),
+        if (help case final h?) HelpButton(title: name, body: h, size: 18),
+        const Spacer(),
+        if (amount case final a?)
+          Text(
+            rupees(a),
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              color: context.look.ink,
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.parts);
+
+  /// Amount and colour, clockwise from the top. None: an empty grey ring.
+  final List<(num, Color)> parts;
+
+  static const double _stroke = 16;
+  static const double _gap = 2.5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = (size.shortestSide - _stroke) / 2;
+    final centre = size.center(Offset.zero);
+    final brush = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _stroke;
+    final shown = [
+      for (final p in parts)
+        if (p.$1 > 0) p,
+    ];
+    final whole = shown.fold<double>(0, (sum, p) => sum + p.$1);
+    if (whole <= 0) {
+      canvas.drawCircle(centre, radius, brush..color = ProfitRing.empty);
+      return;
+    }
+    final box = Rect.fromCircle(center: centre, radius: radius);
+    final gap = shown.length > 1 ? _gap / radius : 0.0;
+    var from = -math.pi / 2;
+    for (final (amount, colour) in shown) {
+      final sweep = amount / whole * 2 * math.pi;
+      canvas.drawArc(
+        box,
+        from,
+        // A very small part is still seen.
+        math.max(sweep - gap, 1 / radius),
+        false,
+        brush..color = colour,
+      );
+      from += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) {
+    if (old.parts.length != parts.length) return true;
+    for (var i = 0; i < parts.length; i++) {
+      if (old.parts[i] != parts[i]) return true;
+    }
+    return false;
+  }
+}

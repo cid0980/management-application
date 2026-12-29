@@ -1,6 +1,10 @@
 import '../../../domain/shops/permissions.dart';
 import '../../widgets/typed_count.dart';
 import '../../../domain/inventory/cost_check.dart';
+import '../../widgets/contact_person_form.dart';
+import '../../widgets/new_option.dart';
+import '../../widgets/profit_ring.dart';
+import '../../widgets/supplier_form.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/pay_row.dart' show kSplitWay, usualPayHere;
 import '../../widgets/pay_tiles.dart';
@@ -31,7 +35,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../theme/forest.dart';
-import '../../theme/green_white.dart';
 
 import '../../widgets/margins.dart';
 
@@ -428,7 +431,6 @@ class _PurchaseFormState extends State<PurchaseForm>
   bool _phoneEdit = false;
 
   /// The Money step's Supplier line was opened (board BuyFive-1).
-  bool _supplierOpen = false;
   final _seenLines = <String>{};
 
   /// The checkup scanned off the phone (owner, 2026-12-23). While there is
@@ -2615,20 +2617,11 @@ class _PurchaseFormState extends State<PurchaseForm>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _TotalCost(
-              device: device,
-              open: _costOpen,
-              onToggle: () => setState(() => _costOpen = !_costOpen),
-            ),
+            _TotalCost(device: device),
             const SizedBox(height: 6),
             buttons,
           ],
         );
-
-  /// The list behind the total cost is open.
-  bool _costOpen = false;
-
-  /// Every point of the declaration is shown, not only the first three.
 
   static final ButtonStyle _outlinePill = OutlinedButton.styleFrom(
     minimumSize: const Size.fromHeight(52),
@@ -3975,17 +3968,26 @@ class _PurchaseFormState extends State<PurchaseForm>
               keyboard: TextInputType.number,
               money: true,
               required: true,
+              // What is still to pay sits close under the box.
+              after: asAmount(_c['purchasePrice']!.text) - _paidNow > 0
+                  ? 0
+                  : 12,
               action: asAmount(_c['purchasePrice']!.text) <= 0
                   ? null
                   : Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 150),
-                        child: FillAllAction(
-                          key: const Key('purchase-paid-all'),
-                          amount: asAmount(_c['purchasePrice']!.text),
-                          controller: _c['paidNow']!,
-                          onFilled: _recompute,
+                        // Its own height, not the whole box's.
+                        child: Align(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: FillAllAction(
+                            key: const Key('purchase-paid-all'),
+                            amount: asAmount(_c['purchasePrice']!.text),
+                            controller: _c['paidNow']!,
+                            onFilled: _recompute,
+                          ),
                         ),
                       ),
                     ),
@@ -4100,74 +4102,107 @@ class _PurchaseFormState extends State<PurchaseForm>
             errors,
             keyboard: TextInputType.number,
             money: true,
-            hint: context.l10n.askingPriceLater,
           ),
           const SizedBox(height: 14),
         ],
       ]),
-      // The rest of the step as one tidy list.
-      _ListCard(
-        children: [
-          _DateTile(
-            label: context.l10n.purchaseDate,
-            help: context.l10n.helpPurchaseDate,
-            value: _purchasedAt,
-            error: errors['purchasedAt'],
-            onChanged: (d) {
-              setState(() => _purchasedAt = d);
-              _recompute();
-            },
-          ),
-          Divider(height: 1, color: context.look.line),
-          // A walk-in seller has no supplier, so the line stays closed until
-          // it is tapped, or there is a problem with it.
-          _FoldLine(
-            lineKey: 'purchase-supplier-line',
-            label: context.l10n.supplier,
-            value: _c['supplier']!.text.trim().isEmpty
-                ? context.l10n.walkInSeller
-                : _c['supplier']!.text.trim(),
-            open: _supplierOpen || errors.containsKey('supplier'),
-            onToggle: () => setState(() => _supplierOpen = !_supplierOpen),
-            child: _PickField(
-              fieldKey: 'supplier',
-              label: context.l10n.fieldSupplier,
-              help: context.l10n.helpSupplier,
-              controller: _c['supplier']!,
-              error: errors['supplier'],
-              newHint: _newHint(_suppliers, 'supplier'),
-              matched: _suppliers.contains(_c['supplier']!.text),
-              values: _suppliers.values,
-              example: _exampleFrom(_suppliers, 'Local market'),
-              onPicked: (v) => _pick('supplier', v),
-              createLabel: context.l10n.addAsNewSupplier,
-              onCreate: (v) => _addToList(
-                'supplier',
-                v,
-                () => _settings.addOption(OptionKind.suppliers, v),
+      // The last box: the day and the supplier side by side, then the repair
+      // switch on a card of its own (owner, 2026-12-29).
+      _MoneyQuestion(SolarIconsOutline.notes, context.l10n.lastFewThings),
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _Square(
+                key: const Key('purchase-date'),
+                icon: SolarIconsOutline.calendar,
+                label: context.l10n.purchaseDate,
+                required: true,
+                help: context.l10n.helpPurchaseDate,
+                // "Mon 7 Dec 2026": the day of the week helps.
+                value: DateFormat(
+                  'EEE d MMM y',
+                  Localizations.localeOf(context).toLanguageTag(),
+                ).format(_purchasedAt),
+                error: errors['purchasedAt'],
+                onTap: _pickPurchaseDate,
               ),
             ),
-          ),
-          // Out of the fold, so it is seen on the Money step.
-          // Already on the bench: its job is in Repairs, not a switch here.
-          if (widget.existing?.isBeingRepaired != true) ...[
-            Divider(height: 1, color: context.look.line),
-            _HelpSwitch(
-              value: _sendToBench,
-              title: context.l10n.stillOnTheBench,
-              // Turned on, it says what comes next (owner, 2026-12-15).
-              note: _sendToBench ? context.l10n.benchNext : null,
-              help: context.l10n.helpBench,
-              onChanged: (v) {
-                setState(() => _sendToBench = v);
-                _recompute();
-              },
+            const SizedBox(width: 10),
+            Expanded(
+              child: _Square(
+                key: const Key('purchase-supplier-line'),
+                icon: SolarIconsOutline.shop,
+                label: context.l10n.supplier,
+                value: _c['supplier']!.text.trim().isEmpty
+                    ? context.l10n.walkInSeller
+                    : _c['supplier']!.text.trim(),
+                error: errors['supplier'],
+                onTap: _editSupplier,
+              ),
             ),
           ],
-        ],
+        ),
       ),
+      // Already on the bench: its job is in Repairs, not a switch here.
+      if (widget.existing?.isBeingRepaired != true) ...[
+        const SizedBox(height: 10),
+        _SwitchCard(
+          value: _sendToBench,
+          title: context.l10n.stillOnTheBench,
+          help: context.l10n.helpBench,
+          onChanged: (v) {
+            setState(() => _sendToBench = v);
+            _recompute();
+          },
+        ),
+      ],
       if (_result.hasWarnings) PlainNotes(_result.warnings.values),
     ];
+  }
+
+  Future<void> _pickPurchaseDate() async {
+    final picked = await pickDateSheet(
+      context,
+      initial: _purchasedAt,
+      first: DateTime(2015),
+      last: DateTime.now(),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _purchasedAt = picked);
+    _recompute();
+  }
+
+  Future<void> _editSupplier() async {
+    final settings = context.read<SettingsRepository>();
+    final list = settings.settings.list(OptionKind.suppliers).sorted;
+    final name = await showInputSheet<String>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => SupplierForm(
+        supplier: _c['supplier']!.text,
+        suppliers: list,
+        onAdd: (typed) async {
+          // A name close to one on the list is asked about first.
+          final sure = await askNewOption(
+            context,
+            existing: list,
+            typed: typed,
+          );
+          if (sure == null || !mounted) return null;
+          if (!sure.isNew) return sure.value;
+          return addContactPerson(
+            context,
+            ContactKind.supplier,
+            settings: settings,
+            typed: sure.value,
+          );
+        },
+      ),
+    );
+    if (name == null || !mounted) return;
+    _pick('supplier', name);
   }
 
   // ── Step 5: photos ─────────────────────────────────────────────────────
@@ -4598,7 +4633,6 @@ class _PurchaseFormState extends State<PurchaseForm>
   OptionSet get _brands => _shopSettings.list(OptionKind.brands);
   OptionSet get _models => _shopSettings.modelsFor(_c['brand']!.text);
   OptionSet get _colours => _shopSettings.list(OptionKind.colours);
-  OptionSet get _suppliers => _shopSettings.list(OptionKind.suppliers);
 
   /// A shop made before RAM and storage were lists has no such field in its
   /// settings yet, so it is offered the counter app's own list until its
@@ -4791,238 +4825,172 @@ class _PurchaseFormState extends State<PurchaseForm>
   bool _seeCost(BuildContext context) =>
       canSeeMargins(context) || widget.existing == null;
 
-  /// One thing spent on the phone: what it was, how much, and Remove.
-  /// The sum that makes the profit, one line each: selling price, paid to
-  /// the seller, repairs and other costs, each cost under its line with
-  /// Remove, and "Add" on the line itself; the profit bar at the bottom.
-  /// Staff who may not see the profit get the same card with the repairs
-  /// (and, on a new purchase, the other costs), and no sums.
-  /// Room an (i) and an add button need after a name on the cost card.
-  static const double _kAddRoom = 190;
-
+  /// The profit as a ring with its amounts, what it is made of under it, two
+  /// big buttons to add a repair or a cost, and a line for each one added
+  /// (owner, 2026-12-29). Staff who may not see the profit get no ring and no
+  /// selling price; on an edit no amounts either.
   Widget _costCard(SecondHandDevice device, Map<String, String> errors) {
+    final l10n = context.l10n;
     final margins = canSeeMargins(context);
     final money = _seeCost(context);
     final costing = device.costing;
-    final look = context.look;
-    final labelStyle = TextStyle(fontSize: 14.5, color: look.inkMuted);
-    // The widest name that has an add button after it.
-    final nameWidth = [context.l10n.repairs, if (money) context.l10n.otherCosts]
-        .map((t) {
-          final painter = TextPainter(
-            // In the font the card draws with, not the bare default.
-            text: TextSpan(
-              text: t,
-              style: DefaultTextStyle.of(context).style.merge(labelStyle),
-            ),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-          )..layout();
-          final w = painter.width;
-          painter.dispose();
-          return w;
-        })
-        .reduce((a, b) => a > b ? a : b)
-        .ceilToDouble();
-    Widget line(
-      String label, {
-      num? amount,
-      bool minus = true,
-      String? help,
-      Widget? add,
-      Key? key,
-    }) => Padding(
-      key: key,
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final name = Text(label, style: labelStyle);
-                final helpButton = help == null
-                    ? null
-                    : HelpButton(title: label, body: help, size: 18);
-                // The names before an add button take the same width, so
-                // the (i) and the add buttons line up (owner, 2026-12-21).
-                // Long words (Tamil, Hindi) on a narrow phone put "Add"
-                // under the name instead, never past the edge.
-                if (add != null && box.maxWidth >= nameWidth + _kAddRoom) {
-                  return Row(
-                    children: [
-                      SizedBox(
-                        width: nameWidth,
-                        child: Text(
-                          label,
-                          style: labelStyle,
-                          maxLines: 1,
-                          softWrap: false,
-                        ),
-                      ),
-                      ?helpButton,
-                      // Never past the edge: a little smaller instead.
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: add,
-                        ),
-                      ),
-                    ],
-                  );
-                }
-                return Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [name, ?helpButton, ?add],
-                );
-              },
-            ),
+    final line = Divider(height: 1, color: context.look.line);
+    Widget addButton(String key, String label, VoidCallback onTap) => Expanded(
+      child: OutlinedButton.icon(
+        key: Key(key),
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: context.look.ink,
+          backgroundColor: AppTheme.surface,
+          side: BorderSide(color: context.look.line),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
           ),
-          if (amount != null)
-            Text(
-              '${minus ? '− ' : ''}${rupees(amount)}',
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w600,
-                color: Forest.ink900,
-              ),
-            ),
-        ],
+          minimumSize: const Size.fromHeight(50),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        ),
+        icon: const Icon(SolarIconsOutline.addCircle, size: 20),
+        label: Text(
+          label,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
       ),
     );
-    Widget addButton(String key, String label, VoidCallback onTap) =>
-        TextButton.icon(
-          key: Key(key),
-          onPressed: onTap,
-          style: TextButton.styleFrom(
-            foregroundColor: look.accentInk,
-            backgroundColor: Colors.transparent,
-            side: BorderSide.none,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            minimumSize: const Size(0, 44),
-          ),
-          icon: const Icon(SolarIconsOutline.addCircle, size: 18),
-          label: Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-        );
-    return Material(
+    return Column(
       key: const Key('purchase-cost-card'),
-      color: Forest.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: look.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 8, 8, 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (margins) ...[
-                  line(
-                    context.l10n.fieldAskingPrice,
-                    amount: costing.askingPrice,
-                    minus: false,
-                  ),
-                  line(
-                    context.l10n.paidToSeller,
-                    amount: costing.purchasePrice,
-                  ),
-                ],
-                // Costed here, not as a service order: a service order
-                // assumes a customer owes money, which lands this in Due
-                // Payments as a debt and in Reports as revenue nobody paid.
-                line(
-                  context.l10n.repairs,
-                  key: const Key('purchase-repairs-line'),
-                  amount: money ? costing.repairTotal : null,
-                  help: context.l10n.helpRepairs,
-                  add: addButton(
-                    'purchase-add-repair',
-                    context.l10n.addARepair,
-                    _addRepair,
-                  ),
-                ),
-                for (final r in _repairs)
-                  _costRow(
-                    r,
-                    name: r.description,
-                    onRemove: () => _repairs.remove(r),
-                  ),
-                if (errors.containsKey('repairs'))
-                  _ErrorText(errors['repairs']!),
-                if (money) ...[
-                  line(
-                    context.l10n.otherCosts,
-                    key: const Key('purchase-costs-line'),
-                    amount: costing.otherCost,
-                    help: context.l10n.helpOtherCost,
-                    add: addButton(
-                      'purchase-add-cost',
-                      context.l10n.addACost,
-                      _addOtherCost,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ListCard(
+          children: [
+            if (margins) ...[
+              KeyedSubtree(
+                key: const Key('purchase-profit'),
+                child: ProfitRing(costing: costing),
+              ),
+              line,
+            ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (margins) ...[
+                    RingLegendRow(
+                      name: l10n.paidToSeller,
+                      colour: ProfitRing.paid,
+                      amount: costing.purchasePrice,
                     ),
+                    line,
+                  ],
+                  // Costed here, not as a service order: a service order
+                  // assumes a customer owes money, which lands this in Due
+                  // Payments as a debt and in Reports as revenue nobody paid.
+                  RingLegendRow(
+                    key: const Key('purchase-repairs-line'),
+                    name: l10n.repairs,
+                    colour: margins ? ProfitRing.repairs : null,
+                    help: l10n.helpRepairs,
+                    amount: money ? costing.repairTotal : null,
                   ),
-                  for (final c in _otherCosts)
-                    _costRow(
-                      c,
-                      name: c.description.isEmpty
-                          ? context.l10n.otherCosts
-                          : c.description,
-                      onRemove: () => _otherCosts.remove(c),
+                  if (money) ...[
+                    line,
+                    RingLegendRow(
+                      key: const Key('purchase-costs-line'),
+                      name: l10n.otherCosts,
+                      colour: margins ? ProfitRing.other : null,
+                      help: l10n.helpOtherCost,
+                      amount: costing.otherCost,
                     ),
+                  ],
                 ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              addButton('purchase-add-repair', l10n.addARepair, _addRepair),
+              if (money) ...[
+                const SizedBox(width: 10),
+                addButton('purchase-add-cost', l10n.addACost, _addOtherCost),
               ],
-            ),
+            ],
           ),
-          if (margins)
-            KeyedSubtree(
-              key: const Key('purchase-profit'),
-              child: _ProfitLine(costing: costing, inCard: true),
-            ),
+        ),
+        if (errors['repairs'] case final e?)
+          Padding(padding: const EdgeInsets.only(top: 8), child: _ErrorText(e)),
+        if (_repairs.isNotEmpty || _otherCosts.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _ListCard(
+            children: [
+              for (final (i, r) in _repairs.indexed) ...[
+                if (i > 0) line,
+                _costRow(
+                  r,
+                  name: r.description,
+                  kind: l10n.repairs,
+                  onRemove: () => _repairs.remove(r),
+                ),
+              ],
+              if (money)
+                for (final (i, c) in _otherCosts.indexed) ...[
+                  if (i > 0 || _repairs.isNotEmpty) line,
+                  _costRow(
+                    c,
+                    name: c.description.isEmpty
+                        ? l10n.otherCosts
+                        : c.description,
+                    kind: c.description.isEmpty ? null : l10n.otherCosts,
+                    onRemove: () => _otherCosts.remove(c),
+                  ),
+                ],
+            ],
+          ),
         ],
-      ),
+      ],
     );
   }
 
+  /// One thing spent on the phone: what it was, how much, and a bin.
   Widget _costRow(
     RepairCost cost, {
     required String name,
+    required String? kind,
     required VoidCallback onRemove,
   }) => ListTile(
     dense: true,
-    contentPadding: const EdgeInsetsDirectional.only(start: 14),
-    visualDensity: VisualDensity.compact,
-    title: Text(name),
+    contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 6),
+    title: Text(
+      name,
+      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
+    ),
+    subtitle: kind == null
+        ? null
+        : Text(
+            kind,
+            style: TextStyle(fontSize: 12.5, color: context.look.inkMuted),
+          ),
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (_seeCost(context))
           Text(
             rupees(cost.amount),
-            style: Theme.of(context).textTheme.titleSmall,
+            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
           ),
-        Tooltip(
-          message: context.l10n.remove,
-          child: TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: context.shopColors.stop,
-              backgroundColor: Colors.transparent,
-              side: BorderSide.none,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
-            icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 18),
-            label: Text(context.l10n.remove),
-            onPressed: () {
-              setState(onRemove);
-              _recompute();
-            },
-          ),
+        IconButton(
+          tooltip: context.l10n.remove,
+          color: context.shopColors.stop,
+          icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 20),
+          onPressed: () {
+            setState(onRemove);
+            _recompute();
+          },
         ),
       ],
     ),
@@ -5188,13 +5156,14 @@ class _PurchaseFormState extends State<PurchaseForm>
     IconData? icon,
     String? suffix,
     String? example,
+    double after = 12,
   }) {
     // Its own node for screen readers: without it the box merged into the
     // seller card above it and was reported 105 px too high (report 2 #14).
     return Semantics(
       container: true,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.only(bottom: after),
         child: _withSays(
           key,
           HelpAbove(
@@ -5692,84 +5661,6 @@ class _MoneyQuestion extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// A closed line that names a box and what is in it; a tap opens the box
-/// under it.
-class _FoldLine extends StatelessWidget {
-  const _FoldLine({
-    required this.lineKey,
-    required this.label,
-    required this.value,
-    required this.open,
-    required this.onToggle,
-    required this.child,
-  });
-
-  final String lineKey;
-  final String label;
-  final String value;
-  final bool open;
-  final VoidCallback onToggle;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            key: Key(lineKey),
-            onTap: onToggle,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
-              child: Row(
-                children: [
-                  Flexible(
-                    flex: 0,
-                    child: Text(
-                      label,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      value,
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    open
-                        ? SolarIconsOutline.altArrowUp
-                        : SolarIconsOutline.altArrowDown,
-                    size: 18,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (open)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
-            child: child,
-          ),
-      ],
-    );
-  }
 }
 
 /// The Phone step once the laptop has read the phone: its name with
@@ -6406,97 +6297,87 @@ class _PickedLine extends StatelessWidget {
   }
 }
 
-/// The purchase date: today, unless someone changes it. A tap opens the
-/// calendar; nothing is typed.
-class _DateTile extends StatelessWidget {
-  const _DateTile({
+/// One of the two squares at the end of Money: what it is, and its answer. A
+/// tap opens the calendar, or a small form.
+class _Square extends StatelessWidget {
+  const _Square({
+    super.key,
+    required this.icon,
     required this.label,
-    required this.help,
     required this.value,
-    required this.error,
-    required this.onChanged,
+    required this.onTap,
+    this.required = false,
+    this.help,
+    this.error,
   });
 
+  final IconData icon;
   final String label;
-  final String help;
-  final DateTime value;
+  final String value;
+  final VoidCallback onTap;
+  final bool required;
+  final String? help;
   final String? error;
-  final ValueChanged<DateTime> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      key: const Key('purchase-date'),
-      borderRadius: BorderRadius.circular(12),
-      onTap: () async {
-        final picked = await pickDateSheet(
-          context,
-          initial: value,
-          first: DateTime(2015),
-          last: DateTime.now(),
-        );
-        if (picked != null) onChanged(picked);
-      },
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  flex: 5,
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text.rich(
-                          TextSpan(
-                            text: label,
-                            children: [
-                              TextSpan(
-                                text: ' *',
-                                style: TextStyle(
-                                  color: theme.colorScheme.error,
-                                ),
-                              ),
-                            ],
-                          ),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      HelpButton(title: label, body: help, size: 18),
-                    ],
-                  ),
+    final look = context.look;
+    final red = Theme.of(context).colorScheme.error;
+    return Material(
+      color: AppTheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: error == null ? look.line : red),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 6, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 40,
+                child: Row(
+                  children: [
+                    Icon(icon, size: 22, color: look.ink),
+                    const Spacer(),
+                    if (help case final h?)
+                      HelpButton(title: label, body: h, size: 18),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                // "Mon 7 Dec 2026" on the board: the day of the week helps.
-                Expanded(
-                  flex: 4,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Text(
-                      DateFormat(
-                        'EEE d MMM y',
-                        Localizations.localeOf(context).toLanguageTag(),
-                      ).format(value),
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        color: context.look.inkMuted,
+              ),
+              Text.rich(
+                TextSpan(
+                  text: label,
+                  children: [
+                    if (required)
+                      TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: red),
                       ),
-                    ),
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                const Icon(SolarIconsOutline.calendar, size: 18),
+                style: TextStyle(fontSize: 12.5, color: look.inkMuted),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                  color: look.ink,
+                ),
+              ),
+              if (error case final e?) ...[
+                const SizedBox(height: 4),
+                _ErrorText(e),
               ],
-            ),
-            if (error case final e?) _ErrorText(e),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -7533,172 +7414,57 @@ class _MoreDetails extends StatelessWidget {
   }
 }
 
-/// A switch with its "?" beside it. The whole row toggles, so a tap on the
-/// words works as well as a tap on the switch.
-class _HelpSwitch extends StatelessWidget {
-  const _HelpSwitch({
+/// A switch on a card of its own, a black line round it when it is on. The
+/// whole row toggles, so a tap on the words works as well.
+class _SwitchCard extends StatelessWidget {
+  const _SwitchCard({
     required this.value,
     required this.title,
     required this.help,
     required this.onChanged,
-    this.note,
   });
 
   final bool value;
   final String title;
   final String help;
-
-  /// A line under the title.
-  final String? note;
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
+  Widget build(BuildContext context) => Material(
+    color: AppTheme.surface,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: value
+          ? BorderSide(color: context.look.ink, width: 1.5)
+          : BorderSide(color: context.look.line),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Row(
       children: [
         Expanded(
           child: SwitchListTile(
             contentPadding: const EdgeInsetsDirectional.only(start: 14),
+            secondary: Icon(
+              SolarIconsOutline.clipboardCheck,
+              size: 22,
+              color: context.look.ink,
+            ),
             value: value,
             title: Text(
               title,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            subtitle: note == null
-                ? null
-                : Text(note!, key: const Key('switch-note')),
             onChanged: onChanged,
           ),
         ),
         HelpButton(title: title, body: help, size: 18),
+        const SizedBox(width: 6),
       ],
-    );
-  }
-}
-
-/// Profit, live, with the repairs in it — green while it is a profit, red
-/// the moment the price would lose money.
-class _ProfitLine extends StatelessWidget {
-  const _ProfitLine({required this.costing, this.inCard = false});
-
-  final Costing costing;
-
-  /// The bottom of the cost card (board "Money costs B", Colour 1): only
-  /// its bottom corners are round.
-  final bool inCard;
-
-  @override
-  Widget build(BuildContext context) {
-    final loss = costing.atALoss;
-    final margin = costing.expectedMargin;
-    // Board Buy-4: a dark card, the profit big in lime (a loss in soft red)
-    // and the sum behind it small underneath.
-    // On the green and white form: a green card, or a red one for a loss,
-    // with white words.
-    // The calm look: white under the sums, only the figure and its bar are
-    // green (owner, 2026-12-29).
-    final look = context.look;
-    final soft = look.calm
-        ? look.inkMuted
-        : look.greenWhite
-        ? look.onBrand
-        : const Color(0xFFC9D3CB);
-    final figure = look.calm
-        ? (loss ? context.shopColors.stop : context.shopColors.good)
-        : look.greenWhite
-        ? look.onBrand
-        : loss
-        ? const Color(0xFFFF9A8F)
-        : AppTheme.lime;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 8, 14),
-      decoration: BoxDecoration(
-        border: look.calm ? Border(top: BorderSide(color: look.line)) : null,
-        color: look.calm
-            ? null
-            : !look.greenWhite
-            ? AppTheme.text
-            : loss
-            ? context.shopColors.stop
-            : look.brand,
-        borderRadius: look.calm
-            ? null
-            : inCard
-            ? const BorderRadius.vertical(bottom: Radius.circular(15))
-            : BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                loss ? SolarIconsOutline.graphDown : SolarIconsOutline.graphUp,
-                color: figure,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  loss ? context.l10n.lossTitle : context.l10n.profitTitle,
-                  style: TextStyle(fontSize: 13, color: soft),
-                ),
-              ),
-              HelpButton(
-                title: context.l10n.profitTitle,
-                body: context.l10n.helpProfit,
-                onDark: !look.calm,
-                size: 18,
-              ),
-            ],
-          ),
-          Text(
-            // No selling price yet: no profit to show. The amount used to
-            // read the cost back as profit ("Your profit ₹6,000" with
-            // nothing priced), easy to misread now the line sits at the top
-            // of the step.
-            costing.askingPrice <= 0
-                ? '—'
-                : '${loss ? '−' : '+'}${rupees(costing.expectedProfit.abs())}'
-                      // A margin is a share of the price; on a loss it reads
-                      // as "-400%", which says nothing useful, so it is left
-                      // off.
-                      '${margin == null || loss ? '' : '  (${(margin * 100).toStringAsFixed(0)}%)'}',
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.w800,
-              color: figure,
-              height: 1.2,
-            ),
-          ),
-          const SizedBox(height: 2),
-          // The profit as a share of the price, drawn (the boards).
-          if (margin != null && !loss && costing.askingPrice > 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 4, 8, 8),
-              child: ExcludeSemantics(
-                child: LinearProgressIndicator(
-                  value: margin.clamp(0, 1).toDouble(),
-                  minHeight: 6,
-                  borderRadius: BorderRadius.circular(3),
-                  color: look.calm ? GreenWhite.green : figure,
-                  backgroundColor: look.calm
-                      ? look.track
-                      : const Color(0x33FFFFFF),
-                ),
-              ),
-            ),
-          Text(
-            '${context.l10n.costNamed(formatIndianNumber(costing.totalCost))}'
-            ' (${rupees(costing.purchasePrice)}'
-            ' + ${rupees(costing.repairTotal)}'
-            ' + ${rupees(costing.otherCost)})',
-            style: TextStyle(fontSize: 13, color: soft),
-          ),
-        ],
-      ),
-    );
-  }
+    ),
+  );
 }
 
 /// The seller's declaration, ported from the French Mobiles Flutter port:
@@ -8271,107 +8037,87 @@ class _OtherCostDialogState extends State<_OtherCostDialog> {
   }
 }
 
-/// What the phone has cost: the total, and on a tap the price, each repair
-/// and each other cost it is made of.
+/// What the phone has cost: the total, and on a tap a small form over this
+/// one with the price, each repair and each other cost it is made of.
 class _TotalCost extends StatelessWidget {
-  const _TotalCost({
-    required this.device,
-    required this.open,
-    required this.onToggle,
-  });
+  const _TotalCost({required this.device});
 
   final SecondHandDevice device;
-  final bool open;
-  final VoidCallback onToggle;
+
+  Future<void> _open(BuildContext context) => showInputSheet<void>(
+    context: context,
+    builder: (sheet) {
+      final l10n = sheet.l10n;
+      Widget line(String what, num amount, {bool total = false}) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                what,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: total ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              rupees(amount),
+              style: TextStyle(
+                fontSize: total ? 17 : 14.5,
+                fontWeight: total ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+      return InputSheet(
+        title: Text(l10n.phoneCostTitle),
+        closable: true,
+        content: Column(
+          key: const Key('cost-list'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            line(l10n.paidToSeller, device.purchasePrice),
+            for (final r in device.repairs)
+              line(l10n.repairNamed(r.description), r.amount),
+            for (final c in device.otherCostLines)
+              line(
+                c.description.isEmpty ? l10n.otherCosts : c.description,
+                c.amount,
+              ),
+            Divider(height: 13, color: sheet.look.line),
+            line(l10n.totalCost, device.costing.totalCost, total: true),
+          ],
+        ),
+      );
+    },
+  );
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final muted = context.look.inkMuted;
-    Widget line(String what, num amount) => Padding(
-      padding: const EdgeInsets.only(top: 10),
+  Widget build(BuildContext context) => InkWell(
+    key: const Key('cost-total'),
+    onTap: () => _open(context),
+    child: SizedBox(
+      height: 46,
       child: Row(
         children: [
           Expanded(
-            child: Text(what, style: TextStyle(fontSize: 14, color: muted)),
+            child: Text(
+              context.l10n.totalCost,
+              style: TextStyle(fontSize: 14, color: context.look.inkMuted),
+            ),
           ),
-          const SizedBox(width: 12),
           Text(
-            rupees(amount),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            rupees(device.costing.totalCost),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
+          const SizedBox(width: 8),
+          const Icon(SolarIconsOutline.altArrowUp, size: 20),
         ],
       ),
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (open) ...[
-          // A long list scrolls inside itself: Next stays in reach.
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.4,
-            ),
-            child: SingleChildScrollView(
-              key: const Key('cost-list'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.phoneCostTitle,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  line(l10n.paidToSeller, device.purchasePrice),
-                  for (final r in device.repairs)
-                    line(l10n.repairNamed(r.description), r.amount),
-                  for (final c in device.otherCostLines)
-                    line(
-                      c.description.isEmpty ? l10n.otherCosts : c.description,
-                      c.amount,
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Divider(height: 1, color: context.look.line),
-        ],
-        InkWell(
-          key: const Key('cost-total'),
-          onTap: onToggle,
-          child: SizedBox(
-            height: 46,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.totalCost,
-                    style: TextStyle(fontSize: 14, color: muted),
-                  ),
-                ),
-                Text(
-                  rupees(device.costing.totalCost),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  open
-                      ? SolarIconsOutline.altArrowDown
-                      : SolarIconsOutline.altArrowUp,
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+    ),
+  );
 }

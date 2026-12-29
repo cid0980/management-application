@@ -841,7 +841,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addARepair => 'मरम्मत जोड़ें';
 
   @override
-  String get stillOnTheBench => 'सेव के बाद मरम्मत में भेजें';
+  String get stillOnTheBench => 'मरम्मत में भेजें';
 
   @override
   String get stillOnTheBenchHint =>
@@ -899,11 +899,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get criticalCapsGrade => 'गंभीर — ग्रेड सीमित करता है';
-
-  @override
-  String costNamed(String amount) {
-    return 'लागत ₹$amount';
-  }
 
   @override
   String expectedProfitNamed(String amount) {
@@ -2395,7 +2390,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpAsking =>
-      'जिस दाम पर आप यह फ़ोन बेचना चाहते हैं। नीचे का हरा बॉक्स तुरंत आपका मुनाफ़ा दिखाता है। अगर वह लाल हो जाए, तो इस दाम पर नुकसान होगा।';
+      'जिस दाम पर आप यह फ़ोन बेचना चाहते हैं। ऊपर का गोला तुरंत आपका मुनाफ़ा दिखाता है; लाल मतलब इस दाम पर नुकसान। इसे ख़ाली छोड़ सकते हैं: तब फ़ोन क़ीमत का इंतज़ार करेगा और क़ीमत लगने तक बिक नहीं सकेगा।';
 
   @override
   String get helpProfit =>
@@ -10122,9 +10117,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nothingPaidNo => 'वापस जाएँ';
 
   @override
-  String get benchNext => 'सेव के बाद ख़राबी, टेक्नीशियन और दिन चुनें।';
-
-  @override
   String get addACost => 'ख़र्च जोड़ें';
 
   @override
@@ -13443,4 +13435,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get customerIdLine => 'पहचान पत्र';
+
+  @override
+  String get lossWord => 'नुकसान';
+
+  @override
+  String get profitWord => 'मुनाफ़ा';
+
+  @override
+  String get lastFewThings => 'आख़िरी कुछ बातें';
+
+  @override
+  String get findOrAddSupplier => 'सप्लायर खोजें या जोड़ें';
 }

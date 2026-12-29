@@ -535,11 +535,11 @@ void main() {
         )
         .first;
 
-    testWidgets('"Send to repair after saving" saves the phone, then makes a '
+    testWidgets('"Send to repair" saves the phone, then makes a '
         'real job in Repairs for it', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester);
-      await tapText(tester, 'Send to repair after saving');
+      await tapText(tester, 'Send to repair');
       await tapText(tester, 'Save');
       // The same step as the phone page: what is wrong, who, by when.
       expect(find.byKey(const Key('stock-send')), findsOneWidget);
@@ -561,7 +561,7 @@ void main() {
         'with no job', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester);
-      await tapText(tester, 'Send to repair after saving');
+      await tapText(tester, 'Send to repair');
       await tapText(tester, 'Save');
       expect(find.byKey(const Key('stock-send')), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
@@ -570,22 +570,6 @@ void main() {
       expect(store.devices.single.isBeingRepaired, isFalse);
       expect(store.devices.single.isSellable, isTrue);
       expect(lastService.orders, isEmpty);
-    });
-
-    testWidgets('the repair switch says what comes next, once on', (
-      tester,
-    ) async {
-      await pumpForm(tester);
-      await reveal(tester, find.text('Send to repair after saving'));
-      expect(find.byKey(const Key('switch-note')), findsNothing);
-      await tapText(tester, 'Send to repair after saving');
-      expect(
-        find.text(
-          'After you save, choose the fault, the technician and the '
-          'day.',
-        ),
-        findsOneWidget,
-      );
     });
 
     testWidgets('"Paid now" over the price is said while it is typed', (
@@ -827,7 +811,9 @@ void main() {
       expect(find.text('Auto fare'), findsOneWidget);
       final row = find.widgetWithText(ListTile, 'New cover');
       await tester.ensureVisible(row);
-      await tester.tap(find.descendant(of: row, matching: find.text('Remove')));
+      await tester.tap(
+        find.descendant(of: row, matching: find.byTooltip('Remove')),
+      );
       await tester.pumpAndSettle();
       await tapText(tester, 'Save');
       final saved = store.devices.single;
@@ -861,7 +847,8 @@ void main() {
           findsOneWidget,
         );
       }
-      await tester.tap(total);
+      // A small form over this one; × closes it.
+      await tester.tap(find.byKey(const Key('sheet-close')));
       await tester.pumpAndSettle();
       expect(list, findsNothing);
     });
@@ -1423,28 +1410,94 @@ void main() {
   });
 
   group('money step', () {
-    // Board BuyFive-1 (owner, 2026-12-17): a walk-in seller has no
-    // supplier, so its line stays closed and says so until it is tapped.
-    testWidgets('the supplier line says walk-in, opens on a tap, and shows '
-        'the supplier typed', (tester) async {
+    // Owner, 2026-12-29: the supplier is a square that opens a small form.
+    testWidgets('the supplier square says walk-in; its small form finds one, '
+        'and a new name is added with its number', (tester) async {
       await pumpForm(tester);
       await step(tester, 3);
       expect(find.text('What did you pay?'), findsOneWidget);
       expect(find.text('What will you sell it for?'), findsOneWidget);
+      final square = find.byKey(const Key('purchase-supplier-line'));
+      await reveal(tester, square);
+      expect(find.text('Last few things'), findsOneWidget);
       expect(find.text('None, walk-in seller'), findsOneWidget);
       expect(find.byKey(const Key('purchase-supplier')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('purchase-supplier-line')));
+      final settings = tester.element(square).read<SettingsRepository>();
+      await tapKey(tester, 'purchase-supplier-line');
+      await tester.enterText(
+        find.byKey(const Key('purchase-supplier')),
+        'Zenith Parts',
+      );
       await tester.pumpAndSettle();
+      await tapKey(tester, 'add-supplier');
+      // The one form for a new supplier, the name already in it.
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('contact-name')))
+            .controller!
+            .text,
+        'Zenith Parts',
+      );
+      await tester.enterText(
+        find.byKey(const Key('contact-phone')),
+        '9876543210',
+      );
+      await tester.tap(find.byKey(const Key('contact-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('purchase-supplier')), findsNothing);
+      expect(
+        find.descendant(of: square, matching: find.text('Zenith Parts')),
+        findsOneWidget,
+      );
+      expect(
+        settings.settings.list(OptionKind.suppliers).values,
+        contains('Zenith Parts'),
+      );
+      expect(settings.settings.supplierPhone('Zenith Parts'), '9876543210');
+
+      // Back to a walk-in seller.
+      await tapKey(tester, 'purchase-supplier-line');
+      await tapKey(tester, 'supplier-none');
+      await tapKey(tester, 'supplier-done');
+      expect(find.text('None, walk-in seller'), findsOneWidget);
+    });
+
+    testWidgets('a supplier typed and not tapped is kept', (tester) async {
+      await pumpForm(tester);
+      await step(tester, 3);
+      await tapKey(tester, 'purchase-supplier-line');
       await tester.enterText(
         find.byKey(const Key('purchase-supplier')),
         'Kumar Traders',
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('purchase-supplier-line')));
+      await tapKey(tester, 'supplier-done');
+      expect(find.text('Kumar Traders'), findsOneWidget);
+    });
+
+    testWidgets('the ring: a dash until both prices are typed, then the '
+        'profit, and a loss in words', (tester) async {
+      await pumpForm(tester);
+      await step(tester, 3);
+      Future<String> amount() async {
+        final figure = find.byKey(const Key('purchase-profit-amount'));
+        await reveal(tester, figure);
+        await tester.pumpAndSettle();
+        return tester.widget<Text>(figure).data!;
+      }
+
+      expect(await amount(), '—');
+      await fill(tester, 'purchasePrice', '6000');
+      expect(await amount(), '—');
+      await fill(tester, 'askingPrice', '9000');
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('purchase-supplier')), findsNothing);
-      expect(find.text('Kumar Traders'), findsWidgets);
+      expect(await amount(), '₹3,000');
+      expect(find.text('33%'), findsOneWidget);
+      await fill(tester, 'askingPrice', '5000');
+      await tester.pumpAndSettle();
+      expect(await amount(), '−₹1,000');
+      expect(find.text('Loss'), findsWidgets);
     });
   });
 
@@ -2637,7 +2690,7 @@ void main() {
       await tapKey(tester, 'option-purchase-lock-Password');
       await fill(tester, 'lockValue', 'ravi2026');
       await tapKey(tester, 'lock-done');
-      await tapText(tester, 'Send to repair after saving');
+      await tapText(tester, 'Send to repair');
       await tapText(tester, 'Save');
       await tester.tap(
         find

@@ -922,7 +922,7 @@
   "@addARepair": {
     "description": "Button"
   },
-  "stillOnTheBench": "Send to repair after saving",
+  "stillOnTheBench": "Send to repair",
   "@stillOnTheBench": {
     "description": "Switch on the purchase form"
   },
@@ -1003,15 +1003,6 @@
   "criticalCapsGrade": "Critical — caps the grade",
   "@criticalCapsGrade": {
     "description": "Under a critical checklist item"
-  },
-  "costNamed": "Cost ₹{amount}",
-  "@costNamed": {
-    "description": "Running total on the purchase form",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "expectedProfitNamed": "Expected profit ₹{amount}",
   "@expectedProfitNamed": {
@@ -3098,7 +3089,7 @@
   "helpSerial": "The maker's serial number, found in Settings > About phone. Not needed for most phones — fill it if you have it.",
   "helpPaid": "The money you gave the person who sold you this phone. Example: 6000. Only numbers, no ₹ sign.",
   "helpOtherCost": "Any other money spent on this phone that is not a repair. Example: auto fare to collect it, cleaning, a new cover. Leave empty if none.",
-  "helpAsking": "The price you want to sell this phone for. The green box below shows your profit straight away. If it turns red, you will lose money at this price.",
+  "helpAsking": "The price you want to sell this phone for. The ring at the top shows your profit straight away; red means you lose money at this price. You can leave it empty: the phone then waits for a price and cannot be sold until it has one.",
   "helpProfit": "Selling price minus everything spent: what you paid, repairs and other costs. Green means profit, red means loss.",
   "helpRepairs": "Work done to make this phone ready to sell, and what it cost. Example: new battery ₹800. It is added to the cost, so the profit stays correct.",
   "helpBench": "Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.",
@@ -11684,7 +11675,6 @@
   },
   "nothingPaidYes": "Save as owed",
   "nothingPaidNo": "Go back",
-  "benchNext": "After you save, choose the fault, the technician and the day.",
   "addACost": "Add a cost",
   "costWhatFor": "What it was for",
   "costWhatExample": "e.g. Auto fare, cleaning",
@@ -14987,5 +14977,9 @@
   "gradeMeansB": "1 to 3 things do not work",
   "gradeMeansC": "4 or more do not work, or the screen was changed",
   "gradeMeansD": "Damaged, bent or iCloud locked",
-  "customerIdLine": "ID card"
+  "customerIdLine": "ID card",
+  "lossWord": "Loss",
+  "profitWord": "profit",
+  "lastFewThings": "Last few things",
+  "findOrAddSupplier": "Find or add a supplier"
 }

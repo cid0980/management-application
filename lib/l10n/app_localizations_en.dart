@@ -897,7 +897,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addARepair => 'Add a repair';
 
   @override
-  String get stillOnTheBench => 'Send to repair after saving';
+  String get stillOnTheBench => 'Send to repair';
 
   @override
   String get stillOnTheBenchHint =>
@@ -955,11 +955,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get criticalCapsGrade => 'Critical — caps the grade';
-
-  @override
-  String costNamed(String amount) {
-    return 'Cost ₹$amount';
-  }
 
   @override
   String expectedProfitNamed(String amount) {
@@ -2493,7 +2488,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpAsking =>
-      'The price you want to sell this phone for. The green box below shows your profit straight away. If it turns red, you will lose money at this price.';
+      'The price you want to sell this phone for. The ring at the top shows your profit straight away; red means you lose money at this price. You can leave it empty: the phone then waits for a price and cannot be sold until it has one.';
 
   @override
   String get helpProfit =>
@@ -10350,10 +10345,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingPaidNo => 'Go back';
 
   @override
-  String get benchNext =>
-      'After you save, choose the fault, the technician and the day.';
-
-  @override
   String get addACost => 'Add a cost';
 
   @override
@@ -13701,4 +13692,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customerIdLine => 'ID card';
+
+  @override
+  String get lossWord => 'Loss';
+
+  @override
+  String get profitWord => 'profit';
+
+  @override
+  String get lastFewThings => 'Last few things';
+
+  @override
+  String get findOrAddSupplier => 'Find or add a supplier';
 }
