@@ -74,8 +74,9 @@ condition changes an old one, change the old one too.
   what is in it, with Edit. Buy phone and Repair have it, and the customer
   box of every form. Left: Sales (Split, down payment) and the ID card details
   on the Customer form.
-- **What was left with the phone** is one line that opens a small form with the
-  whole list (owner, 29 December), so a list of more than ten is still easy.
+- **What was left with the phone** is one line that opens a small form (owner,
+  29 December). In it the choices are one row that slides sideways: all of them
+  at once looked messy.
 - **"How is it locked?" in Repair has only three: PIN, Pattern, Password**
   (owner, 29 December). No None, Other, Fingerprint, Face Unlock or New. The
   picked one tapped again comes off; nothing picked is no lock. (A dead phone

@@ -1434,13 +1434,8 @@ class ToggleRow extends StatelessWidget {
     this.onAdd,
     this.similarWords = true,
     this.wrap = false,
-    this.keepOrder = false,
     this.findBox,
   });
-
-  /// Nothing moves when it is tapped: what is picked stays in its place
-  /// instead of coming first. For [wrap], where every choice is in sight.
-  final bool keepOrder;
 
   /// A find box of the row's own over it, for a long list (more than
   /// [kFindOver] choices). Left null, it is there when the caller has no box
@@ -1509,18 +1504,14 @@ class ToggleRow extends StatelessWidget {
     ];
     // What is picked is always in sight; the rest narrows to what is typed.
     final shown = [
-      if (keepOrder && key.isEmpty)
-        ...values
-      else ...[
-        ...values.where(picked.contains),
-        ...(key.isEmpty
-            ? rest
-            : narrowChoices(
-                rest,
-                key,
-                labelOf: own ? (v) => shopValue(context, v) : null,
-              )),
-      ],
+      ...values.where(picked.contains),
+      ...(key.isEmpty
+          ? rest
+          : narrowChoices(
+              rest,
+              key,
+              labelOf: own ? (v) => shopValue(context, v) : null,
+            )),
     ];
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;

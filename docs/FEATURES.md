@@ -703,8 +703,8 @@ These follow the boards the owner picked on 17 December.
   again to take it off; nothing picked is no lock. A dead phone also has
   "Can't check now". An old repair with another lock still shows it.
 - **Repair, left with the device:** one line says what was left. Tap it and a
-  small form shows the shop's whole list, with a find box once it is long and
-  "+ New". Pick as many as needed, then Done.
+  small form has the shop's list in one row that slides sideways, what is picked
+  first, with a find box once it is long and "+ New". Pick as many as needed, then Done.
 - **Repair:** picking PIN or Password opens a small
   form for the code. Split opens one with Cash and UPI. The line on the page
   says the code, or both amounts, with Edit. Cancel keeps what was there.

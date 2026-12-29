@@ -356,9 +356,10 @@ class _LockCodeFormState extends State<LockCodeForm> {
   }
 }
 
-/// SEVERAL FROM A LIST THE SHOP CAN GROW (what was left with the phone): every
-/// choice in sight on as many lines as it takes, with a find box once the
-/// list is long, and "+ New".
+/// SEVERAL FROM A LIST THE SHOP CAN GROW (what was left with the phone): one
+/// row that slides sideways, what is picked first, with a find box once the
+/// list is long, and "+ New". Not every choice at once: that looked messy
+/// (owner, 2026-12-29).
 class PickManyForm extends StatefulWidget {
   const PickManyForm({
     super.key,
@@ -396,8 +397,6 @@ class _PickManyFormState extends State<PickManyForm> {
         values: [...widget.values, ..._added],
         picked: _picked.toSet(),
         keyPrefix: widget.keyPrefix,
-        wrap: true,
-        keepOrder: true,
         onToggle: (v, on) =>
             setState(() => on ? _picked.add(v) : _picked.remove(v)),
         onAdd: (v) => setState(() {
