@@ -168,13 +168,17 @@ class SmallForm extends StatelessWidget {
   );
 }
 
-/// SPLIT: how much in cash, how much by UPI.
+/// What was typed in a [SplitForm]; [card] is empty where it has no card box.
+typedef SplitTyped = ({String cash, String upi, String card});
+
+/// SPLIT: how much in cash, how much by UPI, and on a bill how much by card.
 class SplitForm extends StatefulWidget {
   const SplitForm({
     super.key,
     required this.keyPrefix,
     required this.cash,
     required this.upi,
+    this.card,
     this.price = 0,
     this.subtitle,
     this.summary,
@@ -194,6 +198,9 @@ class SplitForm extends StatefulWidget {
   final String cash;
   final String upi;
 
+  /// Null: no card box (the seller, an advance).
+  final String? card;
+
   @override
   State<SplitForm> createState() => _SplitFormState();
 }
@@ -201,16 +208,19 @@ class SplitForm extends StatefulWidget {
 class _SplitFormState extends State<SplitForm> {
   late final _cash = TextEditingController(text: widget.cash);
   late final _upi = TextEditingController(text: widget.upi);
+  late final _card = TextEditingController(text: widget.card ?? '');
   bool _tried = false;
 
   @override
   void dispose() {
     _cash.dispose();
     _upi.dispose();
+    _card.dispose();
     super.dispose();
   }
 
-  num get _total => asAmount(_cash.text) + asAmount(_upi.text);
+  num get _total =>
+      asAmount(_cash.text) + asAmount(_upi.text) + asAmount(_card.text);
 
   /// The form's own two rules, said here where the boxes are.
   String? get _wrong => widget.price > 0 && _total > widget.price
@@ -222,25 +232,34 @@ class _SplitFormState extends State<SplitForm> {
   void _done() {
     setState(() => _tried = true);
     if (_wrong != null) return;
-    Navigator.of(context).pop((cash: _cash.text.trim(), upi: _upi.text.trim()));
+    Navigator.of(context).pop((
+      cash: _cash.text.trim(),
+      upi: _upi.text.trim(),
+      card: _card.text.trim(),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     final said = _total > 0 ? widget.summary?.call(_total) : null;
+    final three = widget.card != null;
+    final big = Theme.of(context).textTheme;
     Widget box(String field, String way, TextEditingController c) => Expanded(
       child: TextField(
         key: Key('${widget.keyPrefix}-$field'),
         controller: c,
         autofocus: field == 'splitCash',
-        textInputAction: field == 'splitCash'
-            ? TextInputAction.next
-            : TextInputAction.done,
-        keyboardType: TextInputType.number,
+        textInputAction: field == (three ? 'splitCard' : 'splitUpi')
+            ? TextInputAction.done
+            : TextInputAction.next,
+        // With a point: a bill can end in paise.
+        keyboardType: moneyKeyboard,
         inputFormatters: inputRuleFor(field),
         onChanged: (_) => setState(() {}),
-        style: Theme.of(context).textTheme.headlineSmall
-            ?.copyWith(fontWeight: FontWeight.w800),
+        // Three boxes in one row have less room each.
+        style: (three ? big.titleMedium : big.headlineSmall)?.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
         decoration: InputDecoration(
           label: FieldLabel(shopValue(context, way)),
           floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -251,7 +270,10 @@ class _SplitFormState extends State<SplitForm> {
     return SmallForm(
       title: shopValue(context, kSplitWay),
       subtitle: widget.subtitle,
-      typed: () => _cash.text != widget.cash || _upi.text != widget.upi,
+      typed: () =>
+          _cash.text != widget.cash ||
+          _upi.text != widget.upi ||
+          _card.text != (widget.card ?? ''),
       doneKey: const Key('split-done'),
       onDone: _done,
       children: [
@@ -262,6 +284,10 @@ class _SplitFormState extends State<SplitForm> {
             box('splitCash', 'Cash', _cash),
             const SizedBox(width: 10),
             box('splitUpi', 'UPI', _upi),
+            if (three) ...[
+              const SizedBox(width: 10),
+              box('splitCard', 'Card', _card),
+            ],
           ],
         ),
         const SizedBox(height: 10),

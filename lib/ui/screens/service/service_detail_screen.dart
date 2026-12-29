@@ -1,9 +1,11 @@
 import '../../../domain/shops/permissions.dart';
+
 import 'dart:math' as math;
 
 import '../../widgets/pay_fields.dart';
 import '../../widgets/money_sheet.dart';
 import '../../widgets/pay_row.dart';
+import '../../widgets/pay_tiles.dart';
 import '../../widgets/card_charge_picker.dart';
 import '../../widgets/card_charge_text.dart';
 import '../../widgets/cost_check.dart';
@@ -416,10 +418,7 @@ Future<void> _setRepairStatus(
         builder: (_) => _ChargeDialog(estimate: order.estimatedPrice),
       );
       if (price == null || !context.mounted) return;
-      if (!await guardRun(
-        context,
-        () => repo.setFinalPrice(order.id, price),
-      )) {
+      if (!await guardRun(context, () => repo.setFinalPrice(order.id, price))) {
         return;
       }
       if (!context.mounted) return;
@@ -427,11 +426,7 @@ Future<void> _setRepairStatus(
     }
   }
   try {
-    await repo.setStatus(
-      order.id,
-      status,
-      isAdmin: isAdmin,
-    );
+    await repo.setStatus(order.id, status, isAdmin: isAdmin);
     if (!context.mounted) return;
     final wa = status == kReadyStatus
         ? whatsAppUri(
@@ -580,9 +575,9 @@ class _ChecklistCard extends StatelessWidget {
             ? null
             : isReady(order.status) || order.isShopStock
             ? () => _openHandOver(context, order)
-            : () => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.handOverReadyFirst)),
-              ),
+            : () => ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(l10n.handOverReadyFirst))),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -744,7 +739,9 @@ class _Actions extends StatelessWidget {
     // (admins only, as on bills); the final bill moves into More.
     final due = repairBalanceDue(order);
     final collecting =
-        order.status == 'Completed' && due > 0 && canDo(context, Perm.collectDue);
+        order.status == 'Completed' &&
+        due > 0 &&
+        canDo(context, Perm.collectDue);
     final main = collecting
         ? StepAction(
             key: 'collect-due',
@@ -1324,23 +1321,23 @@ class _ChargeDialogState extends State<_ChargeDialog> {
             )
           : null,
       child: TextField(
-      textInputAction: TextInputAction.next,
-      key: const Key('charge-amount'),
-      inputFormatters: moneyInput(),
-      controller: _controller,
-      keyboardType: moneyKeyboard,
-      decoration: InputDecoration(
-        labelText: context.l10n.finalPrice,
-        // Zero is allowed and has to be said: a completed order with no
-        // price is a phone handed back for free, which is sometimes true
-        // and never implicit.
-        helperText: context.l10n.zeroIsAllowed,
-        errorText: _error,
+        textInputAction: TextInputAction.next,
+        key: const Key('charge-amount'),
+        inputFormatters: moneyInput(),
+        controller: _controller,
+        keyboardType: moneyKeyboard,
+        decoration: InputDecoration(
+          labelText: context.l10n.finalPrice,
+          // Zero is allowed and has to be said: a completed order with no
+          // price is a phone handed back for free, which is sometimes true
+          // and never implicit.
+          helperText: context.l10n.zeroIsAllowed,
+          errorText: _error,
+        ),
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
       ),
-      onChanged: (_) {
-        if (_error != null) setState(() => _error = null);
-      },
-    ),
     ),
     actions: [
       TextButton(
@@ -1470,11 +1467,11 @@ class _ReturnDialogState extends State<_ReturnDialog> {
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 6),
-            ChoiceRow<String>(
+            PayTiles(
               key: const Key('return-refund-method'),
-              values: const ['Cash', 'UPI', 'Card'],
-              selected: _method,
-              labelOf: (m) => shopValue(context, m),
+              ways: const ['Cash', 'UPI', 'Card'],
+              picked: _method,
+
               keyOf: (m) => Key('return-refund-$m'),
               onPicked: (m) => setState(() => _method = m),
             ),
@@ -1738,9 +1735,7 @@ class _RepairMoney extends StatelessWidget {
                         Expanded(
                           child: Text(
                             l10n.repairOnBill(order.saleNumber),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                         const Icon(Icons.chevron_right, size: 20),
@@ -1762,7 +1757,8 @@ class _RepairMoney extends StatelessWidget {
                 // sale bill, what that bill still has owing (flow review #6).
                 remaining: order.closed
                     ? order.onBill
-                          ? _billOwing(context, order) ?? repairBalanceDue(order)
+                          ? _billOwing(context, order) ??
+                                repairBalanceDue(order)
                           : repairBalanceDue(order)
                     : order.toCollect,
                 emptyText: l10n.ledgerNothingYet,
@@ -2222,12 +2218,8 @@ class _CostsSheetState extends State<_CostsSheet> {
             }
             num? typed(TextEditingController c) =>
                 c.text.trim().isEmpty ? null : asAmount(c.text);
-            Navigator.of(context).pop((
-              typed(_raw),
-              typed(_outside),
-              _by,
-              _keepUsual,
-            ));
+            Navigator.of(context)
+                .pop((typed(_raw), typed(_outside), _by, _keepUsual));
           },
           child: Text(l10n.save),
         ),
@@ -2410,9 +2402,8 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
             if (_byError != null || problem != null || _methodError != null) {
               return;
             }
-            Navigator.of(
-              context,
-            ).pop(_OutsidePay(_by.trim(), _pay.parts(amount)));
+            Navigator.of(context)
+                .pop(_OutsidePay(_by.trim(), _pay.parts(amount)));
           },
           child: Text(l10n.save),
         ),
@@ -2430,14 +2421,10 @@ Future<String?> askPaymentMethod(BuildContext context, num amount) =>
       builder: (context) => PickSheet(
         title: Text(context.l10n.howPaidAmount(formatIndianNumber(amount))),
         children: [
-          for (final (m, icon) in const [
-            ('Cash', SolarIconsOutline.banknote),
-            ('UPI', SolarIconsOutline.qrCode),
-            ('Card', SolarIconsOutline.card),
-          ])
+          for (final m in const ['Cash', 'UPI', 'Card'])
             ListTile(
               key: Key('pay-$m'),
-              leading: Icon(icon),
+              leading: Icon(kPayIcons[m]),
               title: Text(m, style: Theme.of(context).textTheme.titleMedium),
               trailing: const Icon(SolarIconsOutline.altArrowRight),
               onTap: () => Navigator.of(context).pop(m),
@@ -2920,11 +2907,7 @@ class _TechnicianCard extends StatelessWidget {
     );
     if (!ok) return;
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.technicianChanged(name),
-        ),
-      ),
+      SnackBar(content: Text(l10n.technicianChanged(name))),
     );
   }
 
@@ -2952,9 +2935,7 @@ class _TechnicianCard extends StatelessWidget {
     if (!ok) return;
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
-          l10n.technicianChanged(l10n.technicianOutside(name)),
-        ),
+        content: Text(l10n.technicianChanged(l10n.technicianOutside(name))),
       ),
     );
   }

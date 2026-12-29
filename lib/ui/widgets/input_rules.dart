@@ -76,6 +76,7 @@ const Set<String> _moneyFields = {
   // money boxes like the one they stand in for.
   'splitCash',
   'splitUpi',
+  'splitCard',
 };
 
 const Set<String> _wholeFields = {

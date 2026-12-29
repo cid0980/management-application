@@ -2552,63 +2552,72 @@ void main() {
 
     // Owner, 2026-12-28: "need password option. To store pin, pattern
     // password and none."
-    testWidgets('the phone lock: None to start, a PIN typed is saved, opens '
-        'again on edit, and another lock clears the old code', (tester) async {
-      final store = await pumpForm(tester);
-      await fillValid(tester);
-      await step(tester, 2);
-      // Four choices, None picked, no code box yet.
-      for (final l in ['None', 'PIN', 'Pattern', 'Password']) {
-        expect(find.byKey(Key('option-purchase-lock-$l')), findsOneWidget);
-      }
-      expect(find.byKey(const Key('purchase-lockValue')), findsNothing);
-      // Cancel: still None (owner, 2026-12-29: a small form on top).
-      await tapKey(tester, 'option-purchase-lock-PIN');
-      await tapKey(tester, 'small-form-cancel');
-      expect(find.byKey(const Key('purchase-lock-code')), findsNothing);
-      await tapKey(tester, 'option-purchase-lock-PIN');
-      await fill(tester, 'lockValue', '4821');
-      await tapKey(tester, 'lock-done');
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('purchase-lock-code')),
-          matching: find.text('4821'),
-        ),
-        findsOneWidget,
-      );
-      await tapText(tester, 'Save');
-      await tester.pumpAndSettle();
-      final saved = store.devices.single;
-      expect(saved.lockType, 'PIN');
-      expect(saved.lockValue, '4821');
+    testWidgets(
+      'the phone lock: nothing picked to start, a PIN typed is saved, opens '
+      'again on edit, and another lock clears the old code',
+      (tester) async {
+        final store = await pumpForm(tester);
+        await fillValid(tester);
+        await step(tester, 2);
+        // Three choices, none picked, no code box yet (owner, 2026-12-29: no
+        // "None", the picked one tapped again comes off).
+        expect(
+          find.byKey(const Key('option-purchase-lock-None')),
+          findsNothing,
+        );
+        for (final l in ['PIN', 'Pattern', 'Password']) {
+          expect(find.byKey(Key('option-purchase-lock-$l')), findsOneWidget);
+        }
+        expect(find.byKey(const Key('purchase-lockValue')), findsNothing);
+        // Cancel: still no lock (owner, 2026-12-29: a small form on top).
+        await tapKey(tester, 'option-purchase-lock-PIN');
+        await tapKey(tester, 'small-form-cancel');
+        expect(find.byKey(const Key('purchase-lock-code')), findsNothing);
+        await tapKey(tester, 'option-purchase-lock-PIN');
+        await fill(tester, 'lockValue', '4821');
+        await tapKey(tester, 'lock-done');
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('purchase-lock-code')),
+            matching: find.text('4821'),
+          ),
+          findsOneWidget,
+        );
+        await tapText(tester, 'Save');
+        await tester.pumpAndSettle();
+        final saved = store.devices.single;
+        expect(saved.lockType, 'PIN');
+        expect(saved.lockValue, '4821');
 
-      await tester.pumpWidget(const SizedBox());
-      final again = await pumpForm(
-        tester,
-        seed: [saved],
-        home: PurchaseForm(existing: saved),
-      );
-      await step(tester, 2);
-      await tapKey(tester, 'purchase-lock-code');
-      final box = tester.widget<EditableText>(
-        find.descendant(
-          of: find.byKey(const Key('purchase-lockValue')),
-          matching: find.byType(EditableText),
-        ),
-      );
-      expect(box.controller.text, '4821');
-      await tapKey(tester, 'small-form-cancel');
-      // A pattern is drawn, not typed: the line goes, the button comes.
-      await tapKey(tester, 'option-purchase-lock-Pattern');
-      expect(find.byKey(const Key('purchase-lock-code')), findsNothing);
-      expect(find.byKey(const Key('purchase-pattern-open')), findsOneWidget);
-      await tapKey(tester, 'option-purchase-lock-None');
-      await tapText(tester, 'Save');
-      await tester.pumpAndSettle();
-      final cleared = again.byId(saved.id)!;
-      expect(cleared.lockType, 'None');
-      expect(cleared.lockValue, '');
-    });
+        await tester.pumpWidget(const SizedBox());
+        final again = await pumpForm(
+          tester,
+          seed: [saved],
+          home: PurchaseForm(existing: saved),
+        );
+        await step(tester, 2);
+        await tapKey(tester, 'purchase-lock-code');
+        final box = tester.widget<EditableText>(
+          find.descendant(
+            of: find.byKey(const Key('purchase-lockValue')),
+            matching: find.byType(EditableText),
+          ),
+        );
+        expect(box.controller.text, '4821');
+        await tapKey(tester, 'small-form-cancel');
+        // A pattern is drawn, not typed: the line goes, the button comes.
+        await tapKey(tester, 'option-purchase-lock-Pattern');
+        expect(find.byKey(const Key('purchase-lock-code')), findsNothing);
+        expect(find.byKey(const Key('purchase-pattern-open')), findsOneWidget);
+        await tapKey(tester, 'option-purchase-lock-Pattern');
+        expect(find.byKey(const Key('purchase-pattern-open')), findsNothing);
+        await tapText(tester, 'Save');
+        await tester.pumpAndSettle();
+        final cleared = again.byId(saved.id)!;
+        expect(cleared.lockType, 'None');
+        expect(cleared.lockValue, '');
+      },
+    );
 
     testWidgets('a phone sent to repair takes its lock to the job', (
       tester,

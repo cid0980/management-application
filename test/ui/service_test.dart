@@ -15,6 +15,7 @@ import 'package:fm_shop/domain/labels/intake_prefill.dart';
 
 import '../chips.dart';
 
+import 'package:fm_shop/ui/widgets/pay_tiles.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -2819,9 +2820,9 @@ void main() {
     await tester.pumpAndSettle();
     final row = find.ancestor(
       of: find.byKey(const Key('advance-UPI')),
-      matching: find.byWidgetPredicate((w) => w is ChoiceRow),
+      matching: find.byType(PayTiles),
     );
-    expect((tester.widget(row.first) as ChoiceRow).selected, isNull);
+    expect(tester.widget<PayTiles>(row.first).picked, isNull);
   });
 
   group('several phones in one visit', () {

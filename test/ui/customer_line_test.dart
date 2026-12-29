@@ -24,13 +24,12 @@ Future<void> loadInter() async {
 void main() {
   setUpAll(loadInter);
 
-  for (final (who, oneLine) in [
-    // Seen broken in two on the owner's phone, 2026-12-17.
-    ('ZZTEST B', true),
-    ('Venkatasubramanian Krishnamoorthy', false),
-  ]) {
-    testWidgets('a picked customer, $who: '
-        '${oneLine ? 'one line' : 'two, with no loose dot'}', (tester) async {
+  // One card for a customer on every form (owner, 2026-12-29): the name over
+  // the number, however long the name.
+  for (final who in const ['ZZTEST B', 'Venkatasubramanian Krishnamoorthy']) {
+    testWidgets('a picked customer, $who: the name over the number', (
+      tester,
+    ) async {
       await show(
         tester,
         Theme(data: AppTheme.light(), child: form),
@@ -43,8 +42,8 @@ void main() {
       final apart =
           tester.getCenter(words('9876500002')).dy -
           tester.getCenter(words(who)).dy;
-      expect(apart, oneLine ? lessThan(2) : greaterThan(10));
-      expect(words(' · '), oneLine ? findsOneWidget : findsNothing);
+      expect(apart, greaterThan(10));
+      expect(words(' · '), findsNothing);
       expect(find.byKey(const Key('service-customer-edit')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

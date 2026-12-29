@@ -30,6 +30,8 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/pay_row.dart' show kSplitWay;
 import '../../widgets/small_form.dart';
 import '../../widgets/imei_scan.dart';
+import '../../widgets/pay_tiles.dart';
+import '../../widgets/step_title.dart';
 import '../../../app/checkup_watch.dart';
 import '../../../domain/checkup/checkup.dart';
 import '../../../domain/common/dates.dart';
@@ -1742,21 +1744,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   }
 
   Widget _stepTitle(int step, String text) => Padding(
-    padding: const EdgeInsets.only(top: 4, bottom: 12),
-    child: Text.rich(
-      TextSpan(
-        text: text,
-        children: [
-          // At least one issue is needed.
-          if (step == 1)
-            TextSpan(
-              text: ' *',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-        ],
-      ),
+    padding: const EdgeInsets.only(bottom: 8),
+    child: StepTitle(
       key: Key('repair-step-title-$step'),
-      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+      icon: const [
+        SolarIconsOutline.user,
+        SolarIconsOutline.checklistMinimalistic,
+        SolarIconsOutline.wallet,
+      ][step],
+      title: text,
+      // At least one issue is needed.
+      required: step == 1,
     ),
   );
 
@@ -1820,7 +1818,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             key: const Key('service-condition'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              IntakeQuestion(context.l10n.repWorksQ, required: true),
+              StepTitle(
+                icon: SolarIconsOutline.smartphone,
+                title: context.l10n.repWorksQ,
+                required: true,
+              ),
+              const SizedBox(height: 8),
               ConditionPicker(
                 value: _condition,
                 onPicked: _pickCondition,
@@ -1856,7 +1859,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           _Section(null, [
             CustomerPicker(
               keyPrefix: 'service',
-              oneLine: true,
               nameController: _c['customerName']!,
               phoneController: _c['customerPhone']!,
               addressController: _c['customerAddress']!,
@@ -2090,7 +2092,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         _Section(null, [
           // PIN, Pattern or Password; the picked one tapped again comes off,
           // and nothing picked is no lock (owner, 2026-12-29).
-          IntakeQuestion(context.l10n.repHowLocked),
+          StepTitle(
+            icon: SolarIconsOutline.lockKeyhole,
+            title: context.l10n.repHowLocked,
+          ),
+          const SizedBox(height: 8),
           PickRow(
             key: const Key('service-lockType'),
             values: _lockTypeOptions,
@@ -2325,22 +2331,21 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           // Split is picked, so it can be unpicked.
           if (_advanceNow > 0 || _split) ...[
             Text(
-              context.l10n.repAdvanceHow,
+              context.l10n.salePaidBy,
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: ChoiceRow(
+              child: PayTiles(
                 // Split only on a new job, as in Buy phone.
-                values: [
+                ways: [
                   'Cash',
                   'UPI',
                   'Card',
                   if (widget.existing == null) 'Split',
                 ],
-                selected: _advanceMethodPicked ? _advanceMethod : null,
-                labelOf: (m) => shopValue(context, m),
+                picked: _advanceMethodPicked ? _advanceMethod : null,
                 keyOf: (m) => Key('advance-$m'),
                 onPicked: (m) {
                   // Two boxes to fill: a small form over this one.
@@ -2413,10 +2418,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: ChoiceRow(
-                values: _refundWays,
-                selected: _refundMethod,
-                labelOf: (m) => shopValue(context, m),
+              child: PayTiles(
+                ways: _refundWays,
+                picked: _refundMethod,
                 keyOf: (m) => Key('advance-back-$m'),
                 onPicked: (m) {
                   setState(() => _refundMethod = m);
@@ -2468,7 +2472,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           ),
         ]),
         _Section(null, [
-          IntakeQuestion(context.l10n.repForShop),
+          StepTitle(
+            icon: SolarIconsOutline.documentText,
+            title: context.l10n.repForShop,
+          ),
+          const SizedBox(height: 8),
           IntakeFold(
             name: 'technician',
             title: context.l10n.technician,
@@ -2936,7 +2944,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         !_split &&
         _c['splitCash']!.text.trim().isEmpty &&
         _c['splitUpi']!.text.trim().isEmpty;
-    final typed = await showInputSheet<({String cash, String upi})>(
+    final typed = await showInputSheet<SplitTyped>(
       context: context,
       askBeforeClose: true,
       builder: (_) => SplitForm(

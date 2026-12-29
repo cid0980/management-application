@@ -13,36 +13,6 @@ import '../../widgets/input_sheet.dart';
 
 /// THE PARTS OF "TAKE IN A REPAIR" (boards picked by the owner, 2026-12-17)
 
-/// A question over a group of boxes ("Does the phone work?").
-class IntakeQuestion extends StatelessWidget {
-  const IntakeQuestion(this.text, {super.key, this.required = false});
-
-  final String text;
-  final bool required;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 10, bottom: 10),
-    child: Text.rich(
-      TextSpan(
-        text: text,
-        children: [
-          if (required)
-            TextSpan(
-              text: ' *',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-        ],
-      ),
-      style: TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.w600,
-        color: context.look.ink,
-      ),
-    ),
-  );
-}
-
 String conditionLabel(BuildContext context, String condition) =>
     switch (condition) {
       kIntakeWorks => context.l10n.repWorks,
@@ -426,7 +396,10 @@ class _EarlierJob extends StatelessWidget {
             style: muted,
           ),
         if (charged > 0)
-          Text(l10n.repEarlierCharged(formatIndianNumber(charged)), style: muted),
+          Text(
+            l10n.repEarlierCharged(formatIndianNumber(charged)),
+            style: muted,
+          ),
         if (onRepairAgain != null) ...[
           const SizedBox(height: 8),
           OutlinedButton.icon(

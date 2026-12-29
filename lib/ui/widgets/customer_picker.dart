@@ -8,14 +8,13 @@ import 'package:provider/provider.dart';
 
 import '../../data/customer_repository.dart';
 import '../../domain/common/form_draft.dart';
-import '../../domain/common/initials.dart';
 import '../../domain/customers/customer.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/rule_messages.dart';
-import '../theme/app_theme.dart';
 import 'address_fields.dart';
 import 'busy_button.dart';
 import 'next_when_full.dart';
+import 'person_card.dart';
 import 'input_rules.dart';
 import 'input_sheet.dart';
 import 'save_guard.dart';
@@ -57,7 +56,6 @@ class CustomerPicker extends StatefulWidget {
     this.errorText,
     this.required = true,
     this.helper,
-    this.oneLine = false,
     this.hint,
     this.queryController,
   });
@@ -69,11 +67,6 @@ class CustomerPicker extends StatefulWidget {
   /// The search box's own words, for a form that must know when something
   /// was typed and nobody picked. Null: the picker keeps its own.
   final TextEditingController? queryController;
-
-  /// The chosen person in a box like the search box, "Priya S · 98765 43210"
-  /// with Change at its end (owner, 2026-12-17: Take in a repair), instead
-  /// of the taller card.
-  final bool oneLine;
 
   final String keyPrefix;
   final TextEditingController nameController;
@@ -286,66 +279,19 @@ class _CustomerPickerState extends State<CustomerPicker> {
     final k = widget.keyPrefix;
     final name = widget.nameController.text.trim();
     final phone = widget.phoneController.text.trim();
-    final title = name.isEmpty ? phone : name;
-    final initials = initialsOf(name, fallback: '');
     final who = _onCard(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.oneLine)
-          _line(context, name, phone)
-        else
-          Material(
-            key: Key('$k-customer-card'),
-            color: AppTheme.surface,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(
-                color: widget.errorText == null
-                    ? context.look.stepOff
-                    : theme.colorScheme.error,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 22,
-                        backgroundColor: theme.colorScheme.primaryContainer,
-                        foregroundColor: theme.colorScheme.onPrimaryContainer,
-                        child: Text(
-                          initials.isEmpty ? '?' : initials,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(title, style: theme.textTheme.titleMedium),
-                            if (name.isNotEmpty && phone.isNotEmpty)
-                              Text(phone, style: theme.textTheme.bodyMedium),
-                          ],
-                        ),
-                      ),
-                      ..._cardButtons(who),
-                    ],
-                  ),
-                ),
-                // The address's line sits in the same card (owner, 2026-12-23).
-                if (widget.addressController != null) ...[
-                  Divider(height: 1, color: context.look.stepOff),
-                  _moreRow(context),
-                ],
-              ],
-            ),
-          ),
+        PersonCard(
+          key: Key('$k-customer-card'),
+          name: name,
+          phone: phone,
+          wrong: widget.errorText != null,
+          actions: _cardButtons(who),
+          // The address's line sits in the same card (owner, 2026-12-23).
+          below: widget.addressController == null ? null : _moreRow(context),
+        ),
         if (widget.errorText != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 0, 0),
@@ -354,10 +300,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
               style: TextStyle(color: theme.colorScheme.error),
             ),
           ),
-        if (widget.oneLine && widget.addressController != null) ...[
-          const SizedBox(height: 2),
-          Material(color: Colors.transparent, child: _moreRow(context)),
-        ],
       ],
     );
   }
@@ -366,23 +308,18 @@ class _CustomerPickerState extends State<CustomerPicker> {
   /// line round them, like the marks on an item (owner, 2026-12-23).
   List<Widget> _cardButtons(Customer? who) {
     final k = widget.keyPrefix;
-    const size = BoxConstraints.tightFor(width: 42, height: 44);
     return [
       if (who != null)
-        IconButton(
+        PersonAction(
           key: Key('$k-customer-edit'),
           tooltip: context.l10n.edit,
-          constraints: size,
-          padding: EdgeInsets.zero,
-          icon: const Icon(SolarIconsOutline.pen, size: 20),
+          icon: SolarIconsOutline.pen,
           onPressed: () => _edit(who),
         ),
-      IconButton(
+      PersonAction(
         key: Key('$k-customer-change'),
         tooltip: context.l10n.change,
-        constraints: size,
-        padding: EdgeInsets.zero,
-        icon: const Icon(SolarIconsOutline.transferHorizontal, size: 20),
+        icon: SolarIconsOutline.transferHorizontal,
         onPressed: _clear,
       ),
     ];
@@ -398,10 +335,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
         key: Key('${widget.keyPrefix}-customer-more'),
         onTap: _editAddress,
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: widget.oneLine ? 0 : 14,
-            vertical: 12,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               Icon(
@@ -441,69 +375,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
       );
     },
   );
-
-  Widget _line(BuildContext context, String name, String phone) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    final k = widget.keyPrefix;
-    final who = _onCard(context);
-    const style = TextStyle(fontSize: 15.5);
-    return InputDecorator(
-      key: Key('$k-customer-card'),
-      decoration: InputDecoration(
-        label: FieldLabel(l10n.customer, required: widget.required),
-        prefixIcon: boxIcon(const Icon(SolarIconsOutline.magnifier, size: 20)),
-        // The words of the error are under the box, as on the card.
-        enabledBorder: widget.errorText == null
-            ? null
-            : theme.inputDecorationTheme.errorBorder,
-        suffixIcon: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [..._cardButtons(who)],
-        ),
-      ),
-      // A long name takes its own line; the number is never cut. The dot
-      // goes with the name only when both are on one line.
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final both = name.isNotEmpty && phone.isNotEmpty;
-          final line = TextPainter(
-            text: TextSpan(
-              text: '$name · $phone',
-              style: DefaultTextStyle.of(context).style.merge(style),
-            ),
-            textDirection: TextDirection.ltr,
-            textScaler: MediaQuery.textScalerOf(context),
-            maxLines: 1,
-          )..layout();
-          final fits = line.width <= box.maxWidth;
-          line.dispose();
-          final nameText = Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
-          );
-          final phoneText = Text(phone, maxLines: 1, style: style);
-          if (!both) return name.isNotEmpty ? nameText : phoneText;
-          if (!fits) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [nameText, phoneText],
-            );
-          }
-          return Row(
-            children: [
-              Flexible(child: nameText),
-              const Text(' · ', style: style),
-              phoneText,
-            ],
-          );
-        },
-      ),
-    );
-  }
 
   /// No customer book to search: a name and a number, each on its line.
   Widget _plain(BuildContext context) {

@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+
+import '../theme/form_look.dart';
+import 'field_help.dart' show HelpButton;
+
+/// The heading of one part of a step: a small picture on a grey tile, and
+/// the question in plain words. The same in Buy phone, Repair and Sales
+/// (owner's drawing, 2026-12-29).
+class StepTitle extends StatelessWidget {
+  const StepTitle({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.help,
+    this.helpTitle,
+    this.required = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? help;
+
+  /// The bubble's own title; [title] when left out.
+  final String? helpTitle;
+
+  /// A red * after the words.
+  final bool required;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4, bottom: 4),
+    child: Row(
+      children: [
+        Container(
+          width: 32,
+          height: 32,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: context.look.track,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: context.look.ink),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              text: title,
+              children: [
+                if (required)
+                  TextSpan(
+                    text: ' *',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+              ],
+            ),
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              height: 1.25,
+              color: context.look.ink,
+            ),
+          ),
+        ),
+        if (help != null) ...[
+          HelpButton(title: helpTitle ?? title, body: help!, size: 18),
+          // In line with the marks beside the boxes.
+          const SizedBox(width: 6),
+        ],
+      ],
+    ),
+  );
+}

@@ -523,7 +523,7 @@ void main() {
     await type(tester, 'service-estimatedPrice', '2600');
     await type(tester, 'service-advancePaid', '500');
     expect(tester.widget<Text>(k('service-leftToPay')).data, '₹2,100');
-    expect(find.text('How the advance was paid'), findsOneWidget);
+    expect(find.text('Paid by'), findsOneWidget);
     // Closed until tapped. Who is on a new job is open, in sight (owner,
     // 2026-12-24).
     expect(k('service-rawMaterialCost'), findsNothing);

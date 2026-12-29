@@ -6,10 +6,11 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../data/supplier_repository.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
-import '../../../l10n/value_labels.dart';
-import '../suppliers/suppliers_screen.dart' show PurchaseDraft, addSupplierPurchase;
+import '../suppliers/suppliers_screen.dart'
+    show PurchaseDraft, addSupplierPurchase;
 import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../data/settings_repository.dart';
+import '../../widgets/pay_tiles.dart';
 import '../../widgets/supplier_message.dart';
 
 import 'package:go_router/go_router.dart';
@@ -859,11 +860,11 @@ class _MovementDialogState extends State<_MovementDialog> {
                   prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                 ),
               ),
-              ChoiceRow<String>(
+              PayTiles(
                 key: const Key('move-method'),
-                values: const ['Cash', 'UPI', 'Card'],
-                selected: _method,
-                labelOf: (m) => shopValue(context, m),
+                ways: const ['Cash', 'UPI', 'Card'],
+                picked: _method,
+
                 keyOf: (m) => Key('move-method-$m'),
                 onPicked: (m) => setState(() => _method = m),
               ),

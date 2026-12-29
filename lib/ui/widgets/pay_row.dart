@@ -8,6 +8,7 @@ import '../../l10n/value_labels.dart';
 import 'card_charge_picker.dart';
 import 'input_rules.dart';
 import 'pay_fields.dart';
+import 'pay_tiles.dart';
 import 'shop_ui.dart';
 
 /// The ways money is taken or paid on a small sheet.
@@ -225,6 +226,8 @@ class _PayRowState extends State<PayRow> {
     final split = _c.isSplit;
     final left = split ? widget.leftOf?.call(_c.splitTotal) : null;
     final heading = widget.heading;
+    final ways = [...widget.values, if (widget.split) kSplitWay];
+    final keyOf = widget.keyOf ?? (String m) => Key('${widget.name}-method-$m');
     final cardAmount =
         widget.cardAmount?.call() ?? asAmount(widget.amount?.text);
     return Column(
@@ -236,15 +239,27 @@ class _PayRowState extends State<PayRow> {
           Text(heading, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 6),
         ],
-        ChoiceRow<String>(
-          key: widget.rowKey,
-          values: [...widget.values, if (widget.split) kSplitWay],
-          selected: _c.method,
-          labelOf: (m) => widget.labelOf?.call(m) ?? shopValue(context, m),
-          keyOf:
-              widget.keyOf ?? (m) => Key('${widget.name}-method-$m'),
-          onPicked: _pick,
-        ),
+        // Square tiles where every way has a picture (owner, 2026-12-29);
+        // a sheet with a choice of its own ("free" on a wallet) keeps the
+        // row that slides.
+        if (ways.every(kPayIcons.containsKey))
+          PayTiles(
+            key: widget.rowKey,
+            ways: ways,
+            picked: _c.method,
+            labelOf: widget.labelOf,
+            keyOf: keyOf,
+            onPicked: _pick,
+          )
+        else
+          ChoiceRow<String>(
+            key: widget.rowKey,
+            values: ways,
+            selected: _c.method,
+            labelOf: (m) => widget.labelOf?.call(m) ?? shopValue(context, m),
+            keyOf: keyOf,
+            onPicked: _pick,
+          ),
         PickError(widget.error),
         if (_c.method == 'Card' && widget.cardCharge)
           CardChargePicker(
@@ -275,9 +290,8 @@ class _PayRowState extends State<PayRow> {
               child: Text(
                 left,
                 key: Key('${widget.name}-split-left'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 13,
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(fontSize: 13),
               ),
             ),
         ],
@@ -290,11 +304,11 @@ class _PayRowState extends State<PayRow> {
 /// [owed]; for money coming in.
 String? Function(num paid) staysDue(BuildContext context, num owed) =>
     (paid) => paid > 0 && paid < owed
-        ? context.l10n.splitStaysDue(rupees(roundMoney(owed - paid)))
-        : null;
+    ? context.l10n.splitStaysDue(rupees(roundMoney(owed - paid)))
+    : null;
 
 /// "₹500 is still to pay." under the two parts, for money going out.
 String? Function(num paid) stillToPay(BuildContext context, num owed) =>
     (paid) => paid > 0 && paid < owed
-        ? context.l10n.splitStillToPay(rupees(roundMoney(owed - paid)))
-        : null;
+    ? context.l10n.splitStillToPay(rupees(roundMoney(owed - paid)))
+    : null;
