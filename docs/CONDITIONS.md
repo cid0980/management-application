@@ -74,6 +74,8 @@ condition changes an old one, change the old one too.
   what is in it, with Edit. Buy phone and Repair have it, and the customer
   box of every form. Left: Sales (Split, down payment) and the ID card details
   on the Customer form.
+- **What was left with the phone** is one line that opens a small form with the
+  whole list (owner, 29 December), so a list of more than ten is still easy.
 - **No Fingerprint or Face Unlock as a lock type** (owner, 29 December): they
   cannot be written down, so they are only an extra choice. The phone's code is
   what is asked. (The fingerprint and face checks of a phone stay.)

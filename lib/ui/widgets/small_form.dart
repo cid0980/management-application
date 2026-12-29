@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../domain/inventory/purchase_costing.dart' show asAmount;
@@ -11,7 +12,7 @@ import 'field_help.dart';
 import 'input_rules.dart';
 import 'input_sheet.dart';
 import 'pay_row.dart' show kSplitWay;
-import 'shop_ui.dart' show FieldLabel;
+import 'shop_ui.dart' show FieldLabel, ToggleRow;
 
 /// SMALL FORMS OVER A FORM (owner, 2026-12-29)
 ///
@@ -32,10 +33,14 @@ class SmallFormLine extends StatelessWidget {
     required this.action,
     required this.onTap,
     this.error,
+    this.lines = 2,
   });
 
   final String title;
   final String value;
+
+  /// The most lines [value] takes; null: all of it, however long.
+  final int? lines;
   final String action;
   final VoidCallback onTap;
 
@@ -82,8 +87,10 @@ class SmallFormLine extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             value,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: lines,
+                            overflow: lines == null
+                                ? null
+                                : TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 13,
                               color: context.look.inkMuted,
@@ -347,6 +354,59 @@ class _LockCodeFormState extends State<LockCodeForm> {
       ],
     );
   }
+}
+
+/// SEVERAL FROM A LIST THE SHOP CAN GROW (what was left with the phone): every
+/// choice in sight on as many lines as it takes, with a find box once the
+/// list is long, and "+ New".
+class PickManyForm extends StatefulWidget {
+  const PickManyForm({
+    super.key,
+    required this.keyPrefix,
+    required this.title,
+    required this.values,
+    required this.picked,
+  });
+
+  /// The choices are `option-<keyPrefix>-<value>`, Done `<keyPrefix>-done`.
+  final String keyPrefix;
+  final String title;
+  final List<String> values;
+  final List<String> picked;
+
+  @override
+  State<PickManyForm> createState() => _PickManyFormState();
+}
+
+class _PickManyFormState extends State<PickManyForm> {
+  late final List<String> _picked = [...widget.picked];
+
+  /// New words for the shop's list, filed by the page on Done.
+  final List<String> _added = [];
+
+  @override
+  Widget build(BuildContext context) => SmallForm(
+    title: widget.title,
+    typed: () => _added.isNotEmpty || !listEquals(_picked, widget.picked),
+    doneKey: Key('${widget.keyPrefix}-done'),
+    onDone: () => Navigator.of(context).pop((picked: _picked, added: _added)),
+    children: [
+      const SizedBox(height: 8),
+      ToggleRow(
+        values: [...widget.values, ..._added],
+        picked: _picked.toSet(),
+        keyPrefix: widget.keyPrefix,
+        wrap: true,
+        keepOrder: true,
+        onToggle: (v, on) =>
+            setState(() => on ? _picked.add(v) : _picked.remove(v)),
+        onAdd: (v) => setState(() {
+          _added.add(v);
+          _picked.add(v);
+        }),
+      ),
+    ],
+  );
 }
 
 /// THE ADDRESS of the person on the form.

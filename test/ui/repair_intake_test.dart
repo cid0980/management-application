@@ -316,6 +316,39 @@ void main() {
     expect(k('option-lock-Face Unlock'), findsNothing);
   });
 
+  testWidgets('what was left with the phone is picked in a small form; Cancel '
+      'changes nothing (owner, 2026-12-29)', (tester) async {
+    final job = deadJob().copyWith(accessories: const ['Charger']);
+    final store = await show(
+      tester,
+      GreenWhiteForm(calm: true, child: ServiceIntakeForm(existing: job)),
+      seed: [job],
+    );
+    await tap(tester, 'step-1');
+    expect(find.text('Charger'), findsOneWidget);
+    expect(k('option-accessory-SIM card'), findsNothing);
+    await tap(tester, 'service-accessories');
+    expect(
+      tester.widget<FilterChip>(k('option-accessory-Charger')).selected,
+      isTrue,
+    );
+    await tap(tester, 'option-accessory-SIM card');
+    await tap(tester, 'small-form-cancel');
+    expect(find.text('Charger'), findsOneWidget);
+    await tap(tester, 'service-accessories');
+    await tap(tester, 'option-accessory-SIM card');
+    await tap(tester, 'accessory-done');
+    expect(find.text('Charger, SIM card'), findsOneWidget);
+    // Taken off again, all of it: the save clears it too.
+    await tap(tester, 'service-accessories');
+    await tap(tester, 'option-accessory-SIM card');
+    await tap(tester, 'option-accessory-Charger');
+    await tap(tester, 'accessory-done');
+    await tap(tester, 'step-2');
+    await tap(tester, 'service-save');
+    expect(store.byId('a')!.accessories, isEmpty);
+  });
+
   testWidgets('issues, lock, what was left, the notes, photos last', (
     tester,
   ) async {
@@ -327,7 +360,7 @@ void main() {
         'service-complaintFind',
         'service-lockType',
         'service-lock-code',
-        'option-accessory-SIM card',
+        'service-accessories',
         'service-complaintNotes',
         'intake-photo-strip',
       ])

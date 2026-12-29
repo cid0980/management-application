@@ -2133,13 +2133,24 @@ void main() {
       tester,
     ) async {
       await openForm(tester);
+      final line = find.byKey(const Key('service-accessories'));
+      await reveal(tester, line);
+      await tester.ensureVisible(line);
+      await tester.pumpAndSettle();
+      await tester.tap(line);
+      await tester.pumpAndSettle();
       await addNew(tester, 'new-accessory', 'Tripod');
+      final chip = find.byKey(const Key('option-accessory-Tripod'));
+      expect(tester.widget<FilterChip>(chip).selected, isTrue);
+      await tester.ensureVisible(find.byKey(const Key('accessory-done')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('accessory-done')));
+      await tester.pumpAndSettle();
       expect(
         lastSettings.settings.list(OptionKind.accessories).contains('Tripod'),
         isTrue,
       );
-      final chip = find.byKey(const Key('option-accessory-Tripod'));
-      expect(tester.widget<FilterChip>(chip).selected, isTrue);
+      expect(find.text('Tripod'), findsOneWidget);
     });
 
     testWidgets('and so can a lock type', (tester) async {

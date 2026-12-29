@@ -701,6 +701,9 @@ These follow the boards the owner picked on 17 December.
   white; only the amount is green, or red for a loss.
 - **Repair, lock types:** Fingerprint and Face Unlock are gone from the choices
   and from Settings. An old repair that has one still shows it.
+- **Repair, left with the device:** one line says what was left. Tap it and a
+  small form shows the shop's whole list, with a find box once it is long and
+  "+ New". Pick as many as needed, then Done.
 - **Repair:** picking PIN or Password opens a small
   form for the code. Split opens one with Cash and UPI. The line on the page
   says the code, or both amounts, with Edit. Cancel keeps what was there.
@@ -742,7 +745,7 @@ These follow the boards the owner picked on 17 December.
 | 24 Dec | A phone that came in for an enquiry: notification to owner and staff, and a Call card in the assistant |
 | 28 Dec | Buy phone asks how the phone is locked (None, PIN, Pattern, Password) and keeps the code |
 | 29 Dec | Buy phone calmer (less green), checks in two parts, Amount paid now, small forms on top |
-| 29 Dec | Repair: less green, black for what is picked; Fingerprint and Face Unlock taken out of the lock types; lock code and split advance as small forms; new customer and address too, in Repair, Sales and Enquiry |
+| 29 Dec | Repair: less green, black for what is picked; left with the device as a small form; Fingerprint and Face Unlock taken out of the lock types; lock code and split advance as small forms; new customer and address too, in Repair, Sales and Enquiry |
 
 Every change, with its date: `git log`.
 

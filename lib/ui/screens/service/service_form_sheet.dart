@@ -2193,24 +2193,16 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 _recompute();
               },
             ),
-          Text(
-            context.l10n.leftWithTheDevice,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const SizedBox(height: 6),
-          ToggleRow(
-            values: _accessoryOptions,
-            picked: _accessories.toSet(),
-            keyPrefix: 'accessory',
-            onToggle: (a, on) {
-              setState(() => on ? _accessories.add(a) : _accessories.remove(a));
-              _recompute();
-            },
-            onAdd: (a) {
-              fileOption(context, OptionKind.accessories, a);
-              setState(() => _accessories.add(a));
-              _recompute();
-            },
+          // One line however long the shop's list is; the list opens over the
+          // form (owner, 2026-12-29).
+          SmallFormLine(
+            key: const Key('service-accessories'),
+            title: context.l10n.leftWithTheDevice,
+            value: [for (final a in _accessories) shopValue(context, a)]
+                .join(', '),
+            lines: null,
+            action: _accessories.isEmpty ? context.l10n.add : context.l10n.edit,
+            onTap: _editAccessories,
           ),
           const SizedBox(height: 10),
           _field(
@@ -2910,6 +2902,30 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     setState(() {
       _pickLock(type);
       _c['lockValue']!.text = code;
+    });
+    _recompute();
+  }
+
+  /// What was left with the phone, in a small form over this one.
+  Future<void> _editAccessories() async {
+    final r = await showInputSheet<({List<String> picked, List<String> added})>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => PickManyForm(
+        keyPrefix: 'accessory',
+        title: context.l10n.leftWithTheDevice,
+        values: _accessoryOptions,
+        picked: [..._accessories],
+      ),
+    );
+    if (r == null || !mounted) return;
+    for (final a in r.added) {
+      fileOption(context, OptionKind.accessories, a);
+    }
+    setState(() {
+      _accessories
+        ..clear()
+        ..addAll(r.picked);
     });
     _recompute();
   }
