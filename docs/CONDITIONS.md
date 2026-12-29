@@ -90,6 +90,21 @@ condition changes an old one, change the old one too.
   The Lock types list is gone from Settings too.
 - **A phone number and an IMEI count as they are typed** (owner, 29 December):
   0/10 and 0/15 beside the box's name, on every form (`typed_count.dart`).
+- **One job, one form** (owner, 29 December): a supplier, an outside person or a
+  customer is added in the same form wherever it is done. Two forms for one job
+  are joined, after asking the owner. A new supplier needs only a name and a
+  mobile number; the note is on Edit.
+- **No explaining note on any page** (owner, 29 December), short or long, or one
+  that shows up after a tap. It goes behind the small ⓘ. Errors, warnings and
+  the shop's own numbers stay. The word "optional" is not written either: a box
+  that is needed has a red star.
+- **The bars at the top of a form are plain lines** (owner, 29 December), with no
+  tick on them.
+- **Buy phone, Money** (owner, 29 December): the profit is a ring, with no minus
+  signs; Add a repair and Add a cost are two big buttons under it. The date and
+  the supplier are two squares, and "Send to repair" is a card of its own.
+- **The seller's address on the form is one line**, cut with dots (owner, 29
+  December). An ID number is shown in full, because it is checked by eye.
 - **How it was paid is square tiles, not round buttons**, with nothing picked
   at the start (owner, 29 December), or the shop's usual way to pay when the
   owner set one in Settings (owner: "Build it", 29 December). How much was

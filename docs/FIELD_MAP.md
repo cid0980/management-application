@@ -124,7 +124,7 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 |---|---|---|---|
 | Phone, name, second number, email, address | same names | customer page, list, pickers | OK |
 | Address from the ID card | `address` (the card's words stay in `idDetails` too) | Address, City and Pincode boxes on the customer form, Buy phone's seller and new customer; customer page | OK (22 Dec: a scanned card fills an empty address and asks "Use the address from the ID card?" before replacing a different one; `fileCustomer` fills an empty address from the details it is given; older customers with an empty address are filled once from their ID details. Rules: `lib/domain/customers/id_card_address.dart`) |
-| ID type, number, details text | `idType`, `idNumber`, `idDetails` | customer page (Details, ID details, ID proof on file) | OK (C7: an edit saves a changed or emptied ID and details, from the customer page's Edit and every picker's Edit; the details can be typed with no scan; the customer page shows their own ID first under ID proof on file and every typed line; a phone keeps an edit on screen at once. An ID kind not in the list is kept as it was) |
+| ID type, number, details text | `idType`, `idNumber`, `idDetails`; asked on the customer form and on New customer in every form (its ID card line, 29 Dec; not touched saves no kind) | customer page (Details, ID details, ID proof on file) | OK (C7: an edit saves a changed or emptied ID and details, from the customer page's Edit and every picker's Edit; the details can be typed with no scan; the customer page shows their own ID first under ID proof on file and every typed line; a phone keeps an edit on screen at once. An ID kind not in the list is kept as it was) |
 | ID card photos | `idPhotos` (list of photo addresses; several at once from the gallery or the camera) | customer page, under ID proof on file, beside the photos from phones they sold; the purchase form's ID card when they sell a phone and no earlier purchase has one | OK (C3, C7: a photo still going up when Save is pressed goes onto the saved record). The card text can also be read from a gallery photo |
 | Hidden | `hidden` | lists | OK (C1: an edit keeps it; the number check counts hidden customers too, C2) |
 | Notes, wallet | `notes`, `walletBalance` | customer page | OK |
@@ -151,7 +151,7 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 | Supplier, amount, paid now, method, invoice, product, qty, selling price | same names | supplier page, suppliers list, stock | OK |
 | Note, purchase date | `note`, `boughtAt` (day picked, today by default) | supplier page, suppliers list (search) | OK (U14) |
 | Edit or delete a purchase | - | - | BROKEN U15 |
-| Supplier phone | settings (`supplierPhones`, by supplier name) | supplier page call buttons, suppliers list card (number, swipe to call); add or change it on the supplier page or with Add / Edit supplier | OK (U16; form 22 Dec) |
+| Supplier phone | settings (`supplierPhones`, by supplier name) | supplier page call buttons, suppliers list card (number, swipe to call); add or change it on the supplier page or with Add / Edit supplier; asked too when a supplier is added from Buy phone, a product, Receive or New purchase (29 Dec) | OK (U16; form 22 Dec) |
 | Supplier name (Add supplier form) | settings list `suppliers` | suppliers list (also with no purchase yet), every supplier picker | OK (22 Dec); the name is not changed on Edit, so purchases keep matching |
 | Supplier note | settings `supplierNotes` (by supplier name) | supplier page under the owed line, suppliers list card, suppliers search | OK (22 Dec) |
 | Products and phones from a supplier | product `supplier` (text) | supplier page lists their products (tap to open); product page opens the supplier (owner only) | OK for products (U17); second-hand phones still P10 |
@@ -194,7 +194,7 @@ Cost and payments live on each repair. Page: `outside_labour_screen.dart`.
 | Field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Name | settings list | Outside labour page, repair forms | OK |
-| Phone number | settings `labourPhones` (by name) | Outside labour page (Call, WhatsApp, add or change, swipe to call), Add / Edit form | OK (R3 fixed; form 22 Dec) |
+| Phone number | settings `labourPhones` (by name) | Outside labour page (Call, WhatsApp, add or change, swipe to call), Add / Edit form, and wherever a new outside person is added while picking one (29 Dec) | OK (R3 fixed; form 22 Dec) |
 | Note | settings `labourNotes` (by name) | Outside labour card under the name, Add / Edit form | OK (22 Dec) |
 | Usual price per problem | settings `labourPrices` (by name, then by problem key: `{problem, price}`) | Outside labour card (Usual prices), repair form Costs, job Costs sheet, hand-over ("Usual price", Use, Save as usual price tick) | OK (22 Dec); the job's own `outsideLabourCost` is still what is saved on the repair |
 | Agreed, paid, owed | worked out from repairs | Outside labour page | OK (R2 fixed: jobs with a person but no amount show as "No amount yet") |

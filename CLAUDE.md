@@ -43,6 +43,30 @@
   including fields edited from inside another form (a customer's ID from
   the repair, bill or phone form). (Owner, 2026-12-19.)
 
+- **One job, one form.** A thing that is added or edited in more than one
+  place (a supplier, an outside labour person, a customer, a repair cost)
+  has one shared form, opened from every place, with the same boxes and the
+  same save. Never write a second copy, and never a shorter "add by name
+  only" beside a full form. When you meet two forms doing one job, tell the
+  owner and ask before joining them. The supplier and outside labour form is
+  `lib/ui/widgets/contact_person_form.dart`: adding asks for the name and
+  the mobile number, the note shows only on edit (`addContactPerson` is the
+  way to add one from inside a form). A new customer is `NewCustomerForm` in
+  `customer_picker.dart` everywhere, Buy phone too: name, number, address
+  and one line for the ID card that opens its own small form.
+  (Owner, 2026-12-29.)
+- **Every sub-part opens as its own small form on top** (`showInputSheet`),
+  never as boxes or a list opening inside the page, so the main form stays
+  light and the user does one job at a time. After Done the form shows one
+  line or card with what was picked. (Owner, 2026-12-29.)
+- **No explaining note sits on a page,** not a short one and not one that
+  shows up after a tap. It goes behind the small "i" (`HelpButton`).
+  Warnings, errors and the shop's own figures stay in view.
+  (Owner, 2026-12-29.)
+- **All forms follow one single style.** A change to a part one form shares
+  with another goes on every form, by changing the shared widget.
+  (Owner, 2026-12-29.)
+
 - **Follow the owner's conditions** in `docs/CONDITIONS.md`. Read it before any
   work. Add each new condition the owner gives to it.
 - **Found a bug while doing something else? Write it in

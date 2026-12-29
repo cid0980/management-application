@@ -87,6 +87,10 @@ Inter everywhere, set once in `app_theme.dart`. Never set another font.
 | Top of a details page | `DetailHero`, `FoldRow` | `detail_layout.dart` |
 | A form from the bottom | `InputSheet`, `PickSheet` | `input_sheet.dart` |
 | Extra boxes of a form | a small form on top: `showInputSheet(askBeforeClose: true)` with `SmallForm`, and `SmallFormLine` for the line left on the page (`SplitForm`, `LockCodeForm`, `AddressForm` are ready) | `small_form.dart` |
+| New customer | `NewCustomerForm` | `customer_picker.dart` |
+| New or changed supplier, outside person | `addContactPerson` from a form, `addOrEditSupplier` / `addOrEditOutsidePerson` on their pages | `contact_person_form.dart` |
+| Which supplier | `SupplierForm` | `supplier_form.dart` |
+| Profit as a ring | `ProfitRing`, `RingLegendRow` | `profit_ring.dart` |
 | A form in steps | `FormSheetHeader`, `FormStepBar`, `FormFooter` | `form_steps.dart` |
 | Help | `HelpButton` | `field_help.dart` |
 | A line that does not stop a save | `PlainNotes` | `plain_notes.dart` |

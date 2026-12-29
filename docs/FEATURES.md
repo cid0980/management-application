@@ -119,8 +119,8 @@ database cannot hide them yet (flow review F11).
   job when the phone is sent to repair, comes from the repair when a repair
   customer's phone is bought, and is never printed.
 - **Money:** price, paid now (cash, UPI, or split between the two), pay the
-  rest later. Repairs and other costs sit in the profit card, as a sum down to
-  the profit. It also shows what the same model was bought and sold for before.
+  rest later. The profit is a ring over what it is made of: paid to the
+  seller, repairs and other costs. It also shows what the same model was bought and sold for before.
 - **Sign:** the seller reads the declaration, taps the box and signs on a
   full page.
 - **Several drafts:** leave a form half done and finish it later.
@@ -285,8 +285,9 @@ and dates.
 - **Due payments:** what customers owe. Collect it in parts.
 - **Owed to sellers:** what is left to pay for phones we bought.
 - **Suppliers:** a page for each one, with what we bought, paid and owe.
-  The + adds a supplier with a form (name, phone number, note); **Edit** on
-  their page changes the number and note. A supplier added this way shows on
+  The + adds a supplier with a form (name and mobile number); **Edit** on
+  their page changes the number and a note. The same form opens wherever a new
+  supplier is added: Buy phone, a product, Receive and New purchase. A supplier added this way shows on
   the list before anything is bought from them. New purchase is a button on
   the list and on each supplier's page (22 December).
 - **Outside labour:** what each outside worker earned, got paid and is still
@@ -971,3 +972,28 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
 | [AVOID_THESE_BUGS.md](ai/AVOID_THESE_BUGS.md) | Lessons from old bugs |
 | [PLAY_STORE.md](PLAY_STORE.md), [SIGNING.md](SIGNING.md) | Putting the app on the Play Store |
 | [PHOTOS_SETUP.md](PHOTOS_SETUP.md), [PUSH_SETUP.md](PUSH_SETUP.md) | Setting up photos and notifications |
+
+### Buy phone: all six pages again (29 December)
+
+- **Top of every form:** plain lines, no tick. The step on screen is thicker.
+- **Seller:** "Seller has no ID" comes first and hides the ID boxes. The second
+  number and address open from the seller's card.
+- **New customer:** one form in Buy phone, Repair, Sales and Enquiry: name,
+  number, address, and an ID card line that opens its own small form. A number
+  that is a customer's already, a hidden one too, offers to pick them.
+- **Condition:** the grade is one line; a tap opens A, B, C and D with what
+  each means. The unlock pattern is one line with its picture, and Undo takes
+  back the last dot.
+- **Money:** the profit is a ring (a dash until both prices are typed, a loss
+  in red). Add a repair and Add a cost are two big buttons, and each thing
+  added has its own line with a bin. Purchase date and Supplier are two
+  squares. Supplier opens a small form: find one, or type a new name and add
+  it with its number. "Send to repair" is a switch on its own card. The total
+  cost above Next opens what it is made of.
+- **Photos:** "2 of 6" beside the heading; the next box has the black line.
+- **Sign:** three points and "Read all"; each extra ID has its own small form.
+- **Cameras:** every scan and photo camera looks the same: the picture on top,
+  white below, how-to words behind the ⓘ.
+- **A new outside person** is added with a mobile number too, wherever one is
+  picked.
+- Explaining words are behind the ⓘ on all of these pages.
