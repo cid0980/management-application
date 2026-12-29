@@ -1,6 +1,4 @@
 import '../../../domain/shops/permissions.dart';
-import '../../widgets/search_dropdown.dart';
-import '../../widgets/field_help.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/shop_picture.dart';
 import '../../widgets/margins.dart';
@@ -74,6 +72,11 @@ import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/pay_row.dart';
+import '../../widgets/pay_tiles.dart';
+import '../../widgets/small_form.dart';
+import '../../widgets/step_title.dart';
+import '../../widgets/typing_to_top.dart';
+import 'finance_form.dart';
 import 'sale_discount_sheet.dart';
 import '../../widgets/discount_sheet.dart' show DiscountTyped;
 import '../../widgets/form_jump.dart';
@@ -160,6 +163,8 @@ Future<Sale?> openSaleSheet(
       child: FractionallySizedBox(
         heightFactor: 0.95,
         child: GreenWhiteForm(
+          // Less green, as Buy phone and Repair (owner, 2026-12-29).
+          calm: true,
           child: SaleForm(
             existing: existing,
             initialItems: initialItems,
@@ -1063,9 +1068,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       ..clear()
       ..addAll([
         for (var i = 0; i < _items.length; i++)
-          own is List && i < own.length
-              ? asAmount(own[i])
-              : _items[i].discount,
+          own is List && i < own.length ? asAmount(own[i]) : _items[i].discount,
       ]);
     final step = v['step'];
     _step = step is num ? step.toInt().clamp(0, 1) : 0;
@@ -1302,9 +1305,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   bool get _byCard =>
       _method == 'Card' ||
       _method == 'Split' ||
-      (_onFinance &&
-          _down.method == 'Card' &&
-          asAmount(_paid.text) > 0);
+      (_onFinance && _down.method == 'Card' && asAmount(_paid.text) > 0);
 
   /// The rate for the card picked: the one this bill was saved at when it
   /// is the same card, else the shop's rate today.
@@ -1491,6 +1492,105 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         _paid.clear();
       }
     }
+  }
+
+  /// What can be missing or wrong in the Finance small form.
+  static const _financeRules = [
+    'paymentMethod',
+    'amountPaid',
+    'downMethod',
+    'financeRef',
+  ];
+
+  /// The down payment, how it was paid and the loan number, on the line.
+  String get _financeWords {
+    final l10n = context.l10n;
+    final down = asAmount(_paid.text);
+    return [
+      if (down > 0)
+        [
+          '${l10n.downPaymentAtCounter} ${rupees(down)}',
+          if (_down.isSplit)
+            for (final (way, box) in [('Cash', _down.cash), ('UPI', _down.upi)])
+              if (asAmount(box.text) > 0)
+                '${shopValue(context, way)} ${rupees(asAmount(box.text))}',
+          if (!_down.isSplit && _down.method != null)
+            shopValue(context, _down.method!),
+        ].join(' · '),
+      if (_financeRef.text.trim().isNotEmpty)
+        '${l10n.financeRefLabel} ${_financeRef.text.trim()}'
+      else if (_noFinanceRef)
+        l10n.financeNoRefYet,
+    ].join('\n');
+  }
+
+  /// Cash, UPI and Card on one bill, in a small form over this one (owner,
+  /// 2026-12-29). Split is picked with it, so Cancel leaves the old way.
+  Future<void> _editSplit() async {
+    final owed = _owedAtCounter;
+    final typed = await showInputSheet<SplitTyped>(
+      context: context,
+      askBeforeClose: true,
+      builder: (sheet) => SplitForm(
+        keyPrefix: 'sale',
+        cash: _split['Cash']!.text,
+        upi: _split['UPI']!.text,
+        card: _split['Card']!.text,
+        subtitle: '${context.l10n.total}: ${rupees(owed)}',
+        // More than the bill is not stopped: change is given back, and the
+        // card part may have its charge in it.
+        summary: (total) => total < owed
+            ? (
+                words: sheet.l10n.staysOwed(rupees(roundMoney(owed - total))),
+                waiting: true,
+              )
+            : (words: '${sheet.l10n.paid}: ${rupees(total)}', waiting: false),
+      ),
+    );
+    if (typed == null || !mounted) return;
+    _split['Cash']!.text = typed.cash;
+    _split['UPI']!.text = typed.upi;
+    _split['Card']!.text = typed.card;
+    _pickMethod(kSplitWay);
+  }
+
+  /// The company, the down payment and the loan number (finance_form.dart).
+  /// Finance is picked with it, so Cancel leaves the old way.
+  Future<void> _editFinance() async {
+    final typed = await showInputSheet<FinanceTyped>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => FinanceForm(
+        start: (
+          company: _company ?? '',
+          // The whole bill filled in with "All" is not a down payment.
+          down: _filled != null || asAmount(_paid.text) == 0
+              ? ''
+              : _paid.text.trim(),
+          downWay: _down.method,
+          downCash: _down.cash.text.trim(),
+          downUpi: _down.upi.text.trim(),
+          ref: _financeRef.text.trim(),
+          noRef: _noFinanceRef,
+        ),
+        total: billTotals(_items, billDiscount: _billDiscount).total,
+        owed: _owedAtCounter,
+        tried: _submitted && _onFinance,
+      ),
+    );
+    if (typed == null || !mounted) return;
+    _company = typed.company.isEmpty ? null : typed.company;
+    _down.method = typed.downWay;
+    _down.cash.text = typed.downCash;
+    _down.upi.text = typed.downUpi;
+    _financeRef.text = typed.ref;
+    _noFinanceRef = typed.noRef;
+    // The way first: the amount is a down payment only on finance.
+    _filled = null;
+    _method = _company ?? _finance;
+    _methodPicked = true;
+    _paid.text = typed.down;
+    _pickMethod(_method);
   }
 
   void _fillExact() {
@@ -1748,9 +1848,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         result.errors.keys.map(
           (rule) => Key(switch (rule) {
             'customer' => 'sale-customerSearch',
+            // In the small forms: their lines on the bill.
+            _ when _onFinance && _financeRules.contains(rule) => 'sale-finance',
+            'amountPaid' when _method == 'Split' => 'sale-split',
             'amountPaid' => 'sale-paid',
             'walletUsed' => 'sale-wallet',
-            'financeRef' => 'sale-finance-ref',
             _ => 'sale-$rule',
           }),
         ),
@@ -2027,7 +2129,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           decoration: BoxDecoration(
-            color: context.look.brand,
+            // Grey where the form is calm, as Buy phone's scan card.
+            color: context.look.calm ? context.look.track : context.look.brand,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
@@ -2035,7 +2138,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               Icon(
                 SolarIconsOutline.qrCode,
                 size: 24,
-                color: context.look.brandMark,
+                color: context.look.calm
+                    ? context.look.ink
+                    : context.look.brandMark,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -2045,7 +2150,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                     Text(
                       context.l10n.saleScanTitle,
                       style: TextStyle(
-                        color: context.look.onBrand,
+                        color: context.look.calm
+                            ? context.look.ink
+                            : context.look.onBrand,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -2053,7 +2160,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                     Text(
                       context.l10n.saleScanBody,
                       style: TextStyle(
-                        color: context.look.onBrandMuted,
+                        color: context.look.calm
+                            ? context.look.inkMuted
+                            : context.look.onBrandMuted,
                         fontSize: 12,
                       ),
                     ),
@@ -2064,8 +2173,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               FilledButton(
                 key: const Key('sale-scan'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: context.look.brandPill,
-                  foregroundColor: context.look.onBrandPill,
+                  backgroundColor: context.look.calm
+                      ? context.look.ink
+                      : context.look.brandPill,
+                  foregroundColor: context.look.calm
+                      ? context.look.onBrand
+                      : context.look.onBrandPill,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   minimumSize: const Size(0, 36),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -2231,105 +2344,72 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           ),
         ]),
         _Section(null, [
-          // How they pay, in one short row: a tap, not a pop-up list. The
-          // finance companies are behind "Finance", in a box of their own
-          // (owner's pick C, 2026-12-23). The company is what is saved.
+          // How they pay, all in sight: square tiles, as in Buy phone and
+          // Repair (owner, 2026-12-29). Split and Finance have more to fill
+          // in: a small form over this one. The company is what is saved.
           _heading(context.l10n.salePaidBy),
-          ChoiceRow<String>(
+          PayTiles(
             key: const Key('sale-method'),
-            values: const [...kDirectPaymentMethods, _finance],
-            selected: !_methodPicked
+            ways: const [...kDirectPaymentMethods, _finance],
+            picked: !_methodPicked
                 ? null
                 : _onFinance
                 ? _finance
                 : _method,
-            labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('sale-method-$m'),
-            onPicked: (m) =>
-                _pickMethod(m == _finance ? _company ?? _finance : m),
+            onPicked: (m) => switch (m) {
+              kSplitWay => unawaited(_editSplit()),
+              _finance => unawaited(_editFinance()),
+              _ => _pickMethod(m),
+            },
           ),
-          if (errors['paymentMethod'] case final e?)
+          // No company yet: said on the Finance line.
+          if (errors['paymentMethod'] case final e? when !_onFinance)
             KeyedSubtree(
               key: const Key('sale-paymentMethod'),
               child: _ErrorText(e),
             ),
           const SizedBox(height: 14),
           if (_onFinance) ...[
-            _heading(context.l10n.financeCompany),
-            SearchDropdown(
-              key: const Key('sale-finance-company'),
-              fieldKey: const Key('sale-finance-search'),
-              arrowKey: const Key('sale-finance-arrow'),
-              // Empty until a company is tapped (flow review 24).
-              value: isFinanceMethod(_method) ? _method : '',
-              values: kFinanceProviders,
-              optionKey: (c) => Key('sale-finance-$c'),
-              hint: context.l10n.financeCompanySearch,
-              emptyText: context.l10n.financeCompanyNone,
-              onPicked: (c) {
-                _company = c;
-                _pickMethod(c);
-              },
+            SmallFormLine(
+              key: const Key('sale-finance'),
+              title: isFinanceMethod(_method)
+                  ? _method
+                  : shopValue(context, _finance),
+              value: _financeWords,
+              lines: null,
+              action: context.l10n.edit,
+              // The first thing missing in it.
+              error: [for (final k in _financeRules) ?errors[k]].firstOrNull,
+              onTap: _editFinance,
             ),
-            const SizedBox(height: 14),
-          ],
-          // By card: which card. A financed bill asks it under its down
-          // payment, where the card is picked.
-          if (!_onFinance) ..._whichCard(),
-          if (_method == 'Split')
+            if (_asksCard) const SizedBox(height: 14),
+          ] else if (_method == 'Split' && _methodPicked) ...[
             // How much came in by each way: each goes to its own row in
             // Reports, cash into the drawer figure.
-            Row(
+            SmallFormLine(
               key: const Key('sale-split'),
-              children: [
-                for (final (i, m) in const ['Cash', 'UPI', 'Card'].indexed) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      textInputAction: TextInputAction.next,
-                      key: Key('sale-split-$m'),
-                      controller: _split[m],
-                      inputFormatters: moneyInput(),
-                      keyboardType: moneyKeyboard,
-                      decoration: InputDecoration(
-                        label: FieldLabel(m),
-                        prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                        errorText: i == 0 ? errors['amountPaid'] : null,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            )
-          else ...[
-            if (_paidInOneBox) _heading(context.l10n.paidAtTheCounter),
-            // The (i) stands right after the name, not in the box (owner,
-            // 2026-12-23).
-            if (_onFinance)
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      context.l10n.downPaymentAtCounter,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ),
-                  HelpButton(
-                    key: const Key('sale-down-help'),
-                    title: context.l10n.downPaymentAtCounter,
-                    body: context.l10n.downPaymentEmptyMeansNone,
-                    size: 18,
-                  ),
-                ],
-              ),
+              title: shopValue(context, kSplitWay),
+              value: [
+                for (final e in _split.entries)
+                  if (asAmount(e.value.text) > 0)
+                    '${shopValue(context, e.key)} '
+                        '${rupees(asAmount(e.value.text))}',
+              ].join(' · '),
+              action: context.l10n.edit,
+              error: errors['amountPaid'],
+              onTap: _editSplit,
+            ),
+            if (_asksCard) const SizedBox(height: 14),
+          ],
+          // By card: which card, for its charge.
+          ..._whichCard(),
+          if (_paidInOneBox) ...[
+            _heading(context.l10n.paidAtTheCounter),
             // Starts empty with "All ₹X" under it, as every pay box does
-            // (owner, 24 December; flow review 24). The down payment has
-            // no "all": the whole bill is not a down payment. A down payment
-            // split in cash and UPI: the two boxes under its way say it
-            // instead (change A).
-            if (!(_onFinance && _down.isSplit))
-              AmountWithAll(
-              amount: _paidInOneBox ? _owedAtCounter : 0,
+            // (owner, 24 December; flow review 24).
+            AmountWithAll(
+              amount: _owedAtCounter,
               controller: _paid,
               allKey: const Key('sale-fill-exact'),
               onFilled: _fillExact,
@@ -2353,15 +2433,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   prefixText: '₹ ',
                   errorText: errors['amountPaid'],
                   hintText: '0',
-                  helperText: _onFinance
-                      ? null
-                      : sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
+                  helperText:
+                      sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
                       ? context.l10n.staysOwed(rupees(sale.balanceDue))
                       : null,
                   helperStyle:
-                      !_onFinance &&
-                          sale.balanceDue > 0 &&
-                          _paid.text.trim().isNotEmpty
+                      sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
                       ? const TextStyle(
                           color: Color(0xFFB45309),
                           fontWeight: FontWeight.w600,
@@ -2370,88 +2447,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 ),
               ),
             ),
-            // Financed (B10): what the company pays, while typing. The whole
-            // bill typed as the down payment leaves it nothing: said, not
-            // stopped (owner, 2026-12-23).
-            if (_onFinance &&
-                sale.total > 0 &&
-                errors['amountPaid'] == null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(2, 6, 2, 0),
-                child: Text(
-                  financed > 0
-                      ? context.l10n.financeRest(_method, rupees(financed))
-                      : context.l10n.financeNothing(_method),
-                  key: const Key('sale-financed'),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: financed > 0
-                        ? context.look.accentInk
-                        : context.shopColors.wait,
-                  ),
-                ),
-              ),
-            // A down payment is money in the drawer or the bank: say which.
-            if (_onFinance &&
-                (asAmount(_paid.text) > 0 || _down.isSplit)) ...[
-              const SizedBox(height: 14),
-              _heading(context.l10n.downPaymentPaidBy),
-              KeyedSubtree(
-                key: const Key('sale-downMethod'),
-                child: PayRow(
-                  name: 'sale-down',
-                  choice: _down,
-                  amount: _paid,
-                  rowKey: const Key('sale-down-method'),
-                  keyOf: (m) => Key('sale-down-$m'),
-                  // Which card is asked under it, as for the whole bill.
-                  cardCharge: false,
-                  error: errors['downMethod'],
-                  amountError: errors['amountPaid'],
-                  onChanged: () {
-                    // The two parts are the down payment: the box the bill
-                    // reads keeps their sum.
-                    if (_down.isSplit) {
-                      final sum = _down.splitTotal;
-                      _paid.text = sum > 0 ? formatIndianNumber(sum) : '';
-                    }
-                    setState(() {});
-                    _recompute();
-                  },
-                ),
-              ),
-              if (_asksCard) const SizedBox(height: 14),
-              ..._whichCard(),
-            ],
-            // Its loan / application number, for matching its payment.
-            if (_onFinance) ...[
-              const SizedBox(height: 14),
-              _heading(context.l10n.financeRefLabel),
-              TextField(
-                key: const Key('sale-finance-ref'),
-                controller: _financeRef,
-                textCapitalization: TextCapitalization.characters,
-                onChanged: (_) => _recompute(),
-                decoration: InputDecoration(
-                  errorText: _financeRef.text.trim().isEmpty
-                      ? errors['financeRef']
-                      : null,
-                ),
-              ),
-              CheckboxListTile(
-                key: const Key('sale-finance-no-ref'),
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                dense: true,
-                value: _noFinanceRef,
-                title: Text(context.l10n.financeNoRefYet),
-                onChanged: (v) {
-                  setState(() => _noFinanceRef = v ?? false);
-                  _recompute();
-                },
-              ),
-            ],
           ],
           // What to key into the card machine: the amount typed and its
           // charge (owner, 2026-12-22).
@@ -2642,10 +2637,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 6),
-          ChoiceRow<String>(
-            values: _changeWays,
-            selected: _changeWay,
-            labelOf: (m) => shopValue(context, m),
+          PayTiles(
+            ways: _changeWays,
+            picked: _changeWay,
             keyOf: (m) => Key('sale-change-way-$m'),
             onPicked: (m) {
               setState(() => _changeWay = m);
@@ -2719,26 +2713,29 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               ),
             ),
             Expanded(
-              child: ListView(
-                key: ValueKey('sale-step-$_step'),
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-                children: [
-                  // The scan row, where a step has one, comes first; then
-                  // the step's question (the boards, 2026-12-08).
-                  if (_step == 0) steps[0].first,
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4, bottom: 12),
-                    child: Text(
-                      titles[_step],
-                      key: Key('sale-step-title-$_step'),
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+              // The box being typed in goes to the top, as in Buy phone and
+              // Repair (owner, 2026-12-29).
+              child: TypingToTop(
+                builder: (context, room) => ListView(
+                  key: ValueKey('sale-step-$_step'),
+                  padding: EdgeInsets.fromLTRB(16, 6, 16, 24 + room),
+                  children: [
+                    // The scan row, where a step has one, comes first; then
+                    // the step's question (the boards, 2026-12-08).
+                    if (_step == 0) steps[0].first,
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: StepTitle(
+                        key: Key('sale-step-title-$_step'),
+                        icon: _step == 0
+                            ? SolarIconsOutline.user
+                            : SolarIconsOutline.wallet,
+                        title: titles[_step],
                       ),
                     ),
-                  ),
-                  ...(_step == 0 ? steps[0].skip(1) : steps[_step]),
-                ],
+                    ...(_step == 0 ? steps[0].skip(1) : steps[_step]),
+                  ],
+                ),
               ),
             ),
           ],
@@ -3040,9 +3037,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     setState(() => told = _followBillDiscount());
     final words = told;
     if (words != null) {
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(words)));
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(words)));
     }
     _recompute();
   }
@@ -3218,15 +3214,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   };
 
   /// The jobs on bills waiting on this phone for the internet.
-  Set<String> _repairsOnWaitingBills() =>
-      _readOr<SalesRepository, Set<String>>(
-        (r) => {
-          for (final s in r.sales)
-            if (s.pendingCompletion && s.id != widget.existing?.id)
-              for (final l in s.repairLines) ?l.recordId,
-        },
-        const {},
-      );
+  Set<String> _repairsOnWaitingBills() => _readOr<SalesRepository, Set<String>>(
+    (r) => {
+      for (final s in r.sales)
+        if (s.pendingCompletion && s.id != widget.existing?.id)
+          for (final l in s.repairLines) ?l.recordId,
+    },
+    const {},
+  );
 
   /// One code from the camera: the repair's sticker, its job number or the
   /// phone's IMEI. Null, with the reason said, when it cannot go on.
@@ -3288,7 +3283,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       final yes = await confirmSheet(
         context,
         title: l10n.repairOtherCustomer(
-          job.customerName.trim().isEmpty ? job.customerPhone : job.customerName,
+          job.customerName.trim().isEmpty
+              ? job.customerPhone
+              : job.customerName,
           billName.isEmpty ? billPhone : billName,
         ),
         yes: l10n.repairOtherCustomerYes,
@@ -3310,9 +3307,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       waiting: _repairsOnWaitingBills(),
     );
     if (why != null) {
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(_repairBlockWords(why, now))));
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(_repairBlockWords(why, now))));
       return;
     }
     // The bill was for nobody yet: it is the repair's customer.
@@ -4114,10 +4110,7 @@ class _AddRow extends StatelessWidget {
     final perRow = tiles.length > 3 ? 2 : tiles.length;
     final rows = <List<ActionTile>>[
       for (var i = 0; i < tiles.length; i += perRow)
-        tiles.sublist(
-          i,
-          i + perRow > tiles.length ? tiles.length : i + perRow,
-        ),
+        tiles.sublist(i, i + perRow > tiles.length ? tiles.length : i + perRow),
     ];
     return Column(
       spacing: 8,
@@ -4236,20 +4229,19 @@ class _EditLineSheetState extends State<_EditLineSheet> {
               ),
             ),
           if (canDo(context, Perm.billDiscount))
-          TextField(
-            key: const Key('line-edit-discount'),
-            controller: _discount,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            onChanged: (_) => setState(() => _discountError = null),
-            decoration: InputDecoration(
-              labelText: l10n.discount,
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _discountError,
+            TextField(
+              key: const Key('line-edit-discount'),
+              controller: _discount,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              onChanged: (_) => setState(() => _discountError = null),
+              decoration: InputDecoration(
+                labelText: l10n.discount,
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _discountError,
+              ),
             ),
-          ),
-          if (_needsWhy(price, discount) ||
-              _why.text.trim().isNotEmpty) ...[
+          if (_needsWhy(price, discount) || _why.text.trim().isNotEmpty) ...[
             TextField(
               key: const Key('line-edit-why'),
               controller: _why,
@@ -4299,8 +4291,7 @@ class _EditLineSheetState extends State<_EditLineSheet> {
                       'The discount cannot be more than the line',
                     )
                   : null;
-              _whyError =
-                  _needsWhy(price, discount) && _why.text.trim().isEmpty
+              _whyError = _needsWhy(price, discount) && _why.text.trim().isEmpty
                   ? l10n.billDiscountNeedWhy
                   : null;
             });
@@ -4418,20 +4409,22 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
             ),
           ),
           if (canDo(context, Perm.billDiscount))
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('line-discount'),
-            inputFormatters: moneyInput(),
-            controller: _discount,
-            keyboardType: moneyKeyboard,
-            onChanged: (_) {
-              if (_discountError != null) setState(() => _discountError = null);
-            },
-            decoration: InputDecoration(
-              labelText: context.l10n.discountRupees,
-              errorText: _discountError,
+            TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('line-discount'),
+              inputFormatters: moneyInput(),
+              controller: _discount,
+              keyboardType: moneyKeyboard,
+              onChanged: (_) {
+                if (_discountError != null) {
+                  setState(() => _discountError = null);
+                }
+              },
+              decoration: InputDecoration(
+                labelText: context.l10n.discountRupees,
+                errorText: _discountError,
+              ),
             ),
-          ),
         ],
       ),
     ),

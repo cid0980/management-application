@@ -27,15 +27,30 @@ Future<void> completeSale(WidgetTester tester) async {
     return true;
   }
 
+  // On finance the down payment's way and the loan number are in a small form
+  // behind the Finance line (owner, 2026-12-29).
+  Future<bool> inFinance(String asked, String key) async {
+    if (find.text(asked).evaluate().isEmpty) return false;
+    if (find.byKey(const Key('sale-finance')).evaluate().isEmpty) return false;
+    for (final k in ['sale-finance', key, 'finance-done']) {
+      final f = find.byKey(Key(k));
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+    return true;
+  }
+
   await press();
   for (var i = 0; i < 3; i++) {
     final asked =
-        // A financed bill's down payment first: its row is there only on
-        // finance, and Cash there keeps the bill on finance.
-        await answer('Pick how it was paid', 'sale-down-Cash') ||
+        // A financed bill's down payment first: Cash there keeps the bill on
+        // finance.
+        await inFinance('Pick how it was paid', 'sale-down-Cash') ||
         await answer('Pick how it was paid', 'sale-method-Cash') ||
         await answer('Pick which card', 'sale-card-Debit') ||
-        await answer(
+        await inFinance(
           'Type the loan number, or tick No number yet',
           'sale-finance-no-ref',
         );
