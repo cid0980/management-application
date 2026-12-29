@@ -46,6 +46,7 @@ import 'package:fm_shop/ui/widgets/checkup_scan.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/service/hand_over_page.dart';
+import 'package:fm_shop/ui/screens/service/hand_over_page.dart' as hand_over show openHandOver;
 import 'package:fm_shop/ui/screens/service/service_detail_screen.dart';
 
 import '../folds.dart';
@@ -1202,7 +1203,7 @@ void main() {
         Builder(
           builder: (c) => Scaffold(
             body: TextButton(
-              onPressed: () async => done = await openHandOver(c, 'a'),
+              onPressed: () async => done = await hand_over.openHandOver(c, 'a'),
               child: const Text('open'),
             ),
           ),
