@@ -60,7 +60,7 @@ a zero.
 **Intake** (`ServiceOrderForm`), four sections:
 
 1. **Device** — brand, model, IMEI (taken off the phone, not the box), lock type
-   (None / PIN / Password / Pattern / Fingerprint / Face Unlock / Other; a
+   (None / PIN / Password / Pattern / Other; a
    pattern is drawn on a 3×3 lock widget), accessories left with the device.
 2. **Issues & Complaints** — one or more complaint types from the shop's shared
    repair vocabulary. The job card and the final bill are both built from these.

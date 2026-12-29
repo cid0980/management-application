@@ -286,6 +286,36 @@ void main() {
     );
   });
 
+  testWidgets('Fingerprint and Face Unlock are not offered; an old repair '
+      'keeps its own (owner, 2026-12-29)', (tester) async {
+    await show(tester, form);
+    await tap(tester, 'intake-works');
+    await tap(tester, 'step-1');
+    expect(k('option-lock-PIN'), findsOneWidget);
+    expect(k('option-lock-Fingerprint'), findsNothing);
+    expect(k('option-lock-Face Unlock'), findsNothing);
+
+    final old = deadJob(
+      condition: '',
+      model: 'A16',
+    ).copyWith(lockType: 'Fingerprint', lockValue: '4821');
+    await show(
+      tester,
+      GreenWhiteForm(
+        key: const Key('old-repair'),
+        calm: true,
+        child: ServiceIntakeForm(existing: old),
+      ),
+      seed: [old],
+    );
+    await tap(tester, 'step-1');
+    expect(
+      tester.widget<ChoiceChip>(k('option-lock-Fingerprint')).selected,
+      isTrue,
+    );
+    expect(k('option-lock-Face Unlock'), findsNothing);
+  });
+
   testWidgets('issues, lock, what was left, the notes, photos last', (
     tester,
   ) async {

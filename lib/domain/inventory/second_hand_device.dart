@@ -25,15 +25,16 @@ import '../sales/payment_methods.dart';
 
 /// How the device was locked when it came in — the same vocabulary the service
 /// intake uses, because it is the same question.
-const List<String> kLockTypes = [
-  'None',
-  'PIN',
-  'Password',
-  'Pattern',
-  'Fingerprint',
-  'Face Unlock',
-  'Other',
-];
+const List<String> kLockTypes = ['None', 'PIN', 'Password', 'Pattern', 'Other'];
+
+/// Lock types nobody picks any more (owner, 2026-12-29): a finger or a face
+/// cannot be written down, and a phone with one always has a code behind it.
+/// A shop's saved list may still hold them, so they are skipped when it is
+/// read. A repair saved with one keeps it and still shows it.
+const Set<String> kRetiredLockTypes = {'Fingerprint', 'Face Unlock'};
+
+bool isRetiredLock(String? type) =>
+    kRetiredLockTypes.any((t) => t.toLowerCase() == type?.trim().toLowerCase());
 
 /// The screen locks the second-hand form asks about (owner, 2026-12-28: "pin,
 /// pattern, password and none"). The repair form keeps the shop's longer

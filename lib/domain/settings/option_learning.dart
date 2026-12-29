@@ -19,6 +19,7 @@
 /// decision tangled into the save path cannot.
 library;
 
+import '../inventory/second_hand_device.dart' show isRetiredLock;
 import '../service/intake_condition.dart' show kLockUnchecked;
 import 'option_set.dart';
 import 'shop_settings.dart';
@@ -137,8 +138,11 @@ TypedValues serviceIntakeValues({
     OptionKind.brands: [brand],
     OptionKind.complaintTypes: complaints,
     OptionKind.accessories: accessories,
-    // "Can't check now" is an answer about one phone, not a kind of lock.
-    OptionKind.lockTypes: [if (lockType != kLockUnchecked) lockType],
+    // "Can't check now" is an answer about one phone, not a kind of lock. An
+    // old repair saved again does not bring back a type that was taken out.
+    OptionKind.lockTypes: [
+      if (lockType != kLockUnchecked && !isRetiredLock(lockType)) lockType,
+    ],
   },
   brand: brand,
   models: [model],

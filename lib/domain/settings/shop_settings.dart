@@ -24,7 +24,7 @@ library;
 
 import '../common/money.dart';
 import '../expenses/expense.dart' show kExpenseKinds;
-import '../inventory/second_hand_device.dart' show kLockTypes;
+import '../inventory/second_hand_device.dart' show isRetiredLock, kLockTypes;
 import '../products/product.dart' show kProductCategories;
 import '../service/complaints.dart' show kAccessories, kComplaintTypes;
 import '../service/order_validation.dart' show kDefaultPreDeliveryChecklist;
@@ -419,6 +419,11 @@ class ShopSettings {
             // ones. Once saved, an empty list stays empty like any other.
             kind == OptionKind.expenseKinds && !map.containsKey(kind.name)
                 ? kExpenseKinds
+                : kind == OptionKind.lockTypes
+                ? [
+                    for (final t in _strings(map[kind.name]))
+                      if (!isRetiredLock(t)) t,
+                  ]
                 : _strings(map[kind.name]),
           ),
       },

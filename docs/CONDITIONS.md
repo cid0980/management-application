@@ -74,6 +74,9 @@ condition changes an old one, change the old one too.
   what is in it, with Edit. Buy phone and Repair have it, and the customer
   box of every form. Left: Sales (Split, down payment) and the ID card details
   on the Customer form.
+- **No Fingerprint or Face Unlock as a lock type** (owner, 29 December): they
+  cannot be written down, so they are only an extra choice. The phone's code is
+  what is asked. (The fingerprint and face checks of a phone stay.)
 - **A phone number and an IMEI count as they are typed** (owner, 29 December):
   0/10 and 0/15 beside the box's name, on every form (`typed_count.dart`).
 - **How it was paid is square tiles, not round buttons**, with nothing picked

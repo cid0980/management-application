@@ -130,6 +130,11 @@ void main() {
       'sticker', () {
     final learned = serviceIntakeValues(lockType: kLockUnchecked);
     expect(learned.values[OptionKind.lockTypes], isEmpty);
+    // Nor does an old repair bring back a lock type that was taken out.
+    expect(
+      serviceIntakeValues(lockType: 'Fingerprint').values[OptionKind.lockTypes],
+      isEmpty,
+    );
     expect(
       repairStickerDetails(
         job(condition: kIntakeDead, lockType: kLockUnchecked),

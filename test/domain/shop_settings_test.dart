@@ -105,6 +105,17 @@ void main() {
       expect(settings.list(OptionKind.brands).values, ['Samsung']);
     });
 
+    test('Fingerprint and Face Unlock in a saved list are not offered', () {
+      final settings = ShopSettings.fromMap(const {
+        'lockTypes': ['None', 'PIN', 'Fingerprint', 'Face Unlock', 'Iris scan'],
+      });
+      expect(settings.list(OptionKind.lockTypes).values, [
+        'None',
+        'PIN',
+        'Iris scan',
+      ]);
+    });
+
     test('a completely empty document is completely empty', () {
       final settings = ShopSettings.fromMap(const {});
       for (final kind in OptionKind.values) {

@@ -2886,7 +2886,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       type != kLockUnchecked;
 
   /// A finger or a face goes home with the customer: what opens the phone
-  /// after a restart is the code behind it.
+  /// after a restart is the code behind it. Only old repairs have one now.
   String _lockCodeName(String type) => type == kLockUnchecked
       ? context.l10n.repCodeIfTold
       : type == 'Fingerprint' || type == 'Face Unlock'

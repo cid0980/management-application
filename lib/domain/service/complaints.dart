@@ -45,15 +45,7 @@ const List<String> kComplaintTypes = [
 /// handed back untested comes straight back. A pattern is drawn on a 3×3
 /// widget rather than typed: `1-2-3-6-9` written down is read back wrong about
 /// as often as not.
-const List<String> kLockTypes = [
-  'None',
-  'PIN',
-  'Password',
-  'Pattern',
-  'Fingerprint',
-  'Face Unlock',
-  'Other',
-];
+const List<String> kLockTypes = ['None', 'PIN', 'Password', 'Pattern', 'Other'];
 
 /// What the customer left with the device. Printed on the job card, because
 /// what came in is the only answer to "where is my charger".

@@ -11,6 +11,7 @@ void main() {
   test('None is the first lock type, and Other the last escape hatch', () {
     expect(kLockTypes.first, 'None');
     expect(kLockTypes.last, 'Other');
+    expect(kLockTypes, ['None', 'PIN', 'Password', 'Pattern', 'Other']);
     expect(kComplaintTypes.last, 'Other');
   });
 
