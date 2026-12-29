@@ -822,7 +822,9 @@ which keep one way per record. New sale's own Paid by row is unchanged.
   then gets its own checks and costs, the same steps as the bill's Repair
   button. Nothing is added without the tap.
 
-Not done yet: 32 (database rules), 30, 31, 49, 50 (printing, being changed elsewhere), 41
+Not done yet: 32, the rest (the role switches of 28 Dec already check a
+finished bill's cancel and more in the database rules; staff can still read
+cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 41
 (waits on the "usual way to pay" decision), and 23, 39 and the two one-hand
 moves (the owner's call).
 
