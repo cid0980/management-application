@@ -396,6 +396,7 @@ class _SalaryCardState extends State<SalaryCard> {
                         // Says what the button does, not the question of
                         // the dialog it opens (A5.6).
                         tooltip: l10n.salRemoveAdvanceOf(rupees(a.amount)),
+                        style: softIconLook(context, danger: true),
                         icon: const Icon(
                           SolarIconsOutline.trashBinMinimalistic,
                         ),
@@ -412,6 +413,7 @@ class _SalaryCardState extends State<SalaryCard> {
                       Expanded(child: Text('${l.label}: ${_signed(l.amount)}')),
                       IconButton(
                         key: Key('salary-line-remove-$i'),
+                        style: softIconLook(context, danger: true),
                         tooltip: l10n.remove,
                         icon: const Icon(
                           SolarIconsOutline.trashBinMinimalistic,

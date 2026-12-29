@@ -1,4 +1,5 @@
 import '../../../data/settings_repository.dart';
+import '../../widgets/page_buttons.dart';
 import 'role_switches_screen.dart' show oldStaffSeeCosts, rolePagePath;
 import '../../../app/nav.dart' show openPage;
 import '../../../domain/shops/permissions.dart';
@@ -212,6 +213,7 @@ class StaffScreen extends StatelessWidget {
                         ),
                         trailing: IconButton(
                           tooltip: context.l10n.withdraw,
+                          style: softIconLook(context, danger: true),
                           icon: const Icon(SolarIconsOutline.closeCircle),
                           onPressed: () async {
                             // Asked first, like every change to who works
@@ -729,6 +731,7 @@ class _MemberCard extends StatelessWidget {
         isThreeLine: member.email.isNotEmpty || pay != null,
         trailing: IconButton(
           key: Key('member-actions-${member.uid}'),
+          style: softIconLook(context),
           tooltip: context.l10n.memberActionsFor(member.label),
           icon: const Icon(SolarIconsOutline.menuDots),
           // A sheet from the bottom, like the rest of the app, not a pop-up

@@ -885,6 +885,7 @@ class _DiscountsSection extends StatelessWidget {
                 onTap: () => _edit(context, e.key),
                 trailing: IconButton(
                   tooltip: l10n.remove,
+                  style: softIconLook(context, danger: true),
                   icon: Icon(
                     SolarIconsOutline.trashBinMinimalistic,
                     size: 20,
@@ -1910,12 +1911,14 @@ class _ListEditorState extends State<_ListEditor> {
                     children: [
                       IconButton(
                         key: Key('rename-${widget.kindKey}-$v'),
+                        style: softIconLook(context),
                         tooltip: l10n.setRename,
                         icon: const Icon(SolarIconsOutline.pen, size: 20),
                         onPressed: () => _rename(context, v),
                       ),
                       IconButton(
                         key: Key('remove-${widget.kindKey}-$v'),
+                        style: softIconLook(context, danger: true),
                         tooltip: l10n.remove,
                         icon: Icon(
                           SolarIconsOutline.trashBinMinimalistic,
@@ -2299,6 +2302,7 @@ class _ChecklistSection extends StatelessWidget {
                     children: [
                       IconButton(
                         key: Key('checklist-up-${values[i]}'),
+                        style: softIconLook(context),
                         constraints: small,
                         icon: const Icon(SolarIconsOutline.arrowUp, size: 20),
                         tooltip: context.l10n.moveUp,
@@ -2308,6 +2312,7 @@ class _ChecklistSection extends StatelessWidget {
                       ),
                       IconButton(
                         key: Key('checklist-down-${values[i]}'),
+                        style: softIconLook(context),
                         constraints: small,
                         icon: const Icon(SolarIconsOutline.arrowDown, size: 20),
                         tooltip: context.l10n.moveDown,
@@ -2317,6 +2322,7 @@ class _ChecklistSection extends StatelessWidget {
                       ),
                       IconButton(
                         key: Key('checklist-remove-${values[i]}'),
+                        style: softIconLook(context, danger: true),
                         constraints: small,
                         icon: const Icon(
                           SolarIconsOutline.closeCircle,

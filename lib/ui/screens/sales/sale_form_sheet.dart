@@ -1,5 +1,6 @@
 import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
+import '../../widgets/page_buttons.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/shop_picture.dart';
 import '../../widgets/margins.dart';
@@ -4271,7 +4272,7 @@ class _LineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cut = item.gross - item.total;
     const small = TextStyle(fontSize: 13, color: AppTheme.textSecondary);
-    const mark = BoxConstraints.tightFor(width: 42, height: 40);
+    const mark = BoxConstraints.tightFor(width: 40, height: 40);
     return InkWell(
       onTap: onEdit,
       child: Padding(
@@ -4329,6 +4330,7 @@ class _LineTile extends StatelessWidget {
                 IconButton(
                   tooltip: context.l10n.changePrice,
                   constraints: mark,
+                  style: softIconLook(context),
                   padding: EdgeInsets.zero,
                   icon: const Icon(SolarIconsOutline.pen, size: 20),
                   onPressed: onEdit,
@@ -4336,6 +4338,7 @@ class _LineTile extends StatelessWidget {
                 IconButton(
                   tooltip: context.l10n.removeLine,
                   constraints: mark,
+                  style: softIconLook(context, danger: true),
                   padding: EdgeInsets.zero,
                   icon: const Icon(
                     SolarIconsOutline.trashBinMinimalistic,
@@ -4433,8 +4436,19 @@ class _DiscountLine extends StatelessWidget {
                   IconButton(
                     key: removeKey,
                     tooltip: context.l10n.discountRemove,
+                    style: softIconLook(context, danger: true),
                     icon: const Icon(SolarIconsOutline.closeCircle, size: 20),
                     onPressed: onRemove,
+                  )
+                else
+                  // It opens the discounts: an arrow says so.
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Icon(
+                      SolarIconsOutline.altArrowRight,
+                      size: 18,
+                      color: look.accentInk,
+                    ),
                   ),
               ],
             ),

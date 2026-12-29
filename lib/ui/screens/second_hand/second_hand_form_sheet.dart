@@ -4492,6 +4492,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
           IconButton(
             key: Key('extra-id-remove-$i'),
+            style: softIconLook(context, danger: true),
             tooltip: context.l10n.remove,
             color: context.shopColors.stop,
             icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 20),
@@ -5078,6 +5079,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         IconButton(
           tooltip: context.l10n.remove,
+          style: softIconLook(context, danger: true),
           color: context.shopColors.stop,
           icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 20),
           onPressed: () => _removeCost(from, cost, name),

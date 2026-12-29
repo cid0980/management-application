@@ -6,6 +6,7 @@ import '../../domain/common/initials.dart';
 import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
+import 'page_buttons.dart';
 
 /// WHO IT IS, ONCE PICKED: the customer of a repair or a bill, and the seller
 /// of a phone. One card for all of them (owner, 2026-12-29): the first
@@ -173,8 +174,9 @@ class PersonMoreRow extends StatelessWidget {
   }
 }
 
-/// A mark at the end of a [PersonCard], with no line round it, like the marks
-/// on an item (owner, 2026-12-23).
+/// A mark at the end of a [PersonCard], with no line round it (owner,
+/// 2026-12-23), on a soft round ground so it reads as a button (owner,
+/// 2026-12-30), like the marks on an item.
 class PersonAction extends StatelessWidget {
   const PersonAction({
     super.key,
@@ -190,7 +192,8 @@ class PersonAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
-    constraints: const BoxConstraints.tightFor(width: 42, height: 44),
+    style: softIconLook(context),
+    constraints: const BoxConstraints.tightFor(width: 40, height: 40),
     padding: EdgeInsets.zero,
     icon: Icon(icon, size: 20),
     onPressed: onPressed,

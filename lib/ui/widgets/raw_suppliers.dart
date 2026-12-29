@@ -113,6 +113,7 @@ class RawSuppliers extends StatelessWidget {
                         ),
                         IconButton(
                           key: Key('raw-supplier-remove-$i'),
+                          style: softIconLook(context, danger: true),
                           tooltip: l10n.remove,
                           icon: const Icon(Icons.close, size: 18),
                           onPressed: () => _set([

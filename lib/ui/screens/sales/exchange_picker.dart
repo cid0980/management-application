@@ -7,6 +7,7 @@ import '../../../domain/sales/exchange.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/form_look.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/page_buttons.dart';
 
 /// The customer's phones the shop has not paid for yet: one of them is given
 /// on this bill, or another one is added. `phone` null: add another.
@@ -94,6 +95,7 @@ class ExchangeLine extends StatelessWidget {
             IconButton(
               key: const Key('sale-exchange-remove'),
               tooltip: context.l10n.exchangeRemove,
+              style: softIconLook(context, danger: true),
               icon: const Icon(SolarIconsOutline.closeCircle, size: 20),
               onPressed: onRemove,
             ),

@@ -173,6 +173,21 @@ class BoxAction extends StatelessWidget {
   }
 }
 
+/// AN ICON THAT ACTS ON A ROW (edit, take off, move, message), on a soft round
+/// ground so it reads as a button (owner, 2026-12-30: "some buttons don't
+/// have a padded container"). `danger` is pale red, for taking something off.
+/// Give it to an [IconButton] as its style. Not for a page's own X or back
+/// arrow, nor for an icon inside a text box.
+ButtonStyle softIconLook(BuildContext context, {bool danger = false}) {
+  final look = context.look;
+  final red = Theme.of(context).colorScheme.error;
+  return IconButton.styleFrom(
+    foregroundColor: danger ? red : look.accentInk,
+    backgroundColor: danger ? red.withValues(alpha: 0.08) : look.soft,
+    shape: const CircleBorder(),
+  );
+}
+
 /// A box with its own small action at its right end, just under it, and
 /// clear space before whatever comes next (rule 3).
 class UnderBox extends StatelessWidget {

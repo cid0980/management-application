@@ -1,6 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 
 import 'missing_cost.dart';
+import '../../widgets/page_buttons.dart';
 import '../../widgets/barcode_scan.dart';
 import '../../widgets/rise_in.dart';
 import '../../../data/settings_repository.dart';
@@ -148,7 +149,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
             child: repo.loading && all.isEmpty
                 ? LoadingWords(first: context.l10n.loadingProducts)
                 : ListView.separated(
-                    padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 96)),
+                    padding: PlusRoom.under(
+                      context,
+                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    ),
                     // The tabs and the black box scroll away with the list,
                     // so a small phone keeps its room for the products.
                     itemCount: 1 + (rows.isEmpty ? 1 : rows.length),
@@ -305,6 +309,7 @@ class _SupplierMessages extends StatelessWidget {
                       // No supplier: the list goes to any chat to pick.
                       ? IconButton(
                           key: const Key('send-order-list'),
+                          style: softIconLook(context),
                           tooltip: l10n.sendOrderList,
                           icon: const Icon(SolarIconsOutline.plain),
                           onPressed: () => openContactLink(
@@ -319,6 +324,7 @@ class _SupplierMessages extends StatelessWidget {
                         )
                       : IconButton(
                           key: Key('message-${o.supplier}'),
+                          style: softIconLook(context),
                           tooltip: l10n.messageSupplierName(o.supplier),
                           icon: const Icon(SolarIconsOutline.chatRoundDots),
                           onPressed: () => messageSupplier(
