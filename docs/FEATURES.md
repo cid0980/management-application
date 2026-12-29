@@ -701,7 +701,8 @@ These follow the boards the owner picked on 17 December.
   white; only the amount is green, or red for a loss.
 - **Repair, lock types:** only PIN, Pattern and Password. Tap the picked one
   again to take it off; nothing picked is no lock. A dead phone also has
-  "Can't check now". An old repair with another lock still shows it.
+  "Can't check now". An old repair with another lock still shows it. The Lock
+  types list is gone from Settings, as no form used it.
 - **Repair, left with the device:** one line says what was left. Tap it and a
   small form has the shop's list in one row that slides sideways, what is picked
   first, with a find box once it is long and "+ New". Pick as many as needed, then Done.

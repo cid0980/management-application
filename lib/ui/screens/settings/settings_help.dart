@@ -36,7 +36,6 @@ import 'settings_screen.dart' show SettingsPage;
     SettingsPage.categories => list(l10n.hintCategories),
     SettingsPage.suppliers => list(l10n.hintSuppliers),
     SettingsPage.problems => list(l10n.hintComplaintTypes),
-    SettingsPage.locks => list(l10n.hintLockTypes),
     SettingsPage.expenses => list(l10n.hintExpenseKinds),
     SettingsPage.outsideLabour => list(l10n.hintOutsideLabour),
     SettingsPage.checklist => (

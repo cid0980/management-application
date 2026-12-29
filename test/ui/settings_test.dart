@@ -362,6 +362,8 @@ void main() {
       }
       expect(find.text('Brands & models'), findsOneWidget);
       expect(find.text('RAM & storage'), findsOneWidget);
+      // No form reads a list of lock types any more (owner, 2026-12-29).
+      expect(find.text('Lock types'), findsNothing);
     });
 
     testWidgets('RAM and storage are one page, each list named', (

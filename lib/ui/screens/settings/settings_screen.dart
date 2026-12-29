@@ -343,12 +343,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: '${count(OptionKind.complaintTypes)}',
           ),
           item(
-            SettingsPage.locks,
-            SolarIconsOutline.lock,
-            optionKindLabel(context, OptionKind.lockTypes),
-            value: '${count(OptionKind.lockTypes)}',
-          ),
-          item(
             SettingsPage.checklist,
             SolarIconsOutline.checklist,
             l10n.preDeliveryChecklist,
@@ -536,7 +530,6 @@ enum SettingsPage {
   categories,
   suppliers,
   problems,
-  locks,
   checklist,
   warranty,
   printer,
@@ -553,14 +546,14 @@ enum SettingsPage {
   web,
   ratingAnswers;
 
-  /// The page for a simple list, or null for lists with their own page.
+  /// The page for a simple list, or null for lists with their own page. Lock
+  /// types have none: every form offers a fixed few (owner, 2026-12-29).
   static SettingsPage? forKind(OptionKind kind) => switch (kind) {
     OptionKind.colours => colours,
     OptionKind.accessories => accessories,
     OptionKind.categories => categories,
     OptionKind.suppliers => suppliers,
     OptionKind.complaintTypes => problems,
-    OptionKind.lockTypes => locks,
     OptionKind.expenseKinds => expenses,
     OptionKind.outsideLabour => outsideLabour,
     _ => null,
@@ -572,7 +565,6 @@ enum SettingsPage {
     categories => OptionKind.categories,
     suppliers => OptionKind.suppliers,
     problems => OptionKind.complaintTypes,
-    locks => OptionKind.lockTypes,
     expenses => OptionKind.expenseKinds,
     outsideLabour => OptionKind.outsideLabour,
     _ => null,
