@@ -111,6 +111,8 @@ void main() {
     await tester.ensureVisible(save);
     await tester.pumpAndSettle();
     await tester.tap(save);
+    // Saved: the small form closes and the keyboard goes with it.
+    tester.view.viewInsets = FakeViewPadding.zero;
     await tester.pumpAndSettle();
 
     final asens = lastCustomers.customers.where((c) => c.name == 'Asen');
@@ -166,6 +168,8 @@ void main() {
     await tester.ensureVisible(save);
     await tester.pumpAndSettle();
     await tester.tap(save);
+    // Saved: the small form closes and the keyboard goes with it.
+    tester.view.viewInsets = FakeViewPadding.zero;
     await tester.pumpAndSettle();
 
     final asens = h.customers.customers.where((c) => c.name == 'Asen');

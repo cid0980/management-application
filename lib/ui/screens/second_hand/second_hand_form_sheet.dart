@@ -5737,7 +5737,10 @@ class _NewCustomerSheetState extends State<_NewCustomerSheet> {
         actions: [
           TextButton(
             key: const Key('small-form-cancel'),
-            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            // Not while saving; it is not drawn grey (busy_button_test).
+            onPressed: () {
+              if (!_saving) Navigator.of(context).pop();
+            },
             child: Text(context.l10n.cancel),
           ),
           BusyButton(
@@ -6198,12 +6201,18 @@ class _CheckLine extends StatelessWidget {
                     Icon(icon, size: 16, color: colour),
                     const SizedBox(width: 4),
                   ],
-                  Text(
-                    says,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: colour,
+                  // Long in Tamil: it goes on a second line, and the name
+                  // keeps its room on a narrow phone.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 120),
+                    child: Text(
+                      says,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: colour,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -7206,7 +7215,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
     final empty = Align(
       alignment: small ? Alignment.topCenter : Alignment.center,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(6, small ? 18 : 0, 6, 0),
+        padding: EdgeInsets.fromLTRB(6, small ? 12 : 0, 6, 0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

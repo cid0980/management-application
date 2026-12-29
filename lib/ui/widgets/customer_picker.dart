@@ -648,7 +648,10 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
         actions: [
           TextButton(
             key: Key('$k-new-cancel'),
-            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            // Not while saving; it is not drawn grey (busy_button_test).
+            onPressed: () {
+              if (!_saving) Navigator.of(context).pop();
+            },
             child: Text(l10n.cancel),
           ),
           BusyButton(
