@@ -99,10 +99,10 @@ owner already asked for the fix.
 - **Fixed:** 29 December 2026: the tour taps Done. The same test on GitHub
   checks it (not run on the Mac)
 
-### R-141 to R-147: found while fixing the flow review, 28 December 2026 (not fixed)
+### R-141 to R-147: found while fixing the flow review, 28 December 2026
 - **Found:** 28 Dec 2026, reading the code while fixing the 50 flow review problems. Nothing tried on a phone.
-- **R-141, Suppliers list:** it totals only supplier bills. Phones owed to a supplier now show on that supplier's page, but not in the list's totals. Not checked: whether a supplier who only ever sold the shop phones shows on the list at all. Harm: confusing.
-- **R-142, bill scan and old repair stickers:** the bill's scan finds a repair sticker only when this phone keeps that sticker (the newest ones). An older one says "Nothing in the shop has the code"; the Repair button's own scan asks the server and finds it. Harm: blocks work (use the Repair button).
+- **R-141, Suppliers list:** it totalled only supplier bills, so a phone still to be paid for was on the supplier's page but not in the list, and a supplier who only ever sold the shop phones was not listed. **Fixed 30 December 2026:** the list adds the phones as the supplier's page does, says how much of it is for phones, and lists those suppliers. Home and Reports are unchanged (phones are under Owed to sellers there, so nothing counts twice). Tested in `test/ui/suppliers_test.dart`.
+- **R-142, bill scan and old repair stickers:** the bill's scan found a repair sticker only when this phone kept that sticker (the newest ones); an older one said "Nothing in the shop has the code". **Fixed 30 December 2026:** the camera says "Looking it up" and asks the server, as the Repair button's own scan does. With no internet the job number and IMEI still work. Tested in `test/ui/sales_test.dart`.
 - **R-143, Due Payments Collect for staff:** each person's card showed Collect to staff who may not collect, and refused only after the tap. **Fixed 30 December 2026:** the button shows only to people with the Collect switch. Tested in `test/ui/sales_test.dart`.
 - **R-144, split with no internet:** a split that clears a balance with no internet keeps the first part (on the phone) and refuses the second with the usual "needs internet" message. Same rule as one payment. Harm: confusing.
 - **R-145, Outside labour Pay all:** still asks the way in its own pick list and pays every job in full; it has no Split. Harm: looks only.

@@ -112,7 +112,7 @@ class EnquiryDetailScreen extends StatelessWidget {
                     else if (enquiry.followUpAt != null)
                       StatusPill(
                         context.l10n.ringBackNamed(
-                          formatDayTime(enquiry.followUpAt!),
+                          formatDayAndTimeIfSet(enquiry.followUpAt!),
                         ),
                         color: GreenWhite.greenInk,
                         soft: GreenWhite.soft,
@@ -239,7 +239,7 @@ class EnquiryDetailScreen extends StatelessWidget {
             title: context.l10n.followUp,
             summary: enquiry.followUpAt == null
                 ? context.l10n.notSet
-                : formatDayTime(enquiry.followUpAt!),
+                : formatDayAndTimeIfSet(enquiry.followUpAt!),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -247,7 +247,7 @@ class EnquiryDetailScreen extends StatelessWidget {
                   context.l10n.askedOn: _formatDate(enquiry.askedAt),
                   context.l10n.ringBack: enquiry.followUpAt == null
                       ? context.l10n.notSet
-                      : formatDayTime(enquiry.followUpAt!),
+                      : formatDayAndTimeIfSet(enquiry.followUpAt!),
                   if (enquiry.closedAt != null)
                     context.l10n.dealtWith: _formatDate(enquiry.closedAt),
                   if (enquiry.outcomeRef.isNotEmpty)

@@ -2533,7 +2533,7 @@ abstract class AppLocalizations {
   /// Snack bar after cancelling a completed bill
   ///
   /// In en, this message translates to:
-  /// **'Cancelled — the handsets are back on the shelf'**
+  /// **'Cancelled. The phones and products are back on the shelf'**
   String get cancelledHandsetsBack;
 
   /// Snack bar
@@ -2563,7 +2563,7 @@ abstract class AppLocalizations {
   /// In the cancel dialog for a completed bill
   ///
   /// In en, this message translates to:
-  /// **'Any handsets on this bill go back on the shelf. The bill itself is kept, marked cancelled.'**
+  /// **'The phones and products on this bill go back on the shelf. The bill itself is kept, marked cancelled.'**
   String get handsetsGoBack;
 
   /// In the cancel dialog for a draft
@@ -19071,12 +19071,6 @@ abstract class AppLocalizations {
   /// **'Card charge ({card} {pct}%)'**
   String cardChargeLine(String card, String pct);
 
-  /// Card charge (owner, 2026-12-22)
-  ///
-  /// In en, this message translates to:
-  /// **'To pay'**
-  String get toPayWithCard;
-
   /// What the card machine must take, charge included
   ///
   /// In en, this message translates to:
@@ -23179,6 +23173,41 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Number saved'**
   String get callNumberSaved;
+
+  /// No description provided for @scanLookingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking it up…'**
+  String get scanLookingUp;
+
+  /// No description provided for @payMoreThanBill.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than the bill. Is the amount right?'**
+  String payMoreThanBill(String amount);
+
+  /// No description provided for @thankYouSaleOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for shopping at {shop}! Bill {invoice}: {amount}. Still to pay: {owed}. We are happy to help any time.'**
+  String thankYouSaleOwed(
+    String shop,
+    String invoice,
+    String amount,
+    String owed,
+  );
+
+  /// No description provided for @goToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home'**
+  String get goToHome;
+
+  /// No description provided for @partUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo. Take it off from More > Take a part off.'**
+  String get partUndoFailed;
 }
 
 class _AppLocalizationsDelegate

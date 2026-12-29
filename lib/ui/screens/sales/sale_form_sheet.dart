@@ -69,6 +69,7 @@ import '../service/repair_for_bill_page.dart' show openRepairForBill;
 import '../../../domain/sales/exchange.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
@@ -191,6 +192,25 @@ Future<Sale?> openSaleSheet(
   return done is Sale ? done : null;
 }
 
+/// The WhatsApp thank-you for a bill, with what is still owed on it (18 Dec
+/// list, 23). A finance company's share is not the customer's to pay.
+String thankYouSaleText(
+  AppLocalizations l10n, {
+  required String shop,
+  required Sale sale,
+}) {
+  // What the customer paid: the card charge is part of it.
+  final amount = rupees(sale.total + sale.cardCharge);
+  return !sale.isFinanced && sale.stillOwed > 0
+      ? l10n.thankYouSaleOwed(
+          shop,
+          sale.invoiceNumber,
+          amount,
+          rupees(sale.stillOwed),
+        )
+      : l10n.thankYouSale(shop, sale.invoiceNumber, amount);
+}
+
 /// "BILL DONE": WHAT THE COUNTER DOES NEXT
 ///
 /// Print the bill, send its PDF, say thank you on WhatsApp (when there is a
@@ -212,12 +232,7 @@ Future<void> showBillDoneSheet(
   }
   final thanks = whatsAppUri(
     sale.customerPhone,
-    l10n.thankYouSale(
-      shop,
-      sale.invoiceNumber,
-      // What the customer paid: the card charge is part of it.
-      rupees(sale.total + sale.cardCharge),
-    ),
+    thankYouSaleText(l10n, shop: shop, sale: sale),
   );
   final router = GoRouter.maybeOf(context);
   final next = await showInputSheet<String>(
@@ -612,7 +627,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   ServiceOrder? _scannedRepair;
 
   /// One code from the camera: onto the bill, or why not.
-  ScanStep _takeScan(String code) {
+  FutureOr<ScanStep> _takeScan(String code) {
     final l10n = context.l10n;
     final found = findForBill(
       code,
@@ -688,18 +703,51 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         // Not a phone or a product: perhaps a repair, by the same lookup
         // as the Repair button's scan (flow review #27).
         final repo = _repairsOrNull();
-        if (repo != null) {
-          final r = _repairForCode(repo, code, labelId: _repairLabelOf(code));
-          if (r.why case final why?) return ScanStep(why, problem: true);
-          if (r.job case final job?) {
-            _scannedRepair = job;
-            return ScanStep(
-              l10n.saleScanRepairFound(job.orderNumber),
-              closes: true,
-            );
-          }
+        if (repo == null) {
+          return ScanStep(l10n.saleScanNothing(code), problem: true);
         }
-        return ScanStep(l10n.saleScanNothing(code), problem: true);
+        ScanStep? repair(String? labelId) {
+          final r = _repairForCode(repo, code, labelId: labelId);
+          if (r.why case final why?) return ScanStep(why, problem: true);
+          final job = r.job;
+          if (job == null) return null;
+          _scannedRepair = job;
+          return ScanStep(
+            l10n.saleScanRepairFound(job.orderNumber),
+            closes: true,
+          );
+        }
+
+        final here = repair(_repairLabelOf(code));
+        if (here != null) return here;
+        // Perhaps an older sticker, which this phone no longer keeps: the
+        // server knows them all (R-142).
+        return _askRepairLabel(code).then(
+          (id) =>
+              (id == null || !mounted ? null : repair(id)) ??
+              ScanStep(l10n.saleScanNothing(code), problem: true),
+        );
+    }
+  }
+
+  /// [_repairLabelOf], asking the server for a sticker this phone does not
+  /// keep. Null when it is not a repair's, or the server cannot be reached.
+  Future<String?> _askRepairLabel(String code) async {
+    final here = _repairLabelOf(code);
+    if (here != null) return here;
+    final number = int.tryParse(code.trim());
+    final labels = _readOr<LabelRepository, LabelRepository?>((r) => r, null);
+    if (number == null || labels == null) return null;
+    try {
+      final entry = await labels
+          .fetch(number)
+          .timeout(const Duration(seconds: 6));
+      return entry != null && entry.kind == LabelTargetKind.service
+          ? entry.recordId
+          : null;
+    } catch (_) {
+      // Not reachable: the job number and IMEI still answer.
+      return null;
     }
   }
 
@@ -1436,6 +1484,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// The card charge on this bill: on the card money kept, after any change.
   num get _cardCharge =>
       _byCard ? cardChargeFor(_payment.paidBy['Card'] ?? 0, _cardPct) : 0;
+
+  /// More typed than the bill, and not in cash.
+  bool get _overByCardOrUpi =>
+      _methodPicked &&
+      (_method == 'UPI' || _method == 'Card') &&
+      _payment.change > 0;
 
   /// What the typed boxes come to: paid, by method, and any change.
   BillPayment get _payment => settleBill(
@@ -2594,9 +2648,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   helperText:
                       sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
                       ? context.l10n.staysOwed(rupees(sale.balanceDue))
+                      // Over by cash is change; by UPI or card it is most
+                      // likely a wrong key (18 Dec list, 10).
+                      : _overByCardOrUpi
+                      ? context.l10n.payMoreThanBill(rupees(_payment.change))
                       : null,
+                  helperMaxLines: 2,
                   helperStyle:
-                      sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
+                      _overByCardOrUpi ||
+                          sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
                       ? const TextStyle(
                           color: Color(0xFFB45309),
                           fontWeight: FontWeight.w600,
@@ -3529,21 +3589,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     // A repair's sticker carries its label number: the registry says which
     // job it is on.
-    String? labelId;
-    final number = int.tryParse(code.trim());
-    final labels = _readOr<LabelRepository, LabelRepository?>((r) => r, null);
-    if (number != null && labels != null) {
-      try {
-        final entry =
-            labels.byNumber(number) ??
-            await labels.fetch(number).timeout(const Duration(seconds: 6));
-        if (entry != null && entry.kind == LabelTargetKind.service) {
-          labelId = entry.recordId;
-        }
-      } catch (_) {
-        // Not reachable: the job number and IMEI still answer.
-      }
-    }
+    final labelId = await _askRepairLabel(code);
     if (!mounted) return null;
     final found = _repairForCode(repo, code, labelId: labelId);
     if (found.job case final job?) return job;

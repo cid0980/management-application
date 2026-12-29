@@ -1394,7 +1394,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get cancelledHandsetsBack => 'रद्द — मोबाइल वापस शेल्फ़ पर';
+  String get cancelledHandsetsBack => 'रद्द। मोबाइल और सामान वापस शेल्फ़ पर';
 
   @override
   String get draftCancelled => 'ड्राफ़्ट रद्द';
@@ -1412,7 +1412,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get handsetsGoBack =>
-      'इस बिल के मोबाइल वापस शेल्फ़ पर जाएँगे। बिल रद्द चिह्नित करके रखा जाएगा।';
+      'इस बिल के मोबाइल और सामान वापस शेल्फ़ पर जाएँगे। बिल रद्द चिह्नित करके रखा जाएगा।';
 
   @override
   String get nothingToPutBack =>
@@ -11075,9 +11075,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get toPayWithCard => 'देना है';
-
-  @override
   String get onCardMachine => 'कार्ड मशीन पर';
 
   @override
@@ -13613,4 +13610,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get callNumberSaved => 'नंबर सेव हो गया';
+
+  @override
+  String get scanLookingUp => 'खोज रहे हैं…';
+
+  @override
+  String payMoreThanBill(String amount) {
+    return 'बिल से $amount ज़्यादा। क्या रकम सही है?';
+  }
+
+  @override
+  String thankYouSaleOwed(
+    String shop,
+    String invoice,
+    String amount,
+    String owed,
+  ) {
+    return '$shop पर खरीदारी के लिए धन्यवाद! बिल $invoice: $amount। अभी बाकी: $owed। हम हमेशा मदद के लिए तैयार हैं।';
+  }
+
+  @override
+  String get goToHome => 'होम पर जाएँ';
+
+  @override
+  String get partUndoFailed => 'वापस नहीं हो सका। और > पुर्ज़ा हटाएँ से हटाएँ।';
 }

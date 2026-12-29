@@ -1471,7 +1471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelledHandsetsBack =>
-      'Cancelled — the handsets are back on the shelf';
+      'Cancelled. The phones and products are back on the shelf';
 
   @override
   String get draftCancelled => 'Draft cancelled';
@@ -1489,7 +1489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handsetsGoBack =>
-      'Any handsets on this bill go back on the shelf. The bill itself is kept, marked cancelled.';
+      'The phones and products on this bill go back on the shelf. The bill itself is kept, marked cancelled.';
 
   @override
   String get nothingToPutBack =>
@@ -11307,9 +11307,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get toPayWithCard => 'To pay';
-
-  @override
   String get onCardMachine => 'On the card machine';
 
   @override
@@ -13873,4 +13870,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callNumberSaved => 'Number saved';
+
+  @override
+  String get scanLookingUp => 'Looking it up…';
+
+  @override
+  String payMoreThanBill(String amount) {
+    return '$amount more than the bill. Is the amount right?';
+  }
+
+  @override
+  String thankYouSaleOwed(
+    String shop,
+    String invoice,
+    String amount,
+    String owed,
+  ) {
+    return 'Thank you for shopping at $shop! Bill $invoice: $amount. Still to pay: $owed. We are happy to help any time.';
+  }
+
+  @override
+  String get goToHome => 'Go to Home';
+
+  @override
+  String get partUndoFailed =>
+      'Could not undo. Take it off from More > Take a part off.';
 }

@@ -1104,9 +1104,55 @@ class _Actions extends StatelessWidget {
       );
       return;
     }
+    // One tap took it off the shelf, so one tap puts it back (18 Dec list,
+    // 33). The part just added is the last of its kind on the job.
+    final part = repo
+        .byId(order.id)
+        ?.partsUsed
+        .where((p) => p.productId == picked.id)
+        .lastOrNull;
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.partUsedSaved(picked.title))),
+      SnackBar(
+        persist: false,
+        content: Text(l10n.partUsedSaved(picked.title)),
+        action: part == null
+            ? null
+            : SnackBarAction(
+                label: l10n.taskUndo,
+                onPressed: () async {
+                  try {
+                    await _partBack(repo, products, part);
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.partRemovedSaved(part.name))),
+                    );
+                  } catch (_) {
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.partUndoFailed)),
+                    );
+                  }
+                },
+              ),
+      ),
     );
+  }
+
+  /// [part] off the job and back on the shelf.
+  Future<void> _partBack(
+    ServiceRepository repo,
+    ProductRepository? products,
+    PartUse part,
+  ) async {
+    // The part itself, not its place: the list may have changed on another
+    // phone since this page drew it (R-110).
+    await repo.removePart(order.id, part);
+    if (products != null && part.productId.isNotEmpty) {
+      await products.returnStock(
+        part.productId,
+        quantity: part.quantity,
+        reason: 'Taken off ${order.orderNumber}',
+        reference: order.id,
+      );
+    }
   }
 
   /// A part fitted by mistake comes off the job and goes back on the shelf
@@ -1142,18 +1188,8 @@ class _Actions extends StatelessWidget {
       yesKey: const Key('remove-part-confirm'),
     );
     if (!sure || !context.mounted) return;
-    // The part itself, not its place: the list may have changed on another
-    // phone since this page drew it (R-110).
-    if (!await guardRun(context, () => repo.removePart(order.id, part))) {
+    if (!await guardRun(context, () => _partBack(repo, products, part))) {
       return;
-    }
-    if (products != null && part.productId.isNotEmpty) {
-      await products.returnStock(
-        part.productId,
-        quantity: part.quantity,
-        reason: 'Taken off ${order.orderNumber}',
-        reference: order.id,
-      );
     }
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.partRemovedSaved(part.name))),

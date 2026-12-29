@@ -102,6 +102,11 @@ String formatDayTime(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/'
     '${d.month.toString().padLeft(2, '0')}/${d.year}, ${formatTime12(d)}';
 
+/// [formatDayTime], or only the day when no time was picked: midnight is what
+/// a day without a time is stored as.
+String formatDayAndTimeIfSet(DateTime d) =>
+    d.hour == 0 && d.minute == 0 ? formatDay(d) : formatDayTime(d);
+
 /// "25/11/2026".
 String formatDay(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/'

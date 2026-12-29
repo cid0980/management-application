@@ -655,5 +655,31 @@ void main() {
     expect(find.byKey(const Key('owed-pay-from-them')), findsOneWidget);
     expect(find.byKey(const Key('owed-phone-someone-else')), findsNothing);
     expect(find.byKey(const Key('supplier-phones-part')), findsOneWidget);
+
+    // The Suppliers list says the same (R-141): both what is owed on the
+    // bill and on the phone, and the one who only ever sold a phone.
+    await t.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SupplierRepository>.value(value: store),
+          ChangeNotifierProvider<SecondHandRepository>.value(value: phones),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const SuppliersScreen(),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final total = find.byKey(const Key('suppliers-total'));
+    Finder within(Finder box, String words) =>
+        find.descendant(of: box, matching: find.text(words));
+    expect(within(total, '₹10,000'), findsOneWidget);
+    expect(within(total, 'You owe suppliers · 2 to pay'), findsOneWidget);
+    expect(within(total, '₹9,000 of it is for phones'), findsOneWidget);
+    final kumar = find.byKey(const Key('supplier-Kumar Traders'));
+    expect(within(kumar, '₹5,000'), findsOneWidget);
+    expect(within(kumar, '₹4,000 of it is for phones'), findsOneWidget);
+    expect(find.byKey(const Key('supplier-Other Traders')), findsOneWidget);
   });
 }

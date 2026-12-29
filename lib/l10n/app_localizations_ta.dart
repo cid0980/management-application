@@ -1435,7 +1435,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get cancelledHandsetsBack =>
-      'ரத்து செய்யப்பட்டது — மொபைல்கள் மீண்டும் இருப்பில்';
+      'ரத்து செய்யப்பட்டது. மொபைல்களும் பொருட்களும் மீண்டும் இருப்பில்';
 
   @override
   String get draftCancelled => 'வரைவு ரத்து செய்யப்பட்டது';
@@ -1453,7 +1453,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get handsetsGoBack =>
-      'இந்தப் பில்லில் உள்ள மொபைல்கள் மீண்டும் இருப்புக்குச் செல்லும். பில் ரத்து எனக் குறிக்கப்பட்டு வைக்கப்படும்.';
+      'இந்தப் பில்லில் உள்ள மொபைல்களும் பொருட்களும் மீண்டும் இருப்புக்குச் செல்லும். பில் ரத்து எனக் குறிக்கப்பட்டு வைக்கப்படும்.';
 
   @override
   String get nothingToPutBack =>
@@ -11249,9 +11249,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get toPayWithCard => 'செலுத்த வேண்டியது';
-
-  @override
   String get onCardMachine => 'கார்டு மெஷினில்';
 
   @override
@@ -13836,4 +13833,29 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get callNumberSaved => 'எண் சேமிக்கப்பட்டது';
+
+  @override
+  String get scanLookingUp => 'தேடுகிறது…';
+
+  @override
+  String payMoreThanBill(String amount) {
+    return 'பில்லை விட $amount அதிகம். தொகை சரியா?';
+  }
+
+  @override
+  String thankYouSaleOwed(
+    String shop,
+    String invoice,
+    String amount,
+    String owed,
+  ) {
+    return '$shop-இல் வாங்கியதற்கு நன்றி! பில் $invoice: $amount. இன்னும் செலுத்த வேண்டியது: $owed. எப்போதும் உதவத் தயார்.';
+  }
+
+  @override
+  String get goToHome => 'முகப்புக்குச் செல்';
+
+  @override
+  String get partUndoFailed =>
+      'திரும்பப் பெற முடியவில்லை. மேலும் > பாகத்தை நீக்கு மூலம் எடுக்கவும்.';
 }

@@ -7,6 +7,7 @@ import '../../widgets/field_help.dart';
 import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/product_repository.dart';
+import '../../../data/second_hand_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../data/supplier_repository.dart';
 import '../../../domain/common/dates.dart';
@@ -70,12 +71,26 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     }
     // Every supplier with a purchase, then the ones on the shop's list with
     // none yet (added with the form, or from a product).
-    final balances = withListedSuppliers(
+    final listed = withListedSuppliers(
       supplierBalances(repo.purchases),
       settings?.settings.list(OptionKind.suppliers).values ?? const [],
     );
-    final owed = totalOwedToSuppliers(repo.purchases);
-    final owing = balances.where((b) => b.due > 0).length;
+    // Phones still to pay for count here as they do on the supplier's own
+    // page (R-141).
+    List<SupplierBalance> balances;
+    try {
+      balances = withPhonesOwed(listed, [
+        for (final d in context.watch<SecondHandRepository>().devices)
+          (d.supplier, d.owedToSeller),
+      ]);
+    } on ProviderNotFoundException {
+      balances = listed;
+    }
+    final phonesOwed = roundMoney(
+      balances.fold<num>(0, (t, b) => t + b.phonesDue),
+    );
+    final owed = roundMoney(totalOwedToSuppliers(repo.purchases) + phonesOwed);
+    final owing = balances.where((b) => b.allDue > 0).length;
     // The search box finds a supplier by name, or by a bill number, product
     // or note on one of their purchases. The total above stays everyone's.
     final shown = balances
@@ -119,13 +134,18 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                               ? TotalPart(
                                   l10n.suppliersOweLabel(owing),
                                   value: rupees(owed),
+                                  note: phonesOwed > 0
+                                      ? l10n.supplierPhonesPart(
+                                          rupees(phonesOwed),
+                                        )
+                                      : '',
                                 )
                               : TotalPart(l10n.suppliersNothingOwed),
                         ],
                       ),
                       // Nothing bought yet (suppliers on the list may still
                       // show, with nothing owed).
-                      if (repo.purchases.isEmpty)
+                      if (repo.purchases.isEmpty && phonesOwed == 0)
                         EmptyState(
                           key: const Key('suppliers-none'),
                           icon: SolarIconsOutline.delivery,
@@ -259,8 +279,17 @@ class _SupplierCard extends StatelessWidget {
           AmountStrip([
             (l10n.supplierBought, rupees(balance.bought), false),
             (l10n.supplierPaid, rupees(balance.paid), false),
-            (l10n.supplierOwed, rupees(balance.due), balance.due > 0),
+            (l10n.supplierOwed, rupees(balance.allDue), balance.allDue > 0),
           ]),
+          if (balance.phonesDue > 0)
+            Padding(
+              key: Key('supplier-phones-due-${balance.name}'),
+              padding: const EdgeInsets.fromLTRB(24, 0, 14, 12),
+              child: Text(
+                l10n.supplierPhonesPart(rupees(balance.phonesDue)),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
           for (final p in balance.purchases) ...[
             LinedCard.line,
             supplierPurchaseTile(

@@ -2,6 +2,13 @@
 
 Checked in the web preview with the practice data, phone size.
 
+**Read again against the code on 30 December 2026.** Fixed before that day: 1,
+2, 6, 7, 8 (and 9, 30, 32 with it), 15, 21, 26. Fixed on that day, with tests:
+10 (UPI or card over the bill asks "Is the amount right?"), 17 (no "12:00
+AM"), 22 (phones and products), 23 (the thank-you says what is still owed), 33
+(Undo on the message), 34 (Go to Home). Not looked at again: 3, 4, 5, 11, 12,
+13, 14, 16, 18, 19, 20, 24, 25, 27, 28, 29, 31.
+
 ## 1. Home lists the same repair twice
 - **Where:** Home, Repairs card. Also the Repairs header ("2 late · 1 due today").
 - **Steps:** have a repair promised for earlier today, now past.

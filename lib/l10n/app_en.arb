@@ -1749,7 +1749,7 @@
       }
     }
   },
-  "cancelledHandsetsBack": "Cancelled — the handsets are back on the shelf",
+  "cancelledHandsetsBack": "Cancelled. The phones and products are back on the shelf",
   "@cancelledHandsetsBack": {
     "description": "Snack bar after cancelling a completed bill"
   },
@@ -1774,7 +1774,7 @@
   "@collect": {
     "description": "Button"
   },
-  "handsetsGoBack": "Any handsets on this bill go back on the shelf. The bill itself is kept, marked cancelled.",
+  "handsetsGoBack": "The phones and products on this bill go back on the shelf. The bill itself is kept, marked cancelled.",
   "@handsetsGoBack": {
     "description": "In the cancel dialog for a completed bill"
   },
@@ -12589,10 +12589,6 @@
       }
     }
   },
-  "toPayWithCard": "To pay",
-  "@toPayWithCard": {
-    "description": "Card charge (owner, 2026-12-22)"
-  },
   "onCardMachine": "On the card machine",
   "@onCardMachine": {
     "description": "What the card machine must take, charge included"
@@ -15031,5 +15027,12 @@
   "callStaffTitle": "Technicians",
   "callNumberOf": "Number for {name}",
   "@callNumberOf": {"placeholders": {"name": {"type": "String"}}},
-  "callNumberSaved": "Number saved"
+  "callNumberSaved": "Number saved",
+  "scanLookingUp": "Looking it up…",
+  "payMoreThanBill": "{amount} more than the bill. Is the amount right?",
+  "@payMoreThanBill": {"placeholders": {"amount": {"type": "String"}}},
+  "thankYouSaleOwed": "Thank you for shopping at {shop}! Bill {invoice}: {amount}. Still to pay: {owed}. We are happy to help any time.",
+  "@thankYouSaleOwed": {"placeholders": {"shop": {"type": "String"}, "invoice": {"type": "String"}, "amount": {"type": "String"}, "owed": {"type": "String"}}},
+  "goToHome": "Go to Home",
+  "partUndoFailed": "Could not undo. Take it off from More > Take a part off."
 }

@@ -131,7 +131,10 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
             child: repo.loading && all.isEmpty
                 ? LoadingWords(first: context.l10n.loadingEnquiries)
                 : ListView.separated(
-                    padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 96)),
+                    padding: PlusRoom.under(
+                      context,
+                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    ),
                     // The tabs and the black box scroll away with the list.
                     itemCount: 1 + (rows.isEmpty ? 1 : rows.length),
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -222,7 +225,7 @@ class _EnquiryRow extends StatelessWidget {
               enquiry.followUpAt == null
                   ? context.l10n.noFollowUpSet
                   : context.l10n.ringBackNamed(
-                      formatDayTime(enquiry.followUpAt!),
+                      formatDayAndTimeIfSet(enquiry.followUpAt!),
                     ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: lifecycle == EnquiryLifecycle.overdue

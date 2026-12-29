@@ -918,53 +918,31 @@ Every change, with its date: `git log`.
 
 - A permanent signing key, so that updates always install over the old app.
 
-**To fix before the next release**
-
-- The last build check on GitHub failed: one Hindi form test on a narrow
-  screen. See R-2 in [RUNTIME_BUGS.md](RUNTIME_BUGS.md).
-
 ---
 
 ## 8. Bugs we know about
 
-Found on 18 December 2026 by using the app like a shop worker. Number 1 is
-fixed but not pushed. The others were open on that day and have **not been
-checked again since**. Steps for each one are in
+Found on 18 December 2026 by using the app like a shop worker, and read again
+against the code on 30 December. Steps for each one are in
 [BUGS_FOUND_2026-12-18.md](BUGS_FOUND_2026-12-18.md).
 
-**About money (fix these first)**
+**Fixed:** 1, 2, 6, 7, 8, 9, 10, 15, 17, 21, 22, 23, 26, 30, 32, 33, 34.
 
-- **6.** A repair advance bigger than the estimate is saved with no warning.
-- **10.** Paying too much by UPI or card says "Change to give back".
-- **21.** A cancelled bill still shows money due.
-- **23.** The thank-you WhatsApp does not say that money is still owed.
+**Small things not looked at again (words and looks)**
 
-**Can stop or confuse someone**
-
-- **2, 7.** ~~New sale and Take in a repair let you go to the next step with
-  nothing filled in.~~ Fixed 25 December: Next checks the step first.
-- **8, 30, 32.** The "bill done" message stays on screen and covers buttons.
-- **9, 18.** The Add button can be hidden, or two show at once.
-- **13.** The + menu stays open when you change page.
-- **26.** A task marked Done cannot be undone.
-- **27, 34.** Attendance and "Not found" can leave you with nowhere to go.
-- **33.** "Use a part from stock" takes the part with one tap, with no question.
-
-**Small things (words and looks)**
-
-- **3, 15, 29.** An error is in the wrong place, has the wrong words, or the
-  star for a needed box is missing.
+- **3, 29.** An error is in the wrong place, or the star for a needed box is
+  missing.
 - **4.** The + button covers a number on Home.
 - **5, 20, 28.** The same thing has different names.
 - **11, 12, 31.** Repair: the picked problem, the track and the present status
   are not clear.
+- **13, 18.** The + menu stays open when you change page, or two add buttons
+  show at once.
 - **14.** The practice phones have wrong IMEIs.
-- **16, 17.** Enquiries: late calls show twice, and "12:00 AM" shows when no
-  time was picked.
+- **16.** Enquiries: late calls show twice.
 - **19.** Pages under More light up "Repairs" in the bottom bar.
-- **22, 24, 25.** Cancel wording, two item counts, and a filter that is hard to
-  read.
-
+- **24, 25, 27.** Two item counts, a filter that is hard to read, and an
+  Attendance page with nowhere to go.
 
 ## 8b. Flow review fixes (25 to 28 December 2026)
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -43,15 +45,18 @@ List<String>? debugScanManyCodes;
 /// once, what it put on is listed under the picture, and Done on the right
 /// closes it. For a bill with several phones and products: scan, scan,
 /// scan, Done.
+///
+/// [onCode] may have to ask the server (an old repair's sticker): the camera
+/// says so and takes nothing else until it has the answer.
 Future<void> scanMany(
   BuildContext context, {
-  required ScanStep Function(String code) onCode,
+  required FutureOr<ScanStep> Function(String code) onCode,
   String? title,
 }) async {
   final codes = debugScanManyCodes;
   if (codes != null) {
     for (final c in codes) {
-      if (onCode(c).closes) break;
+      if ((await onCode(c)).closes) break;
     }
     return;
   }
@@ -64,7 +69,7 @@ Future<void> scanMany(
 class _ScanMany extends StatefulWidget {
   const _ScanMany({required this.onCode, this.title});
 
-  final ScanStep Function(String code) onCode;
+  final FutureOr<ScanStep> Function(String code) onCode;
   final String? title;
 
   @override
@@ -101,8 +106,11 @@ class _ScanManyState extends State<_ScanMany> {
   /// A code closed the camera; nothing more is taken.
   bool _closing = false;
 
-  void _take(String raw) {
-    if (_closing) return;
+  /// A code is being looked up on the server.
+  bool _asking = false;
+
+  Future<void> _take(String raw) async {
+    if (_closing || _asking) return;
     var code = raw.trim();
     if (code.isEmpty) return;
     // A label's QR code is a link ending in the number; keep the number.
@@ -111,7 +119,17 @@ class _ScanManyState extends State<_ScanMany> {
     if (code == _lastCode && now.difference(_lastAt) < _again) return;
     _lastCode = code;
     _lastAt = now;
-    final step = widget.onCode(code);
+    final answer = widget.onCode(code);
+    final ScanStep step;
+    if (answer is Future<ScanStep>) {
+      setState(() => _asking = true);
+      step = await answer;
+      // Done was tapped before the answer came.
+      if (!mounted) return;
+      setState(() => _asking = false);
+    } else {
+      step = answer;
+    }
     if (step.problem) {
       ShopSound.problem();
     } else {
@@ -154,7 +172,13 @@ class _ScanManyState extends State<_ScanMany> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (last != null)
+          if (_asking)
+            Text(
+              l10n.scanLookingUp,
+              key: const Key('scan-many-asking'),
+              style: theme.textTheme.bodyMedium,
+            )
+          else if (last != null)
             Row(
               children: [
                 Icon(
