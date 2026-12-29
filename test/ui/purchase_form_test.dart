@@ -2384,7 +2384,8 @@ void main() {
       await fillValid(tester);
       await tapKey(tester, 'declaration-id-checked');
       final tile = tester.getRect(find.byKey(const Key('idcard-front')));
-      final name = tester.getRect(find.text('ID card — front'));
+      // The name may carry the * that says it must be filled.
+      final name = tester.getRect(find.textContaining('ID card — front'));
       expect(tile.contains(name.center), isTrue);
       // Taken (no uploader here: recorded as taken): the buttons sit on the
       // tile.

@@ -58,7 +58,9 @@ class ProfitRing extends StatelessWidget {
     final loss = known && (isLoss ?? profit < 0);
     final margin = price > 0 ? profit / price : 0;
     final red = context.shopColors.stop;
-    Widget fact(String name, num amount) => Padding(
+    // [most]: the widest the amount may be; a big amount in a narrow box
+    // gets smaller, never past the edge.
+    Widget fact(String name, num amount, double most) => Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Row(
         children: [
@@ -69,12 +71,19 @@ class ProfitRing extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          Text(
-            amount > 0 ? rupees(amount) : '—',
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
-              color: look.ink,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: most),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                amount > 0 ? rupees(amount) : '—',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: look.ink,
+                ),
+              ),
             ),
           ),
         ],
@@ -82,17 +91,24 @@ class ProfitRing extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 12, 14),
-      child: Row(
+      // A narrow box (a small phone, a repair's Costs fold) gets a smaller
+      // ring, so the amounts beside it still fit (build 419 overflowed at
+      // 320 wide).
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final ring = (box.maxWidth - 16 - 110).clamp(72.0, 124.0).toDouble();
+          final most = (box.maxWidth - ring - 16 - 6).clamp(24.0, 200.0).toDouble();
+          return Row(
         children: [
           SizedBox.square(
-            dimension: 124,
+            dimension: ring,
             child: CustomPaint(
               painter: _RingPainter([
                 if (known) ...[...parts, if (!loss) (profit, GreenWhite.green)],
               ]),
               child: Center(
                 child: SizedBox(
-                  width: 80,
+                  width: ring * 0.65,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Column(
@@ -163,12 +179,14 @@ class ProfitRing extends StatelessWidget {
                     ),
                   ),
                 ),
-                fact(priceName, price),
-                fact(l10n.totalCost, cost),
+                fact(priceName, price, most),
+                fact(l10n.totalCost, cost, most),
               ],
             ),
           ),
         ],
+      );
+        },
       ),
     );
   }
