@@ -632,7 +632,8 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
                       Navigator.of(context).pop((who: _known!, known: true)),
                 ),
               ),
-            const SizedBox(height: 12),
+            // Clear of the red words under the number, when there are any.
+            SizedBox(height: _errors.containsKey('phone') ? 20 : 12),
             AddressFields(
               roomy: true,
               controller: _address,
