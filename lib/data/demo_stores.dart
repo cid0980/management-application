@@ -78,7 +78,10 @@ class DemoStores {
           : null,
     );
     final customers = InMemoryCustomerStore();
-    final service = InMemoryServiceStore(settings: settings);
+    final service = InMemoryServiceStore(
+      settings: settings,
+      customers: customers,
+    );
     final products = InMemoryProductStore();
     final now = DateTime.now();
     if (sampleHome) _sampleHomeRepairs(service, now);

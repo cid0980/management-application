@@ -22819,6 +22819,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fix a wrong letter here'**
   String get idDetailsFix;
+
+  /// No description provided for @usualPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual way to pay'**
+  String get usualPayTitle;
+
+  /// No description provided for @usualPayEachTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick each time'**
+  String get usualPayEachTime;
+
+  /// No description provided for @lineSetUsualPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every pay box starts on this'**
+  String get lineSetUsualPay;
+
+  /// No description provided for @usualPayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can still tap another way. Split and Finance are never picked for you.'**
+  String get usualPayNote;
+
+  /// No description provided for @usualPayMore.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount boxes still start empty. Credit card means paid by credit card. Money not paid stays due, as before.'**
+  String get usualPayMore;
+
+  /// No description provided for @priceTooLowAskOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'This price is too low. Ask the owner.'**
+  String get priceTooLowAskOwner;
 }
 
 class _AppLocalizationsDelegate

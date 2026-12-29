@@ -91,8 +91,10 @@ condition changes an old one, change the old one too.
 - **A phone number and an IMEI count as they are typed** (owner, 29 December):
   0/10 and 0/15 beside the box's name, on every form (`typed_count.dart`).
 - **How it was paid is square tiles, not round buttons**, with nothing picked
-  at the start (owner, 29 December). How much was paid now is one box under the
-  price, with "All" inside it, not a choice of all or part.
+  at the start (owner, 29 December), or the shop's usual way to pay when the
+  owner set one in Settings (owner: "Build it", 29 December). How much was
+  paid now is one box under the price, with "All" inside it, not a choice of
+  all or part.
 - **Checks the checkup does by itself sit apart from the ones done by hand**
   (owner, 29 December).
 - Do not put a box inside a box when it is not needed.
@@ -168,8 +170,12 @@ condition changes an old one, change the old one too.
   more options"): Home, Mobiles, Repairs, Sales and More, for the owner and
   staff. Settings is used only when needed, so it is the first row in More.
   The picture on Home opens the person's profile, not More.
-- **Signing page:** Cancel, undo and Done on top, white paper, nothing at the
-  bottom. No pens, colours or eraser.
+- **Signing page:** Cancel and the name on top, white paper, undo and Done
+  at the bottom for the thumb (owner, 29 December: "All as you suggest"; it
+  was all on top from 22 December). No pens, colours or eraser.
+- **Suppliers** (owner, 29 December: "All as you suggest"): the + starts a
+  New purchase, the daily job; Add supplier is a button at the end of the
+  list (from 22 December it was the other way round).
 - **One hand** (24 December): every page must work with one thumb. The main
   buttons sit in the bottom half, nothing needs two hands, and small things
   to tap are at least 34 high. A sheet's one or two buttons stay at its
@@ -238,12 +244,33 @@ condition changes an old one, change the old one too.
   The bill no longer starts on the last bill's way of paying (this replaces
   the 14 December rule). Who is on a new job still starts as the person
   signed in (23 December), shown open on the form.
+  Since 29 December the way of paying starts on the shop's "Usual way to
+  pay" from Settings when the owner set one (owner: "Build it", 29 Dec
+  2026): Cash, UPI, or Card with the debit or credit card where the card is
+  asked. "Pick each time" keeps nothing picked. The amounts still start
+  empty, a record being edited keeps its own way, and Split and Finance are
+  never picked for them.
 
 - Repairs are paid on the bill (owner, 24 December). The hand-over page keeps
   the tick list: every check is ticked before the bill opens. The price,
   discount, wallet and payment are set on the bill, which can hold phones and
   products too. The advance shows as already paid. Repairs handed back
   before keep their own money.
+- **Selling under cost, for staff** (owner, 29 December: "All as you
+  suggest", flow review 23): anyone may give any discount, as before. When a
+  line, or the whole bill after its discount, is under what the shop paid,
+  someone who may not see cost reads "This price is too low. Ask the owner."
+  with no amount and no cost; someone who may see cost keeps "₹X below
+  cost". It is a warning only and never stops the sale. No discount limit.
+- **Repair money earns wallet points** (owner, 29 December: "Yes, earn
+  points", flow review 39): a repair's advance (new repair form, Take
+  advance), what is paid at hand-over and a balance paid later earn by the
+  bill's points rule. Money given back on the job (an advance brought down,
+  change, a refund on a phone returned unrepaired) takes its points back,
+  as a cancelled bill does: only while they are still on the wallet, and
+  that waits for internet. A bill leaves the advance out of its own points,
+  so it counts once. The shop's own phone and a job with no customer earn
+  nothing. Money taken before 29 December earns nothing.
 - Hand-over costs are their own step after the checks, for everyone, staff
   included (never the profit). Make the bill waits until raw material and
   outside labour are both filled; "No cost" sets 0 on purpose, and a second

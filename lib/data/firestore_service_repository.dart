@@ -40,6 +40,8 @@ import '../domain/service/order_state.dart';
 import '../domain/service/order_validation.dart';
 import '../domain/service/repair_history.dart';
 import '../domain/service/service_order.dart';
+import 'bill_points.dart';
+import 'customer_repository.dart';
 import 'firestore_counter.dart';
 import 'firestore_errors.dart';
 import 'live_window.dart';
@@ -54,6 +56,7 @@ class FirestoreServiceStore extends ChangeNotifier
   FirestoreServiceStore({
     required this.scope,
     this.settings,
+    this.customers,
     NumberCounter? counter,
     this.today,
   }) : _counter = counter ?? FirestoreCounter(scope: scope);
@@ -64,6 +67,10 @@ class FirestoreServiceStore extends ChangeNotifier
   /// The checklist labels come from the shop's settings, so editing them there
   /// changes what has to be ticked before the next phone goes back.
   final SettingsRepository? settings;
+
+  /// The customers' wallets: a job's own money earns points (flow review
+  /// 39, bill_points.dart). Null: no points move.
+  final CustomerRepository? customers;
 
   final NumberCounter _counter;
 
@@ -336,6 +343,12 @@ class FirestoreServiceStore extends ChangeNotifier
       updatedAt: DateTime.now(),
     );
     stored = withHistory(existing, stored, DateTime.now());
+    // Money given back that takes points off the wallet waits for internet
+    // (flow review 39).
+    if (existing != null && ShopOnline.isOffline) {
+      final why = _pointsOffline(existing, stored);
+      if (why != null) throw NeedsInternet(why);
+    }
 
     if (existing == null) {
       await localWrite(ref.set(stored.toMap()));
@@ -344,6 +357,7 @@ class FirestoreServiceStore extends ChangeNotifier
       // edit to the complaint list.
       await localWrite(ref.set(stored.toMap(), SetOptions(merge: true)));
     }
+    _points(existing, stored);
     return stored;
   }
 
@@ -541,6 +555,10 @@ class FirestoreServiceStore extends ChangeNotifier
     // Handed back on a bill: the bill took the money.
     final billed = saleId.isNotEmpty;
     final ref = scope.serviceOrders.doc(id);
+    // The job before and after the hand-over, for its points (flow review
+    // 39): set by the last run of [handOver] that writes.
+    ServiceOrder? pointsBefore;
+    ServiceOrder? pointsAfter;
     // What the hand-over writes to the job stored as [data]; null updates
     // when the gate refuses. [closing] is true when money taken now clears
     // what is owed, which must wait for internet (offline_write.dart).
@@ -659,13 +677,15 @@ class FirestoreServiceStore extends ChangeNotifier
       final after = ServiceOrder.fromMap(id, {...data, ...updates});
       updates[kMoneyMonths] = after.moneyMonths;
       updates[kBalanceDue] = repairBalanceDue(after);
+      pointsBefore = stored;
+      pointsAfter = after;
       final closing =
           !billed &&
           handOverClears(order, paidNow, wallet: first ? walletUsed : 0);
       return (check, updates, closing);
     }
 
-    return onlineOrOffline(
+    final done = await onlineOrOffline(
       online: () =>
           scope.firestore.runTransaction<CompletionCheck>((transaction) async {
             final snapshot = await transaction.get(ref);
@@ -682,10 +702,17 @@ class FirestoreServiceStore extends ChangeNotifier
         // Money from the wallet is refused offline before this is reached
         // (the wallet move comes first on the hand-over page).
         if (closing) throw const NeedsInternet(kNeedsInternetClosingPayment);
+        // Change given back takes its points back (flow review 39).
+        final why = _pointsOffline(pointsBefore, pointsAfter);
+        if (why != null) throw NeedsInternet(why);
         await writeOffline(ref, data, updates);
         return check;
       },
     );
+    final from = pointsBefore;
+    final to = pointsAfter;
+    if (done.allowed && from != null && to != null) _points(from, to);
+    return done;
   }
 
   @override
@@ -724,7 +751,7 @@ class FirestoreServiceStore extends ChangeNotifier
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
-  }) {
+  }) async {
     final ref = scope.serviceOrders.doc(id);
     final now = DateTime.now();
     // Checked against the job as it stands in Firestore: a job handed back
@@ -748,11 +775,14 @@ class FirestoreServiceStore extends ChangeNotifier
       };
     }
 
-    return onlineOrOffline(
+    // The job as it was, for its points (flow review 39).
+    ServiceOrder? before;
+    final added = await onlineOrOffline(
       online: () =>
           scope.firestore.runTransaction<ServiceOrder>((transaction) async {
             final snapshot = await transaction.get(ref);
             if (!snapshot.exists) throw NoSuchOrder(id);
+            before = ServiceOrder.fromMap(id, snapshot.data()!);
             final (updates, after) = _changeOf(id, snapshot.data()!, change);
             transaction.update(ref, updates);
             return after;
@@ -763,6 +793,7 @@ class FirestoreServiceStore extends ChangeNotifier
       offline: () async {
         final data = await cachedData(ref);
         if (data == null) throw const NeedsInternet(kErrNoInternet);
+        before = ServiceOrder.fromMap(id, data);
         final (updates, after) = _changeOf(id, data, change);
         await localWrite(
           ref.update({
@@ -773,6 +804,9 @@ class FirestoreServiceStore extends ChangeNotifier
         return after;
       },
     );
+    final was = before;
+    if (was != null) _points(was, added);
+    return added;
   }
 
   @override
@@ -871,13 +905,16 @@ class FirestoreServiceStore extends ChangeNotifier
     String id,
     Map<String, Object?> Function(ServiceOrder current) change, {
     String? Function(ServiceOrder before, ServiceOrder after)? onlineOnly,
-  }) {
+  }) async {
     final ref = scope.serviceOrders.doc(id);
-    return onlineOrOffline(
+    // The job as it was, for its points (flow review 39).
+    ServiceOrder? was;
+    final done = await onlineOrOffline(
       online: () =>
           scope.firestore.runTransaction<ServiceOrder>((transaction) async {
             final snapshot = await transaction.get(ref);
             if (!snapshot.exists) throw NoSuchOrder(id);
+            was = ServiceOrder.fromMap(id, snapshot.data()!);
             final (updates, after) = _changeOf(id, snapshot.data()!, change);
             if (updates.isEmpty) return after;
             transaction.update(ref, updates);
@@ -887,15 +924,53 @@ class FirestoreServiceStore extends ChangeNotifier
         final data = await cachedData(ref);
         if (data == null) throw const NeedsInternet(kErrNoInternet);
         final before = ServiceOrder.fromMap(id, data);
+        was = before;
         final (updates, after) = _changeOf(id, data, change);
         if (updates.isEmpty) return after;
-        final why = onlineOnly?.call(before, after);
+        // Money given back that takes points off the wallet waits for
+        // internet too, as a cancelled bill's points do (flow review 39).
+        final why =
+            onlineOnly?.call(before, after) ?? _pointsOffline(before, after);
         if (why != null) throw NeedsInternet(why);
         await writeOffline(ref, data, updates);
         return after;
       },
     );
+    final from = was;
+    if (from != null) _points(from, done);
+    return done;
   }
+
+  /// Points one wallet move at a time, in the order the money moved on
+  /// this phone, so a later sum is never written before an earlier one.
+  Future<void> _pointsQueue = Future<void>.value();
+
+  /// The job's money moved ([before] null: a new job): its wallet points
+  /// follow (bill_points.dart), after the write and with nothing waiting on
+  /// them, as a bill's points are given. Points that cannot be written are
+  /// no reason to fail the payment; the next money on the job tries again.
+  void _points(ServiceOrder? before, ServiceOrder after) {
+    final book = customers;
+    if (book == null) return;
+    final rules = settings?.settings;
+    final was = before == null
+        ? (earned: 0, back: 0)
+        : repairPoints(rules, before);
+    if (was == repairPoints(rules, after)) return;
+    _pointsQueue = _pointsQueue
+        .then(
+          (_) =>
+              giveRepairPoints(customers: book, settings: rules, order: after),
+        )
+        .then<void>((_) {}, onError: (Object _) {});
+  }
+
+  /// Without internet: the reason to wait when going from [before] to
+  /// [after] takes points off the customer's wallet, or null.
+  String? _pointsOffline(ServiceOrder? before, ServiceOrder? after) =>
+      before == null || after == null
+      ? null
+      : repairPointsNeedInternet(settings?.settings, before, after);
 
   /// What [change] writes to the order stored as [data], with what follows
   /// from it (the months Reports finds it by, what is still owed, the

@@ -144,6 +144,29 @@ void main() {
     expect(find.byKey(const Key('supplier-Kumar Traders')), findsOneWidget);
   });
 
+  testWidgets('Add supplier sits at the end of the list, under the cards '
+      '(one-hand review, owner 29 Dec)', (t) async {
+    await _pump(
+      t,
+      seed: [
+        _bought('1', 'Ritchie Mobiles', 1000, 400),
+        _bought('2', 'Kumar Traders', 500, 0),
+      ],
+    );
+    final add = find.byKey(const Key('suppliers-add'), skipOffstage: false);
+    expect(add, findsOneWidget);
+    expect(find.byKey(const Key('suppliers-new-purchase')), findsNothing);
+    for (final name in ['Ritchie Mobiles', 'Kumar Traders']) {
+      expect(
+        t.getTopLeft(add).dy,
+        greaterThan(
+          t.getTopLeft(find.byKey(Key('supplier-$name'), skipOffstage: false)).dy,
+        ),
+        reason: name,
+      );
+    }
+  });
+
   testWidgets('a new purchase with part paid now is owed the rest', (t) async {
     final store = await _pump(t);
     await t.tap(find.byKey(const Key('suppliers-new')));

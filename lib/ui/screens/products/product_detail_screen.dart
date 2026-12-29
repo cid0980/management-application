@@ -10,6 +10,7 @@ import '../suppliers/suppliers_screen.dart'
     show PurchaseDraft, addSupplierPurchase;
 import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../data/settings_repository.dart';
+import '../../widgets/pay_row.dart' show usualPayHere;
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/supplier_message.dart';
 
@@ -706,7 +707,10 @@ class _MovementDialogState extends State<_MovementDialog> {
   final _cost = TextEditingController();
   final _paid = TextEditingController();
   late String _supplier = widget.supplier.trim();
-  String _method = 'Cash';
+
+  /// How the paid-now part went: the shop's usual way to pay (owner,
+  /// 2026-12-29), else Cash as before.
+  late String _method = usualPayHere(context)?.method ?? 'Cash';
   String? _costError;
 
   /// Only the owner sees what the supplier is owed.

@@ -126,24 +126,6 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                           icon: SolarIconsOutline.delivery,
                           title: l10n.suppliersNone,
                         ),
-                      // In the frame the + adds a supplier, so a new purchase
-                      // is here (and on each supplier's page).
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: ShellPlusScope.covers(context)
-                            ? OutlinedButton.icon(
-                                key: const Key('suppliers-new-purchase'),
-                                onPressed: () => addSupplierPurchase(context),
-                                icon: const Icon(SolarIconsOutline.addCircle),
-                                label: Text(l10n.newPurchase),
-                              )
-                            : OutlinedButton.icon(
-                                key: const Key('suppliers-add'),
-                                onPressed: () => addOrEditSupplier(context),
-                                icon: const Icon(SolarIconsOutline.userPlus),
-                                label: Text(l10n.contactAddSupplier),
-                              ),
-                      ),
                       if (balances.isNotEmpty && shown.isEmpty)
                         Padding(
                           padding: const EdgeInsets.all(24),
@@ -160,6 +142,19 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                               settings?.settings.supplierPhone(b.name) ?? '',
                           note: settings?.settings.supplierNote(b.name) ?? '',
                         ),
+                      // A new purchase is the daily job, so it is the + (or
+                      // the button below the list); a new supplier is added
+                      // now and then, at the end of the list (one-hand
+                      // review, owner 29 Dec: "All as you suggest").
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: OutlinedButton.icon(
+                          key: const Key('suppliers-add'),
+                          onPressed: () => addOrEditSupplier(context),
+                          icon: const Icon(SolarIconsOutline.userPlus),
+                          label: Text(l10n.contactAddSupplier),
+                        ),
+                      ),
                     ]),
                   ),
                 ),
@@ -705,8 +700,17 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
   String? _paidChoice;
   String? _paidChoiceError;
 
-  /// Nothing picked until tapped (owner, 2026-12-24).
-  final _pay = PayChoice();
+  /// Nothing picked until tapped (owner, 2026-12-24), unless the shop has a
+  /// usual way to pay (owner, 2026-12-29): it starts on that.
+  late final PayChoice _pay;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read once here, not on first use: a sheet closed untouched would
+    // first read it in dispose, when the settings can no longer be looked up.
+    _pay = PayChoice.usualHere(context);
+  }
   String? _methodError;
 
   /// The day it was bought; today unless changed (U14).
@@ -1014,7 +1018,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             onPicked: (c) => setState(() {
               // Split is for a part paid now: "All" is one way.
               if (c != 'part' && _pay.isSplit) {
-                _pay.method = null;
+                _pay.method = _pay.start;
                 _paid.text = '';
               }
               _paidChoice = c;

@@ -26,6 +26,7 @@ import '../common/money.dart';
 import '../expenses/expense.dart' show kExpenseKinds;
 import '../inventory/second_hand_device.dart' show isRetiredLock, kLockTypes;
 import '../products/product.dart' show kProductCategories;
+import '../sales/usual_pay.dart' show usualPayFrom;
 import '../service/complaints.dart' show kAccessories, kComplaintTypes;
 import '../service/order_validation.dart' show kDefaultPreDeliveryChecklist;
 import 'rating_reward_rates.dart';
@@ -109,6 +110,7 @@ class ShopSettings {
     this.cardDebitPct = 0,
     this.cardCreditPct = 0,
     this.cardChargeRefund = true,
+    this.usualPay = '',
     this.ratingRewards = const [],
     this.language = '',
     this.ratingChoices = kUsualRatingChoices,
@@ -215,6 +217,11 @@ class ShopSettings {
   /// Whether a cancelled bill gives the card charge back with the rest
   /// (the owner's choice in Settings). On by default.
   final bool cardChargeRefund;
+
+  /// THE USUAL WAY TO PAY (owner, 2026-12-29): where every pay box starts.
+  /// '' is "Pick each time", how every shop starts; else 'Cash', 'UPI',
+  /// 'Debit' or 'Credit' (a card). See `usual_pay.dart`.
+  final String usualPay;
 
   /// RATING REWARDS (owner, 2026-12-22): rupees a rating gives the staff
   /// member of the repair, per star count, as saved over time (oldest
@@ -354,6 +361,7 @@ class ShopSettings {
     num? cardDebitPct,
     num? cardCreditPct,
     bool? cardChargeRefund,
+    String? usualPay,
     List<RatingRewardRates>? ratingRewards,
     String? language,
     List<String>? ratingChoices,
@@ -380,6 +388,7 @@ class ShopSettings {
     cardDebitPct: cardDebitPct ?? this.cardDebitPct,
     cardCreditPct: cardCreditPct ?? this.cardCreditPct,
     cardChargeRefund: cardChargeRefund ?? this.cardChargeRefund,
+    usualPay: usualPay ?? this.usualPay,
     ratingRewards: ratingRewards ?? this.ratingRewards,
     language: language ?? this.language,
     ratingChoices: ratingChoices ?? this.ratingChoices,
@@ -472,6 +481,8 @@ class ShopSettings {
           ? (map['cardCreditPct'] as num).clamp(0, 20)
           : 0,
       cardChargeRefund: map['cardChargeRefund'] != false,
+      // Never set (every shop before 29 Dec 2026): pick each time.
+      usualPay: usualPayFrom(map['usualPay']),
       // Never set: no reward for any rating.
       ratingRewards: rewardHistoryFrom(map['ratingRewards']),
       language: (map['language'] ?? '').toString().trim(),
@@ -530,6 +541,7 @@ class ShopSettings {
     'cardDebitPct': cardDebitPct,
     'cardCreditPct': cardCreditPct,
     'cardChargeRefund': cardChargeRefund,
+    'usualPay': usualPay,
     'ratingRewards': [for (final r in ratingRewards) r.toMap()],
     'language': language,
     'ratingChoices': ratingChoices,

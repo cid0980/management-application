@@ -52,7 +52,6 @@ import 'package:fm_shop/ui/screens/service/service_detail_screen.dart';
 import '../folds.dart';
 
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
-import 'package:fm_shop/data/last_payment_method.dart';
 import 'package:fm_shop/ui/screens/service/service_list_screen.dart';
 import 'package:fm_shop/ui/screens/service/outside_labour_screen.dart';
 
@@ -141,6 +140,7 @@ Future<InMemoryServiceStore> pumpService(
   bool openAll = true,
   InMemoryServiceStore? store,
   LabelRepository Function(InMemoryServiceStore service)? labels,
+  String usualPay = '',
 }) async {
   tester.view.physicalSize = const Size(520, 3200);
   tester.view.devicePixelRatio = 1.0;
@@ -168,6 +168,8 @@ Future<InMemoryServiceStore> pumpService(
   final settingsStore = InMemorySettingsStore();
 
   addTearDown(settingsStore.dispose);
+  // The shop's usual way to pay (owner, 2026-12-29); none unless given.
+  if (usualPay.isNotEmpty) await settingsStore.setUsualPay(usualPay);
   lastSettings = settingsStore;
   // The shop's second-hand stock: where a repair customer's phone goes when
   // the shop buys it.
@@ -2056,13 +2058,11 @@ void main() {
       expect(find.text('Nothing paid yet'), findsOneWidget);
     });
 
-    // The owner, 2026-12-24: nothing is picked for them, the last way of
-    // paying included; Save waits for a tap.
+    // The owner, 2026-12-24: nothing is picked for them; Save waits for a
+    // tap.
     testWidgets('Take advance adds one more payment, by the method tapped', (
       tester,
     ) async {
-      // Not awaited: the phone's store does not answer in a widget test.
-      LastPaymentMethod.remember(LastPaymentMethod.advance, 'UPI').ignore();
       final store = await pumpService(
         tester,
         const ServiceDetailScreen(id: 'a'),
@@ -2955,9 +2955,6 @@ void main() {
   testWidgets('a new repair\'s advance starts with nothing picked', (
     tester,
   ) async {
-    // Not awaited: the phone's store does not answer in a widget test;
-    // the method is remembered at once, the store only keeps it.
-    LastPaymentMethod.remember(LastPaymentMethod.advance, 'UPI').ignore();
     await pumpService(tester, const ServiceIntakeForm());
     await reveal(tester, find.byKey(const Key('service-advancePaid')));
     await tester.enterText(find.byKey(const Key('service-advancePaid')), '500');
@@ -2967,6 +2964,29 @@ void main() {
       matching: find.byType(PayTiles),
     );
     expect(tester.widget<PayTiles>(row.first).picked, isNull);
+  });
+
+  // The usual way to pay (owner, 2026-12-29): a new repair's advance starts
+  // on it; the Advance box still starts empty.
+  testWidgets('a new repair\'s advance starts on the shop\'s usual way', (
+    tester,
+  ) async {
+    await pumpService(tester, const ServiceIntakeForm(), usualPay: 'UPI');
+    await reveal(tester, find.byKey(const Key('service-advancePaid')));
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('service-advancePaid')))
+          .controller!
+          .text,
+      '',
+    );
+    await tester.enterText(find.byKey(const Key('service-advancePaid')), '500');
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+      of: find.byKey(const Key('advance-UPI')),
+      matching: find.byType(PayTiles),
+    );
+    expect(tester.widget<PayTiles>(row.first).picked, 'UPI');
   });
 
   group('several phones in one visit', () {

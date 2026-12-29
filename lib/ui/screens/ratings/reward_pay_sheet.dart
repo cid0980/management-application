@@ -18,6 +18,7 @@ import '../../../l10n/rule_messages.dart' show ruleTextIn;
 import '../../../l10n/value_labels.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/card_charge_picker.dart' show howPaidError;
+import '../../widgets/pay_row.dart' show usualPayHere;
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
@@ -57,9 +58,10 @@ Future<void> showRewardPaySheet(
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final lang = Localizations.localeOf(context).languageCode;
-  // Empty, with "All ₹X" under it, and nothing picked (owner, 2026-12-24).
+  // Empty, with "All ₹X" under it, and nothing picked (owner, 2026-12-24),
+  // but the way starts on the shop's usual way to pay (owner, 2026-12-29).
   final amount = TextEditingController();
-  String? method;
+  String? method = usualPayHere(context, ways: kExpenseMethods)?.method;
   String? err;
   String? methodErr;
   final paid = payoutsTo(wallet.key, repo.payouts);

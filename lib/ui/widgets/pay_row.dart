@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/common/money.dart';
 import '../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../domain/sales/usual_pay.dart';
 import '../../domain/settings/shop_settings.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/value_labels.dart';
@@ -23,15 +24,47 @@ const String kSplitWay = 'Split';
 /// cash and UPI parts of a split. The sheet reads it when its button is
 /// pressed.
 ///
-/// Nothing is picked for them (owner, 2026-12-24). [initial] is there for
-/// the shop's "usual way to pay", which waits on the owner's OK: no page
-/// passes one today, so every sheet still starts with nothing picked.
+/// Nothing is picked for them (owner, 2026-12-24), unless the owner set
+/// the shop's "usual way to pay" in Settings (owner, 2026-12-29): then it
+/// starts on that ([PayChoice.usual]). [initial] is a way already saved on
+/// the record, which always wins.
 class PayChoice {
-  PayChoice({String? initial}) : method = initial;
+  PayChoice({String? initial}) : method = initial, start = initial;
+
+  /// Starting on the shop's usual way to pay, when it is one of [ways] (the
+  /// ways this place offers, before Split). By card, the kind of card
+  /// starts picked too where this place asks it ([askKind]: money coming in)
+  /// and the shop has a card charge set; elsewhere Card alone. Nothing set:
+  /// nothing picked, as before.
+  factory PayChoice.usual(
+    ShopSettings? settings, {
+    List<String> ways = kPayWays,
+    bool askKind = false,
+  }) {
+    final usual = usualPayAt(settings, ways: ways);
+    return PayChoice(initial: usual?.method)
+      ..cardKind = askKind && (settings?.chargesForCards ?? false)
+          ? usual?.cardKind
+          : null;
+  }
+
+  /// [PayChoice.usual] with the shop's settings on this page.
+  factory PayChoice.usualHere(
+    BuildContext context, {
+    List<String> ways = kPayWays,
+    bool askKind = false,
+  }) => PayChoice.usual(shopSettingsOf(context), ways: ways, askKind: askKind);
 
   /// 'Cash', 'UPI', 'Card', [kSplitWay] or one of a sheet's own choices;
   /// null until tapped.
   String? method;
+
+  /// The way it opened on (the usual way, or the record's own): a sheet
+  /// asks before closing only when something was changed.
+  final String? start;
+
+  /// Another way was tapped since it opened.
+  bool get changed => method != start;
 
   /// The kind of card by card, for the card charge; null until tapped.
   String? cardKind;
@@ -87,6 +120,20 @@ class PayChoice {
     upi.dispose();
   }
 }
+
+/// WHERE A PAY BOX STARTS: THE SHOP'S USUAL WAY TO PAY (owner, 2026-12-29)
+///
+/// The one rule every place that asks how it was paid reads: the way the
+/// owner set in Settings, when it is one of the [ways] this place offers
+/// (change given back takes only Cash or UPI). Null: nothing set, or not one
+/// of these ways, and nothing is picked. Never Split or Finance. A way saved
+/// on a record being edited is that record's own, and is used instead.
+UsualPay? usualPayAt(ShopSettings? settings, {List<String> ways = kPayWays}) =>
+    settings == null ? null : usualPayFor(settings.usualPay, ways: ways);
+
+/// [usualPayAt] with the shop's settings on this page (none in some tests).
+UsualPay? usualPayHere(BuildContext context, {List<String> ways = kPayWays}) =>
+    usualPayAt(shopSettingsOf(context), ways: ways);
 
 /// THE ONE "HOW WAS IT PAID" ROW (flow review 40, change A)
 ///

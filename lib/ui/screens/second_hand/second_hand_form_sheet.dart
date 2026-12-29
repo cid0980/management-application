@@ -2,7 +2,7 @@ import '../../../domain/shops/permissions.dart';
 import '../../widgets/typed_count.dart';
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/pay_fields.dart';
-import '../../widgets/pay_row.dart' show kSplitWay;
+import '../../widgets/pay_row.dart' show kSplitWay, usualPayHere;
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/person_card.dart';
 import '../../widgets/small_form.dart';
@@ -772,8 +772,12 @@ class _PurchaseFormState extends State<PurchaseForm>
   bool _idVerified = false;
 
   /// How the seller was paid now (the rest, if any, is paid later).
-  /// Nothing picked until tapped (owner, 2026-12-24).
+  /// Nothing picked until tapped (owner, 2026-12-24), unless the shop has a
+  /// usual way to pay (owner, 2026-12-29): a new purchase starts on it.
   String? _payMethod;
+
+  /// The ways the seller can be paid by, before Split.
+  static const _payWays = ['Cash', 'UPI', 'Card'];
 
   /// "Seller has no ID" was tapped (owner, 2026-12-24).
   bool _noId = false;
@@ -1139,6 +1143,8 @@ class _PurchaseFormState extends State<PurchaseForm>
         _visited.addAll([for (var i = 0; i <= _kPrice; i++) i]);
       }
     } else {
+      // Starts on the shop's usual way to pay; a kept draft's own way wins.
+      _payMethod = usualPayHere(context, ways: _payWays)?.method;
       _applyRepair();
       _applyIncoming();
       _watch = checkupWatchOf(context)
@@ -1820,7 +1826,8 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// for still owed, null when closed.
   Future<String?> _askExtraPaid(num extra) {
     String? choice;
-    String? method;
+    // Paid: by the shop's usual way to pay to start with, else tapped.
+    String? method = usualPayHere(context, ways: _payWays)?.method;
     String? error;
     return showInputSheet<String>(
       context: context,
@@ -1850,7 +1857,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                   const SizedBox(height: 10),
                   PayTiles(
                     key: const Key('extra-method'),
-                    ways: const ['Cash', 'UPI', 'Card'],
+                    ways: _payWays,
                     picked: method,
 
                     keyOf: (m) => Key('extra-method-$m'),
@@ -2259,11 +2266,12 @@ class _PurchaseFormState extends State<PurchaseForm>
       _sellerCustomerId = null;
       // The last seller's ID card words and what their record said: gone,
       // or they would be filed on the next customer at save (bug review
-      // 2026-12-23, #30). The pay way starts with nothing picked again.
+      // 2026-12-23, #30). The pay way starts again as a new purchase does:
+      // on the shop's usual way to pay, else nothing picked.
       _scannedIdText = '';
       _idFromRecord = null;
       _detailsFromRecord = null;
-      _payMethod = null;
+      _payMethod = usualPayHere(context, ways: _payWays)?.method;
       _noId = false;
       _sellerQuery.clear();
       _sellerFieldsOpen = false;
@@ -3961,7 +3969,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           const SizedBox(height: 8),
           PayTiles(
             key: const Key('purchase-pay-method'),
-            ways: const ['Cash', 'UPI', 'Card', kSplitWay],
+            ways: const [..._payWays, kSplitWay],
             keyOf: (m) => Key('purchase-pay-$m'),
             picked: _payMethod,
             onPicked: (m) {

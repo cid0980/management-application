@@ -33,6 +33,7 @@ class SaleDiscountSheet extends StatefulWidget {
     this.amount = 0,
     this.reason = '',
     this.cost,
+    this.tooLow,
     this.kind = DiscountTyped.rupees,
     this.typed = 0,
   });
@@ -53,6 +54,10 @@ class SaleDiscountSheet extends StatefulWidget {
   final String reason;
   final num? cost;
 
+  /// For a person who may not see [cost]: whether a total is under what
+  /// the shop paid, said with no amount (flow review 23).
+  final bool Function(num after)? tooLow;
+
   @override
   State<SaleDiscountSheet> createState() => _SaleDiscountSheetState();
 }
@@ -70,6 +75,7 @@ class _SaleDiscountSheetState extends State<SaleDiscountSheet> {
         title: l10n.discountOwnAmount,
         finalPrice: true,
         cost: widget.cost,
+        tooLow: widget.tooLow,
         amount: widget.amount,
         reason: widget.reason,
         kind: widget.kind,

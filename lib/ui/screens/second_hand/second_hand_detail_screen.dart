@@ -926,9 +926,18 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
   );
 
   /// How the money came in: it is money in on the Reports page. Nothing
-  /// picked until tapped (owner, 2026-12-24). One way only: the phone keeps
-  /// one way it was paid, so there is no Split here.
-  final _pay = PayChoice();
+  /// picked until tapped (owner, 2026-12-24), unless the shop has a usual
+  /// way to pay (owner, 2026-12-29). One way only: the phone keeps one way
+  /// it was paid, so there is no Split here.
+  late final PayChoice _pay;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read once here, not on first use: a sheet closed untouched would
+    // first read it in dispose, when the settings can no longer be looked up.
+    _pay = PayChoice.usualHere(context);
+  }
   String? _priceError;
   String? _methodError;
 
@@ -941,7 +950,7 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
 
   /// Changed since it opened: closing would lose it (flow review 47).
   bool get _typed =>
-      _pay.method != null ||
+      _pay.changed ||
       _controller.text !=
           (widget.askingPrice > 0
               ? formatIndianNumber(widget.askingPrice)

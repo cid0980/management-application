@@ -150,6 +150,9 @@ and dates.
 - Photos, and what was left with the phone. Photos are never a must, even for
   a dead phone (owner, 28 December): Next and Save do not wait for them.
 - Estimate, advance paid, and the day it is promised.
+- The advance, more advance later and a balance paid later earn wallet
+  points for a customer in the book, by the same rule as a bill; money
+  given back takes them back (29 Dec, flow review 39).
 - Pick the technician.
 - Several phones from one customer in one visit.
 - **Repeat repair:** see a customer's old repairs, and fill in the same phone
@@ -229,11 +232,17 @@ and dates.
 - One discount line on the bill: Family / Friends / Regular, or an own amount in
   rupees, percent or as the final price agreed, with the profit left for those who
   may see it. An item can have its own discount too.
+- Under cost (29 Dec, flow review 23): a line, or the whole bill after its
+  discount, priced under what the shop paid says "₹X below cost" to those who
+  may see cost, and "This price is too low. Ask the owner." (no amount) to
+  everyone else. A warning only: the sale still goes through.
 - Pay by Cash, UPI, Card or Split.
 - Pay by Finance: Bajaj Finance, IDFC Finance, Samsung Finance, Poonawalla, TVS
   Credit. Type to find the company, or open the list with the arrow. The form
   and the bill's sum say how much the company pays.
-- Pay from the customer's wallet, and earn points.
+- Pay from the customer's wallet, and earn points: on what is paid at the
+  counter when the bill completes (a repair's advance is left out, as it
+  earned its own points when it was taken).
 - GST, with IGST for a customer in another state.
 - Keep a bill as a draft.
 - Cancel a bill. Stock goes back, and the money goes back the way it was paid.
@@ -441,6 +450,9 @@ and dates.
   outside workers.
 - Hand-over checklist, repair warranty, discounts, wallet points, reminders
   and attendance rules.
+- **Usual way to pay** (owner, 29 Dec), first in Money: Pick each time, Cash,
+  UPI, Debit card or Credit card, with Save. Every pay box in the app starts
+  on it (see "The usual way to pay" below). Owner only.
 - A search box at the top.
 
 ### Outside the app's pages
@@ -753,6 +765,32 @@ These follow the boards the owner picked on 17 December.
 - **Every phone number and IMEI box:** how much is typed (0/10, 0/15) is
   beside the name and counts by itself, as in Buy phone.
 
+### The usual way to pay (29 December)
+
+- **Settings > Money > Usual way to pay** (owner only): Pick each time (how
+  every shop starts, today's way), Cash, UPI, Debit card or Credit card. The
+  row says what is picked. Kept with the shop, the same on every phone.
+- **Every pay box starts on it:** New sale's Paid by, the finance down
+  payment, the change given back from a repair's advance, Collect on a bill
+  and Collect all, a repair's balance, Take advance, the new repair's
+  advance, Pay seller, Buy phone's Paid by (and "Was it paid to the
+  seller?"), Pay supplier and a new purchase's paid now, stock received with
+  a cost, Pay outside labour, Expenses, Wallet Add credit, Received from the
+  finance company, Sold elsewhere, salary advance and Mark paid, staff reward,
+  and how money goes back (cancel a bill, a repair returned unrepaired or its
+  advance made smaller) when the record's own way is not one of them.
+- **Debit card or Credit card** picks Card, and also the card where the
+  shop has a card charge and the box asks which card. Elsewhere Card alone.
+- **What stays the same:** the amount boxes start empty with "All ₹X"; a
+  record being edited keeps its own way; Split and Finance are never picked;
+  a place that takes only Cash and UPI (change given back) starts on nothing
+  when the usual way is a card. Anyone can tap another way.
+- **Not on it:** spending from a wallet (nothing back, cash back or UPI back:
+  whether money goes back is the question, so nothing is picked) and Pay all
+  on Outside labour (a list where the tap is the choice).
+- **The last way this phone used** is no longer kept (flow review 41): it was
+  not read since 24 December.
+
 ### For testing only
 
 - **Shop TEST:** a second app on the phone with practice data. Changes show in
@@ -788,6 +826,7 @@ These follow the boards the owner picked on 17 December.
 | 29 Dec | Buy phone calmer (less green), checks in two parts, Amount paid now, small forms on top |
 | 29 Dec | Repair: less green, black for what is picked; left with the device as a small form; only PIN, Pattern and Password as lock types; lock code and split advance as small forms; new customer and address too, in Repair, Sales and Enquiry |
 | 29 Dec | Sales: less green, Split and Finance as small forms; the payment tiles, person card and headings are the same in Buy phone, Repair and Sales |
+| 29 Dec | Settings: Usual way to pay; every pay box starts on it |
 
 Every change, with its date: `git log`.
 
@@ -890,6 +929,8 @@ From the flow review of 25 December (`docs/handoff/2026-12-25/`). Checked by ana
 - **46**: Collect is shown to the owner only on the bill and customer pages
 - **47**: small money sheets ask before closing when something was typed
 - **48**: Customers page has the black number box (customers in the book) under the search, like the other pages under More
+- **39** (owner, 29 Dec): a repair's own money earns wallet points by the bill's rule: the advance when it is taken (new repair form, Take advance), money paid at an old-style hand-over and a balance paid later; one "Points on repair" line per job on the customer's wallet, so the sum is by the whole job (₹150 + ₹150 earns as ₹300). Money given back on the job (advance brought down, change from the advance on a bill or at hand-over, refund on a phone returned unrepaired) takes its points back on a "Points taken back: repair" line, as a cancelled bill does: only while still on the wallet, and it waits for internet. A bill still leaves the advance out of its own points, so it counts once. Nothing for the shop's own phone, a job with no customer in the book, money from before 29 Dec, or with points off. A new customer typed on the repair form gets the advance's points once the form has filed them
+- **23** (owner, 29 Dec): staff selling a line, or the whole bill after its discount, under what the shop paid read "This price is too low. Ask the owner." on the line and in the discount box, with no amount; the cost is never handed to a widget they see; the owner keeps "₹X below cost"; a warning only, no discount limit
 - **high fixes 1-10**: owner-only bill cancel and wallet, finance share counted when received, enquiry bill sells the stock phone, repair checked at bill completion, repair page opens its bill, no salary from expenses, counter ratings earn nothing, shop phone to repair from scan, product stock-in through the purchase sheet
 - **medium fixes 11-14 (not yet checked by CI)**: ask before another customer's repair goes on a bill, one rating per repair visit, Ready before hand-over from the checks card, kept bill takes the repair's new price
 
@@ -908,8 +949,8 @@ which keep one way per record. New sale's own Paid by row is unchanged.
 Not done yet: 32, the rest (the role switches of 28 Dec already check a
 finished bill's cancel and more in the database rules; staff can still read
 cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 41
-(waits on the "usual way to pay" decision), and 23, 39 and the two one-hand
-moves (the owner's call).
+(waits on the "usual way to pay" decision), and the two one-hand moves
+(the owner's call).
 
 ---
 

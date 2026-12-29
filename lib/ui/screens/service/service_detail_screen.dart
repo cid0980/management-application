@@ -72,7 +72,6 @@ import 'hand_over_page.dart';
 import 'intake_parts.dart';
 import 'missing_details.dart';
 import 'repair_print.dart';
-import '../../../data/last_payment_method.dart';
 import '../../../domain/service/intake_condition.dart';
 import 'technician_picker.dart';
 import 'service_form_sheet.dart';
@@ -1199,10 +1198,6 @@ class _Actions extends StatelessWidget {
     })) {
       return;
     }
-    LastPaymentMethod.remember(
-      LastPaymentMethod.repairPay,
-      picked.first.method,
-    ).ignore();
     messenger.showSnackBar(SnackBar(content: Text(l10n.collectDueSaved)));
   }
 
@@ -1390,10 +1385,12 @@ class _ReturnDialogState extends State<_ReturnDialog> {
   /// 2026-12-24). Null until then.
   bool? _refund;
   String? _refundError;
+  /// How the advance was paid, else the shop's usual way to pay (owner,
+  /// 2026-12-29), else Cash as before.
   late String _method =
       const ['Cash', 'UPI', 'Card'].contains(widget.advanceMethod)
       ? widget.advanceMethod
-      : 'Cash';
+      : usualPayHere(context)?.method ?? 'Cash';
   String? _error;
 
   @override
@@ -1954,10 +1951,6 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
   })) {
     return;
   }
-  LastPaymentMethod.remember(
-    LastPaymentMethod.advance,
-    picked.first.method,
-  ).ignore();
   final taken = picked.fold<num>(0, (t, p) => t + p.amount);
   messenger.showSnackBar(
     SnackBar(
@@ -2320,9 +2313,18 @@ class _PayOutsideSheet extends StatefulWidget {
 class _PayOutsideSheetState extends State<_PayOutsideSheet> {
   late String _by = widget.order.outsideLabourBy;
 
-  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24).
+  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24),
+  /// but the way starts on the shop's usual way to pay (owner, 2026-12-29).
   final _amount = TextEditingController();
-  final _pay = PayChoice();
+  late final PayChoice _pay;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read once here, not on first use: a sheet closed untouched would
+    // first read it in dispose, when the settings can no longer be looked up.
+    _pay = PayChoice.usualHere(context);
+  }
   String? _byError;
   String? _amountError;
   String? _methodError;

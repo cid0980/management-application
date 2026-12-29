@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/l10n/app_localizations_en.dart';
 import 'package:fm_shop/ui/shell/page_intro.dart';
-import 'package:fm_shop/ui/widgets/shop_ui.dart' show SearchMemory;
+import 'package:fm_shop/ui/widgets/shop_ui.dart' show ChoiceRow, SearchMemory;
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/printing/label_printer_prefs.dart';
 import 'package:fm_shop/domain/printing/sticker_commands.dart';
@@ -157,6 +157,81 @@ void main() {
 
   // Owner, 2026-12-22: the card charge rates, and whether a cancel gives
   // the charge back, are the owner's to set.
+  // The usual way to pay (owner, 2026-12-29): the owner's one choice, where
+  // every pay box starts. Pick each time is how every shop starts.
+  testWidgets('the usual way to pay is saved and read back', (tester) async {
+    final store = await pumpSettings(
+      tester,
+      screen: const SettingsPageScreen(page: SettingsPage.usualPay),
+    );
+    ChoiceRow<String> row() =>
+        tester.widget<ChoiceRow<String>>(find.byKey(const Key('usual-pay')));
+    expect(row().selected, '');
+    expect(find.text('Pick each time'), findsOneWidget);
+    expect(find.text('Debit card'), findsOneWidget);
+    expect(find.text('Credit card'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('usual-pay-UPI')));
+    await tester.pumpAndSettle();
+    // Nothing is saved until Save.
+    expect(store.settings.usualPay, '');
+    final save = find.byKey(const Key('usual-pay-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(store.settings.usualPay, 'UPI');
+    expect(find.text('Saved'), findsOneWidget);
+    expect(row().selected, 'UPI');
+    // Back to pick each time.
+    await tester.tap(find.byKey(const Key('usual-pay-none')));
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(store.settings.usualPay, '');
+  });
+
+  testWidgets('the usual way to pay opens on what was saved, and the menu '
+      'says it first in Money', (tester) async {
+    await pumpSettings(
+      tester,
+      seed: ShopSettings(usualPay: 'Debit'),
+      screen: const SettingsPageScreen(page: SettingsPage.usualPay),
+    );
+    expect(
+      tester
+          .widget<ChoiceRow<String>>(find.byKey(const Key('usual-pay')))
+          .selected,
+      'Debit',
+    );
+    await pumpSettings(tester, seed: ShopSettings(usualPay: 'Debit'));
+    final row = find.byKey(const Key('settings-usualPay'));
+    expect(
+      find.descendant(of: row, matching: find.text('Usual way to pay')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('Debit card')),
+      findsOneWidget,
+    );
+    // First in the Money group: over Discounts.
+    expect(
+      tester.getTopLeft(row).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('settings-discounts'))).dy,
+      ),
+    );
+  });
+
+  testWidgets('with none set the menu says Pick each time', (tester) async {
+    await pumpSettings(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('settings-usualPay')),
+        matching: find.text('Pick each time'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the card charge page saves both rates and the cancel choice', (
     tester,
   ) async {
@@ -831,6 +906,7 @@ void main() {
       SettingsPage.warranty,
       SettingsPage.discounts,
       SettingsPage.rewards,
+      SettingsPage.usualPay,
       SettingsPage.web,
       SettingsPage.ratingAnswers,
     ]) {

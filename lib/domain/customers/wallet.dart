@@ -266,6 +266,9 @@ num walletCoverage(num balance, num total) {
 /// exactly the points it gave.
 const kPointsReason = 'Points on bill';
 
+/// How a repair's points credit starts its reason (flow review 39).
+const kRepairPointsReason = 'Points on repair';
+
 /// What [saleId] earned in points among [moves].
 num pointsIn(Iterable<WalletMove> moves, String saleId) => moves
     .where(
@@ -282,3 +285,9 @@ String walletPaidKey(String saleId) => 'paid_$saleId';
 String walletPointsKey(String saleId) => 'points_$saleId';
 String walletRefundKey(String saleId) => 'refund_$saleId';
 String walletPointsBackKey(String saleId) => 'pointsback_$saleId';
+
+/// The two wallet lines of a repair's own money (flow review 39): its
+/// points, and the points of money given back on it.
+String walletRepairPointsKey(String orderId) => 'repairpoints_$orderId';
+String walletRepairPointsBackKey(String orderId) =>
+    'repairpointsback_$orderId';

@@ -13398,4 +13398,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get idDetailsFix => 'गलत अक्षर यहाँ ठीक करें';
+
+  @override
+  String get usualPayTitle => 'भुगतान का आम तरीका';
+
+  @override
+  String get usualPayEachTime => 'हर बार चुनें';
+
+  @override
+  String get lineSetUsualPay => 'हर भुगतान बॉक्स इसी से शुरू होगा';
+
+  @override
+  String get usualPayNote => 'कोई भी दूसरा तरीका टैप कर सकता है। बँटा हुआ और फ़ाइनेंस कभी अपने आप नहीं चुने जाते।';
+
+  @override
+  String get usualPayMore => 'रकम वाले बॉक्स अब भी खाली शुरू होते हैं। क्रेडिट कार्ड का मतलब क्रेडिट कार्ड से भुगतान। जो पैसा नहीं दिया गया वह पहले की तरह बकाया रहता है।';
+
+  @override
+  String get priceTooLowAskOwner => 'यह दाम बहुत कम है। मालिक से पूछें।';
 }

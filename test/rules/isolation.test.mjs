@@ -254,6 +254,14 @@ await check('the admin can choose what ticks the hand-over checklist', () =>
 await check('the admin can set the card charge', () =>
   assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
     { cardDebitPct: 2.5, cardCreditPct: 1.5, cardChargeRefund: true })));
+// The usual way to pay (owner, 2026-12-29): every pay box starts on it, so
+// it is the owner's to set, like the card charge.
+await check('staff cannot change the usual way to pay', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { usualPay: 'Cash' })));
+await check('the admin can set the usual way to pay', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { usualPay: 'UPI' })));
 // Rating rewards (owner, 2026-12-22): the amounts per star and the payouts
 // are the owner's alone.
 await check('staff cannot set the rating rewards', () =>

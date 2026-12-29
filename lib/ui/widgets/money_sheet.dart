@@ -18,8 +18,10 @@ import 'shop_ui.dart';
 /// a fix to one is a fix to all of them. It used to be written once per page
 /// and the copies drifted (card charges were fixed in one and not another).
 ///
-/// Nothing is filled in or picked for them (owner, 2026-12-24). A split is
-/// each part as its own payment; whatever is not typed stays owed.
+/// Nothing is filled in for them (owner, 2026-12-24): the amount box starts
+/// empty. How it was paid starts on the shop's usual way to pay when the
+/// owner set one in Settings (owner, 2026-12-29), else nothing is picked. A
+/// split is each part as its own payment; whatever is not typed stays owed.
 ///
 /// What it gives back: one payment, or the cash part and the UPI part of a
 /// split, each as [MoneyTaken]. Null when closed.
@@ -102,8 +104,8 @@ class MoneySheet extends StatefulWidget {
   final Key Function(String way)? keyOf;
   final Key? rowKey;
 
-  /// A starting way of paying, for the "usual way to pay" setting that waits
-  /// on the owner's OK. No page passes one today.
+  /// A starting way of paying in place of the shop's usual way to pay
+  /// ([PayChoice.usual]). No page passes one today.
   final String? initial;
 
   @override
@@ -113,7 +115,23 @@ class MoneySheet extends StatefulWidget {
 class _MoneySheetState extends State<MoneySheet> {
   /// Empty: "All ₹X" under it fills the whole balance (owner, 2026-12-24).
   final _amount = TextEditingController();
-  late final _pay = PayChoice(initial: widget.initial);
+
+  /// Starts on the shop's usual way to pay (owner, 2026-12-29), by card
+  /// with its kind where the kind is asked.
+  late final PayChoice _pay;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read here, not on first use: a sheet closed untouched would first
+    // read it in dispose, when the settings can no longer be looked up.
+    _pay = widget.initial != null
+        ? PayChoice(initial: widget.initial)
+        : PayChoice.usual(
+            widget.settings ?? shopSettingsOf(context),
+            askKind: widget.cardCharge,
+          );
+  }
 
   /// Said in the sheet, with what was typed kept.
   String? _error;

@@ -28,6 +28,7 @@ import '../../../data/printing/documents.dart';
 import '../../printing/print_sheet.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/card_charge_picker.dart' show howPaidError;
+import '../../widgets/pay_row.dart' show usualPayHere;
 import '../../widgets/busy_button.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
@@ -611,8 +612,9 @@ class _SalaryCardState extends State<SalaryCard> {
     if (_busy) return;
     final amount = TextEditingController();
     String? err;
-    // Nothing picked until tapped (owner, 2026-12-24).
-    String? method;
+    // Nothing picked until tapped (owner, 2026-12-24), unless the shop has a
+    // usual way to pay (owner, 2026-12-29).
+    String? method = usualPayHere(context, ways: kExpenseMethods)?.method;
     String? methodErr;
     final expenses = context.read<ExpenseRepository>();
     final actor = _actor();
@@ -813,8 +815,9 @@ class _SalaryCardState extends State<SalaryCard> {
   /// and never "pays" a month that ends owing: that is carried (A4).
   Future<void> _markPaid(SalaryRepository repo, SalaryMonth month) async {
     if (_busy) return;
-    // Nothing picked until tapped (owner, 2026-12-24).
-    String? method;
+    // Nothing picked until tapped (owner, 2026-12-24), unless the shop has a
+    // usual way to pay (owner, 2026-12-29).
+    String? method = usualPayHere(context, ways: kExpenseMethods)?.method;
     String? methodErr;
     // Days without a punch out are not paid, so the month is not closed
     // while any is open (owner, 2026-12-24): settle them first.

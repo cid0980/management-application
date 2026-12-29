@@ -27,6 +27,7 @@ class DiscountSheet extends StatefulWidget {
     this.title,
     this.finalPrice = false,
     this.cost,
+    this.tooLow,
     this.amount = 0,
     this.reason = '',
     this.onBack,
@@ -52,6 +53,13 @@ class DiscountSheet extends StatefulWidget {
   /// What the goods cost the shop, to say what profit is left. Null: not
   /// known, or the person may not see it, and nothing is said.
   final num? cost;
+
+  /// For a person who may not see [cost] (flow review 23): whether the total
+  /// left is under what the shop paid. Answers yes or no only, so the cost
+  /// is never in this sheet; they read "This price is too low. Ask the
+  /// owner." in the spot where [cost] would say how far below it is. Null:
+  /// nothing is said.
+  final bool Function(num after)? tooLow;
 
   /// The discount already on, to change it.
   final num amount;
@@ -185,6 +193,18 @@ class DiscountSheetState extends State<DiscountSheet> {
                 color: left < 0
                     ? Theme.of(context).colorScheme.error
                     : context.look.accentInk,
+              ),
+            )
+          // Under cost, for a person who may not see it: no amount.
+          else if (left == null &&
+              off > 0 &&
+              (widget.tooLow?.call(after) ?? false))
+            Text(
+              l10n.priceTooLowAskOwner,
+              key: const Key('bill-discount-too-low'),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
           const SizedBox(height: 10),

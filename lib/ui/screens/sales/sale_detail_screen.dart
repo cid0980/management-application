@@ -45,6 +45,7 @@ import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/money_sheet.dart';
 import '../../widgets/pay_fields.dart';
+import '../../widgets/pay_row.dart' show usualPayHere;
 import '../../widgets/loading.dart';
 
 /// ONE BILL
@@ -511,10 +512,12 @@ class _CancelDialogState extends State<_CancelDialog> {
   // returned phone with a scratch, a missing box). Never filled in for them
   // (flow review 24).
   final _amount = TextEditingController();
+  /// How the bill was paid, else the shop's usual way to pay (owner,
+  /// 2026-12-29), else Cash as before.
   late String _method =
       const ['Cash', 'UPI', 'Card', 'Split'].contains(widget.paidBy)
       ? widget.paidBy
-      : 'Cash';
+      : usualPayHere(context)?.method ?? 'Cash';
   String? _error;
   String? _amountError;
 

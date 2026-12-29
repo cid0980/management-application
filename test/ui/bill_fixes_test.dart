@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fm_shop/data/last_payment_method.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/products/product.dart';
@@ -333,12 +332,10 @@ void main() {
     expect(barTotal(tester), '₹600');
   });
 
-  // Flow review 24: the company is tapped, never picked for them, not even
-  // the one this phone used last (this replaces B-13).
+  // Flow review 24: the company is tapped, never picked for them (this
+  // replaces B-13); the phone no longer keeps the one it used last (flow
+  // review 41).
   testWidgets('Finance starts with no company picked', (tester) async {
-    // Not awaited: the phone's store does not answer in a widget test; it
-    // is remembered at once.
-    LastPaymentMethod.rememberCompany('IDFC Finance').ignore();
     await form(tester);
     await press(tester, 'sale-method-Finance');
     expect(

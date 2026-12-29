@@ -19,6 +19,9 @@ import '../domain/common/counters.dart';
 import '../domain/common/phone.dart';
 import '../domain/labels/label_entry.dart';
 import '../domain/common/money_months.dart' show hasMoneyBetween;
+import 'bill_points.dart';
+import 'customer_repository.dart';
+import 'offline_write.dart' show NeedsInternet, ShopOnline;
 import 'settings_repository.dart';
 import '../domain/common/money.dart';
 import '../domain/service/checklist.dart';
@@ -288,6 +291,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     List<ServiceOrder>? seed,
     List<String>? checklist,
     this.settings,
+    this.customers,
     NumberCounter? counter,
     this.today,
   }) : _fixedChecklist = checklist,
@@ -303,6 +307,10 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   /// A fixed list can be passed instead, which is what a test does when the
   /// labels are the thing under test rather than where they came from.
   final SettingsRepository? settings;
+
+  /// The customers' wallets: a job's own money earns points (flow review
+  /// 39, bill_points.dart). Null: no points move (a test without them).
+  final CustomerRepository? customers;
 
   final List<String>? _fixedChecklist;
   final NumberCounter _counter;
@@ -424,8 +432,10 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
         merged.copyWith(checklist: carryOver(_checklist, merged.checklist)),
         now,
       );
+      _pointsCheck(existing, stored);
       _orders[_orders.indexWhere((o) => o.id == stored.id)] = stored;
       notifyListeners();
+      await _points(existing, stored);
       return stored;
     }
 
@@ -456,6 +466,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       updatedAt: now,
     );
     stored = withHistory(existing, stored, now);
+    if (existing != null) _pointsCheck(existing, stored);
 
     final index = _orders.indexWhere((o) => o.id == stored.id);
     if (index >= 0) {
@@ -464,6 +475,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       _orders.add(stored);
     }
     notifyListeners();
+    await _points(existing, stored);
     return stored;
   }
 
@@ -650,48 +662,50 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
         : const <Collection>[];
     final kept = pickupKeptMethod(parts, method);
     final charge = handOverCardCharge(kept, split.paidNow, cardChargePct);
-    _replace(
-      order.copyWith(
-        status: 'Completed',
-        saleId: billed ? saleId : null,
-        saleNumber: billed ? saleNumber : null,
-        walletUsed: first && !billed ? walletUsed : null,
-        discount: first ? discount : null,
-        discountReason: first ? discountReason.trim() : null,
-        discountBy: first ? discountBy : null,
-        creditLeft: order.completedAt == null
-            ? split.creditLeft
-            : order.creditLeft,
-        // Kept, so an order completed twice shows the first time it went out.
-        completedAt: order.completedAt ?? now,
-        warrantyDays: order.completedAt == null
-            ? (settings?.settings.repairWarrantyDays ?? 0)
-            : order.warrantyDays,
-        pickupPayment: order.completedAt == null && split.paidNow > 0
-            ? Collection(amount: split.paidNow, method: kept, at: now)
-            : order.pickupPayment,
-        pickupParts: order.completedAt == null && split.paidNow > 0
-            ? parts
-            : order.pickupParts,
-        // The card charge on what was paid by card now: once.
-        cardCharge: first ? charge : null,
-        cardKind: first ? (charge > 0 ? cardKind : '') : null,
-        cardChargePct: first ? (charge > 0 ? cardChargePct : 0) : null,
-        // An advance more than the charge: the difference went back. On a
-        // bill, only what the bill did not take (flow review 38).
-        payments: order.completedAt == null && back > 0
-            ? withPayment(
-                order,
-                Collection(
-                  amount: -back,
-                  method: changeMethod ?? order.advanceMethod,
-                  at: now,
-                ),
-              )
-            : null,
-        updatedAt: now,
-      ),
+    final next = order.copyWith(
+      status: 'Completed',
+      saleId: billed ? saleId : null,
+      saleNumber: billed ? saleNumber : null,
+      walletUsed: first && !billed ? walletUsed : null,
+      discount: first ? discount : null,
+      discountReason: first ? discountReason.trim() : null,
+      discountBy: first ? discountBy : null,
+      creditLeft: order.completedAt == null
+          ? split.creditLeft
+          : order.creditLeft,
+      // Kept, so an order completed twice shows the first time it went out.
+      completedAt: order.completedAt ?? now,
+      warrantyDays: order.completedAt == null
+          ? (settings?.settings.repairWarrantyDays ?? 0)
+          : order.warrantyDays,
+      pickupPayment: order.completedAt == null && split.paidNow > 0
+          ? Collection(amount: split.paidNow, method: kept, at: now)
+          : order.pickupPayment,
+      pickupParts: order.completedAt == null && split.paidNow > 0
+          ? parts
+          : order.pickupParts,
+      // The card charge on what was paid by card now: once.
+      cardCharge: first ? charge : null,
+      cardKind: first ? (charge > 0 ? cardKind : '') : null,
+      cardChargePct: first ? (charge > 0 ? cardChargePct : 0) : null,
+      // An advance more than the charge: the difference went back. On a
+      // bill, only what the bill did not take (flow review 38).
+      payments: order.completedAt == null && back > 0
+          ? withPayment(
+              order,
+              Collection(
+                amount: -back,
+                method: changeMethod ?? order.advanceMethod,
+                at: now,
+              ),
+            )
+          : null,
+      updatedAt: now,
     );
+    // Change given back takes its points back, which needs internet.
+    _pointsCheck(stored, next);
+    final done = _replace(next);
+    await _points(stored, done);
     return check;
   }
 
@@ -707,7 +721,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     if (order == null) throw NoSuchOrder(id);
     final problem = dueCollectionProblem(order, amount);
     if (problem != null) throw problem;
-    return _replace(
+    final done = _replace(
       order.copyWith(
         duePayments: [
           ...order.duePayments,
@@ -722,6 +736,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
         updatedAt: DateTime.now(),
       ),
     );
+    await _points(order, done);
+    return done;
   }
 
   @override
@@ -745,7 +761,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       cardKind: cardKind,
       cardChargePct: cardChargePct,
     );
-    return _replace(
+    final done = _replace(
       order.copyWith(
         advancePaid: taken.advancePaid,
         advanceMethod: taken.advanceMethod,
@@ -753,6 +769,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
         updatedAt: now,
       ),
     );
+    await _points(order, done);
+    return done;
   }
 
   @override
@@ -777,33 +795,36 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     refuseIfClosed(order);
     final now = DateTime.now();
     final advance = order.advancePaid;
-    return _replace(
-      order.copyWith(
-        status: 'Returned',
-        complaintNotes: [
-          order.complaintNotes,
-          'Returned: ${reason.trim()}',
-        ].where((p) => p.isNotEmpty).join('\n'),
-        completedAt: order.completedAt ?? now,
-        // The advance: given back today, or kept as what was charged.
-        payments: advance > 0 && refundAdvance
-            ? withPayment(
+    final next = order.copyWith(
+      status: 'Returned',
+      complaintNotes: [
+        order.complaintNotes,
+        'Returned: ${reason.trim()}',
+      ].where((p) => p.isNotEmpty).join('\n'),
+      completedAt: order.completedAt ?? now,
+      // The advance: given back today, or kept as what was charged.
+      payments: advance > 0 && refundAdvance
+          ? withPayment(
+              order,
+              advanceBack(
                 order,
-                advanceBack(
-                  order,
-                  refundMethod ?? order.advanceMethod,
-                  now,
-                  withCardCharge: refundCardCharge,
-                ),
-              )
-            : null,
-        // What it earned: the advance kept as the fee, or nothing. A charge
-        // set before it went back is not what was charged.
-        finalPrice: advance > 0 && !refundAdvance ? advance : null,
-        clearFinalPrice: !(advance > 0 && !refundAdvance),
-        updatedAt: now,
-      ),
+                refundMethod ?? order.advanceMethod,
+                now,
+                withCardCharge: refundCardCharge,
+              ),
+            )
+          : null,
+      // What it earned: the advance kept as the fee, or nothing. A charge
+      // set before it went back is not what was charged.
+      finalPrice: advance > 0 && !refundAdvance ? advance : null,
+      clearFinalPrice: !(advance > 0 && !refundAdvance),
+      updatedAt: now,
     );
+    // A refund takes the advance's points back, which needs internet.
+    _pointsCheck(order, next);
+    final done = _replace(next);
+    await _points(order, done);
+    return done;
   }
 
   @override
@@ -821,6 +842,33 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       kLabelPrice: order.finalPrice ?? order.estimatedPrice,
       kLabelStatus: order.status,
     };
+  }
+
+  /// Money going back on a job that takes points off the wallet waits for
+  /// internet, as a cancelled bill's points do (flow review 39): checked
+  /// before anything moves.
+  void _pointsCheck(ServiceOrder before, ServiceOrder after) {
+    if (!ShopOnline.isOffline) return;
+    final why = repairPointsNeedInternet(settings?.settings, before, after);
+    if (why != null) throw NeedsInternet(why);
+  }
+
+  /// The job's money moved ([before] null: a new job): its wallet points
+  /// follow (bill_points.dart). Points that could not be written are no
+  /// reason to fail the payment, as on a bill.
+  Future<void> _points(ServiceOrder? before, ServiceOrder after) async {
+    final book = customers;
+    if (book == null) return;
+    final rules = settings?.settings;
+    final was = before == null
+        ? (earned: 0, back: 0)
+        : repairPoints(rules, before);
+    if (was == repairPoints(rules, after)) return;
+    try {
+      await giveRepairPoints(customers: book, settings: rules, order: after);
+    } catch (_) {
+      // Tried again the next time this job's money moves.
+    }
   }
 
   ServiceOrder _replace(ServiceOrder order) {

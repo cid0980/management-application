@@ -1,7 +1,6 @@
 import '../../../domain/shops/permissions.dart';
 import '../../widgets/typed_count.dart';
 import '../../../l10n/value_labels.dart';
-import '../../../data/last_payment_method.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
@@ -22,12 +21,13 @@ import '../../widgets/input_rules.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../../data/bill_points.dart';
 import '../../../data/customer_repository.dart';
 import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/input_sheet.dart';
-import '../../widgets/pay_row.dart' show kSplitWay;
+import '../../widgets/pay_row.dart' show kSplitWay, usualPayHere;
 import '../../widgets/small_form.dart';
 import '../../widgets/imei_scan.dart';
 import '../../widgets/pay_tiles.dart';
@@ -879,6 +879,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _advanceMethodPicked = true;
       if (_refundWays.contains(e.advanceMethod)) {
         _refundMethod = e.advanceMethod;
+      } else if (usualPayHere(context, ways: _refundWays) case final usual?) {
+        // Not one the money can go back by: the shop's usual way to pay.
+        _refundMethod = usual.method;
       }
       _receivedAt = e.receivedAt;
       _expectedAt = e.expectedCompletionAt;
@@ -897,8 +900,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _receivedAt = now;
       _expectedAt = DateTime(now.year, now.month, now.day + 3, 18);
       // Nothing picked (owner, 2026-12-24); it used to start on where the
-      // last advance on this phone was paid (2026-12-14). Who is on the job
-      // is in sight, not folded away.
+      // last advance on this phone was paid (2026-12-14). Since 29 December
+      // it starts on the shop's usual way to pay when the owner set one, by
+      // card with its kind where the shop has a card charge; the Advance box
+      // still starts empty. Who is on the job is in sight, not folded away.
+      if (usualPayHere(context) case final usual?) {
+        _advanceMethod = usual.method;
+        _advanceMethodPicked = true;
+        if (shopSettingsOf(context)?.chargesForCards ?? false) {
+          _cardKind = usual.cardKind;
+        }
+      }
       _open.add('technician');
       _applyIncoming();
       _watch = checkupWatchOf(context)
@@ -1639,20 +1651,24 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     _finished = true;
     _watch?.stop(_draftKey);
     await drafts.clear(_draftKey);
-    if (order.advancePaid > 0) {
-      unawaited(
-        LastPaymentMethod.remember(LastPaymentMethod.advance, _advanceKept),
-      );
-    }
 
     // The customer joins the book if they are new — after the save, unawaited.
+    // A new customer's advance earns its wallet points once they are in the
+    // book (flow review 39); one already in it got them with the save.
     unawaited(
       fileCustomer(
         customers,
         name: order.customerName,
         phone: order.customerPhone,
         address: _c['customerAddress']!.text,
-      ),
+      ).then((filed) async {
+        if (filed == null || (stored.customerId ?? '').isNotEmpty) return;
+        await giveRepairPoints(
+          customers: customers,
+          settings: settings.settings,
+          order: stored,
+        );
+      }).then<void>((_) {}, onError: (Object _) {}),
     );
 
     // The outside person's usual price for this problem, when the tick says
