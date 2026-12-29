@@ -1,6 +1,7 @@
 import '../../../domain/shops/permissions.dart';
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/pay_fields.dart';
+import '../../widgets/pay_row.dart' show kSplitWay;
 import '../../widgets/record_label.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/cost_check.dart';
@@ -758,11 +759,6 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// Nothing picked until tapped (owner, 2026-12-24).
   String? _payMethod;
 
-  /// "Paid now?": 'all' or 'part', tapped, never assumed (owner,
-  /// 2026-12-24). An empty "Paid now" box used to mean paid in full, so a
-  /// ₹2,000 advance on a ₹10,000 phone was saved with nothing owed.
-  String? _paidChoice;
-
   /// "Seller has no ID" was tapped (owner, 2026-12-24).
   bool _noId = false;
 
@@ -1031,6 +1027,9 @@ class _PurchaseFormState extends State<PurchaseForm>
       const Key('seller-card'),
     ],
     'purchasedAt' => [const Key('purchase-date')],
+    // The box, or the line that says how it was split.
+    'paidNow' => [const Key('purchase-paidNow'), const Key('purchase-split')],
+    'payMethod' => [const Key('purchase-pay-method')],
     'photos' => [const Key('photo-front')],
     'sellerSignature' => [const Key('signature-pad')],
     'sellerIdVerified' => [const Key('idcard-front')],
@@ -1257,7 +1256,11 @@ class _PurchaseFormState extends State<PurchaseForm>
     // Something the person did — not today's date, an empty photo list or
     // an unanswered checklist, which every new form saves on opening.
     final anything = draft.values.entries.any(
-      (e) => e.key != 'purchasedAt' && '${e.value}' != '${_fresh[e.key]}',
+      (e) =>
+          e.key != 'purchasedAt' &&
+          // Only in drafts from before 2026-12-29.
+          e.key != 'paidChoice' &&
+          '${e.value}' != '${_fresh[e.key]}',
     );
     setState(() {
       // Opened from the Drafts page, it was asked for.
@@ -1307,8 +1310,12 @@ class _PurchaseFormState extends State<PurchaseForm>
       _gradeOverride = grade.isEmpty ? null : grade;
       final method = draft.values['payMethod'];
       if (method is String && method.isNotEmpty) _payMethod = method;
-      final choice = draft.values['paidChoice'];
-      if (choice is String && choice.isNotEmpty) _paidChoice = choice;
+      // A draft from when "Paid now?" was all or part (before 2026-12-29):
+      // all of it is the price, typed in the box for them.
+      if (draft.values['paidChoice'] == 'all' &&
+          _c['paidNow']!.text.trim().isEmpty) {
+        _c['paidNow']!.text = _c['purchasePrice']!.text;
+      }
       _noId = draft.values['sellerHadNoId'] == true;
       _askingCleared = draft.values['askingCleared'] == true;
       _cameIn = '${draft.values['cameIn'] ?? ''}';
@@ -1420,7 +1427,6 @@ class _PurchaseFormState extends State<PurchaseForm>
     'repairs': [for (final c in _repairs) c.toMap()],
     'gradeOverride': _gradeOverride ?? '',
     'payMethod': _payMethod ?? '',
-    'paidChoice': _paidChoice ?? '',
     'sellerHadNoId': _noId,
     'askingCleared': _askingCleared,
     'cameIn': _cameIn,
@@ -1554,18 +1560,14 @@ class _PurchaseFormState extends State<PurchaseForm>
     );
   }
 
-  /// Paid to the seller now: what was typed, or the whole price. Split: the
-  /// cash and the UPI together.
+  /// Paid to the seller now: what was typed. An empty box is nothing typed,
+  /// never "paid in full". Split: the cash and the UPI together.
   num get _paidNow => _split
       ? asAmount(_c['splitCash']!.text) + asAmount(_c['splitUpi']!.text)
-      : switch (_paidChoice) {
-          'all' => asAmount(_c['purchasePrice']!.text),
-          'part' => asAmount(_c['paidNow']!.text),
-          _ => 0,
-        };
+      : asAmount(_c['paidNow']!.text);
 
   /// Paid now partly in cash and partly by UPI.
-  bool get _split => _payMethod == 'Split';
+  bool get _split => _payMethod == kSplitWay;
 
   /// Each way the seller was paid now, as its own payment.
   List<SellerPayment> get _paymentsNow => [
@@ -1631,13 +1633,8 @@ class _PurchaseFormState extends State<PurchaseForm>
             'paidNow': 'Say how much was paid each way',
           }, checked.warnings)
         // Nothing is assumed about the money (owner, 2026-12-24): how the
-        // seller was paid, and whether all of it was paid now, are tapped.
-        : widget.existing == null && !_split && _paidChoice == null
-        ? ValidationResult({
-            ...checked.errors,
-            'paidNow': _kPaidChoiceNeeded,
-          }, checked.warnings)
-        : widget.existing == null && _paidChoice == 'part' && _paidNow <= 0
+        // seller was paid is tapped, and how much is typed or tapped.
+        : widget.existing == null && !_split && _paidNow <= 0
         ? ValidationResult({
             ...checked.errors,
             'paidNow': _kPaidPartNeeded,
@@ -1823,8 +1820,6 @@ class _PurchaseFormState extends State<PurchaseForm>
   }
 
   /// Said in the shop's language through rule_messages.dart.
-  static const _kPaidChoiceNeeded =
-      'Say whether all of it was paid now, or part';
   static const _kPaidPartNeeded = 'Type how much was paid now';
   static const _kPayMethodNeeded = 'Pick how the seller was paid';
   static const _kIdOrNoId = 'Add the seller\'s ID, or tap Seller has no ID';
@@ -2201,7 +2196,6 @@ class _PurchaseFormState extends State<PurchaseForm>
       _idFromRecord = null;
       _detailsFromRecord = null;
       _payMethod = null;
-      _paidChoice = null;
       _noId = false;
       _sellerQuery.clear();
       _sellerFieldsOpen = false;
@@ -3676,7 +3670,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           const SizedBox(height: 12),
         ],
         if (order.isNotEmpty)
-          _CheckCard(children: [for (final line in order) checkLine(line)]),
+          _ListCard(children: [for (final line in order) checkLine(line)]),
       ]),
       const _PartLine(),
       _Panel([
@@ -3685,7 +3679,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           title: context.l10n.ckByHand,
         ),
         const SizedBox(height: 10),
-        _CheckCard(
+        _ListCard(
           key: const Key('check-hand'),
           children: [
             for (final (n, item) in byHand.indexed) ...[
@@ -3820,59 +3814,65 @@ class _PurchaseFormState extends State<PurchaseForm>
             money: true,
             required: true,
           ),
-        // An advance now and the rest later: only what was handed over.
+        // An advance now and the rest later: only what was handed over, in
+        // one box right under the price (owner, 2026-12-29). Empty until
+        // typed; "All" puts the whole price in.
         if (widget.existing == null) ...[
-          // "How" names the Cash / UPI row, as on the board. Nothing is
-          // picked for them (owner, 2026-12-24).
+          if (!_split)
+            _field(
+              'paidNow',
+              context.l10n.paidNowPartLabel,
+              context.l10n.paidNowPartHelp,
+              errors,
+              keyboard: TextInputType.number,
+              money: true,
+              required: true,
+              action: asAmount(_c['purchasePrice']!.text) <= 0
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 150),
+                        child: FillAllAction(
+                          key: const Key('purchase-paid-all'),
+                          amount: asAmount(_c['purchasePrice']!.text),
+                          controller: _c['paidNow']!,
+                          onFilled: _recompute,
+                        ),
+                      ),
+                    ),
+            ),
+          if (asAmount(_c['purchasePrice']!.text) - _paidNow > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                context.l10n.balanceToSeller(
+                  rupees(asAmount(_c['purchasePrice']!.text) - _paidNow),
+                ),
+                key: const Key('purchase-balance'),
+                style: TextStyle(
+                  color: context.shopColors.wait,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          // Nothing is picked for them (owner, 2026-12-24). Card too
+          // (owner, 2026-12-22); Split stays cash and UPI.
           FieldLabel(context.l10n.wizHow, required: true),
-          const SizedBox(height: 6),
-          ChoiceRow(
+          const SizedBox(height: 8),
+          _PayTiles(
             key: const Key('purchase-pay-method'),
-            // Card too (owner, 2026-12-22); Split stays cash and UPI.
-            values: const ['Cash', 'UPI', 'Card', 'Split'],
-            selected: _payMethod,
-            labelOf: (m) => shopValue(context, m),
-            keyOf: (m) => Key('purchase-pay-$m'),
+            picked: _payMethod,
             onPicked: (m) {
               setState(() => _payMethod = m);
               _recompute();
             },
           ),
-          if (errors['payMethod'] case final e?) _ErrorText(e),
-          // Split: the two boxes under "How" say it instead. Otherwise
-          // "Paid now?" is tapped: all of it, or part (owner, 2026-12-24).
-          if (!_split) ...[
-            const SizedBox(height: 12),
-            FieldLabel(context.l10n.paidNowQuestion, required: true),
-            const SizedBox(height: 6),
-            ChoiceRow<String>(
-              key: const Key('purchase-paid-choice'),
-              values: const ['all', 'part'],
-              selected: _paidChoice,
-              labelOf: (c) => c == 'all'
-                  ? context.l10n.paidNowAll
-                  : context.l10n.paidNowPart,
-              keyOf: (c) => Key('purchase-paid-$c'),
-              onPicked: (c) {
-                setState(() => _paidChoice = c);
-                _recompute();
-              },
+          if (errors['payMethod'] case final e?)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: _ErrorText(e),
             ),
-            if (_paidChoice != 'part')
-              if (errors['paidNow'] case final e?) _ErrorText(e),
-            if (_paidChoice == 'part') ...[
-              const SizedBox(height: 10),
-              _field(
-                'paidNow',
-                context.l10n.paidNowPartLabel,
-                context.l10n.paidNowPartHelp,
-                errors,
-                keyboard: TextInputType.number,
-                money: true,
-                required: true,
-              ),
-            ],
-          ],
           if (_split) ...[
             const SizedBox(height: 10),
             Row(
@@ -3904,21 +3904,6 @@ class _PurchaseFormState extends State<PurchaseForm>
             ),
             if (errors['paidNow'] case final e?) _ErrorText(e),
           ],
-          if (asAmount(_c['purchasePrice']!.text) - _paidNow > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                context.l10n.balanceToSeller(
-                  rupees(asAmount(_c['purchasePrice']!.text) - _paidNow),
-                ),
-                key: const Key('purchase-balance'),
-                style: TextStyle(
-                  color: context.shopColors.wait,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          const SizedBox(height: 12),
         ],
       ]),
       // Staff set no selling price, so they are not asked (21 Dec).
@@ -3976,63 +3961,68 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
           const SizedBox(height: 14),
         ],
-        _DateTile(
-          label: context.l10n.purchaseDate,
-          help: context.l10n.helpPurchaseDate,
-          value: _purchasedAt,
-          error: errors['purchasedAt'],
-          onChanged: (d) {
-            setState(() => _purchasedAt = d);
-            _recompute();
-          },
-        ),
-        const SizedBox(height: 8),
-        // A walk-in seller has no supplier, so the line stays closed until
-        // it is tapped, or there is a problem with it.
-        _FoldLine(
-          lineKey: 'purchase-supplier-line',
-          label: context.l10n.supplier,
-          value: _c['supplier']!.text.trim().isEmpty
-              ? context.l10n.walkInSeller
-              : _c['supplier']!.text.trim(),
-          open: _supplierOpen || errors.containsKey('supplier'),
-          onToggle: () => setState(() => _supplierOpen = !_supplierOpen),
-          child: _PickField(
-            fieldKey: 'supplier',
-            label: context.l10n.fieldSupplier,
-            help: context.l10n.helpSupplier,
-            controller: _c['supplier']!,
-            error: errors['supplier'],
-            newHint: _newHint(_suppliers, 'supplier'),
-            matched: _suppliers.contains(_c['supplier']!.text),
-            values: _suppliers.values,
-            example: _exampleFrom(_suppliers, 'Local market'),
-            onPicked: (v) => _pick('supplier', v),
-            createLabel: context.l10n.addAsNewSupplier,
-            onCreate: (v) => _addToList(
-              'supplier',
-              v,
-              () => _settings.addOption(OptionKind.suppliers, v),
-            ),
-          ),
-        ),
-        // Out of the fold, so it is seen on the Money step.
-        // Already on the bench: its job is in Repairs, not a switch here.
-        if (widget.existing?.isBeingRepaired != true) ...[
-          const SizedBox(height: 8),
-          _HelpSwitch(
-            value: _sendToBench,
-            title: context.l10n.stillOnTheBench,
-            // Turned on, it says what comes next (owner, 2026-12-15).
-            note: _sendToBench ? context.l10n.benchNext : null,
-            help: context.l10n.helpBench,
-            onChanged: (v) {
-              setState(() => _sendToBench = v);
+      ]),
+      // The rest of the step as one tidy list.
+      _ListCard(
+        children: [
+          _DateTile(
+            label: context.l10n.purchaseDate,
+            help: context.l10n.helpPurchaseDate,
+            value: _purchasedAt,
+            error: errors['purchasedAt'],
+            onChanged: (d) {
+              setState(() => _purchasedAt = d);
               _recompute();
             },
           ),
+          Divider(height: 1, color: context.look.line),
+          // A walk-in seller has no supplier, so the line stays closed until
+          // it is tapped, or there is a problem with it.
+          _FoldLine(
+            lineKey: 'purchase-supplier-line',
+            label: context.l10n.supplier,
+            value: _c['supplier']!.text.trim().isEmpty
+                ? context.l10n.walkInSeller
+                : _c['supplier']!.text.trim(),
+            open: _supplierOpen || errors.containsKey('supplier'),
+            onToggle: () => setState(() => _supplierOpen = !_supplierOpen),
+            child: _PickField(
+              fieldKey: 'supplier',
+              label: context.l10n.fieldSupplier,
+              help: context.l10n.helpSupplier,
+              controller: _c['supplier']!,
+              error: errors['supplier'],
+              newHint: _newHint(_suppliers, 'supplier'),
+              matched: _suppliers.contains(_c['supplier']!.text),
+              values: _suppliers.values,
+              example: _exampleFrom(_suppliers, 'Local market'),
+              onPicked: (v) => _pick('supplier', v),
+              createLabel: context.l10n.addAsNewSupplier,
+              onCreate: (v) => _addToList(
+                'supplier',
+                v,
+                () => _settings.addOption(OptionKind.suppliers, v),
+              ),
+            ),
+          ),
+          // Out of the fold, so it is seen on the Money step.
+          // Already on the bench: its job is in Repairs, not a switch here.
+          if (widget.existing?.isBeingRepaired != true) ...[
+            Divider(height: 1, color: context.look.line),
+            _HelpSwitch(
+              value: _sendToBench,
+              title: context.l10n.stillOnTheBench,
+              // Turned on, it says what comes next (owner, 2026-12-15).
+              note: _sendToBench ? context.l10n.benchNext : null,
+              help: context.l10n.helpBench,
+              onChanged: (v) {
+                setState(() => _sendToBench = v);
+                _recompute();
+              },
+            ),
+          ],
         ],
-      ]),
+      ),
       if (_result.hasWarnings) PlainNotes(_result.warnings.values),
     ];
   }
@@ -5615,6 +5605,77 @@ class _NewCustomerState extends State<_NewCustomer> {
 /// The key names the answer the tap gives, so a test (or anyone reading the
 /// tree) can tell which way a tap will go: `-no` marks a fault, `-yes` takes
 /// it back.
+/// HOW THE SELLER WAS PAID: four square tiles, a picture and a word each
+/// (owner, 2026-12-29: no round buttons here). The picked one has a black
+/// line round it.
+class _PayTiles extends StatelessWidget {
+  const _PayTiles({super.key, required this.picked, required this.onPicked});
+
+  final String? picked;
+  final ValueChanged<String> onPicked;
+
+  static const _ways = [
+    ('Cash', SolarIconsOutline.banknote2),
+    ('UPI', SolarIconsOutline.smartphone),
+    ('Card', SolarIconsOutline.card),
+    (kSplitWay, SolarIconsOutline.pieChart2),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (final (i, (way, icon)) in _ways.indexed) ...[
+        if (i > 0) const SizedBox(width: 8),
+        Expanded(
+          child: Semantics(
+            button: true,
+            selected: picked == way,
+            child: Material(
+              color: AppTheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: picked == way
+                    ? BorderSide(color: context.look.ink, width: 2)
+                    : BorderSide(color: context.look.line),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: Key('purchase-pay-$way'),
+                onTap: () => onPicked(way),
+                child: SizedBox(
+                  height: 70,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 22, color: context.look.ink),
+                      const SizedBox(height: 6),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            shopValue(context, way),
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: context.look.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
 /// A question that heads part of the Money step (board BuyFive-1).
 class _MoneyQuestion extends StatelessWidget {
   const _MoneyQuestion(this.icon, this.text);
@@ -5660,17 +5721,12 @@ class _FoldLine extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Material(
-          color: AppTheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: context.look.line),
-          ),
+          type: MaterialType.transparency,
           child: InkWell(
             key: Key(lineKey),
-            borderRadius: BorderRadius.circular(14),
             onTap: onToggle,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
               child: Row(
                 children: [
                   Flexible(
@@ -5708,7 +5764,11 @@ class _FoldLine extends StatelessWidget {
             ),
           ),
         ),
-        if (open) ...[const SizedBox(height: 8), child],
+        if (open)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
+            child: child,
+          ),
       ],
     );
   }
@@ -5955,9 +6015,9 @@ class _CheckLine extends StatelessWidget {
   }
 }
 
-/// The white card round a list of checks.
-class _CheckCard extends StatelessWidget {
-  const _CheckCard({super.key, required this.children});
+/// The white card round a list: the checks, the last lines of Money.
+class _ListCard extends StatelessWidget {
+  const _ListCard({super.key, required this.children});
 
   final List<Widget> children;
 
@@ -6367,23 +6427,65 @@ class _DateTile extends StatelessWidget {
         );
         if (picked != null) onChanged(picked);
       },
-      child: HelpAbove(
-        title: label,
-        body: help,
-        child: InputDecorator(
-          decoration: InputDecoration(
-            label: FieldLabel(label, required: true),
-            errorText: error,
-            prefixIcon: boxIcon(const Icon(SolarIconsOutline.calendar)),
-          ),
-          // "Mon 7 Dec 2026" on the board: the day of the week helps.
-          child: Text(
-            DateFormat(
-              'EEE d MMM y',
-              Localizations.localeOf(context).toLanguageTag(),
-            ).format(value),
-            style: theme.textTheme.bodyLarge,
-          ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text.rich(
+                          TextSpan(
+                            text: label,
+                            children: [
+                              TextSpan(
+                                text: ' *',
+                                style: TextStyle(
+                                  color: theme.colorScheme.error,
+                                ),
+                              ),
+                            ],
+                          ),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      HelpButton(title: label, body: help, size: 18),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                // "Mon 7 Dec 2026" on the board: the day of the week helps.
+                Expanded(
+                  flex: 4,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      DateFormat(
+                        'EEE d MMM y',
+                        Localizations.localeOf(context).toLanguageTag(),
+                      ).format(value),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: context.look.inkMuted,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(SolarIconsOutline.calendar, size: 18),
+              ],
+            ),
+            if (error case final e?) _ErrorText(e),
+          ],
         ),
       ),
     );
@@ -7567,9 +7669,12 @@ class _HelpSwitch extends StatelessWidget {
       children: [
         Expanded(
           child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
+            contentPadding: const EdgeInsetsDirectional.only(start: 14),
             value: value,
-            title: Text(title),
+            title: Text(
+              title,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
             subtitle: note == null
                 ? null
                 : Text(note!, key: const Key('switch-note')),

@@ -241,8 +241,8 @@ Future<void> fillValid(
   await sign(tester);
 }
 
-/// How the seller was paid and whether all of it was paid now: tapped, as
-/// the counter has to (owner, 2026-12-24).
+/// How the seller was paid, and "All" in the Amount paid now box: tapped, as
+/// the counter has to (owner, 2026-12-29).
 Future<void> payInFull(WidgetTester tester, {String method = 'Cash'}) async {
   await tapKey(tester, 'purchase-pay-$method');
   if (method != 'Split') await tapKey(tester, 'purchase-paid-all');
@@ -572,8 +572,6 @@ void main() {
     ) async {
       await pumpForm(tester);
       const words = 'Paid now cannot be more than the price';
-      // Part paid: the box to say how much (owner, 2026-12-24).
-      await tapKey(tester, 'purchase-paid-part');
       await fill(tester, 'paidNow', '5000');
       // No price yet: nothing to compare it with.
       expect(find.text(words), findsNothing);
@@ -581,6 +579,49 @@ void main() {
       expect(find.text(words), findsOneWidget);
       await fill(tester, 'paidNow', '1000');
       expect(find.text(words), findsNothing);
+    });
+
+    // Owner, 2026-12-29: one box, "Amount paid now", in place of "All of it"
+    // and "Part".
+    testWidgets('Amount paid now starts empty and is asked for; All puts the '
+        'whole price in', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await fill(tester, 'paidNow', '');
+      await tapText(tester, 'Save');
+      expect(store.devices, isEmpty);
+      expect(find.text('Type how much was paid now'), findsWidgets);
+      await tapKey(tester, 'purchase-paid-all');
+      expect(find.byKey(const Key('purchase-balance')), findsNothing);
+      await tapText(tester, 'Save');
+      expect(store.devices.single.paidToSeller, 6000);
+      expect(store.devices.single.owedToSeller, 0);
+    });
+
+    testWidgets('a draft kept with "All of it" opens with the price in the '
+        'box', (tester) async {
+      final drafts = InMemoryDraftStore();
+      final key = '${kPurchaseDraftPrefix}old';
+      await drafts.write(key, {
+        'purchasePrice': '7000',
+        'payMethod': 'Cash',
+        'paidChoice': 'all',
+        'paidNow': '',
+      });
+      await pumpForm(
+        tester,
+        drafts: drafts,
+        home: PurchaseForm(draft: key),
+      );
+      await step(tester, 3);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('purchase-paidNow')))
+            .controller!
+            .text,
+        '7000',
+      );
+      expect(find.byKey(const Key('purchase-balance')), findsNothing);
     });
 
     group('split payment', () {
@@ -2979,7 +3020,6 @@ void main() {
       await fill(tester, 'rom', '128GB');
       await fill(tester, 'purchasePrice', '6000');
       await tapKey(tester, 'purchase-pay-Cash');
-      await tapKey(tester, 'purchase-paid-part');
       await fill(tester, 'paidNow', '4000');
       await fill(tester, 'askingPrice', '9000');
       await tapKey(tester, 'photo-front');
