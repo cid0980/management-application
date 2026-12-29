@@ -71,8 +71,9 @@ condition changes an old one, change the old one too.
   December): "every subforms". Never more boxes growing down the page. The
   word tapped is the title, with Cancel and Done; Cancel changes nothing, and
   the × asks first when something was typed. The line left on the page says
-  what is in it, with Edit. Buy phone has it; Repair, Sales, Enquiry and
-  Customer are next.
+  what is in it, with Edit. Buy phone and Repair have it, and the customer
+  box of every form. Left: Sales (Split, down payment) and the ID card details
+  on the Customer form.
 - **How it was paid is square tiles, not round buttons**, with nothing picked
   at the start (owner, 29 December). How much was paid now is one box under the
   price, with "All" inside it, not a choice of all or part.

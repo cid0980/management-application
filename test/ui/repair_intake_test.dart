@@ -296,7 +296,7 @@ void main() {
       for (final key in [
         'service-complaintFind',
         'service-lockType',
-        'service-lockValue',
+        'service-lock-code',
         'option-accessory-SIM card',
         'service-complaintNotes',
         'intake-photo-strip',
@@ -879,8 +879,8 @@ void main() {
     }
   });
 
-  testWidgets('picking PIN or Password puts the cursor in the code box; '
-      'None and Pattern do not', (tester) async {
+  testWidgets('picking PIN or Password opens a small form with the cursor in '
+      'the code box; None and Pattern do not', (tester) async {
     await show(tester, form);
     await tap(tester, 'intake-works');
     await tap(tester, 'step-1');
@@ -906,14 +906,18 @@ void main() {
         .keyboardType;
     // A PIN is numbers: the number keyboard (owner, 2026-12-22).
     expect(keys(), TextInputType.number);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
+    await tester.enterText(k('service-lockValue'), '4821');
+    await tap(tester, 'lock-done');
+    expect(find.text('4821'), findsOneWidget);
+    // Cancel keeps the lock and its code (owner, 2026-12-29).
     await tap(tester, 'option-lock-Password');
     expect(inCode(), isTrue);
     expect(keys(), isNot(TextInputType.number));
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
+    await tap(tester, 'small-form-cancel');
+    expect(tester.widget<ChoiceChip>(k('option-lock-PIN')).selected, isTrue);
+    expect(find.text('4821'), findsOneWidget);
     await tap(tester, 'option-lock-Pattern');
+    expect(k('service-lock-code'), findsNothing);
     expect(k('service-lockValue'), findsNothing);
     await tap(tester, 'option-lock-None');
     expect(k('service-lockValue'), findsNothing);

@@ -25,6 +25,9 @@ import '../../../data/customer_repository.dart';
 import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/form_jump.dart';
+import '../../widgets/input_sheet.dart';
+import '../../widgets/pay_row.dart' show kSplitWay;
+import '../../widgets/small_form.dart';
 import '../../widgets/imei_scan.dart';
 import '../../../app/checkup_watch.dart';
 import '../../../domain/checkup/checkup.dart';
@@ -284,7 +287,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   /// The lock's code box: a pick of PIN or Password moves on into it, as a
   /// pick moves on to the next box in Buy phone (R-10, owner 2026-12-21).
-  final _lockCodeFocus = FocusNode();
 
   Customer? _customer;
   String _lockType = 'None';
@@ -585,9 +587,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     return shopModelFor(
       findInShop(
         imei,
-        devices: read<SecondHandRepository, SecondHandDevice>(
-          (r) => r.devices,
-        ),
+        devices: read<SecondHandRepository, SecondHandDevice>((r) => r.devices),
         repairs: read<ServiceRepository, ServiceOrder>((r) => r.orders),
       ),
     );
@@ -901,7 +901,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   @override
   void dispose() {
-    _lockCodeFocus.dispose();
     _watch
       ?..removeListener(_onLaptop)
       ..leave(_draftKey);
@@ -1211,9 +1210,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     // Kept on the job (flow review 45) only while the box is still empty:
     // a code or an IMEI typed later takes the tick's place.
     lockCodeNotGiven:
-        _noLockCode &&
-        _lockAsksCode &&
-        _c['lockValue']!.text.trim().isEmpty,
+        _noLockCode && _lockAsksCode && _c['lockValue']!.text.trim().isEmpty,
     imeiNotRead: _imeiUnreadable && _c['imei']!.text.trim().isEmpty,
     accessories: List.of(_accessories),
     complaints: List.of(_complaints),
@@ -1472,10 +1469,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   bool _warrantyReturn(ServiceOrder order) {
     try {
-      return isWarrantyReturn(
-        order,
-        context.read<ServiceRepository>().orders,
-      );
+      return isWarrantyReturn(order, context.read<ServiceRepository>().orders);
     } on ProviderNotFoundException {
       return false;
     }
@@ -1690,7 +1684,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// The field an error belongs to, by its widget key.
   Key _errorKey(String rule) => Key(switch (rule) {
     // Split: the Advance box is hidden, the parts are where to go.
-    'advancePaid' when _split => 'service-splitCash',
+    'advancePaid' when _split => 'service-split',
+    // In a small form: the line that opens it, or the pattern's button.
+    'lockValue' =>
+      _lockType == 'Pattern' ? 'pattern-open' : 'service-lock-code',
     'customer' => 'service-customerSearch',
     'complaints' => 'service-complaintFind',
     'condition' => 'service-condition',
@@ -2100,16 +2097,21 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             // once the shop's list is long.
             findBox: true,
             onPicked: (t) {
+              // A code to type opens over the form; the lock is picked with
+              // it, so Cancel leaves the old one (owner, 2026-12-29).
+              if (_typesCode(t) && t != _lockType) {
+                unawaited(_editLockCode(t));
+                return;
+              }
               setState(() => _pickLock(t));
               _recompute();
-              _toLockCode(t);
             },
             addLabel: context.l10n.addOptionNamed,
             onAdd: (t) {
               fileOption(context, OptionKind.lockTypes, t);
               setState(() => _pickLock(t));
               _recompute();
-              _toLockCode(t);
+              if (_typesCode(t)) unawaited(_editLockCode(t));
             },
           ),
           // A phone that cannot be unlocked cannot be tested, and an
@@ -2158,21 +2160,21 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             const SizedBox(height: 12),
-          ] else if (_lockType != 'None')
-            // A finger or a face goes home with the customer: what opens the
-            // phone after a restart is the code behind it.
-            _field(
-              'lockValue',
-              focus: _lockCodeFocus,
-              // A PIN is numbers only: the number keyboard (owner, 2026-12-22).
-              keyboard: _lockType == 'PIN' ? TextInputType.number : null,
-              _lockType == kLockUnchecked
-                  ? context.l10n.repCodeIfTold
-                  : _lockType == 'Fingerprint' || _lockType == 'Face Unlock'
-                  ? context.l10n.lockBackupCode
-                  : context.l10n.code,
-              errors,
+          ] else if (_lockType != 'None' && _lockType.isNotEmpty) ...[
+            SmallFormLine(
+              key: const Key('service-lock-code'),
+              title: _lockCodeName(_lockType),
+              value: _c['lockValue']!.text.trim().isEmpty
+                  ? context.l10n.codeNotTyped
+                  : _c['lockValue']!.text.trim(),
+              action: _c['lockValue']!.text.trim().isEmpty
+                  ? context.l10n.add
+                  : context.l10n.edit,
+              error: errors['lockValue'],
+              onTap: () => _editLockCode(_lockType),
             ),
+            const SizedBox(height: 10),
+          ],
           if ((widget.existing == null ||
                   (widget.existing?.lockCodeNotGiven ?? false)) &&
               _lockAsksCode &&
@@ -2313,7 +2315,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               money: true,
               about: context.l10n.repHelpEstimate,
             ),
-            // Split: the two boxes under "How" say it instead.
+            // Split: the line under "How" says it instead.
             _split
                 ? const SizedBox.shrink()
                 : _field(
@@ -2347,16 +2349,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 labelOf: (m) => shopValue(context, m),
                 keyOf: (m) => Key('advance-$m'),
                 onPicked: (m) {
+                  // Two boxes to fill: a small form over this one.
+                  if (m == kSplitWay) {
+                    unawaited(_editSplit());
+                    return;
+                  }
                   setState(() {
-                    // What was typed as the advance starts as the cash part.
-                    if (m == 'Split' &&
-                        !_split &&
-                        _c['splitCash']!.text.trim().isEmpty &&
-                        _c['splitUpi']!.text.trim().isEmpty) {
-                      _c['splitCash']!.text = _c['advancePaid']!.text;
-                    }
                     // Back from a split: the parts become the one advance.
-                    if (m != 'Split' && _split) {
+                    if (_split) {
                       final sum = _advanceNow;
                       _c['advancePaid']!.text = sum > 0 ? _money(sum) : '';
                     }
@@ -2387,25 +2387,25 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 ),
               ),
             if (_split) ...[
-              _pair(
-                _field(
-                  'splitCash',
-                  shopValue(context, 'Cash'),
-                  errors,
-                  keyboard: TextInputType.number,
-                  money: true,
-                ),
-                _field(
-                  'splitUpi',
-                  shopValue(context, 'UPI'),
-                  errors,
-                  keyboard: TextInputType.number,
-                  money: true,
-                ),
+              SmallFormLine(
+                key: const Key('service-split'),
+                title: shopValue(context, kSplitWay),
+                value: [
+                  for (final (way, field) in const [
+                    ('Cash', 'splitCash'),
+                    ('UPI', 'splitUpi'),
+                  ])
+                    if (asAmount(_c[field]!.text) > 0)
+                      '${shopValue(context, way)} '
+                          '${rupees(asAmount(_c[field]!.text))}',
+                ].join(' · '),
+                action: context.l10n.edit,
+                // The Advance box is hidden while split: what it would say
+                // is said here.
+                error: errors['advancePaid'],
+                onTap: _editSplit,
               ),
-              // The Advance box is hidden while split: what it would say
-              // is said under the two parts.
-              if (errors['advancePaid'] case final e?) _ErrorText(e),
+              const SizedBox(height: 10),
             ],
           ],
           // An edit that brings the advance down asks how the money went
@@ -2875,14 +2875,73 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     _lockType = type;
   }
 
-  /// After a lock is picked that has a code to type, the cursor goes into
-  /// its box. Not for None, a pattern (drawn on its own page) or a tap that
-  /// took the pick off.
-  void _toLockCode(String type) {
-    if (type.isEmpty || type == 'None' || type == 'Pattern') return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _lockType == type) _lockCodeFocus.requestFocus();
+  /// A lock with a code to type. Not None, a pattern (drawn on its own
+  /// page), "Not checked" (nobody was asked), or a tap that took the pick off.
+  static bool _typesCode(String type) =>
+      type.isNotEmpty &&
+      type != 'None' &&
+      type != 'Pattern' &&
+      type != kLockUnchecked;
+
+  /// A finger or a face goes home with the customer: what opens the phone
+  /// after a restart is the code behind it.
+  String _lockCodeName(String type) => type == kLockUnchecked
+      ? context.l10n.repCodeIfTold
+      : type == 'Fingerprint' || type == 'Face Unlock'
+      ? context.l10n.lockBackupCode
+      : context.l10n.code;
+
+  /// The lock's code, in a small form over this one.
+  Future<void> _editLockCode(String type) async {
+    final code = await showInputSheet<String>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => LockCodeForm(
+        keyPrefix: 'service',
+        type: type,
+        name: _lockCodeName(type),
+        // Another kind of lock: the code typed for the old one goes.
+        code: type == _lockType ? _c['lockValue']!.text : '',
+      ),
+    );
+    if (code == null || !mounted) return;
+    setState(() {
+      _pickLock(type);
+      _c['lockValue']!.text = code;
     });
+    _recompute();
+  }
+
+  /// Split: the advance in cash and by UPI, in a small form over this one.
+  /// Split is picked only when it is filled.
+  Future<void> _editSplit() async {
+    final fresh =
+        !_split &&
+        _c['splitCash']!.text.trim().isEmpty &&
+        _c['splitUpi']!.text.trim().isEmpty;
+    final typed = await showInputSheet<({String cash, String upi})>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => SplitForm(
+        keyPrefix: 'service',
+        // What was typed as the advance starts as the cash part.
+        cash: fresh ? _c['advancePaid']!.text : _c['splitCash']!.text,
+        upi: _c['splitUpi']!.text,
+        subtitle: context.l10n.advancePaid,
+        summary: (total) => (
+          words: '${context.l10n.advancePaid}: ${rupees(total)}',
+          waiting: false,
+        ),
+      ),
+    );
+    if (typed == null || !mounted) return;
+    setState(() {
+      _advanceMethod = kSplitWay;
+      _advanceMethodPicked = true;
+      _c['splitCash']!.text = typed.cash;
+      _c['splitUpi']!.text = typed.upi;
+    });
+    _recompute();
   }
 
   Widget _field(

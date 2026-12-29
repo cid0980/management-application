@@ -1260,10 +1260,10 @@ void main() {
         tester,
         const ServiceDetailScreen(id: 'a'),
         seed: [
-          _o('a', finalPrice: 1800).copyWith(
-            rawMaterialCost: 0,
-            rawCostNone: true,
-          ),
+          _o(
+            'a',
+            finalPrice: 1800,
+          ).copyWith(rawMaterialCost: 0, rawCostNone: true),
         ],
       );
       await openHandOver(tester);
@@ -1446,10 +1446,11 @@ void main() {
         tester,
         const ServiceDetailScreen(id: 'a'),
         seed: [
-          _o('a', status: 'Completed', finalPrice: 1800).copyWith(
-            saleId: 'bill-1',
-            saleNumber: 'INV-1',
-          ),
+          _o(
+            'a',
+            status: 'Completed',
+            finalPrice: 1800,
+          ).copyWith(saleId: 'bill-1', saleNumber: 'INV-1'),
         ],
         isAdmin: true,
       );
@@ -2784,8 +2785,14 @@ void main() {
       ServiceIntakeForm(draft: draftKey('service')),
       drafts: drafts,
     );
+    final split = find.byKey(const Key('service-split'));
+    await reveal(tester, split);
+    expect(find.text('Cash ₹300 · UPI ₹200'), findsOneWidget);
+    expect(find.byKey(const Key('service-advancePaid')), findsNothing);
+    await tester.ensureVisible(split);
+    await tester.tap(split);
+    await tester.pumpAndSettle();
     final cash = find.byKey(const Key('service-splitCash'));
-    await reveal(tester, cash);
     expect(tester.widget<TextField>(cash).controller!.text, '300');
     expect(
       tester
@@ -2794,7 +2801,6 @@ void main() {
           .text,
       '200',
     );
-    expect(find.byKey(const Key('service-advancePaid')), findsNothing);
   });
 
   // The owner, 2026-12-24: a new repair's advance no longer starts at the
@@ -2932,15 +2938,18 @@ void main() {
       await reveal(tester, split);
       await tester.tap(split);
       await tester.pumpAndSettle();
-      // What was typed starts as the cash part; the one box is gone.
-      expect(advance, findsNothing);
+      // What was typed starts as the cash part, in a small form on top.
       final cash = find.byKey(const Key('service-splitCash'));
       final upi = find.byKey(const Key('service-splitUpi'));
       expect(tester.widget<TextField>(cash).controller!.text, '500');
       await tester.enterText(cash, '300');
-      await reveal(tester, upi);
       await tester.enterText(upi, '200');
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('split-done')));
+      await tester.pumpAndSettle();
+      // The one box is gone; a line says both parts.
+      expect(advance, findsNothing);
+      expect(find.text('Cash ₹300 · UPI ₹200'), findsOneWidget);
       // Left to pay counts both parts.
       expect(
         tester.widget<Text>(find.byKey(const Key('service-leftToPay'))).data,
@@ -3037,8 +3046,9 @@ void main() {
       await tester.tap(find.byKey(const Key('advance-Split')));
       await tester.pumpAndSettle();
       final upi = find.byKey(const Key('service-splitUpi'));
-      await reveal(tester, upi);
       await tester.enterText(upi, '100');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('split-done')));
       await tester.pumpAndSettle();
       await reveal(tester, find.byKey(const Key('advance-UPI')));
       await tester.tap(find.byKey(const Key('advance-UPI')));
@@ -3118,7 +3128,8 @@ void main() {
       expect(find.text('Ravi Kumar'), findsOneWidget);
       expect(find.text('9444400001'), findsOneWidget);
       expect(search, findsNothing);
-      // Their address is under "More details", split into its boxes.
+      // Their address is on its line, which opens it split into its boxes.
+      expect(find.text('4 Mill Road, Erode'), findsOneWidget);
       await reveal(tester, find.byKey(const Key('service-customer-more')));
       await tester.tap(find.byKey(const Key('service-customer-more')));
       await tester.pumpAndSettle();
@@ -3186,6 +3197,10 @@ void main() {
         find.byKey(const Key('service-customerAddress-city')),
         'Erode',
       );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('address-done')));
+      await tester.pumpAndSettle();
+      expect(find.text('9 Gandhi Road, Erode'), findsOneWidget);
       await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
@@ -3632,10 +3647,7 @@ void main() {
       expect(store.byId('a')!.complaintNotes, isEmpty);
 
       await moreRow(tester, 'more-edit');
-      expect(
-        find.byKey(const Key('repair-edit-draft-banner')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('repair-edit-draft-banner')), findsOneWidget);
       await reveal(tester, notes);
       expect(
         tester.widget<TextField>(notes).controller!.text,
@@ -3730,9 +3742,10 @@ void main() {
       final after = store.byId('a')!;
       expect(after.advancePaid, 500);
       expect(after.advanceMethod, 'UPI');
-      num by(String m) => advanceLedger(after)
-          .where((p) => p.method == m)
-          .fold<num>(0, (t, p) => t + p.amount);
+      num by(String m) =>
+          advanceLedger(after)
+              .where((p) => p.method == m)
+              .fold<num>(0, (t, p) => t + p.amount);
       expect(by('Cash'), 0);
       expect(by('UPI'), 500);
     });
@@ -3839,13 +3852,13 @@ class _RefusingLabels extends InMemoryLabelStore {
     this.refuseNumber = true,
     super.seed,
   }) : super(
-        targets: {
-          LabelTargetKind.service: LabelTargetBinding(
-            snapshot: service.labelSnapshot,
-            attach: (_, _) async => null,
-          ),
-        },
-      );
+         targets: {
+           LabelTargetKind.service: LabelTargetBinding(
+             snapshot: service.labelSnapshot,
+             attach: (_, _) async => null,
+           ),
+         },
+       );
 
   final bool refuseNumber;
 

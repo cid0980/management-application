@@ -694,6 +694,14 @@ These follow the boards the owner picked on 17 December.
   the form, with Cancel and Done. The line on the page says what was filled
   in, with Edit.
 
+### Repair and the customer box: small forms on top (29 December)
+
+- **Repair:** picking PIN, Password, Fingerprint or Face Unlock opens a small
+  form for the code. Split opens one with Cash and UPI. The line on the page
+  says the code, or both amounts, with Edit. Cancel keeps what was there.
+- **Repair, Sales and Enquiry:** Add new customer and the customer's address
+  open as a small form too. Once there is an address, its line shows it.
+
 ### For testing only
 
 - **Shop TEST:** a second app on the phone with practice data. Changes show in
@@ -727,6 +735,7 @@ These follow the boards the owner picked on 17 December.
 | 24 Dec | A phone that came in for an enquiry: notification to owner and staff, and a Call card in the assistant |
 | 28 Dec | Buy phone asks how the phone is locked (None, PIN, Pattern, Password) and keeps the code |
 | 29 Dec | Buy phone calmer (less green), checks in two parts, Amount paid now, small forms on top |
+| 29 Dec | Repair: lock code and split advance as small forms; new customer and address too, in Repair, Sales and Enquiry |
 
 Every change, with its date: `git log`.
 
