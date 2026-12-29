@@ -24,15 +24,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # THE TESTS, IN 4 PARTS AT ONCE (owner, 2026-12-29: the build took 19
+  # minutes, 8 of them the tests one after another). Every test still runs on
+  # every build: a fix on one page can break another. The APK is built beside
+  # them, and `publish` puts it out only when all of it passed.
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    strategy:
+      # All four go on to the end, so one run shows every failing test.
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          # The version the app is developed and tested on.
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - name: Get packages
+        run: flutter pub get
+      - name: Analyze
+        if: matrix.part == 0
+        run: flutter analyze
+      - name: Test
+        # Split by file, the biggest dealt out first so the parts come out
+        # about even. (`--total-shards` would load every file in every part.)
+        run: |
+          find test -name '*_test.dart' -printf '%s %p\n' | sort -k1,1nr -k2 \
+            | awk 'NR % 4 == ${{ matrix.part }} { print $2 }' > part.txt
+          echo "$(wc -l < part.txt) test files in this part"
+          xargs -a part.txt flutter test
+
   build:
     runs-on: ubuntu-latest
-    # actions: write lets the last step delete old APK zips.
     permissions:
-      # write: to put each build on the "latest" release (fixed download links)
-      contents: write
-      actions: write
-    # A build takes 15-20 minutes; 60 leaves room for a slow runner or a
-    # cold cache without letting a stuck job run for hours (owner, 2026-12-13).
+      contents: read
+    # 60 leaves room for a slow runner or a cold cache without letting a
+    # stuck job run for hours (owner, 2026-12-13).
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
@@ -48,19 +81,12 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          # The version the app is developed and tested on.
           flutter-version: '3.47.9'
           channel: stable
           cache: true
 
       - name: Get packages
         run: flutter pub get
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Test
-        run: flutter test
 
       - name: Signing key (only when the secrets are set)
         env:
@@ -133,6 +159,40 @@ jobs:
             echo "Bundle attempt $attempt failed; trying again in 90 seconds."
             sleep 90
           done
+
+      # Handed to `publish`, at the same paths they were built at.
+      - name: Put the built files together
+        run: |
+          mkdir -p out/flutter-apk
+          cp build/app/outputs/flutter-apk/app-release.apk out/flutter-apk/
+          if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
+            mkdir -p out/bundle/release
+            cp build/app/outputs/bundle/release/app-release.aab out/bundle/release/
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-files
+          path: out
+          if-no-files-found: error
+          retention-days: 1
+
+  # Only when every test and the build passed.
+  publish:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      # write: to put each build on the "latest" release (fixed download links)
+      contents: write
+      # write: lets a step delete old APK zips.
+      actions: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-files
+          path: build/app/outputs
 
       - name: Name the APK
         run: |
