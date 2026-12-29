@@ -28,6 +28,16 @@ owner already asked for the fix.
 
 ---
 
+### R-148: the guided tour of Repair stops at the lock
+- **Found:** 29 December 2026, by the GitHub tests (`tour_audit_test.dart`)
+- **Where:** the Repair tour, step 9 to 19, `lib/ui/tour/app_tour.dart`
+- **Seen:** the tour picks PIN, which now opens a small form for the code. It
+  never tapped Done, so every step after it pointed at nothing
+- **Should be:** each step lights up what it talks about
+- **Harm:** confusing, and no new APK was made while the test failed
+- **Fixed:** 29 December 2026: the tour taps Done. The same test on GitHub
+  checks it (not run on the Mac)
+
 ### R-141 to R-147: found while fixing the flow review, 28 December 2026 (not fixed)
 - **Found:** 28 Dec 2026, reading the code while fixing the 50 flow review problems. Nothing tried on a phone.
 - **R-141, Suppliers list:** it totals only supplier bills. Phones owed to a supplier now show on that supplier's page, but not in the list's totals. Not checked: whether a supplier who only ever sold the shop phones shows on the list at all. Harm: confusing.

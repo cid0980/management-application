@@ -218,7 +218,10 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
           // The form's second step: lock and issues.
           await d.tap('step-1');
           await d.tap('option-lock-PIN');
+          // The code is in a small form over the form: Done, or the steps
+          // after this one point at what is behind it.
           await d.type('service-lockValue', '4417');
+          await d.tap('lock-done');
         },
       ),
       TourStep(
