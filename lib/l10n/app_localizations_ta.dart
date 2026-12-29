@@ -2567,7 +2567,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get wizBack => 'பின்';
 
   @override
-  String get wizMoreDetails => 'மேலும் விவரங்கள் சேர்க்க (விருப்பம்)';
+  String get wizMoreDetails => 'மேலும் விவரங்கள் சேர்க்க';
 
   @override
   String get wizHideDetails => 'கூடுதல் விவரங்களை மறை';
@@ -2761,10 +2761,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idNumberLabel => 'அடையாள எண்';
 
   @override
-  String get fieldAltPhone => 'மற்றொரு தொலைபேசி எண் (விருப்பம்)';
-
-  @override
-  String get sellerPicked => 'உங்கள் வாடிக்கையாளர்';
+  String get fieldAltPhone => 'மற்றொரு தொலைபேசி எண்';
 
   @override
   String get changeSeller => 'மாற்று';
@@ -9968,7 +9965,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'நிரந்தரமாக நீக்கு என்பதைத் தட்டி, உறுதிசெய்ய உங்கள் Google கணக்கைத் தேர்வுசெய்யவும்.';
 
   @override
-  String get wizIdDetails => 'விற்பவரின் அடையாள அட்டை (விருப்பம்)';
+  String get wizIdDetails => 'விற்பவரின் அடையாள அட்டை';
 
   @override
   String get wizMoreMoney => 'மேலும்: பழுது செலவு, மற்ற செலவு';
@@ -11148,9 +11145,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String photoNOfM(int n, int total) {
     return 'புகைப்படம் $n / $total';
   }
-
-  @override
-  String get optionalWord => 'விருப்பம்';
 
   @override
   String get askingPriceLater => 'காலியாக விட்டால்: விலைக்காகக் காத்திருக்கும்';
@@ -13648,4 +13642,28 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get photoMissing => 'இன்னும் படம் இல்லை';
+
+  @override
+  String faultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பழுதுகள் உள்ளன',
+      one: '$count பழுது உள்ளது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gradeMeansA => 'எல்லாம் வேலை செய்கிறது';
+
+  @override
+  String get gradeMeansB => '1 முதல் 3 வேலை செய்யவில்லை';
+
+  @override
+  String get gradeMeansC =>
+      '4 அல்லது அதற்கு மேல் வேலை செய்யவில்லை, அல்லது திரை மாற்றப்பட்டது';
+
+  @override
+  String get gradeMeansD => 'சேதம், வளைவு அல்லது iCloud பூட்டு';
 }

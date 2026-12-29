@@ -2608,7 +2608,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wizBack => 'Back';
 
   @override
-  String get wizMoreDetails => 'Add more details (optional)';
+  String get wizMoreDetails => 'Add more details';
 
   @override
   String get wizHideDetails => 'Hide extra details';
@@ -2802,10 +2802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idNumberLabel => 'ID number';
 
   @override
-  String get fieldAltPhone => 'Another phone number (optional)';
-
-  @override
-  String get sellerPicked => 'Your customer';
+  String get fieldAltPhone => 'Another phone number';
 
   @override
   String get changeSeller => 'Change';
@@ -10036,7 +10033,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap Delete for ever, then pick your Google account to confirm.';
 
   @override
-  String get wizIdDetails => 'Seller\'s ID (optional)';
+  String get wizIdDetails => 'Seller\'s ID';
 
   @override
   String get wizMoreMoney => 'More: repair cost, other cost';
@@ -11204,9 +11201,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String photoNOfM(int n, int total) {
     return 'Photo $n of $total';
   }
-
-  @override
-  String get optionalWord => 'optional';
 
   @override
   String get askingPriceLater => 'Empty: it waits for a price';
@@ -13684,4 +13678,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoMissing => 'no photo yet';
+
+  @override
+  String faultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faults found',
+      one: '$count fault found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gradeMeansA => 'Everything works';
+
+  @override
+  String get gradeMeansB => '1 to 3 things do not work';
+
+  @override
+  String get gradeMeansC => '4 or more do not work, or the screen was changed';
+
+  @override
+  String get gradeMeansD => 'Damaged, bent or iCloud locked';
 }

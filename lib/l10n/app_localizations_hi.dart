@@ -2510,7 +2510,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get wizBack => 'पीछे';
 
   @override
-  String get wizMoreDetails => 'और जानकारी जोड़ें (वैकल्पिक)';
+  String get wizMoreDetails => 'और जानकारी जोड़ें';
 
   @override
   String get wizHideDetails => 'अतिरिक्त जानकारी छिपाएँ';
@@ -2704,10 +2704,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get idNumberLabel => 'पहचान पत्र नंबर';
 
   @override
-  String get fieldAltPhone => 'दूसरा फ़ोन नंबर (वैकल्पिक)';
-
-  @override
-  String get sellerPicked => 'आपके ग्राहक';
+  String get fieldAltPhone => 'दूसरा फ़ोन नंबर';
 
   @override
   String get changeSeller => 'बदलें';
@@ -9809,7 +9806,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'हमेशा के लिए हटाएँ दबाएं, फिर पुष्टि के लिए अपना Google खाता चुनें।';
 
   @override
-  String get wizIdDetails => 'बेचने वाले का पहचान पत्र (वैकल्पिक)';
+  String get wizIdDetails => 'बेचने वाले का पहचान पत्र';
 
   @override
   String get wizMoreMoney => 'और: मरम्मत खर्च, अन्य खर्च';
@@ -10974,9 +10971,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String photoNOfM(int n, int total) {
     return 'फ़ोटो $n / $total';
   }
-
-  @override
-  String get optionalWord => 'वैकल्पिक';
 
   @override
   String get askingPriceLater => 'ख़ाली छोड़ें: यह क़ीमत का इंतज़ार करेगा';
@@ -13426,4 +13420,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get photoMissing => 'अभी फ़ोटो नहीं';
+
+  @override
+  String faultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ख़राबियाँ मिलीं',
+      one: '$count ख़राबी मिली',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gradeMeansA => 'सब कुछ चलता है';
+
+  @override
+  String get gradeMeansB => '1 से 3 चीज़ें नहीं चलतीं';
+
+  @override
+  String get gradeMeansC => '4 या ज़्यादा नहीं चलतीं, या डिस्प्ले बदला गया';
+
+  @override
+  String get gradeMeansD => 'टूटा, मुड़ा या iCloud लॉक';
 }

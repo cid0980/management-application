@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../domain/common/initials.dart';
+import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
 
@@ -15,6 +18,7 @@ class PersonCard extends StatelessWidget {
     required this.actions,
     this.wrong = false,
     this.below,
+    this.note,
   });
 
   final String name;
@@ -22,6 +26,10 @@ class PersonCard extends StatelessWidget {
 
   /// Edit and Change, as marks ([PersonAction]).
   final List<Widget> actions;
+
+  /// What the shop knows of them, small under the number ("Sold you 2
+  /// phones").
+  final String? note;
 
   /// Something is wrong with them: a red line round the card.
   final bool wrong;
@@ -69,6 +77,15 @@ class PersonCard extends StatelessWidget {
                       ),
                       if (name.isNotEmpty && phone.isNotEmpty)
                         Text(phone, style: theme.textTheme.bodyMedium),
+                      if (note case final said?)
+                        Text(
+                          said,
+                          key: const Key('person-note'),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: context.look.inkMuted,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -81,6 +98,76 @@ class PersonCard extends StatelessWidget {
             line,
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// "Add more details" at the foot of a [PersonCard]: opens a small form, and
+/// says what is in it once there is something. The same in Buy phone, Repair
+/// and Sales (owner, 2026-12-29).
+class PersonMoreRow extends StatelessWidget {
+  const PersonMoreRow({
+    super.key,
+    required this.value,
+    required this.onTap,
+    this.error,
+  });
+
+  /// What is filled in already; empty: nothing yet.
+  final String value;
+  final VoidCallback onTap;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colour = context.look.accentInk;
+    final words = theme.textTheme.titleSmall?.copyWith(color: colour);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Icon(
+              value.isEmpty
+                  ? SolarIconsOutline.addCircle
+                  : SolarIconsOutline.mapPoint,
+              size: 20,
+              color: colour,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  value.isEmpty
+                      ? Text(context.l10n.wizMoreDetails, style: words)
+                      : Text(
+                          value,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                  if (error case final e?)
+                    Text(
+                      e,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            if (value.isEmpty)
+              Icon(SolarIconsOutline.altArrowRight, size: 20, color: colour)
+            else
+              Text(context.l10n.edit, style: words),
+          ],
+        ),
       ),
     );
   }

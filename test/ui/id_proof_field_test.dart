@@ -383,8 +383,13 @@ void main() {
       tester,
     ) async {
       await scanned(tester, (_) {});
-      expect(find.byKey(const Key('idp-scan-saved-to')), findsOneWidget);
-      expect(find.text('Saved on the seller record'), findsOneWidget);
+      // Behind the (i): no note on the page (owner, 2026-12-29).
+      expect(find.textContaining('Saved on the seller record'), findsNothing);
+      await tester.tap(find.byKey(const Key('idp-scan-help')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Saved on the seller record'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('idp-scan-help')));
+      await tester.pumpAndSettle();
       expect(
         tester
             .widget<TextField>(find.byKey(const Key('idp-scan-pincode')))

@@ -167,7 +167,7 @@ void main() {
 
         expect(find.byKey(const Key('customer-id-details')), findsOneWidget);
         expect(
-          find.byKey(const Key('customer-id-details-saved-to')),
+          find.byKey(const Key('customer-id-details-help')),
           findsOneWidget,
         );
         final name = find.byKey(const Key('customer-id-detail-0'));
@@ -374,7 +374,7 @@ void main() {
     await tester.tap(find.byKey(const Key('p-id-details-toggle')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('p-id-detail-0')), findsNothing);
-    expect(find.byKey(const Key('p-id-details-saved-to')), findsNothing);
+    expect(find.byKey(const Key('p-id-details-help')), findsNothing);
     // Still there, still removable.
     expect(find.byKey(const Key('p-id-details-remove')), findsOneWidget);
     await tester.tap(find.byKey(const Key('p-id-details-toggle')));

@@ -3138,7 +3138,7 @@
   "wizSellerTitle": "Who sold it to you?",
   "wizNext": "Next",
   "wizBack": "Back",
-  "wizMoreDetails": "Add more details (optional)",
+  "wizMoreDetails": "Add more details",
   "wizHideDetails": "Hide extra details",
   "@wizStepOf": {
     "placeholders": {
@@ -3212,8 +3212,7 @@
   "idTypeShort": "ID type",
   "idLicenceShort": "License",
   "idNumberLabel": "ID number",
-  "fieldAltPhone": "Another phone number (optional)",
-  "sellerPicked": "Your customer",
+  "fieldAltPhone": "Another phone number",
   "changeSeller": "Change",
   "photoSlotFront": "Front view",
   "photoSlotBack": "Back view",
@@ -11482,7 +11481,7 @@
   "@deleteConfirmWithGoogle": {
     "description": "UI text"
   },
-  "wizIdDetails": "Seller's ID (optional)",
+  "wizIdDetails": "Seller's ID",
   "wizMoreMoney": "More: repair cost, other cost",
   "photoIdFront": "ID front",
   "photoIdBack": "ID back",
@@ -12479,7 +12478,6 @@
       }
     }
   },
-  "optionalWord": "optional",
   "askingPriceLater": "Empty: it waits for a price",
   "noPriceYet": "No price yet",
   "needsPrice": "Needs price",
@@ -14977,5 +14975,17 @@
   },
   "extraIdWhich": "Which ID?",
   "photoAdded": "photo added",
-  "photoMissing": "no photo yet"
+  "photoMissing": "no photo yet",
+  "faultsCount": "{count, plural, one{{count} fault found} other{{count} faults found}}",
+  "@faultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradeMeansA": "Everything works",
+  "gradeMeansB": "1 to 3 things do not work",
+  "gradeMeansC": "4 or more do not work, or the screen was changed",
+  "gradeMeansD": "Damaged, bent or iCloud locked"
 }

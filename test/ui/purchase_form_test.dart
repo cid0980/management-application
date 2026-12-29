@@ -397,7 +397,7 @@ void main() {
     testWidgets('the fold is one Colour line that shows the colour picked', (
       tester,
     ) async {
-      // Board B (owner, 2026-12-21): "Colour · optional", no "Add more
+      // Board B (owner, 2026-12-21): "Colour", no "Add more
       // details", and once closed it says which colour was picked.
       await pumpForm(tester);
       await step(tester, 1);
@@ -406,11 +406,9 @@ void main() {
         find.descendant(of: line, matching: find.text('Colour')),
         findsOneWidget,
       );
-      expect(
-        find.descendant(of: line, matching: find.text('optional')),
-        findsOneWidget,
-      );
-      expect(find.text('Add more details (optional)'), findsNothing);
+      // Never the word "optional" (owner, 2026-12-29).
+      expect(find.text('optional'), findsNothing);
+      expect(find.text('Add more details'), findsNothing);
       expect(find.byKey(const Key('purchase-colour-picked')), findsNothing);
       await tester.ensureVisible(line);
       await tester.tap(line);
@@ -908,7 +906,12 @@ void main() {
       await tapKey(tester, 'check-line-Connectivity-toggle');
       await tapKey(tester, 'check-wifi-no');
       expect(find.textContaining('Wi-Fi'), findsWidgets);
-      expect(find.text('Faults: Wi-Fi'), findsOneWidget);
+      expect(find.text('1 fault found'), findsOneWidget);
+      // Which one, in the small form with the four grades.
+      await tapKey(tester, 'purchase-grade');
+      expect(find.textContaining('Faults: Wi-Fi'), findsOneWidget);
+      expect(find.text('1 to 3 things do not work'), findsOneWidget);
+      await tapKey(tester, 'grade-B');
 
       // For a person to see: always open, under "Check by hand".
       await tapKey(tester, 'check-display_replaced-no');
@@ -919,8 +922,9 @@ void main() {
     testWidgets('a grade picked by hand is saved as such', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester);
+      await tapKey(tester, 'purchase-grade');
       await tapKey(tester, 'grade-C');
-      expect(find.text('Chosen by hand'), findsOneWidget);
+      expect(find.textContaining('Chosen by hand'), findsOneWidget);
       await fill(tester, 'description', 'Scratches on the back');
       await tapText(tester, 'Save');
 
@@ -936,15 +940,15 @@ void main() {
       await pumpForm(tester);
       await fill(tester, 'brand', 'Samsung');
       await step(tester, 2);
+      await tapKey(tester, 'purchase-grade');
       await tapKey(tester, 'grade-D');
-      expect(find.text('Chosen by hand'), findsOneWidget);
+      expect(find.textContaining('Chosen by hand'), findsOneWidget);
 
       // Marking something as not working puts the checks back in charge.
       await tapKey(tester, 'check-line-Connectivity-toggle');
       await tapKey(tester, 'check-wifi-no');
-      expect(find.text('Chosen by hand'), findsNothing);
-      expect(find.text('Worked out from the checks'), findsOneWidget);
-      expect(find.text('Faults: Wi-Fi'), findsOneWidget);
+      expect(find.textContaining('Chosen by hand'), findsNothing);
+      expect(find.text('1 fault found'), findsOneWidget);
     });
 
     testWidgets('accessories: a tap puts one in the box, another takes it out, '
@@ -1546,7 +1550,7 @@ void main() {
         find.descendant(of: card, matching: find.text('9876543210')),
         findsOneWidget,
       );
-      expect(find.textContaining('Your customer'), findsOneWidget);
+      expect(find.byKey(const Key('edit-seller')), findsOneWidget);
 
       await fill(tester, 'brand', 'Vivo');
       await fill(tester, 'model', 'Y21');
@@ -1814,7 +1818,7 @@ void main() {
       final added = lastCustomers.customers.firstWhere((c) => c.name == 'Anbu');
       expect(added.idType, 'PAN');
       expect(added.idNumber, 'ABCDE1234F');
-      expect(find.textContaining('Your customer'), findsOneWidget);
+      expect(find.byKey(const Key('edit-seller')), findsOneWidget);
     });
 
     testWidgets('a new customer with a number already in the book is refused '
@@ -1906,7 +1910,7 @@ void main() {
         find.descendant(of: card, matching: find.text('9000033333')),
         findsOneWidget,
       );
-      expect(find.textContaining('Your customer'), findsOneWidget);
+      expect(find.byKey(const Key('edit-seller')), findsOneWidget);
     });
 
     testWidgets('an ID cleared with Edit stays cleared when the purchase '

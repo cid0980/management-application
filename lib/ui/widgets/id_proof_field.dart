@@ -66,7 +66,7 @@ class IdProofField extends StatefulWidget {
   /// unless a test gives its own. Offered beside the camera on each side.
   final Future<String?> Function()? readCardFromGallery;
 
-  /// One line on the check screen saying where the scanned details are
+  /// Behind the check screen's (i): where the scanned details are
   /// saved ("When you save the purchase, ...").
   final String? savedTo;
 
@@ -534,20 +534,23 @@ class _ScanReviewState extends State<_ScanReview> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
           children: [
-            Text(
-              l10n.idScanTitle,
-              style: Theme.of(context).textTheme.titleLarge,
+            // What to do here, and where it is saved, behind the (i) (owner,
+            // 2026-12-29).
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.idScanTitle,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                HelpButton(
+                  key: Key('$k-scan-help'),
+                  title: l10n.idScanTitle,
+                  body: [l10n.idScanHint, ?widget.savedTo].join('\n\n'),
+                ),
+              ],
             ),
-            const SizedBox(height: 4),
-            Text(l10n.idScanHint),
-            if (widget.savedTo != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                widget.savedTo!,
-                key: Key('$k-scan-saved-to'),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
             const SizedBox(height: 14),
             box('name', _name, l10n.name),
             box('dob', _dob, l10n.idScanDob),

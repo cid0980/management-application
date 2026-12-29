@@ -22,7 +22,6 @@ import 'small_form.dart';
 import 'shop_ui.dart' show FieldLabel;
 import 'smart_autocomplete.dart';
 import '../theme/label_above_border.dart' show boxIcon;
-import '../theme/form_look.dart';
 import '../screens/customers/customer_form_sheet.dart' show openCustomerSheet;
 
 /// THE CUSTOMER BOX: ONE FIELD, THE SAME ON EVERY FORM
@@ -329,49 +328,10 @@ class _CustomerPickerState extends State<CustomerPicker> {
   Widget _moreRow(BuildContext context) => AnimatedBuilder(
     animation: widget.addressController!,
     builder: (context, _) {
-      final address = widget.addressController!.text.trim();
-      final colour = context.look.accentInk;
-      return InkWell(
+      return PersonMoreRow(
         key: Key('${widget.keyPrefix}-customer-more'),
+        value: widget.addressController!.text.trim(),
         onTap: _editAddress,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Icon(
-                address.isEmpty
-                    ? SolarIconsOutline.addCircle
-                    : SolarIconsOutline.mapPoint,
-                size: 20,
-                color: colour,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: address.isEmpty
-                    ? Text(
-                        context.l10n.wizMoreDetails,
-                        style: Theme.of(context).textTheme.titleSmall
-                            ?.copyWith(color: colour),
-                      )
-                    : Text(
-                        address,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-              ),
-              const SizedBox(width: 10),
-              if (address.isEmpty)
-                Icon(SolarIconsOutline.altArrowRight, size: 20, color: colour)
-              else
-                Text(
-                  context.l10n.edit,
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(color: colour),
-                ),
-            ],
-          ),
-        ),
       );
     },
   );

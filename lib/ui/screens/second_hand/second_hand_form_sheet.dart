@@ -2579,12 +2579,12 @@ class _PurchaseFormState extends State<PurchaseForm>
       StepTitle(
         icon: SolarIconsOutline.smartphone,
         title: context.l10n.repWorksQ,
+        help: _watch == null ? null : context.l10n.buyWorksNote,
         required: true,
       ),
       const SizedBox(height: 10),
       ConditionPicker(
         value: _cameIn,
-        note: _watch == null ? '' : context.l10n.buyWorksNote,
         onPicked: _pickCameIn,
         onChange: () {
           setState(() => _cameIn = '');
@@ -2651,6 +2651,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     // What is wrong with the seller's name or number, said on the card too:
     // the card hides the boxes the error would sit under.
     final sellerProblem = errors['sellerName'] ?? errors['sellerPhone'];
+    // Picked, and still true.
+    final noId = _noId && !_hasIdNow;
     return [
       if (_asksCameIn && _cameInStep == _kSeller) _cameInQuestion(errors),
       StepTitle(
@@ -2681,7 +2683,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             keyboard: TextInputType.phone,
             onPicked: _pickCustomer,
           ),
-          _altPhone(errors),
+          ?_moreLine(errors),
         ])
       else if (_hasSeller && _sellerFieldsOpen && !picked)
         // A typed seller with something wrong: the boxes, to fix it in.
@@ -2705,7 +2707,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             keyboard: TextInputType.phone,
             onPicked: _pickCustomer,
           ),
-          _altPhone(errors),
+          ?_moreLine(errors),
         ])
       else if (_hasSeller)
         _Panel([
@@ -2713,7 +2715,6 @@ class _PurchaseFormState extends State<PurchaseForm>
             name: _c['sellerName']!.text.trim(),
             phone: _c['sellerPhone']!.text.trim(),
             problem: sellerProblem,
-            fromCustomers: picked,
             // How many phones this number has sold the shop before: a
             // regular is worth knowing, and so is a stranger with five.
             soldBefore: _soldBefore(_c['sellerPhone']!.text),
@@ -2721,11 +2722,11 @@ class _PurchaseFormState extends State<PurchaseForm>
             // A picked customer's name or number is fixed on their record,
             // not by picking somebody else (owner, 2026-12-16).
             onEdit: picked ? () => _editSeller(customers) : null,
-          ),
-          const SizedBox(height: 12),
-          _altPhone(
-            errors,
-            who: picked ? customers.byId(_sellerCustomerId!) : null,
+            more: _moreLine(
+              errors,
+              who: picked ? customers.byId(_sellerCustomerId!) : null,
+              inCard: true,
+            ),
           ),
         ])
       else
@@ -2801,53 +2802,45 @@ class _PurchaseFormState extends State<PurchaseForm>
           helpTitle: context.l10n.idNumberLabel,
           help: context.l10n.helpIdNumber,
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 10, bottom: 12),
-          child: IdProofField(
-            controller: _c['sellerIdProof']!,
-            keyPrefix: 'purchase-sellerIdProof',
-            helpInside: false,
-            errorText: errors['sellerIdProof'],
-            onScanned: _idCardRead,
-            savedTo: context.l10n.idScanSavesPurchase,
-          ),
-        ),
         // No ID at all: said with one tap, so it is never just skipped
-        // (owner, 2026-12-24). The phone's page and list say so.
-        if (widget.existing == null && !_fromRepair)
-          // The tick starts where the boxes start.
-          Transform.translate(
-            offset: const Offset(-11, 0),
-            child: CheckboxListTile(
+        // (owner, 2026-12-24), first of all here, and only while there is
+        // none (2026-12-29). The phone's page and list say so.
+        if (widget.existing == null && !_fromRepair && !_hasIdNow)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _PickedLine(
               key: const Key('purchase-no-id'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              horizontalTitleGap: 2,
-              dense: true,
-              value: _noId,
-              title: Text(
-                context.l10n.sellerHasNoId,
-                style: TextStyle(fontSize: 14.5, color: context.look.ink),
-              ),
-              onChanged: (v) {
-                setState(() => _noId = v ?? false);
+              title: context.l10n.sellerHasNoId,
+              picked: _noId,
+              onTap: () {
+                setState(() => _noId = !_noId);
                 _recompute();
               },
+            ),
+          ),
+        if (!noId)
+          Padding(
+            padding: const EdgeInsets.only(top: 14, bottom: 12),
+            child: IdProofField(
+              controller: _c['sellerIdProof']!,
+              keyPrefix: 'purchase-sellerIdProof',
+              helpInside: false,
+              errorText: errors['sellerIdProof'],
+              onScanned: _idCardRead,
+              savedTo: context.l10n.idScanSavesPurchase,
             ),
           ),
         // What the scan read, kept with this purchase until it is saved:
         // a line that opens every detail as a box to correct, and says where
         // it goes (owner, 2026-12-17: "not showing where we store").
-        if (_scannedIdText.isNotEmpty)
+        if (_scannedIdText.isNotEmpty && !noId)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: SmallFormLine(
               key: const Key('purchase-seller-id-details'),
-              title: context.l10n.idDetailsTitle,
-              value: _scannedIdText.trim().replaceAll(
-                RegExp(r'\s*\n\s*'),
-                ' · ',
-              ),
+              title: _idCardWords.$1,
+              value: _idCardWords.$2,
+              lines: 1,
               action: context.l10n.edit,
               onTap: _editIdDetails,
             ),
@@ -2864,6 +2857,9 @@ class _PurchaseFormState extends State<PurchaseForm>
             context.l10n.photoSeller,
           ],
           values: [..._idCards.take(2), _sellerPhoto],
+          // The card's sides wait out of sight while there is no ID; what
+          // is in them comes back.
+          hidden: noId ? const {0, 1} : const {},
           pick: _photoPicker(),
           pickMany: _photosPicker(),
           // More chosen than the card has sides go to the extra IDs.
@@ -2889,6 +2885,32 @@ class _PurchaseFormState extends State<PurchaseForm>
     ];
   }
 
+  /// An ID is here already, by the same rule as the saved phone's
+  /// ([SecondHandDevice.hasIdProof]).
+  bool get _hasIdNow =>
+      splitIdProof(
+        _c['sellerIdProof']!.text,
+        kIdTypes,
+      ).number.trim().isNotEmpty ||
+      _idCards.take(2).where((p) => p.isNotEmpty).length >= 2 ||
+      _extraIds.any((e) => e.photo.trim().isNotEmpty);
+
+  /// The scanned card in two lines: the name and the date of birth, then the
+  /// address (owner, 2026-12-29). All of it opens with a tap.
+  (String, String) get _idCardWords {
+    final facts = idDetailFacts(_scannedIdText, '');
+    final who = [
+      facts['Name'],
+      facts['Date of birth'],
+    ].whereType<String>().join(' · ');
+    final address = facts['Address'] ?? '';
+    if (who.isNotEmpty) return (who, address.replaceAll('\n', ', '));
+    return (
+      context.l10n.idDetailsTitle,
+      _scannedIdText.trim().replaceAll(RegExp(r'\s*\n\s*'), ' · '),
+    );
+  }
+
   /// Anything of the seller's ID already given: a number, a photo, what a
   /// scan read.
   bool get _hasSellerId =>
@@ -2909,7 +2931,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// already has on their record is not asked again (owner, 2026-12-19): it
   /// is in this purchase all the same, and Edit changes it. The line stays when
   /// this purchase says something else, or has something to fix.
-  Widget _altPhone(Map<String, String> errors, {Customer? who}) {
+  Widget? _moreLine(
+    Map<String, String> errors, {
+    Customer? who,
+    bool inCard = false,
+  }) {
     bool onRecord(String key, String? saved) =>
         who != null &&
         !errors.containsKey(key) &&
@@ -2920,18 +2946,27 @@ class _PurchaseFormState extends State<PurchaseForm>
     final hasNumber =
         onRecord('sellerAltPhone', who?.altPhone) &&
         (hasAddress || who!.altPhone.trim() != '');
-    if (hasNumber && hasAddress) return const SizedBox.shrink();
+    if (hasNumber && hasAddress) return null;
     final l10n = context.l10n;
     final given = [
       if (!hasNumber) _c['sellerAltPhone']!.text.trim(),
       if (!hasAddress) _c['sellerAddress']!.text.trim(),
     ].where((v) => v.isNotEmpty).join(' · ');
+    final wrong = errors['sellerAltPhone'] ?? errors['sellerAddress'];
+    if (inCard) {
+      return PersonMoreRow(
+        key: const Key('purchase-seller-more'),
+        value: given,
+        error: wrong,
+        onTap: () => _editMore(number: !hasNumber, address: !hasAddress),
+      );
+    }
     return SmallFormLine(
       key: const Key('purchase-seller-more'),
       title: l10n.wizMoreDetails,
       value: given.isEmpty ? l10n.sellerMoreHint : given,
       action: given.isEmpty ? l10n.add : l10n.edit,
-      error: errors['sellerAltPhone'] ?? errors['sellerAddress'],
+      error: wrong,
       onTap: () => _editMore(number: !hasNumber, address: !hasAddress),
     );
   }
@@ -3106,6 +3141,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _askIdPhotos = false;
       _extraIds.clear();
       _sellerPhoto = '';
+      _noId = false;
       _idVerified = false;
       _signature = null;
       _agreedAt = null;
@@ -3123,6 +3159,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     _c['sellerPhone']!.text = c.phone;
     _c['sellerAltPhone']!.text = c.altPhone;
     _c['sellerAddress']!.text = c.address;
+    if (c.idNumber.trim().isNotEmpty) _noId = false;
     if (c.idType.isNotEmpty || c.idNumber.isNotEmpty) {
       _c['sellerIdProof']!.text = [
         c.idType,
@@ -3563,7 +3600,6 @@ class _PurchaseFormState extends State<PurchaseForm>
     Map<String, String> errors,
     SecondHandDevice device,
   ) {
-    final theme = Theme.of(context);
     final brand = device.brand;
     final checklist = checklistFor(brand);
     final grade = gradeFrom(_answers, checklist: checklist);
@@ -3736,16 +3772,6 @@ class _PurchaseFormState extends State<PurchaseForm>
       const _PartLine(),
       _lockPanel(),
       const _PartLine(),
-      if (_c['brand']!.text.trim().isEmpty)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Text(
-            context.l10n.checklistNeedsBrand,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
       _Panel([
         // A phone that cannot be tested has no checkup to come from.
         StepTitle(
@@ -3753,6 +3779,10 @@ class _PurchaseFormState extends State<PurchaseForm>
               ? SolarIconsOutline.smartphone
               : SolarIconsOutline.qrCode,
           title: _untestable ? context.l10n.checkThePhone : context.l10n.ckFrom,
+          // Some checks depend on the brand.
+          help: _c['brand']!.text.trim().isEmpty
+              ? context.l10n.checklistNeedsBrand
+              : null,
         ),
         const SizedBox(height: 10),
         // A phone that cannot be tested cannot show a code either.
@@ -5398,20 +5428,22 @@ class _SellerCard extends StatelessWidget {
   const _SellerCard({
     required this.name,
     required this.phone,
-    required this.fromCustomers,
     required this.onChange,
     this.onEdit,
     this.soldBefore = 0,
     this.problem,
+    this.more,
   });
 
   final String name;
   final String phone;
 
+  /// "Add more details", at the foot of the card; null: nothing left to ask.
+  final Widget? more;
+
   /// What is wrong with the name or number (Next or Save found it), said
   /// under the card in red; null when nothing is.
   final String? problem;
-  final bool fromCustomers;
   final int soldBefore;
   final VoidCallback onChange;
 
@@ -5423,10 +5455,6 @@ class _SellerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final facts = [
-      if (fromCustomers) l10n.sellerPicked,
-      if (soldBefore > 0) l10n.sellerSoldBefore(soldBefore),
-    ].join(' · ');
     return Column(
       key: const Key('seller-card'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -5450,22 +5478,8 @@ class _SellerCard extends StatelessWidget {
               onPressed: onChange,
             ),
           ],
-          below: facts.isEmpty
-              ? null
-              : Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  child: Text(
-                    facts,
-                    key: const Key('seller-facts'),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: context.look.inkMuted,
-                    ),
-                  ),
-                ),
+          note: soldBefore > 0 ? l10n.sellerSoldBefore(soldBefore) : null,
+          below: more,
         ),
         if (problem case final said?)
           Padding(
@@ -5626,7 +5640,9 @@ class _IdDetailsSheetState extends State<_IdDetailsSheet> {
   @override
   Widget build(BuildContext context) => SmallForm(
     title: context.l10n.idDetailsTitle,
-    subtitle: context.l10n.idDetailsFix,
+    help:
+        '${context.l10n.idDetailsFix}.\n\n'
+        '${context.l10n.idScanSavesPurchase}',
     typed: () => _joined != _before,
     doneKey: const Key('id-details-done'),
     onDone: () => Navigator.of(context).pop(_joined),
@@ -5642,10 +5658,6 @@ class _IdDetailsSheetState extends State<_IdDetailsSheet> {
             decoration: InputDecoration(labelText: name.isEmpty ? null : name),
           ),
         ),
-      Text(
-        context.l10n.idScanSavesPurchase,
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
     ],
   );
 }
@@ -6435,149 +6447,147 @@ class _GradePicker extends StatelessWidget {
   final List<String> faults;
   final ValueChanged<String> onPick;
 
+  /// One line (owner, 2026-12-29): the letter, how many faults, Change. The
+  /// four letters and what each one means open in a small form.
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final c = context.shopColors;
-    Color colourOf(String g) => switch (g) {
-      kGradeA => c.good,
-      kGradeB => theme.colorScheme.secondary,
-      kGradeC => c.wait,
-      _ => c.stop,
-    };
+    final l10n = context.l10n;
+    return SmallFormLine(
+      leading: _GradeTile(shown, picked: true),
+      title: '${l10n.gradeTitle} $shown',
+      value: [
+        if (manual) l10n.gradeManual,
+        faults.isEmpty ? l10n.noFaults : l10n.faultsCount(faults.length),
+      ].join(' · '),
+      action: l10n.change,
+      onTap: () => _choose(context),
+    );
+  }
 
-    // Board Buy-3: the letter big on lime, "Grade B" beside it, and the
-    // four letters in one grey track to choose another by hand.
-    // One "?" for the step, pinned in the card's top-right corner (design
-    // canvas, owner 2026-12-14). It says what the grade is and how the checks
-    // below make it, so the heading needs none of its own.
-    return Stack(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppTheme.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: context.look.line),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: shown == kGradeA || shown == kGradeB
-                          ? (context.look.greenWhite
-                                ? context.look.brand
-                                : AppTheme.lime)
-                          : colourOf(shown),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Text(
-                      shown,
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: shown == kGradeA || shown == kGradeB
-                            ? (context.look.greenWhite
-                                  ? context.look.onBrand
-                                  : AppTheme.text)
-                            : Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${context.l10n.gradeTitle} $shown',
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          manual
-                              ? context.l10n.gradeManual
-                              : context.l10n.gradeAuto,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                        Text(
-                          faults.isEmpty
-                              ? context.l10n.noFaults
-                              : context.l10n.faultsFound(faults.join(', ')),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: faults.isEmpty ? c.good : c.stop,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Room for the "?" in the corner.
-                  const SizedBox(width: 26),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // To choose a different grade by hand.
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: context.look.track,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Row(
-                  children: [
-                    for (final g in kGradeOrder)
-                      Expanded(
-                        child: Material(
-                          color: shown == g
-                              ? context.look.picked
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(19),
-                          child: InkWell(
-                            key: Key('grade-$g'),
-                            borderRadius: BorderRadius.circular(19),
-                            onTap: () => onPick(g),
-                            child: Container(
-                              height: 38,
-                              alignment: Alignment.center,
-                              child: Text(
-                                g,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: shown == g
-                                      ? const Color(0xFFF4F7F2)
-                                      : AppTheme.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
+  Future<void> _choose(BuildContext context) async {
+    final l10n = context.l10n;
+    final got = await showInputSheet<String>(
+      context: context,
+      builder: (sheet) => PickSheet(
+        title: SheetTitle(
+          title: Text(l10n.gradeTitle),
+          subtitle: [
+            manual ? l10n.gradeManual : l10n.gradeAuto,
+            if (faults.isNotEmpty) l10n.faultsFound(faults.join(', ')),
+          ].join('\n'),
+          help: '${l10n.helpGrade}\n\n${l10n.helpChecklist}',
+        ),
+        children: [
+          for (final g in kGradeOrder)
+            ListTile(
+              key: Key('grade-$g'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+              leading: _GradeTile(g, picked: g == shown),
+              title: Text(switch (g) {
+                kGradeA => l10n.gradeMeansA,
+                kGradeB => l10n.gradeMeansB,
+                kGradeC => l10n.gradeMeansC,
+                _ => l10n.gradeMeansD,
+              }, style: const TextStyle(fontSize: 14.5)),
+              selected: g == shown,
+              trailing: g == shown
+                  ? const Icon(SolarIconsOutline.checkCircle, size: 22)
+                  : null,
+              onTap: () => Navigator.of(sheet).pop(g),
+            ),
+        ],
+      ),
+    );
+    if (got != null) onPick(got);
+  }
+}
+
+/// A grade's letter on a small tile: black when it is the one.
+class _GradeTile extends StatelessWidget {
+  const _GradeTile(this.grade, {required this.picked});
+
+  final String grade;
+  final bool picked;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: picked ? context.look.ink : context.look.track,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      grade,
+      style: TextStyle(
+        fontSize: 19,
+        fontWeight: FontWeight.w700,
+        color: picked ? Colors.white : context.look.ink,
+      ),
+    ),
+  );
+}
+
+/// One line that is picked with a tap and let go with another ("Seller has no
+/// ID"): a round mark, and a black line round it when picked (owner,
+/// 2026-12-29).
+class _PickedLine extends StatelessWidget {
+  const _PickedLine({
+    super.key,
+    required this.title,
+    required this.picked,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool picked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = context.look;
+    return Semantics(
+      checked: picked,
+      child: Material(
+        color: AppTheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: picked ? look.ink : look.line,
+            width: picked ? 2 : 1,
           ),
         ),
-        Positioned(
-          top: 6,
-          right: 6,
-          child: HelpButton(
-            title: context.l10n.gradeTitle,
-            body: '${context.l10n.helpGrade}\n\n${context.l10n.helpChecklist}',
-            size: 18,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(
+                  picked
+                      ? SolarIconsBold.checkCircle
+                      : SolarIconsOutline.record,
+                  size: 20,
+                  color: picked ? look.ink : look.inkMuted,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: look.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -7625,12 +7635,12 @@ class _MoreDetails extends StatelessWidget {
   final VoidCallback onToggle;
   final List<Widget> children;
 
-  /// The board's name for what is folded here ("ID details (optional)").
+  /// The board's name for what is folded here ("Colour").
   /// Null keeps the general "Add more details" / "Hide extra details".
   final String? title;
 
   /// Board B (owner, 2026-12-21): one line named after its only field, with
-  /// "optional" and what is picked (empty: nothing) beside the name, and no
+  /// what is picked (empty: nothing) beside the name, and no
   /// plus or minus. Null keeps the plus / minus line.
   final Widget? value;
 
@@ -7683,16 +7693,7 @@ class _MoreDetails extends StatelessWidget {
                       ),
                     ),
                     if (value != null) ...[
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          context.l10n.optionalWord,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: context.look.inkMuted,
-                          ),
-                        ),
-                      ),
+                      const Spacer(),
                       if (!open) ...[value!, const SizedBox(width: 6)],
                     ],
                     Icon(

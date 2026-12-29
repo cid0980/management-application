@@ -412,8 +412,10 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) => OutlinedButton(
     key: Key(name),
     style: OutlinedButton.styleFrom(
-      minimumSize: const Size(0, 44),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      // Lower and wider than a full button (owner, 2026-12-29).
+      minimumSize: const Size(76, 36),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       backgroundColor: Colors.white,
       foregroundColor: context.look.ink,
       side: BorderSide(color: context.look.ink),

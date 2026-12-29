@@ -4459,7 +4459,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizMoreDetails.
   ///
   /// In en, this message translates to:
-  /// **'Add more details (optional)'**
+  /// **'Add more details'**
   String get wizMoreDetails;
 
   /// No description provided for @wizHideDetails.
@@ -4843,14 +4843,8 @@ abstract class AppLocalizations {
   /// No description provided for @fieldAltPhone.
   ///
   /// In en, this message translates to:
-  /// **'Another phone number (optional)'**
+  /// **'Another phone number'**
   String get fieldAltPhone;
-
-  /// No description provided for @sellerPicked.
-  ///
-  /// In en, this message translates to:
-  /// **'Your customer'**
-  String get sellerPicked;
 
   /// No description provided for @changeSeller.
   ///
@@ -16896,7 +16890,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizIdDetails.
   ///
   /// In en, this message translates to:
-  /// **'Seller\'s ID (optional)'**
+  /// **'Seller\'s ID'**
   String get wizIdDetails;
 
   /// No description provided for @wizMoreMoney.
@@ -18920,12 +18914,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo {n} of {total}'**
   String photoNOfM(int n, int total);
-
-  /// No description provided for @optionalWord.
-  ///
-  /// In en, this message translates to:
-  /// **'optional'**
-  String get optionalWord;
 
   /// No description provided for @askingPriceLater.
   ///
@@ -22873,6 +22861,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'no photo yet'**
   String get photoMissing;
+
+  /// No description provided for @faultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} fault found} other{{count} faults found}}'**
+  String faultsCount(int count);
+
+  /// No description provided for @gradeMeansA.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything works'**
+  String get gradeMeansA;
+
+  /// No description provided for @gradeMeansB.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 3 things do not work'**
+  String get gradeMeansB;
+
+  /// No description provided for @gradeMeansC.
+  ///
+  /// In en, this message translates to:
+  /// **'4 or more do not work, or the screen was changed'**
+  String get gradeMeansC;
+
+  /// No description provided for @gradeMeansD.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged, bent or iCloud locked'**
+  String get gradeMeansD;
 }
 
 class _AppLocalizationsDelegate

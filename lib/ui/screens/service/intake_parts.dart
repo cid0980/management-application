@@ -29,18 +29,14 @@ class ConditionPicker extends StatelessWidget {
     required this.value,
     required this.onPicked,
     required this.onChange,
-    this.note,
   });
 
-  /// The line under the three; null says what opens after picking.
-  final String? note;
   final String value;
   final ValueChanged<String> onPicked;
   final VoidCallback onChange;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     if (kIntakeConditions.contains(value)) return _row(context, value, true);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,11 +45,6 @@ class ConditionPicker extends StatelessWidget {
           _row(context, c, false),
           const SizedBox(height: 10),
         ],
-        if (note != '')
-          Text(
-            note ?? l10n.repAfterPick,
-            style: TextStyle(fontSize: 13, color: context.look.inkMuted),
-          ),
       ],
     );
   }

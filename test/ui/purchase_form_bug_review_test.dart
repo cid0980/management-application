@@ -281,7 +281,7 @@ void main() {
       'Older Seller',
     );
     await tapKey(tester, 'id-details-done');
-    expect(find.text('Name: Older Seller'), findsOneWidget);
+    expect(find.text('Older Seller'), findsOneWidget);
     await tapKey(tester, 'purchase-start-fresh');
     expect(find.byKey(const Key('purchase-seller-id-details')), findsNothing);
     await fill(tester, 'purchasePrice', '5000');

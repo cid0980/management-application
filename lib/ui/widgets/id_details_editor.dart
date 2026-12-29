@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../l10n/l10n.dart';
+import 'field_help.dart';
 
 /// THE DETAILS FROM AN ID CARD, AS BOXES TO CORRECT
 ///
@@ -10,7 +11,7 @@ import '../../l10n/l10n.dart';
 /// named by the part before the colon, so a wrong letter is fixed in place
 /// and not by retyping the whole card (owner, 2026-12-17: "fields to edit").
 ///
-/// [savedTo] says, in one line, where the details go when the form is saved.
+/// [savedTo] says, behind the (i), where the details go when the form is saved.
 /// [onRemove], when given, puts a button on the card that drops them.
 ///
 /// [canAdd] puts one more box after the lines, to type a detail the scan
@@ -133,6 +134,12 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
                     ),
                   ),
                 ),
+                if (_open && widget.savedTo != null)
+                  HelpButton(
+                    key: Key('$k-id-details-help'),
+                    title: l10n.idDetailsTitle,
+                    body: widget.savedTo!,
+                  ),
                 if (widget.onRemove != null)
                   IconButton(
                     key: Key('$k-id-details-remove'),
@@ -152,14 +159,6 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
                   ),
               ],
             ),
-            if (_open && widget.savedTo != null) ...[
-              Text(
-                widget.savedTo!,
-                key: Key('$k-id-details-saved-to'),
-                style: theme.textTheme.bodySmall,
-              ),
-              const SizedBox(height: 10),
-            ],
             if (_open)
               Padding(
                 padding: const EdgeInsets.only(right: 8),

@@ -1880,6 +1880,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               StepTitle(
                 icon: SolarIconsOutline.smartphone,
                 title: context.l10n.repWorksQ,
+                help: context.l10n.repAfterPick,
                 required: true,
               ),
               const SizedBox(height: 8),
