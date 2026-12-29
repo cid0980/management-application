@@ -233,6 +233,72 @@ void main() {
     });
   });
 
+  group('one job earns once, however many links it had (R-129)', () {
+    List<RewardWallet> of(List<Rating> ratings) => rewardWallets(
+      ratings: ratings,
+      orderOf: _jobOf,
+      saleOf: _billOf,
+      rates: _rates,
+      payouts: const [],
+    );
+    final early = _set.add(const Duration(hours: 1));
+    final after = _set.add(const Duration(hours: 5));
+
+    test('two answered links of one repair: only the earliest counts', () {
+      final ratings = [
+        _rated('z', 'o1', 4, at: after),
+        _rated('y', 'o1', 5, at: early),
+      ];
+      expect(countedRatingTokens(ratings), {'y'});
+      final w = walletFor('uid:u1', of(ratings));
+      expect(w.earned, 50);
+      expect(w.rewarded, 1);
+    });
+
+    test('the same time goes by token, the same on every phone', () {
+      final ratings = [
+        _rated('b', 'o1', 5, at: early),
+        _rated('a', 'o1', 4, at: early),
+      ];
+      expect(countedRatingTokens(ratings), {'a'});
+      expect(walletFor('uid:u1', of(ratings)).earned, 20);
+    });
+
+    test('a bill rated twice earns once too', () {
+      final ratings = [_bill('a', 'b1', 5), _bill('b', 'b1', 5)];
+      expect(countedRatingTokens(ratings), {'a'});
+      expect(walletFor('uid:u9', of(ratings)).earned, 50);
+    });
+
+    test('a link not answered yet does not use up the job', () {
+      final ratings = [
+        _rated('a', 'o1', null),
+        _rated('b', 'o1', 5, at: after),
+      ];
+      expect(countedRatingTokens(ratings), {'b'});
+      expect(walletFor('uid:u1', of(ratings)).earned, 50);
+    });
+
+    test('an earlier answer at the counter uses up the job, though it '
+        'earned nothing', () {
+      final ratings = [
+        _rated('a', 'o1', 5, at: early).markedAtCounter(),
+        _rated('b', 'o1', 5, at: after),
+      ];
+      expect(countedRatingTokens(ratings), {'a'});
+      expect(of(ratings), isEmpty);
+    });
+
+    test('different jobs each count', () {
+      final ratings = [
+        _rated('a', 'o1', 5),
+        _rated('b', 'o2', 5),
+        _bill('c', 'b1', 5),
+      ];
+      expect(countedRatingTokens(ratings), {'a', 'b', 'c'});
+    });
+  });
+
   group('a seller', () {
     List<RewardWallet> of(List<Rating> ratings) => rewardWallets(
       ratings: ratings,

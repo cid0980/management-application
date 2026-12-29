@@ -132,6 +132,47 @@ class RewardWallet {
 int rewardForRating(Rating r, List<RatingRewardRates> rates) =>
     r.answered && !r.atCounter ? rewardAt(rates, r.personStars, r.ratedAt) : 0;
 
+/// The job a rating is about: `sale:<saleId>` or `order:<orderId>`.
+String _jobKey(Rating r) => r.isSale ? 'sale:${r.saleId}' : 'order:${r.orderId}';
+
+/// The tokens of the ratings that may earn a reward: for each job, only the
+/// earliest answered rating (ties by token). A job can have several rating
+/// links (asked again, a second phone), but it earns once (R-129). The
+/// earliest answer uses up its job even when it earned nothing, for
+/// example one answered at the counter. A rating with no job named stands
+/// on its own.
+Set<String> countedRatingTokens(Iterable<Rating> ratings) {
+  final first = <String, Rating>{};
+  final out = <String>{};
+  for (final r in ratings) {
+    if (!r.answered) continue;
+    final id = r.isSale ? r.saleId : r.orderId;
+    if (id.isEmpty) {
+      out.add(r.token);
+      continue;
+    }
+    final key = _jobKey(r);
+    final had = first[key];
+    if (had == null || _answeredBefore(r, had)) first[key] = r;
+  }
+  return out..addAll(first.values.map((r) => r.token));
+}
+
+/// Whether [a] was answered before [b]; a missing time counts as last, and
+/// the same time goes by token so every phone picks the same one.
+bool _answeredBefore(Rating a, Rating b) {
+  final at = a.ratedAt, bt = b.ratedAt;
+  if (at != null && bt != null) {
+    if (at.isBefore(bt)) return true;
+    if (bt.isBefore(at)) return false;
+  } else if (at != null) {
+    return true;
+  } else if (bt != null) {
+    return false;
+  }
+  return a.token.compareTo(b.token) < 0;
+}
+
 /// Who [r] pays: the repair's technician or the bill's salesperson. Empty
 /// for nobody: no name on it, its record not known yet, or a repair only
 /// outside labour did (they are paid on the Outside labour page).
@@ -147,7 +188,8 @@ String rewardKey(
 
 /// Every staff member with anything earned or paid, by key. [orderOf]
 /// and [saleOf] find a rating's repair or bill (null when not known: it
-/// earns for nobody until it is). Most due first.
+/// earns for nobody until it is). A job earns once, from its earliest
+/// answered rating ([countedRatingTokens]). Most due first.
 List<RewardWallet> rewardWallets({
   required Iterable<Rating> ratings,
   required ServiceOrder? Function(String orderId) orderOf,
@@ -159,7 +201,9 @@ List<RewardWallet> rewardWallets({
   final count = <String, int>{};
   final paid = <String, num>{};
   final names = <String, String>{};
+  final counted = countedRatingTokens(ratings);
   for (final r in ratings) {
+    if (!counted.contains(r.token)) continue;
     final amount = rewardForRating(r, rates);
     if (amount <= 0) continue;
     final key = rewardKey(r, orderOf: orderOf, saleOf: saleOf);

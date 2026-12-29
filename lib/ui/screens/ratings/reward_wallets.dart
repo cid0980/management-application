@@ -45,7 +45,12 @@ class RewardData {
     required this.jobOf,
     required this.billOf,
     this.payoutsKnown = true,
+    this.counted,
   });
+
+  /// The ratings that may earn ([countedRatingTokens]): one per job. Null
+  /// means every rating may.
+  final Set<String>? counted;
 
   final List<RewardWallet> wallets;
 
@@ -61,7 +66,12 @@ class RewardData {
   String keyOf(Rating r) => rewardKey(r, orderOf: jobOf, saleOf: billOf);
 
   /// Rupees [r] paid somebody; 0 when it paid nobody.
-  int amountOf(Rating r) => keyOf(r).isEmpty ? 0 : rewardForRating(r, rates);
+  /// A second rating of a job that already earned pays nobody (R-129).
+  int amountOf(Rating r) {
+    final only = counted;
+    if (only != null && !only.contains(r.token)) return 0;
+    return keyOf(r).isEmpty ? 0 : rewardForRating(r, rates);
+  }
 
   /// Null when this app has no ratings or settings (a test without them).
   static RewardData? of(BuildContext context, {bool listen = true}) {
@@ -101,6 +111,7 @@ class RewardData {
       jobOf: jobOf,
       billOf: billOf,
       payoutsKnown: ratings.payoutsRead,
+      counted: countedRatingTokens(ratings.ratings),
     );
   }
 
