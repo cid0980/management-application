@@ -128,11 +128,17 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
   );
   late final _note = TextEditingController(text: widget.editing?.note ?? '');
   late String? _kind = widget.editing?.kind;
-  /// How it was paid, through the one pay row (flow review 40). It starts
-  /// where it always did (the expense's own way, or Cash): whether a new
-  /// expense should start with nothing picked waits on the owner. No Split:
-  /// an expense keeps one way it was paid.
-  late final _pay = PayChoice()..method = widget.editing?.method ?? 'Cash';
+
+  /// How it was paid, through the one pay row (flow review 40). An edit
+  /// starts on the expense's own way; a new one on the shop's usual way to
+  /// pay (owner, 2026-12-29), else on Cash as it always did. No Split: an
+  /// expense keeps one way it was paid.
+  late final _pay = PayChoice(
+    initial:
+        widget.editing?.method ??
+        usualPayHere(context, ways: kExpenseMethods)?.method ??
+        'Cash',
+  );
   String get _method => _pay.method ?? 'Cash';
   set _method(String way) => _pay.method = way;
   late DateTime _day = widget.editing?.spentAt ?? DateTime.now();

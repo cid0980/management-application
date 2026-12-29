@@ -583,8 +583,9 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
   String? _howError;
 
   /// Add: how the money came in, through the one pay row (flow review 40),
-  /// with Split for part cash, part UPI (change A).
-  final _pay = PayChoice();
+  /// with Split for part cash, part UPI (change A). Starts on the shop's
+  /// usual way to pay (owner, 2026-12-29), else nothing picked.
+  late final _pay = PayChoice.usualHere(context);
 
   bool get _credit => widget.kind == WalletMoveKind.credit;
 

@@ -705,8 +705,9 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
   String? _paidChoice;
   String? _paidChoiceError;
 
-  /// Nothing picked until tapped (owner, 2026-12-24).
-  final _pay = PayChoice();
+  /// Nothing picked until tapped (owner, 2026-12-24), unless the shop has a
+  /// usual way to pay (owner, 2026-12-29): it starts on that.
+  late final _pay = PayChoice.usualHere(context);
   String? _methodError;
 
   /// The day it was bought; today unless changed (U14).
@@ -1014,7 +1015,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             onPicked: (c) => setState(() {
               // Split is for a part paid now: "All" is one way.
               if (c != 'part' && _pay.isSplit) {
-                _pay.method = null;
+                _pay.method = _pay.start;
                 _paid.text = '';
               }
               _paidChoice = c;

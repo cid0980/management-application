@@ -1387,10 +1387,12 @@ class _ReturnDialogState extends State<_ReturnDialog> {
   /// 2026-12-24). Null until then.
   bool? _refund;
   String? _refundError;
+  /// How the advance was paid, else the shop's usual way to pay (owner,
+  /// 2026-12-29), else Cash as before.
   late String _method =
       const ['Cash', 'UPI', 'Card'].contains(widget.advanceMethod)
       ? widget.advanceMethod
-      : 'Cash';
+      : usualPayHere(context)?.method ?? 'Cash';
   String? _error;
 
   @override
@@ -2285,9 +2287,10 @@ class _PayOutsideSheet extends StatefulWidget {
 class _PayOutsideSheetState extends State<_PayOutsideSheet> {
   late String _by = widget.order.outsideLabourBy;
 
-  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24).
+  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24),
+  /// but the way starts on the shop's usual way to pay (owner, 2026-12-29).
   final _amount = TextEditingController();
-  final _pay = PayChoice();
+  late final _pay = PayChoice.usualHere(context);
   String? _byError;
   String? _amountError;
   String? _methodError;

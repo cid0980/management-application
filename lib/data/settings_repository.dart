@@ -29,6 +29,7 @@ import '../domain/settings/option_learning.dart';
 import '../domain/settings/option_set.dart';
 import '../domain/settings/print_details.dart';
 import '../domain/settings/rating_reward_rates.dart';
+import '../domain/sales/usual_pay.dart' show usualPayFrom;
 import '../domain/settings/shop_settings.dart';
 import '../domain/settings/usual_prices.dart';
 import '../domain/common/money.dart' show roundMoney;
@@ -133,6 +134,11 @@ abstract class SettingsRepository extends ChangeNotifier {
     required num creditPct,
     required bool refundOnCancel,
   });
+
+  /// The usual way to pay, where every pay box starts: '' (pick each
+  /// time), 'Cash', 'UPI', 'Debit' or 'Credit' (usual_pay.dart). Anything
+  /// else is saved as ''. Owner only (firestore.rules).
+  Future<OptionWriteResult> setUsualPay(String value);
 
   /// Rating rewards: rupees per star count (index 0 = one star), counted
   /// for ratings answered from now on. Owner only (firestore.rules).
@@ -404,6 +410,16 @@ class InMemorySettingsStore extends ChangeNotifier
     _settings = _settings.copyWith(
       ratingRewards: withRewardAmounts(_settings.ratingRewards, amounts, now),
       updatedAt: now,
+    );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setUsualPay(String value) async {
+    _settings = _settings.copyWith(
+      usualPay: usualPayFrom(value),
+      updatedAt: DateTime.now(),
     );
     notifyListeners();
     return const OptionWriteResult.written(1);

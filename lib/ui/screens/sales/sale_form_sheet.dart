@@ -872,7 +872,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _phone.text = widget.initialPhone;
       _name.text = widget.initialName;
       // Nothing picked (owner, 2026-12-24): it used to start on where the
-      // last bill on this phone was paid (2026-12-14).
+      // last bill on this phone was paid (2026-12-14). Since 29 December it
+      // starts on the shop's usual way to pay when the owner set one (never
+      // Split or Finance); the amount box still starts empty.
+      _startOnUsualWay();
       // The visit's other phones picked on the hand-over page, once the
       // bill is on screen (flow review 15).
       if (widget.visitRepairs.isNotEmpty) {
@@ -1458,6 +1461,21 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 
   /// The row's word for every finance company.
   static const _finance = 'Finance';
+
+  /// A new bill: Paid by, the down payment and the change given back start
+  /// on the shop's usual way to pay ([usualPayAt]), by card with its kind
+  /// where the shop has a card charge. Nothing set: nothing picked.
+  void _startOnUsualWay() {
+    final settings = _settings;
+    final usual = usualPayAt(settings);
+    if (usual != null) {
+      _method = usual.method;
+      _methodPicked = true;
+      if (settings?.chargesForCards ?? false) _cardKind = usual.cardKind;
+    }
+    _down.method = usual?.method;
+    _changeWay = usualPayAt(settings, ways: _changeWays)?.method;
+  }
 
   void _pickMethod(String method) {
     setState(() {

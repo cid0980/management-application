@@ -165,8 +165,9 @@ class _ReceivedSheet extends StatefulWidget {
 
 class _ReceivedSheetState extends State<_ReceivedSheet> {
   /// One way only: the bill keeps one way the finance share came in
-  /// (`financeReceivedMethod`), so there is no Split here.
-  final _pay = PayChoice();
+  /// (`financeReceivedMethod`), so there is no Split here. Starts on the
+  /// shop's usual way to pay (owner, 2026-12-29), else nothing picked.
+  late final _pay = PayChoice.usualHere(context);
   String? _error;
 
   @override

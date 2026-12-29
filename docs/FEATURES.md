@@ -418,6 +418,9 @@ and dates.
   outside workers.
 - Hand-over checklist, repair warranty, discounts, wallet points, reminders
   and attendance rules.
+- **Usual way to pay** (owner, 29 Dec), first in Money: Pick each time, Cash,
+  UPI, Debit card or Credit card, with Save. Every pay box in the app starts
+  on it (see "The usual way to pay" below). Owner only.
 - A search box at the top.
 
 ### Outside the app's pages
@@ -729,6 +732,32 @@ These follow the boards the owner picked on 17 December.
 - **Every phone number and IMEI box:** how much is typed (0/10, 0/15) is
   beside the name and counts by itself, as in Buy phone.
 
+### The usual way to pay (29 December)
+
+- **Settings > Money > Usual way to pay** (owner only): Pick each time (how
+  every shop starts, today's way), Cash, UPI, Debit card or Credit card. The
+  row says what is picked. Kept with the shop, the same on every phone.
+- **Every pay box starts on it:** New sale's Paid by, the finance down
+  payment, the change given back from a repair's advance, Collect on a bill
+  and Collect all, a repair's balance, Take advance, the new repair's
+  advance, Pay seller, Buy phone's Paid by (and "Was it paid to the
+  seller?"), Pay supplier and a new purchase's paid now, stock received with
+  a cost, Pay outside labour, Expenses, Wallet Add credit, Received from the
+  finance company, Sold elsewhere, salary advance and Mark paid, staff reward,
+  and how money goes back (cancel a bill, a repair returned unrepaired or its
+  advance made smaller) when the record's own way is not one of them.
+- **Debit card or Credit card** picks Card, and also the card where the
+  shop has a card charge and the box asks which card. Elsewhere Card alone.
+- **What stays the same:** the amount boxes start empty with "All ₹X"; a
+  record being edited keeps its own way; Split and Finance are never picked;
+  a place that takes only Cash and UPI (change given back) starts on nothing
+  when the usual way is a card. Anyone can tap another way.
+- **Not on it:** spending from a wallet (nothing back, cash back or UPI back:
+  whether money goes back is the question, so nothing is picked) and Pay all
+  on Outside labour (a list where the tap is the choice).
+- **The last way this phone used** is no longer kept (flow review 41): it was
+  not read since 24 December.
+
 ### For testing only
 
 - **Shop TEST:** a second app on the phone with practice data. Changes show in
@@ -764,6 +793,7 @@ These follow the boards the owner picked on 17 December.
 | 29 Dec | Buy phone calmer (less green), checks in two parts, Amount paid now, small forms on top |
 | 29 Dec | Repair: less green, black for what is picked; left with the device as a small form; only PIN, Pattern and Password as lock types; lock code and split advance as small forms; new customer and address too, in Repair, Sales and Enquiry |
 | 29 Dec | Sales: less green, Split and Finance as small forms; the payment tiles, person card and headings are the same in Buy phone, Repair and Sales |
+| 29 Dec | Settings: Usual way to pay; every pay box starts on it |
 
 Every change, with its date: `git log`.
 

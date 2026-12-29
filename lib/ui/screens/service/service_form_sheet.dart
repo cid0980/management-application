@@ -27,7 +27,7 @@ import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/input_sheet.dart';
-import '../../widgets/pay_row.dart' show kSplitWay;
+import '../../widgets/pay_row.dart' show kSplitWay, usualPayHere;
 import '../../widgets/small_form.dart';
 import '../../widgets/imei_scan.dart';
 import '../../widgets/pay_tiles.dart';
@@ -873,6 +873,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _advanceMethodPicked = true;
       if (_refundWays.contains(e.advanceMethod)) {
         _refundMethod = e.advanceMethod;
+      } else if (usualPayHere(context, ways: _refundWays) case final usual?) {
+        // Not one the money can go back by: the shop's usual way to pay.
+        _refundMethod = usual.method;
       }
       _receivedAt = e.receivedAt;
       _expectedAt = e.expectedCompletionAt;
@@ -891,8 +894,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _receivedAt = now;
       _expectedAt = DateTime(now.year, now.month, now.day + 3, 18);
       // Nothing picked (owner, 2026-12-24); it used to start on where the
-      // last advance on this phone was paid (2026-12-14). Who is on the job
-      // is in sight, not folded away.
+      // last advance on this phone was paid (2026-12-14). Since 29 December
+      // it starts on the shop's usual way to pay when the owner set one, by
+      // card with its kind where the shop has a card charge; the Advance box
+      // still starts empty. Who is on the job is in sight, not folded away.
+      if (usualPayHere(context) case final usual?) {
+        _advanceMethod = usual.method;
+        _advanceMethodPicked = true;
+        if (shopSettingsOf(context)?.chargesForCards ?? false) {
+          _cardKind = usual.cardKind;
+        }
+      }
       _open.add('technician');
       _applyIncoming();
       _watch = checkupWatchOf(context)

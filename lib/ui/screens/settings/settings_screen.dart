@@ -40,6 +40,7 @@ import '../../widgets/checkup_scan.dart' show handOverTestLabel;
 import '../../../domain/settings/option_set.dart';
 import '../../../domain/settings/languages.dart';
 import '../../../domain/sales/card_charge.dart' show pctText;
+import '../../../domain/sales/usual_pay.dart' show kUsualPays;
 import '../../../domain/settings/rating_reward_rates.dart'
     show kMaxRatingReward;
 import '../../../domain/settings/shop_settings.dart';
@@ -54,6 +55,7 @@ import '../../../data/printing/label_printer_prefs.dart';
 import '../../../domain/printing/sticker_commands.dart';
 import '../../../domain/printing/tspl.dart';
 import '../../../l10n/display_labels.dart';
+import '../../../l10n/value_labels.dart' show shopValue;
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
@@ -252,6 +254,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _MenuGroup(
         title: l10n.setGroupMoney,
         children: [
+          // First (owner, 2026-12-29): where every pay box starts.
+          item(
+            SettingsPage.usualPay,
+            SolarIconsOutline.walletMoney,
+            l10n.usualPayTitle,
+            sub: usualPayName(context, settings.usualPay),
+          ),
           item(
             SettingsPage.discounts,
             SolarIconsOutline.sale,
@@ -540,6 +549,7 @@ enum SettingsPage {
   discounts,
   rewards,
   cardCharge,
+  usualPay,
   ratingRewards,
   papers,
   labelDesign,
@@ -605,6 +615,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.attendance => l10n.navAttendance,
     SettingsPage.rewards => l10n.setRewards,
     SettingsPage.cardCharge => l10n.setCardCharge,
+    SettingsPage.usualPay => l10n.usualPayTitle,
     SettingsPage.ratingRewards => l10n.ratingRewardsTitle,
     _ => optionKindLabel(context, page.kind!),
   };
@@ -702,6 +713,7 @@ class SettingsPageScreen extends StatelessWidget {
         const {
           SettingsPage.rewards,
           SettingsPage.cardCharge,
+          SettingsPage.usualPay,
           SettingsPage.ratingRewards,
         }.contains(page)) {
       return const LoadingWords();
@@ -742,6 +754,7 @@ class SettingsPageScreen extends StatelessWidget {
       ],
       SettingsPage.rewards => [_RewardsSection(settings: settings)],
       SettingsPage.cardCharge => [_CardChargeSection(settings: settings)],
+      SettingsPage.usualPay => [_UsualPaySection(stored: settings.usualPay)],
       SettingsPage.ratingRewards => [_RatingRewardsSection(settings: settings)],
       // Its own scrolling page (below).
       SettingsPage.attendance => const <Widget>[],
@@ -1348,6 +1361,87 @@ class _CardChargeSectionState extends State<_CardChargeSection> {
                   refundOnCancel: _refund,
                 );
             // "Saved" only when it was (bug review 51).
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(
+                  result.ok ? l10n.saved : ruleTextIn(lang, result.error!),
+                ),
+              ),
+            );
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// The words for the shop's usual way to pay ([ShopSettings.usualPay]):
+/// "Pick each time" when none is set. Cash and UPI in the words the pay
+/// tiles use.
+String usualPayName(BuildContext context, String value) => switch (value) {
+  'Cash' || 'UPI' => shopValue(context, value),
+  'Debit' => context.l10n.cardDebit,
+  'Credit' => context.l10n.cardCredit,
+  _ => context.l10n.usualPayEachTime,
+};
+
+/// THE USUAL WAY TO PAY (owner, 2026-12-29: "Build it")
+///
+/// One choice, the owner's, for every phone in the shop: every pay box
+/// starts on it (usual_pay.dart). "Pick each time" is how every shop
+/// starts, and keeps today's way. Saved with Save, as the card charge is.
+class _UsualPaySection extends StatefulWidget {
+  const _UsualPaySection({required this.stored});
+
+  final String stored;
+
+  @override
+  State<_UsualPaySection> createState() => _UsualPaySectionState();
+}
+
+class _UsualPaySectionState extends State<_UsualPaySection> {
+  late String _picked = widget.stored;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    return _Section(
+      children: [
+        LinedCard(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ChoiceRow<String>(
+                    key: const Key('usual-pay'),
+                    values: const ['', ...kUsualPays],
+                    selected: _picked,
+                    labelOf: (v) => usualPayName(context, v),
+                    keyOf: (v) => Key('usual-pay-${v.isEmpty ? 'none' : v}'),
+                    onPicked: (v) => setState(() => _picked = v),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.usualPayNote,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        FilledButton(
+          key: const Key('usual-pay-save'),
+          onPressed: () async {
+            final lang = Localizations.localeOf(context).languageCode;
+            final result = await context
+                .read<SettingsRepository>()
+                .setUsualPay(_picked);
             messenger.showSnackBar(
               SnackBar(
                 content: Text(

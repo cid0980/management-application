@@ -74,6 +74,7 @@ const _settingsWords = {
   SettingsPage.checklist: 'delivery test check',
   SettingsPage.brands: 'models phone make',
   SettingsPage.cardCharge: 'card debit credit swipe surcharge percent',
+  SettingsPage.usualPay: 'cash upi debit credit card default payment method',
   SettingsPage.ratingRewards: 'staff reward star rating bonus incentive',
 };
 

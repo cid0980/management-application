@@ -805,6 +805,181 @@ void main() {
     });
   });
 
+  // The usual way to pay (owner, 2026-12-29: "Build it"): Paid by and every
+  // pay box start on the way the owner set in Settings; the amount still
+  // starts empty, and a bill being edited keeps its own way.
+  group('the usual way to pay', () {
+    Future<InMemorySettingsStore> usual(
+      String way, {
+      bool cardCharge = false,
+    }) async {
+      final settings = InMemorySettingsStore();
+      addTearDown(settings.dispose);
+      if (cardCharge) {
+        await settings.setCardCharges(
+          debitPct: 2.5,
+          creditPct: 1.5,
+          refundOnCancel: true,
+        );
+      }
+      await settings.setUsualPay(way);
+      return settings;
+    }
+
+    String? paidBy(WidgetTester tester) =>
+        tester.widget<PayTiles>(find.byKey(const Key('sale-method'))).picked;
+
+    testWidgets('a new bill starts on UPI when the shop set it, with the '
+        'amount empty', (tester) async {
+      await pumpSales(
+        tester,
+        const SaleForm(),
+        settings: await usual('UPI'),
+      );
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(paidBy(tester), 'UPI');
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('sale-paid')))
+            .controller!
+            .text,
+        '',
+      );
+    });
+
+    testWidgets('a bill completed without tapping a way is paid the usual '
+        'way', (tester) async {
+      final h = await pumpSales(
+        tester,
+        const SaleForm(),
+        settings: await usual('UPI'),
+      );
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      await completeSale(tester);
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.single.paymentMethod, 'UPI');
+    });
+
+    testWidgets('Debit card picks Card and the debit card where the shop '
+        'charges for cards', (tester) async {
+      await pumpSales(
+        tester,
+        const SaleForm(),
+        settings: await usual('Debit', cardCharge: true),
+      );
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(paidBy(tester), 'Card');
+      await reveal(tester, find.byKey(const Key('sale-card-kind')));
+      expect(
+        tester
+            .widget<ChoiceRow<String>>(find.byKey(const Key('sale-card-kind')))
+            .selected,
+        'Debit',
+      );
+    });
+
+    testWidgets('a card shop with no card charge starts on Card alone', (
+      tester,
+    ) async {
+      await pumpSales(
+        tester,
+        const SaleForm(),
+        settings: await usual('Credit'),
+      );
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(paidBy(tester), 'Card');
+      expect(find.byKey(const Key('sale-card-kind')), findsNothing);
+    });
+
+    testWidgets('a bill being edited keeps its own way', (tester) async {
+      final draft = Sale(
+        id: 'd-9',
+        customerId: 'c-1',
+        customerName: 'Ramesh K',
+        customerPhone: '9876543210',
+        items: const [SaleItem(description: 'Cover', unitPrice: 1000)],
+        paymentMethod: 'Cash',
+        amountPaid: 1000,
+        paidBy: const {'Cash': 1000},
+      );
+      await pumpSales(
+        tester,
+        SaleForm(existing: draft),
+        settings: await usual('UPI'),
+        seed: [draft],
+      );
+      await reveal(tester, find.byKey(const Key('sale-next')));
+      await tester.tap(find.byKey(const Key('sale-next')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(paidBy(tester), 'Cash');
+    });
+
+    testWidgets('Collect on a bill starts on the usual way, the amount '
+        'empty', (tester) async {
+      final h = await pumpSales(
+        tester,
+        const Scaffold(body: SaleDetailScreen(id: 'a')),
+        settings: await usual('UPI'),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        isAdmin: true,
+      );
+      final collect = find.textContaining('Collect').first;
+      await reveal(tester, collect);
+      await tester.tap(collect);
+      await tester.pumpAndSettle();
+      final tiles = find.ancestor(
+        of: find.byKey(const Key('collect-method-UPI')),
+        matching: find.byType(PayTiles),
+      );
+      expect(tester.widget<PayTiles>(tiles.first).picked, 'UPI');
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('collect-amount')))
+            .controller!
+            .text,
+        '',
+      );
+      await tester.enterText(find.byKey(const Key('collect-amount')), '400');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('collect-confirm')));
+      await tester.pumpAndSettle();
+      final sale = h.sales.byId('a')!;
+      expect(sale.collections.single.method, 'UPI');
+      expect(sale.balanceDue, 600);
+    });
+
+    testWidgets('with nothing set, Collect starts with nothing picked', (
+      tester,
+    ) async {
+      await pumpSales(
+        tester,
+        const Scaffold(body: SaleDetailScreen(id: 'a')),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        isAdmin: true,
+      );
+      final collect = find.textContaining('Collect').first;
+      await reveal(tester, collect);
+      await tester.tap(collect);
+      await tester.pumpAndSettle();
+      final tiles = find.ancestor(
+        of: find.byKey(const Key('collect-method-UPI')),
+        matching: find.byType(PayTiles),
+      );
+      expect(tester.widget<PayTiles>(tiles.first).picked, isNull);
+    });
+  });
+
   group('nothing moves until Complete', () {
     testWidgets('adding a handset to the bill does not sell it', (
       tester,

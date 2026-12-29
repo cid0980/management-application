@@ -58,6 +58,10 @@ import 'settings_screen.dart' show SettingsPage;
       line: l10n.lineSetCardCharge,
       more: all([l10n.setCardChargeHint, l10n.setCardChargeExample]),
     ),
+    SettingsPage.usualPay => (
+      line: l10n.lineSetUsualPay,
+      more: all([l10n.lineSetUsualPay, l10n.usualPayNote, l10n.usualPayMore]),
+    ),
     SettingsPage.ratingRewards => (
       line: l10n.lineSetRatingRewards,
       more: all([

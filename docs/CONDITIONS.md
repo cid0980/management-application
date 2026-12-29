@@ -91,8 +91,10 @@ condition changes an old one, change the old one too.
 - **A phone number and an IMEI count as they are typed** (owner, 29 December):
   0/10 and 0/15 beside the box's name, on every form (`typed_count.dart`).
 - **How it was paid is square tiles, not round buttons**, with nothing picked
-  at the start (owner, 29 December). How much was paid now is one box under the
-  price, with "All" inside it, not a choice of all or part.
+  at the start (owner, 29 December), or the shop's usual way to pay when the
+  owner set one in Settings (owner: "Build it", 29 December). How much was
+  paid now is one box under the price, with "All" inside it, not a choice of
+  all or part.
 - **Checks the checkup does by itself sit apart from the ones done by hand**
   (owner, 29 December).
 - Do not put a box inside a box when it is not needed.
@@ -238,6 +240,12 @@ condition changes an old one, change the old one too.
   The bill no longer starts on the last bill's way of paying (this replaces
   the 14 December rule). Who is on a new job still starts as the person
   signed in (23 December), shown open on the form.
+  Since 29 December the way of paying starts on the shop's "Usual way to
+  pay" from Settings when the owner set one (owner: "Build it", 29 Dec
+  2026): Cash, UPI, or Card with the debit or credit card where the card is
+  asked. "Pick each time" keeps nothing picked. The amounts still start
+  empty, a record being edited keeps its own way, and Split and Finance are
+  never picked for them.
 
 - Repairs are paid on the bill (owner, 24 December). The hand-over page keeps
   the tick list: every check is ticked before the bill opens. The price,
