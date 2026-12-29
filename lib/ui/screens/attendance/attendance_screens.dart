@@ -2267,6 +2267,15 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
+                        // The owner taps a punch to cancel it: said here.
+                        if (isAdmin && !p.voided) ...[
+                          Icon(
+                            SolarIconsOutline.altArrowRight,
+                            size: 18,
+                            color: look.inkMuted,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
                       ],
                     ),
                   ),
