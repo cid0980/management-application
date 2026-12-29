@@ -2947,6 +2947,7 @@
   "repReplaceOldPhotos": "பழைய படங்களை மாற்று",
   "repKeepOldPhotos": "தவிர், இவையே இருக்கட்டும்",
   "calcTitle": "கணிப்பான்",
+  "costRemoved": "{what} நீக்கப்பட்டது",
   "calcOpen": "கணிப்பானில் கூட்டு",
   "calcBack": "கடைசியை அழி",
   "calcClear": "அழி",

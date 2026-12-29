@@ -134,7 +134,21 @@ class FormLook extends ThemeExtension<FormLook> {
   FormLook lerp(FormLook? other, double t) => other ?? this;
 }
 
+/// The box being typed in is bigger than the others (`BigBox`; owner,
+/// 2026-12-30). In the theme, so the small forms a form opens have it too.
+class BigTyping extends ThemeExtension<BigTyping> {
+  const BigTyping();
+
+  @override
+  BigTyping copyWith() => this;
+
+  @override
+  BigTyping lerp(BigTyping? other, double t) => this;
+}
+
 extension FormLookX on BuildContext {
+  bool get bigTyping => Theme.of(this).extension<BigTyping>() != null;
+
   FormLook get look => Theme.of(this).extension<FormLook>() ?? FormLook.forest;
 }
 
@@ -173,7 +187,16 @@ class GreenWhitePage extends StatelessWidget {
 /// Flutter carries the theme into them. Colours only: nothing the form does
 /// is in here.
 class GreenWhiteForm extends StatelessWidget {
-  const GreenWhiteForm({super.key, this.calm = false, required this.child});
+  const GreenWhiteForm({
+    super.key,
+    this.calm = false,
+    this.bigTyping = false,
+    required this.child,
+  });
+
+  /// The box being typed in is drawn bigger ([BigTyping]). Buy phone only,
+  /// to try it there first (owner, 2026-12-30). Goes with [calm].
+  final bool bigTyping;
 
   /// Black for what is picked ([FormLook.quiet]).
   final bool calm;
@@ -181,10 +204,19 @@ class GreenWhiteForm extends StatelessWidget {
 
   static final ThemeData theme = _build();
   static final ThemeData calmTheme = _build(quiet: true);
+  static final ThemeData bigTypingTheme = calmTheme.copyWith(
+    extensions: [...calmTheme.extensions.values, const BigTyping()],
+  );
 
   @override
-  Widget build(BuildContext context) =>
-      Theme(data: calm ? calmTheme : theme, child: child);
+  Widget build(BuildContext context) => Theme(
+    data: bigTyping
+        ? bigTypingTheme
+        : calm
+        ? calmTheme
+        : theme,
+    child: child,
+  );
 
   static const _edge = Color(0xFFC4C8C5);
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'big_box.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/settings/option_set.dart';
 import '../../domain/settings/shop_settings.dart';
@@ -129,12 +130,15 @@ class _NewValueSheetState extends State<_NewValueSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextField(
-            key: const Key('new-value'),
+          BigBox(
             controller: _c,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
+            child: TextField(
+              key: const Key('new-value'),
+              controller: _c,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
+            ),
           ),
         ],
       ),

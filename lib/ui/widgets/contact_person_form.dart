@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'big_box.dart';
 import 'typed_count.dart';
 
 import 'package:provider/provider.dart';
@@ -140,20 +141,23 @@ class _ContactSheetState extends State<_ContactSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_adding)
-            TextField(
-              key: const Key('contact-name'),
+            BigBox(
               controller: _name,
-              // A name already typed waits for its number.
-              autofocus: widget.typed.isEmpty,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l10n.name,
-                errorText: _nameError,
+              child: TextField(
+                key: const Key('contact-name'),
+                controller: _name,
+                // A name already typed waits for its number.
+                autofocus: widget.typed.isEmpty,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l10n.name,
+                  errorText: _nameError,
+                ),
+                onChanged: (_) {
+                  if (_nameError != null) setState(() => _nameError = null);
+                },
               ),
-              onChanged: (_) {
-                if (_nameError != null) setState(() => _nameError = null);
-              },
             )
           else ...[
             Text(
@@ -168,35 +172,42 @@ class _ContactSheetState extends State<_ContactSheet> {
           CountAbove(
             box: _phone,
             most: kPhoneDigits,
-            child: TextField(
-              key: const Key('contact-phone'),
+            child: BigBox(
               controller: _phone,
-              autofocus: !_adding || widget.typed.isNotEmpty,
-              keyboardType: TextInputType.phone,
-              inputFormatters: phoneInput(),
-              maxLength: kPhoneDigits,
-              buildCounter: noCounter,
-              textInputAction: _adding
-                  ? TextInputAction.done
-                  : TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l10n.contactPhoneOptional,
-                errorText: _phoneError,
+              child: TextField(
+                key: const Key('contact-phone'),
+                controller: _phone,
+                autofocus: !_adding || widget.typed.isNotEmpty,
+                keyboardType: TextInputType.phone,
+                inputFormatters: phoneInput(),
+                maxLength: kPhoneDigits,
+                buildCounter: noCounter,
+                textInputAction: _adding
+                    ? TextInputAction.done
+                    : TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l10n.contactPhoneOptional,
+                  errorText: _phoneError,
+                ),
+                onChanged: (_) {
+                  if (_phoneError != null) setState(() => _phoneError = null);
+                },
               ),
-              onChanged: (_) {
-                if (_phoneError != null) setState(() => _phoneError = null);
-              },
             ),
           ),
           if (!_adding) ...[
             const SizedBox(height: 12),
-            TextField(
-              key: const Key('contact-note'),
+            BigBox(
               controller: _note,
-              minLines: 1,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: l10n.contactNote),
+              lines: 3,
+              child: TextField(
+                key: const Key('contact-note'),
+                controller: _note,
+                minLines: 1,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(labelText: l10n.contactNote),
+              ),
             ),
           ],
         ],

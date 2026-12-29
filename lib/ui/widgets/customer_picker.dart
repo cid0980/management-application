@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'big_box.dart';
+import 'easy_numbers.dart';
+import '../theme/form_look.dart';
 import 'typed_count.dart';
 
 import 'package:flutter/material.dart';
@@ -427,7 +430,10 @@ class NewCustomerForm extends StatefulWidget {
 
 class _NewCustomerFormState extends State<NewCustomerForm> {
   late final _name = TextEditingController(text: widget.name);
-  late final _phone = TextEditingController(text: widget.phone);
+  // In two groups where the form has that (Buy phone for now).
+  late final TextEditingController _phone = context.bigTyping
+      ? GroupedDigitsController.phone(text: widget.phone)
+      : TextEditingController(text: widget.phone);
   final _address = TextEditingController();
 
   /// The ID card, as the ID box writes it ("PAN ABCDE1234F"), and the card's
@@ -557,21 +563,24 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 8),
-            TextField(
-              key: Key('$k-new-name'),
+            BigBox(
               controller: _name,
-              // The cursor goes on where typing left off: a name typed in the
-              // search waits for its number, a number for its name.
-              autofocus: widget.phone.isNotEmpty,
-              textInputAction: TextInputAction.next,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                label: FieldLabel(
-                  l10n.name,
-                  lift: true,
-                  required: widget.nameNeeded,
+              child: TextField(
+                key: Key('$k-new-name'),
+                controller: _name,
+                // The cursor goes on where typing left off: a name typed in the
+                // search waits for its number, a number for its name.
+                autofocus: widget.phone.isNotEmpty,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  label: FieldLabel(
+                    l10n.name,
+                    lift: true,
+                    required: widget.nameNeeded,
+                  ),
+                  errorText: _errors['name'],
                 ),
-                errorText: _errors['name'],
               ),
             ),
             const SizedBox(height: 20),
@@ -582,22 +591,25 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
               child: NextWhenFull(
                 digits: kPhoneDigits,
                 controller: _phone,
-                child: TextField(
-                  key: Key('$k-new-phone'),
+                child: BigBox(
                   controller: _phone,
-                  autofocus: widget.phone.isEmpty,
-                  textInputAction: TextInputAction.next,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: phoneInput(),
-                  maxLength: kPhoneDigits,
-                  buildCounter: noCounter,
-                  decoration: InputDecoration(
-                    label: FieldLabel(
-                      l10n.phoneNumber,
-                      lift: true,
-                      required: true,
+                  child: TextField(
+                    key: Key('$k-new-phone'),
+                    controller: _phone,
+                    autofocus: widget.phone.isEmpty,
+                    textInputAction: TextInputAction.next,
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: phoneInput(),
+                    maxLength: kPhoneDigits,
+                    buildCounter: noCounter,
+                    decoration: InputDecoration(
+                      label: FieldLabel(
+                        l10n.phoneNumber,
+                        lift: true,
+                        required: true,
+                      ),
+                      errorText: _errors['phone'],
                     ),
-                    errorText: _errors['phone'],
                   ),
                 ),
               ),

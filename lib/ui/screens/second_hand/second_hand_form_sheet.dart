@@ -1,5 +1,9 @@
 import '../../../domain/shops/permissions.dart';
 import '../../widgets/photo_strip.dart' show PhotoCorner;
+import '../../widgets/big_box.dart';
+import '../../widgets/easy_numbers.dart';
+import '../../widgets/shake.dart';
+import '../../widgets/money_calculator.dart' show showMoneyCalculator;
 import '../../widgets/typed_count.dart';
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/contact_person_form.dart';
@@ -225,6 +229,7 @@ Future<SecondHandDevice?> openPurchaseSheet(
         heightFactor: 0.95,
         child: GreenWhiteForm(
           calm: true,
+          bigTyping: true,
           child: PurchaseForm(
             existing: existing,
             atPrice: atPrice && existing != null,
@@ -878,6 +883,13 @@ class _PurchaseFormState extends State<PurchaseForm>
   ValidationResult _result = const ValidationResult({}, {});
   bool _submitted = false;
 
+  /// How many times Next or Save was refused: a wrong amount shakes.
+  int _refused = 0;
+
+  /// Goes up when the form is emptied to start fresh: a cost taken off
+  /// before that does not come back into it with Undo.
+  int _startedOver = 0;
+
   /// "+ Add new customer" is open on the Seller step.
 
   /// What was typed when "+ Add … as a new customer" was tapped, so the new
@@ -1002,7 +1014,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     if (!isShopAdmin(context, listen: false)) return;
     final box = _c['askingPrice']!;
     final fill = askingPriceToFill(
-      current: box.text,
+      // Without the commas, to compare with the figure put in before.
+      current: (box as MoneyBoxController).plain,
       lastSuggested: _suggestedAsking,
       clearedByHand: _askingCleared,
       suggestion: suggestedSellingPrice(
@@ -1043,6 +1056,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         await _openSellerProblem(problems);
         if (!mounted) return;
         await jumpToFirstError(context, problems.expand(_errorKeys));
+        if (mounted) setState(() => _refused++);
       }());
       return;
     }
@@ -1104,12 +1118,25 @@ class _PurchaseFormState extends State<PurchaseForm>
     _ => [Key('purchase-$rule')],
   };
 
+  /// Money with its commas, an IMEI and a phone number in groups
+  /// (easy_numbers.dart; owner, 2026-12-30).
+  static TextEditingController _boxFor(String field) => switch (field) {
+    'purchasePrice' ||
+    'paidNow' ||
+    'askingPrice' ||
+    'splitCash' ||
+    'splitUpi' => MoneyBoxController(),
+    'imei' || 'imei2' => GroupedDigitsController.imei(),
+    'sellerPhone' || 'sellerAltPhone' => GroupedDigitsController.phone(),
+    _ => TextEditingController(),
+  };
+
   @override
   void initState() {
     super.initState();
     final e = widget.existing;
     for (final field in _fields) {
-      final box = TextEditingController();
+      final box = _boxFor(field);
       // Before _recompute, so the draft it writes knows the price was
       // emptied by hand.
       if (field == 'askingPrice') box.addListener(_watchAsking);
@@ -1494,7 +1521,9 @@ class _PurchaseFormState extends State<PurchaseForm>
   }
 
   Map<String, Object?> _draftValues() => {
-    for (final entry in _c.entries) entry.key: entry.value.text,
+    // An amount without its commas, as every draft before had it.
+    for (final MapEntry(:key, value: box) in _c.entries)
+      key: box is MoneyBoxController ? box.plain : box.text,
     'conditionAnswers': _answers,
     'checkup': _checkup?.code ?? '',
     'checkupChecks': _fromCheckup.toList(),
@@ -2012,6 +2041,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         here.map((e) => e.key).expand(_errorKeys),
       );
       if (!jumped) messenger.showSnackBar(SnackBar(content: Text(said)));
+      if (mounted) setState(() => _refused++);
       return;
     }
 
@@ -2342,6 +2372,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _idVerified = false;
       _agreedAt = null;
       _sendToBench = false;
+      _startedOver++;
       _suggestedAsking = null;
       _askingCleared = false;
       _askingHad = false;
@@ -5022,7 +5053,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                   r,
                   name: r.description,
                   kind: l10n.repairs,
-                  onRemove: () => _repairs.remove(r),
+                  from: _repairs,
                 ),
               ],
               if (money)
@@ -5034,7 +5065,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                         ? l10n.otherCosts
                         : c.description,
                     kind: c.description.isEmpty ? null : l10n.otherCosts,
-                    onRemove: () => _otherCosts.remove(c),
+                    from: _otherCosts,
                   ),
                 ],
             ],
@@ -5049,7 +5080,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     RepairCost cost, {
     required String name,
     required String? kind,
-    required VoidCallback onRemove,
+    required List<RepairCost> from,
   }) => ListTile(
     dense: true,
     contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 6),
@@ -5075,14 +5106,37 @@ class _PurchaseFormState extends State<PurchaseForm>
           tooltip: context.l10n.remove,
           color: context.shopColors.stop,
           icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 20),
-          onPressed: () {
-            setState(onRemove);
-            _recompute();
-          },
+          onPressed: () => _removeCost(from, cost, name),
         ),
       ],
     ),
   );
+
+  /// Taken off at once, with Undo for a few seconds: it goes back to its
+  /// place in the list (owner, 2026-12-30).
+  void _removeCost(List<RepairCost> from, RepairCost cost, String name) {
+    final at = from.indexOf(cost);
+    if (at < 0) return;
+    setState(() => from.removeAt(at));
+    _recompute();
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final form = _startedOver;
+    messenger.showSnackBar(
+      SnackBar(
+        persist: false,
+        content: Text(context.l10n.costRemoved(name)),
+        action: SnackBarAction(
+          key: const Key('cost-undo'),
+          label: context.l10n.taskUndo,
+          onPressed: () {
+            if (!mounted || _finished || _startedOver != form) return;
+            setState(() => from.insert(at.clamp(0, from.length), cost));
+            _recompute();
+          },
+        ),
+      ),
+    );
+  }
 
   Future<void> _addOtherCost() async {
     final picked = await showInputSheet<(RepairCost, bool)>(
@@ -5264,47 +5318,62 @@ class _PurchaseFormState extends State<PurchaseForm>
             child: NextWhenFull(
               digits: maxDigitsFor(key),
               controller: _c[key]!,
-              child: TextField(
-                textInputAction: lines == 1
-                    ? TextInputAction.next
-                    : TextInputAction.newline,
-                // Keyed so a test can drive the field by name. The label alone is not
-                // enough: Material renders it in more than one place.
-                key: Key('purchase-$key'),
-                controller: _c[key],
-                keyboardType: keyboardFor(key) ?? keyboard,
-                textCapitalization: capitalizationFor(key),
-                maxLines: lines,
-                // The app-wide typing rule for this kind of box (input_rules.dart).
-                inputFormatters: inputRuleFor(key),
-                maxLength: maxDigitsFor(key),
-                // The count is beside the name, not under the box.
-                buildCounter: noCounter,
-                // Money is the number people check twice, so it is written big.
-                style: money
-                    ? Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800)
-                    : null,
-                decoration: InputDecoration(
-                  label: FieldLabel(
-                    label,
-                    required: required,
-                    mark: _mark(key),
+              child: Shake(
+                tries: _refused,
+                wrong: money && errors[key] != null,
+                child: BigBox(
+                  controller: _c[key]!,
+                  lines: lines,
+                  money: money,
+                  child: Builder(
+                    builder: (context) => TextField(
+                      textInputAction: lines == 1
+                          ? TextInputAction.next
+                          : TextInputAction.newline,
+                      // Keyed so a test can drive the field by name. The label alone is not
+                      // enough: Material renders it in more than one place.
+                      key: Key('purchase-$key'),
+                      controller: _c[key],
+                      keyboardType: keyboardFor(key) ?? keyboard,
+                      textCapitalization: capitalizationFor(key),
+                      maxLines: lines,
+                      // The app-wide typing rule for this kind of box (input_rules.dart).
+                      inputFormatters: money
+                          ? commaMoneyInput()
+                          : inputRuleFor(key),
+                      maxLength: maxDigitsFor(key),
+                      // The count is beside the name, not under the box.
+                      buildCounter: noCounter,
+                      // Money is the number people check twice, so it is written big.
+                      style: money
+                          ? Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.w800)
+                          : null,
+                      decoration: InputDecoration(
+                        label: FieldLabel(
+                          label,
+                          required: required,
+                          mark: _mark(key),
+                        ),
+                        floatingLabelBehavior: money
+                            ? FloatingLabelBehavior.always
+                            : null,
+                        // The ₹ in front says "money" before the label is read.
+                        prefixText: money ? '₹ ' : null,
+                        errorText: errors[key],
+                        helperText: hint,
+                        hintText: example,
+                        prefixIcon: boxIcon(
+                          icon == null ? null : Icon(icon, size: 20),
+                        ),
+                        suffixText: suffix,
+                        suffixIconConstraints: action == null
+                            ? kBareBoxEnd
+                            : null,
+                        suffixIcon: boxIcon(action ?? kBareEnd),
+                      ),
+                    ),
                   ),
-                  floatingLabelBehavior: money
-                      ? FloatingLabelBehavior.always
-                      : null,
-                  // The ₹ in front says "money" before the label is read.
-                  prefixText: money ? '₹ ' : null,
-                  errorText: errors[key],
-                  helperText: hint,
-                  hintText: example,
-                  prefixIcon: boxIcon(
-                    icon == null ? null : Icon(icon, size: 20),
-                  ),
-                  suffixText: suffix,
-                  suffixIconConstraints: action == null ? kBareBoxEnd : null,
-                  suffixIcon: boxIcon(action ?? kBareEnd),
                 ),
               ),
             ),
@@ -5419,22 +5488,26 @@ class _SellerFieldState extends State<_SellerField> {
                 digits: maxDigitsFor(widget.fieldKey),
                 controller: widget.controller,
                 stay: () => _matches.isNotEmpty,
-                child: TextField(
-                  textInputAction: TextInputAction.search,
-                  key: Key('purchase-${widget.fieldKey}'),
+                child: BigBox(
                   controller: widget.controller,
-                  focusNode: _focus,
-                  keyboardType: keyboardFor(widget.fieldKey) ?? widget.keyboard,
-                  textCapitalization: TextCapitalization.words,
-                  inputFormatters: inputRuleFor(widget.fieldKey),
-                  maxLength: maxDigitsFor(widget.fieldKey),
-                  decoration: InputDecoration(
-                    label: FieldLabel(widget.label, required: true),
-                    hintText: context.l10n.sellerSearch,
-                    prefixIcon: boxIcon(
-                      const Icon(SolarIconsOutline.magnifier, size: 20),
+                  child: TextField(
+                    textInputAction: TextInputAction.search,
+                    key: Key('purchase-${widget.fieldKey}'),
+                    controller: widget.controller,
+                    focusNode: _focus,
+                    keyboardType:
+                        keyboardFor(widget.fieldKey) ?? widget.keyboard,
+                    textCapitalization: TextCapitalization.words,
+                    inputFormatters: inputRuleFor(widget.fieldKey),
+                    maxLength: maxDigitsFor(widget.fieldKey),
+                    decoration: InputDecoration(
+                      label: FieldLabel(widget.label, required: true),
+                      hintText: context.l10n.sellerSearch,
+                      prefixIcon: boxIcon(
+                        const Icon(SolarIconsOutline.magnifier, size: 20),
+                      ),
+                      errorText: widget.error,
                     ),
-                    errorText: widget.error,
                   ),
                 ),
               ),
@@ -5595,7 +5668,7 @@ class _SellerMoreSheet extends StatefulWidget {
 }
 
 class _SellerMoreSheetState extends State<_SellerMoreSheet> {
-  late final _number = TextEditingController(text: widget.number);
+  late final _number = GroupedDigitsController.phone(text: widget.number);
   late final _address = TextEditingController(text: widget.address);
   String? _wrong;
 
@@ -5643,20 +5716,25 @@ class _SellerMoreSheetState extends State<_SellerMoreSheet> {
               title: l10n.fieldAltPhone,
               body: l10n.helpAltPhone,
               count: TypedCount(_number, kPhoneDigits),
-              child: TextField(
-                key: const Key('purchase-sellerAltPhone'),
+              child: BigBox(
                 controller: _number,
-                textInputAction: TextInputAction.next,
-                keyboardType: TextInputType.phone,
-                inputFormatters: phoneInput(),
-                maxLength: kPhoneDigits,
-                buildCounter: noCounter,
-                onChanged: (_) {
-                  if (_wrong != null) setState(() => _wrong = null);
-                },
-                decoration: InputDecoration(
-                  label: FieldLabel(l10n.fieldAltPhone),
-                  errorText: _wrong == null ? null : ruleText(context, _wrong!),
+                child: TextField(
+                  key: const Key('purchase-sellerAltPhone'),
+                  controller: _number,
+                  textInputAction: TextInputAction.next,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: phoneInput(),
+                  maxLength: kPhoneDigits,
+                  buildCounter: noCounter,
+                  onChanged: (_) {
+                    if (_wrong != null) setState(() => _wrong = null);
+                  },
+                  decoration: InputDecoration(
+                    label: FieldLabel(l10n.fieldAltPhone),
+                    errorText: _wrong == null
+                        ? null
+                        : ruleText(context, _wrong!),
+                  ),
                 ),
               ),
             ),
@@ -5720,12 +5798,18 @@ class _IdDetailsSheetState extends State<_IdDetailsSheet> {
       for (final (i, (name, box)) in _lines.indexed)
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 10),
-          child: TextField(
-            key: Key('purchase-seller-id-detail-$i'),
+          child: BigBox(
             controller: box,
-            minLines: 1,
-            maxLines: 4,
-            decoration: InputDecoration(labelText: name.isEmpty ? null : name),
+            lines: 4,
+            child: TextField(
+              key: Key('purchase-seller-id-detail-$i'),
+              controller: box,
+              minLines: 1,
+              maxLines: 4,
+              decoration: InputDecoration(
+                labelText: name.isEmpty ? null : name,
+              ),
+            ),
           ),
         ),
     ],
@@ -7230,39 +7314,42 @@ class _PickField extends StatelessWidget {
           HelpAbove(
             title: label,
             body: help,
-            child: TextField(
-              textInputAction: TextInputAction.next,
-              // Keyed so a test can drive the field by name.
-              key: Key('purchase-$fieldKey'),
+            child: BigBox(
               controller: controller,
-              enabled: waiting == null,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                label: FieldLabel(label, required: required, mark: mark),
-                hintText: searchHint ?? context.l10n.exampleHint(example),
-                prefixIcon: boxIcon(
-                  searchHint == null
-                      ? null
-                      : const Icon(SolarIconsOutline.magnifier, size: 20),
-                ),
-                errorText: error,
-                helperText:
-                    waiting ??
-                    (values.isEmpty && typed.isEmpty ? emptyHint : null) ??
-                    // The "+ Add" button under the box already says it is new:
-                    // one message, not two (owner, 2026-12-15).
-                    (anyMatch || create != null ? null : newHint),
-                helperMaxLines: 2,
-                helperStyle: waiting != null
-                    ? theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      )
-                    : theme.textTheme.bodySmall?.copyWith(color: c.wait),
-                suffixIconConstraints: matched ? null : kBareBoxEnd,
-                suffixIcon: boxIcon(
-                  matched
-                      ? Icon(SolarIconsBold.checkCircle, color: c.good)
-                      : kBareEnd,
+              child: TextField(
+                textInputAction: TextInputAction.next,
+                // Keyed so a test can drive the field by name.
+                key: Key('purchase-$fieldKey'),
+                controller: controller,
+                enabled: waiting == null,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  label: FieldLabel(label, required: required, mark: mark),
+                  hintText: searchHint ?? context.l10n.exampleHint(example),
+                  prefixIcon: boxIcon(
+                    searchHint == null
+                        ? null
+                        : const Icon(SolarIconsOutline.magnifier, size: 20),
+                  ),
+                  errorText: error,
+                  helperText:
+                      waiting ??
+                      (values.isEmpty && typed.isEmpty ? emptyHint : null) ??
+                      // The "+ Add" button under the box already says it is new:
+                      // one message, not two (owner, 2026-12-15).
+                      (anyMatch || create != null ? null : newHint),
+                  helperMaxLines: 2,
+                  helperStyle: waiting != null
+                      ? theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        )
+                      : theme.textTheme.bodySmall?.copyWith(color: c.wait),
+                  suffixIconConstraints: matched ? null : kBareBoxEnd,
+                  suffixIcon: boxIcon(
+                    matched
+                        ? Icon(SolarIconsBold.checkCircle, color: c.good)
+                        : kBareEnd,
+                  ),
                 ),
               ),
             ),
@@ -7868,6 +7955,34 @@ class _ErrorText extends StatelessWidget {
   }
 }
 
+/// Several items on one bill, added up: the calculator starts from what is in
+/// the box and its total goes in, as on the expense form.
+class _CalcButton extends StatelessWidget {
+  const _CalcButton(this.amount, {required this.onUsed});
+
+  final TextEditingController amount;
+
+  /// After its total is in the box, as when it is typed.
+  final VoidCallback onUsed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    key: const Key('cost-calc'),
+    tooltip: context.l10n.calcOpen,
+    icon: const Icon(SolarIconsOutline.calculator),
+    onPressed: () async {
+      final total = await showMoneyCalculator(
+        context,
+        start: asAmount(amount.text),
+      );
+      // The box is gone if its form was closed meanwhile.
+      if (total == null || !context.mounted) return;
+      amount.text = '${roundMoney(total)}';
+      onUsed();
+    },
+  );
+}
+
 /// The dialog owns its own controllers.
 ///
 /// It has to: the dialog's widgets keep rebuilding while the route animates
@@ -7898,7 +8013,7 @@ class _RepairDialog extends StatefulWidget {
 class _RepairDialogState extends State<_RepairDialog> {
   /// Picked from the shop's issues list (the same one as Take in a repair).
   late List<String> _what = [...widget.found];
-  final _amount = TextEditingController();
+  final _amount = MoneyBoxController();
   String? _whatError;
   String? _amountError;
   bool _addToPrice = false;
@@ -7930,16 +8045,23 @@ class _RepairDialogState extends State<_RepairDialog> {
               _whatError = null;
             }),
           ),
-          TextField(
-            key: const Key('repair-amount'),
-            inputFormatters: moneyInput(),
+          BigBox(
             controller: _amount,
-            keyboardType: moneyKeyboard,
-            onChanged: (_) => setState(() => _amountError = null),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.cost, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _amountError,
+            child: TextField(
+              key: const Key('repair-amount'),
+              inputFormatters: commaMoneyInput(),
+              controller: _amount,
+              keyboardType: moneyKeyboard,
+              onChanged: (_) => setState(() => _amountError = null),
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.cost, required: true),
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                suffixIcon: _CalcButton(
+                  _amount,
+                  onUsed: () => setState(() => _amountError = null),
+                ),
+                errorText: _amountError,
+              ),
             ),
           ),
           if (widget.canPrice && asAmount(_amount.text) > 0)
@@ -8004,7 +8126,7 @@ class _OtherCostDialog extends StatefulWidget {
 
 class _OtherCostDialogState extends State<_OtherCostDialog> {
   final _what = TextEditingController();
-  final _amount = TextEditingController();
+  final _amount = MoneyBoxController();
   String? _whatError;
   String? _amountError;
   bool _addToPrice = false;
@@ -8048,29 +8170,39 @@ class _OtherCostDialogState extends State<_OtherCostDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          TextField(
-            key: const Key('cost-what'),
+          BigBox(
             controller: _what,
-            autofocus: true,
-            textInputAction: TextInputAction.next,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (_) => setState(() => _whatError = null),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.costWhatFor, required: true),
-              hintText: l10n.costWhatExample,
-              errorText: _whatError,
+            child: TextField(
+              key: const Key('cost-what'),
+              controller: _what,
+              autofocus: true,
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (_) => setState(() => _whatError = null),
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.costWhatFor, required: true),
+                hintText: l10n.costWhatExample,
+                errorText: _whatError,
+              ),
             ),
           ),
-          TextField(
-            key: const Key('cost-amount'),
-            inputFormatters: moneyInput(),
+          BigBox(
             controller: _amount,
-            keyboardType: moneyKeyboard,
-            onChanged: (_) => setState(() => _amountError = null),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.cost, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _amountError,
+            child: TextField(
+              key: const Key('cost-amount'),
+              inputFormatters: commaMoneyInput(),
+              controller: _amount,
+              keyboardType: moneyKeyboard,
+              onChanged: (_) => setState(() => _amountError = null),
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.cost, required: true),
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                suffixIcon: _CalcButton(
+                  _amount,
+                  onUsed: () => setState(() => _amountError = null),
+                ),
+                errorText: _amountError,
+              ),
             ),
           ),
           if (widget.canPrice && asAmount(_amount.text) > 0)

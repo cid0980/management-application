@@ -11810,6 +11810,8 @@
   "@calcTitle": {
     "description": "UI text"
   },
+  "costRemoved": "{what} removed",
+  "@costRemoved": {"placeholders": {"what": {"type": "String"}}},
   "calcOpen": "Add up with the calculator",
   "@calcOpen": {
     "description": "UI text"

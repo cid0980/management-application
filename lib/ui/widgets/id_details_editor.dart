@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import 'big_box.dart';
 import '../../l10n/l10n.dart';
 import 'field_help.dart';
 
@@ -168,30 +169,38 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
                     for (var i = 0; i < _lines.length; i++)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: TextField(
-                          key: Key('$k-id-detail-$i'),
+                        child: BigBox(
                           controller: _lines[i].$2,
-                          minLines: 1,
-                          maxLines: 4,
-                          onChanged: (_) => _changed(),
-                          decoration: InputDecoration(
-                            labelText: _lines[i].$1.isEmpty
-                                ? null
-                                : _lines[i].$1,
+                          lines: 4,
+                          child: TextField(
+                            key: Key('$k-id-detail-$i'),
+                            controller: _lines[i].$2,
+                            minLines: 1,
+                            maxLines: 4,
+                            onChanged: (_) => _changed(),
+                            decoration: InputDecoration(
+                              labelText: _lines[i].$1.isEmpty
+                                  ? null
+                                  : _lines[i].$1,
+                            ),
                           ),
                         ),
                       ),
                     if (widget.canAdd)
-                      TextField(
-                        key: Key('$k-id-detail-new'),
+                      BigBox(
                         controller: _extra,
-                        minLines: 1,
-                        maxLines: 4,
-                        keyboardType: TextInputType.multiline,
-                        textCapitalization: TextCapitalization.sentences,
-                        onChanged: (_) => _changed(),
-                        decoration: InputDecoration(
-                          labelText: l10n.idDetailsAddLine,
+                        lines: 4,
+                        child: TextField(
+                          key: Key('$k-id-detail-new'),
+                          controller: _extra,
+                          minLines: 1,
+                          maxLines: 4,
+                          keyboardType: TextInputType.multiline,
+                          textCapitalization: TextCapitalization.sentences,
+                          onChanged: (_) => _changed(),
+                          decoration: InputDecoration(
+                            labelText: l10n.idDetailsAddLine,
+                          ),
                         ),
                       ),
                   ],

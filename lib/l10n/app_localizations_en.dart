@@ -10550,6 +10550,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calcTitle => 'Calculator';
 
   @override
+  String costRemoved(String what) {
+    return '$what removed';
+  }
+
+  @override
   String get calcOpen => 'Add up with the calculator';
 
   @override
