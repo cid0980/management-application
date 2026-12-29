@@ -1409,8 +1409,6 @@ class _UsualPaySectionState extends State<_UsualPaySection> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     return _Section(
-      title: l10n.usualPayTitle,
-      help: l10n.usualPayNote,
       children: [
         LinedCard(
           children: [

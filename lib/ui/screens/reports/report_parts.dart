@@ -549,7 +549,9 @@ class HowPaidCard extends StatelessWidget {
       key: const Key('report-how-paid'),
       icon: SolarIconsOutline.banknote,
       title: l10n.reportHowPaid,
-      help: l10n.helpHowPaid,
+      help: anyFinance
+          ? '${l10n.helpHowPaid}\n\n${l10n.reportFinanceNote}'
+          : l10n.helpHowPaid,
       child: split.isEmpty
           ? Text(l10n.reportNoSales)
           : Column(
@@ -631,14 +633,6 @@ class HowPaidCard extends StatelessWidget {
                     name: l10n.reportStillOwed,
                     amount: rupees(split.owed),
                     bad: true,
-                  ),
-                if (anyFinance)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      l10n.reportFinanceNote,
-                      style: theme.textTheme.bodySmall,
-                    ),
                   ),
               ],
             ),

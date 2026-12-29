@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+
 import 'dart:async';
 
 import '../../widgets/rise_in.dart';
@@ -46,6 +47,7 @@ import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../shell/plus_room.dart';
+import '../../widgets/field_help.dart';
 
 /// The attendance store, or null when the module is off or not provided.
 AttendanceRepository? attendanceOf(BuildContext context, {bool listen = true}) {
@@ -672,6 +674,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       ),
     );
   }
+
   /// THE PUNCH ROW INSIDE THE MY DAY CARD
   ///
   /// The same day and the same button as the card on Home, laid out as one
@@ -812,8 +815,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       busyLabel: _stage == PunchStage.saving
           ? l10n.busySavingPunch
           : l10n.busyFindingLocation,
-      onPressed: () =>
-          _punch(repo, lastIsIn ? PunchKind.pout : PunchKind.pin),
+      onPressed: () => _punch(repo, lastIsIn ? PunchKind.pout : PunchKind.pin),
       label: lastIsIn ? l10n.attPunchOut : l10n.attPunchIn,
     );
     // Nothing to say under the sentence yet: the pill sits beside it.
@@ -1233,17 +1235,12 @@ class AttendanceScreen extends StatelessWidget {
                   : () => _printAllPayslips(context, repo, members),
             ),
             const SizedBox(height: 16),
-            Text(
-              l10n.attWhoIsIn,
+            HelpTitle(
+              text: l10n.attWhoIsIn,
               style: Theme.of(context).textTheme.titleMedium,
-            ),
-            // The calendar is on each person's page; say so (owner, 17 Dec
-            // 2026: "I don't see any calendar").
-            Text(
-              l10n.attTapForCalendar,
-              key: const Key('att-tap-for-calendar'),
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppTheme.textSecondary),
+              help: l10n.attTapForCalendar,
+              size: 18,
+              beside: true,
             ),
             const SizedBox(height: 8),
             Card(
@@ -1253,11 +1250,7 @@ class AttendanceScreen extends StatelessWidget {
                 children: [
                   for (final (i, r) in rows.indexed) ...[
                     if (i > 0)
-                      Divider(
-                        height: 1,
-                        indent: 68,
-                        color: context.look.line,
-                      ),
+                      Divider(height: 1, indent: 68, color: context.look.line),
                     _TeamRowTile(row: r),
                   ],
                 ],
@@ -1342,7 +1335,8 @@ _TeamRow _teamRowOf(
   final auto = day?.autoOut;
   final inNow = isInNow(theirs, now) && auto == null;
   final firstIn = today.where((p) => p.isIn).firstOrNull?.at.toLocal();
-  final lastOut = auto ??
+  final lastOut =
+      auto ??
       (!inNow && today.isNotEmpty && !today.last.isIn
           ? today.last.at.toLocal()
           : null);
@@ -1555,26 +1549,15 @@ class _TeamRowTile extends StatelessWidget {
                     Wrap(
                       spacing: 2,
                       children: [
-                        time(
-                          l10n.attIn,
-                          row.firstIn,
-                          Key('att-in-${m.uid}'),
-                        ),
-                        time(
-                          l10n.attOut,
-                          row.lastOut,
-                          Key('att-out-${m.uid}'),
-                        ),
+                        time(l10n.attIn, row.firstIn, Key('att-in-${m.uid}')),
+                        time(l10n.attOut, row.lastOut, Key('att-out-${m.uid}')),
                       ],
                     ),
                   if (late || early || row.autoOut)
                     Wrap(
                       children: [
                         if (row.autoOut)
-                          tag(
-                            l10n.attAutoOutTag,
-                            Key('att-auto-${m.uid}'),
-                          ),
+                          tag(l10n.attAutoOutTag, Key('att-auto-${m.uid}')),
                         // Said as a sentence when money is cut (owner, 22 Dec
                         // 2026: the app talks, the sums stay exact).
                         if (late)
@@ -1611,8 +1594,7 @@ class _TeamRowTile extends StatelessWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  if (!row.paid)
-                    Text(l10n.attRowDue, style: muted),
+                  if (!row.paid) Text(l10n.attRowDue, style: muted),
                 ],
               ),
             Icon(SolarIconsOutline.altArrowRight, color: look.inkMuted),
@@ -1810,6 +1792,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     final m = DateTime(asked.year, asked.month);
     return m.isAfter(thisMonth) ? thisMonth : m;
   }
+
   List<Punch>? _older;
 
   /// The day picked on the calendar (null: today, or the last day worked).
@@ -1957,10 +1940,13 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
             summary: s,
             advances: pay!.advances,
           );
-    final cuts = {for (final c in live?.minuteCuts ?? const <MinuteCut>[]) c.day: c};
-    final atLatest = !DateTime(_month.year, _month.month + 1).isBefore(
-      DateTime(now.year, now.month + 1),
-    );
+    final cuts = {
+      for (final c in live?.minuteCuts ?? const <MinuteCut>[]) c.day: c,
+    };
+    final atLatest = !DateTime(
+      _month.year,
+      _month.month + 1,
+    ).isBefore(DateTime(now.year, now.month + 1));
     return Scaffold(
       body: Column(
         children: [
@@ -1984,9 +1970,8 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
                       l10n.attNoPunchesIn(monthName),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: context.look.inkMuted,
-                      ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: context.look.inkMuted),
                     ),
                   ),
                 // The month at a glance: tick, cross, or empty for leave
@@ -2212,9 +2197,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                 child: Text(
                   line,
                   key: Key('att-day-sentence-$i'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: look.ink,
-                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: look.ink),
                 ),
               ),
             // The punches as a short timeline: In and Out on their own
@@ -2225,9 +2208,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               const SizedBox(height: 4),
               for (final p in punches)
                 InkWell(
-                  onTap: isAdmin && !p.voided
-                      ? () => _void(repo, p, me)
-                      : null,
+                  onTap: isAdmin && !p.voided ? () => _void(repo, p, me) : null,
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
@@ -2730,41 +2711,37 @@ class _MonthSummaryCard extends StatelessWidget {
     // Minutes late and left early, the ones "Cut by the minute" counts.
     final lateEarly = s.days.fold<int>(
       0,
-      (t, w) =>
-          t + (w.late ? w.lateByMin : 0) + (w.early ? w.earlyByMin : 0),
+      (t, w) => t + (w.late ? w.lateByMin : 0) + (w.early ? w.earlyByMin : 0),
     );
     String plain(double v) =>
         v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
-    Widget tile(String label, String value, Key key, {Color? ink}) =>
-        Expanded(
-          child: Container(
-            key: key,
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            decoration: BoxDecoration(
-              color: look.canvas,
-              borderRadius: BorderRadius.circular(12),
+    Widget tile(String label, String value, Key key, {Color? ink}) => Expanded(
+      child: Container(
+        key: key,
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: look.canvas,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              value,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: ink ?? look.ink,
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: ink ?? look.ink,
-                  ),
-                ),
-                Text(
-                  label,
-                  maxLines: 2,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: look.inkMuted,
-                  ),
-                ),
-              ],
+            Text(
+              label,
+              maxLines: 2,
+              style: theme.textTheme.bodySmall?.copyWith(color: look.inkMuted),
             ),
-          ),
-        );
+          ],
+        ),
+      ),
+    );
     Widget row(String label, String value, {Color? ink}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -2867,4 +2844,3 @@ class _MonthSummaryCard extends StatelessWidget {
     );
   }
 }
-

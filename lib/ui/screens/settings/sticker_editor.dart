@@ -21,7 +21,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 
-import '../../widgets/field_help.dart' show HelpTitle;
+import '../../widgets/field_help.dart' show HelpButton, HelpTitle;
 
 import 'package:flutter/material.dart';
 
@@ -272,9 +272,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         _redo.clear();
       });
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(_isPrimary ? l10n.stkSaved : l10n.stkSavedPick),
-        ),
+        SnackBar(content: Text(_isPrimary ? l10n.stkSaved : l10n.stkSavedPick)),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -367,10 +365,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                 ? l10n.stkPrimaryNote
                 : l10n.stkNotPrimaryNote('${primary + 1}'),
             key: const Key('stk-design-note'),
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppTheme.textSecondary,
-            ),
+            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
           ),
         ),
       ),
@@ -695,10 +690,34 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final (key, tip, icon, dx, dy) in [
-                ('stk-nudge-left', l10n.stkNudgeLeft, Icons.arrow_back, -_nudgeMm, 0.0),
-                ('stk-nudge-up', l10n.stkNudgeUp, Icons.arrow_upward, 0.0, -_nudgeMm),
-                ('stk-nudge-down', l10n.stkNudgeDown, Icons.arrow_downward, 0.0, _nudgeMm),
-                ('stk-nudge-right', l10n.stkNudgeRight, Icons.arrow_forward, _nudgeMm, 0.0),
+                (
+                  'stk-nudge-left',
+                  l10n.stkNudgeLeft,
+                  Icons.arrow_back,
+                  -_nudgeMm,
+                  0.0,
+                ),
+                (
+                  'stk-nudge-up',
+                  l10n.stkNudgeUp,
+                  Icons.arrow_upward,
+                  0.0,
+                  -_nudgeMm,
+                ),
+                (
+                  'stk-nudge-down',
+                  l10n.stkNudgeDown,
+                  Icons.arrow_downward,
+                  0.0,
+                  _nudgeMm,
+                ),
+                (
+                  'stk-nudge-right',
+                  l10n.stkNudgeRight,
+                  Icons.arrow_forward,
+                  _nudgeMm,
+                  0.0,
+                ),
               ])
                 Tooltip(
                   message: tip,
@@ -1106,12 +1125,13 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     );
   }
 
-  Widget _hint() => Padding(
-    padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
-    child: Text(
-      context.l10n.stkCanvasHint,
-      textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+  /// How the picture is worked, behind the (i) (owner, 2026-12-29).
+  Widget _hint() => Align(
+    alignment: AlignmentDirectional.centerEnd,
+    child: HelpButton(
+      title: context.l10n.setLabelDesign,
+      body: context.l10n.stkCanvasHint,
+      size: 20,
     ),
   );
 
@@ -1520,28 +1540,24 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         children: children,
       ),
     );
-    Widget label(String t) => Padding(
+    Widget label(String t, {String help = ''}) => Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 6),
-      child: Text(
-        t,
+      child: HelpTitle(
+        text: t,
+        help: help,
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        size: 18,
+        beside: true,
       ),
     );
     List<Widget> lines() => [
-      label(l10n.stkRows),
+      label(l10n.stkRows, help: l10n.stkRowsNote),
       _Seg<int>(
         keyPrefix: 'stk-lines',
         values: [for (var n = 1; n <= kStickerMaxLines; n++) n],
         selected: stickerLinesOf(i),
         labelOf: (n) => '$n',
         onPicked: (n) => _setLines(i, n),
-      ),
-      Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Text(
-          l10n.stkRowsNote,
-          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-        ),
       ),
     ];
     switch (i.kind) {
@@ -1606,14 +1622,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         final phone = _data.shopPhone;
         return [
           card([
-            label(l10n.stkShopPhone),
-            Text(
-              l10n.stkFromShopDetails,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppTheme.textSecondary,
-              ),
-            ),
+            label(l10n.stkShopPhone, help: l10n.stkFromShopDetails),
             label(l10n.stkShowAs),
             _Seg<String>(
               keyPrefix: 'stk-phone-as',

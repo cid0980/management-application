@@ -16,6 +16,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/field_help.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/printing/print_look_store.dart';
 import '../../../data/printing/sticker_render.dart';
@@ -138,11 +139,12 @@ class _StickerKindsPageState extends State<StickerKindsPage> {
         _card(context, l10n, store, use),
         const SizedBox(height: 10),
       ],
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
-        child: Text(
-          l10n.stkKindsHint,
-          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: HelpButton(
+          title: l10n.setLabelDesign,
+          body: l10n.stkKindsHint,
+          size: 20,
         ),
       ),
     ],

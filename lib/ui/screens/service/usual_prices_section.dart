@@ -43,11 +43,14 @@ class UsualPricesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 10),
-        Text(
-          l10n.usualPricesTitle,
+        HelpTitle(
+          text: l10n.usualPricesTitle,
+          help: l10n.usualPriceHelp,
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
           ),
+          size: 18,
+          beside: true,
         ),
         if (prices.isEmpty)
           Padding(
@@ -72,7 +75,6 @@ class UsualPricesSection extends StatelessWidget {
                 price: e.value.price,
               ),
             ),
-          Text(l10n.usualPriceHelp, style: theme.textTheme.bodySmall),
         ],
         const SizedBox(height: ButtonGap.underBox),
         Align(

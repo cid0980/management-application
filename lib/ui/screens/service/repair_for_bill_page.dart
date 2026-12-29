@@ -4,6 +4,7 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../../data/service_repository.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/field_help.dart';
 import 'service_detail_screen.dart';
 
 /// A REPAIR OPENED FROM A SALE, TO BE MADE READY (owner, 2026-12-24)
@@ -52,8 +53,6 @@ class _RepairForBillPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -63,38 +62,18 @@ class _RepairForBillPage extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(false),
         ),
         title: Text(l10n.repairForBillTitle),
+        actions: [
+          HelpButton(
+            key: const Key('repair-for-bill-note'),
+            title: l10n.repairForBillTitle,
+            body: l10n.repairForBillNote,
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            child: Material(
-              key: const Key('repair-for-bill-note'),
-              color: scheme.primary.withValues(alpha: 0.08),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(SolarIconsOutline.infoCircle, color: scheme.primary),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.repairForBillNote,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Expanded(child: ServiceDetailScreen(id: orderId)),
-        ],
+        children: [Expanded(child: ServiceDetailScreen(id: orderId))],
       ),
     );
   }

@@ -628,6 +628,10 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
             ? context.l10n.addCreditToWallet
             : context.l10n.spendFromWallet,
       ),
+      // True only of credit the shop gives.
+      help: widget.kind == WalletMoveKind.credit && _pay.method == 'free'
+          ? context.l10n.walletCreditIsFree
+          : null,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         // A gap between boxes, so a label never sits on the line above (#24).
@@ -719,12 +723,6 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
                 _amountError = null;
               }),
             ),
-            if (_pay.method == 'free')
-              // Said plainly: nothing here touches the till.
-              Text(
-                context.l10n.walletCreditIsFree,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
           ] else
             ChoiceRow<String>(
               key: const Key('wallet-how'),

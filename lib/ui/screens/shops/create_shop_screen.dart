@@ -157,15 +157,13 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 context.l10n.signedInAs(auth.user?.email ?? ''),
                 style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.everythingBelongsToShop,
-                style: theme.textTheme.bodyMedium,
-              ),
               const SizedBox(height: 24),
               HelpAbove(
                 title: context.l10n.shopName,
-                body: context.l10n.goesOnEveryBill,
+                body:
+                    '${context.l10n.goesOnEveryBill}\n\n'
+                    '${context.l10n.everythingBelongsToShop}\n\n'
+                    '${context.l10n.changeLaterInSettings}',
                 child: TextField(
                   textInputAction: TextInputAction.next,
                   key: const Key('shop-name'),
@@ -255,11 +253,6 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 busyLabel: context.l10n.busyCreatingShop,
                 onPressed: _create,
                 label: context.l10n.createTheShop,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                context.l10n.changeLaterInSettings,
-                style: theme.textTheme.bodySmall,
               ),
               // Somebody removed from their shop lands here: they can delete
               // their account without making a shop first (owner's choice).

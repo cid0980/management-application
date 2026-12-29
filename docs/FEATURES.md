@@ -999,7 +999,7 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
 - Explaining words are behind the ⓘ on all of these pages, and in the other
   forms and sheets too: Repair, Sales, Enquiry, Customer, Product, Receive and
   Count, Staff, attendance and pay, Print. "(optional)" is gone from the names
-  of boxes. Reports and the sticker and paper editors still show a few lines.
+  of boxes. Home, Reports and the cash book still say what a number counts.
 - A repair's profit is the same ring as Buy phone's. Photo boxes on every page
   have the same small black button and a black line on the next empty box.
 - Settings > Suppliers and Outside labour add a person with the same form as
