@@ -212,6 +212,10 @@ and dates.
 - One discount line on the bill: Family / Friends / Regular, or an own amount in
   rupees, percent or as the final price agreed, with the profit left for those who
   may see it. An item can have its own discount too.
+- Under cost (29 Dec, flow review 23): a line, or the whole bill after its
+  discount, priced under what the shop paid says "₹X below cost" to those who
+  may see cost, and "This price is too low. Ask the owner." (no amount) to
+  everyone else. A warning only: the sale still goes through.
 - Pay by Cash, UPI, Card or Split.
 - Pay by Finance: Bajaj Finance, IDFC Finance, Samsung Finance, Poonawalla, TVS
   Credit. Type to find the company, or open the list with the arrow. The form
@@ -896,6 +900,7 @@ From the flow review of 25 December (`docs/handoff/2026-12-25/`). Checked by ana
 - **46**: Collect is shown to the owner only on the bill and customer pages
 - **47**: small money sheets ask before closing when something was typed
 - **48**: Customers page has the black number box (customers in the book) under the search, like the other pages under More
+- **23** (owner, 29 Dec): staff selling a line, or the whole bill after its discount, under what the shop paid read "This price is too low. Ask the owner." on the line and in the discount box, with no amount; the cost is never handed to a widget they see; the owner keeps "₹X below cost"; a warning only, no discount limit
 - **high fixes 1-10**: owner-only bill cancel and wallet, finance share counted when received, enquiry bill sells the stock phone, repair checked at bill completion, repair page opens its bill, no salary from expenses, counter ratings earn nothing, shop phone to repair from scan, product stock-in through the purchase sheet
 - **medium fixes 11-14 (not yet checked by CI)**: ask before another customer's repair goes on a bill, one rating per repair visit, Ready before hand-over from the checks card, kept bill takes the repair's new price
 
@@ -914,7 +919,7 @@ which keep one way per record. New sale's own Paid by row is unchanged.
 Not done yet: 32, the rest (the role switches of 28 Dec already check a
 finished bill's cancel and more in the database rules; staff can still read
 cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 41
-(waits on the "usual way to pay" decision), and 23, 39 and the two one-hand
+(waits on the "usual way to pay" decision), 39 and the two one-hand
 moves (the owner's call).
 
 ---

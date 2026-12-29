@@ -377,6 +377,50 @@ void main() {
       expect(find.byKey(const Key('bill-discount-profit')), findsNothing);
     });
 
+    testWidgets('staff selling under cost are told to ask the owner, with no '
+        'amount; the owner sees the amount (flow review 23)', (tester) async {
+      await withPhone(tester);
+      await tester.tap(find.byTooltip('Change price or discount'));
+      await tester.pumpAndSettle();
+      await write(tester, 'line-edit-price', '10000');
+      await write(tester, 'line-edit-why', 'Bargained');
+      await press(tester, 'line-edit-save');
+      // A warning only: no cost, no amount under it.
+      expect(find.byKey(const Key('line-too-low')), findsOneWidget);
+      expect(find.byKey(const Key('line-below-cost')), findsNothing);
+      expect(find.textContaining('below cost'), findsNothing);
+      // The whole bill after its discount, in the same spot as the owner's
+      // line.
+      await press(tester, 'sale-bill-discount');
+      await press(tester, 'bill-discount-own');
+      await press(tester, 'bill-discount-finalPrice');
+      await write(tester, 'bill-discount-amount', '5000');
+      expect(find.byKey(const Key('bill-discount-too-low')), findsOneWidget);
+      expect(find.byKey(const Key('bill-discount-profit')), findsNothing);
+      // It does not stop the discount.
+      await write(tester, 'bill-discount-why', 'Bargained');
+      await press(tester, 'bill-discount-save');
+      expect(barTotal(tester), '₹5,000');
+    });
+
+    testWidgets('the owner keeps the amount under cost on the line, and no '
+        '"ask the owner" (flow review 23)', (tester) async {
+      await withPhone(tester, isAdmin: true);
+      await tester.tap(find.byTooltip('Change price or discount'));
+      await tester.pumpAndSettle();
+      await write(tester, 'line-edit-price', '10000');
+      await write(tester, 'line-edit-why', 'Bargained');
+      await press(tester, 'line-edit-save');
+      expect(find.byKey(const Key('line-below-cost')), findsOneWidget);
+      expect(find.byKey(const Key('line-too-low')), findsNothing);
+      await press(tester, 'sale-bill-discount');
+      await press(tester, 'bill-discount-own');
+      await press(tester, 'bill-discount-finalPrice');
+      await write(tester, 'bill-discount-amount', '5000');
+      expect(find.byKey(const Key('bill-discount-profit')), findsOneWidget);
+      expect(find.byKey(const Key('bill-discount-too-low')), findsNothing);
+    });
+
     testWidgets('an old bill with both kinds shows both, and its total stays', (
       tester,
     ) async {

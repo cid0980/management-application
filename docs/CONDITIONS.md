@@ -252,6 +252,12 @@ condition changes an old one, change the old one too.
   discount, wallet and payment are set on the bill, which can hold phones and
   products too. The advance shows as already paid. Repairs handed back
   before keep their own money.
+- **Selling under cost, for staff** (owner, 29 December: "All as you
+  suggest", flow review 23): anyone may give any discount, as before. When a
+  line, or the whole bill after its discount, is under what the shop paid,
+  someone who may not see cost reads "This price is too low. Ask the owner."
+  with no amount and no cost; someone who may see cost keeps "₹X below
+  cost". It is a warning only and never stops the sale. No discount limit.
 - Hand-over costs are their own step after the checks, for everyone, staff
   included (never the profit). Make the bill waits until raw material and
   outside labour are both filled; "No cost" sets 0 on purpose, and a second

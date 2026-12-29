@@ -1745,24 +1745,54 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     return short > 0 ? roundMoney(short) : null;
   }
 
+  /// Priced under what it cost the shop, for people who may NOT see cost
+  /// (flow review 23, owner 29 Dec): a yes or no only. They are told "This
+  /// price is too low. Ask the owner." with no amount, so no cost is ever
+  /// handed to a widget they see. A warning, as [_belowCost] is: the sale
+  /// still goes through.
+  bool _tooLow(SaleItem item) {
+    if (canSeeMargins(context)) return false;
+    final cost = _shopCostOf(item);
+    return cost != null && cost > item.total;
+  }
+
   /// What the whole bill cost the shop: null when any line's cost is not
   /// known (a typed item), as the profit would be wrong, and for a shop that
   /// charges GST, where part of the price is tax.
-  num? get _billCost {
+  num? get _billCost => canSeeMargins(context) ? _billShopCost : null;
+
+  /// [_billCost] whoever asks. For people who may not see cost it only
+  /// becomes the yes or no of [_billTooLow].
+  num? get _billShopCost {
     if (_shopChargesGst) return null;
     num sum = 0;
     for (final item in _items) {
-      final cost = _costOf(item);
+      final cost = _shopCostOf(item);
       if (cost == null) return null;
       sum += cost;
     }
     return sum;
   }
 
+  /// For people who may not see cost: whether the bill at a total typed in
+  /// the discount box is under what the shop paid (flow review 23). A yes or
+  /// no, never the cost itself. Null for people who see the cost (they get
+  /// the amount instead) and when the cost is not known.
+  bool Function(num after)? get _billTooLow {
+    if (canSeeMargins(context)) return null;
+    final cost = _billShopCost;
+    if (cost == null) return null;
+    return (after) => after < cost;
+  }
+
   /// What [item] cost the shop, all its pieces; null when not known or the
   /// person may not see it.
-  num? _costOf(SaleItem item) {
-    if (!canSeeMargins(context)) return null;
+  num? _costOf(SaleItem item) =>
+      canSeeMargins(context) ? _shopCostOf(item) : null;
+
+  /// [_costOf] whoever asks: for [_tooLow] and [_billShopCost] only, which
+  /// never show it.
+  num? _shopCostOf(SaleItem item) {
     final id = item.recordId ?? '';
     if (id.isEmpty) return null;
     num? cost;
@@ -2246,6 +2276,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                         _LineTile(
                           item: _items[i],
                           belowCost: _belowCost(_items[i]),
+                          tooLow: _tooLow(_items[i]),
                           // Bargained at the counter: the price or a discount on this
                           // line, in a sheet (report #8).
                           onEdit: () async {
@@ -3121,6 +3152,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         amount: _billDiscount,
         reason: _billDiscountReason,
         cost: _billCost,
+        tooLow: _billTooLow,
         kind: _billDiscountKind,
         typed: _billDiscountTyped,
       ),
@@ -3904,6 +3936,7 @@ class _LineTile extends StatelessWidget {
     required this.onRemove,
     required this.onEdit,
     this.belowCost,
+    this.tooLow = false,
   });
 
   final SaleItem item;
@@ -3911,6 +3944,10 @@ class _LineTile extends StatelessWidget {
   /// How far under its cost this line sells; null when it does not, or the
   /// person may not see cost.
   final num? belowCost;
+
+  /// Sells under its cost, for a person who may not see cost: said with no
+  /// amount (flow review 23).
+  final bool tooLow;
   final VoidCallback onRemove;
   final VoidCallback onEdit;
 
@@ -3950,6 +3987,17 @@ class _LineTile extends StatelessWidget {
                     Text(
                       context.l10n.belowCost(rupees(belowCost)),
                       key: const Key('line-below-cost'),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    )
+                  // The same spot and look for people who may not see
+                  // cost, with no amount (flow review 23).
+                  else if (tooLow)
+                    Text(
+                      context.l10n.priceTooLowAskOwner,
+                      key: const Key('line-too-low'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                         fontWeight: FontWeight.w700,
