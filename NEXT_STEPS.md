@@ -113,7 +113,8 @@ across every area; Buy this phone from a repair; button press animation; page
 open animation; sample pictures; details pages in layout B; app tour rebuilt;
 Settings search; hourly staff pay the fixed late fine (test in `test/domain/salary_test.dart`);
 a new bill and a new repair advance start at the last payment method
-(`lib/data/last_payment_method.dart`); dates stored as UTC text read in local
+(`lib/data/last_payment_method.dart`, removed 29 Dec: flow review 41; since
+then the shop's Usual way to pay in Settings); dates stored as UTC text read in local
 time (`lib/domain/common/dates.dart`); forms fit a narrow phone in Tamil and
 Hindi on every step; a page for each supplier (`/suppliers/<name>`). Firebase
 rules, indexes, 4 functions, storage rules and hosting were deployed to

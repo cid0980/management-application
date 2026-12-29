@@ -39,7 +39,6 @@ import 'package:fm_shop/ui/screens/sales/sale_detail_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
 import 'package:fm_shop/ui/screens/service/hand_over_page.dart';
 import 'package:solar_icons/solar_icons.dart';
-import 'package:fm_shop/data/last_payment_method.dart';
 import 'package:fm_shop/ui/widgets/pay_tiles.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
@@ -737,23 +736,6 @@ void main() {
       await completeSale(tester);
       await tester.pumpAndSettle();
       expect(h.sales.sales.single.paymentMethod, 'UPI');
-      expect(LastPaymentMethod.of(LastPaymentMethod.sale), 'UPI');
-    });
-
-    // The owner, 2026-12-24: a new bill no longer starts at the method
-    // remembered; nothing is picked, so a cash customer never gets the last
-    // card bill's charge. Complete waits for a tap.
-    testWidgets('a new bill starts with nothing picked, even with a method '
-        'remembered', (tester) async {
-      // Not awaited: the phone's store does not answer in a widget test;
-      // the method is remembered at once, the store only keeps it.
-      LastPaymentMethod.remember(LastPaymentMethod.sale, 'UPI').ignore();
-      await pumpSales(tester, const SaleForm());
-      await reveal(tester, find.byKey(const Key('sale-method')));
-      expect(
-        tester.widget<PayTiles>(find.byKey(const Key('sale-method'))).picked,
-        isNull,
-      );
     });
 
     testWidgets('Complete waits for Paid by to be tapped', (tester) async {
@@ -783,15 +765,6 @@ void main() {
       await tester.tap(find.text('Complete sale'));
       await tester.pumpAndSettle();
       expect(h.sales.sales.single.paymentMethod, 'UPI');
-    });
-
-    test('Split and the finance companies are never the starting point', () {
-      LastPaymentMethod.remember(LastPaymentMethod.sale, 'Card');
-      LastPaymentMethod.remember(LastPaymentMethod.sale, 'Split');
-      LastPaymentMethod.remember(LastPaymentMethod.sale, 'Bajaj Finance');
-      expect(LastPaymentMethod.of(LastPaymentMethod.sale), 'Card');
-      // Each form keeps its own.
-      expect(LastPaymentMethod.of(LastPaymentMethod.advance), 'Cash');
     });
 
     testWidgets('a new bill starts with nothing picked when nothing was '

@@ -89,7 +89,6 @@ import 'data/reminders/phone_reminders.dart';
 import 'data/reminders/reminder_prefs.dart';
 import 'ui/widgets/root_messenger.dart';
 import 'data/language_memory.dart';
-import 'data/last_payment_method.dart';
 
 /// Firebase is initialized before the app runs, and a failure to reach it does
 /// NOT stop the app starting.
@@ -152,9 +151,6 @@ void main() async {
   // The language this phone last showed, for the first frames before the
   // shop's settings arrive (language_memory.dart).
   await LanguageMemory.load();
-  // Where this phone's last bill and repair advance were paid, so a new one
-  // starts there (last_payment_method.dart).
-  await LastPaymentMethod.load();
   runApp(const FmShopApp());
 }
 

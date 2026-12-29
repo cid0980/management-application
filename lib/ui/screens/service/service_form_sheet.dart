@@ -1,7 +1,6 @@
 import '../../../domain/shops/permissions.dart';
 import '../../widgets/typed_count.dart';
 import '../../../l10n/value_labels.dart';
-import '../../../data/last_payment_method.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
@@ -1610,11 +1609,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     _finished = true;
     _watch?.stop(_draftKey);
     await drafts.clear(_draftKey);
-    if (order.advancePaid > 0) {
-      unawaited(
-        LastPaymentMethod.remember(LastPaymentMethod.advance, _advanceKept),
-      );
-    }
 
     // The customer joins the book if they are new — after the save, unawaited.
     unawaited(

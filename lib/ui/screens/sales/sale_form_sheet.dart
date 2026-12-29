@@ -52,7 +52,6 @@ import '../../../domain/inventory/stock_list.dart';
 import '../../../domain/products/product.dart';
 import '../../../domain/products/product_list.dart';
 import '../../../domain/sales/payment_methods.dart';
-import '../../../data/last_payment_method.dart';
 import '../../../domain/sales/card_charge.dart';
 import '../../widgets/card_charge_text.dart';
 import '../../../domain/sales/repair_line.dart';
@@ -2012,7 +2011,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       if (kept == null) return;
       _draftDone = true;
       await drafts.clear(_draftKey);
-      _rememberMethod();
       if (!mounted) return;
       navigator.pop();
       messenger.showSnackBar(
@@ -2040,7 +2038,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
     _draftDone = true;
     await drafts.clear(_draftKey);
-    _rememberMethod();
     // The repairs on it go back to their owner now: each job gets its
     // charge and the bill's number (bill_repairs.dart). One that cannot is
     // finished by the waiting-bills step as soon as it can.
@@ -2083,15 +2080,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // The "Bill done" sheet follows (openSaleSheet): print, send, thank
     // them, or a new bill.
     navigator.pop(outcome.sale);
-  }
-
-  /// Where the next bill on this phone starts: the method, and the finance
-  /// company for Finance.
-  void _rememberMethod() {
-    unawaited(LastPaymentMethod.remember(LastPaymentMethod.sale, _method));
-    if (isFinanceMethod(_method)) {
-      unawaited(LastPaymentMethod.rememberCompany(_method));
-    }
   }
 
   @override

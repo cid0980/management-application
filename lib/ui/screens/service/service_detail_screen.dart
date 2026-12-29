@@ -71,7 +71,6 @@ import 'hand_over_page.dart';
 import 'intake_parts.dart';
 import 'missing_details.dart';
 import 'repair_print.dart';
-import '../../../data/last_payment_method.dart';
 import '../../../domain/service/intake_condition.dart';
 import 'technician_picker.dart';
 import 'service_form_sheet.dart';
@@ -1196,10 +1195,6 @@ class _Actions extends StatelessWidget {
     })) {
       return;
     }
-    LastPaymentMethod.remember(
-      LastPaymentMethod.repairPay,
-      picked.first.method,
-    ).ignore();
     messenger.showSnackBar(SnackBar(content: Text(l10n.collectDueSaved)));
   }
 
@@ -1953,10 +1948,6 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
   })) {
     return;
   }
-  LastPaymentMethod.remember(
-    LastPaymentMethod.advance,
-    picked.first.method,
-  ).ignore();
   final taken = picked.fold<num>(0, (t, p) => t + p.amount);
   messenger.showSnackBar(
     SnackBar(
