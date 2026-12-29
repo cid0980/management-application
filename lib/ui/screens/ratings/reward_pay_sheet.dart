@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -50,7 +51,7 @@ Future<void> showRewardPaySheet(
   final auth = context.read<AuthState>();
   final actor = ExpenseActor(
     uid: auth.user?.uid ?? '',
-    isAdmin: auth.isAdmin,
+    isAdmin: auth.can(Perm.ratings),
     name: auth.user?.label ?? '',
   );
   final messenger = ScaffoldMessenger.of(context);

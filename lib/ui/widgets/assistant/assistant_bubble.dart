@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -203,7 +204,7 @@ class _AssistantBubbleState extends State<AssistantBubble> {
   /// The shop's people, for late arrivals and pay: the owner only.
   Stream<List<ShopMember>>? _membersStream(AuthState? auth) {
     final shopId = auth?.shopId;
-    if (auth == null || !auth.isAdmin || shopId == null) return null;
+    if (auth == null || !auth.can(Perm.homeMoney) || shopId == null) return null;
     if (_membersFor == shopId) return _members;
     ShopRepository? shops;
     try {

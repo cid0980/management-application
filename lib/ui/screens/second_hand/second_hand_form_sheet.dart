@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/record_label.dart';
@@ -152,6 +153,8 @@ Future<SecondHandDevice?> openPurchaseSheet(
   String? draft,
   bool atPrice = false,
 }) async {
+  // Buying phones is a role switch (permissions.dart).
+  if (!mayOrSay(context, Perm.phoneBuy)) return null;
   final repo = context.read<SecondHandRepository>();
   // Said in the shop's language, so it is worked out here, where the
   // language is known.

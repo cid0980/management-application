@@ -1,3 +1,5 @@
+import '../../domain/shops/permissions.dart';
+import '../screens/shops/staff_screen.dart' show roleLabel;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -36,7 +38,10 @@ class ProfileScreen extends StatelessWidget {
         languageFrom(Localizations.localeOf(context).languageCode) ??
         kDefaultLanguage;
     final attendance = attendanceOf(context);
-    final isAdmin = user?.isAdmin ?? false;
+    // Shop details and language are Settings; the team's payslips go with
+    // seeing everyone's attendance (the role switches, permissions.dart).
+    final isAdmin = auth.can(Perm.settings);
+    final seesTeam = auth.can(Perm.attendanceAll);
 
     Widget group(List<Widget> rows) => Card(
       clipBehavior: Clip.antiAlias,
@@ -127,7 +132,7 @@ class ProfileScreen extends StatelessWidget {
             const Key('profile-role'),
             SolarIconsOutline.userId,
             l10n.profileRole,
-            isAdmin ? l10n.roleAdmin : l10n.roleStaff,
+            user == null ? l10n.roleStaff : roleLabel(context, user.shopRole),
           ),
           // The language is the shop's: the owner changes it in Settings,
           // staff are told who sets it.
@@ -168,14 +173,16 @@ class ProfileScreen extends StatelessWidget {
               ),
               title: Text(l10n.profilePayslips),
               subtitle: Text(
-                isAdmin ? l10n.profilePayslipsOwner : l10n.profilePayslipsStaff,
+                seesTeam
+                    ? l10n.profilePayslipsOwner
+                    : l10n.profilePayslipsStaff,
               ),
               trailing: const Icon(SolarIconsOutline.altArrowRight),
               // Staff: their own month, where the payslip is printed. The
               // owner: everybody, with "Print all payslips".
               onTap: () => openPage(
                 context,
-                isAdmin
+                seesTeam
                     ? '/attendance'
                     : '/attendance/${user.uid}'
                           '?name=${Uri.encodeComponent(user.label)}',

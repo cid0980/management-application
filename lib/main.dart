@@ -1,3 +1,4 @@
+import 'domain/shops/permissions.dart';
 import 'ui/widgets/shop_sound.dart';
 
 import 'dart:async';
@@ -287,7 +288,7 @@ class _FmShopAppState extends State<FmShopApp> {
           // The role too: after a role change every live view (punches,
           // salary, requests) starts again with what the new role may read
           // (fix prompt 108, A5), not only the menus.
-          key: ValueKey('${auth.shopId ?? 'no-shop'}|${auth.isAdmin}'),
+          key: ValueKey('${auth.shopId ?? 'no-shop'}|${auth.accessKey}'),
           shopId: auth.shopId,
           shopName: auth.shopName ?? '',
           // Inside _ShopRepositories, so the shop's own settings — and with
@@ -577,14 +578,15 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
         ? InMemoryExpenseStore(seed: const [])
         : FirestoreExpenseStore(
             scope: scope,
-            isAdmin: context.read<AuthState>().isAdmin,
+            // Salary and reward expenses: for whoever may pay salary.
+            isAdmin: context.read<AuthState>().can(Perm.salary),
           );
 
     _suppliers = scope == null
         ? InMemorySupplierStore()
         : FirestoreSupplierStore(
             scope: scope,
-            isAdmin: context.read<AuthState>().isAdmin,
+            isAdmin: context.read<AuthState>().can(Perm.suppliers),
           );
 
     // Staff attendance: on unless the shop owner switched it off in Settings
@@ -608,14 +610,14 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
         : FirestoreAttendanceStore(
             scope: scope,
             uid: me.user?.uid ?? '',
-            isAdmin: me.isAdmin,
+            isAdmin: me.can(Perm.attendanceAll),
           );
     _salary = scope == null
         ? InMemorySalaryStore()
         : FirestoreSalaryStore(
             scope: scope,
             uid: me.user?.uid ?? '',
-            isAdmin: me.isAdmin,
+            isAdmin: me.can(Perm.salary),
           );
 
     // Completing a sale writes to stock, to products and to the wallet, so the

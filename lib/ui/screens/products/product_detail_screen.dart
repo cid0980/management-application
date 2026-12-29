@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import '../../../data/firestore_errors.dart' show plainError;
 
 import 'package:solar_icons/solar_icons.dart';
@@ -63,7 +64,7 @@ import '../../widgets/page_buttons.dart';
 /// The Suppliers pages are the owner's (router: admin only).
 bool _canOpenSuppliers(BuildContext context) {
   try {
-    return context.read<AuthState>().isAdmin;
+    return context.read<AuthState>().can(Perm.suppliers);
   } on ProviderNotFoundException {
     return false;
   }
@@ -447,7 +448,7 @@ class _Actions extends StatelessWidget {
 
   static bool _isAdmin(BuildContext context) {
     try {
-      return context.read<AuthState>().isAdmin;
+      return context.read<AuthState>().can(Perm.deleteRecords);
     } on ProviderNotFoundException {
       return false;
     }
@@ -711,7 +712,7 @@ class _MovementDialogState extends State<_MovementDialog> {
   bool get _canCost {
     try {
       context.read<SupplierRepository>();
-      return context.read<AuthState>().isAdmin;
+      return context.read<AuthState>().can(Perm.stockInCost);
     } on ProviderNotFoundException {
       return false;
     }
@@ -1118,7 +1119,7 @@ class _AskSupplier extends StatelessWidget {
 bool _ownerWithSuppliers(BuildContext context) {
   try {
     context.read<SupplierRepository>();
-    return context.read<AuthState>().isAdmin;
+    return context.read<AuthState>().can(Perm.suppliers);
   } on ProviderNotFoundException {
     return false;
   }

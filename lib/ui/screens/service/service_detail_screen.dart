@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'dart:math' as math;
 
 import '../../widgets/pay_fields.dart';
@@ -129,7 +130,8 @@ class ServiceDetailScreen extends StatelessWidget {
       );
     }
 
-    final isAdmin = context.watch<AuthState>().isAdmin;
+    // Moving a job back a step (to Received) is a switch of its own.
+    final isAdmin = context.watch<AuthState>().can(Perm.repairBack);
     final now = DateTime.now();
     final items = repo.checklistItems;
     final check = canComplete(order, checklistItems: items);
@@ -185,7 +187,7 @@ class ServiceDetailScreen extends StatelessWidget {
                 : l10n.nobodyYet,
             child: _TechnicianCard(
               order: order,
-              canChange: isAdmin && !order.closed,
+              canChange: canDo(context, Perm.repairTechnician) && !order.closed,
             ),
           ),
           FoldRow(
@@ -741,7 +743,8 @@ class _Actions extends StatelessWidget {
     // A job handed back with part unpaid: the next thing to do is collect it
     // (admins only, as on bills); the final bill moves into More.
     final due = repairBalanceDue(order);
-    final collecting = order.status == 'Completed' && due > 0 && isAdmin;
+    final collecting =
+        order.status == 'Completed' && due > 0 && canDo(context, Perm.collectDue);
     final main = collecting
         ? StepAction(
             key: 'collect-due',
@@ -850,7 +853,7 @@ class _Actions extends StatelessWidget {
         ),
       // The owner can put a job's costs right at any time, a repair
       // already handed back on a bill included (owner, 2026-12-24).
-      if (isAdmin)
+      if (canDo(context, Perm.repairCosts))
         MoreAction(
           key: 'more-costs',
           icon: SolarIconsOutline.pen,
@@ -1848,7 +1851,8 @@ class _RepairMoney extends StatelessWidget {
                 // Two numbers, one tap: no hunting through the edit form.
                 // The owner at any time, as in More; staff only while the
                 // job is open, never after the bill (flow review 16).
-                if (context.watch<AuthState>().isAdmin || !order.closed)
+                if (context.watch<AuthState>().can(Perm.repairCosts) &&
+                    (isShopAdmin(context) || !order.closed))
                   Material(
                     color: theme.colorScheme.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),

@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'dart:async';
 
 import '../../widgets/rise_in.dart';
@@ -309,7 +310,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
   /// up attendance: what is missing, and who has to fix it.
   Widget _notReady(BuildContext context, List<PunchSetup> gaps) {
     final l10n = context.l10n;
-    final isAdmin = context.read<AuthState>().isAdmin;
+    final isAdmin = context.read<AuthState>().can(Perm.attendanceAll);
     String say(PunchSetup g) => switch (g) {
       PunchSetup.location => l10n.punchGapLocation,
       PunchSetup.hours => l10n.punchGapHours,
@@ -514,7 +515,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
               '(${l10n.attAutomatic})'
         : l10n.attOutAt(formatTime12(today.last.at.toLocal()));
     final pending = repo.requests.where((r) => r.uid == me.uid && r.pending);
-    final isAdmin = context.read<AuthState>().isAdmin;
+    final isAdmin = context.read<AuthState>().can(Perm.attendanceAll);
     // The state at a glance, before the words are read: green when in,
     // amber while the owner has a punch to approve, a tick once out for
     // the day, quiet before the first punch.
@@ -744,7 +745,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         under: [
           const SizedBox(height: 2),
           Text(
-            context.read<AuthState>().isAdmin
+            context.read<AuthState>().can(Perm.attendanceAll)
                 ? l10n.punchOpenSetup
                 : l10n.punchAskOwner,
             style: const TextStyle(fontSize: 13, color: Forest.ink600),
@@ -1150,7 +1151,7 @@ class ShopMembers extends StatelessWidget {
       if (me != null)
         ShopMember(
           uid: me.uid,
-          role: me.isAdmin ? ShopRole.admin : ShopRole.staff,
+          role: me.shopRole,
           email: me.email,
           name: me.name,
         ),
@@ -1195,7 +1196,7 @@ class AttendanceScreen extends StatelessWidget {
         onRetry: repo.reload,
       );
     }
-    if (!auth.isAdmin) {
+    if (!auth.can(Perm.attendanceAll)) {
       return MonthSheetScreen(
         uid: auth.user?.uid ?? '',
         name: auth.user?.label ?? '',
@@ -1856,7 +1857,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
       });
       // Only the owner can read who has left; a person who has, is no longer
       // in the member list above.
-      if (context.read<AuthState>().isAdmin) {
+      if (context.read<AuthState>().can(Perm.attendanceAll)) {
         _former = shops.watchFormerMembers(shopId).listen((all) {
           final f = all.where((f) => f.uid == widget.uid).firstOrNull;
           if (f != null && mounted && _memberName.isEmpty) {
@@ -1919,7 +1920,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     final repo = attendanceOf(context);
     final l10n = context.l10n;
     if (repo == null) return Center(child: Text(l10n.attOff));
-    final isAdmin = context.watch<AuthState>().isAdmin;
+    final isAdmin = context.watch<AuthState>().can(Perm.attendanceAll);
     final me = context.read<AuthState>().user?.uid ?? '';
     final source = _inWindow
         ? repo.punches.where((p) => p.uid == widget.uid).toList()

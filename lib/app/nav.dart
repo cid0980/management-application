@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../l10n/app_localizations.dart';
+import '../domain/shops/permissions.dart';
 
 import 'package:go_router/go_router.dart';
 
@@ -11,13 +12,19 @@ import 'package:go_router/go_router.dart';
 /// One list, read by both the More page and the bottom bar, so the two can
 /// never disagree about where something lives. `adminOnly` / `staffOnly` is the only
 /// visibility rule there is.
+///
+/// Since the role switches (owner, 2026-12-28) an item with a [perm] shows
+/// only to somebody whose role has that switch on, and a [staffOnly] item
+/// shows only to somebody whose role has [hiddenBy] off (it is the other
+/// door into the same area).
 class NavItem {
   const NavItem(
     this.label,
     this.path,
     this.icon, {
-    this.adminOnly = false,
+    this.perm,
     this.staffOnly = false,
+    this.hiddenBy,
   });
 
   /// The English label, and the key this item is translated by.
@@ -28,8 +35,17 @@ class NavItem {
 
   final String path;
   final IconData icon;
-  final bool adminOnly;
+
+  /// The switch this item needs, or null when everybody sees it.
+  final Perm? perm;
+
   final bool staffOnly;
+
+  /// For a [staffOnly] item: the switch whose page replaces it.
+  final Perm? hiddenBy;
+
+  /// Before the switches: only an admin saw it.
+  bool get adminOnly => perm != null;
 
   /// What this item is called in the shop's language.
   ///
@@ -65,9 +81,22 @@ class NavItem {
     _ => label,
   };
 
+  /// As it was with only the two roles: an admin sees every item with a
+  /// switch, staff the staff-only ones.
   bool visibleTo({required bool isAdmin}) {
     if (adminOnly) return isAdmin;
     if (staffOnly) return !isAdmin;
+    return true;
+  }
+
+  /// Whether somebody who may do what [can] says sees this item.
+  bool visibleWith(bool Function(Perm) can) {
+    final p = perm;
+    if (p != null) return can(p);
+    if (staffOnly) {
+      final h = hiddenBy;
+      return h == null || !can(h);
+    }
     return true;
   }
 }
@@ -95,22 +124,27 @@ const List<NavItem> kNavItems = [
   NavItem('Service', '/service', SolarIconsOutline.sledgehammer),
   NavItem('Sales', '/sales', SolarIconsOutline.bag4),
   NavItem('Due Payments', '/due-payments', Icons.currency_rupee),
-  // What the shop still owes people for phones it bought: the owner's, as
-  // the page is (change F; before, only a Home row while money was owed).
+  // What the shop still owes people for phones it bought: for whoever may pay
+  // sellers, as the page is (change F; before, only a Home row while money was owed).
   NavItem(
     'Owed to sellers',
     '/owed-to-sellers',
     SolarIconsOutline.handMoney,
-    adminOnly: true,
+    perm: Perm.sellersPay,
   ),
   NavItem('Enquiries', '/enquiries', SolarIconsOutline.chatRoundDots),
   NavItem('Scanner', '/scanner', SolarIconsOutline.scanner),
-  NavItem('Labels', '/admin/labels', SolarIconsOutline.tagPrice),
+  NavItem(
+    'Labels',
+    '/admin/labels',
+    SolarIconsOutline.tagPrice,
+    perm: Perm.labels,
+  ),
   NavItem(
     'Settings',
     '/admin/settings',
     SolarIconsOutline.settings,
-    adminOnly: true,
+    perm: Perm.settings,
   ),
   NavItem('Expenses', '/expenses', SolarIconsOutline.banknote),
   // What was bought from suppliers and is still owed: the owner's.
@@ -118,7 +152,7 @@ const List<NavItem> kNavItems = [
     'Suppliers',
     '/suppliers',
     SolarIconsOutline.delivery,
-    adminOnly: true,
+    perm: Perm.suppliers,
   ),
   // Who did outside work on repairs and what is still owed to them: the
   // owner's, like Suppliers.
@@ -126,24 +160,46 @@ const List<NavItem> kNavItems = [
     'Outside labour',
     '/outside-labour',
     SolarIconsOutline.handShake,
-    adminOnly: true,
+    perm: Perm.outsideLabour,
   ),
   // Shown only when the shop has attendance switched on (More filters it).
   NavItem('Attendance', '/attendance', SolarIconsOutline.userCheckRounded),
-  NavItem('Reports', '/reports', SolarIconsOutline.chart, adminOnly: true),
-  NavItem('Staff', '/admin/staff', SolarIconsOutline.userId, adminOnly: true),
-  NavItem('Ratings', '/admin/ratings', SolarIconsOutline.star, adminOnly: true),
+  NavItem('Reports', '/reports', SolarIconsOutline.chart, perm: Perm.reports),
+  NavItem(
+    'Staff',
+    '/admin/staff',
+    SolarIconsOutline.userId,
+    perm: Perm.staffManage,
+  ),
+  NavItem(
+    'Ratings',
+    '/admin/ratings',
+    SolarIconsOutline.star,
+    perm: Perm.ratings,
+  ),
   // One area, two doors: the owner writes and hands out the tasks, a staff
   // member sees only their own. Each role is shown exactly one of them.
   NavItem(
     'Tasks',
     '/admin/tasks',
     SolarIconsOutline.checklist,
-    adminOnly: true,
+    perm: Perm.tasksGive,
   ),
-  NavItem('My Tasks', '/tasks', SolarIconsOutline.checklist, staffOnly: true),
+  NavItem(
+    'My Tasks',
+    '/tasks',
+    SolarIconsOutline.checklist,
+    staffOnly: true,
+    hiddenBy: Perm.tasksGive,
+  ),
   // Rating rewards earned and paid, a staff member's own.
-  NavItem('My wallet', '/my-wallet', SolarIconsOutline.wallet, staffOnly: true),
+  NavItem(
+    'My wallet',
+    '/my-wallet',
+    SolarIconsOutline.wallet,
+    staffOnly: true,
+    hiddenBy: Perm.ratings,
+  ),
   // The owner reaches it under Settings; staff phones choose their own
   // printer here.
   NavItem(
@@ -151,12 +207,13 @@ const List<NavItem> kNavItems = [
     '/label-printer',
     SolarIconsOutline.printer,
     staffOnly: true,
+    hiddenBy: Perm.settings,
   ),
   NavItem(
     'Import contacts',
     '/admin/import-contacts',
     SolarIconsOutline.userRounded,
-    adminOnly: true,
+    perm: Perm.importContacts,
   ),
 ];
 

@@ -52,7 +52,7 @@ class _MoreScreenState extends State<MoreScreen> {
     // The tabs are on the bar; Settings is not, so it is here, first.
     final onBar = {for (final d in kBottomNav) d.path};
     final items = kNavItems
-        .where((i) => i.visibleTo(isAdmin: auth.isAdmin))
+        .where((i) => i.visibleWith(auth.can))
         .where((i) => !onBar.contains(i.path))
         // Attendance only where the shop has it switched on.
         .where((i) => i.path != '/attendance' || attendanceOf(context) != null)
@@ -145,7 +145,7 @@ class _MoreScreenState extends State<MoreScreen> {
         canOpen: (path) {
           final nav = kNavItems.where((i) => i.path == path);
           return nav.isEmpty ||
-              nav.every((i) => i.visibleTo(isAdmin: auth.isAdmin));
+              nav.every((i) => i.visibleWith(auth.can));
         },
       ),
     );

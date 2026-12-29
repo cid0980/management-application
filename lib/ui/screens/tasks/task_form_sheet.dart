@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/busy_button.dart';
@@ -162,7 +163,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
 
   TaskActor _actor(BuildContext context) {
     final auth = context.read<AuthState>();
-    return TaskActor(uid: auth.user?.uid ?? '', isAdmin: auth.isAdmin);
+    return TaskActor(uid: auth.user?.uid ?? '', isAdmin: auth.can(Perm.tasksGive));
   }
 
   Future<void> _save() async {

@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import 'package:solar_icons/solar_icons.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/pay_row.dart';
@@ -182,7 +183,7 @@ class CustomerDetailScreen extends StatelessWidget {
                     // first. The owner's only, as on each bill and repair:
                     // staff see what is owed with no button that says no
                     // (flow review 46).
-                    if (_isAdmin(context)) ...[
+                    if (canDo(context, Perm.collectDue, listen: false)) ...[
                       const SizedBox(width: 8),
                       FilledButton.icon(
                         key: const Key('customer-collect'),
@@ -285,24 +286,20 @@ class CustomerDetailScreen extends StatelessWidget {
               initialName: customer.name,
             ),
           ),
-          // Owner only, like Collect (flow review #2): credit can pay a bill
-          // or be taken out as cash.
-          if (_isAdmin(context)) ...[
-            MoreAction(
-              key: 'wallet-add',
-              icon: SolarIconsOutline.card,
-              label: context.l10n.addCredit,
-              onTap: () =>
-                  _Wallet.move(context, customer, WalletMoveKind.credit),
-            ),
-            MoreAction(
-              key: 'wallet-spend',
-              icon: SolarIconsOutline.wallet,
-              label: context.l10n.spend,
-              onTap: () =>
-                  _Wallet.move(context, customer, WalletMoveKind.debit),
-            ),
-          ],
+          if (canDo(context, Perm.wallet))
+          MoreAction(
+            key: 'wallet-add',
+            icon: SolarIconsOutline.card,
+            label: context.l10n.addCredit,
+            onTap: () => _Wallet.move(context, customer, WalletMoveKind.credit),
+          ),
+          if (canDo(context, Perm.wallet))
+          MoreAction(
+            key: 'wallet-spend',
+            icon: SolarIconsOutline.wallet,
+            label: context.l10n.spend,
+            onTap: () => _Wallet.move(context, customer, WalletMoveKind.debit),
+          ),
           MoreAction(
             key: 'customer-edit',
             icon: SolarIconsOutline.pen,
@@ -335,7 +332,7 @@ class CustomerDetailScreen extends StatelessWidget {
 
 bool _isAdmin(BuildContext context) {
   try {
-    return context.read<AuthState>().isAdmin;
+    return context.read<AuthState>().can(Perm.deleteRecords);
   } on ProviderNotFoundException {
     return false;
   }
@@ -534,7 +531,7 @@ class _Wallet extends StatelessWidget {
         ),
         ExpenseActor(
           uid: auth?.user?.uid ?? '',
-          isAdmin: auth?.isAdmin ?? false,
+          isAdmin: auth?.can(Perm.expenseEdit) ?? false,
           name: auth?.user?.label ?? '',
         ),
       );
@@ -911,7 +908,7 @@ class _SoldToShopState extends State<_SoldToShop> {
         // What the shop still owes them for those phones, with the same
         // Pay seller as the Owed to sellers page. Owner only, like that
         // page (flow review 36, change D).
-        if (isShopAdmin(context))
+        if (canDo(context, Perm.sellersPay))
           _ShopOwes(customer: customer, phones: soldToShop),
       ],
     );

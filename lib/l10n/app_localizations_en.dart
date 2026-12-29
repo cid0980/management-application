@@ -13203,24 +13203,253 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stkSwitchTitle => 'Open another design without saving?';
 
   @override
-  String get walletCreditHowCame => 'How did it come in?';
+  String get lpSheetNoPrinter => 'No printer on this phone yet';
 
   @override
-  String get walletCreditFree => 'Free, no money';
+  String get lpSheetPick => 'Pick';
 
   @override
-  String get cashSourceWalletIn => 'Paid into wallet';
+  String get lpSheetBtOff => 'Bluetooth is off';
 
   @override
-  String repairOtherCustomer(String owner, String bill) {
-    return 'This repair is $owner\'s. Put it on $bill\'s bill?';
+  String get lpSheetTurnOn => 'Turn on';
+
+  @override
+  String get stkNudgeLeft => 'Move left';
+
+  @override
+  String get stkNudgeRight => 'Move right';
+
+  @override
+  String get stkNudgeUp => 'Move up';
+
+  @override
+  String get stkNudgeDown => 'Move down';
+
+  @override
+  String get roleTechnician => 'Technician';
+
+  @override
+  String get staffRoleTechnicianShort => 'Technician: takes and updates repairs, adds expenses and reprints stickers.';
+
+  @override
+  String get makeTechnicianBody => 'They will work on repairs only. You choose what else they can do under Who can do what.';
+
+  @override
+  String get rolesOwnerLine => 'Can do everything. This can\'t be changed.';
+
+  @override
+  String rolesCountOn(String count, String total) {
+    return '$count of $total on';
   }
 
   @override
-  String get repairOtherCustomerYes => 'Yes, add it';
+  String rolesPageTitle(String role) {
+    return '$role can';
+  }
 
   @override
-  String get handOverReadyFirst => 'Mark it Ready first, with its price';
+  String get rolesOnlyOwner => 'Only the owner can change these.';
+
+  @override
+  String get rolesReset => 'Reset to start';
+
+  @override
+  String rolesResetAsk(String role) {
+    return 'Put every switch for $role back to how it started?';
+  }
+
+  @override
+  String get permNotForYou => 'Your role can\'t do this. Ask the owner.';
+
+  @override
+  String get permGroupSales => 'Sales & bills';
+
+  @override
+  String get permGroupRepairs => 'Repairs';
+
+  @override
+  String get permGroupMobiles => 'Mobiles';
+
+  @override
+  String get permGroupStock => 'Stock';
+
+  @override
+  String get permGroupMoney => 'Money';
+
+  @override
+  String get permGroupStaff => 'Staff';
+
+  @override
+  String get permGroupSettings => 'Settings';
+
+  @override
+  String get permBillMake => 'Make bills';
+
+  @override
+  String get permBillMakeHelp => 'Make a new bill and finish it.';
+
+  @override
+  String get permBillDiscount => 'Give a discount';
+
+  @override
+  String get permBillDiscountHelp => 'Take money off a bill or a line.';
+
+  @override
+  String get permBillCancel => 'Cancel a finished bill';
+
+  @override
+  String get permBillCancelHelp => 'Gives money back, and phones go back to stock.';
+
+  @override
+  String get permCollectDue => 'Collect due money';
+
+  @override
+  String get permCollectDueHelp => 'Take the money still owed on a bill or a repair.';
+
+  @override
+  String get permFinanceReceived => 'Mark finance money received';
+
+  @override
+  String get permFinanceReceivedHelp => 'Say the finance company has paid its share.';
+
+  @override
+  String get permWallet => 'Add and spend wallet money';
+
+  @override
+  String get permWalletHelp => 'Add credit or spend from a customer\'s wallet, on the customer page.';
+
+  @override
+  String get permRepairTake => 'Take and update repairs';
+
+  @override
+  String get permRepairTakeHelp => 'Make repair jobs, change their status and hand them back.';
+
+  @override
+  String get permRepairTechnician => 'Change who does a job';
+
+  @override
+  String get permRepairTechnicianHelp => 'Pick another person or outside labour for a repair.';
+
+  @override
+  String get permRepairBack => 'Move a job back to Received';
+
+  @override
+  String get permRepairBackHelp => 'Put a repair back to the first step.';
+
+  @override
+  String get permRepairCosts => 'Change costs after hand-over';
+
+  @override
+  String get permRepairCostsHelp => 'Fix a repair\'s parts and labour costs at any time.';
+
+  @override
+  String get permPhoneBuy => 'Buy phones';
+
+  @override
+  String get permPhoneBuyHelp => 'Buy a second-hand phone from a customer.';
+
+  @override
+  String get permPhonePrice => 'Set a phone\'s selling price';
+
+  @override
+  String get permPhonePriceHelp => 'Decide what a second-hand phone sells for.';
+
+  @override
+  String get permSellersPay => 'See and pay what sellers are owed';
+
+  @override
+  String get permSellersPayHelp => 'Owed to sellers, and paying a seller from a phone\'s page.';
+
+  @override
+  String get permProductEdit => 'Add and edit products';
+
+  @override
+  String get permProductEditHelp => 'Add a product and change its details.';
+
+  @override
+  String get permStockInCost => 'Stock in with cost';
+
+  @override
+  String get permStockInCostHelp => 'Add stock with what it cost and what was paid to the supplier.';
+
+  @override
+  String get permSuppliersHelp => 'Open Suppliers: what was bought and what is owed to them.';
+
+  @override
+  String get permDeleteRecords => 'Delete or hide products and customers';
+
+  @override
+  String get permDeleteRecordsHelp => 'Take a product or a customer off the lists.';
+
+  @override
+  String get permImportContactsHelp => 'Bring customers in from the phone\'s contacts.';
+
+  @override
+  String get permSeeCosts => 'See cost and profit';
+
+  @override
+  String get permSeeCostsHelp => 'Show what the shop paid and what it makes.';
+
+  @override
+  String get permExpenseAdd => 'Add expenses';
+
+  @override
+  String get permExpenseAddHelp => 'Write down money spent.';
+
+  @override
+  String get permExpenseEdit => 'Change or delete expenses';
+
+  @override
+  String get permExpenseEditHelp => 'Change or delete an expense after it is saved.';
+
+  @override
+  String get permOutsideLabourHelp => 'Open Outside labour and pay outside workers.';
+
+  @override
+  String get permReportsHelp => 'Open Reports: takings, profit and exports.';
+
+  @override
+  String get permHomeMoney => 'Money on Home';
+
+  @override
+  String get permHomeMoneyHelp => 'Due payments, pending bills and what the shop owes, on Home and in the helper.';
+
+  @override
+  String get permAttendanceAll => 'Everyone\'s attendance';
+
+  @override
+  String get permAttendanceAllHelp => 'See everyone\'s attendance, mark leave and add punches.';
+
+  @override
+  String get permSalary => 'Pay salary';
+
+  @override
+  String get permSalaryHelp => 'Set pay, give an advance and pay a month.';
+
+  @override
+  String get permRatings => 'Ratings and rewards';
+
+  @override
+  String get permRatingsHelp => 'Open Ratings and pay rating rewards.';
+
+  @override
+  String get permTasksGive => 'Give tasks';
+
+  @override
+  String get permTasksGiveHelp => 'Write tasks and give them to people.';
+
+  @override
+  String get permStaffManage => 'Add or remove people';
+
+  @override
+  String get permStaffManageHelp => 'Open Staff: invite people, remove them and change their role. Only the owner or an admin makes someone an admin.';
+
+  @override
+  String get permSettingsHelp => 'Open Settings: shop details, language, discounts, points, card charge, printer.';
+
+  @override
+  String get permLabelsHelp => 'Open Labels and reprint stickers.';
 
   @override
   String repairReopenLater(String numbers) {

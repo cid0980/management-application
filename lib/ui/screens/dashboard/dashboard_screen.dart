@@ -1,3 +1,4 @@
+import '../../../domain/shops/permissions.dart';
 import '../../widgets/rise_in.dart';
 import '../../widgets/person_label.dart';
 
@@ -178,7 +179,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         error: enquiries.error,
         what: 'enquiries',
       ),
-      isAdmin: auth.isAdmin,
+      isAdmin: auth.can(Perm.homeMoney),
       now: now,
     );
     final l10n = context.l10n;
@@ -198,11 +199,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : repairDueAccounts(orders.orders);
     // What the shop still owes sellers for part-paid phones: the owner's
     // money, and only when there is some.
-    final sellerOwed = auth.isAdmin
+    final sellerOwed = auth.can(Perm.sellersPay)
         ? _sellerDues(context)
         : const <SellerDue>[];
     // And what it owes its suppliers for stock bought on credit.
-    final supplierOwed = auth.isAdmin
+    final supplierOwed = auth.can(Perm.suppliers)
         ? _supplierDues(context)
         : const <SupplierBalance>[];
     // Each model once, the most asked-for first, "×2" when asked more than
@@ -322,7 +323,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       () => _hideMoney = !_hideMoney,
                                     ),
                                     // The owner's way into today's full figures.
-                                    onOpen: auth.isAdmin
+                                    onOpen: auth.can(Perm.reports)
                                         ? () => openPage(
                                             context,
                                             '/reports?period=today',
@@ -374,7 +375,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 // shop has attendance on (draws nothing otherwise).
                                 const PunchCard(),
                                 // The owner's "get your shop ready" list, until done.
-                                if (auth.isAdmin)
+                                if (auth.can(Perm.settings))
                                   SetupCard(shopId: auth.shopId),
                                 _Heading(
                                   l10n.tabRepairs,

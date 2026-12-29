@@ -1,3 +1,5 @@
+import '../../widgets/margins.dart';
+import '../../../domain/shops/permissions.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/busy_button.dart';
@@ -35,6 +37,8 @@ import '../../widgets/bar_safe_area.dart';
 
 /// Open the add / edit expense form over the whole screen.
 Future<void> openExpenseSheet(BuildContext context, {Expense? editing}) async {
+  // A new expense is a role switch; a saved one opens to be read.
+  if (editing == null && !mayOrSay(context, Perm.expenseAdd)) return;
   final repo = context.read<ExpenseRepository>();
   final auth = context.read<AuthState>();
   SettingsRepository? settings;
@@ -180,7 +184,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     final auth = context.read<AuthState>();
     return ExpenseActor(
       uid: auth.user?.uid ?? '',
-      isAdmin: auth.isAdmin,
+      isAdmin: auth.can(Perm.expenseEdit),
       name: auth.user?.label ?? '',
     );
   }
@@ -281,7 +285,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final editing = widget.editing;
-    final isAdmin = context.watch<AuthState>().isAdmin;
+    final isAdmin = context.watch<AuthState>().can(Perm.expenseEdit);
     // A salary advance or a paid month is changed on the Salary card only,
     // so the two views of one payment never disagree (fix prompt 108, A2).
     final linked = editing?.isLinked ?? false;

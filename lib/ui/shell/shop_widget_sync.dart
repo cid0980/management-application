@@ -1,3 +1,4 @@
+import '../../domain/shops/permissions.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -84,7 +85,7 @@ class _ShopWidgetSyncState extends State<ShopWidgetSync> {
       sales: sales.sales,
       orders: service.orders,
       now: DateTime.now(),
-      includeOwed: auth.isAdmin,
+      includeOwed: auth.can(Perm.homeMoney),
       // Only figures that were really read: a store still loading, or one
       // that could not be read, leaves its line as it was.
       expenses: expenses != null && expenses.error == null
@@ -105,7 +106,7 @@ class _ShopWidgetSyncState extends State<ShopWidgetSync> {
       l10n: context.l10n,
       locale: Localizations.localeOf(context).languageCode,
       shopId: shopId,
-      isAdmin: auth.isAdmin,
+      isAdmin: auth.can(Perm.homeMoney),
     );
   }
 

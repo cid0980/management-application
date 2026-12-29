@@ -52,6 +52,7 @@ class _Shops extends ShopRepository {
     required ShopMember? actor,
     required List<ShopMember> existing,
     PayRate? pay,
+    bool? canManage,
   }) async {
     inviteCalls++;
     invitedEmail = email;

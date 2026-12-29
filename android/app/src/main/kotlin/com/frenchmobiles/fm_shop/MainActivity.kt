@@ -2,6 +2,8 @@ package com.frenchmobiles.fm_shop
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
+import android.provider.Settings
+import android.content.Intent
 import android.bluetooth.BluetoothSocket
 import android.os.Handler
 import android.os.Looper
@@ -52,6 +54,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    @SuppressLint("MissingPermission")
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // In-app update: fingerprint, free space, the install screen.
@@ -84,6 +87,21 @@ class MainActivity : FlutterActivity() {
                     // the link ends that job with an error.
                     "disconnect" -> { close(); answer(true) }
                     "labelHeight" -> answer(labelHeightMm)
+                    // The phone's own "Turn on Bluetooth?" question, from the
+                    // Print sticker sheet (owner, 28 Dec 2026). Where the
+                    // phone will not ask, its Bluetooth settings open instead.
+                    "askBluetoothOn" -> {
+                        val asked = try {
+                            startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+                            true
+                        } catch (e: Exception) {
+                            try {
+                                startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                                true
+                            } catch (_: Exception) { false }
+                        }
+                        result.success(asked)
+                    }
                     else -> result.notImplemented()
                 }
             }

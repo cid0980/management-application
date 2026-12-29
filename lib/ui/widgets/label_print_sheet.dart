@@ -18,6 +18,8 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../app/auth_state.dart';
 import '../../data/print_server.dart';
+import '../../data/printing/bluetooth_label_printer.dart';
+import '../../data/printing/label_printer_prefs.dart';
 import '../../data/printing/print_look_store.dart';
 import '../../domain/printing/sticker_layout.dart';
 import '../../l10n/l10n.dart';
@@ -26,6 +28,7 @@ import '../screens/settings/sticker_kinds.dart'
 import '../theme/app_theme.dart';
 import '../theme/green_white.dart';
 import 'input_sheet.dart';
+import 'printer_picker.dart';
 
 /// The shop's name for the pictures, as the sticker pages show it.
 String stickerShopName(BuildContext context) {
@@ -51,10 +54,21 @@ Future<LabelPrintChoice?> pickLabelPrint(
   } on ProviderNotFoundException {
     return const LabelPrintChoice();
   }
+  LabelPrinterPrefs? printer;
+  try {
+    printer = context.read<LabelPrinterPrefs>();
+  } on ProviderNotFoundException {
+    printer = null;
+  }
   final shop = stickerShopName(context);
   return showInputSheet<LabelPrintChoice>(
     context: context,
-    builder: (ctx) => LabelPrintSheet(store: store!, use: use, shopName: shop),
+    builder: (ctx) => LabelPrintSheet(
+      store: store!,
+      use: use,
+      shopName: shop,
+      printer: printer,
+    ),
   );
 }
 
@@ -65,11 +79,27 @@ class LabelPrintSheet extends StatefulWidget {
     required this.store,
     required this.use,
     this.shopName = 'Your Shop',
+    this.printer,
+    this.bluetoothOn,
+    this.askBluetoothOn,
+    this.pickPrinter,
   });
 
   final PrintLookStore store;
   final StickerUse use;
   final String shopName;
+
+  /// This phone's label printer; null shows no printer row.
+  final LabelPrinterPrefs? printer;
+
+  /// Whether Bluetooth is on (null: cannot tell). A test gives its own.
+  final Future<bool?> Function()? bluetoothOn;
+
+  /// Asks the phone to turn Bluetooth on. A test gives its own.
+  final Future<void> Function()? askBluetoothOn;
+
+  /// Opens the paired-printer list. A test gives its own.
+  final Future<void> Function(BuildContext context)? pickPrinter;
 
   @override
   State<LabelPrintSheet> createState() => _LabelPrintSheetState();
@@ -93,6 +123,16 @@ class _LabelPrintSheetState extends State<LabelPrintSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (widget.printer case final printer?) ...[
+            _SheetHeading(l10n.labelPrinter),
+            PrinterRow(
+              prefs: printer,
+              bluetoothOn: widget.bluetoothOn,
+              askBluetoothOn: widget.askBluetoothOn,
+              pickPrinter: widget.pickPrinter,
+            ),
+            const SizedBox(height: 18),
+          ],
           _SheetHeading(l10n.stkDesigns),
           ListenableBuilder(
             listenable: widget.store,
@@ -171,6 +211,180 @@ class _LabelPrintSheetState extends State<LabelPrintSheet> {
   }
 }
 
+/// THE PRINTER, WHERE THE STICKER IS PRINTED
+///
+/// One row on top of the Print sticker sheet (owner, 28 Dec 2026): staff saw
+/// "No label printer chosen. Pick one in Settings." or "Bluetooth is off"
+/// and could do nothing, since Settings is for the owner. The row picks the
+/// printer from the same list Settings shows, or asks the phone to turn
+/// Bluetooth on.
+class PrinterRow extends StatefulWidget {
+  const PrinterRow({
+    super.key,
+    required this.prefs,
+    this.bluetoothOn,
+    this.askBluetoothOn,
+    this.pickPrinter,
+  });
+
+  final LabelPrinterPrefs prefs;
+  final Future<bool?> Function()? bluetoothOn;
+  final Future<void> Function()? askBluetoothOn;
+  final Future<void> Function(BuildContext context)? pickPrinter;
+
+  @override
+  State<PrinterRow> createState() => _PrinterRowState();
+}
+
+class _PrinterRowState extends State<PrinterRow> {
+  /// Null: not known (yet), shown as on.
+  bool? _on;
+  late final AppLifecycleListener _back;
+
+  @override
+  void initState() {
+    super.initState();
+    // Back from the phone's Bluetooth question or settings.
+    _back = AppLifecycleListener(onResume: _check);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _back.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    bool? on;
+    try {
+      on = await (widget.bluetoothOn ?? _phoneBluetoothOn)();
+    } catch (_) {
+      on = null;
+    }
+    if (mounted) setState(() => _on = on);
+  }
+
+  static Future<bool?> _phoneBluetoothOn() => PluginBluetoothLink().isOn;
+
+  Future<void> _turnOn() async {
+    await (widget.askBluetoothOn ??
+        () async => PluginBluetoothLink.askToTurnOn())();
+    await _check();
+  }
+
+  Future<void> _pick() async {
+    final pick = widget.pickPrinter;
+    if (pick != null) {
+      await pick(context);
+    } else {
+      await choosePrinter(context, widget.prefs);
+    }
+    await _check();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ListenableBuilder(
+      listenable: widget.prefs,
+      builder: (context, _) {
+        final p = widget.prefs;
+        final off = _on == false;
+        final none = p.address.isEmpty;
+        final needs = off || none;
+        final String title;
+        final String? sub;
+        final String action;
+        final IconData icon;
+        final VoidCallback onTap;
+        if (off) {
+          title = l10n.lpSheetBtOff;
+          sub = none
+              ? l10n.lpSheetNoPrinter
+              : (p.name.isEmpty ? p.address : p.name);
+          action = l10n.lpSheetTurnOn;
+          icon = Icons.bluetooth_disabled;
+          onTap = _turnOn;
+        } else if (none) {
+          title = l10n.lpChoose;
+          sub = l10n.lpSheetNoPrinter;
+          action = l10n.lpSheetPick;
+          icon = SolarIconsOutline.printer;
+          onTap = _pick;
+        } else {
+          title = p.name.isEmpty ? p.address : p.name;
+          sub = null;
+          action = l10n.change;
+          icon = SolarIconsOutline.printer;
+          onTap = _pick;
+        }
+        return Material(
+          key: Key(
+            off ? 'lp-printer-off' : (none ? 'lp-printer-none' : 'lp-printer'),
+          ),
+          color: needs ? GreenWhite.soft : Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: needs ? GreenWhite.green : GreenWhite.line,
+              width: needs ? 2 : 1,
+            ),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+                child: Row(
+                  children: [
+                    Icon(icon, size: 24, color: GreenWhite.greenInk),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (sub != null)
+                            Text(
+                              sub,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppTheme.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      key: const Key('lp-printer-action'),
+                      onPressed: onTap,
+                      child: Text(action),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _SheetHeading extends StatelessWidget {
   const _SheetHeading(this.text);
 
@@ -221,7 +435,12 @@ class StickerDesignStrip extends StatelessWidget {
     this.shopName = 'Your Shop',
     this.keyPrefix = 'stk-design',
     this.drafts = const {},
+    this.compact = false,
   });
+
+  /// Smaller pictures (the sticker editor, where the sticker itself needs
+  /// the room: owner, 28 Dec 2026).
+  final bool compact;
 
   final PrintLookStore store;
   final StickerUse use;
@@ -257,6 +476,7 @@ class StickerDesignStrip extends StatelessWidget {
               primary: i == primary ? l10n.stkPrimary : null,
               on: i == picked,
               onTap: () => onPicked(i),
+              compact: compact,
             ),
           ],
         ],
@@ -274,8 +494,10 @@ class _DesignTile extends StatelessWidget {
     required this.primary,
     required this.on,
     required this.onTap,
+    this.compact = false,
   });
 
+  final bool compact;
   final StickerLayout layout;
   final StickerData data;
   final String name;
@@ -303,14 +525,14 @@ class _DesignTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+          padding: EdgeInsets.all(compact ? 6 : 8),
           child: SizedBox(
-            width: 92,
+            width: compact ? 76 : 92,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
-                  height: 56,
+                  height: compact ? 34 : 56,
                   child: Center(
                     child: AspectRatio(
                       aspectRatio: layout.widthMm / layout.heightMm,
@@ -333,20 +555,20 @@ class _DesignTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: compact ? 3 : 6),
                 Text(
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: compact ? 12 : 13,
                     fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: compact ? 2 : 3),
                 // Same height with or without the mark, so the row lines up.
                 SizedBox(
-                  height: 18,
+                  height: compact ? 16 : 18,
                   child: primary == null
                       ? null
                       : Container(

@@ -96,12 +96,14 @@ abstract class ShopRepository extends ChangeNotifier {
     required ShopMember? actor,
     required List<ShopMember> existing,
     PayRate? pay,
+    bool? canManage,
   });
 
   Future<MemberResult> withdrawInvite({
     required String shopId,
     required String email,
     required ShopMember? actor,
+    bool? canManage,
   });
 
   Future<MemberResult> setRole({
@@ -110,6 +112,7 @@ abstract class ShopRepository extends ChangeNotifier {
     required ShopRole role,
     required ShopMember? actor,
     required List<ShopMember> allMembers,
+    bool? canManage,
   });
 
   Future<MemberResult> removeMember({
@@ -117,6 +120,7 @@ abstract class ShopRepository extends ChangeNotifier {
     required ShopMember target,
     required ShopMember? actor,
     required List<ShopMember> allMembers,
+    bool? canManage,
   });
 }
 
@@ -294,11 +298,14 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     required ShopMember? actor,
     required List<ShopMember> existing,
     PayRate? pay,
+    bool? canManage,
   }) async {
     final block = inviteBlockFor(
       actor: actor,
       email: email,
       existing: existing,
+      canManage: canManage,
+      role: role,
     );
     if (block != null) return MemberResult.refused(block);
 
@@ -360,8 +367,9 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     required String shopId,
     required String email,
     required ShopMember? actor,
+    bool? canManage,
   }) async {
-    if (actor == null || !actor.isAdmin) {
+    if (actor == null || !(canManage ?? actor.isAdmin)) {
       return MemberResult.refused(MembershipRefusal.adminOnly);
     }
     final key = normalizeEmail(email);
@@ -390,12 +398,14 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     required ShopRole role,
     required ShopMember? actor,
     required List<ShopMember> allMembers,
+    bool? canManage,
   }) async {
     final block = roleChangeBlockFor(
       actor: actor,
       target: target,
       role: role,
       allMembers: allMembers,
+      canManage: canManage,
     );
     if (block != null) return MemberResult.refused(block);
     try {
@@ -416,11 +426,13 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     required ShopMember target,
     required ShopMember? actor,
     required List<ShopMember> allMembers,
+    bool? canManage,
   }) async {
     final block = removeBlockFor(
       actor: actor,
       target: target,
       allMembers: allMembers,
+      canManage: canManage,
     );
     if (block != null) return MemberResult.refused(block);
     try {

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
+import '../../../domain/shops/permissions.dart';
 import '../../../data/label_repository.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../data/service_repository.dart';
@@ -231,7 +232,7 @@ class _LabelRow extends StatelessWidget {
   /// page (a test pumping it bare), it is the owner's view, as before.
   static bool _isOwner(BuildContext context) {
     try {
-      return context.watch<AuthState>().isAdmin;
+      return context.watch<AuthState>().can(Perm.seeCosts);
     } on ProviderNotFoundException {
       return true;
     }
