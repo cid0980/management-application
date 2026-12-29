@@ -201,6 +201,13 @@ owner already asked for the fix.
   paid" has Cash, UPI and Split. Split shows a Cash box and a UPI box; saved
   as two payments. Built 21 Dec, not committed yet.
 
+The bugs found on 18 December by using the app like a shop worker are in
+[BUGS_FOUND_2026-12-18.md](BUGS_FOUND_2026-12-18.md), with their own numbers.
+
+---
+
+## Fixed
+
 ### R-5: two prints at once can let go of the printer in the middle of a label
 - **Found:** 21 Dec 2026, reviewing "printer shared by several phones" (703e4c5)
 - **Where:** `lib/data/printing/bluetooth_label_printer.dart` (`printLabel`, `_holdThenLetGo`)
@@ -214,6 +221,7 @@ owner already asked for the fix.
 - **Should be:** the clock starts only when no label is still on its way.
 - **Cause:** one let-go clock is shared, with no count of labels still printing.
 - **Harm:** confusing (a label fails, or half a sticker comes out)
+- **Fixed:** 29 Dec 2026. The app counts the labels still on their way and lets go of the printer only when the last one is out, or gave up. Tested in `shop_print_server_test.dart` with a pretend printer; not yet tried on a real one
 
 ### R-4: putting the app away during "Printing…" can cut a label in half
 - **Found:** 21 Dec 2026, reviewing "printer shared by several phones" (703e4c5)
@@ -230,13 +238,7 @@ owner already asked for the fix.
   that label is finished.
 - **Cause:** `release()` does not wait for a label that is still printing.
 - **Harm:** confusing (a wasted sticker; the printer may need switching off and on)
-
-The bugs found on 18 December by using the app like a shop worker are in
-[BUGS_FOUND_2026-12-18.md](BUGS_FOUND_2026-12-18.md), with their own numbers.
-
----
-
-## Fixed
+- **Fixed:** 29 Dec 2026. The app counts the labels still on their way and lets go of the printer only when the last one is out, or gave up. Tested in `shop_print_server_test.dart` with a pretend printer; not yet tried on a real one
 
 ### R-137: the sticker editor would not scroll after opening Design 2 or 3
 - **Found:** 28 December 2026, by the owner, on the repair sticker.
