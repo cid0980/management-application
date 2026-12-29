@@ -27,7 +27,7 @@ Use the names, never a colour number in a page.
 
 | Name | Colour | For |
 |---|---|---|
-| `green` | `#3CC418` | main buttons, what is picked, the + button |
+| `green` | `#3CC418` | main buttons, the + button (and what is picked, on pages not yet calm: see below) |
 | `greenInk` | `#1F7A12` | green words on white (the bright one is too pale to read) |
 | `soft` | `#E9F9E4` | pale green behind an icon or a pill |
 | `page`, `surface` | `#FFFFFF` | the page and its cards |
@@ -43,6 +43,12 @@ Use the names, never a colour number in a page.
 Inside a shared piece ask `context.look` (`form_look.dart`), so it takes the
 right colours. `forest.dart` is the older dark green and lime look. Some shared
 code still uses it; do not use it on anything new.
+
+**Less green (owner, 29 December).** What is picked, and the box being typed
+in, is black (`ink`). Green is for the main button, the profit and small
+ticks. A form gets this with `GreenWhiteForm(calm: true)`; shared pieces ask
+`context.look`, and `context.look.calm` where the calm look is drawn
+differently. Buy phone has it; the other forms follow.
 
 ## Letters
 
@@ -80,6 +86,7 @@ Inter everywhere, set once in `app_theme.dart`. Never set another font.
 | Foot of a details page | `StepBar`: one main button and More | `more_sheet.dart` |
 | Top of a details page | `DetailHero`, `FoldRow` | `detail_layout.dart` |
 | A form from the bottom | `InputSheet`, `PickSheet` | `input_sheet.dart` |
+| Extra boxes of a form | a small form on top: `showInputSheet(askBeforeClose: true)` with `AskBeforeClose` (see `_SmallForm` in `second_hand_form_sheet.dart`) | `input_sheet.dart` |
 | A form in steps | `FormSheetHeader`, `FormStepBar`, `FormFooter` | `form_steps.dart` |
 | Help | `HelpButton` | `field_help.dart` |
 | A line that does not stop a save | `PlainNotes` | `plain_notes.dart` |

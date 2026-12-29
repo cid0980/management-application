@@ -544,8 +544,8 @@ was made without them. The same kind of skip was closed everywhere:
   pay seller, pay supplier, pay outside labour, staff reward, salary advance,
   salary Mark paid): the amount starts empty with an "All ₹X" button under
   it, and Cash, UPI or Card has to be tapped. By card, which card too.
-- **Buy phone:** "How" and "Paid now?" (All of it / Part) are tapped; an
-  empty box is no longer paid in full. "Seller has no ID" is ticked when
+- **Buy phone:** "How" is tapped and "Amount paid now" is typed, or filled
+  with "All ₹X" inside the box; an empty box is no longer paid in full. "Seller has no ID" is ticked when
   there is no ID; the phone's page and the Mobiles list say "No ID". An edit
   that raises the price asks "Was it paid to the seller?" (Paid now with how,
   or Still owed).
@@ -673,6 +673,27 @@ These follow the boards the owner picked on 17 December.
 - **Photos:** a big card for the next photo, "Photo 2 of 6", with Take a photo
   and Choose from gallery. The six small boxes sit under it.
 
+### Buy phone: calmer, with small forms on top (29 December)
+
+- **Less green.** What is picked is black. Green is left for the main button,
+  the profit and small ticks. Every part has the same heading, with a thin
+  line between parts. A finished step's tick sits on its line at the top (in
+  Repair and Sales too).
+- **Condition** is in two parts. **From the checkup:** Scan checkup and one
+  closed line for each part of the phone, which can also be opened and checked
+  by hand. **Check by hand:** what only a person can see (display clarity,
+  white spots, display replaced, damage, Face Unlock, SD card slot), always
+  open, with one All fine button. All fine never takes back a fault. A check
+  the checkup could not do moves down to Check by hand.
+- **Money:** "Amount paid now" is one box right under the price, with
+  "All ₹X" inside it, and "To pay the seller later" under it. Cash, UPI, Card
+  and Split are four square tiles. The date, the supplier and "Send to repair
+  after saving" are one list.
+- **Small forms on top:** Split, Add new customer, the seller's second number
+  and address, the PIN or password, and the details from the ID card open over
+  the form, with Cancel and Done. The line on the page says what was filled
+  in, with Edit.
+
 ### For testing only
 
 - **Shop TEST:** a second app on the phone with practice data. Changes show in
@@ -705,6 +726,7 @@ These follow the boards the owner picked on 17 December.
 | 23 Dec | The assistant's new look: line above the button, grouped chat-bubble messages, the person inside the same sheet, swipe to hide until tomorrow |
 | 24 Dec | A phone that came in for an enquiry: notification to owner and staff, and a Call card in the assistant |
 | 28 Dec | Buy phone asks how the phone is locked (None, PIN, Pattern, Password) and keeps the code |
+| 29 Dec | Buy phone calmer (less green), checks in two parts, Amount paid now, small forms on top |
 
 Every change, with its date: `git log`.
 

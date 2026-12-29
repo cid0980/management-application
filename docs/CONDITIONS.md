@@ -62,8 +62,22 @@ condition changes an old one, change the old one too.
   making a repair ready from a new sale opens the repair over the sale, and
   the sale keeps everything that was filled in.
 - Choices sit in one row that slides sideways. No drop-down lists.
-- Only a picked card has a green outline. A box also turns green while you type
-  in it.
+- **Less green** (owner, 29 December): "I don't like the green. Because the
+  app feels everywhere is green, green, green." What is picked, and the box
+  you type in, is black. Green stays for the main button, the profit and small
+  ticks. Buy phone has it (`GreenWhiteForm(calm: true)`); the other forms
+  follow one by one.
+- **Extra boxes open as a small form on top of the form** (owner, 29
+  December): "every subforms". Never more boxes growing down the page. The
+  word tapped is the title, with Cancel and Done; Cancel changes nothing, and
+  the × asks first when something was typed. The line left on the page says
+  what is in it, with Edit. Buy phone has it; Repair, Sales, Enquiry and
+  Customer are next.
+- **How it was paid is square tiles, not round buttons**, with nothing picked
+  at the start (owner, 29 December). How much was paid now is one box under the
+  price, with "All" inside it, not a choice of all or part.
+- **Checks the checkup does by itself sit apart from the ones done by hand**
+  (owner, 29 December).
 - Do not put a box inside a box when it is not needed.
 - Keep clear space between boxes, and between a box and its icons.
 - Too much in one column is hard to read. Show only what is needed.
@@ -243,7 +257,10 @@ condition changes an old one, change the old one too.
   **Shop TEST** app on the phone, which show a change in seconds.
 - Never build the real APK on a computer. GitHub builds it when work is pushed
   to `main`.
-- Run all the tests before pushing.
+- **GitHub does the testing** (owner, 29 December): "Your job is only doing the
+  coding change and push it to Git. Git will handle the testing." No test
+  runs, emulator or builds on the computer. `flutter analyze` is run before a
+  push, and the tests are changed together with the code.
 - **The app updates itself** (owner, 28 December): "It should be reliable.
   Not like it have a download button." It looks for a new build by itself,
   downloads it inside the app and opens the phone's install screen, for the
