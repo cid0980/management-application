@@ -173,6 +173,9 @@ condition changes an old one, change the old one too.
 - **Signing page:** Cancel and the name on top, white paper, undo and Done
   at the bottom for the thumb (owner, 29 December: "All as you suggest"; it
   was all on top from 22 December). No pens, colours or eraser.
+- **Suppliers** (owner, 29 December: "All as you suggest"): the + starts a
+  New purchase, the daily job; Add supplier is a button at the end of the
+  list (from 22 December it was the other way round).
 - **One hand** (24 December): every page must work with one thumb. The main
   buttons sit in the bottom half, nothing needs two hands, and small things
   to tap are at least 34 high. A sheet's one or two buttons stay at its

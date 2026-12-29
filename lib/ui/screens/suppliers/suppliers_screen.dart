@@ -126,24 +126,6 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                           icon: SolarIconsOutline.delivery,
                           title: l10n.suppliersNone,
                         ),
-                      // In the frame the + adds a supplier, so a new purchase
-                      // is here (and on each supplier's page).
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: ShellPlusScope.covers(context)
-                            ? OutlinedButton.icon(
-                                key: const Key('suppliers-new-purchase'),
-                                onPressed: () => addSupplierPurchase(context),
-                                icon: const Icon(SolarIconsOutline.addCircle),
-                                label: Text(l10n.newPurchase),
-                              )
-                            : OutlinedButton.icon(
-                                key: const Key('suppliers-add'),
-                                onPressed: () => addOrEditSupplier(context),
-                                icon: const Icon(SolarIconsOutline.userPlus),
-                                label: Text(l10n.contactAddSupplier),
-                              ),
-                      ),
                       if (balances.isNotEmpty && shown.isEmpty)
                         Padding(
                           padding: const EdgeInsets.all(24),
@@ -160,6 +142,19 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                               settings?.settings.supplierPhone(b.name) ?? '',
                           note: settings?.settings.supplierNote(b.name) ?? '',
                         ),
+                      // A new purchase is the daily job, so it is the + (or
+                      // the button below the list); a new supplier is added
+                      // now and then, at the end of the list (one-hand
+                      // review, owner 29 Dec: "All as you suggest").
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: OutlinedButton.icon(
+                          key: const Key('suppliers-add'),
+                          onPressed: () => addOrEditSupplier(context),
+                          icon: const Icon(SolarIconsOutline.userPlus),
+                          label: Text(l10n.contactAddSupplier),
+                        ),
+                      ),
                     ]),
                   ),
                 ),
