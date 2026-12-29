@@ -2280,7 +2280,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             action: _accessories.isEmpty ? context.l10n.add : context.l10n.edit,
             onTap: _editAccessories,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 18),
           _field(
             'complaintNotes',
             context.l10n.whatTheCustomerSaid,

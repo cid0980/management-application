@@ -4284,7 +4284,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get ratingsEmpty =>
-      'இன்னும் மதிப்பீடுகள் இல்லை. முடிந்த சர்வீஸ் ஆர்டரிலிருந்து ஒன்றைக் கேளுங்கள்.';
+      'இன்னும் மதிப்பீடுகள் இல்லை. முடிந்த ரிப்பேரிலிருந்து ஒன்றைக் கேளுங்கள்.';
 
   @override
   String get ratingWaiting => 'வாடிக்கையாளருக்காகக் காத்திருக்கிறது';
@@ -13866,4 +13866,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get repairOnKeptBill => 'வைத்த பில்லில் உள்ளது, இன்னும் முடியவில்லை';
+
+  @override
+  String get searchTitle => 'தேடல்';
 }

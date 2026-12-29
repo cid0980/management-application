@@ -1214,7 +1214,7 @@
   "ratingLinkCopied": "इस ऑर्डर पर व्हाट्सऐप नंबर नहीं है, इसलिए रेटिंग लिंक कॉपी किया गया।",
   "ratingsSummary": "{sent} में से {answered} ने जवाब दिया",
   "ratingsAverage": "औसत",
-  "ratingsEmpty": "अभी कोई रेटिंग नहीं। पूरे हुए सर्विस ऑर्डर से रेटिंग माँगें।",
+  "ratingsEmpty": "अभी कोई रेटिंग नहीं। पूरी हुई रिपेयर से रेटिंग माँगें।",
   "ratingWaiting": "ग्राहक का इंतज़ार है",
   "publicWebAddress": "सार्वजनिक वेब पता",
   "publicWebAddressTitle": "ग्राहक लिंक",
@@ -3843,5 +3843,6 @@
   "thankYouSaleOwed": "{shop} पर खरीदारी के लिए धन्यवाद! बिल {invoice}: {amount}। अभी बाकी: {owed}। हम हमेशा मदद के लिए तैयार हैं।",
   "goToHome": "होम पर जाएँ",
   "partUndoFailed": "वापस नहीं हो सका। और > पुर्ज़ा हटाएँ से हटाएँ।",
-  "repairOnKeptBill": "रखे हुए बिल पर है, अभी पूरा नहीं"
+  "repairOnKeptBill": "रखे हुए बिल पर है, अभी पूरा नहीं",
+  "searchTitle": "खोज"
 }

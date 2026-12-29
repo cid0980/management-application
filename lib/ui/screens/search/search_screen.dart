@@ -20,7 +20,9 @@ import '../../../data/second_hand_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/search/global_search.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../l10n/display_labels.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/value_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart' show SearchMemory;
@@ -294,8 +296,8 @@ class _SearchResultsState extends State<SearchResults> {
   }
 
   static String kindLabel(AppLocalizations l10n, HitKind k) => switch (k) {
-    HitKind.repair => l10n.navService,
-    HitKind.phone => l10n.navSecondHand,
+    HitKind.repair => l10n.tabRepairs,
+    HitKind.phone => l10n.tabMobiles,
     HitKind.bill => l10n.navSales,
     HitKind.customer => l10n.navCustomers,
     HitKind.product => l10n.navProducts,
@@ -318,12 +320,25 @@ class _HitTile extends StatelessWidget {
   final SearchHit hit;
   final String prefix;
 
+  /// The same words as on the record's own list.
+  String _statusWords(BuildContext context) => switch (hit.kind) {
+    _ when hit.status.isEmpty => '',
+    HitKind.repair => serviceStatusLabel(context, hit.status),
+    HitKind.phone => stockStateLabel(context, hit.status),
+    _ => shopValue(context, hit.status),
+  };
+
   @override
   Widget build(BuildContext context) => ListTile(
     key: Key('$prefix-${hit.kind.name}-${hit.id}'),
     leading: Icon(_SearchResultsState.kindIcon(hit.kind)),
     title: Text(hit.title),
-    subtitle: Text(hit.subtitle),
+    subtitle: Text(
+      [
+        hit.subtitle,
+        _statusWords(context),
+      ].where((s) => s.isNotEmpty).join(' · '),
+    ),
     trailing: hit.exact
         ? const Icon(SolarIconsBold.checkCircle, size: 18)
         : null,

@@ -4195,7 +4195,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ratingsEmpty =>
-      'अभी कोई रेटिंग नहीं। पूरे हुए सर्विस ऑर्डर से रेटिंग माँगें।';
+      'अभी कोई रेटिंग नहीं। पूरी हुई रिपेयर से रेटिंग माँगें।';
 
   @override
   String get ratingWaiting => 'ग्राहक का इंतज़ार है';
@@ -13642,4 +13642,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get repairOnKeptBill => 'रखे हुए बिल पर है, अभी पूरा नहीं';
+
+  @override
+  String get searchTitle => 'खोज';
 }

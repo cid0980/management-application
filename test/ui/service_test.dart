@@ -547,6 +547,35 @@ void main() {
       }
     });
 
+    testWidgets(
+      'the card opens it too, with the status it has now ticked (18 Dec '
+      'no. 12 and 31)',
+      (tester) async {
+        final store = await pumpService(
+          tester,
+          const ServiceDetailScreen(id: 'a'),
+          seed: [_o('a')],
+        );
+        final was = store.orders.single.status;
+        await reveal(tester, find.byKey(const Key('repair-status')));
+        await tester.tap(find.byKey(const Key('repair-status')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('status-now')), findsOneWidget);
+        expect(find.byKey(Key('status-$was')), findsNothing);
+        // Tapping the one it has only closes.
+        await tester.tap(find.byKey(const Key('status-now')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('status-now')), findsNothing);
+        expect(store.orders.single.status, was);
+        // Another one moves it.
+        await tester.tap(find.byKey(const Key('repair-status')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('status-Parts Awaiting')));
+        await tester.pumpAndSettle();
+        expect(store.orders.single.status, 'Parts Awaiting');
+      },
+    );
+
     testWidgets('staff are not offered Received; an admin is', (tester) async {
       await pumpService(
         tester,

@@ -165,7 +165,7 @@ class ServiceDetailScreen extends StatelessWidget {
           // It came in dead: what is still not known about it.
           if (!order.closed && missingDetails(order).isNotEmpty)
             MissingDetailsLine(order: order),
-          _WhereCard(order: order),
+          _WhereCard(order: order, isAdmin: isAdmin),
           if (!order.closed && isUntestable(order.condition))
             FoundAfterCard(order: order, messageOf: serviceCustomerMessage),
           // Near the top, where it is seen: how far the checks are, and the
@@ -356,46 +356,98 @@ String serviceCustomerMessage(BuildContext context, ServiceOrder order) {
   };
 }
 
+/// The statuses the job can go to, with the one it has now ticked (18 Dec
+/// no. 31). Opened from More and from the "Where is it now?" card.
+void _changeRepairStatus(
+  BuildContext context,
+  ServiceOrder order, {
+  required bool isAdmin,
+}) {
+  final options = statusOptionsFor(
+    order.status,
+    isAdmin: isAdmin,
+  ).where((s) => s != 'Returned' && s != order.status).toList();
+  showMoreSheet(
+    context,
+    title: context.l10n.whereIsItNow,
+    actions: [
+      MoreAction(
+        key: 'status-now',
+        icon: SolarIconsOutline.record,
+        label: serviceStatusLabel(context, order.status),
+        current: true,
+        onTap: () {},
+      ),
+      for (final s in options)
+        MoreAction(
+          key: 'status-$s',
+          icon: SolarIconsOutline.record,
+          label: serviceStatusLabel(context, s),
+          onTap: () => _setRepairStatus(context, order, s, isAdmin: isAdmin),
+        ),
+    ],
+  );
+}
+
 /// WHERE IS IT NOW: the four steps, with the current one marked. The one
 /// button that moves the repair on is at the bottom of the page (the next
-/// step), and "More" has the rest.
+/// step), and "More" has the rest. While the job is open, tapping the card
+/// opens the statuses: the steps look like something to tap (18 Dec no. 12).
 class _WhereCard extends StatelessWidget {
-  const _WhereCard({required this.order});
+  const _WhereCard({required this.order, required this.isAdmin});
 
   final ServiceOrder order;
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       key: const Key('repair-status'),
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!order.closed) ...[
-              Text(
-                context.l10n.whereIsItNow,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-            ],
-            _Track(
-              step: order.closed ? 3 : trackStepOf(order.status),
-              status: order.status,
-            ),
-            if (order.closed) ...[
-              const SizedBox(height: 10),
-              Text(
-                context.l10n.handedBackOn(
-                  ServiceDetailScreen._date(order.completedAt),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: order.closed
+            ? null
+            : () => _changeRepairStatus(context, order, isAdmin: isAdmin),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!order.closed) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.l10n.whereIsItNow,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Icon(
+                      SolarIconsOutline.altArrowRight,
+                      size: 18,
+                      color: GreenWhite.greenInk,
+                    ),
+                  ],
                 ),
-                style: Theme.of(context).textTheme.bodySmall,
+                const SizedBox(height: 12),
+              ],
+              _Track(
+                step: order.closed ? 3 : trackStepOf(order.status),
+                status: order.status,
               ),
+              if (order.closed) ...[
+                const SizedBox(height: 10),
+                Text(
+                  context.l10n.handedBackOn(
+                    ServiceDetailScreen._date(order.completedAt),
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -837,7 +889,7 @@ class _Actions extends StatelessWidget {
           key: 'more-status',
           icon: SolarIconsOutline.transferHorizontal,
           label: l10n.moreChangeStatus,
-          onTap: () => _changeStatus(context),
+          onTap: () => _changeRepairStatus(context, order, isAdmin: isAdmin),
         ),
       // The page where the customer sees where their phone is (owner,
       // 2026-12-29); sent with the first message, again from here.
@@ -984,26 +1036,6 @@ class _Actions extends StatelessWidget {
   /// Any status, by name: waiting for parts, waiting for the customer's yes,
   /// or back a step. (Handed back is the hand-over page; returned has its own
   /// row, which asks why.)
-  void _changeStatus(BuildContext context) {
-    final options = statusOptionsFor(
-      order.status,
-      isAdmin: isAdmin,
-    ).where((s) => s != 'Returned' && s != order.status).toList();
-    showMoreSheet(
-      context,
-      title: context.l10n.whereIsItNow,
-      actions: [
-        for (final s in options)
-          MoreAction(
-            key: 'status-$s',
-            icon: SolarIconsOutline.record,
-            label: serviceStatusLabel(context, s),
-            onTap: () => _setRepairStatus(context, order, s, isAdmin: isAdmin),
-          ),
-      ],
-    );
-  }
-
   /// The repair sticker: the job keeps one label number, so printing again
   /// reprints the same sticker rather than taking a new number.
   /// Which design and how many copies are asked first; closing that sheet

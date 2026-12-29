@@ -4332,7 +4332,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingsEmpty =>
-      'No ratings yet. Ask for one from a finished service order.';
+      'No ratings yet. Ask for one from a finished repair.';
 
   @override
   String get ratingWaiting => 'Waiting for the customer';
@@ -13903,4 +13903,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repairOnKeptBill => 'On a kept bill, not finished';
+
+  @override
+  String get searchTitle => 'Search';
 }

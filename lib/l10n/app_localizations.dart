@@ -7413,7 +7413,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No ratings yet. Ask for one from a finished service order.'**
+  /// **'No ratings yet. Ask for one from a finished repair.'**
   String get ratingsEmpty;
 
   /// No description provided for @ratingWaiting.
@@ -23220,6 +23220,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On a kept bill, not finished'**
   String get repairOnKeptBill;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
 }
 
 class _AppLocalizationsDelegate

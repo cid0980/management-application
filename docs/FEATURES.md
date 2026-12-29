@@ -163,6 +163,8 @@ and dates.
 **On the repair's page:**
 
 - A track shows where the repair is now, with one button for the next step.
+  Tapping the track opens every status it can go to, with the one it has now
+  ticked (30 December).
 - Use a part from stock on the repair. The stock goes down.
 - Write down work done outside the shop, who did it, and what was paid.
 - Message the customer on WhatsApp when it is ready.

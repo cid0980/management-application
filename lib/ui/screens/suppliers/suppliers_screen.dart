@@ -900,9 +900,16 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.purchaseSupplier,
-            style: Theme.of(context).textTheme.titleSmall,
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.purchaseSupplier,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              const RequiredMark(),
+            ],
           ),
           const SizedBox(height: 6),
           PickRow(

@@ -151,8 +151,11 @@ class AppShell extends StatelessWidget {
         if (context.mounted) GoRouter.of(context).go('/dashboard');
       });
     }
-    final items = kNavItems.where((i) => i.visibleWith(auth.can)).toList();
-    final current = items.where((i) => _isActive(location, i.path)).toList();
+    // Every page there is, not only the ones in this person's menu: the label
+    // printer is under Settings for the owner, and was titled "Shop Manager".
+    final current = kNavItems
+        .where((i) => _isActive(location, i.path))
+        .toList();
     // A bottom-bar tab is called what its tab says (Mobiles, Repairs), so
     // the bar and the title never name the same place two ways.
     final tab = kBottomNav.where((d) => _isActive(location, d.path));
@@ -160,6 +163,8 @@ class AppShell extends StatelessWidget {
         ? context.l10n.tabMore
         : location == kProfilePath
         ? context.l10n.profileTitle
+        : location == '/search'
+        ? context.l10n.searchTitle
         : rolePageTitle(context, location) ??
               settingsTitleFor(context, location) ??
               (tab.isNotEmpty

@@ -4946,7 +4946,7 @@
     }
   },
   "ratingsAverage": "Average",
-  "ratingsEmpty": "No ratings yet. Ask for one from a finished service order.",
+  "ratingsEmpty": "No ratings yet. Ask for one from a finished repair.",
   "ratingWaiting": "Waiting for the customer",
   "publicWebAddress": "Public web address",
   "publicWebAddressTitle": "Customer links",
@@ -15037,5 +15037,6 @@
   "@thankYouSaleOwed": {"placeholders": {"shop": {"type": "String"}, "invoice": {"type": "String"}, "amount": {"type": "String"}, "owed": {"type": "String"}}},
   "goToHome": "Go to Home",
   "partUndoFailed": "Could not undo. Take it off from More > Take a part off.",
-  "repairOnKeptBill": "On a kept bill, not finished"
+  "repairOnKeptBill": "On a kept bill, not finished",
+  "searchTitle": "Search"
 }

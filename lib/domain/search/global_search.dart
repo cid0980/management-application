@@ -34,6 +34,7 @@ class SearchHit {
     required this.title,
     required this.subtitle,
     required this.route,
+    this.status = '',
     this.exact = false,
   });
 
@@ -41,6 +42,10 @@ class SearchHit {
   final String id;
   final String title;
   final String subtitle;
+
+  /// Where the record stands, as it is stored ('Parts Awaiting'). The page
+  /// says it in the same words as everywhere else in the app.
+  final String status;
 
   /// Where tapping it goes: the record itself.
   final String route;
@@ -142,7 +147,8 @@ SearchHit repairHit(ServiceOrder o, [String query = '']) => SearchHit(
   kind: HitKind.repair,
   id: o.id,
   title: o.device.isEmpty ? o.orderNumber : o.device,
-  subtitle: _join([o.orderNumber, o.customerName, o.status]),
+  subtitle: _join([o.orderNumber, o.customerName]),
+  status: o.status,
   route: '/service/${o.id}',
   exact: _same(query, [o.orderNumber, o.imei, o.customerPhone]),
 );
@@ -154,8 +160,8 @@ SearchHit phoneHit(SecondHandDevice d, [String query = '']) => SearchHit(
   subtitle: _join([
     if (d.imei.isNotEmpty) 'IMEI ${d.imei}',
     if (d.labelNumber != null) '#${d.labelNumber}',
-    d.stockState,
   ]),
+  status: d.stockState,
   route: '/inventory/second-hand/${d.id}',
   exact: _same(query, [
     d.imei,
@@ -197,7 +203,8 @@ SearchHit enquiryHit(Enquiry e, [String query = '']) => SearchHit(
   kind: HitKind.enquiry,
   id: e.id,
   title: e.headline,
-  subtitle: _join([e.customerName, e.status]),
+  subtitle: e.customerName,
+  status: e.status,
   route: '/enquiries/${e.id}',
   exact: _same(query, [e.customerPhone]),
 );

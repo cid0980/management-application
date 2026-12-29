@@ -882,6 +882,15 @@ void main() {
       ]) {
         router.go(path);
         await tester.pumpAndSettle();
+        // Every page says its own name, never the app's (18 Dec no. 28).
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text('Shop Manager'),
+          ),
+          findsNothing,
+          reason: path,
+        );
         final room = find.byType(PlusRoom);
         expect(room, findsOneWidget, reason: path);
         expect(
