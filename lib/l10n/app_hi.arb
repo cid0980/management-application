@@ -3761,5 +3761,11 @@
   "handOverVisitReadyOne": "इस विज़िट का 1 और फ़ोन तैयार है।",
   "handOverVisitReady": "इस विज़िट के {count} और फ़ोन तैयार हैं।",
   "handOverVisitAddIt": "इसे भी बिल में जोड़ें",
-  "handOverVisitAddThem": "इन्हें भी बिल में जोड़ें"
+  "handOverVisitAddThem": "इन्हें भी बिल में जोड़ें",
+  "walletCreditHowCame": "कैसे आया?",
+  "walletCreditFree": "मुफ़्त, पैसा नहीं",
+  "cashSourceWalletIn": "वॉलेट में जमा",
+  "repairOtherCustomer": "यह मरम्मत {owner} की है। {bill} के बिल पर डालें?",
+  "repairOtherCustomerYes": "हाँ, जोड़ें",
+  "handOverReadyFirst": "पहले कीमत के साथ तैयार करें"
 }

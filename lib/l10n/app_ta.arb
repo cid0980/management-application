@@ -3761,5 +3761,11 @@
   "handOverVisitReadyOne": "இந்த வருகையின் இன்னும் 1 போன் தயார்.",
   "handOverVisitReady": "இந்த வருகையின் இன்னும் {count} போன்கள் தயார்.",
   "handOverVisitAddIt": "அதையும் பில்லில் சேர்",
-  "handOverVisitAddThem": "அவற்றையும் பில்லில் சேர்"
+  "handOverVisitAddThem": "அவற்றையும் பில்லில் சேர்",
+  "walletCreditHowCame": "எப்படி வந்தது?",
+  "walletCreditFree": "இலவசம், பணம் இல்லை",
+  "cashSourceWalletIn": "வாலெட்டில் செலுத்தியது",
+  "repairOtherCustomer": "இந்தப் பழுது {owner} உடையது. {bill} பில்லில் சேர்க்கவா?",
+  "repairOtherCustomerYes": "ஆம், சேர்",
+  "handOverReadyFirst": "முதலில் விலையுடன் தயார் எனக் குறிக்கவும்"
 }

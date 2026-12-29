@@ -13302,4 +13302,24 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get handOverVisitAddThem => 'इन्हें भी बिल में जोड़ें';
+
+  @override
+  String get walletCreditHowCame => 'कैसे आया?';
+
+  @override
+  String get walletCreditFree => 'मुफ़्त, पैसा नहीं';
+
+  @override
+  String get cashSourceWalletIn => 'वॉलेट में जमा';
+
+  @override
+  String repairOtherCustomer(String owner, String bill) {
+    return 'यह मरम्मत ${owner} की है। ${bill} के बिल पर डालें?';
+  }
+
+  @override
+  String get repairOtherCustomerYes => 'हाँ, जोड़ें';
+
+  @override
+  String get handOverReadyFirst => 'पहले कीमत के साथ तैयार करें';
 }

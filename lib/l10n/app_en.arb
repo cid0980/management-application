@@ -14939,5 +14939,12 @@
   "handOverVisitReady": "{count} more phones from this visit are ready.",
   "@handOverVisitReady": {"placeholders": {"count": {"type": "String"}}},
   "handOverVisitAddIt": "Add it to the bill",
-  "handOverVisitAddThem": "Add them to the bill"
+  "handOverVisitAddThem": "Add them to the bill",
+  "walletCreditHowCame": "How did it come in?",
+  "walletCreditFree": "Free, no money",
+  "cashSourceWalletIn": "Paid into wallet",
+  "repairOtherCustomer": "This repair is {owner}'s. Put it on {bill}'s bill?",
+  "@repairOtherCustomer": {"placeholders": {"owner": {"type": "String"}, "bill": {"type": "String"}}},
+  "repairOtherCustomerYes": "Yes, add it",
+  "handOverReadyFirst": "Mark it Ready first, with its price"
 }

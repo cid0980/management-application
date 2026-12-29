@@ -13554,4 +13554,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handOverVisitAddThem => 'Add them to the bill';
+
+  @override
+  String get walletCreditHowCame => 'How did it come in?';
+
+  @override
+  String get walletCreditFree => 'Free, no money';
+
+  @override
+  String get cashSourceWalletIn => 'Paid into wallet';
+
+  @override
+  String repairOtherCustomer(String owner, String bill) {
+    return 'This repair is ${owner}\'s. Put it on ${bill}\'s bill?';
+  }
+
+  @override
+  String get repairOtherCustomerYes => 'Yes, add it';
+
+  @override
+  String get handOverReadyFirst => 'Mark it Ready first, with its price';
 }
