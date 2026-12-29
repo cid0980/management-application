@@ -51,6 +51,35 @@ void main() {
     expect(RepairCost.fromMap(line.toMap()).job, 'a');
   });
 
+  group('costs edited on the job after Repair done (R-115)', () {
+    final job = _job('a', DateTime(2026, 12, 1));
+    const typed = RepairCost(description: 'Back glass', amount: 200);
+    final phone = _phone.copyWith(
+      repairs: [jobRepairCost(job)!, typed],
+    );
+
+    test('the job\'s line follows the new cost; the rest and the price stay',
+        () {
+      final more = job.copyWith(outsideLabourCost: 500);
+      final updated = withJobCostUpdated(phone, more)!;
+      expect(updated.repairs.map((r) => r.amount), [1950, 200]);
+      expect(updated.repairs.first.job, 'a');
+      expect(updated.repairs.last.description, 'Back glass');
+      expect(updated.askingPrice, phone.askingPrice);
+    });
+
+    test('a job that now costs nothing takes its line off', () {
+      final none = ServiceOrder(id: 'a', stockDeviceId: 'sh-1');
+      final updated = withJobCostUpdated(phone, none)!;
+      expect(updated.repairs.map((r) => r.description), ['Back glass']);
+    });
+
+    test('nothing changed, or no line for the job yet: nothing to save', () {
+      expect(withJobCostUpdated(phone, job), isNull);
+      expect(withJobCostUpdated(_phone, job), isNull);
+    });
+  });
+
   test('a job that cost nothing adds nothing', () {
     expect(jobRepairCost(ServiceOrder(id: 'z', stockDeviceId: 'sh-1')), isNull);
   });

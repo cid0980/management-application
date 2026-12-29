@@ -36,6 +36,7 @@ import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/domain/printing/sticker_layout.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
+import 'package:fm_shop/domain/inventory/stock_repair.dart' show jobRepairCost;
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
@@ -3952,6 +3953,49 @@ void main() {
       expect(o.outsideLabourPayments, isEmpty);
       expect(find.textContaining('To pay someone else'), findsOneWidget);
     });
+  });
+
+  testWidgets('costs put right on the shop\'s own phone\'s job after Repair '
+      'done reach the phone (R-115)', (tester) async {
+    final job = _o('a', status: 'Completed', finalPrice: 0).copyWith(
+      stockDeviceId: 'sh-1',
+      rawMaterialCost: 50,
+      outsideLabourCost: 300,
+    );
+    final store = await pumpService(
+      tester,
+      const ServiceDetailScreen(id: 'a'),
+      seed: [job],
+      isAdmin: true,
+      stock: [
+        SecondHandDevice(
+          id: 'sh-1',
+          brand: 'Redmi',
+          model: 'Note 12',
+          purchasePrice: 6000,
+          askingPrice: 9000,
+          repairs: [jobRepairCost(job)!],
+        ),
+      ],
+    );
+    await moreRow(tester, 'more-costs');
+    final outside = find.byKey(const Key('costs-outside'));
+    await reveal(tester, outside);
+    await tester.enterText(outside, '500');
+    await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('costs-save')));
+    await tester.tap(find.byKey(const Key('costs-save')));
+    await tester.pumpAndSettle();
+    expect(store.byId('a')!.outsideLabourCost, 500);
+    final phones = Provider.of<SecondHandRepository>(
+      tester.element(find.byType(ServiceDetailScreen)),
+      listen: false,
+    );
+    final phone = phones.byId('sh-1')!;
+    expect(phone.repairs.single.amount, 550);
+    expect(phone.repairs.single.job, 'a');
+    // The asking price is the owner's to change.
+    expect(phone.askingPrice, 9000);
   });
 }
 

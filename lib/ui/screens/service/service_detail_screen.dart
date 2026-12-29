@@ -40,6 +40,7 @@ import 'package:go_router/go_router.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/imei.dart';
 import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/inventory/stock_repair.dart' show withJobCostUpdated;
 import '../second_hand/second_hand_form_sheet.dart';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -1995,7 +1996,7 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
     }
     if (!context.mounted) return;
   }
-  final done = await guardRun(
+  final saved = await guardSave<ServiceOrder>(
     context,
     () => repo.setCosts(
       order.id,
@@ -2008,6 +2009,13 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
       outsideNone: picked.$2 == 0,
     ),
   );
+  final done = saved != null;
+  // The shop's own phone, already back from this repair: the job's line on
+  // the phone follows the new costs, so the phone's cost and profit stay
+  // right (R-115). Its asking price is left as it is.
+  if (saved != null && saved.isShopStock && context.mounted) {
+    await _jobCostOntoPhone(context, saved);
+  }
   if (done) {
     await keepUsualPriceIfTicked(
       settings,
@@ -2017,6 +2025,24 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
       keep: picked.$4,
     );
   }
+}
+
+/// [job]'s costs, changed after Repair done, put on its phone's line for it
+/// ([withJobCostUpdated]). Nothing when the phone has no line for the job
+/// yet: Repair done puts it on then.
+Future<void> _jobCostOntoPhone(BuildContext context, ServiceOrder job) async {
+  SecondHandRepository? stock;
+  try {
+    stock = context.read<SecondHandRepository>();
+  } on ProviderNotFoundException {
+    stock = null;
+  }
+  final phone = stock?.byId(job.stockDeviceId);
+  if (stock == null || phone == null) return;
+  final updated = withJobCostUpdated(phone, job);
+  if (updated == null) return;
+  final phones = stock;
+  await guardRun(context, () => phones.save(updated, opened: phone));
 }
 
 /// The row of the shop's outside-labour people: tap one, or "+ New" to add a

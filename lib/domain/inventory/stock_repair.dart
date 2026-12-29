@@ -98,6 +98,35 @@ RepairCost? jobRepairCost(ServiceOrder job) {
   );
 }
 
+/// [device] with the line its repair [job] went on it as brought up to date,
+/// for costs put right on the job after Repair done (R-115): that line
+/// swapped for what the job costs now ([jobRepairCost]), or taken off when
+/// it now costs nothing. Null when no line on the phone names the job, or
+/// the line already says what the job costs. The asking price is left as
+/// it is.
+SecondHandDevice? withJobCostUpdated(
+  SecondHandDevice device,
+  ServiceOrder job,
+) {
+  if (job.id.isEmpty) return null;
+  final at = device.repairs.indexWhere((r) => r.job == job.id);
+  if (at < 0) return null;
+  final was = device.repairs[at];
+  final now = jobRepairCost(job);
+  if (now != null &&
+      now.amount == was.amount &&
+      now.description == was.description) {
+    return null;
+  }
+  final repairs = [...device.repairs];
+  if (now == null) {
+    repairs.removeAt(at);
+  } else {
+    repairs[at] = now;
+  }
+  return device.copyWith(repairs: repairs);
+}
+
 /// [device] with what its repair [job] found out: a phone bought dead gets
 /// the model and IMEI that were read once it turned on. What the phone's own
 /// record already says is kept.
