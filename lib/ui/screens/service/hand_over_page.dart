@@ -282,6 +282,15 @@ class _HandOverPageState extends State<HandOverPage>
       ]);
       return;
     }
+    // The shop's own phone: the checks are all this page does (they are
+    // saved as they are tapped). Its job stays open until Repair done on the
+    // phone's page, which asks the checks again, puts the job's cost on the
+    // phone, takes it off the bench and closes the job, all in one (R-112).
+    // Closed here, the phone stayed "being repaired".
+    if (stock) {
+      navigator.pop(true);
+      return;
+    }
     // The checks are done: on to the costs.
     if (!stock && _step == 0) {
       setState(() => _step = 1);
@@ -354,11 +363,6 @@ class _HandOverPageState extends State<HandOverPage>
           );
         }
       }
-      // The shop's own phone goes back on the checks alone.
-      if (stock) {
-        final check = await repo.complete(order.id);
-        if (!check.allowed) throw check.firstMessage ?? '';
-      }
       return true;
     });
     if (!mounted) return;
@@ -374,10 +378,6 @@ class _HandOverPageState extends State<HandOverPage>
         price: asAmount(_outside.text),
         keep: _keepUsual,
       ).ignore();
-    }
-    if (stock) {
-      navigator.pop(true);
-      return;
     }
     // From a sale being made: the checks and costs are done, the repair
     // goes on that sale (its form adds the line).

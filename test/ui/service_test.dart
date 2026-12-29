@@ -1189,6 +1189,39 @@ void main() {
       expect(find.byType(SaleForm), findsOneWidget);
     });
 
+    testWidgets('the shop\'s own phone: checks done close the page, and the '
+        'job stays open for Repair done on the phone (R-112)', (tester) async {
+      bool? done;
+      final store = await pumpService(
+        tester,
+        Builder(
+          builder: (c) => Scaffold(
+            body: TextButton(
+              onPressed: () async => done = await openHandOver(c, 'a'),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        seed: [
+          _o(
+            'a',
+            status: 'Ready',
+            finalPrice: 0,
+          ).copyWith(stockDeviceId: 'sh-1'),
+        ],
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HandOverPage), findsOneWidget);
+      await tickAll(tester);
+      await pressConfirm(tester);
+      expect(find.byType(HandOverPage), findsNothing);
+      expect(done, isTrue);
+      final job = store.byId('a')!;
+      expect(job.closed, isFalse);
+      expect(job.checklist.values, everyElement(isTrue));
+    });
+
     testWidgets('costs and the person changed on another phone while the '
         'page was open stay: only what was changed here is written (R-109)', (
       tester,
