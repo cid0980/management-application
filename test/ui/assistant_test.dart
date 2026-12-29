@@ -420,7 +420,7 @@ void main() {
     await tester.tap(_bubble);
     await tester.pumpAndSettle();
     expect(find.textContaining('is ready to hand over.'), findsOneWidget);
-    expect(find.textContaining('profit today'), findsNothing);
+    expect(find.byKey(const Key('assistant-profit')), findsNothing);
   });
 
   testWidgets("the owner gets today's profit", (tester) async {
@@ -433,12 +433,12 @@ void main() {
       finalPrice: 1500,
       completedAt: DateTime.now(),
     );
-    await _pump(tester, orders: [done]);
-    // A tall screen, so the sheet builds every message, this one included.
+    await _pump(tester, orders: [_ready(), done]);
+    // A tall screen, so the sheet builds every card, this one included.
     tester.view.physicalSize = const Size(400, 3000);
     await tester.pumpAndSettle();
     await tester.tap(_bubble);
     await tester.pumpAndSettle();
-    expect(find.textContaining('profit today'), findsWidgets);
+    expect(find.byKey(const Key('assistant-profit')), findsOneWidget);
   });
 }
