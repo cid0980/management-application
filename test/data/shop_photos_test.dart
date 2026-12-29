@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,64 @@ void main() {
       '202612',
     );
     expect(photoMonthKey(DateTime.utc(2027, 1, 5)), '202701');
+  });
+
+  group('a photo waiting for its number (R-130)', () {
+    test('a number that comes after giving up is given back, and the photo '
+        'is not sent as well as kept', () async {
+      final number = Completer<int>();
+      final sent = <int>[];
+      final given = <int>[];
+      var stopped = 0;
+      await expectLater(
+        sendUnderSlot(
+          slot: number.future,
+          wait: const Duration(milliseconds: 20),
+          send: (n) async {
+            sent.add(n);
+            return 'fs://$n';
+          },
+          giveBack: given.add,
+          stop: () async {
+            stopped++;
+          },
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(stopped, 1);
+      number.complete(7);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(sent, isEmpty);
+      expect(given, [7]);
+    });
+
+    test('in time, it is sent under its number', () async {
+      final given = <int>[];
+      final to = await sendUnderSlot(
+        slot: Future.value(3),
+        wait: const Duration(seconds: 5),
+        send: (n) async => 'fs://$n',
+        giveBack: given.add,
+        stop: () async {},
+      );
+      expect(to, 'fs://3');
+      expect(given, isEmpty);
+    });
+
+    test('a send that fails gives its number back', () async {
+      final given = <int>[];
+      await expectLater(
+        sendUnderSlot(
+          slot: Future.value(4),
+          wait: const Duration(seconds: 5),
+          send: (n) async => throw StateError('no'),
+          giveBack: given.add,
+          stop: () async {},
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(given, [4]);
+    });
   });
 
   test('the next number, and none past the limit', () {
