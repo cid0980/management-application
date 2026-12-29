@@ -2634,10 +2634,14 @@ List<pw.Widget> _gstRows(GstSplit? g) => g == null
         ],
       ];
 
-/// Who did the job, for paper: the shop's technician, or the outside labour
-/// person marked as outside when nobody from the shop is on it.
-String _workedBy(ServiceOrder order) =>
-    order.outsideOnly ? '${order.workedBy} (outside)' : order.technician;
+/// Who did the job, for paper: the shop's technician. A job done by outside
+/// labour prints no name: the customer gets these papers and must never see
+/// the outside person (owner, 29 Dec 2026). Their name stays on the shop's
+/// own pages (the repair job, Outside labour).
+String paperWorkedBy(ServiceOrder order) =>
+    order.outsideOnly ? '' : order.technician;
+
+String _workedBy(ServiceOrder order) => paperWorkedBy(order);
 
 /// RAM, storage and serial from a laptop check, on one line ('' when none).
 String _laptopSpec(ServiceOrder order) => [

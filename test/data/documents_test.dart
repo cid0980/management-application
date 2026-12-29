@@ -182,6 +182,13 @@ void main() {
     );
   });
 
+  test('papers never name the outside labour person', () {
+    final outside = order.copyWith(technician: '', outsideLabourBy: 'Ravi');
+    expect(paperWorkedBy(outside), '');
+    final both = order.copyWith(technician: 'Mani', outsideLabourBy: 'Ravi');
+    expect(paperWorkedBy(both), 'Mani');
+  });
+
   test('the final bill builds from what was charged', () async {
     final done = order.copyWith(
       status: 'Completed',
