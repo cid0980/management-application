@@ -10,6 +10,7 @@ import 'bill_repairs.dart';
 import 'customer_repository.dart';
 import 'enquiry_repository.dart';
 import 'offline_write.dart';
+import 'product_repository.dart';
 import 'sales_repository.dart';
 import 'second_hand_repository.dart';
 import 'service_repository.dart';
@@ -40,9 +41,12 @@ class PendingBillCompleter {
     this.repairs,
     this.enquiries,
     this.stock,
+    this.products,
   }) {
     sales.addListener(_check);
     settings.addListener(_check);
+    stock?.addListener(_check);
+    products?.addListener(_check);
     scheduleMicrotask(_check);
   }
 
@@ -60,6 +64,12 @@ class PendingBillCompleter {
   /// it (bill_enquiries.dart). Absent only in a test that gives none.
   final EnquiryRepository? enquiries;
   final SecondHandRepository? stock;
+
+  /// The shop's products. While these or [stock] are still loading, a bill
+  /// is not tried: its phone or item would read as gone, and the bill would
+  /// be marked "record is gone" for good (R-131). Absent only in a test
+  /// that gives none.
+  final ProductRepository? products;
   bool _running = false;
 
   /// The bills still waiting.
@@ -70,6 +80,7 @@ class PendingBillCompleter {
 
   Future<void> _check() async {
     if (_running || settings.offline || sales.loading) return;
+    if (stock?.loading == true || products?.loading == true) return;
     final pending = pendingIn(sales.sales);
     final jobs = repairs;
     // A finished bill whose repair is still open: the phone lost its
@@ -164,5 +175,7 @@ class PendingBillCompleter {
   void dispose() {
     sales.removeListener(_check);
     settings.removeListener(_check);
+    stock?.removeListener(_check);
+    products?.removeListener(_check);
   }
 }
