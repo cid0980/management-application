@@ -1004,3 +1004,4 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
   have the same small black button and a black line on the next empty box.
 - Settings > Suppliers and Outside labour add a person with the same form as
   everywhere else (name and mobile number).
+- Paying outside labour uses the one shared money form, with the person on top.

@@ -1787,6 +1787,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.byId('a')!.outsideLabourPayments, isEmpty);
       expect(find.text('Pick who did the outside work'), findsOneWidget);
+      // Nor with the amount and the way filled in (the shared money sheet).
+      await reveal(tester, find.byKey(const Key('outside-pay-fill')));
+      await tester.tap(find.byKey(const Key('outside-pay-fill')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('outside-pay-method-Cash')));
+      await tester.tap(find.byKey(const Key('outside-pay-method-Cash')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('outside-pay-save')));
+      await tester.tap(find.byKey(const Key('outside-pay-save')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.outsideLabourPayments, isEmpty);
+      expect(find.byKey(const Key('outside-pay-save')), findsOneWidget);
     });
 
     testWidgets('the cost cannot be set below what was already paid', (

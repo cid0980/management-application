@@ -2281,46 +2281,41 @@ Future<void> payOutsideLabourSheet(
 ) async {
   final repo = context.read<ServiceRepository>();
   final l10n = context.l10n;
-  final picked = await showInputSheet<_OutsidePay>(
+  var by = order.outsideLabourBy;
+  final paid = await showInputSheet<List<MoneyTaken>>(
     context: context,
     askBeforeClose: true,
-    builder: (_) => _PayOutsideSheet(order: order),
+    builder: (_) => _PayOutsideSheet(order: order, onPerson: (v) => by = v),
   );
-  if (picked == null || !context.mounted) return;
+  if (paid == null || !context.mounted) return;
+  by = by.trim();
   final messenger = ScaffoldMessenger.of(context);
   final done = await guardRun(context, () async {
     // The name goes on the job only when it had none. Paying someone else
     // never moves the job (and what was paid on it) to them; the sheet
     // refuses that. Only the name: the costs stay as the job has them now.
-    if (order.outsideLabourBy.trim().isEmpty && picked.by.trim().isNotEmpty) {
-      await repo.setCosts(order.id, outsideBy: picked.by);
+    if (order.outsideLabourBy.trim().isEmpty && by.isNotEmpty) {
+      await repo.setCosts(order.id, outsideBy: by);
     }
     // One payment, or the cash part and the UPI part of a split, each its
     // own entry; the rest stays owed to them (change A).
-    for (final (amount, method) in picked.parts) {
-      await repo.payOutsideLabour(order.id, amount: amount, method: method);
+    for (final p in paid) {
+      await repo.payOutsideLabour(order.id, amount: p.amount, method: p.method);
     }
   });
   if (done) {
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.outsideLabourPaidSaved(picked.by))),
+      SnackBar(content: Text(l10n.outsideLabourPaidSaved(by))),
     );
   }
 }
 
-class _OutsidePay {
-  const _OutsidePay(this.by, this.parts);
-
-  final String by;
-
-  /// What was paid and how: one payment, or the two parts of a split.
-  final List<(num, String)> parts;
-}
-
+/// The shared money sheet, with the person over the amount.
 class _PayOutsideSheet extends StatefulWidget {
-  const _PayOutsideSheet({required this.order});
+  const _PayOutsideSheet({required this.order, required this.onPerson});
 
   final ServiceOrder order;
+  final ValueChanged<String> onPerson;
 
   @override
   State<_PayOutsideSheet> createState() => _PayOutsideSheetState();
@@ -2328,140 +2323,69 @@ class _PayOutsideSheet extends StatefulWidget {
 
 class _PayOutsideSheetState extends State<_PayOutsideSheet> {
   late String _by = widget.order.outsideLabourBy;
-
-  /// Empty, with "All ₹X" under it; nothing picked (owner, 2026-12-24),
-  /// but the way starts on the shop's usual way to pay (owner, 2026-12-29).
-  final _amount = TextEditingController();
-  late final PayChoice _pay;
-
-  @override
-  void initState() {
-    super.initState();
-    // Read once here, not on first use: a sheet closed untouched would
-    // first read it in dispose, when the settings can no longer be looked up.
-    _pay = PayChoice.usualHere(context);
-  }
-
   String? _byError;
-  String? _amountError;
-  String? _methodError;
 
-  @override
-  void dispose() {
-    _amount.dispose();
-    _pay.dispose();
-    super.dispose();
+  bool _personIsRight() {
+    final l10n = context.l10n;
+    final onJob = widget.order.outsideLabourBy.trim();
+    setState(() {
+      _byError = _by.trim().isEmpty
+          ? l10n.outsideLabourNeedPerson
+          // The job is another person's: what is paid here is counted for
+          // them, so someone else is not paid here.
+          : onJob.isNotEmpty && _by.trim() != onJob
+          ? l10n.outsideLabourPayOnlyJobs(onJob)
+          : null;
+    });
+    return _byError == null;
   }
 
   @override
-  Widget build(BuildContext context) => AskBeforeClose(
-    typed: () =>
-        _amount.text.trim().isNotEmpty ||
-        _pay.cash.text.trim().isNotEmpty ||
-        _pay.upi.text.trim().isNotEmpty,
-    child: _sheet(context),
-  );
-
-  Widget _sheet(BuildContext context) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return InputSheet(
-      title: Text(l10n.outsideLabourPayTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
+    final owed = widget.order.outsideLabourOwed;
+    return MoneySheet(
+      name: 'outside-pay',
+      title: l10n.outsideLabourPayTitle,
+      intro: l10n.outsideLabourOwedHint(rupees(owed)),
+      above: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.outsideLabourOwedHint(rupees(widget.order.outsideLabourOwed)),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 8),
           OutsidePersonRow(
             value: _by,
-            onChanged: (v) => setState(() {
-              _by = v;
-              _byError = null;
-            }),
+            onChanged: (v) {
+              setState(() {
+                _by = v;
+                _byError = null;
+              });
+              widget.onPerson(v);
+            },
           ),
-          if (_byError != null)
+          if (_byError case final e?)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
-                _byError!,
+                e,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
-          const SizedBox(height: 6),
-          PayRow(
-            name: 'outside-pay',
-            choice: _pay,
-            amount: _amount,
-            amountBox: AmountWithAll(
-              amount: widget.order.outsideLabourOwed,
-              controller: _amount,
-              allKey: const Key('outside-pay-fill'),
-              onFilled: () => setState(() => _amountError = null),
-              field: TextField(
-                key: const Key('outside-pay-amount'),
-                controller: _amount,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                decoration: InputDecoration(
-                  label: FieldLabel(
-                    l10n.outsideLabourPayAmount,
-                    required: true,
-                  ),
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  errorText: _amountError,
-                ),
-                onChanged: (_) {
-                  if (_amountError != null) {
-                    setState(() => _amountError = null);
-                  }
-                },
-              ),
-            ),
-            rowKey: const Key('outside-pay-method'),
-            // Money out: no card charge.
-            cardCharge: false,
-            error: _methodError,
-            amountError: _amountError,
-            leftOf: stillToPay(context, widget.order.outsideLabourOwed),
-            onChanged: () => setState(() {
-              _amountError = null;
-              _methodError = null;
-            }),
-          ),
         ],
       ),
-      actions: [
-        FilledButton(
-          key: const Key('outside-pay-save'),
-          onPressed: () {
-            final amount = _pay.amountFrom(_amount);
-            final problem = outsideLabourPaymentProblem(widget.order, amount);
-            final onJob = widget.order.outsideLabourBy.trim();
-            setState(() {
-              _byError = _by.trim().isEmpty
-                  ? l10n.outsideLabourNeedPerson
-                  // The job is another person's: what is paid here is
-                  // counted for them, so someone else is not paid here.
-                  : onJob.isNotEmpty && _by.trim() != onJob
-                  ? l10n.outsideLabourPayOnlyJobs(onJob)
-                  : null;
-              _amountError = problem == null
-                  ? null
-                  : ruleText(context, problem);
-              _methodError = _pay.problem(context, cardCharge: false);
-            });
-            if (_byError != null || problem != null || _methodError != null) {
-              return;
-            }
-            Navigator.of(context)
-                .pop(_OutsidePay(_by.trim(), _pay.parts(amount)));
-          },
-          child: Text(l10n.save),
-        ),
-      ],
+      alsoCheck: _personIsRight,
+      owed: owed,
+      amountLabel: l10n.outsideLabourPayAmount,
+      amountRequired: true,
+      amountIcon: true,
+      check: (amount) {
+        final problem = outsideLabourPaymentProblem(widget.order, amount);
+        return problem == null ? null : ruleText(context, problem);
+      },
+      confirm: l10n.save,
+      confirmKey: const Key('outside-pay-save'),
+      rowKey: const Key('outside-pay-method'),
+      // Money out: no card charge.
+      cardCharge: false,
+      moneyOut: true,
     );
   }
 }

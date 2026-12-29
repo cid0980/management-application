@@ -14,7 +14,8 @@ import 'shop_ui.dart';
 /// How much, with "All ₹X" under the box when there is a balance ([owed]),
 /// and how it was paid ([PayRow]: Cash, UPI, Card, Split). Collect on a bill,
 /// Collect all on Due payments and the customer page, a repair's balance, a
-/// repair's advance, Pay seller and Pay supplier all open this one sheet, so
+/// repair's advance, Pay seller, Pay supplier and Pay outside labour (joined
+/// 2026-12-29, owner) all open this one sheet, so
 /// a fix to one is a fix to all of them. It used to be written once per page
 /// and the copies drifted (card charges were fixed in one and not another).
 ///
@@ -39,6 +40,8 @@ class MoneySheet extends StatefulWidget {
     this.subtitle,
     this.help,
     this.intro,
+    this.above,
+    this.alsoCheck,
     this.owed,
     this.amountRequired = false,
     this.amountIcon = false,
@@ -68,6 +71,13 @@ class MoneySheet extends StatefulWidget {
 
   /// A line over the amount ("Ravi: ₹3,000 still owed").
   final String? intro;
+
+  /// A box of the page's own over the amount: who is paid.
+  final Widget? above;
+
+  /// Asked on save about [above]: false when it is not right. The page says
+  /// what is wrong under its own box.
+  final bool Function()? alsoCheck;
 
   /// The balance: "All ₹X" fills it, and a split says what stays owed. Null
   /// where there is no balance (an advance).
@@ -154,6 +164,7 @@ class _MoneySheetState extends State<MoneySheet> {
       _pay.upi.text.trim().isNotEmpty;
 
   void _save() {
+    final aboveIsRight = widget.alsoCheck?.call() ?? true;
     final amount = _pay.amountFrom(_amount);
     final problem = widget.check(amount);
     if (problem != null) {
@@ -169,6 +180,7 @@ class _MoneySheetState extends State<MoneySheet> {
       setState(() => _methodError = howPaid);
       return;
     }
+    if (!aboveIsRight) return;
     final List<MoneyTaken> taken = _pay.taken(
       amount,
       widget.cardCharge ? widget.settings : null,
@@ -215,6 +227,10 @@ class _MoneySheetState extends State<MoneySheet> {
             if (widget.intro case final intro?) ...[
               Text(intro),
               const SizedBox(height: 12),
+            ],
+            if (widget.above case final above?) ...[
+              above,
+              const SizedBox(height: 6),
             ],
             PayRow(
               name: widget.name,
