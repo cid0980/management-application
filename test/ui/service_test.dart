@@ -3020,6 +3020,32 @@ void main() {
     expect(tester.widget<PayTiles>(row.first).picked, 'UPI');
   });
 
+  // A repair with no advance stores Cash as its way: a first advance added on
+  // an edit must not go in as Cash by itself (R-150).
+  testWidgets('a first advance on a saved repair starts on the usual way, or '
+      'on nothing', (tester) async {
+    final o = _o('r9');
+    for (final (usual, picked) in [('UPI', 'UPI'), ('', null)]) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpService(
+        tester,
+        ServiceIntakeForm(existing: o),
+        seed: [o],
+        isAdmin: true,
+        usualPay: usual,
+      );
+      final box = find.byKey(const Key('service-advancePaid'));
+      await reveal(tester, box);
+      await tester.enterText(box, '500');
+      await tester.pumpAndSettle();
+      final row = find.ancestor(
+        of: find.byKey(const Key('advance-UPI')),
+        matching: find.byType(PayTiles),
+      );
+      expect(tester.widget<PayTiles>(row.first).picked, picked);
+    }
+  });
+
   group('several phones in one visit', () {
     Future<void> fillPhone(
       WidgetTester tester,

@@ -28,6 +28,9 @@ import '../../theme/green_white.dart';
 import 'collect_dues.dart';
 import 'finance_to_receive.dart';
 import '../../shell/plus_room.dart';
+import '../../widgets/page_buttons.dart';
+import '../../../domain/shops/permissions.dart';
+import '../../widgets/margins.dart';
 
 /// DUE PAYMENTS
 ///
@@ -107,7 +110,10 @@ class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
         ),
         Expanded(
           child: ListView(
-            padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 16)),
+            padding: PlusRoom.under(
+              context,
+              const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            ),
             children: riseEach([
               TotalBox(
                 key: const Key('due-total'),
@@ -228,6 +234,8 @@ class _PersonCard extends StatelessWidget {
     final l10n = context.l10n;
     final days = person.daysOutstanding(now);
     final customerId = _customerId(context);
+    // Only to who may: it used to show to all and refuse after the tap.
+    final mayCollect = canDo(context, Perm.collectDue);
     final name = person.name.isNotEmpty
         ? person.name
         : person.phone.isEmpty
@@ -371,47 +379,49 @@ class _PersonCard extends StatelessWidget {
                 route: '/service/${o.id}',
               ),
           ],
-          line,
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                if (customerId != null) ...[
-                  Expanded(
-                    child: TextButton(
-                      key: Key('due-open-${person.key}'),
-                      // Words only, no border (owner, 2026-12-22).
-                      style: TextButton.styleFrom(
-                        side: BorderSide.none,
-                        backgroundColor: Colors.transparent,
-                        foregroundColor: GreenWhite.greenInk,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                      ),
-                      onPressed: () =>
-                          openPage(context, '/customers/$customerId'),
-                      child: Text(
-                        l10n.openTheCustomer,
-                        textAlign: TextAlign.center,
+          if (mayCollect || customerId != null) ...[
+            line,
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  if (customerId != null) ...[
+                    Expanded(
+                      child: TextButton(
+                        key: Key('due-open-${person.key}'),
+                        // A soft padded button, not bare words (owner, 2026-12-29).
+                        style: BoxAction.look(context).copyWith(
+                          minimumSize: const WidgetStatePropertyAll(
+                            Size(0, 48),
+                          ),
+                        ),
+                        onPressed: () =>
+                            openPage(context, '/customers/$customerId'),
+                        child: Text(
+                          l10n.openTheCustomer,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    if (mayCollect) const SizedBox(width: 8),
+                  ],
+                  if (mayCollect)
+                    Expanded(
+                      child: FilledButton.icon(
+                        key: Key('due-collect-${person.key}'),
+                        onPressed: () => collectOldestFirst(
+                          context,
+                          bills: person.sales,
+                          repairs: person.orders,
+                        ),
+                        icon: const Icon(Icons.currency_rupee),
+                        label: Text(l10n.collect),
+                      ),
+                    ),
                 ],
-                Expanded(
-                  child: FilledButton.icon(
-                    key: Key('due-collect-${person.key}'),
-                    onPressed: () => collectOldestFirst(
-                      context,
-                      bills: person.sales,
-                      repairs: person.orders,
-                    ),
-                    icon: const Icon(Icons.currency_rupee),
-                    label: Text(l10n.collect),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

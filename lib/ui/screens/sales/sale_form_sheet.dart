@@ -840,6 +840,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _wallet.text = e.walletUsed == 0 ? '' : e.walletUsed.toString();
       _method = e.paymentMethod;
       _methodPicked = true;
+      if (e.status == SaleStatus.draft &&
+          e.paymentMethod == 'Cash' &&
+          (counter ?? 0) <= 0) {
+        // Kept before anything was paid. Cash is also what a bill holds when
+        // no way was tapped, so it is asked as on a new bill: the shop's
+        // usual way, else nothing picked.
+        _methodPicked = false;
+        _startOnUsualWay();
+      }
       if (isFinanceMethod(_method)) _company = _method;
       if (kCardKinds.contains(e.cardKind)) _cardKind = e.cardKind;
       if (_changeWays.contains(e.repairChangeMethod)) {

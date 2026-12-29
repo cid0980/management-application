@@ -28,6 +28,28 @@ owner already asked for the fix.
 
 ---
 
+### R-151: a kept draft bill opened on Cash though no way was tapped
+- **Found:** 30 December 2026, checking the usual way to pay
+- **Where:** New sale, a draft bill opened again, `sale_form_sheet.dart`
+- **Steps:** make a bill, tap nothing under Paid by, Keep as draft, open it
+- **Seen:** Cash is picked
+- **Should be:** the shop's usual way, or nothing picked when none is set
+- **Cause:** a bill with no way picked is stored as Cash, and the form took it
+  as picked
+- **Harm:** money (a UPI payment could be counted as cash)
+- **Fixed:** 30 December 2026: a draft on Cash with nothing paid is asked again.
+  Tested in `test/ui/sales_test.dart`
+
+### R-150: the first advance added to a saved repair went in as Cash
+- **Found:** 30 December 2026, checking the usual way to pay
+- **Where:** Repair, Edit, Advance, `service_form_sheet.dart`
+- **Steps:** save a repair with no advance, edit it, type an advance
+- **Seen:** Cash is already picked, whatever the usual way is
+- **Should be:** the shop's usual way, or it asks
+- **Cause:** a repair with no advance stores Cash as its way
+- **Harm:** money (a UPI advance could be counted as cash)
+- **Fixed:** 30 December 2026. Tested in `test/ui/service_test.dart`
+
 ### R-149: the unlock pattern's pad jumped away under the finger
 - **Found:** 29 December 2026, by the owner, drawing a pattern on the phone
 - **Where:** the pattern form of Buy phone, Repair and "Fill in the missing",
@@ -54,7 +76,7 @@ owner already asked for the fix.
 - **Found:** 28 Dec 2026, reading the code while fixing the 50 flow review problems. Nothing tried on a phone.
 - **R-141, Suppliers list:** it totals only supplier bills. Phones owed to a supplier now show on that supplier's page, but not in the list's totals. Not checked: whether a supplier who only ever sold the shop phones shows on the list at all. Harm: confusing.
 - **R-142, bill scan and old repair stickers:** the bill's scan finds a repair sticker only when this phone keeps that sticker (the newest ones). An older one says "Nothing in the shop has the code"; the Repair button's own scan asks the server and finds it. Harm: blocks work (use the Repair button).
-- **R-143, Due Payments Collect for staff:** each person's card still shows Collect to staff, and it is refused only after the tap (`due-collect-*`). The flow review fix 46 covered the bill and customer pages only. Harm: confusing. Waits on the owner, because it changes that card for staff.
+- **R-143, Due Payments Collect for staff:** each person's card showed Collect to staff who may not collect, and refused only after the tap. **Fixed 30 December 2026:** the button shows only to people with the Collect switch. Tested in `test/ui/sales_test.dart`.
 - **R-144, split with no internet:** a split that clears a balance with no internet keeps the first part (on the phone) and refuses the second with the usual "needs internet" message. Same rule as one payment. Harm: confusing.
 - **R-145, Outside labour Pay all:** still asks the way in its own pick list and pays every job in full; it has no Split. Harm: looks only.
 - **R-146, enquiry push:** `functions/matches.js` now opens the enquiry with the phone that came in. Closed-app pushes need `firebase deploy --only functions --project fm-shop-dev-71842` (already waiting for flow review 25).

@@ -883,6 +883,18 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _imeiUnreadable = e.imeiNotRead;
       _advanceMethod = e.advanceMethod;
       _advanceMethodPicked = true;
+      if (e.advancePaid <= 0 && advanceLedger(e).isEmpty) {
+        // Nothing was ever paid on it, so its stored way is only the empty
+        // one (Cash): a first advance added now is asked as on a new job.
+        final usual = usualPayHere(context);
+        _advanceMethodPicked = usual != null;
+        if (usual != null) {
+          _advanceMethod = usual.method;
+          if (shopSettingsOf(context)?.chargesForCards ?? false) {
+            _cardKind = usual.cardKind;
+          }
+        }
+      }
       if (_refundWays.contains(e.advanceMethod)) {
         _refundMethod = e.advanceMethod;
       } else if (usualPayHere(context, ways: _refundWays) case final usual?) {
@@ -1502,10 +1514,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     if (_photoRequired && !order.photos.any(isShopPhoto)) {
       errors.putIfAbsent('photos', () => _kPhotoNeeded);
     }
-    if (fresh && _advanceAdded > 0) {
+    if (_advanceAdded > 0) {
       if (!_advanceMethodPicked) {
         errors.putIfAbsent('advanceMethod', () => _kAdvanceHow);
-      } else if (_advanceMethod == 'Card' &&
+      } else if (fresh &&
+          _advanceMethod == 'Card' &&
           (shopSettingsOf(context)?.chargesForCards ?? false) &&
           _cardKind == null) {
         errors.putIfAbsent('advanceMethod', () => _kAdvanceCard);

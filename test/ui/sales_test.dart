@@ -1024,6 +1024,27 @@ void main() {
       );
     });
 
+    testWidgets('a draft kept with no way tapped starts on the usual way, or '
+        'asks when there is none (R-151)', (tester) async {
+      final draft = Sale(
+        id: 'd',
+        status: SaleStatus.draft,
+        items: const [SaleItem(description: 'Cover', unitPrice: 300)],
+      );
+      await pumpSales(
+        tester,
+        SaleForm(existing: draft),
+        seed: [draft],
+        settings: await usual('UPI'),
+      );
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(paidBy(tester), 'UPI');
+      await tester.pumpWidget(const SizedBox());
+      await pumpSales(tester, SaleForm(existing: draft), seed: [draft]);
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(paidBy(tester), isNull);
+    });
+
     testWidgets('a bill completed without tapping a way is paid the usual '
         'way', (tester) async {
       final h = await pumpSales(
@@ -3062,21 +3083,16 @@ void main() {
       expect(a.balanceDue + b.balanceDue, 800);
     });
 
-    testWidgets('Collect is refused to staff with the bill page\'s words', (
+    testWidgets('staff who may not collect are not offered Collect (R-143)', (
       tester,
     ) async {
-      final h = await pumpSales(
+      await pumpSales(
         tester,
-        // A message at the foot needs a Scaffold, as in the app.
         const Scaffold(body: DuePaymentsScreen()),
         seed: [_completed(id: 'a', total: 1000, paid: 0)],
       );
-      await reveal(tester, find.byKey(const Key('due-collect-c-1')));
-      await tester.tap(find.byKey(const Key('due-collect-c-1')));
-      await tester.pumpAndSettle();
-      expect(find.text('Only an admin may collect a balance'), findsOneWidget);
-      expect(find.byKey(const Key('collect-all-amount')), findsNothing);
-      expect(h.sales.byId('a')!.balanceDue, 1000);
+      await reveal(tester, find.byKey(const Key('due-open-c-1')));
+      expect(find.byKey(const Key('due-collect-c-1')), findsNothing);
     });
 
     testWidgets('more than the person owes is refused in the sheet', (
