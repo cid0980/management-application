@@ -448,11 +448,13 @@ class _Strip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = good ? GreenWhite.greenInk : context.look.ink;
+    // The calm look: grey with black words; only the mark is green.
+    final calm = context.look.calm;
+    final ink = good && !calm ? GreenWhite.greenInk : context.look.ink;
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
       decoration: BoxDecoration(
-        color: good ? _pale : FormLook.green.track,
+        color: good && !calm ? _pale : FormLook.green.track,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -460,7 +462,7 @@ class _Strip extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 22, color: ink),
+              Icon(icon, size: 22, color: good ? GreenWhite.greenInk : ink),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -562,12 +564,13 @@ class MeasuredMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = context.look;
     // A name inside a box is drawn at three quarters (FieldLabel).
     return Container(
       margin: EdgeInsets.only(left: narrow ? 6 : 8),
       padding: EdgeInsets.symmetric(horizontal: narrow ? 7 : 9, vertical: 2),
       decoration: BoxDecoration(
-        color: _pale,
+        color: look.calm ? look.track : _pale,
         borderRadius: BorderRadius.circular(99),
       ),
       child: Row(
@@ -587,11 +590,11 @@ class MeasuredMark extends StatelessWidget {
               child: Text(
                 context.l10n.lapMeasured,
                 maxLines: 1,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 1.2,
                   fontWeight: FontWeight.w700,
-                  color: GreenWhite.greenInk,
+                  color: look.calm ? look.ink : GreenWhite.greenInk,
                 ),
               ),
             ),

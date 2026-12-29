@@ -696,6 +696,9 @@ These follow the boards the owner picked on 17 December.
 
 ### Repair and the customer box: small forms on top (29 December)
 
+- **Repair, less green:** what is picked is black, as in Buy phone. Green is
+  left for the main button, the profit and small ticks. The profit card is
+  white; only the amount is green, or red for a loss.
 - **Repair:** picking PIN, Password, Fingerprint or Face Unlock opens a small
   form for the code. Split opens one with Cash and UPI. The line on the page
   says the code, or both amounts, with Edit. Cancel keeps what was there.
@@ -737,7 +740,7 @@ These follow the boards the owner picked on 17 December.
 | 24 Dec | A phone that came in for an enquiry: notification to owner and staff, and a Call card in the assistant |
 | 28 Dec | Buy phone asks how the phone is locked (None, PIN, Pattern, Password) and keeps the code |
 | 29 Dec | Buy phone calmer (less green), checks in two parts, Amount paid now, small forms on top |
-| 29 Dec | Repair: lock code and split advance as small forms; new customer and address too, in Repair, Sales and Enquiry |
+| 29 Dec | Repair: less green, black for what is picked; lock code and split advance as small forms; new customer and address too, in Repair, Sales and Enquiry |
 
 Every change, with its date: `git log`.
 

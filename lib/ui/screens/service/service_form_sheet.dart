@@ -159,6 +159,7 @@ Future<ServiceOrder?> openServiceSheet(
           child: FractionallySizedBox(
             heightFactor: 0.95,
             child: GreenWhiteForm(
+              calm: true,
               child: ServiceIntakeForm(
                 existing: existing,
                 prefill: visit == null && resume == null ? prefill : null,
@@ -3138,7 +3139,14 @@ class _RepairCostCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = context.look;
     final loss = order.quotedAtALoss;
-    final white = look.onBrand;
+    // The calm look: white under the sums, only the figure is green, as in
+    // Buy phone (owner, 2026-12-29).
+    final words = look.calm ? look.ink : look.onBrand;
+    final figure = !look.calm
+        ? look.onBrand
+        : loss
+        ? context.shopColors.stop
+        : context.shopColors.good;
     Widget line(String name, num amount, {bool minus = true}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -3183,7 +3191,13 @@ class _RepairCostCard extends StatelessWidget {
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-            color: loss ? context.shopColors.stop : look.brand,
+            decoration: look.calm
+                ? BoxDecoration(
+                    border: Border(top: BorderSide(color: look.line)),
+                  )
+                : BoxDecoration(
+                    color: loss ? context.shopColors.stop : look.brand,
+                  ),
             child: Row(
               children: [
                 Expanded(
@@ -3197,12 +3211,15 @@ class _RepairCostCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: white,
+                          color: words,
                         ),
                       ),
                       Text(
                         context.l10n.ownerOnly,
-                        style: TextStyle(fontSize: 12, color: white),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: look.calm ? look.inkMuted : words,
+                        ),
                       ),
                     ],
                   ),
@@ -3212,13 +3229,13 @@ class _RepairCostCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: white,
+                    color: figure,
                   ),
                 ),
                 HelpButton(
                   title: context.l10n.profitTitle,
                   body: context.l10n.repHelpProfit,
-                  onDark: true,
+                  onDark: !look.calm,
                   size: 18,
                 ),
               ],

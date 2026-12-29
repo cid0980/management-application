@@ -132,7 +132,7 @@ Future<InMemoryServiceStore> show(
   return service;
 }
 
-const form = GreenWhiteForm(child: ServiceIntakeForm());
+const form = GreenWhiteForm(calm: true, child: ServiceIntakeForm());
 
 Finder k(String key) => find.byKey(Key(key));
 
@@ -393,7 +393,7 @@ void main() {
     final job = deadJob().copyWith(outsideLabourCost: 300);
     final store = await show(
       tester,
-      GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+      GreenWhiteForm(calm: true, child: ServiceIntakeForm(existing: job)),
       seed: [job],
     );
     await settings.addOption(OptionKind.outsideLabour, 'Raju');
@@ -415,7 +415,7 @@ void main() {
     );
     final store = await show(
       tester,
-      GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+      GreenWhiteForm(calm: true, child: ServiceIntakeForm(existing: job)),
       seed: [job],
     );
     await tap(tester, 'step-2');
@@ -433,6 +433,7 @@ void main() {
     await show(
       tester,
       GreenWhiteForm(
+        calm: true,
         child: ServiceIntakeForm(
           existing: deadJob(condition: '', model: 'A16'),
         ),
@@ -634,7 +635,7 @@ void main() {
       );
       await show(
         tester,
-        GreenWhiteForm(child: ServiceIntakeForm(existing: now)),
+        GreenWhiteForm(calm: true, child: ServiceIntakeForm(existing: now)),
         seed: [earlier(), now],
       );
       expect(k('earlier-repairs'), findsOneWidget);
@@ -948,7 +949,7 @@ void main() {
       final job = deadJob().copyWith(customerName: '', customerPhone: '');
       await show(
         tester,
-        GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+        GreenWhiteForm(calm: true, child: ServiceIntakeForm(existing: job)),
         seed: [job],
       );
       await tap(tester, 'repair-next');
@@ -968,7 +969,7 @@ void main() {
       final job = deadJob().copyWith(complaints: const []);
       await show(
         tester,
-        GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+        GreenWhiteForm(calm: true, child: ServiceIntakeForm(existing: job)),
         seed: [job],
       );
       await tap(tester, 'repair-next');
@@ -987,7 +988,7 @@ void main() {
       final job = deadJob();
       await show(
         tester,
-        GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+        GreenWhiteForm(calm: true, child: ServiceIntakeForm(existing: job)),
         seed: [job],
       );
       await tap(tester, 'repair-next');
@@ -1001,7 +1002,7 @@ void main() {
       final job = deadJob();
       await show(
         tester,
-        GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+        GreenWhiteForm(calm: true, child: ServiceIntakeForm(existing: job)),
         seed: [job],
       );
       await tap(tester, 'repair-next');

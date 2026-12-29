@@ -65,8 +65,8 @@ condition changes an old one, change the old one too.
 - **Less green** (owner, 29 December): "I don't like the green. Because the
   app feels everywhere is green, green, green." What is picked, and the box
   you type in, is black. Green stays for the main button, the profit and small
-  ticks. Buy phone has it (`GreenWhiteForm(calm: true)`); the other forms
-  follow one by one.
+  ticks. Buy phone and Repair have it (`GreenWhiteForm(calm: true)`); Sales,
+  Enquiry and Customer follow one by one.
 - **Extra boxes open as a small form on top of the form** (owner, 29
   December): "every subforms". Never more boxes growing down the page. The
   word tapped is the title, with Cancel and Done; Cancel changes nothing, and

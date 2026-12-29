@@ -40,7 +40,7 @@ class FormLook extends ThemeExtension<FormLook> {
   /// Green and white with less green (owner, 2026-12-29: "everywhere is
   /// green, green, green"): what is picked is black, a card is white or grey,
   /// and green is left for the main button, the profit and small ticks.
-  /// Buy phone wears it first.
+  /// Buy phone and Repair wear it.
   final bool calm;
 
   /// The scan card, the profit card and what is chosen; words on it.

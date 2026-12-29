@@ -48,7 +48,7 @@ code still uses it; do not use it on anything new.
 in, is black (`ink`). Green is for the main button, the profit and small
 ticks. A form gets this with `GreenWhiteForm(calm: true)`; shared pieces ask
 `context.look`, and `context.look.calm` where the calm look is drawn
-differently. Buy phone has it; the other forms follow.
+differently. Buy phone and Repair have it; the other forms follow.
 
 ## Letters
 
