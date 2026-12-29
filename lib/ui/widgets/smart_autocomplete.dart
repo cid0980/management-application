@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'big_box.dart';
 import '../../domain/common/search.dart';
 import 'typing_to_top.dart' show TypingToTop, kRoomAboveBox;
 import '../theme/app_theme.dart';
@@ -330,28 +331,31 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: widget.fieldKey,
+          BigBox(
             controller: widget.controller,
-            focusNode: _focus,
-            enabled: widget.enabled,
-            keyboardType: widget.keyboardType,
-            textCapitalization: widget.textCapitalization,
-            decoration: listed
-                ? InputDecoration(
-                    label: given.label,
-                    labelText: given.labelText,
-                    hintText: given.hintText,
-                    prefixIcon: given.prefixIcon,
-                    suffixIcon: given.suffixIcon,
-                    focusedBorder: edge,
-                  )
-                : widget.helperWhenClosed == null
-                ? given
-                : given.copyWith(
-                    helperText: open ? null : widget.helperWhenClosed,
-                  ),
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: widget.fieldKey,
+              controller: widget.controller,
+              focusNode: _focus,
+              enabled: widget.enabled,
+              keyboardType: widget.keyboardType,
+              textCapitalization: widget.textCapitalization,
+              decoration: listed
+                  ? InputDecoration(
+                      label: given.label,
+                      labelText: given.labelText,
+                      hintText: given.hintText,
+                      prefixIcon: given.prefixIcon,
+                      suffixIcon: given.suffixIcon,
+                      focusedBorder: edge,
+                    )
+                  : widget.helperWhenClosed == null
+                  ? given
+                  : given.copyWith(
+                      helperText: open ? null : widget.helperWhenClosed,
+                    ),
+            ),
           ),
           if (listed)
             _Dropdown(

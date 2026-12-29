@@ -10321,6 +10321,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get calcTitle => 'कैलकुलेटर';
 
   @override
+  String costRemoved(String what) {
+    return '$what हटाया गया';
+  }
+
+  @override
   String get calcOpen => 'कैलकुलेटर से जोड़ें';
 
   @override

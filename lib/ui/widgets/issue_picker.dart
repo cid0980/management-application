@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 
+import 'big_box.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/service/complaints.dart' show kComplaintTypes;
 import '../../domain/settings/shop_settings.dart';
@@ -65,17 +66,20 @@ class _IssuePickerState extends State<IssuePicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          key: Key('${widget.keyPrefix}-find'),
+        BigBox(
           controller: _find,
-          textInputAction: TextInputAction.search,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: context.l10n.findAnIssue,
-            prefixIcon: boxIcon(
-              const Icon(SolarIconsOutline.magnifier, size: 20),
+          child: TextField(
+            key: Key('${widget.keyPrefix}-find'),
+            controller: _find,
+            textInputAction: TextInputAction.search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: context.l10n.findAnIssue,
+              prefixIcon: boxIcon(
+                const Icon(SolarIconsOutline.magnifier, size: 20),
+              ),
+              errorText: widget.error,
             ),
-            errorText: widget.error,
           ),
         ),
         const SizedBox(height: 8),

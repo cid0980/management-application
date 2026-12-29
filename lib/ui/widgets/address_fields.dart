@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'big_box.dart';
 import '../../domain/common/address.dart';
 import '../../l10n/l10n.dart';
 import 'shop_ui.dart' show FieldLabel;
@@ -96,14 +97,17 @@ class _AddressFieldsState extends State<AddressFields> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          key: Key('$k-line'),
+        BigBox(
           controller: _line,
-          textInputAction: TextInputAction.next,
-          textCapitalization: TextCapitalization.words,
-          keyboardType: TextInputType.streetAddress,
-          decoration: _named(l10n.addressLineLabel),
-          onChanged: (_) => _typed(),
+          child: TextField(
+            key: Key('$k-line'),
+            controller: _line,
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.words,
+            keyboardType: TextInputType.streetAddress,
+            decoration: _named(l10n.addressLineLabel),
+            onChanged: (_) => _typed(),
+          ),
         ),
         SizedBox(height: widget.roomy ? 24 : 10),
         Row(
@@ -111,33 +115,39 @@ class _AddressFieldsState extends State<AddressFields> {
           children: [
             Expanded(
               flex: 3,
-              child: TextField(
-                key: Key('$k-city'),
+              child: BigBox(
                 controller: _city,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.words,
-                decoration: _named(l10n.addressCityLabel),
-                onChanged: (_) => _typed(),
+                child: TextField(
+                  key: Key('$k-city'),
+                  controller: _city,
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _named(l10n.addressCityLabel),
+                  onChanged: (_) => _typed(),
+                ),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               flex: 2,
-              child: TextField(
-                key: Key('$k-pincode'),
+              child: BigBox(
                 controller: _pin,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(6),
-                ],
-                decoration: _named(l10n.addressPincodeLabel).copyWith(
-                  counterText: '',
-                  errorText: pin.isNotEmpty && !isValidPincode(pin)
-                      ? l10n.addressPincodeBad
-                      : null,
+                child: TextField(
+                  key: Key('$k-pincode'),
+                  controller: _pin,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  decoration: _named(l10n.addressPincodeLabel).copyWith(
+                    counterText: '',
+                    errorText: pin.isNotEmpty && !isValidPincode(pin)
+                        ? l10n.addressPincodeBad
+                        : null,
+                  ),
+                  onChanged: (_) => _typed(),
                 ),
-                onChanged: (_) => _typed(),
               ),
             ),
           ],

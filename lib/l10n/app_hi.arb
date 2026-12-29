@@ -2947,6 +2947,7 @@
   "repReplaceOldPhotos": "पुरानी फ़ोटो बदलें",
   "repKeepOldPhotos": "छोड़ें, यही रखें",
   "calcTitle": "कैलकुलेटर",
+  "costRemoved": "{what} हटाया गया",
   "calcOpen": "कैलकुलेटर से जोड़ें",
   "calcBack": "आखिरी अंक हटाएँ",
   "calcClear": "साफ़ करें",

@@ -52,6 +52,17 @@ void main() {
       expect(r.text, 'T12, t67, A15, ');
       expect(r.cursor, r.text.length);
     });
+
+    test('a paste leaves the rest of the box as it was', () {
+      const old = 'SAM A20/A30 A31/A32 4G';
+      final r = typeModelList(old, '$old, T12 T67', old.length + 9);
+      expect(r.text, '$old, T12, T67');
+      expect(r.cursor, r.text.length);
+      // Put in before it, the cursor stays after what was put in.
+      final first = typeModelList(old, 'T12 T67 $old', 8);
+      expect(first.text, 'T12, T67, $old');
+      expect(first.cursor, 'T12, T67, '.length);
+    });
   });
 
   group('saving', () {
@@ -77,6 +88,23 @@ void main() {
         ['T12', 'T67'],
       );
       expect(Product.fromMap('p', {'name': 'Case'}).compatibleModels, isEmpty);
+    });
+
+    // Owner, 30 December 2026: the old app's glass has no commas between its
+    // models, "so let's store it as one model".
+    test('a list from the old app stays one model, opened and saved again', () {
+      const old = 'SAM A20/A30/A40S A31/A32 4G';
+      final p = Product.fromMap('p', {
+        'name': 'T11',
+        'compatibleModels': [old],
+      });
+      expect(p.compatibleModels, [old]);
+      // The form's box and back, as an edit does.
+      expect(parseModelList(modelListText(p.compatibleModels)), [old]);
+      // A line break in it becomes a space.
+      expect(parseModelList('T7\n\nVivo  Y27/Y36'), ['T7 Vivo Y27/Y36']);
+      expect(productRows([p], query: 'a40s'), [p]);
+      expect(productRows([p], query: 'sam a32'), [p]);
     });
   });
 

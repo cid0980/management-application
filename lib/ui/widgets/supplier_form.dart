@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import 'big_box.dart';
 import '../../domain/settings/option_set.dart' show normalizeOption;
 import '../../l10n/l10n.dart';
 import '../theme/form_look.dart';
@@ -134,15 +135,18 @@ class _SupplierFormState extends State<SupplierForm> {
       doneKey: const Key('supplier-done'),
       onDone: _done,
       children: [
-        TextField(
-          key: const Key('purchase-supplier'),
+        BigBox(
           controller: _find,
-          textCapitalization: TextCapitalization.words,
-          textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: l10n.findOrAddSupplier,
-            prefixIcon: const Icon(SolarIconsOutline.magnifier, size: 20),
+          child: TextField(
+            key: const Key('purchase-supplier'),
+            controller: _find,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: l10n.findOrAddSupplier,
+              prefixIcon: const Icon(SolarIconsOutline.magnifier, size: 20),
+            ),
           ),
         ),
         const SizedBox(height: 10),

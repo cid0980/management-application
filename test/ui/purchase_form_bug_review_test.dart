@@ -316,7 +316,7 @@ void main() {
     await fill(tester, 'model', 'Hot 30');
     await step(tester, 3);
     // The price it sold for before, as a start.
-    expect(asking(), '12000');
+    expect(asking(), '12,000');
     await fill(tester, 'askingPrice', '');
     await step(tester, 1);
     await step(tester, 3);

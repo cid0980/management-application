@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'big_box.dart';
 import '../../data/text_reading/text_reader.dart';
 import '../../domain/customers/aadhaar_text.dart';
 import '../../domain/customers/customer.dart' show kIdTypes;
@@ -344,69 +345,77 @@ class _IdProofFieldState extends State<IdProofField> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-              key: Key(k),
+            BigBox(
               controller: _number,
-              textInputAction: TextInputAction.next,
-              keyboardType: numeric ? TextInputType.number : TextInputType.text,
-              textCapitalization: _type == kPan || _type == 'Voter ID'
-                  ? TextCapitalization.characters
-                  : TextCapitalization.none,
-              inputFormatters: [
-                if (numeric) FilteringTextInputFormatter.digitsOnly,
-                _IdFormatter(() => _type),
-              ],
-              maxLength: idMaxLength(_type),
-              // "12/12" only while it is being typed and is not full yet
-              // (owner, 2026-12-21: it stayed on screen for good).
-              buildCounter: idCounter,
-              onChanged: (_) {
-                setState(() => _touched = true);
-                _write();
-              },
-              decoration: InputDecoration(
-                label: FieldLabel(l10n.idNumberLabel, lift: !widget.helpInside),
-                prefixIconConstraints: const BoxConstraints(minHeight: 48),
-                prefixIcon: boxIcon(_kind(context, width)),
-                errorText: shownError,
-                suffixIcon: !canScan && !widget.helpInside
-                    ? null
-                    : boxIcon(
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            if (canScan)
-                              IconButton(
-                                key: Key('$k-scan'),
-                                tooltip: l10n.idScanButton,
-                                constraints: const BoxConstraints.tightFor(
-                                  width: 36,
-                                  height: 36,
+              child: TextField(
+                key: Key(k),
+                controller: _number,
+                textInputAction: TextInputAction.next,
+                keyboardType: numeric
+                    ? TextInputType.number
+                    : TextInputType.text,
+                textCapitalization: _type == kPan || _type == 'Voter ID'
+                    ? TextCapitalization.characters
+                    : TextCapitalization.none,
+                inputFormatters: [
+                  if (numeric) FilteringTextInputFormatter.digitsOnly,
+                  _IdFormatter(() => _type),
+                ],
+                maxLength: idMaxLength(_type),
+                // "12/12" only while it is being typed and is not full yet
+                // (owner, 2026-12-21: it stayed on screen for good).
+                buildCounter: idCounter,
+                onChanged: (_) {
+                  setState(() => _touched = true);
+                  _write();
+                },
+                decoration: InputDecoration(
+                  label: FieldLabel(
+                    l10n.idNumberLabel,
+                    lift: !widget.helpInside,
+                  ),
+                  prefixIconConstraints: const BoxConstraints(minHeight: 48),
+                  prefixIcon: boxIcon(_kind(context, width)),
+                  errorText: shownError,
+                  suffixIcon: !canScan && !widget.helpInside
+                      ? null
+                      : boxIcon(
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              if (canScan)
+                                IconButton(
+                                  key: Key('$k-scan'),
+                                  tooltip: l10n.idScanButton,
+                                  constraints: const BoxConstraints.tightFor(
+                                    width: 36,
+                                    height: 36,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  style: IconButton.styleFrom(
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  icon: Icon(
+                                    SolarIconsOutline.scanner_2,
+                                    size: 22,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface,
+                                  ),
+                                  onPressed: _scan,
                                 ),
-                                padding: EdgeInsets.zero,
-                                style: IconButton.styleFrom(
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
+                              if (widget.helpInside)
+                                HelpButton(
+                                  title: l10n.idNumberLabel,
+                                  body: l10n.helpIdNumber,
                                 ),
-                                icon: Icon(
-                                  SolarIconsOutline.scanner_2,
-                                  size: 22,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface,
-                                ),
-                                onPressed: _scan,
-                              ),
-                            if (widget.helpInside)
-                              HelpButton(
-                                title: l10n.idNumberLabel,
-                                body: l10n.helpIdNumber,
-                              ),
-                            const SizedBox(width: 6),
-                          ],
+                              const SizedBox(width: 6),
+                            ],
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
           ],
@@ -513,12 +522,16 @@ class _ScanReviewState extends State<_ScanReview> {
       int lines = 1,
     }) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextField(
-        key: Key('$k-scan-$key'),
+      child: BigBox(
         controller: c,
-        minLines: 1,
-        maxLines: lines,
-        decoration: InputDecoration(labelText: label),
+        lines: lines,
+        child: TextField(
+          key: Key('$k-scan-$key'),
+          controller: c,
+          minLines: 1,
+          maxLines: lines,
+          decoration: InputDecoration(labelText: label),
+        ),
       ),
     );
     return PopScope(
@@ -560,20 +573,24 @@ class _ScanReviewState extends State<_ScanReview> {
               box('gender', _gender, l10n.idScanGender),
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: TextField(
-                key: Key('$k-scan-number'),
+              child: BigBox(
                 controller: _number,
-                keyboardType: idIsNumeric(type)
-                    ? TextInputType.number
-                    : TextInputType.text,
-                textCapitalization: TextCapitalization.characters,
-                maxLength: idMaxLength(type),
-                buildCounter: idCounter,
-                inputFormatters: [
-                  if (idIsNumeric(type)) FilteringTextInputFormatter.digitsOnly,
-                  _IdFormatter(() => type),
-                ],
-                decoration: InputDecoration(labelText: l10n.idNumberLabel),
+                child: TextField(
+                  key: Key('$k-scan-number'),
+                  controller: _number,
+                  keyboardType: idIsNumeric(type)
+                      ? TextInputType.number
+                      : TextInputType.text,
+                  textCapitalization: TextCapitalization.characters,
+                  maxLength: idMaxLength(type),
+                  buildCounter: idCounter,
+                  inputFormatters: [
+                    if (idIsNumeric(type))
+                      FilteringTextInputFormatter.digitsOnly,
+                    _IdFormatter(() => type),
+                  ],
+                  decoration: InputDecoration(labelText: l10n.idNumberLabel),
+                ),
               ),
             ),
             box('relative', _relative, l10n.idScanRelative),

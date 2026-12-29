@@ -10483,6 +10483,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get calcTitle => 'கணிப்பான்';
 
   @override
+  String costRemoved(String what) {
+    return '$what நீக்கப்பட்டது';
+  }
+
+  @override
   String get calcOpen => 'கணிப்பானில் கூட்டு';
 
   @override

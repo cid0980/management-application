@@ -26,6 +26,8 @@ import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
+import 'package:fm_shop/ui/theme/form_look.dart';
+import 'package:fm_shop/ui/widgets/shake.dart';
 import 'package:fm_shop/ui/screens/customers/customer_form_sheet.dart';
 import 'package:fm_shop/domain/checkup/checkup_code.dart';
 import 'package:fm_shop/ui/widgets/checkup_scan.dart';
@@ -630,7 +632,7 @@ void main() {
             .widget<TextField>(find.byKey(const Key('purchase-paidNow')))
             .controller!
             .text,
-        '7000',
+        '7,000',
       );
       expect(find.byKey(const Key('purchase-balance')), findsNothing);
     });
@@ -764,8 +766,8 @@ void main() {
             )
             .controller
             .text;
-        expect(text('splitCash'), '2500');
-        expect(text('splitUpi'), '1500');
+        expect(text('splitCash'), '2,500');
+        expect(text('splitUpi'), '1,500');
       });
     });
 
@@ -829,6 +831,88 @@ void main() {
         ['Auto fare 120', 'Cleaning 80'],
       );
       expect(saved.costing.totalCost, 6200);
+    });
+
+    testWidgets('a cost taken off comes back to its place with Undo', (
+      tester,
+    ) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await addCost(tester, 'Auto fare', '1200');
+      await addCost(tester, 'Cleaning', '80');
+      final row = find.widgetWithText(ListTile, 'Auto fare');
+      await tester.ensureVisible(row);
+      await tester.tap(
+        find.descendant(of: row, matching: find.byTooltip('Remove')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ListTile, 'Auto fare'), findsNothing);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Save');
+      expect(
+        [
+          for (final c in store.devices.single.otherCosts)
+            '${c.description} ${c.amount}',
+        ],
+        ['Auto fare 1200', 'Cleaning 80'],
+      );
+    });
+
+    testWidgets('Save from the last step with a wrong amount goes back and '
+        'counts the try once the box is there, for its shake', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await fill(tester, 'paidNow', '9000');
+      Shake shake() => tester.widget<Shake>(
+        find.ancestor(
+          of: find.byKey(const Key('purchase-paidNow')),
+          matching: find.byType(Shake),
+        ),
+      );
+      // Said while it is typed, and nothing was refused yet.
+      expect(shake().wrong, isTrue);
+      expect(shake().tries, 0);
+      await tapText(tester, 'Save');
+      expect(store.devices, isEmpty);
+      expect(shake().wrong, isTrue);
+      expect(shake().tries, 1);
+    });
+
+    testWidgets('the box being typed in is the bigger one, and what is saved '
+        'has no commas or gaps', (tester) async {
+      final store = await pumpForm(
+        tester,
+        home: const GreenWhiteForm(
+          calm: true,
+          bigTyping: true,
+          child: PurchaseForm(),
+        ),
+      );
+      await fillValid(tester, askingPrice: '125000');
+      await step(tester, 1);
+      double high(String k) =>
+          tester.getSize(find.byKey(Key('purchase-$k'))).height;
+      await tester.showKeyboard(find.byKey(const Key('purchase-brand')));
+      await tester.pumpAndSettle();
+      expect(high('brand'), greaterThan(high('model') + 15));
+      await tester.showKeyboard(find.byKey(const Key('purchase-model')));
+      await tester.pumpAndSettle();
+      expect(high('model'), greaterThan(high('brand') + 15));
+      await step(tester, 3);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('purchase-askingPrice')))
+            .controller!
+            .text,
+        '1,25,000',
+      );
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+      expect(saved.askingPrice, 125000);
+      expect(saved.purchasePrice, 6000);
+      expect(saved.imei, '490154203237518');
+      expect(saved.sellerPhone, '9876543210');
     });
 
     testWidgets('the total above Next opens what the phone cost', (
@@ -1396,7 +1480,7 @@ void main() {
             .widget<TextField>(find.byKey(const Key('purchase-askingPrice')))
             .controller!
             .text,
-        '9500',
+        '9,500',
       );
       await fill(tester, 'askingPrice', '');
       await saveOnly(tester);
@@ -1743,114 +1827,128 @@ void main() {
       expect(page.pixels, closeTo(at, 1));
     });
 
-    testWidgets('every text box on every step goes to the top when the '
-        'keyboard opens', (tester) async {
-      await pumpForm(tester);
-      tester.view.physicalSize = const Size(400, 860);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetViewInsets);
-      await tester.pumpAndSettle();
-      await tapKey(tester, 'intake-works');
-
-      final list = find.byWidgetPredicate(
-        (w) =>
-            w is ListView &&
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('step-body-'),
-      );
-      final seen = <Key>{};
-      Future<void> check() async {
-        // A phone builds only what is near the screen: walk down the step.
-        final inner = find
-            .descendant(of: list, matching: find.byType(Scrollable))
-            .first;
-        ScrollPosition page() => tester.state<ScrollableState>(inner).position;
-        page().jumpTo(0);
+    // With the bigger box too (owner, 2026-12-30): its new height is there
+    // before the form measures it.
+    for (final big in [false, true]) {
+      testWidgets('every text box on every step goes to the top when the '
+          'keyboard opens${big ? ', the bigger box' : ''}', (tester) async {
+        await pumpForm(
+          tester,
+          home: GreenWhiteForm(
+            calm: true,
+            bigTyping: big,
+            child: const PurchaseForm(),
+          ),
+        );
+        tester.view.physicalSize = const Size(400, 860);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetViewInsets);
         await tester.pumpAndSettle();
-        while (true) {
-          final boxes = find.descendant(
-            of: list,
-            matching: find.byType(TextField),
-          );
-          final keys = [
-            for (final e in boxes.evaluate())
-              if ((e.widget as TextField).enabled != false &&
-                  !(e.widget as TextField).readOnly)
-                e.widget.key,
-          ].nonNulls.where((k) => !seen.contains(k)).toList();
-          for (final key in keys) {
-            seen.add(key);
-            final box = find.byKey(key);
-            if (box.evaluate().isEmpty) continue;
-            await tester.ensureVisible(box);
-            await tester.pumpAndSettle();
-            await tester.showKeyboard(box);
-            for (final up in [150.0, 380.0]) {
-              tester.view.viewInsets = FakeViewPadding(bottom: up);
-              await tester.pump(const Duration(milliseconds: 16));
-            }
-            await tester.pumpAndSettle();
-            final from = tester.getTopLeft(list).dy;
-            final at = tester.getTopLeft(box).dy - from;
-            // A box near the start of a step is already as high as it goes.
-            // Room is left over it for its name (owner, 2026-12-21).
-            expect(
-              at <= kRoomAboveBox + 1 || page().pixels == 0,
-              isTrue,
-              reason: '$key is $at under the top',
+        await tapKey(tester, 'intake-works');
+
+        final list = find.byWidgetPredicate(
+          (w) =>
+              w is ListView &&
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('step-body-'),
+        );
+        final seen = <Key>{};
+        Future<void> check() async {
+          // A phone builds only what is near the screen: walk down the step.
+          final inner = find
+              .descendant(of: list, matching: find.byType(Scrollable))
+              .first;
+          ScrollPosition page() =>
+              tester.state<ScrollableState>(inner).position;
+          page().jumpTo(0);
+          await tester.pumpAndSettle();
+          while (true) {
+            final boxes = find.descendant(
+              of: list,
+              matching: find.byType(TextField),
             );
-            expect(at, greaterThanOrEqualTo(-1), reason: '$key');
-            FocusManager.instance.primaryFocus?.unfocus();
-            tester.view.viewInsets = FakeViewPadding.zero;
+            final keys = [
+              for (final e in boxes.evaluate())
+                if ((e.widget as TextField).enabled != false &&
+                    !(e.widget as TextField).readOnly)
+                  e.widget.key,
+            ].nonNulls.where((k) => !seen.contains(k)).toList();
+            for (final key in keys) {
+              seen.add(key);
+              final box = find.byKey(key);
+              if (box.evaluate().isEmpty) continue;
+              await tester.ensureVisible(box);
+              await tester.pumpAndSettle();
+              await tester.showKeyboard(box);
+              for (final up in [150.0, 380.0]) {
+                tester.view.viewInsets = FakeViewPadding(bottom: up);
+                await tester.pump(const Duration(milliseconds: 16));
+              }
+              await tester.pumpAndSettle();
+              final from = tester.getTopLeft(list).dy;
+              final at = tester.getTopLeft(box).dy - from;
+              // A box near the start of a step is already as high as it goes.
+              // Room is left over it for its name (owner, 2026-12-21).
+              expect(
+                at <= kRoomAboveBox + 1 || page().pixels == 0,
+                isTrue,
+                reason: '$key is $at under the top',
+              );
+              expect(at, greaterThanOrEqualTo(-1), reason: '$key');
+              FocusManager.instance.primaryFocus?.unfocus();
+              tester.view.viewInsets = FakeViewPadding.zero;
+              await tester.pumpAndSettle();
+            }
+            if (page().pixels >= page().maxScrollExtent - 1) break;
+            page().jumpTo(
+              (page().pixels + 200).clamp(0, page().maxScrollExtent),
+            );
             await tester.pumpAndSettle();
           }
-          if (page().pixels >= page().maxScrollExtent - 1) break;
-          page().jumpTo((page().pixels + 200).clamp(0, page().maxScrollExtent));
-          await tester.pumpAndSettle();
         }
-      }
 
-      for (var n = 0; n < 6; n++) {
-        await step(tester, n);
-        final more = find.byKey(Key('more-$n'));
-        if (more.evaluate().isNotEmpty) {
-          await tester.ensureVisible(more);
-          await tester.tap(more);
-          await tester.pumpAndSettle();
+        for (var n = 0; n < 6; n++) {
+          await step(tester, n);
+          final more = find.byKey(Key('more-$n'));
+          if (more.evaluate().isNotEmpty) {
+            await tester.ensureVisible(more);
+            await tester.tap(more);
+            await tester.pumpAndSettle();
+          }
+          await check();
         }
-        await check();
-      }
-      // ignore: avoid_print
-      print('BOXES ${seen.length}: $seen');
-      expect(seen.length, greaterThan(10));
-    });
+        // ignore: avoid_print
+        print('BOXES ${seen.length}: $seen');
+        expect(seen.length, greaterThan(10));
+      });
 
-    testWidgets('a second person with the same name can be added; the same '
-        'number cannot', (tester) async {
-      await pumpForm(tester);
-      final known = tester
-          .element(find.byKey(const Key('purchase-sellerSearch')))
-          .read<CustomerRepository>();
-      final ramesh = known.byId('c-ramesh')!;
-      final count = known.customers.length;
+      testWidgets('a second person with the same name can be added; the same '
+          'number cannot', (tester) async {
+        await pumpForm(tester);
+        final known = tester
+            .element(find.byKey(const Key('purchase-sellerSearch')))
+            .read<CustomerRepository>();
+        final ramesh = known.byId('c-ramesh')!;
+        final count = known.customers.length;
 
-      await fill(tester, 'sellerSearch', ramesh.phone);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('add-customer')), findsNothing);
+        await fill(tester, 'sellerSearch', ramesh.phone);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('add-customer')), findsNothing);
 
-      await fill(tester, 'sellerSearch', ramesh.name.toLowerCase());
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('customer-c-ramesh')), findsOneWidget);
-      await tapKey(tester, 'add-customer');
-      await tester.enterText(
-        find.byKey(const Key('purchase-new-phone')),
-        '9000022222',
-      );
-      await tapKey(tester, 'purchase-new-save');
-      expect(known.customers, hasLength(count + 1));
-      expect(known.byId('c-ramesh')!.phone, ramesh.phone);
-      expect(known.byPhone('9000022222')!.id, isNot('c-ramesh'));
-    });
+        await fill(tester, 'sellerSearch', ramesh.name.toLowerCase());
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('customer-c-ramesh')), findsOneWidget);
+        await tapKey(tester, 'add-customer');
+        await tester.enterText(
+          find.byKey(const Key('purchase-new-phone')),
+          '9000022222',
+        );
+        await tapKey(tester, 'purchase-new-save');
+        expect(known.customers, hasLength(count + 1));
+        expect(known.byId('c-ramesh')!.phone, ramesh.phone);
+        expect(known.byPhone('9000022222')!.id, isNot('c-ramesh'));
+      });
+    }
 
     testWidgets('a new seller is added to the customers and picked', (
       tester,
@@ -3373,7 +3471,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       // On the step it was left on.
-      expect(box(tester, 'purchasePrice'), '5500');
+      expect(box(tester, 'purchasePrice'), '5,500');
       expect(find.byKey(const Key('purchase-resumed')), findsOneWidget);
       await step(tester, 0);
       expect(find.text('Selvi P'), findsOneWidget);

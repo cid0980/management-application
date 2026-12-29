@@ -256,6 +256,11 @@ condition changes an old one, change the old one too.
 - Show errors in plain words, never in code words.
 - Password boxes have a show / hide button.
 - Show time as 12-hour, like 5:30 PM.
+- **The box being typed in looks bigger than the others** (owner, 30
+  December: "so our eyes can get the things correctly"). Only on Buy phone
+  until the owner says to put it on the other forms. A new text box in Buy
+  phone goes inside `BigBox`; its money boxes use `MoneyBoxController` and
+  `commaMoneyInput()`.
 - **Nothing about money is picked or typed for them** (owner, 24 December):
   a pay or collect box starts empty with an "All ₹X" button, the way it was
   paid is tapped, a cost is typed or "No cost" tapped, and anything that
@@ -308,6 +313,9 @@ condition changes an old one, change the old one too.
   on while a needed box on the step on screen is empty. It stays, goes to the
   first box missing and says what it needs, with the same rules and words as
   Save. Back is never stopped.
+- **Glass from the old app** (30 December): its phone models were typed with no
+  commas, so each list is stored as one model, as it was typed. The app never
+  cuts a stored model at a space.
 
 ## 6. Languages
 

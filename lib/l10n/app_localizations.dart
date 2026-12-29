@@ -17829,6 +17829,12 @@ abstract class AppLocalizations {
   /// **'Calculator'**
   String get calcTitle;
 
+  /// No description provided for @costRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} removed'**
+  String costRemoved(String what);
+
   /// UI text
   ///
   /// In en, this message translates to:

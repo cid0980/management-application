@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
+import 'big_box.dart';
+import 'easy_numbers.dart';
 import '../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../l10n/l10n.dart';
 import '../../l10n/rule_messages.dart';
@@ -219,10 +221,17 @@ class SplitForm extends StatefulWidget {
 }
 
 class _SplitFormState extends State<SplitForm> {
-  late final _cash = TextEditingController(text: widget.cash);
-  late final _upi = TextEditingController(text: widget.upi);
+  late final _cash = _box(widget.cash);
+  late final _upi = _box(widget.upi);
   late final _card = TextEditingController(text: widget.card ?? '');
   bool _tried = false;
+
+  /// With commas while typing, in a form that has them (Buy phone for now).
+  late final bool _commas = context.bigTyping;
+
+  TextEditingController _box(String text) => _commas
+      ? MoneyBoxController(text: text)
+      : TextEditingController(text: text);
 
   @override
   void dispose() {
@@ -256,27 +265,34 @@ class _SplitFormState extends State<SplitForm> {
   Widget build(BuildContext context) {
     final said = _total > 0 ? widget.summary?.call(_total) : null;
     final three = widget.card != null;
-    final big = Theme.of(context).textTheme;
     Widget box(String field, String way, TextEditingController c) => Expanded(
-      child: TextField(
-        key: Key('${widget.keyPrefix}-$field'),
+      child: BigBox(
         controller: c,
-        autofocus: field == 'splitCash',
-        textInputAction: field == (three ? 'splitCard' : 'splitUpi')
-            ? TextInputAction.done
-            : TextInputAction.next,
-        // With a point: a bill can end in paise.
-        keyboardType: moneyKeyboard,
-        inputFormatters: inputRuleFor(field),
-        onChanged: (_) => setState(() {}),
-        // Three boxes in one row have less room each.
-        style: (three ? big.titleMedium : big.headlineSmall)?.copyWith(
-          fontWeight: FontWeight.w800,
-        ),
-        decoration: InputDecoration(
-          label: FieldLabel(shopValue(context, way)),
-          floatingLabelBehavior: FloatingLabelBehavior.always,
-          prefixText: '₹ ',
+        money: !three,
+        child: Builder(
+          builder: (context) => TextField(
+            key: Key('${widget.keyPrefix}-$field'),
+            controller: c,
+            autofocus: field == 'splitCash',
+            textInputAction: field == (three ? 'splitCard' : 'splitUpi')
+                ? TextInputAction.done
+                : TextInputAction.next,
+            // With a point: a bill can end in paise.
+            keyboardType: moneyKeyboard,
+            inputFormatters: _commas ? commaMoneyInput() : inputRuleFor(field),
+            onChanged: (_) => setState(() {}),
+            // Three boxes in one row have less room each.
+            style:
+                (three
+                        ? Theme.of(context).textTheme.titleMedium
+                        : Theme.of(context).textTheme.headlineSmall)
+                    ?.copyWith(fontWeight: FontWeight.w800),
+            decoration: InputDecoration(
+              label: FieldLabel(shopValue(context, way)),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              prefixText: '₹ ',
+            ),
+          ),
         ),
       ),
     );
@@ -365,18 +381,21 @@ class _LockCodeFormState extends State<LockCodeForm> {
   @override
   Widget build(BuildContext context) {
     final name = widget.name ?? context.l10n.code;
-    final box = TextField(
-      key: Key('${widget.keyPrefix}-lockValue'),
+    final box = BigBox(
       controller: _code,
-      autofocus: true,
-      textInputAction: TextInputAction.done,
-      onSubmitted: (_) => _done(),
-      keyboardType: widget.type == 'PIN'
-          ? TextInputType.number
-          : keyboardFor('lockValue'),
-      textCapitalization: capitalizationFor('lockValue'),
-      inputFormatters: inputRuleFor('lockValue'),
-      decoration: InputDecoration(label: FieldLabel(name)),
+      child: TextField(
+        key: Key('${widget.keyPrefix}-lockValue'),
+        controller: _code,
+        autofocus: true,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _done(),
+        keyboardType: widget.type == 'PIN'
+            ? TextInputType.number
+            : keyboardFor('lockValue'),
+        textCapitalization: capitalizationFor('lockValue'),
+        inputFormatters: inputRuleFor('lockValue'),
+        decoration: InputDecoration(label: FieldLabel(name)),
+      ),
     );
     return SmallForm(
       title: shopValue(context, widget.type),

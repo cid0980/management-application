@@ -1,3 +1,4 @@
+import 'big_box.dart';
 import 'rise_in.dart';
 import 'new_option.dart';
 
@@ -1122,14 +1123,17 @@ class _FindAboveState extends State<FindAbove> {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      TextField(
-        key: widget.boxKey,
+      BigBox(
         controller: _find,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: context.l10n.faultsFindInList,
-          prefixIcon: boxIcon(
-            const Icon(SolarIconsOutline.magnifier, size: 20),
+        child: TextField(
+          key: widget.boxKey,
+          controller: _find,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: context.l10n.faultsFindInList,
+            prefixIcon: boxIcon(
+              const Icon(SolarIconsOutline.magnifier, size: 20),
+            ),
           ),
         ),
       ),
