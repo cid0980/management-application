@@ -13923,4 +13923,34 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get moreTileSticker => 'ஸ்டிக்கர்';
+
+  @override
+  String get periodMonthShort => 'மாதம்';
+
+  @override
+  String get periodDatesShort => 'தேதிகள்';
+
+  @override
+  String get reportShareShort => 'பகிர்';
+
+  @override
+  String get reportTabSummary => 'சுருக்கம்';
+
+  @override
+  String get reportTabOwed => 'நிலுவை';
+
+  @override
+  String get reportOwedToYou => 'உங்களுக்கு வர வேண்டியது';
+
+  @override
+  String get reportYouOwe => 'நீங்கள் தர வேண்டியது';
+
+  @override
+  String get reportOpenExpenses => 'செலவுகளைத் திற';
+
+  @override
+  String get reportPhonesSoldTitle => 'விற்ற பழைய போன்கள்';
+
+  @override
+  String get reportCostLabel => 'ஆன செலவு';
 }

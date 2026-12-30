@@ -94,6 +94,237 @@ class ReportCard extends StatelessWidget {
   }
 }
 
+/// The black box at the top of a tab: a name, the number big, what it
+/// counts, and a small chart or two figures under it.
+class ReportNight extends StatelessWidget {
+  const ReportNight({
+    super.key,
+    this.title,
+    this.amount,
+    this.trailing,
+    this.note,
+    this.noteKey,
+    this.child,
+  });
+
+  final String? title;
+
+  /// The big number; null when [child] carries the figures.
+  final Widget? child;
+  final num? amount;
+  final Widget? trailing;
+
+  /// What the number counts.
+  final String? note;
+  final Key? noteKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = amount;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      decoration: BoxDecoration(
+        color: GreenWhite.night,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title != null)
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title!,
+                    style: const TextStyle(
+                      color: GreenWhite.onNight,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+          if (a != null)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                a < 0 ? '− ${rupees(-a)}' : rupees(a),
+                style: const TextStyle(
+                  color: GreenWhite.onNight,
+                  fontSize: 34,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                ),
+              ),
+            ),
+          if (note != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              note!,
+              key: noteKey,
+              style: const TextStyle(
+                color: GreenWhite.onNightMuted,
+                fontSize: 13,
+              ),
+            ),
+          ],
+          if (child != null) ...[
+            if (title != null) const SizedBox(height: 12),
+            child!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One figure inside the black box, on a lighter ground.
+class NightFigure extends StatelessWidget {
+  const NightFigure({
+    super.key,
+    required this.label,
+    required this.amount,
+    required this.dot,
+  });
+
+  final String label;
+  final num amount;
+
+  /// Its colour in the bar or chart it belongs to.
+  final Color dot;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: GreenWhite.onNightMuted,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            rupees(amount),
+            style: const TextStyle(
+              color: GreenWhite.onNight,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Two [NightFigure]s side by side, one height.
+class NightPair extends StatelessWidget {
+  const NightPair(this.first, this.second, {super.key});
+
+  final NightFigure first;
+  final NightFigure second;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: first),
+        const SizedBox(width: 10),
+        Expanded(child: second),
+      ],
+    ),
+  );
+}
+
+/// A row that opens the rest: its name, how many, an arrow.
+class ReportOpenRow extends StatelessWidget {
+  const ReportOpenRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.count,
+  });
+
+  final IconData icon;
+  final String label;
+  final int? count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: Material(
+      color: GreenWhite.soft,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: GreenWhite.greenInk),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: GreenWhite.greenInk,
+                  ),
+                ),
+              ),
+              if (count != null)
+                Text(
+                  '$count',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              const SizedBox(width: 4),
+              const Icon(
+                SolarIconsOutline.altArrowRight,
+                size: 18,
+                color: GreenWhite.greenInk,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// A small ? that opens a sheet saying what a card or a number means.
 class HelpButton extends StatelessWidget {
   const HelpButton({
@@ -172,131 +403,54 @@ class ReportHeadline extends StatelessWidget {
     final l10n = context.l10n;
     final figures = report.figures;
     final lead = figures.first;
-    final rest = figures.skip(1).toList();
     final sofar = daysSoFar(days);
     final (leadTitle, _) = reportFigureText(context, lead.label, lead.note);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
+        ReportNight(
           key: const Key('report-headline'),
-          padding: const EdgeInsets.fromLTRB(18, 14, 8, 18),
-          decoration: BoxDecoration(
-            color: GreenWhite.night,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          title: leadTitle,
+          amount: lead.amount,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Icon(
-                    _iconFor(lead.label),
-                    color: GreenWhite.onNight,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      leadTitle,
-                      style: const TextStyle(
-                        color: GreenWhite.onNight,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    key: const Key('report-explain'),
-                    tooltip: l10n.reportWhatTheyMean,
-                    icon: const Icon(
-                      SolarIconsOutline.questionCircle,
-                      color: GreenWhite.onNight,
-                    ),
-                    onPressed: () => _explain(context, figures),
-                  ),
-                ],
-              ),
-              Text(
-                rupees(lead.amount),
-                style: const TextStyle(
-                  color: GreenWhite.onNight,
-                  fontSize: 40,
-                  fontWeight: FontWeight.w800,
-                  height: 1.1,
-                ),
-              ),
-              if (lead.count > 0) ...[
-                const SizedBox(height: 6),
+              if (lead.count > 0)
                 Text(
                   l10n.fromRecords(lead.count),
-                  style: const TextStyle(color: GreenWhite.onNightMuted),
-                ),
-              ],
-              // What Takings counts, so it is not taken for Home's sales or
-              // the money in (flow review 22).
-              if (lead.label == 'Takings') ...[
-                const SizedBox(height: 4),
-                Text(
-                  l10n.reportTakingsCounts,
-                  key: const Key('report-takings-counts'),
-                  style: const TextStyle(color: GreenWhite.onNightMuted),
-                ),
-              ],
-              if (sofar.length > 1 && sofar.any((d) => d.amount > 0))
-                Padding(
-                  padding: const EdgeInsets.only(top: 10, right: 10),
-                  child: CustomPaint(
-                    key: const Key('report-headline-line'),
-                    size: const Size(double.infinity, 44),
-                    painter: TrendPainter(
-                      values: [for (final d in sofar) d.amount.toDouble()],
-                      slots: sofar.length,
-                      color: GreenWhite.green,
-                      surface: GreenWhite.night,
-                    ),
+                  style: const TextStyle(
+                    color: GreenWhite.onNightMuted,
+                    fontSize: 13,
                   ),
                 ),
+              IconButton(
+                key: const Key('report-explain'),
+                tooltip: l10n.reportWhatTheyMean,
+                icon: const Icon(
+                  SolarIconsOutline.questionCircle,
+                  color: GreenWhite.onNight,
+                ),
+                onPressed: () => _explain(context, figures),
+              ),
             ],
           ),
-        ),
-        const SizedBox(height: 10),
-        // Boxes side by side are one height, however long the words.
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, f) in rest.indexed) ...[
-                if (i > 0) const SizedBox(width: 10),
-                Expanded(
-                  child: _FigureTile(figure: f, icon: _iconFor(f.label)),
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (report.handsetsSold > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 8, left: 4, right: 4),
-            child: Row(
-              children: [
-                const Icon(
-                  SolarIconsOutline.smartphone,
-                  size: 16,
-                  color: AppTheme.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    l10n.reportPhonesSoldFor(
-                      rupees(report.handsetRevenue),
-                      rupees(report.handsetCost),
-                    ),
-                    style: Theme.of(context).textTheme.bodySmall,
+          // What Takings counts, so it is not taken for Home's sales or
+          // the money in (flow review 22).
+          note: lead.label == 'Takings' ? l10n.reportTakingsCounts : null,
+          noteKey: const Key('report-takings-counts'),
+          child: sofar.length > 1 && sofar.any((d) => d.amount > 0)
+              ? CustomPaint(
+                  key: const Key('report-headline-line'),
+                  size: const Size(double.infinity, 44),
+                  painter: TrendPainter(
+                    values: [for (final d in sofar) d.amount.toDouble()],
+                    slots: sofar.length,
+                    color: GreenWhite.green,
+                    surface: GreenWhite.night,
                   ),
-                ),
-              ],
-            ),
-          ),
+                )
+              : null,
+        ),
       ],
     );
   }
@@ -336,6 +490,65 @@ class ReportHeadline extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The figures beside Takings: service revenue, second-hand margin, still
+/// owed, kept on returns.
+class ReportFigureTiles extends StatelessWidget {
+  const ReportFigureTiles({super.key, required this.report});
+
+  final ShopReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final rest = report.figures.skip(1).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Boxes side by side are one height, however long the words.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, f) in rest.indexed) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: _FigureTile(
+                    figure: f,
+                    icon: ReportHeadline._iconFor(f.label),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (report.handsetsSold > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 8, left: 4, right: 4),
+            child: Row(
+              children: [
+                const Icon(
+                  SolarIconsOutline.smartphone,
+                  size: 16,
+                  color: AppTheme.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.reportPhonesSoldFor(
+                      rupees(report.handsetRevenue),
+                      rupees(report.handsetCost),
+                    ),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -720,22 +933,41 @@ class _LegendRow extends StatelessWidget {
 
 /// The period's counts as icon tiles, three to a row.
 class ActivityGrid extends StatelessWidget {
-  const ActivityGrid({super.key, required this.report});
+  const ActivityGrid({super.key, required this.report, required this.part});
 
   final ShopReport report;
+  final ActivityPart part;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final items = <(IconData, String, int)>[
-      (SolarIconsOutline.billList, l10n.billsCompleted, report.billsCompleted),
-      (SolarIconsOutline.bill, l10n.billsCancelled, report.billsCancelled),
-      (SolarIconsOutline.inboxIn, l10n.jobsTakenIn, report.jobsTakenIn),
-      (SolarIconsOutline.inboxOut, l10n.jobsCompleted, report.jobsCompleted),
-      (SolarIconsOutline.cartPlus, l10n.handsetsBought, report.handsetsBought),
-      (SolarIconsOutline.tagPrice, l10n.handsetsSold, report.handsetsSold),
-      (SolarIconsOutline.userPlus, l10n.customersAdded, report.customersAdded),
-    ];
+    final items = switch (part) {
+      ActivityPart.bills => <(IconData, String, int)>[
+        (
+          SolarIconsOutline.billList,
+          l10n.billsCompleted,
+          report.billsCompleted,
+        ),
+        (SolarIconsOutline.bill, l10n.billsCancelled, report.billsCancelled),
+        (
+          SolarIconsOutline.userPlus,
+          l10n.customersAdded,
+          report.customersAdded,
+        ),
+      ],
+      ActivityPart.repairs => [
+        (SolarIconsOutline.inboxIn, l10n.jobsTakenIn, report.jobsTakenIn),
+        (SolarIconsOutline.inboxOut, l10n.jobsCompleted, report.jobsCompleted),
+      ],
+      ActivityPart.mobiles => [
+        (
+          SolarIconsOutline.cartPlus,
+          l10n.handsetsBought,
+          report.handsetsBought,
+        ),
+        (SolarIconsOutline.tagPrice, l10n.handsetsSold, report.handsetsSold),
+      ],
+    };
     return ReportCard(
       icon: SolarIconsOutline.graphNewUp,
       title: l10n.activity,
@@ -814,6 +1046,9 @@ class _ActivityTile extends StatelessWidget {
     );
   }
 }
+
+/// Which counts an [ActivityGrid] shows: each on its own tab.
+enum ActivityPart { bills, repairs, mobiles }
 
 /// A name and amount on one line, a thin bar under it showing its share of
 /// the largest: what sold best, what the money went on.
@@ -1037,31 +1272,14 @@ class MoneyOutCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 12),
-          // Boxes side by side are one height, however long the words.
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _LeftTile(
-                    key: const Key('report-after-expenses'),
-                    icon: SolarIconsOutline.buildings,
-                    label: l10n.reportAfterExpenses,
-                    amount: book.net,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _LeftTile(
-                    key: const Key('report-cash-left'),
-                    icon: SolarIconsOutline.bag4,
-                    label: l10n.reportCashLeft,
-                    hint: l10n.reportCashLeftHint,
-                    amount: book.cashNet,
-                  ),
-                ),
-              ],
-            ),
+          // What is left of everything is the black box above; this is the
+          // cash part of it.
+          _LeftTile(
+            key: const Key('report-cash-left'),
+            icon: SolarIconsOutline.bag4,
+            label: l10n.reportCashLeft,
+            hint: l10n.reportCashLeftHint,
+            amount: book.cashNet,
           ),
         ],
       ),

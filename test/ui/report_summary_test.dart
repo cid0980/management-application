@@ -107,33 +107,79 @@ Future<void> _pump(
 String _text(WidgetTester t, String key) =>
     t.widget<Text>(find.byKey(Key(key))).data!;
 
+Future<void> _tab(WidgetTester t, String name) async {
+  final chip = find.byKey(Key('report-tab-$name'));
+  await t.ensureVisible(chip);
+  await t.pumpAndSettle();
+  await t.tap(chip);
+  await t.pumpAndSettle();
+}
+
 Future<void> _closeSheet(WidgetTester t) async {
   Navigator.of(t.element(find.byKey(const Key('sheet-total')))).pop();
   await t.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('the charts come first, then the card with the five numbers', (
-    t,
-  ) async {
+  testWidgets(
+    'takings first, then the numbers, the talking card last; the rest '
+    'is one tap away on its own tab',
+    (t) async {
+      await _pump(t);
+      expect(find.byKey(const Key('report-summary')), findsOneWidget);
+      for (final k in [
+        'summary-money-in',
+        'summary-money-out',
+        'summary-profit',
+        'summary-customers-owe',
+      ]) {
+        expect(find.byKey(Key(k)), findsOneWidget, reason: k);
+      }
+      double top(String k) => t.getTopLeft(find.byKey(Key(k))).dy;
+      expect(top('report-headline'), lessThan(top('report-summary')));
+      expect(top('report-summary'), lessThan(top('report-talk-card')));
+      // Nothing of the other tabs is on this one.
+      expect(find.byKey(const Key('report-cash-book')), findsNothing);
+      for (final (tab, card) in [
+        ('sales', 'report-profit'),
+        ('mobiles', 'report-mobiles'),
+        ('repairs', 'report-repairs'),
+        ('products', 'report-products'),
+        ('expenses', 'report-expenses'),
+        ('money', 'report-cash-book'),
+        ('money', 'report-how-paid'),
+        ('money', 'report-money-out'),
+        ('owed', 'report-not-settled'),
+      ]) {
+        await _tab(t, tab);
+        expect(find.byKey(Key(card)), findsOneWidget, reason: '$tab $card');
+        expect(find.byKey(const Key('report-summary')), findsNothing);
+      }
+    },
+  );
+
+  testWidgets('Mobiles, Products and Expenses say the same figures', (t) async {
     await _pump(t);
-    expect(find.byKey(const Key('report-summary')), findsOneWidget);
-    for (final k in [
-      'summary-money-in',
-      'summary-money-out',
-      'summary-profit',
-      'summary-customers-owe',
-      'summary-sellers',
-    ]) {
-      expect(find.byKey(Key(k)), findsOneWidget, reason: k);
-    }
-    // Folded: the cards are not on the page until More details is tapped.
+    Finder said(String card, String text) =>
+        find.descendant(of: find.byKey(Key(card)), matching: find.text(text));
+    await _tab(t, 'mobiles');
+    expect(said('report-mobiles', '₹30,000'), findsOneWidget);
+    // Paid to its seller.
+    expect(said('report-mobiles', '₹25,000'), findsOneWidget);
+    expect(find.byKey(const Key('report-phone-a14')), findsOneWidget);
+    await _tab(t, 'expenses');
+    expect(said('report-expenses', '₹100'), findsNWidgets(2));
+    // The cover was typed on the bill, not picked from the products.
+    await _tab(t, 'products');
+    expect(said('report-products', 'Cover'), findsNothing);
+  });
+
+  testWidgets('other dates keep the tab that is open', (t) async {
+    await _pump(t);
+    await _tab(t, 'money');
+    await t.tap(find.byKey(const Key('report-period-today')));
+    await t.pumpAndSettle();
     expect(find.byKey(const Key('report-cash-book')), findsOneWidget);
-    // The owner's pick B: every chart card is above it.
-    expect(
-      t.getTopLeft(find.byType(ReportSummaryCard)).dy,
-      greaterThan(t.getTopLeft(find.byKey(const Key('report-money-out'))).dy),
-    );
   });
 
   testWidgets('its numbers are the numbers the other cards show', (t) async {
@@ -144,6 +190,7 @@ void main() {
     expect(_text(t, 'summary-money-out-amount'), '₹25,100');
     // Phone 5,000 + cover (no cost saved: 1,500) - tea 100.
     final profit = _text(t, 'summary-profit-amount');
+    await _tab(t, 'money');
     final inTile = find.descendant(
       of: find.byKey(const Key('cashbook-in')),
       matching: find.text('₹31,500'),
@@ -154,6 +201,7 @@ void main() {
       matching: find.text('₹25,100'),
     );
     expect(outTile, findsOneWidget);
+    await _tab(t, 'sales');
     expect(_text(t, 'report-profit-total'), profit);
   });
 
@@ -206,21 +254,18 @@ void main() {
         ),
       ],
       moreExpenses: [
-        Expense(
-          id: 'wr',
-          amount: 300,
-          kind: kWalletRefundKind,
-          spentAt: back,
-        ),
+        Expense(id: 'wr', amount: 300, kind: kWalletRefundKind, spentAt: back),
       ],
     );
     // Phone 5,000 + kept 500 - tea 100 (the typed cover line is not a
     // product, so it adds no product profit); the wallet refund is not a
     // cost.
     expect(_text(t, 'summary-profit-amount'), '₹5,400');
+    await _tab(t, 'sales');
     expect(_text(t, 'report-profit-total'), '₹5,400');
     // The card's row (its key is on the amount).
     expect(_text(t, 'report-profit-kept'), '₹500');
+    await _tab(t, 'summary');
     await t.tap(find.byKey(const Key('summary-profit')));
     await t.pumpAndSettle();
     expect(_text(t, 'sheet-total'), '₹5,400');
@@ -235,7 +280,9 @@ void main() {
 
   testWidgets('no kept row when nothing was kept', (t) async {
     await _pump(t);
+    await _tab(t, 'sales');
     expect(find.byKey(const Key('report-profit-kept')), findsNothing);
+    await _tab(t, 'summary');
     await t.tap(find.byKey(const Key('summary-profit')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('profit-kept')), findsNothing);
@@ -245,7 +292,7 @@ void main() {
   testWidgets('the ? on that card says what the numbers mean', (t) async {
     await _pump(t);
     final help = find.descendant(
-      of: find.byKey(const Key('report-summary')),
+      of: find.byKey(const Key('report-talk-card')),
       matching: find.byTooltip('What does this mean?'),
     );
     await t.tap(help);
@@ -316,6 +363,9 @@ void main() {
     // Repairs 4,000 and the M31's 3,000, less 2,000 spent: the phone is
     // more than half of the 5,000 left, but repairs made most, as the
     // assistant says (R-122).
-    expect(say(p(repairs: 4000, handsets: 3000, expenses: 2000), [b]), 'repairs');
+    expect(
+      say(p(repairs: 4000, handsets: 3000, expenses: 2000), [b]),
+      'repairs',
+    );
   });
 }

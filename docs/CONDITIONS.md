@@ -144,8 +144,12 @@ condition changes an old one, change the old one too.
 - **Due Payments:** the total sits in a black box, its note behind the ?.
   The person's part of a card (not the bills) slides right to call and left for one WhatsApp reminder that covers
   all the person's bills and repairs.
-- **Reports:** the charts are on top, drawn as look B, and the talking card is
-  the last one (owner, 2026-12-22). A line for takings, steps for profit,
+- **Reports** (look A, owner, 2026-12-30): one bar for the dates, all in
+  sight, then tabs: Summary, Sales, Mobiles, Repairs, Products, Expenses,
+  Money, Owed. Each tab is about one screen, starts with its black box and
+  works out only its own figures. The talking card is the last on Summary.
+  A figure on two tabs is always the same figure.
+- **Charts on Reports** (look B, owner, 2026-12-22): a line for takings, steps for profit,
   money in above the line and out below it, a ring for how it was paid. Money
   in is green, money out is black. Every chart keeps its amounts in words.
   Days still to come are left empty, not drawn as zero.

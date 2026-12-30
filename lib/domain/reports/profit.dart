@@ -116,13 +116,10 @@ ProfitSummary buildProfit({
     handsets: roundMoney(handsets),
     products: products,
     expenses: roundMoney(
-      summarizeExpenses(
-        [
-          for (final e in expenses)
-            if (e.kind.trim() != kWalletRefundKind) e,
-        ],
-        range,
-      ).total,
+      summarizeExpenses([
+        for (final e in expenses)
+          if (e.kind.trim() != kWalletRefundKind) e,
+      ], range).total,
     ),
     kept: keptOnReturnsIn(sales, range),
     jobs: jobs,

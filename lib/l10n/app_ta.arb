@@ -3855,5 +3855,15 @@
   "moreForMoney": "பணமும் பாகங்களும்",
   "moreForPrint": "அச்சிடு",
   "moreTilePart": "பாகம் எடு",
-  "moreTileSticker": "ஸ்டிக்கர்"
+  "moreTileSticker": "ஸ்டிக்கர்",
+  "periodMonthShort": "மாதம்",
+  "periodDatesShort": "தேதிகள்",
+  "reportShareShort": "பகிர்",
+  "reportTabSummary": "சுருக்கம்",
+  "reportTabOwed": "நிலுவை",
+  "reportOwedToYou": "உங்களுக்கு வர வேண்டியது",
+  "reportYouOwe": "நீங்கள் தர வேண்டியது",
+  "reportOpenExpenses": "செலவுகளைத் திற",
+  "reportPhonesSoldTitle": "விற்ற பழைய போன்கள்",
+  "reportCostLabel": "ஆன செலவு"
 }

@@ -159,6 +159,29 @@ class ShopReport {
   ];
 }
 
+/// The jobs that went back to the customer in [range] with a price charged:
+/// the ones behind Service revenue.
+List<ServiceOrder> repairsHandedBack(
+  Iterable<ServiceOrder> orders,
+  DateRange range,
+) => [
+  for (final order in orders)
+    if (order.closed &&
+        order.finalPrice != null &&
+        range.contains(order.completedAt))
+      order,
+];
+
+/// The second-hand phones sold in [range], whenever they were bought: the
+/// ones behind Second-hand margin.
+List<SecondHandDevice> phonesSoldIn(
+  Iterable<SecondHandDevice> stock,
+  DateRange range,
+) => [
+  for (final device in stock)
+    if (device.isSold && range.contains(device.soldAt)) device,
+];
+
 /// Build the report for [range].
 ///
 /// Everything is filtered here rather than by the caller, so the page cannot
@@ -183,13 +206,7 @@ ShopReport buildReport({
 
   // A job earns on the day it goes back, and only if it was charged. An open
   // order's estimate is a quote.
-  final finished = [
-    for (final order in orders)
-      if (order.closed &&
-          order.finalPrice != null &&
-          range.contains(order.completedAt))
-        order,
-  ];
+  final finished = repairsHandedBack(orders, range);
 
   final takenIn = [
     for (final order in orders)
@@ -203,10 +220,7 @@ ShopReport buildReport({
 
   // Sold in the period, whenever it was bought. A handset bought in March and
   // sold in April made its money in April.
-  final sold = [
-    for (final device in stock)
-      if (device.isSold && range.contains(device.soldAt)) device,
-  ];
+  final sold = phonesSoldIn(stock, range);
 
   var handsetRevenue = 0 as num;
   var handsetCost = 0 as num;

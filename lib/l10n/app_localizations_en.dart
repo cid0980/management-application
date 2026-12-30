@@ -13959,4 +13959,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreTileSticker => 'Sticker';
+
+  @override
+  String get periodMonthShort => 'Month';
+
+  @override
+  String get periodDatesShort => 'Dates';
+
+  @override
+  String get reportShareShort => 'Share';
+
+  @override
+  String get reportTabSummary => 'Summary';
+
+  @override
+  String get reportTabOwed => 'Owed';
+
+  @override
+  String get reportOwedToYou => 'Owed to you';
+
+  @override
+  String get reportYouOwe => 'You owe';
+
+  @override
+  String get reportOpenExpenses => 'Open Expenses';
+
+  @override
+  String get reportPhonesSoldTitle => 'Second-hand phones sold';
+
+  @override
+  String get reportCostLabel => 'What they cost';
 }

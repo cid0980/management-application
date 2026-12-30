@@ -13698,4 +13698,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get moreTileSticker => 'स्टिकर';
+
+  @override
+  String get periodMonthShort => 'महीना';
+
+  @override
+  String get periodDatesShort => 'तारीखें';
+
+  @override
+  String get reportShareShort => 'भेजें';
+
+  @override
+  String get reportTabSummary => 'सारांश';
+
+  @override
+  String get reportTabOwed => 'बकाया';
+
+  @override
+  String get reportOwedToYou => 'आपको मिलने हैं';
+
+  @override
+  String get reportYouOwe => 'आपको देने हैं';
+
+  @override
+  String get reportOpenExpenses => 'खर्च खोलें';
+
+  @override
+  String get reportPhonesSoldTitle => 'बिके पुराने फ़ोन';
+
+  @override
+  String get reportCostLabel => 'लागत';
 }

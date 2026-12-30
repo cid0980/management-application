@@ -21,13 +21,12 @@ import 'cash_book_cards.dart';
 import 'report_parts.dart';
 import '../../widgets/page_buttons.dart';
 
-/// THE REPORTS PAGE'S TOP CARD: THE SHOP AT A GLANCE
+/// THE REPORTS PAGE'S SUMMARY: THE SHOP AT A GLANCE
 ///
 /// Three numbers for the dates picked (money customers paid, money paid out,
-/// profit) and two that are owed right now (customers owe you, you owe
-/// sellers), each with a plain name and one line saying what it is. A tap on
-/// a number opens where it comes from, with how it is worked out and an
-/// example. Everything else on the page sits under "More details".
+/// profit) and what customers owe right now, each with a plain name and one
+/// line saying what it is. A tap on a number opens where it comes from, with
+/// how it is worked out and an example. The rest is on the other tabs.
 ///
 /// **Nothing is worked out here.** Every figure is read off the same cash
 /// book, money position and profit summary the cards below draw, so the top
@@ -64,116 +63,69 @@ class ReportSummaryCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final p = profit;
-    return ReportCard(
+    return Card(
       key: const Key('report-summary'),
-      icon: SolarIconsOutline.shop,
-      title: l10n.summaryTitle,
-      help: '${l10n.summaryHelp}\n\n${l10n.summaryTapHint}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _TalkLines(
-            book: book,
-            position: position,
-            profit: p,
-            phones: phones,
-            today: today,
-            onProfit: p == null ? null : () => _profitSheet(context, p),
-          ),
-          const SizedBox(height: 10),
-          _SummaryRow(
-            id: 'summary-money-in',
-            icon: SolarIconsOutline.inboxIn,
-            label: l10n.summaryMoneyIn,
-            note: l10n.summaryMoneyInNote,
-            amount: book.moneyIn,
-            colour: _inInk,
-            onTap: () => _moneyInSheet(context),
-          ),
-          _SummaryRow(
-            id: 'summary-money-out',
-            icon: SolarIconsOutline.inboxOut,
-            label: l10n.summaryMoneyOut,
-            note: l10n.summaryMoneyOutNote,
-            amount: book.moneyOut,
-            colour: theme.colorScheme.error,
-            onTap: () => _moneyOutSheet(context),
-          ),
-          const SizedBox(height: 4),
-          if (p != null)
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             _SummaryRow(
-              id: 'summary-profit',
-              icon: SolarIconsOutline.graphUp,
-              label: l10n.summaryProfit,
-              note: l10n.summaryProfitNote,
-              amount: p.total,
-              colour: p.total < 0 ? GreenWhite.lossInk : GreenWhite.greenInk,
-              big: true,
-              onTap: () => _profitSheet(context, p),
-            )
-          else
-            _SummaryRow(
-              id: 'summary-left',
-              icon: SolarIconsOutline.wallet,
-              label: l10n.summaryLeft,
-              note: l10n.summaryLeftNote,
-              amount: book.net,
-              colour: book.net < 0 ? GreenWhite.lossInk : GreenWhite.greenInk,
-              big: true,
+              id: 'summary-money-in',
+              icon: SolarIconsOutline.inboxIn,
+              label: l10n.summaryMoneyIn,
+              note: l10n.summaryMoneyInNote,
+              amount: book.moneyIn,
+              colour: _inInk,
               onTap: () => _moneyInSheet(context),
             ),
-          const Divider(height: 20),
-          _SummaryRow(
-            id: 'summary-customers-owe',
-            icon: SolarIconsOutline.hourglass,
-            label: l10n.notSettledOwedToYou,
-            note: l10n.summaryCustomersOweNote,
-            amount: position.customersOwe.amount,
-            colour: position.customersOwe.amount > 0
-                ? GreenWhite.waitInk
-                : null,
-            onTap: () => _oweSheet(
-              context,
-              title: l10n.notSettledOwedToYou,
-              line: position.customersOwe,
-              how: l10n.summaryCustomersOweHow,
-              route: '/due-payments',
-            ),
-          ),
-          _SummaryRow(
-            id: 'summary-sellers',
-            icon: SolarIconsOutline.smartphone,
-            label: l10n.notSettledSellers,
-            note: l10n.summarySellersNote,
-            amount: position.owedToSellers.amount,
-            colour: position.owedToSellers.amount > 0
-                ? GreenWhite.lossInk
-                : null,
-            onTap: () => _oweSheet(
-              context,
-              title: l10n.notSettledSellers,
-              line: position.owedToSellers,
-              how: l10n.summarySellersHow,
-              route: '/owed-to-sellers',
-            ),
-          ),
-          if (position.owedToSuppliers.amount > 0)
             _SummaryRow(
-              id: 'summary-suppliers',
-              icon: SolarIconsOutline.delivery,
-              label: l10n.notSettledSuppliers,
-              note: l10n.summarySuppliersNote,
-              amount: position.owedToSuppliers.amount,
-              colour: GreenWhite.lossInk,
-              onTap: () => _oweSheet(
-                context,
-                title: l10n.notSettledSuppliers,
-                line: position.owedToSuppliers,
-                how: l10n.summarySuppliersHow,
-                route: '/suppliers',
-              ),
+              id: 'summary-money-out',
+              icon: SolarIconsOutline.inboxOut,
+              label: l10n.summaryMoneyOut,
+              note: l10n.summaryMoneyOutNote,
+              amount: book.moneyOut,
+              colour: theme.colorScheme.error,
+              onTap: () => _moneyOutSheet(context),
             ),
-        ],
+            const SizedBox(height: 4),
+            if (p != null)
+              _SummaryRow(
+                id: 'summary-profit',
+                icon: SolarIconsOutline.graphUp,
+                label: l10n.summaryProfit,
+                note: l10n.summaryProfitNote,
+                amount: p.total,
+                colour: p.total < 0 ? GreenWhite.lossInk : GreenWhite.greenInk,
+                big: true,
+                onTap: () => _profitSheet(context, p),
+              )
+            else
+              _SummaryRow(
+                id: 'summary-left',
+                icon: SolarIconsOutline.wallet,
+                label: l10n.summaryLeft,
+                note: l10n.summaryLeftNote,
+                amount: book.net,
+                colour: book.net < 0 ? GreenWhite.lossInk : GreenWhite.greenInk,
+                big: true,
+                onTap: () => _moneyInSheet(context),
+              ),
+            const Divider(height: 20),
+            _SummaryRow(
+              id: 'summary-customers-owe',
+              icon: SolarIconsOutline.hourglass,
+              label: l10n.notSettledOwedToYou,
+              note: l10n.summaryCustomersOweNote,
+              amount: position.customersOwe.amount,
+              colour: position.customersOwe.amount > 0
+                  ? GreenWhite.waitInk
+                  : null,
+              onTap: () => showCustomersOwe(context, position),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -331,45 +283,73 @@ class ReportSummaryCard extends StatelessWidget {
           _Small(l10n.summaryNoPhones)
         else
           for (final ph in phones)
-            _PhoneLine(key: Key('profit-phone-${ph.id}'), line: ph),
+            PhoneLine(key: Key('profit-phone-${ph.id}'), line: ph),
         _How(l10n.summaryProfitHow, extra: l10n.summaryProfitWhy),
       ],
     );
   }
+}
 
-  /// Owed right now: the amount, how many records, how it is worked out,
-  /// and the page that lists them.
-  void _oweSheet(
-    BuildContext context, {
-    required String title,
-    required PositionLine line,
-    required String how,
-    required String route,
-  }) {
-    final l10n = context.l10n;
-    _sheet(
+/// What customers owe, what the shop owes sellers and suppliers: opened from
+/// the Summary and the Owed tab.
+void showCustomersOwe(BuildContext context, MoneyPosition position) =>
+    _oweSheet(
       context,
-      key: Key('sheet-owe-$route'),
-      title: title,
-      total: line.amount,
-      children: (sheet) => [
-        if (line.count > 0) _Small(l10n.notSettledRecords(line.count)),
-        _How(how),
-        if (GoRouter.maybeOf(context) != null) ...[
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            key: Key('open-list-$route'),
-            icon: const Icon(SolarIconsOutline.list),
-            label: Text(l10n.summaryOpenList),
-            onPressed: () {
-              Navigator.of(sheet).pop();
-              openPage(context, route);
-            },
-          ),
-        ],
-      ],
+      title: context.l10n.notSettledOwedToYou,
+      line: position.customersOwe,
+      how: context.l10n.summaryCustomersOweHow,
+      route: '/due-payments',
     );
-  }
+
+void showSellersOwed(BuildContext context, MoneyPosition position) => _oweSheet(
+  context,
+  title: context.l10n.notSettledSellers,
+  line: position.owedToSellers,
+  how: context.l10n.summarySellersHow,
+  route: '/owed-to-sellers',
+);
+
+void showSuppliersOwed(BuildContext context, MoneyPosition position) =>
+    _oweSheet(
+      context,
+      title: context.l10n.notSettledSuppliers,
+      line: position.owedToSuppliers,
+      how: context.l10n.summarySuppliersHow,
+      route: '/suppliers',
+    );
+
+/// Owed right now: the amount, how many records, how it is worked out,
+/// and the page that lists them.
+void _oweSheet(
+  BuildContext context, {
+  required String title,
+  required PositionLine line,
+  required String how,
+  required String route,
+}) {
+  final l10n = context.l10n;
+  _sheet(
+    context,
+    key: Key('sheet-owe-$route'),
+    title: title,
+    total: line.amount,
+    children: (sheet) => [
+      if (line.count > 0) _Small(l10n.notSettledRecords(line.count)),
+      _How(how),
+      if (GoRouter.maybeOf(context) != null) ...[
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          key: Key('open-list-$route'),
+          icon: const Icon(SolarIconsOutline.list),
+          label: Text(l10n.summaryOpenList),
+          onPressed: () {
+            Navigator.of(sheet).pop();
+            openPage(context, route);
+          },
+        ),
+      ],
+    ],
+  );
 }
 
 /// One bottom sheet for every number: its name, the number big, then
@@ -613,8 +593,8 @@ class _Line extends StatelessWidget {
 }
 
 /// One phone sold: its name, what it sold for and cost, and what it made.
-class _PhoneLine extends StatelessWidget {
-  const _PhoneLine({super.key, required this.line});
+class PhoneLine extends StatelessWidget {
+  const PhoneLine({super.key, required this.line});
 
   final PhoneProfitLine line;
 
@@ -745,6 +725,33 @@ class _EntriesButton extends StatelessWidget {
     ProfitPart.phones => (thing: secondHand, phoneId: null),
     ProfitPart.products => (thing: products, phoneId: null),
   };
+}
+
+/// The shop in a few sentences, last on the Summary tab.
+class ReportTalkCard extends StatelessWidget {
+  const ReportTalkCard({super.key, required this.summary});
+
+  /// The card whose numbers it says.
+  final ReportSummaryCard summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = summary.profit;
+    return ReportCard(
+      icon: SolarIconsOutline.shop,
+      title: l10n.summaryTitle,
+      help: '${l10n.summaryHelp}\n\n${l10n.summaryTapHint}',
+      child: _TalkLines(
+        book: summary.book,
+        position: summary.position,
+        profit: p,
+        phones: summary.phones,
+        today: summary.today,
+        onProfit: p == null ? null : () => summary._profitSheet(context, p),
+      ),
+    );
+  }
 }
 
 /// The top card talking: a few short sentences made from the same numbers

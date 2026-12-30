@@ -15,12 +15,10 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/forest.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import 'report_charts.dart';
 import 'report_parts.dart';
-import '../../widgets/page_buttons.dart';
 
 /// WHAT EACH KIND OF ENTRY IS CALLED
 String cashSourceLabel(AppLocalizations l10n, CashEntry e) =>
@@ -46,170 +44,147 @@ String _signed(num v) => v < 0 ? '− ${rupees(-v)}' : rupees(v);
 /// What came in, what went out, what is left: by how it moved (the drawer is
 /// the Cash row), day by day, and entry by entry. The line under the figures
 /// shows the sum so it can be checked against the entries.
-class CashBookCard extends StatefulWidget {
+class CashBookCard extends StatelessWidget {
   const CashBookCard({super.key, required this.book});
 
   final CashBook book;
 
   @override
-  State<CashBookCard> createState() => _CashBookCardState();
-}
-
-class _CashBookCardState extends State<CashBookCard> {
-  bool _allDays = false;
-
-  static const _daysShown = 7;
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final book = widget.book;
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: AppTheme.textSecondary,
-    );
-    final days = book.byDay;
-    final shownDays = _allDays ? days : days.take(_daysShown).toList();
     final anyFinance = book.byMethod.any((m) => isFinanceMethod(m.method));
-    return ReportCard(
+    return Column(
       key: const Key('report-cash-book'),
-      icon: SolarIconsOutline.sortVertical,
-      title: l10n.reportCashBookTitle,
-      help: l10n.helpCashBook,
-      child: book.isEmpty
-          ? Text(l10n.cashBookNone, key: const Key('cashbook-none'))
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _Tile(
-                        key: const Key('cashbook-in'),
-                        label: l10n.cashBookIn,
-                        amount: book.moneyIn,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _Tile(
-                        key: const Key('cashbook-out'),
-                        label: l10n.cashBookOut,
-                        amount: book.moneyOut,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _Tile(
-                        key: const Key('cashbook-net'),
-                        label: l10n.cashBookNet,
-                        amount: book.net,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.cashBookCheck(
-                    rupees(book.moneyIn),
-                    rupees(book.moneyOut),
-                    _signed(book.net),
-                    book.count,
-                  ),
-                  key: const Key('cashbook-check'),
-                  style: muted,
-                ),
-                // Not the bills made: only money that moved (flow review 22).
-                Text(
-                  l10n.cashBookCounts,
-                  key: const Key('cashbook-counts'),
-                  style: muted,
-                ),
-                const SizedBox(height: 14),
-                ChartKey([
-                  (chartIn, l10n.cashBookIn),
-                  (chartOut, l10n.cashBookOut),
-                ]),
-                const SizedBox(height: 10),
-                InOutChart(book: book),
-                const SizedBox(height: 16),
-                _SectionTitle(
-                  l10n.cashBookByMethod,
-                  help: anyFinance ? l10n.cashBookFinanceHint : null,
-                ),
-                _Row(
-                  cells: [
-                    '',
-                    l10n.cashBookColIn,
-                    l10n.cashBookColOut,
-                    l10n.cashBookColNet,
-                  ],
-                  header: true,
-                ),
-                for (final m in book.byMethod)
-                  _Row(
-                    key: Key('cashbook-method-${m.method}'),
-                    swatch: methodColour(m.method),
-                    cells: [
-                      shopValue(context, m.method),
-                      m.moneyIn == 0 ? '–' : rupees(m.moneyIn),
-                      m.moneyOut == 0 ? '–' : rupees(m.moneyOut),
-                      _signed(m.net),
-                    ],
-                  ),
-
-                const SizedBox(height: 16),
-                _SectionTitle(l10n.cashBookByDay),
-                _Row(
-                  cells: [
-                    '',
-                    l10n.cashBookColIn,
-                    l10n.cashBookColOut,
-                    l10n.cashBookColNet,
-                  ],
-                  header: true,
-                ),
-                for (final d in shownDays)
-                  _Row(
-                    key: Key('cashbook-day-${d.day.day}-${d.day.month}'),
-                    cells: [
-                      formatDay(d.day),
-                      d.moneyIn == 0 ? '–' : rupees(d.moneyIn),
-                      d.moneyOut == 0 ? '–' : rupees(d.moneyOut),
-                      _signed(d.net),
-                    ],
-                  ),
-                if (days.length > _daysShown && !_allDays)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: TapPill(
-                        key: const Key('cashbook-days-more'),
-                        onTap: () => setState(() => _allDays = true),
-                        arrow: SolarIconsOutline.altArrowDown,
-                        label: l10n.cashBookAllDays(days.length),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 6),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: TapPill(
-                      key: const Key('cashbook-entries-open'),
-                      onTap: () => showCashEntries(context, book),
-                      label: l10n.cashBookEveryEntry,
-                    ),
-                  ),
-                ),
-              ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ReportNight(
+          key: const Key('cashbook-net'),
+          title: l10n.cashBookNet,
+          amount: book.net,
+          // Not the bills made: only money that moved (flow review 22).
+          note: l10n.cashBookCounts,
+          noteKey: const Key('cashbook-counts'),
+          child: NightPair(
+            NightFigure(
+              key: const Key('cashbook-in'),
+              label: l10n.cashBookIn,
+              amount: book.moneyIn,
+              dot: GreenWhite.green,
             ),
+            NightFigure(
+              key: const Key('cashbook-out'),
+              label: l10n.cashBookOut,
+              amount: book.moneyOut,
+              dot: GreenWhite.onNight,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _moves(context, l10n, anyFinance),
+      ],
     );
   }
+
+  Widget _moves(BuildContext context, AppLocalizations l10n, bool anyFinance) =>
+      ReportCard(
+        icon: SolarIconsOutline.sortVertical,
+        title: l10n.reportCashBookTitle,
+        help: l10n.helpCashBook,
+        child: book.isEmpty
+            ? Text(l10n.cashBookNone, key: const Key('cashbook-none'))
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ChartKey([
+                    (chartIn, l10n.cashBookIn),
+                    (chartOut, l10n.cashBookOut),
+                  ]),
+                  const SizedBox(height: 10),
+                  InOutChart(book: book),
+                  const SizedBox(height: 16),
+                  _SectionTitle(
+                    l10n.cashBookByMethod,
+                    help: anyFinance ? l10n.cashBookFinanceHint : null,
+                  ),
+                  _Row(
+                    cells: [
+                      '',
+                      l10n.cashBookColIn,
+                      l10n.cashBookColOut,
+                      l10n.cashBookColNet,
+                    ],
+                    header: true,
+                  ),
+                  for (final m in book.byMethod)
+                    _Row(
+                      key: Key('cashbook-method-${m.method}'),
+                      swatch: methodColour(m.method),
+                      cells: [
+                        shopValue(context, m.method),
+                        m.moneyIn == 0 ? '–' : rupees(m.moneyIn),
+                        m.moneyOut == 0 ? '–' : rupees(m.moneyOut),
+                        _signed(m.net),
+                      ],
+                    ),
+
+                  const SizedBox(height: 16),
+                  ReportOpenRow(
+                    key: const Key('cashbook-days-open'),
+                    icon: SolarIconsOutline.calendar,
+                    label: l10n.cashBookByDay,
+                    count: book.byDay.length,
+                    onTap: () => showCashDays(context, book),
+                  ),
+                  const SizedBox(height: 8),
+                  ReportOpenRow(
+                    key: const Key('cashbook-entries-open'),
+                    icon: SolarIconsOutline.billList,
+                    label: l10n.cashBookEveryEntry,
+                    count: book.count,
+                    onTap: () => showCashEntries(context, book),
+                  ),
+                ],
+              ),
+      );
 }
+
+/// Money in, out and what was left, one line a day.
+Future<void> showCashDays(BuildContext context, CashBook book) =>
+    showInputSheet<void>(
+      context: context,
+      builder: (sheet) {
+        final l10n = sheet.l10n;
+        return InputSheet(
+          key: const Key('cashbook-days'),
+          title: Text(l10n.cashBookByDay),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Row(
+                cells: [
+                  '',
+                  l10n.cashBookColIn,
+                  l10n.cashBookColOut,
+                  l10n.cashBookColNet,
+                ],
+                header: true,
+              ),
+              for (final d in book.byDay)
+                _Row(
+                  key: Key('cashbook-day-${d.day.day}-${d.day.month}'),
+                  cells: [
+                    formatDay(d.day),
+                    d.moneyIn == 0 ? '–' : rupees(d.moneyIn),
+                    d.moneyOut == 0 ? '–' : rupees(d.moneyOut),
+                    _signed(d.net),
+                  ],
+                ),
+            ],
+          ),
+        );
+      },
+    );
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text, {this.help, this.helpKey});
@@ -240,54 +215,6 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({super.key, required this.label, required this.amount});
-
-  final String label;
-  final num amount;
-
-  @override
-  Widget build(BuildContext context) {
-    final negative = amount < 0;
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: GreenWhite.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              _signed(amount),
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: negative ? GreenWhite.lossInk : Forest.ink900,
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A line of a small table: a name and three figures.
 class _Row extends StatelessWidget {
   const _Row({
     super.key,
@@ -478,7 +405,15 @@ class NotSettledCard extends StatelessWidget {
     super.key,
     required this.position,
     required this.financeShare,
+    this.onCustomers,
+    this.onSellers,
+    this.onSuppliers,
   });
+
+  /// A tap on a line: how the amount is worked out, and the page listing it.
+  final VoidCallback? onCustomers;
+  final VoidCallback? onSellers;
+  final VoidCallback? onSuppliers;
 
   final MoneyPosition position;
 
@@ -509,42 +444,55 @@ class NotSettledCard extends StatelessWidget {
       bool bad = false,
       bool records = true,
       Color? bar,
-    }) => Padding(
+      VoidCallback? onTap,
+    }) => InkWell(
       key: Key(key),
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label),
-                    if (records && v.count > 0)
-                      Text(
-                        l10n.notSettledRecords(v.count),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppTheme.textSecondary,
+      borderRadius: BorderRadius.circular(10),
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: onTap == null ? 5 : 9),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label),
+                      if (records && v.count > 0)
+                        Text(
+                          l10n.notSettledRecords(v.count),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppTheme.textSecondary,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Text(
-                rupees(v.amount),
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: bad && v.amount > 0 ? theme.colorScheme.error : null,
+                Text(
+                  rupees(v.amount),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: bad && v.amount > 0 ? theme.colorScheme.error : null,
+                  ),
                 ),
-              ),
+                if (onTap != null) ...[
+                  const SizedBox(width: 4),
+                  const Icon(
+                    SolarIconsOutline.altArrowRight,
+                    size: 18,
+                    color: AppTheme.textSecondary,
+                  ),
+                ],
+              ],
+            ),
+            if (bar != null) ...[
+              const SizedBox(height: 5),
+              ShareBar(share: v.amount / most, color: bar),
             ],
-          ),
-          if (bar != null) ...[
-            const SizedBox(height: 5),
-            ShareBar(share: v.amount / most, color: bar),
           ],
-        ],
+        ),
       ),
     );
 
@@ -554,6 +502,7 @@ class NotSettledCard extends StatelessWidget {
           'settle-customers',
           l10n.notSettledOwedToYou,
           p.customersOwe,
+          onTap: onCustomers,
           bar: chartIn,
         ),
       if (financeShare > 0)
@@ -570,6 +519,7 @@ class NotSettledCard extends StatelessWidget {
           'settle-sellers',
           l10n.notSettledSellers,
           p.owedToSellers,
+          onTap: onSellers,
           bar: chartOut,
           bad: true,
         ),
@@ -578,6 +528,7 @@ class NotSettledCard extends StatelessWidget {
           'settle-suppliers',
           l10n.notSettledSuppliers,
           p.owedToSuppliers,
+          onTap: onSuppliers,
           bar: chartOut,
           bad: true,
         ),
@@ -600,73 +551,96 @@ class NotSettledCard extends StatelessWidget {
     ];
     final nothing = owedToYou.isEmpty && youOwe.isEmpty && held.isEmpty;
 
-    return ReportCard(
+    final owes = toYou + p.shopOwes > 0;
+    return Column(
       key: const Key('report-not-settled'),
-      icon: SolarIconsOutline.hourglass,
-      title: l10n.notSettledTitle,
-      help: l10n.helpNotSettled,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (nothing)
-            Text(l10n.notSettledNothing, key: const Key('settle-nothing')),
-          if (toYou + p.shopOwes > 0) ...[
-            ChartKey([
-              (chartIn, l10n.settleToYou(rupees(toYou))),
-              (chartOut, l10n.settleYouOwe(rupees(p.shopOwes))),
-            ]),
-            const SizedBox(height: 8),
-            SizedBox(
-              key: const Key('settle-balance'),
-              height: 14,
-              child: Row(
-                children: [
-                  for (final (i, (amount, color)) in [
-                    if (toYou > 0) (toYou, chartIn),
-                    if (p.shopOwes > 0) (p.shopOwes, chartOut),
-                  ].indexed) ...[
-                    if (i > 0) const SizedBox(width: 2),
-                    Expanded(
-                      flex: (amount / (toYou + p.shopOwes) * 1000)
-                          .round()
-                          .clamp(1, 1000),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: BorderRadius.circular(4),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ReportNight(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NightPair(
+                NightFigure(
+                  key: const Key('settle-to-you'),
+                  label: l10n.reportOwedToYou,
+                  amount: toYou,
+                  dot: GreenWhite.green,
+                ),
+                NightFigure(
+                  key: const Key('settle-you-owe'),
+                  label: l10n.reportYouOwe,
+                  amount: p.shopOwes,
+                  dot: GreenWhite.onNight,
+                ),
+              ),
+              if (owes) ...[
+                const SizedBox(height: 14),
+                SizedBox(
+                  key: const Key('settle-balance'),
+                  height: 12,
+                  child: Row(
+                    children: [
+                      for (final (i, (amount, color)) in [
+                        if (toYou > 0) (toYou, GreenWhite.green),
+                        if (p.shopOwes > 0) (p.shopOwes, GreenWhite.onNight),
+                      ].indexed) ...[
+                        if (i > 0) const SizedBox(width: 2),
+                        Expanded(
+                          flex: (amount / (toYou + p.shopOwes) * 1000)
+                              .round()
+                              .clamp(1, 1000),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: color,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const SizedBox.expand(),
+                          ),
                         ),
-                        child: const SizedBox.expand(),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-          ...owedToYou,
-          ...youOwe,
-          ...held,
-          if (p.hasCostsWithoutPayment) ...[
-            const Divider(height: 24),
-            _SectionTitle(
-              l10n.costsNoPaymentTitle,
-              help: l10n.costsNoPaymentHelp,
-              helpKey: const Key('cost-help'),
-            ),
-            if (p.repairRawMaterial.amount > 0)
-              line('cost-raw', l10n.costRepairRaw, p.repairRawMaterial),
-            if (p.repairOutsideLabour.amount > 0)
-              line(
-                'cost-outside',
-                l10n.costRepairOutside,
-                p.repairOutsideLabour,
-              ),
-            if (p.phoneCosts.amount > 0)
-              line('cost-phones', l10n.costPhoneRepairs, p.phoneCosts),
-          ],
-        ],
-      ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        ReportCard(
+          icon: SolarIconsOutline.hourglass,
+          title: l10n.notSettledTitle,
+          help: l10n.helpNotSettled,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (nothing)
+                Text(l10n.notSettledNothing, key: const Key('settle-nothing')),
+              ...owedToYou,
+              ...youOwe,
+              ...held,
+              if (p.hasCostsWithoutPayment) ...[
+                const Divider(height: 24),
+                _SectionTitle(
+                  l10n.costsNoPaymentTitle,
+                  help: l10n.costsNoPaymentHelp,
+                  helpKey: const Key('cost-help'),
+                ),
+                if (p.repairRawMaterial.amount > 0)
+                  line('cost-raw', l10n.costRepairRaw, p.repairRawMaterial),
+                if (p.repairOutsideLabour.amount > 0)
+                  line(
+                    'cost-outside',
+                    l10n.costRepairOutside,
+                    p.repairOutsideLabour,
+                  ),
+                if (p.phoneCosts.amount > 0)
+                  line('cost-phones', l10n.costPhoneRepairs, p.phoneCosts),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -199,6 +199,14 @@ Future<void> noImei(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> openReportTab(WidgetTester t, String name) async {
+  final chip = find.byKey(Key('report-tab-$name'));
+  await t.ensureVisible(chip);
+  await t.pumpAndSettle();
+  await t.tap(chip);
+  await t.pumpAndSettle();
+}
+
 void main() {
   testWidgets('the tour is not offered before login — only once signed in '
       'to a shop', (tester) async {
@@ -2239,6 +2247,7 @@ void main() {
     final router = await pumpApp(tester, auth);
     router.go('/reports');
     await tester.pumpAndSettle();
+    await openReportTab(tester, 'money');
     final card = find.byKey(const Key('report-money-out'));
     await tester.scrollUntilVisible(
       card,
@@ -2269,24 +2278,28 @@ void main() {
     final router = await pumpApp(tester, auth);
     router.go('/reports');
     await tester.pumpAndSettle();
-    final scrollable = find
-        .byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-        )
-        .first;
+    await openReportTab(tester, 'money');
     final book = find.byKey(const Key('report-cash-book'));
-    await tester.scrollUntilVisible(book, 300, scrollable: scrollable);
+    expect(book, findsOneWidget);
     // The three figures and the sum behind them.
     expect(find.byKey(const Key('cashbook-in')), findsOneWidget);
     expect(find.byKey(const Key('cashbook-out')), findsOneWidget);
     expect(find.byKey(const Key('cashbook-net')), findsOneWidget);
-    expect(find.byKey(const Key('cashbook-check')), findsOneWidget);
     // What it counts, so it is not taken for the bills made (flow review 22).
     expect(find.byKey(const Key('cashbook-counts')), findsOneWidget);
     // The drawer is the Cash row.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('cashbook-method-Cash')),
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
     expect(find.byKey(const Key('cashbook-method-Cash')), findsOneWidget);
     final settled = find.byKey(const Key('report-not-settled'));
-    await tester.scrollUntilVisible(settled, 300, scrollable: scrollable);
+    await openReportTab(tester, 'owed');
     expect(settled, findsOneWidget);
   });
 

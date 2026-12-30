@@ -14,6 +14,7 @@ import '../../../domain/reports/position.dart';
 import '../../../domain/reports/profit.dart';
 import '../../../data/product_repository.dart';
 import '../../../domain/products/product.dart';
+import '../../../domain/sales/product_profit.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../../widgets/margins.dart';
 import '../../../domain/suppliers/supplier_purchase.dart';
@@ -32,14 +33,16 @@ import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/reports/shop_report.dart';
 import '../../../l10n/l10n.dart';
-import '../../theme/green_white.dart';
 import '../../widgets/date_sheet.dart';
+import '../../widgets/page_buttons.dart';
+import '../../widgets/segment_bar.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../domain/reports/sales_breakdown.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../data/printing/documents.dart';
 import '../../printing/print_sheet.dart';
 import '../../widgets/loading.dart';
+import 'report_by_kind.dart';
 import 'report_parts.dart';
 import 'report_summary.dart';
 
@@ -51,6 +54,9 @@ import '../../../data/file_out.dart';
 import '../../../domain/reports/export_csv.dart';
 import '../../widgets/input_sheet.dart';
 import '../../shell/plus_room.dart';
+
+/// The parts of the page, each about a screen long.
+enum _Tab { summary, sales, mobiles, repairs, products, expenses, money, owed }
 
 /// REPORTS
 ///
@@ -84,6 +90,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       ? ReportPeriod.thisMonth
       : widget.initialPeriod ?? ReportPeriod.thisMonth;
   DateRange? _custom;
+  _Tab _tab = _Tab.summary;
 
   /// Records the live lists do not hold, fetched for a range that reaches
   /// back past them: bills and jobs finished in it or with money in it,
@@ -229,7 +236,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final suppliers = suppliersShort
         ? mergedById([_olderSuppliers, liveSuppliers], (p) => p.id)
         : liveSuppliers;
-    final book = buildCashBook(
+    // Worked out when first asked for: a tab reckons only its own figures,
+    // Share and Export theirs on the tap (look A, owner, 2026-12-30).
+    late final book = buildCashBook(
       range: range,
       sales: allSales,
       orders: allOrders,
@@ -238,7 +247,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       suppliers: suppliers,
       customers: customers.withHidden,
     );
-    final position = moneyPosition(
+    late final position = moneyPosition(
       range: range,
       sales: allSales,
       orders: allOrders,
@@ -247,9 +256,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
       customers: customers.withHidden,
       suppliers: suppliers,
     );
-    final split = paymentSplit(allSales, range, orders: allOrders);
+    late final split = paymentSplit(allSales, range, orders: allOrders);
 
-    final report = buildReport(
+    late final report = buildReport(
       range: range,
       sales: allSales,
       orders: allOrders,
@@ -271,7 +280,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       for (final p in productRepo?.products ?? const <Product>[])
         p.id: p.costPrice,
     };
-    final profit = showProfit
+    late final profit = showProfit
         ? buildProfit(
             range: range,
             sales: allSales,
@@ -282,8 +291,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
           )
         : null;
     final isToday = range.isOneDay && range.contains(now);
-    final spent = summarizeExpenses(expenses, range);
-    final phones = showProfit
+    late final spent = summarizeExpenses(expenses, range);
+    late final phones = showProfit
         ? phoneProfitLines(range: range, stock: allStock)
         : const <PhoneProfitLine>[];
 
@@ -299,7 +308,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
       if (supplierRepo?.error != null) context.l10n.areaSupplierPurchases,
     ];
 
+    late final summary = ReportSummaryCard(
+      book: book,
+      position: position,
+      spent: spent,
+      profit: profit,
+      phones: phones,
+      today: isToday,
+    );
+
     return ListView(
+      // Each tab opens at its top.
+      key: ValueKey(_tab),
       padding: PlusRoom.under(context, const EdgeInsets.all(16)),
       children: riseEach([
         // Older bills and jobs on their way from the server.
@@ -307,85 +327,96 @@ class _ReportsScreenState extends State<ReportsScreen> {
           const LinearProgressIndicator(),
           LoadingWords(first: context.l10n.loadingOlder, compact: true),
         ],
-        // In the white rounded box, as the filters of every list.
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: GreenWhite.surface,
-            border: Border.all(color: GreenWhite.line),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: ChoiceRow(
-              key: const Key('report-periods'),
-              values: ReportPeriod.values,
-              selected: _period,
-              labelOf: (period) => reportPeriodLabel(context, period),
-              onPicked: (period) => period == ReportPeriod.custom
-                  ? _pickCustom(context, now)
-                  : setState(() => _period = period),
-            ),
-          ),
+        SegmentBar<ReportPeriod>(
+          key: const Key('report-periods'),
+          values: ReportPeriod.values,
+          selected: _period,
+          keyOf: (p) => Key('report-period-${p.name}'),
+          labelOf: (p) => switch (p) {
+            ReportPeriod.today => context.l10n.periodToday,
+            ReportPeriod.sevenDays => context.l10n.daysCount(7),
+            ReportPeriod.thirtyDays => context.l10n.daysCount(30),
+            ReportPeriod.thisMonth => context.l10n.periodMonthShort,
+            ReportPeriod.custom => context.l10n.periodDatesShort,
+          },
+          meaningOf: (p) => reportPeriodLabel(context, p),
+          onPicked: (period) => period == ReportPeriod.custom
+              ? _pickCustom(context, now)
+              : setState(() => _period = period),
         ),
-        const SizedBox(height: 8),
-        // The period on its own line, the buttons under it: beside them it
-        // broke into three lines (report 2 #17).
-        Text(_rangeLabel(range), style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Row(
           children: [
-            // The closing summary, as a PDF to print or send on WhatsApp.
             Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('share-report'),
-                icon: const Icon(SolarIconsOutline.share),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(context.l10n.shareReport),
+              child: Text(
+                // The days on their own line, not broken in the middle.
+                _rangeLabel(range).replaceFirst(' · ', '\n'),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(width: 8),
+            // The closing summary, as a PDF to print or send on WhatsApp.
+            TapPill(
+              key: const Key('share-report'),
+              icon: SolarIconsOutline.share,
+              arrow: null,
+              label: context.l10n.reportShareShort,
+              onTap: () => showPrintSheet(
+                context,
+                title: context.l10n.shareReport,
+                fileName: 'report-${_rangeLabel(range)}'.replaceAll(
+                  RegExp(r'[^A-Za-z0-9-]+'),
+                  '-',
                 ),
-                onPressed: () => showPrintSheet(
-                  context,
-                  title: context.l10n.shareReport,
-                  fileName: 'report-${_rangeLabel(range)}'.replaceAll(
-                    RegExp(r'[^A-Za-z0-9-]+'),
-                    '-',
-                  ),
-                  build: (shop, _) => buildShopReportPdf(
-                    shop: shop,
-                    rangeLabel: _rangeLabel(range),
-                    report: report,
-                    split: split,
-                    topSellers: topSellers(allSales, range),
-                    spent: summarizeExpenses(expenses, range),
-                    book: book,
-                    position: position,
-                  ),
+                build: (shop, _) => buildShopReportPdf(
+                  shop: shop,
+                  rangeLabel: _rangeLabel(range),
+                  report: report,
+                  split: split,
+                  topSellers: topSellers(allSales, range),
+                  spent: summarizeExpenses(expenses, range),
+                  book: book,
+                  position: position,
                 ),
               ),
             ),
             const SizedBox(width: 8),
             // The period's bills or repairs as a spreadsheet file.
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('export-csv'),
-                icon: const Icon(SolarIconsOutline.list),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(context.l10n.exportCsv),
-                ),
-                onPressed: () => _export(
-                  context,
-                  range: range,
-                  sales: allSales,
-                  orders: allOrders,
-                  expenses: expenses,
-                  book: book,
-                ),
+            TapPill(
+              key: const Key('export-csv'),
+              icon: SolarIconsOutline.list,
+              arrow: null,
+              label: context.l10n.exportCsv,
+              onTap: () => _export(
+                context,
+                range: range,
+                sales: allSales,
+                orders: allOrders,
+                expenses: expenses,
+                book: book,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
+        ChoiceRow<_Tab>(
+          key: const Key('report-tabs'),
+          values: _Tab.values,
+          selected: _tab,
+          keyOf: (t) => Key('report-tab-${t.name}'),
+          labelOf: (t) => switch (t) {
+            _Tab.summary => context.l10n.reportTabSummary,
+            _Tab.sales => context.l10n.navSales,
+            _Tab.mobiles => context.l10n.tabMobiles,
+            _Tab.repairs => context.l10n.tabRepairs,
+            _Tab.products => context.l10n.navProducts,
+            _Tab.expenses => context.l10n.navExpenses,
+            _Tab.money => context.l10n.money,
+            _Tab.owed => context.l10n.reportTabOwed,
+          },
+          onPicked: (t) => setState(() => _tab = t),
+        ),
+        const SizedBox(height: 12),
 
         if (unreadable.isNotEmpty) ...[
           Card(
@@ -411,66 +442,109 @@ class _ReportsScreenState extends State<ReportsScreen> {
           const SizedBox(height: 16),
         ],
 
-        // Charts first (owner's pick B, 2026-12-22).
-        ReportHeadline(
-          report: report,
-          days: dailyTakings(allSales, range, maxDays: kReportMaxDays),
-        ),
-        const SizedBox(height: 14),
-        if (profit != null) ProfitCard(profit: profit, today: isToday),
-        TakingsChart(
-          days: dailyTakings(allSales, range, maxDays: kReportMaxDays),
-        ),
-        CashBookCard(book: book),
-        HowPaidCard(split: split),
-        ActivityGrid(report: report),
-        ReportCard(
-          icon: SolarIconsOutline.tagPrice,
-          title: context.l10n.reportWhatSold,
-          help: context.l10n.helpWhatSold,
-          child: Builder(
-            builder: (context) {
-              final rows = topSellers(allSales, range);
-              if (rows.isEmpty) return Text(context.l10n.reportNoSales);
-              return RankedBars(
-                rows: [
-                  for (final (i, r) in rows.indexed)
-                    RankedRow(
-                      rank: i + 1,
-                      name: r.description,
-                      detail: context.l10n.reportSoldCount('${r.quantity}'),
-                      amount: r.amount,
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-        MoneyOutCard(
-          book: book,
-          owedToSellers: position.owedToSellers.amount,
-          spent: spent,
-        ),
-        NotSettledCard(
-          position: position,
-          // What finance companies still owe, of any day: counted as money
-          // in only once Received (flow review #3).
-          financeShare: roundMoney(
-            allSales.fold<num>(0, (t, s) => t + s.financeToReceive),
-          ),
-        ),
-        // Then the few numbers that matter, on one screen, each a tap from
-        // where it comes from.
-        ReportSummaryCard(
-          book: book,
-          position: position,
-          spent: spent,
-          profit: profit,
-          phones: phones,
-          today: isToday,
-        ),
+        ...switch (_tab) {
+          _Tab.summary => [
+            ReportHeadline(
+              report: report,
+              days: dailyTakings(allSales, range, maxDays: kReportMaxDays),
+            ),
+            const SizedBox(height: 12),
+            summary,
+            ReportFigureTiles(report: report),
+            const SizedBox(height: 14),
+            // The talking card last (owner, 2026-12-22).
+            ReportTalkCard(
+              key: const Key('report-talk-card'),
+              summary: summary,
+            ),
+          ],
+          _Tab.sales => [
+            if (profit != null) ProfitCard(profit: profit, today: isToday),
+            TakingsChart(
+              days: dailyTakings(allSales, range, maxDays: kReportMaxDays),
+            ),
+            ReportCard(
+              icon: SolarIconsOutline.tagPrice,
+              title: context.l10n.reportWhatSold,
+              help: context.l10n.helpWhatSold,
+              child: Builder(
+                builder: (context) {
+                  final rows = topSellers(allSales, range);
+                  if (rows.isEmpty) return Text(context.l10n.reportNoSales);
+                  return RankedBars(
+                    rows: [
+                      for (final (i, r) in rows.indexed)
+                        RankedRow(
+                          rank: i + 1,
+                          name: r.description,
+                          detail: context.l10n.reportSoldCount('${r.quantity}'),
+                          amount: r.amount,
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+            ActivityGrid(report: report, part: ActivityPart.bills),
+          ],
+          _Tab.mobiles => [
+            MobilesReport(
+              report: report,
+              sold: phonesSoldIn(allStock, range),
+              paidToSellers: book.outOf(CashSource.phonePurchase),
+              lines: showProfit ? phones : null,
+            ),
+            ActivityGrid(report: report, part: ActivityPart.mobiles),
+          ],
+          _Tab.repairs => [
+            RepairsReport(
+              report: report,
+              done: repairsHandedBack(allOrders, range),
+              profit: profit?.repairs,
+            ),
+            ActivityGrid(report: report, part: ActivityPart.repairs),
+          ],
+          _Tab.products => [
+            ProductsReport(
+              sold: productProfitOfSales([
+                for (final s in allSales)
+                  if (s.completed && range.contains(s.completedAt)) s,
+              ], fallbackCost: (line) => costById[line.recordId] ?? 0),
+              showProfit: showProfit,
+              best: topSellers(
+                allSales,
+                range,
+                only: (line) => line.source == LineSource.product,
+              ),
+              paidToSuppliers: book.outOf(CashSource.supplier),
+            ),
+          ],
+          _Tab.expenses => [ExpensesReport(spent: spent)],
+          _Tab.money => [
+            CashBookCard(book: book),
+            HowPaidCard(split: split),
+            MoneyOutCard(
+              book: book,
+              owedToSellers: position.owedToSellers.amount,
+              spent: spent,
+            ),
+          ],
+          _Tab.owed => [
+            NotSettledCard(
+              position: position,
+              // What finance companies still owe, of any day: counted as
+              // money in only once Received (flow review #3).
+              financeShare: roundMoney(
+                allSales.fold<num>(0, (t, s) => t + s.financeToReceive),
+              ),
+              onCustomers: () => showCustomersOwe(context, position),
+              onSellers: () => showSellersOwed(context, position),
+              onSuppliers: () => showSuppliersOwed(context, position),
+            ),
+          ],
+        },
 
-        if (report.isEmpty) ...[
+        if (_tab == _Tab.summary && report.isEmpty) ...[
           const SizedBox(height: 24),
           Center(
             child: Text(

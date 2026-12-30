@@ -140,6 +140,14 @@ Future<void> _pump(
   await t.pumpAndSettle();
 }
 
+Future<void> _tab(WidgetTester t, String name) async {
+  final chip = find.byKey(Key('report-tab-$name'));
+  await t.ensureVisible(chip);
+  await t.pumpAndSettle();
+  await t.tap(chip);
+  await t.pumpAndSettle();
+}
+
 Finder _inCard(String key, String text) => find.descendant(
   of: find.byKey(Key(key)),
   matching: find.textContaining(text),
@@ -164,6 +172,7 @@ void main() {
     );
     await _pump(t, expenses: expenses);
     expect(expenses.asked, 1);
+    await _tab(t, 'money');
     // ₹100 tea + ₹7,700 rent, nothing from 45 days ago.
     expect(_inCard('cashbook-out', '7,800'), findsOneWidget);
   });
@@ -175,6 +184,7 @@ void main() {
       seed: [Expense(id: 'new', amount: 100, kind: 'Tea', spentAt: now)],
     );
     await _pump(t, expenses: expenses);
+    await _tab(t, 'money');
     expect(_inCard('cashbook-out', '100'), findsOneWidget);
   });
 
@@ -213,6 +223,7 @@ void main() {
         expenses: InMemoryExpenseStore(seed: const []),
         sales: sales,
       );
+      await _tab(t, 'money');
       expect(_inCard('cashbook-in', '4,000'), findsOneWidget);
     },
   );
@@ -251,6 +262,7 @@ void main() {
         ],
       ),
     );
+    await _tab(t, 'owed');
     expect(_inCard('settle-wallet', '700'), findsOneWidget);
   });
 
@@ -275,6 +287,7 @@ void main() {
       expenses: InMemoryExpenseStore(seed: const []),
       suppliers: suppliers,
     );
+    await _tab(t, 'money');
     expect(_inCard('cashbook-out', '2,500'), findsOneWidget);
   });
 }

@@ -3855,5 +3855,15 @@
   "moreForMoney": "पैसा और पार्ट",
   "moreForPrint": "प्रिंट",
   "moreTilePart": "पार्ट लगाएँ",
-  "moreTileSticker": "स्टिकर"
+  "moreTileSticker": "स्टिकर",
+  "periodMonthShort": "महीना",
+  "periodDatesShort": "तारीखें",
+  "reportShareShort": "भेजें",
+  "reportTabSummary": "सारांश",
+  "reportTabOwed": "बकाया",
+  "reportOwedToYou": "आपको मिलने हैं",
+  "reportYouOwe": "आपको देने हैं",
+  "reportOpenExpenses": "खर्च खोलें",
+  "reportPhonesSoldTitle": "बिके पुराने फ़ोन",
+  "reportCostLabel": "लागत"
 }

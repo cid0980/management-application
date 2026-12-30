@@ -1099,3 +1099,11 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
   every option is one tap in a grid, not a long list. Repairs has three
   groups: This job, Money and parts, Print. A step that closes or undoes
   something is a red button at the foot. Picking a status stays a list.
+- **Reports in tabs** (look A, owner, 30 December): Today, 7 days, 30 days,
+  Month and Dates in one bar; Share and Export beside the dates; then
+  Summary (takings, money in, out, profit, customers owe), Sales (profit,
+  day by day, what sold best), Mobiles (each phone sold, its cost and
+  profit), Repairs (charged, cost, profit, biggest jobs), Products, Expenses
+  (by kind, opens Expenses), Money (left over, chart, how it was paid, day by
+  day and every entry as their own sheets) and Owed (a tap on a line opens
+  how it is worked out and the list).

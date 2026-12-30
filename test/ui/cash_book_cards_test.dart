@@ -92,10 +92,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-      find.text('₹1,000 in − ₹2,250 out = − ₹1,250 · 4 entries'),
-      findsOneWidget,
-    );
     expect(find.byKey(const Key('cashbook-chart')), findsOneWidget);
     expect(find.byKey(const Key('cashbook-method-Cash')), findsOneWidget);
     expect(find.byKey(const Key('cashbook-method-UPI')), findsOneWidget);
@@ -144,7 +140,7 @@ void main() {
     expect(find.byKey(const Key('cashbook-none')), findsOneWidget);
   });
 
-  testWidgets('a long month shows seven days and can show them all', (t) async {
+  testWidgets('the days open on their own, every one of them', (t) async {
     final book = buildCashBook(
       range: _range,
       sales: const [],
@@ -156,10 +152,10 @@ void main() {
       ],
     );
     await _pump(t, CashBookCard(book: book));
-    expect(find.byKey(const Key('cashbook-day-12-11')), findsOneWidget);
-    expect(find.byKey(const Key('cashbook-day-1-11')), findsNothing);
-    await t.tap(find.byKey(const Key('cashbook-days-more')));
+    expect(find.byKey(const Key('cashbook-day-12-11')), findsNothing);
+    await t.tap(find.byKey(const Key('cashbook-days-open')));
     await t.pumpAndSettle();
+    expect(find.byKey(const Key('cashbook-day-12-11')), findsOneWidget);
     expect(find.byKey(const Key('cashbook-day-1-11')), findsOneWidget);
   });
 

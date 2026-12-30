@@ -23303,6 +23303,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sticker'**
   String get moreTileSticker;
+
+  /// No description provided for @periodMonthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get periodMonthShort;
+
+  /// No description provided for @periodDatesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get periodDatesShort;
+
+  /// No description provided for @reportShareShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get reportShareShort;
+
+  /// No description provided for @reportTabSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get reportTabSummary;
+
+  /// No description provided for @reportTabOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed'**
+  String get reportTabOwed;
+
+  /// No description provided for @reportOwedToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to you'**
+  String get reportOwedToYou;
+
+  /// No description provided for @reportYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get reportYouOwe;
+
+  /// No description provided for @reportOpenExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Expenses'**
+  String get reportOpenExpenses;
+
+  /// No description provided for @reportPhonesSoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Second-hand phones sold'**
+  String get reportPhonesSoldTitle;
+
+  /// No description provided for @reportCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What they cost'**
+  String get reportCostLabel;
 }
 
 class _AppLocalizationsDelegate

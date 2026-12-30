@@ -15050,5 +15050,15 @@
   "moreForMoney": "Money and parts",
   "moreForPrint": "Print",
   "moreTilePart": "Use a part",
-  "moreTileSticker": "Sticker"
+  "moreTileSticker": "Sticker",
+  "periodMonthShort": "Month",
+  "periodDatesShort": "Dates",
+  "reportShareShort": "Share",
+  "reportTabSummary": "Summary",
+  "reportTabOwed": "Owed",
+  "reportOwedToYou": "Owed to you",
+  "reportYouOwe": "You owe",
+  "reportOpenExpenses": "Open Expenses",
+  "reportPhonesSoldTitle": "Second-hand phones sold",
+  "reportCostLabel": "What they cost"
 }

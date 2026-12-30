@@ -11,6 +11,7 @@ library;
 import '../common/dates.dart';
 import '../common/money.dart';
 import '../sales/sale.dart';
+import '../sales/sale_item.dart';
 import '../service/service_order.dart';
 import 'cash_book.dart';
 
@@ -72,10 +73,12 @@ class ItemSales {
 /// called, ignoring case and spacing, so "Tempered glass" typed twice two
 /// ways is one row. Each line counts what it was paid, after its share of a
 /// discount on the whole bill, so the rows add up to the bills' totals.
+/// [only] keeps one kind of line (the products).
 List<ItemSales> topSellers(
   Iterable<Sale> sales,
   DateRange range, {
   int limit = 10,
+  bool Function(SaleItem line)? only,
 }) {
   final rows = <String, (String, num, int)>{};
   for (final sale in sales) {
@@ -83,6 +86,7 @@ List<ItemSales> topSellers(
     for (final item in sale.items) {
       // A repair is not a thing sold: it counts with repairs.
       if (item.isRepair) continue;
+      if (only != null && !only(item)) continue;
       final name = item.description.trim();
       if (name.isEmpty) continue;
       final key = name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
