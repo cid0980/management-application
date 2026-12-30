@@ -1308,11 +1308,14 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         runSpacing: 6,
         children: [
           for (final i in parts)
-            _Chip(
-              key: Key('stk-under-${i.id}'),
-              label: _name(l10n, i),
-              on: i.id == _selId,
-              onTap: () => setState(() => _selId = i.id),
+            // As wide as its word, so they sit side by side.
+            IntrinsicWidth(
+              child: _Chip(
+                key: Key('stk-under-${i.id}'),
+                label: _name(l10n, i),
+                on: i.id == _selId,
+                onTap: () => setState(() => _selId = i.id),
+              ),
             ),
         ],
       ),

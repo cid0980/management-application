@@ -317,6 +317,11 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(state.pickedForTest, price.id);
+      // The names sit side by side.
+      expect(
+        tester.getRect(find.byKey(Key('stk-under-${code.id}'))).top,
+        tester.getRect(find.byKey(Key('stk-under-${price.id}'))).top,
+      );
       await _tap(tester, Key('stk-under-${code.id}'));
       expect(state.pickedForTest, code.id);
       await _tap(tester, Key('stk-under-${price.id}'));
