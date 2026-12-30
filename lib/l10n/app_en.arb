@@ -15038,5 +15038,6 @@
   "goToHome": "Go to Home",
   "partUndoFailed": "Could not undo. Take it off from More > Take a part off.",
   "repairOnKeptBill": "On a kept bill, not finished",
-  "searchTitle": "Search"
+  "searchTitle": "Search",
+  "pickHowBack": "Pick how the money went back"
 }

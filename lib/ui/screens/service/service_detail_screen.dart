@@ -1485,12 +1485,13 @@ class _ReturnDialogState extends State<_ReturnDialog> {
   bool get _twoWays => widget.parts.length > 1;
 
   /// How the advance was paid, else the shop's usual way to pay (owner,
-  /// 2026-12-29), else Cash as before.
-  late String _method = _twoWays
+  /// 2026-12-29), else nothing: tapped (owner, 2026-12-30).
+  late String? _method = _twoWays
       ? kSameWay
       : const ['Cash', 'UPI', 'Card'].contains(widget.advanceMethod)
       ? widget.advanceMethod
-      : usualPayHere(context)?.method ?? 'Cash';
+      : usualPayHere(context)?.method;
+  String? _methodError;
   String? _error;
 
   @override
@@ -1576,8 +1577,12 @@ class _ReturnDialogState extends State<_ReturnDialog> {
               picked: _method,
 
               keyOf: (m) => Key('return-refund-$m'),
-              onPicked: (m) => setState(() => _method = m),
+              onPicked: (m) => setState(() {
+                _method = m;
+                _methodError = null;
+              }),
             ),
+            PickError(_methodError),
             if (_method == kSameWay) ...[
               const SizedBox(height: 8),
               Text(
@@ -1619,8 +1624,12 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             setState(() => _refundError = context.l10n.pickAdvanceBackOrKept);
             return;
           }
+          if (_refund == true && _method == null) {
+            setState(() => _methodError = context.l10n.pickHowBack);
+            return;
+          }
           Navigator.of(context)
-              .pop((_controller.text.trim(), _refund ?? false, _method));
+              .pop((_controller.text.trim(), _refund ?? false, _method ?? ''));
         },
         child: Text(context.l10n.returnIt),
       ),

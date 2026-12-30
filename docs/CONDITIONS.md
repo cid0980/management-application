@@ -275,6 +275,8 @@ condition changes an old one, change the old one too.
   asked. "Pick each time" keeps nothing picked. The amounts still start
   empty, a record being edited keeps its own way, and Split and Finance are
   never picked for them.
+  Since 30 December no page falls back to Cash when none is set: Expenses,
+  stock received and money going back start empty too (owner).
 
 - Repairs are paid on the bill (owner, 24 December). The hand-over page keeps
   the tick list: every check is ticked before the bill opens. The price,

@@ -342,6 +342,44 @@ void main() {
     });
   });
 
+  testWidgets('a cancelled bill with no known way of paying: how the money '
+      'went back is tapped (owner, 30 December)', (tester) async {
+    Future<void> tapIt(String key) async {
+      final it = find.byKey(Key(key));
+      await tester.ensureVisible(it);
+      await tester.pumpAndSettle();
+      await tester.tap(it);
+      await tester.pumpAndSettle();
+    }
+
+    final h = await pumpSales(
+      tester,
+      const SaleDetailScreen(id: 's-1'),
+      seed: [
+        Sale(
+          id: 's-1',
+          customerName: 'Ramesh K',
+          customerPhone: '9876543210',
+          items: const [SaleItem(description: 'Cable', unitPrice: 500)],
+          amountPaid: 500,
+          paymentMethod: 'Cheque',
+          status: SaleStatus.completed,
+          completedAt: DateTime(2026, 3, 1),
+        ),
+      ],
+      isAdmin: true,
+    );
+    await tapMoreRow(tester, 'bill-more', 'more-cancel-bill');
+    await tester.enterText(find.byKey(const Key('cancel-reason')), 'wrong');
+    await tapIt('cancel-refund-all');
+    await tapIt('cancel-confirm');
+    expect(find.text('Pick how the money went back'), findsOneWidget);
+    expect(h.sales.byId('s-1')!.cancelled, isFalse);
+    await tapIt('refund-UPI');
+    await tapIt('cancel-confirm');
+    expect(h.sales.byId('s-1')!.refund!.method, 'UPI');
+  });
+
   testWidgets('a bill in the list says Paid, or what is still owed; a financed '
       'one, a draft and a cancelled one keep their own words', (tester) async {
     Sale other(String id, SaleStatus status) => Sale(

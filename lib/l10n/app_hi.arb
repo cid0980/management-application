@@ -3844,5 +3844,6 @@
   "goToHome": "होम पर जाएँ",
   "partUndoFailed": "वापस नहीं हो सका। और > पुर्ज़ा हटाएँ से हटाएँ।",
   "repairOnKeptBill": "रखे हुए बिल पर है, अभी पूरा नहीं",
-  "searchTitle": "खोज"
+  "searchTitle": "खोज",
+  "pickHowBack": "पैसा कैसे वापस दिया गया, यह चुनें"
 }

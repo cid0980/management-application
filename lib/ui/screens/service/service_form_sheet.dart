@@ -654,8 +654,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   bool _outsideCostUnknown = false;
 
   /// How the money went back when an edit brings the advance down: asked
-  /// on the form, the advance's own way to start with.
-  String _refundMethod = 'Cash';
+  /// on the form, the advance's own way to start with, else the shop's
+  /// usual one, else nothing until tapped (owner, 2026-12-30).
+  String? _refundMethod;
 
   /// What an edit gives back: the advance as it was less what it is now.
   num get _advanceBack {
@@ -800,7 +801,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           cardChargePct: _cardKind == null
               ? 0
               : shopSettingsOf(context)?.cardPct(_cardKind!) ?? 0,
-          refundMethod: _advanceBack > 0 ? _refundMethod : '',
+          refundMethod: _advanceBack > 0 ? _refundMethod ?? '' : '',
           note: _c['payNote']!.text.trim(),
         );
 
@@ -1537,6 +1538,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         errors.putIfAbsent('advanceMethod', () => _kAdvanceCard);
       }
     }
+    if (_advanceBack > 0 && _refundMethod == null) {
+      errors.putIfAbsent('advanceMethod', () => _kAdvanceBackHow);
+    }
     final costsShown = canSeeMargins(context, listen: false) || fresh;
     if (costsShown &&
         _outsideBy.trim().isNotEmpty &&
@@ -1553,6 +1557,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   static const _kImeiOrTick = "Type the IMEI, or tick that it can't be read";
   static const _kPhotoNeeded = 'Add at least one photo of the phone';
   static const _kAdvanceHow = 'Pick how the advance was paid';
+  static const _kAdvanceBackHow = 'Pick how the money went back';
   static const _kAdvanceCard = 'Pick which card the advance was paid by';
   static const _kOutsideCostOrTick =
       'Type what the outside person charges, or tick Not known yet';
@@ -2502,6 +2507,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 },
               ),
             ),
+            if (errors['advanceMethod'] case final e? when _advanceNow <= 0)
+              KeyedSubtree(
+                key: const Key('service-advanceMethod'),
+                child: _ErrorText(e),
+              ),
           ],
           // What is left once the advance is off: the same figure the bill
           // and the hand-over use.

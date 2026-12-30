@@ -1,3 +1,4 @@
+import '../../widgets/card_charge_picker.dart' show howPaidError;
 import '../../widgets/margins.dart';
 import '../../../domain/shops/permissions.dart';
 
@@ -104,7 +105,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
   Map<String, Object?> draftValues() => {
     'amount': _amount.text,
     'kind': _kind,
-    'method': _method,
+    'method': _pay.method,
     'note': _note.text,
     'day': _day.toIso8601String(),
   };
@@ -115,14 +116,14 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     _kind = v['kind'] is String && (v['kind'] as String).isNotEmpty
         ? v['kind'] as String
         : null;
-    _method = '${v['method'] ?? _method}';
+    if (v['method'] case final String m when m.isNotEmpty) _method = m;
     _note.text = '${v['note'] ?? ''}';
     _day = DateTime.tryParse('${v['day'] ?? ''}') ?? _day;
   }
 
   @override
   String formState() =>
-      '${_amount.text}|$_kind|$_method|${_note.text}|${_day.year}-${_day.month}-${_day.day}';
+      '${_amount.text}|$_kind|${_pay.method}|${_note.text}|${_day.year}-${_day.month}-${_day.day}';
 
   late final _amount = TextEditingController(
     text: widget.editing == null ? '' : '${widget.editing!.amount}',
@@ -132,18 +133,20 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
 
   /// How it was paid, through the one pay row (flow review 40). An edit
   /// starts on the expense's own way; a new one on the shop's usual way to
-  /// pay (owner, 2026-12-29), else on Cash as it always did. No Split: an
-  /// expense keeps one way it was paid.
+  /// pay (owner, 2026-12-29), else on nothing: it is tapped, never taken
+  /// for Cash (owner, 2026-12-30). No Split: an expense keeps one way it
+  /// was paid.
   late final _pay = PayChoice(
     initial:
         widget.editing?.method ??
-        usualPayHere(context, ways: kExpenseMethods)?.method ??
-        'Cash',
+        usualPayHere(context, ways: kExpenseMethods)?.method,
   );
-  String get _method => _pay.method ?? 'Cash';
   set _method(String way) => _pay.method = way;
   late DateTime _day = widget.editing?.spentAt ?? DateTime.now();
   ExpenseBlock? _block;
+
+  /// Save was pressed with no way of paying picked.
+  String? _payError;
   bool _saving = false;
 
   @override
@@ -183,6 +186,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     _amount.text = '${e.amount}';
     _kind = e.kind;
     _method = e.method;
+    _payError = null;
     _note.text = e.note;
     _block = null;
   });
@@ -202,11 +206,23 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     final messenger = ScaffoldMessenger.of(context);
     final saved = context.l10n.expenseSaved;
     final now = DateTime.now();
+    // How it was paid is tapped, unless the shop has a usual way. What is
+    // missing above it is said first, by the store's own rules.
+    final way = _pay.method;
+    final amount = asAmount(_amount.text);
+    if (way == null && amount > 0 && (_kind ?? '').isNotEmpty) {
+      setState(() {
+        _block = null;
+        _payError = howPaidError(context, method: way);
+      });
+      await jumpToFirstError(context, const [Key('expense-pay')]);
+      return;
+    }
     final expense = Expense(
       id: widget.editing?.id ?? repo.newId(),
-      amount: asAmount(_amount.text),
+      amount: amount,
       kind: _kind ?? '',
-      method: _method,
+      method: way ?? '',
       note: _note.text,
       // The day picked, at the time it was written down (or the original
       // time when only the day is being corrected).
@@ -396,11 +412,12 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
               ),
             ),
           const SizedBox(height: 20),
-          Text(l10n.expensePaidHow, style: theme.textTheme.titleSmall),
+          FieldLabel(l10n.expensePaidHow, required: true),
           const SizedBox(height: 8),
           IgnorePointer(
             ignoring: locked,
             child: PayRow(
+              key: const Key('expense-pay'),
               // The expense has its own note, just below.
               note: false,
               name: 'expense',
@@ -410,7 +427,8 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
               cardCharge: false,
               labelOf: (m) => expenseMethodLabel(l10n, m),
               keyOf: (m) => Key('expense-method-$m'),
-              onChanged: () => setState(() {}),
+              error: _payError,
+              onChanged: () => setState(() => _payError = null),
             ),
           ),
           const SizedBox(height: 20),

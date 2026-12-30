@@ -23226,6 +23226,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get searchTitle;
+
+  /// No description provided for @pickHowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick how the money went back'**
+  String get pickHowBack;
 }
 
 class _AppLocalizationsDelegate

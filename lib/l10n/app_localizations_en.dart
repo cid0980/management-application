@@ -13906,4 +13906,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchTitle => 'Search';
+
+  @override
+  String get pickHowBack => 'Pick how the money went back';
 }

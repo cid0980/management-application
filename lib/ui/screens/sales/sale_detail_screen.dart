@@ -599,11 +599,12 @@ class _CancelDialogState extends State<_CancelDialog> {
   final _amount = TextEditingController();
 
   /// How the bill was paid, else the shop's usual way to pay (owner,
-  /// 2026-12-29), else Cash as before.
-  late String _method =
+  /// 2026-12-29), else nothing: tapped (owner, 2026-12-30).
+  late String? _method =
       const ['Cash', 'UPI', 'Card', 'Split'].contains(widget.paidBy)
       ? widget.paidBy
-      : usualPayHere(context)?.method ?? 'Cash';
+      : usualPayHere(context)?.method;
+  String? _methodError;
   String? _error;
   String? _amountError;
 
@@ -749,8 +750,12 @@ class _CancelDialogState extends State<_CancelDialog> {
               _ => m,
             },
             keyOf: (m) => Key('refund-$m'),
-            onPicked: (m) => setState(() => _method = m),
+            onPicked: (m) => setState(() {
+              _method = m;
+              _methodError = null;
+            }),
           ),
+          PickError(_methodError),
         ],
       ],
     ),
@@ -785,10 +790,16 @@ class _CancelDialogState extends State<_CancelDialog> {
               );
               return;
             }
+            // Nothing given back needs no way.
+            if (_method == null && _back > 0) {
+              setState(() => _methodError = context.l10n.pickHowBack);
+              return;
+            }
           }
           Navigator.of(context).pop((
             _controller.text.trim(),
-            _method,
+            // None picked only when nothing is given back.
+            _method ?? 'Cash',
             widget.toRefund > 0 ? _back : null,
             _oldPhone ?? kExchangeKept,
           ));

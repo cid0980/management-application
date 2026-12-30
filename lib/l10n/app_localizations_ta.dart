@@ -13869,4 +13869,8 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get searchTitle => 'தேடல்';
+
+  @override
+  String get pickHowBack =>
+      'பணம் எப்படித் திருப்பித் தரப்பட்டது என்பதைத் தேர்ந்தெடுக்கவும்';
 }

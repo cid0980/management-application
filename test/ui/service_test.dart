@@ -2311,6 +2311,34 @@ void main() {
       expect(repairCardCharges(back), isEmpty);
     });
 
+    testWidgets('an advance with no known way: how it went back is tapped, '
+        'never taken for Cash (owner, 30 December)', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a').copyWith(advancePaid: 500, advanceMethod: 'Cheque')],
+      );
+      await tester.pumpAndSettle();
+      await moreRow(tester, 'more-return');
+      await tester.tap(find.byKey(const Key('advance-refund')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('return-reason')),
+        'No parts',
+      );
+      await tester.tap(find.byKey(const Key('return-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Pick how the money went back'), findsOneWidget);
+      expect(store.byId('a')!.status, isNot('Returned'));
+      await tester.tap(find.byKey(const Key('return-refund-UPI')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('return-confirm')));
+      await tester.pumpAndSettle();
+      final back = store.byId('a')!;
+      expect(back.status, 'Returned');
+      expect(back.payments.last.method, 'UPI');
+    });
+
     testWidgets('an advance paid two ways goes back the same two ways '
         '(R-104)', (tester) async {
       final store = await pumpService(

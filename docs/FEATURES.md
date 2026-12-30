@@ -859,6 +859,9 @@ Only in Buy phone for now, to try it there first.
 - **Not on it:** spending from a wallet (nothing back, cash back or UPI back:
   whether money goes back is the question, so nothing is picked) and Pay all
   on Outside labour (a list where the tap is the choice).
+- **With "Pick each time", nothing starts on Cash** (owner, 30 December):
+  Expenses, stock received with a cost, and how money goes back start empty
+  and the save asks, as every other pay box did.
 - **The last way this phone used** is no longer kept (flow review 41): it was
   not read since 24 December.
 

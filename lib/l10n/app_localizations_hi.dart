@@ -13645,4 +13645,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchTitle => 'खोज';
+
+  @override
+  String get pickHowBack => 'पैसा कैसे वापस दिया गया, यह चुनें';
 }
