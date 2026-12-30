@@ -18,9 +18,11 @@ import '../../data/reminders/phone_reminders.dart';
 import '../../data/reminders/reminder_prefs.dart';
 import '../../data/service_repository.dart';
 import '../../domain/attendance/punch.dart';
+import '../../domain/reminders/alarm_page.dart';
 import '../../domain/reminders/morning_summary.dart';
 import '../../domain/reminders/repair_alarms.dart';
 import '../../domain/reminders/team_news.dart';
+import '../../domain/service/order_state.dart';
 import '../../domain/service/service_order.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
@@ -105,10 +107,15 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     if (!_started) {
       _started = true;
       final router = GoRouter.of(context);
+      // An alarm stands on top of the page that is open, so a half-filled
+      // form is still there after it.
+      void open(String route) => route.startsWith('$kAlarmPath/')
+          ? unawaited(router.push(route))
+          : router.go(route);
       unawaited(() async {
         try {
-          await phone.init(router.go);
-          _startPush(phone, router.go, auth.shopId ?? '', auth.user!.uid);
+          await phone.init(open);
+          _startPush(phone, open, auth.shopId ?? '', auth.user!.uid);
           // Asked when the app opens, not when a repair is started: some
           // phones (Oppo/ColorOS) never show the exact-alarm page when an
           // app opens it in the middle of a job. Notifications are asked
@@ -214,30 +221,35 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
         quiet: quiet,
       );
     }
+    final late = prefs.alarms && myUid.isNotEmpty
+        ? lateJobsFor(service.orders, myUid: myUid, isAdmin: isAdmin, now: now)
+        : const <ServiceOrder>[];
     final planned = <PlannedReminder>[
       // Jobs already late ring again: at the reminder time and at 3 PM
       // each day until they are ready (before, nothing rang once a job was
-      // late, or if the phone was off at the promised minute).
-      if (prefs.alarms && myUid.isNotEmpty)
-        for (final o in lateJobsFor(
-          service.orders,
-          myUid: myUid,
-          isAdmin: isAdmin,
-          now: now,
-        ).take(15))
-          for (final (i, t) in lateRingTimes(
-            now,
-            prefs.hour,
-            prefs.minute,
-          ).indexed)
-            PlannedReminder(
-              id: 900000 + (o.id.hashCode.abs() % 40000) * 2 + i,
-              at: t,
-              kind: ReminderKind.alarm,
-              title: l10n.alarmLateTitle(_device(o)),
-              body: _jobLine(o),
-              route: '/service/${o.id}',
+      // late, or if the phone was off at the promised minute). All of them
+      // as one alarm (owner, 30 Dec 2026): five late jobs rang five times.
+      if (late.isNotEmpty)
+        for (final (i, t) in lateRingTimes(
+          now,
+          prefs.hour,
+          prefs.minute,
+        ).indexed)
+          PlannedReminder(
+            id: lateAlarmId(i),
+            at: t,
+            kind: ReminderKind.alarm,
+            title: late.length == 1
+                ? l10n.alarmLateTitle(_device(late.first))
+                : l10n.alarmLateCount('${late.length}'),
+            body: late.length == 1
+                ? _jobLine(late.first)
+                : late.take(4).map(_device).join(', '),
+            route: alarmRoute(
+              late.length == 1 ? late.first.id : kAlarmLate,
+              lateAlarmId(i),
             ),
+          ),
       for (final a in alarms)
         PlannedReminder(
           id: a.id,
@@ -247,7 +259,7 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
               ? l10n.alarmHourTitle(_device(a.order))
               : l10n.alarmDueTitle(_device(a.order)),
           body: _jobLine(a.order),
-          route: '/service/${a.order.id}',
+          route: alarmRoute(a.order.id, a.id),
         ),
       if (prefs.on && !summary.isEmpty)
         PlannedReminder(
@@ -284,7 +296,18 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
             route: '/enquiries/${e.id}',
           ),
     ];
-    await phone.replaceAll(planned);
+    await phone.replaceAll(
+      planned,
+      keep: {
+        if (late.isNotEmpty) snoozeId(kAlarmLate),
+        if (prefs.alarms)
+          for (final o in service.orders)
+            if (!isClosed(o.status) &&
+                !isReady(o.status) &&
+                isMyJob(o, myUid: myUid, isAdmin: isAdmin))
+              snoozeId(o.id),
+      },
+    );
   }
 
   /// A job given to this person by somebody else, told once, at once.

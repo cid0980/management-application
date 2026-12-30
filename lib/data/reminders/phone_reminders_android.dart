@@ -7,6 +7,9 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../domain/reminders/alarm_page.dart';
+import 'alarm_link.dart';
+
 /// How a reminder comes: each its own Android channel, so a person can
 /// silence one kind in the phone's settings and keep the others.
 enum ReminderKind {
@@ -181,7 +184,7 @@ class PhoneReminders {
             : AndroidScheduleMode.inexactAllowWhileIdle,
         title: title,
         body: body,
-        payload: '/admin/settings',
+        payload: alarmRoute(kAlarmTest, 2),
       );
       return true;
     } catch (_) {
@@ -227,10 +230,52 @@ class PhoneReminders {
         vibrationPattern: Int64List.fromList([0, 800, 400, 800, 400, 800]),
         // FLAG_INSISTENT: keeps sounding until opened or swiped away.
         additionalFlags: Int32List.fromList([4]),
+        // Over the lock screen, as its own page (look N2, 30 Dec 2026).
+        fullScreenIntent: true,
         ticker: 'Repair alarm',
       ),
     ),
   };
+
+  /// Stops the alarm that is ringing.
+  Future<void> stop(int id) async {
+    if (!_ready) return;
+    try {
+      await _plugin.cancel(id: id);
+    } catch (_) {}
+  }
+
+  /// One alarm set again, beside the plan. False: it could not be set.
+  Future<bool> ringAgain(PlannedReminder r) async {
+    if (!_ready) return false;
+    try {
+      await _plugin.zonedSchedule(
+        id: r.id,
+        scheduledDate: tz.TZDateTime.from(r.at, tz.local),
+        notificationDetails: _details(r.kind),
+        androidScheduleMode: await exactAllowed()
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        title: r.title,
+        body: r.body,
+        payload: r.route,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Whether an alarm may open over the lock screen.
+  Future<bool> fullScreenAllowed() async =>
+      !_supported || await const AlarmLink().fullScreenAllowed();
+
+  /// Android 14 and later: the phone's own page to allow it.
+  Future<void> askFullScreen() async {
+    try {
+      await _android?.requestFullScreenIntentPermission();
+    } catch (_) {}
+  }
 
   /// Shown at once (a job just given to this person).
   Future<void> showNow(PlannedReminder r) async {
@@ -246,12 +291,16 @@ class PhoneReminders {
 
   /// What is scheduled becomes exactly [reminders]: the old ones go —
   /// including any set before the app last closed.
-  Future<void> replaceAll(List<PlannedReminder> reminders) async {
+  /// [keep]: "again in 10 minutes" alarms whose job is still open.
+  Future<void> replaceAll(
+    List<PlannedReminder> reminders, {
+    Set<int> keep = const {},
+  }) async {
     if (!_ready) return;
     try {
       for (final p in await _plugin.pendingNotificationRequests()) {
         // 2 is the test alarm from Settings: not part of the plan.
-        if (p.id == 2) continue;
+        if (p.id == 2 || keep.contains(p.id)) continue;
         await _plugin.cancel(id: p.id);
       }
     } catch (_) {

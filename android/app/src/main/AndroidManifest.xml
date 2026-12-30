@@ -24,6 +24,9 @@
          without it they come a few minutes late. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- A repair alarm opens over the lock screen. Before a Google Play
+         release: Play asks what this is for (docs/PLAY_STORE.md). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <!-- Barcode / IMEI scanning and photos of handsets. Not required, so the
          app still installs on a device without a camera. -->
     <uses-feature android:name="android.hardware.camera" android:required="false"/>

@@ -416,3 +416,5 @@ condition changes an old one, change the old one too.
   one shared widget: `lib/ui/widgets/search_box.dart`.
 - **Voice announcements** are for one phone, spoken by the phone itself (look
   B). No computer or 6-digit code part.
+- **Repair alarms open full screen** (look N2), over the lock screen, and late
+  jobs ring as one alarm, not one each.

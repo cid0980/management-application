@@ -565,6 +565,13 @@ and dates.
 - **Photos** open only when tapped, to save mobile data.
 - **Due Payments:** swipe a person right to call, left to send one WhatsApp
   reminder for everything they owe.
+- **Full-screen repair alarm** (30 Dec): an hour before a repair is promised,
+  at the time, and while it is late, the phone of the technician it is given to
+  (or the owner's, when given to nobody with an account) rings and shows the
+  job over the lock screen, with the app closed too. It is ready, 10 minutes,
+  Call, Stop the sound. All late jobs ring as one alarm. On a phone in use it
+  comes as a banner. Settings › Reminders says if the phone lets it open full
+  screen, and has a test alarm.
 - **Voice announcements** (30 Dec), Settings › Reminders: this phone says new
   jobs (given to you, or for the owner taken in by somebody else) and jobs due
   in 10, 15, 30 or 60 minutes aloud, in Tamil, English or Hindi, slow, normal

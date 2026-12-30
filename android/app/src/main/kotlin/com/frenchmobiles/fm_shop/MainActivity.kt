@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothAdapter
 import android.provider.Settings
 import android.content.Intent
 import android.bluetooth.BluetoothSocket
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -55,6 +56,16 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        AlarmScreenLink.opened(this, intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        AlarmScreenLink.opened(this, intent)
+        super.onNewIntent(intent)
+    }
+
     @SuppressLint("MissingPermission")
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -62,6 +73,8 @@ class MainActivity : FlutterActivity() {
         AppUpdateLink(this, flutterEngine.dartExecutor.binaryMessenger)
         // Attendance: the Wi-Fi this phone is on.
         ShopWifiLink(this, flutterEngine.dartExecutor.binaryMessenger)
+        // The full-screen repair alarm.
+        AlarmScreenLink(this, flutterEngine.dartExecutor.binaryMessenger)
         // New jobs and jobs soon due, said aloud.
         voice?.close()
         voice = VoiceLink(this, flutterEngine.dartExecutor.binaryMessenger)

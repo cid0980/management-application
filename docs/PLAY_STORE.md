@@ -133,3 +133,10 @@ the manifest still asks for `REQUEST_INSTALL_PACKAGES`. Play allows that
 permission only for apps whose main job is installing apps: **take it out of
 the manifest for the Play build before the first upload.**
 
+
+## Full-screen alarms
+
+The manifest asks for `USE_FULL_SCREEN_INTENT`, for the repair alarm over the
+lock screen. Play asks what it is for when the app is submitted, and gives it by
+default only to alarm and calling apps. Without it the alarm still rings, as a
+banner; Settings › Reminders shows the button to allow it.

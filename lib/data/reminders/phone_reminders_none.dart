@@ -23,7 +23,14 @@ class PlannedReminder {
 class PhoneReminders {
   Future<void> init(void Function(String route) onTap) async {}
   Future<bool> askPermission() async => false;
-  Future<void> replaceAll(List<PlannedReminder> reminders) async {}
+  Future<void> replaceAll(
+    List<PlannedReminder> reminders, {
+    Set<int> keep = const {},
+  }) async {}
+  Future<void> stop(int id) async {}
+  Future<bool> ringAgain(PlannedReminder r) async => false;
+  Future<bool> fullScreenAllowed() async => true;
+  Future<void> askFullScreen() async {}
   Future<void> showNow(PlannedReminder r) async {}
   Future<bool> enabled() async => false;
   Future<bool> exactAllowed() async => false;

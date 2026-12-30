@@ -14188,4 +14188,80 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get voiceHelp =>
       'இந்த போனில் மட்டும், ஆப் திறந்திருக்கும்போது மட்டும். போனின் ஒலியைக் கூட்டுங்கள். புதிய வேலைகள் என்பது வேறொருவர் எடுத்த அல்லது உங்களுக்குக் கொடுத்த பழுதுகள். டெலிவரி நினைவூட்டல்கள் உங்கள் வேலைகளுக்கு; உரிமையாளருக்கு, யாருக்கும் கொடுக்காத வேலைகளுக்கும். இது போனின் சொந்தக் குரலைப் பயன்படுத்துகிறது; தமிழ் அல்லது இந்திக்கு அந்தக் குரல் போனில் வேண்டும்.';
+
+  @override
+  String get alarmTitle => 'பழுது அலாரம்';
+
+  @override
+  String get alarmMinutesLeft => 'நிமிடங்கள் உள்ளன';
+
+  @override
+  String get alarmHoursLeft => 'மணி நேரம் உள்ளது';
+
+  @override
+  String get alarmNow => 'இப்போது';
+
+  @override
+  String get alarmNowDue => 'தர வேண்டிய நேரம்';
+
+  @override
+  String get alarmMinutesLate => 'நிமிடங்கள் தாமதம்';
+
+  @override
+  String get alarmHoursLate => 'மணி நேரம் தாமதம்';
+
+  @override
+  String get alarmDaysLate => 'நாட்கள் தாமதம்';
+
+  @override
+  String get alarmJobsLate => 'வேலைகள் தாமதம்';
+
+  @override
+  String alarmLateCount(String n) {
+    return '$n வேலைகள் தாமதம்';
+  }
+
+  @override
+  String alarmJobDue(String number, String when) {
+    return '$number · $when';
+  }
+
+  @override
+  String alarmDueAt(String device, String time) {
+    return '$device: $time மணிக்கு தர வேண்டும்';
+  }
+
+  @override
+  String get alarmItIsReady => 'தயாராகிவிட்டது';
+
+  @override
+  String get alarmTenMinutes => '10 நிமிடம்';
+
+  @override
+  String get alarmCallCustomer => 'அழை';
+
+  @override
+  String get alarmStop => 'ஒலியை நிறுத்து';
+
+  @override
+  String get alarmSeeThem => 'அவற்றைப் பார்';
+
+  @override
+  String get alarmAgainSet => '10 நிமிடத்தில் மீண்டும் ஒலிக்கும்';
+
+  @override
+  String get alarmAgainFail =>
+      'போனால் அமைக்க முடியவில்லை. மீண்டும் முயலுங்கள்.';
+
+  @override
+  String get alarmDone => 'இந்த அலாரத்துக்கு இனி வேலை இல்லை.';
+
+  @override
+  String get notifFullOn => 'பூட்டிய போனில் அலாரம் முழுத் திரையில் வரும்';
+
+  @override
+  String get notifFullOff => 'அலாரம் முழுத் திரையில் வர போன் அனுமதிக்கவில்லை';
+
+  @override
+  String get notifFullButton => 'முழுத் திரையை அனுமதி';
 }

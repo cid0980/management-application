@@ -459,6 +459,14 @@ class _WhereCard extends StatelessWidget {
   }
 }
 
+/// Mark ready, from outside this page (the full-screen alarm): the same
+/// questions, save and message.
+Future<void> markRepairReady(
+  BuildContext context,
+  ServiceOrder order, {
+  required bool isAdmin,
+}) => _setRepairStatus(context, order, kReadyStatus, isAdmin: isAdmin);
+
 /// Moves a repair to [status]. Marking it Ready is the moment the customer
 /// wants to hear about, so the message is offered right here, already
 /// written with what there is to pay.

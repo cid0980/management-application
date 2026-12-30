@@ -14220,4 +14220,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get voiceHelp =>
       'Only this phone, and only while the app is open on it. Turn the phone\'s sound up. New jobs are repairs somebody else took in or gave to you. Delivery reminders are for your own jobs; for the owner, also jobs given to nobody. It uses the phone\'s own voice, so Tamil or Hindi needs that voice on the phone.';
+
+  @override
+  String get alarmTitle => 'Repair alarm';
+
+  @override
+  String get alarmMinutesLeft => 'minutes left';
+
+  @override
+  String get alarmHoursLeft => 'hours left';
+
+  @override
+  String get alarmNow => 'Now';
+
+  @override
+  String get alarmNowDue => 'It is due';
+
+  @override
+  String get alarmMinutesLate => 'minutes late';
+
+  @override
+  String get alarmHoursLate => 'hours late';
+
+  @override
+  String get alarmDaysLate => 'days late';
+
+  @override
+  String get alarmJobsLate => 'jobs late';
+
+  @override
+  String alarmLateCount(String n) {
+    return '$n jobs are late';
+  }
+
+  @override
+  String alarmJobDue(String number, String when) {
+    return '$number · due $when';
+  }
+
+  @override
+  String alarmDueAt(String device, String time) {
+    return '$device: due $time';
+  }
+
+  @override
+  String get alarmItIsReady => 'It is ready';
+
+  @override
+  String get alarmTenMinutes => '10 minutes';
+
+  @override
+  String get alarmCallCustomer => 'Call';
+
+  @override
+  String get alarmStop => 'Stop the sound';
+
+  @override
+  String get alarmSeeThem => 'See them';
+
+  @override
+  String get alarmAgainSet => 'Rings again in 10 minutes';
+
+  @override
+  String get alarmAgainFail => 'The phone could not set it. Try again.';
+
+  @override
+  String get alarmDone => 'Nothing left to do for this alarm.';
+
+  @override
+  String get notifFullOn => 'Alarms open full screen on a locked phone';
+
+  @override
+  String get notifFullOff => 'The phone does not let alarms open full screen';
+
+  @override
+  String get notifFullButton => 'Allow full screen';
 }

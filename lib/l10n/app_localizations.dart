@@ -23753,6 +23753,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only this phone, and only while the app is open on it. Turn the phone\'s sound up. New jobs are repairs somebody else took in or gave to you. Delivery reminders are for your own jobs; for the owner, also jobs given to nobody. It uses the phone\'s own voice, so Tamil or Hindi needs that voice on the phone.'**
   String get voiceHelp;
+
+  /// No description provided for @alarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair alarm'**
+  String get alarmTitle;
+
+  /// No description provided for @alarmMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes left'**
+  String get alarmMinutesLeft;
+
+  /// No description provided for @alarmHoursLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'hours left'**
+  String get alarmHoursLeft;
+
+  /// No description provided for @alarmNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get alarmNow;
+
+  /// No description provided for @alarmNowDue.
+  ///
+  /// In en, this message translates to:
+  /// **'It is due'**
+  String get alarmNowDue;
+
+  /// No description provided for @alarmMinutesLate.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes late'**
+  String get alarmMinutesLate;
+
+  /// No description provided for @alarmHoursLate.
+  ///
+  /// In en, this message translates to:
+  /// **'hours late'**
+  String get alarmHoursLate;
+
+  /// No description provided for @alarmDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'days late'**
+  String get alarmDaysLate;
+
+  /// No description provided for @alarmJobsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'jobs late'**
+  String get alarmJobsLate;
+
+  /// No description provided for @alarmLateCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} jobs are late'**
+  String alarmLateCount(String n);
+
+  /// No description provided for @alarmJobDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} · due {when}'**
+  String alarmJobDue(String number, String when);
+
+  /// No description provided for @alarmDueAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{device}: due {time}'**
+  String alarmDueAt(String device, String time);
+
+  /// No description provided for @alarmItIsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'It is ready'**
+  String get alarmItIsReady;
+
+  /// No description provided for @alarmTenMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'10 minutes'**
+  String get alarmTenMinutes;
+
+  /// No description provided for @alarmCallCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get alarmCallCustomer;
+
+  /// No description provided for @alarmStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the sound'**
+  String get alarmStop;
+
+  /// No description provided for @alarmSeeThem.
+  ///
+  /// In en, this message translates to:
+  /// **'See them'**
+  String get alarmSeeThem;
+
+  /// No description provided for @alarmAgainSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings again in 10 minutes'**
+  String get alarmAgainSet;
+
+  /// No description provided for @alarmAgainFail.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone could not set it. Try again.'**
+  String get alarmAgainFail;
+
+  /// No description provided for @alarmDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to do for this alarm.'**
+  String get alarmDone;
+
+  /// No description provided for @notifFullOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms open full screen on a locked phone'**
+  String get notifFullOn;
+
+  /// No description provided for @notifFullOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone does not let alarms open full screen'**
+  String get notifFullOff;
+
+  /// No description provided for @notifFullButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow full screen'**
+  String get notifFullButton;
 }
 
 class _AppLocalizationsDelegate

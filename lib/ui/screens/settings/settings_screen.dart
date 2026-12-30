@@ -3239,6 +3239,7 @@ class _NotificationCheckState extends State<NotificationCheck>
   PhoneReminders? _phone;
   bool? _allowed;
   bool? _exact;
+  bool? _full;
 
   @override
   void initState() {
@@ -3269,8 +3270,10 @@ class _NotificationCheckState extends State<NotificationCheck>
     if (phone == null) return;
     final allowed = await phone.enabled();
     final exact = await phone.exactAllowed();
+    final full = await phone.fullScreenAllowed();
     if (!mounted) return;
     setState(() {
+      _full = full;
       _allowed = allowed;
       _exact = exact;
     });
@@ -3371,6 +3374,20 @@ class _NotificationCheckState extends State<NotificationCheck>
                     : null,
               ),
               if (_exact == false) where(l10n.notifWhereExact),
+              row(
+                _full,
+                _full == false ? l10n.notifFullOff : l10n.notifFullOn,
+                action: _full == false
+                    ? OutlinedButton(
+                        key: const Key('notif-full'),
+                        onPressed: () async {
+                          await phone.askFullScreen();
+                          await _refresh();
+                        },
+                        child: Text(l10n.notifFullButton),
+                      )
+                    : null,
+              ),
               // The phone test below shows a notification made on this phone;
               // it says nothing about the server. This line does.
               if (_push(context) case final push?)

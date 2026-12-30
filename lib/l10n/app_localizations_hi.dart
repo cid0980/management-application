@@ -13960,4 +13960,79 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get voiceHelp =>
       'सिर्फ़ इस फ़ोन पर, और जब ऐप खुला हो. फ़ोन की आवाज़ बढ़ाएँ. नए काम वे मरम्मत हैं जो किसी और ने लीं या आपको दीं. डिलीवरी की याद आपके कामों की है; मालिक के लिए, बिना किसी को दिए कामों की भी. यह फ़ोन की अपनी आवाज़ है, इसलिए तमिल या हिंदी के लिए वह आवाज़ फ़ोन में चाहिए.';
+
+  @override
+  String get alarmTitle => 'मरम्मत अलार्म';
+
+  @override
+  String get alarmMinutesLeft => 'मिनट बाकी';
+
+  @override
+  String get alarmHoursLeft => 'घंटे बाकी';
+
+  @override
+  String get alarmNow => 'अभी';
+
+  @override
+  String get alarmNowDue => 'देने का समय';
+
+  @override
+  String get alarmMinutesLate => 'मिनट देर';
+
+  @override
+  String get alarmHoursLate => 'घंटे देर';
+
+  @override
+  String get alarmDaysLate => 'दिन देर';
+
+  @override
+  String get alarmJobsLate => 'काम देर से';
+
+  @override
+  String alarmLateCount(String n) {
+    return '$n काम देर से हैं';
+  }
+
+  @override
+  String alarmJobDue(String number, String when) {
+    return '$number · $when तक';
+  }
+
+  @override
+  String alarmDueAt(String device, String time) {
+    return '$device: $time तक देना है';
+  }
+
+  @override
+  String get alarmItIsReady => 'तैयार है';
+
+  @override
+  String get alarmTenMinutes => '10 मिनट';
+
+  @override
+  String get alarmCallCustomer => 'कॉल';
+
+  @override
+  String get alarmStop => 'आवाज़ बंद करें';
+
+  @override
+  String get alarmSeeThem => 'उन्हें देखें';
+
+  @override
+  String get alarmAgainSet => '10 मिनट में फिर बजेगा';
+
+  @override
+  String get alarmAgainFail => 'फ़ोन सेट नहीं कर सका. फिर कोशिश करें.';
+
+  @override
+  String get alarmDone => 'इस अलार्म के लिए अब कुछ बाकी नहीं.';
+
+  @override
+  String get notifFullOn => 'लॉक फ़ोन पर अलार्म पूरी स्क्रीन पर खुलता है';
+
+  @override
+  String get notifFullOff => 'फ़ोन अलार्म को पूरी स्क्रीन पर नहीं खुलने देता';
+
+  @override
+  String get notifFullButton => 'पूरी स्क्रीन की अनुमति दें';
 }

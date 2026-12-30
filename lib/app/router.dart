@@ -45,6 +45,8 @@ import '../ui/screens/settings/sticker_editor.dart';
 import '../ui/screens/settings/sticker_kinds.dart';
 import '../ui/screens/shops/cannot_reach_screen.dart';
 import '../ui/screens/shops/create_shop_screen.dart';
+import '../domain/reminders/alarm_page.dart';
+import '../ui/screens/service/alarm_screen.dart';
 import '../ui/screens/service/service_detail_screen.dart';
 import '../ui/screens/service/service_list_screen.dart';
 import '../ui/shell/app_shell.dart';
@@ -176,6 +178,19 @@ GoRouter buildRouter(AuthState auth) {
               body: PublicScanScreen(
                 labelNumber: s.pathParameters['labelNumber']!,
               ),
+            ),
+          ),
+        ),
+      ),
+      // A repair alarm, full screen: no tab bar (look N2, 30 Dec 2026).
+      GoRoute(
+        path: '$kAlarmPath/:what',
+        pageBuilder: (_, s) => _page(
+          s,
+          GreenWhitePage(
+            child: AlarmScreen(
+              what: s.pathParameters['what']!,
+              notificationId: int.tryParse(s.uri.queryParameters['n'] ?? ''),
             ),
           ),
         ),
