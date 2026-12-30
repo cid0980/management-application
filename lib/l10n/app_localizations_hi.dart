@@ -13683,4 +13683,19 @@ class AppLocalizationsHi extends AppLocalizations {
   ) {
     return 'नमस्ते $name, $shop से। आपने $asked के लिए पूछा था। $phone आ गया है। क्या आप देखना चाहेंगे?';
   }
+
+  @override
+  String get moreForJob => 'यह काम';
+
+  @override
+  String get moreForMoney => 'पैसा और पार्ट';
+
+  @override
+  String get moreForPrint => 'प्रिंट';
+
+  @override
+  String get moreTilePart => 'पार्ट लगाएँ';
+
+  @override
+  String get moreTileSticker => 'स्टिकर';
 }

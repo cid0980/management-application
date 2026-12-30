@@ -13944,4 +13944,19 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Hello $name, this is $shop. You asked for a $asked. A $phone has come in. Would you like to see it?';
   }
+
+  @override
+  String get moreForJob => 'This job';
+
+  @override
+  String get moreForMoney => 'Money and parts';
+
+  @override
+  String get moreForPrint => 'Print';
+
+  @override
+  String get moreTilePart => 'Use a part';
+
+  @override
+  String get moreTileSticker => 'Sticker';
 }

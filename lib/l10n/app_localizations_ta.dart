@@ -13908,4 +13908,19 @@ class AppLocalizationsTa extends AppLocalizations {
   ) {
     return 'வணக்கம் $name, $shop இலிருந்து. நீங்கள் $asked கேட்டிருந்தீர்கள். $phone வந்துள்ளது. பார்க்க விரும்புகிறீர்களா?';
   }
+
+  @override
+  String get moreForJob => 'இந்த வேலை';
+
+  @override
+  String get moreForMoney => 'பணமும் பாகங்களும்';
+
+  @override
+  String get moreForPrint => 'அச்சிடு';
+
+  @override
+  String get moreTilePart => 'பாகம் எடு';
+
+  @override
+  String get moreTileSticker => 'ஸ்டிக்கர்';
 }

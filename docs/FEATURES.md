@@ -1094,3 +1094,8 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
   written: what they asked for, the phone that came in and its price
   (`cameInMessage`). The enquiry page's WhatsApp and the person's WhatsApp in
   the assistant send the same one.
+- **"More" is small tiles** (look A, owner, 30 December): on repairs, mobiles,
+  sales, customers, products, enquiries, salary and beside Save on the forms,
+  every option is one tap in a grid, not a long list. Repairs has three
+  groups: This job, Money and parts, Print. A step that closes or undoes
+  something is a red button at the foot. Picking a status stays a list.

@@ -23273,6 +23273,36 @@ abstract class AppLocalizations {
     String asked,
     String phone,
   );
+
+  /// No description provided for @moreForJob.
+  ///
+  /// In en, this message translates to:
+  /// **'This job'**
+  String get moreForJob;
+
+  /// No description provided for @moreForMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money and parts'**
+  String get moreForMoney;
+
+  /// No description provided for @moreForPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get moreForPrint;
+
+  /// No description provided for @moreTilePart.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a part'**
+  String get moreTilePart;
+
+  /// No description provided for @moreTileSticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker'**
+  String get moreTileSticker;
 }
 
 class _AppLocalizationsDelegate

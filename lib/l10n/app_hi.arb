@@ -3850,5 +3850,10 @@
   "priceWhyHelp": "यह कीमत आपके बताए अनुमान से अलग है। यहाँ लिखी बात ग्राहक को जाएगी: व्हाट्सऐप संदेश में और उनके रिपेयर पेज पर। खाली छोड़ें तो कुछ नहीं कहा जाएगा।",
   "waPriceChanged": "कीमत ₹{was} से ₹{now} हो गई है: {why}",
   "waPhoneCameIn": "नमस्ते {name}, {shop} से। आपने {asked} के लिए पूछा था। {phone} आ गया है, कीमत {price}। क्या आप देखना चाहेंगे?",
-  "waPhoneCameInNoPrice": "नमस्ते {name}, {shop} से। आपने {asked} के लिए पूछा था। {phone} आ गया है। क्या आप देखना चाहेंगे?"
+  "waPhoneCameInNoPrice": "नमस्ते {name}, {shop} से। आपने {asked} के लिए पूछा था। {phone} आ गया है। क्या आप देखना चाहेंगे?",
+  "moreForJob": "यह काम",
+  "moreForMoney": "पैसा और पार्ट",
+  "moreForPrint": "प्रिंट",
+  "moreTilePart": "पार्ट लगाएँ",
+  "moreTileSticker": "स्टिकर"
 }

@@ -15045,5 +15045,10 @@
   "waPhoneCameIn": "Hello {name}, this is {shop}. You asked for a {asked}. A {phone} has come in, price {price}. Would you like to see it?",
   "@waPhoneCameIn": {"placeholders": {"name": {"type": "String"}, "shop": {"type": "String"}, "asked": {"type": "String"}, "phone": {"type": "String"}, "price": {"type": "String"}}},
   "waPhoneCameInNoPrice": "Hello {name}, this is {shop}. You asked for a {asked}. A {phone} has come in. Would you like to see it?",
-  "@waPhoneCameInNoPrice": {"placeholders": {"name": {"type": "String"}, "shop": {"type": "String"}, "asked": {"type": "String"}, "phone": {"type": "String"}}}
+  "@waPhoneCameInNoPrice": {"placeholders": {"name": {"type": "String"}, "shop": {"type": "String"}, "asked": {"type": "String"}, "phone": {"type": "String"}}},
+  "moreForJob": "This job",
+  "moreForMoney": "Money and parts",
+  "moreForPrint": "Print",
+  "moreTilePart": "Use a part",
+  "moreTileSticker": "Sticker"
 }

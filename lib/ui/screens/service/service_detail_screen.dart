@@ -374,6 +374,7 @@ void _changeRepairStatus(
   showMoreSheet(
     context,
     title: context.l10n.whereIsItNow,
+    asList: true,
     actions: [
       MoreAction(
         key: 'status-now',
@@ -874,6 +875,7 @@ class _Actions extends StatelessWidget {
           if (collecting)
             MoreAction(
               key: 'print-final-bill',
+              group: l10n.moreForPrint,
               icon: SolarIconsOutline.printer,
               label: l10n.printFinalBill,
               onTap: () => _print(context),
@@ -894,6 +896,7 @@ class _Actions extends StatelessWidget {
       if (open)
         MoreAction(
           key: 'more-status',
+          group: l10n.moreForJob,
           icon: SolarIconsOutline.transferHorizontal,
           label: l10n.moreChangeStatus,
           onTap: () => _changeRepairStatus(context, order, isAdmin: isAdmin),
@@ -903,6 +906,7 @@ class _Actions extends StatelessWidget {
       if (open && !order.isShopStock)
         MoreAction(
           key: 'more-status-link',
+          group: l10n.moreForJob,
           icon: SolarIconsOutline.linkRound,
           label: l10n.sendStatusLink,
           onTap: () => sendStatusLink(context, order),
@@ -910,6 +914,7 @@ class _Actions extends StatelessWidget {
       if (open && !order.isShopStock)
         MoreAction(
           key: 'more-edit',
+          group: l10n.moreForJob,
           icon: SolarIconsOutline.pen,
           label: l10n.edit,
           onTap: () => openServiceSheet(context, existing: order),
@@ -917,6 +922,7 @@ class _Actions extends StatelessWidget {
       if (open && !order.isShopStock)
         MoreAction(
           key: 'more-charge',
+          group: l10n.moreForMoney,
           icon: Icons.currency_rupee,
           label: order.finalPrice == null
               ? l10n.setWhatIsCharged
@@ -928,13 +934,17 @@ class _Actions extends StatelessWidget {
       if (canDo(context, Perm.repairCosts))
         MoreAction(
           key: 'more-costs',
-          icon: SolarIconsOutline.pen,
+          group: l10n.moreForMoney,
+          short: l10n.repCosts,
+          icon: SolarIconsOutline.banknote,
           label: l10n.editCosts,
           onTap: () => _editCosts(context, order),
         ),
       if (open)
         MoreAction(
           key: 'use-part',
+          group: l10n.moreForMoney,
+          short: l10n.moreTilePart,
           icon: SolarIconsOutline.cpu,
           label: l10n.usePartFromStock,
           onTap: () => _usePart(context),
@@ -942,6 +952,7 @@ class _Actions extends StatelessWidget {
       if (open && order.partsUsed.isNotEmpty)
         MoreAction(
           key: 'remove-part',
+          group: l10n.moreForMoney,
           icon: SolarIconsOutline.minusCircle,
           label: l10n.removePart,
           onTap: () => _removePart(context),
@@ -949,6 +960,7 @@ class _Actions extends StatelessWidget {
       if (order.isShopStock)
         MoreAction(
           key: 'open-stock-phone',
+          group: l10n.moreForJob,
           icon: SolarIconsOutline.smartphone,
           label: l10n.stockOpenPhone,
           onTap: () => openPage(
@@ -961,6 +973,8 @@ class _Actions extends StatelessWidget {
       if (open)
         MoreAction(
           key: 'print-sticker',
+          group: l10n.moreForPrint,
+          short: l10n.moreTileSticker,
           icon: SolarIconsOutline.tag,
           label: l10n.printRepairSticker,
           onTap: () => _sticker(context),
@@ -968,6 +982,8 @@ class _Actions extends StatelessWidget {
       if (open)
         MoreAction(
           key: 'print-job-card',
+          group: l10n.moreForPrint,
+          short: l10n.printJobCardTitle,
           icon: SolarIconsOutline.printer,
           label: l10n.printJobCard,
           onTap: () => _print(context),
@@ -984,6 +1000,7 @@ class _Actions extends StatelessWidget {
       if (!order.isShopStock)
         MoreAction(
           key: 'more-buy-phone',
+          foot: true,
           // The same hand as Home's "Buy phone".
           icon: SolarIconsOutline.handMoney,
           label: l10n.buyThisPhone,
