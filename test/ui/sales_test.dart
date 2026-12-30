@@ -226,6 +226,18 @@ void main() {
     testWidgets('its price comes off what the customer pays, and the bill '
         'pays for it', (tester) async {
       final h = await withPhone(tester);
+      // Beside Add discount, above the add buttons (owner, 2026-12-30).
+      final exchange = find.byKey(const Key('sale-add-exchange'));
+      expect(
+        tester.getTopLeft(exchange).dy,
+        tester.getTopLeft(find.byKey(const Key('sale-bill-discount'))).dy,
+      );
+      expect(
+        tester.getTopLeft(exchange).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const Key('sale-add-product'))).dy,
+        ),
+      );
       await tapKey(tester, 'sale-add-exchange');
       await tapKey(tester, 'exchange-pick-old');
       expect(find.byKey(const Key('sale-exchange-line')), findsOneWidget);

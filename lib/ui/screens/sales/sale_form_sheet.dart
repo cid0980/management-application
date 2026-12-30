@@ -2572,30 +2572,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 ],
               ),
             ),
-            // The customer gives their old phone for the one they buy: once
-            // a phone is on the bill, and one on each bill.
-            if (_canExchange)
-              Padding(
-                padding: const EdgeInsets.only(top: 4, bottom: 4),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    key: const Key('sale-add-exchange'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                    ),
-                    onPressed: _addExchange,
-                    icon: const Icon(
-                      SolarIconsOutline.smartphoneUpdate,
-                      size: 18,
-                    ),
-                    label: Text(
-                      context.l10n.exchangeAdd,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ),
-                ),
-              ),
             if (errors.containsKey('items'))
               KeyedSubtree(
                 key: const Key('sale-items'),
@@ -3365,12 +3341,51 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             _recompute();
           },
         ),
+      // The customer gives their old phone for the one they buy: once a
+      // phone is on the bill, and one on each bill. Beside the discount, as
+      // both bring the price down; under the add buttons it was out of sight
+      // (owner, 2026-12-30).
       if (group == null && _billDiscount <= 0)
+        if (_canExchange)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _HalfLine(
+                    key: const Key('sale-bill-discount'),
+                    icon: SolarIconsOutline.tagPrice,
+                    label: l10n.discountAdd,
+                    onTap: _askDiscount,
+                  ),
+                ),
+                VerticalDivider(width: 1, color: context.look.stepOff),
+                Expanded(
+                  child: _HalfLine(
+                    key: const Key('sale-add-exchange'),
+                    icon: SolarIconsOutline.smartphoneUpdate,
+                    label: l10n.exchangeAdd,
+                    onTap: _addExchange,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          _DiscountLine(
+            key: const Key('sale-bill-discount'),
+            label: l10n.discountAdd,
+            onTap: _askDiscount,
+          )
+      else if (_canExchange) ...[
+        Divider(height: 1, color: context.look.stepOff),
         _DiscountLine(
-          key: const Key('sale-bill-discount'),
-          label: l10n.discountAdd,
-          onTap: _askDiscount,
+          key: const Key('sale-add-exchange'),
+          icon: SolarIconsOutline.smartphoneUpdate,
+          label: l10n.exchangeAdd,
+          onTap: _addExchange,
         ),
+      ],
     ];
   }
 
@@ -4568,7 +4583,10 @@ class _DiscountLine extends StatelessWidget {
     this.amount,
     this.onRemove,
     this.removeKey,
+    this.icon = SolarIconsOutline.tagPrice,
   });
+
+  final IconData icon;
 
   final String label;
   final num? amount;
@@ -4594,11 +4612,7 @@ class _DiscountLine extends StatelessWidget {
             padding: const EdgeInsets.only(left: 14, right: 4),
             child: Row(
               children: [
-                Icon(
-                  SolarIconsOutline.tagPrice,
-                  size: 20,
-                  color: look.accentInk,
-                ),
+                Icon(icon, size: 20, color: look.accentInk),
                 const SizedBox(width: 10),
                 Expanded(child: Text(label, style: style)),
                 if (amount case final a?) ...[
@@ -4630,6 +4644,58 @@ class _DiscountLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One half of the items card's last row: Add discount, Exchange a phone.
+class _HalfLine extends StatelessWidget {
+  const _HalfLine({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 20, color: context.look.accentInk),
+                    const SizedBox(width: 8),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: context.look.accentInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Phone, Product, Other item: big tiles while the bill is empty, small
