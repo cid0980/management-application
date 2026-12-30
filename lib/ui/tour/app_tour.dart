@@ -626,7 +626,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
     icon: ShopIcons.scan,
     title: l.tourChLabelsTitle,
     blurb: l.tourChLabelsBlurb,
-    pages: const ['/scanner', '/admin/labels', '/search', '/assistant'],
+    pages: const ['/scanner', '/admin/labels', '/search', kChatPath],
     steps: [
       TourStep(
         'global-search',
@@ -634,7 +634,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourLabels1B,
         route: '/search',
       ),
-      TourStep('chat-box', l.tourChatT, l.tourChatB, route: '/assistant'),
+      TourStep('chat-box', l.tourChatT, l.tourChatB, route: kChatPath),
       TourStep(
         'scan-camera',
         l.tourLabels2T,
