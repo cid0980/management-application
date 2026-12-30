@@ -595,8 +595,9 @@ and dates.
   in 10, 15, 30 or 60 minutes aloud, in Tamil, English or Hindi, slow, normal
   or fast. Off until turned on, for this phone only, while the app is open. It
   is the phone's own voice; without one for that language the page offers to
-  get it. Each thing is said once.
-- **Search:** one black box with a green mark on every page, the scan button
+  get it. Each thing is said once. Play it shows "Getting the voice ready"
+  until the sound really comes out, then "Playing".
+- **Search:** one white box with a green line on every page, the scan button
   inside it where the page scans (30 Dec).
 - **More** (30 Dec): your name in black, with who is in; four large tiles, Due
   payments, Reports, Expenses (each with its figure, hidden while Home's eye

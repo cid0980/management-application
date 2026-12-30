@@ -14355,4 +14355,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get afterPrintPaper => 'Print the declaration?';
+
+  @override
+  String get voiceGettingReady => 'Getting the voice ready…';
+
+  @override
+  String get voicePlaying => 'Playing';
 }

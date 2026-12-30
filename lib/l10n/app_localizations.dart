@@ -24005,6 +24005,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Print the declaration?'**
   String get afterPrintPaper;
+
+  /// No description provided for @voiceGettingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the voice ready…'**
+  String get voiceGettingReady;
+
+  /// No description provided for @voicePlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get voicePlaying;
 }
 
 class _AppLocalizationsDelegate

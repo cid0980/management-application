@@ -23,23 +23,43 @@ class VoiceSection extends StatefulWidget {
 }
 
 class _VoiceSectionState extends State<VoiceSection> {
+  /// Tapped, and no sound yet.
   bool _busy = false;
+
+  /// The sound is coming out.
+  bool _playing = false;
+
+  /// Which tap this is: a later one takes over.
+  int _turn = 0;
+
+  /// The language the voice was last started for.
+  String? _warmed;
   VoiceResult? _last;
 
   Future<void> _play(VoicePrefs p, String text, String lang) async {
-    setState(() => _busy = true);
-    final r = await context.read<PhoneVoice>().say(
+    final voice = context.read<PhoneVoice>();
+    final turn = ++_turn;
+    setState(() {
+      _busy = true;
+      _playing = false;
+      _last = null;
+    });
+    final r = await voice.say(
       text,
       language: lang,
       rate: p.rate,
       now: true,
+      heard: true,
     );
-    if (mounted) {
-      setState(() {
-        _busy = false;
-        _last = r;
-      });
-    }
+    if (!mounted || turn != _turn) return;
+    setState(() {
+      _busy = false;
+      _playing = r == VoiceResult.ok;
+      _last = r;
+    });
+    if (r != VoiceResult.ok) return;
+    await voice.finished();
+    if (mounted && turn == _turn) setState(() => _playing = false);
   }
 
   @override
@@ -54,6 +74,11 @@ class _VoiceSectionState extends State<VoiceSection> {
     final lang = p.language.isEmpty
         ? Localizations.localeOf(context).languageCode
         : p.language;
+    if (_warmed != lang) {
+      _warmed = lang;
+      final voice = context.read<PhoneVoice>();
+      WidgetsBinding.instance.addPostFrameCallback((_) => voice.warm(lang));
+    }
     final sample = voiceSentence(
       lookupAppLocalizations(Locale(lang)),
       number: '1234',
@@ -122,8 +147,9 @@ class _VoiceSectionState extends State<VoiceSection> {
               BusyButton(
                 key: const Key('voice-play'),
                 icon: SolarIconsBold.volumeLoud,
-                label: l10n.voicePlay,
+                label: _playing ? l10n.voicePlaying : l10n.voicePlay,
                 busy: _busy,
+                busyLabel: l10n.voiceGettingReady,
                 style: FilledButton.styleFrom(
                   backgroundColor: GreenWhite.green,
                   foregroundColor: GreenWhite.onGreen,

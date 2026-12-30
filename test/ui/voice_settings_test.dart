@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/reminders/voice.dart';
@@ -11,14 +13,27 @@ class _Voice extends PhoneVoice {
   final VoiceResult answer;
   final said = <(String, String, double)>[];
 
+  /// Set to hold the sound back, as a slow voice does.
+  Completer<void>? sound, end;
+  final warmed = <String>[];
+
+  @override
+  Future<void> warm(String language) async => warmed.add(language);
+
+  @override
+  Future<void> finished() async => end?.future;
+
   @override
   Future<VoiceResult> say(
     String text, {
     required String language,
     double rate = 1,
     bool now = false,
+    bool heard = false,
   }) async {
     said.add((text, language, rate));
+    expect(heard, isTrue);
+    await sound?.future;
     return answer;
   }
 }
@@ -86,6 +101,32 @@ void main() {
     expect(voice.said.last.$2, 'ta');
     expect(voice.said.last.$1, startsWith('வேலை 1234.'));
     expect(find.byKey(const Key('voice-problem')), findsNothing);
+  });
+
+  testWidgets('Play turns until the sound comes, then says it is playing', (
+    tester,
+  ) async {
+    final (_, voice) = await pump(tester);
+    expect(voice.warmed, ['en']);
+    voice.sound = Completer();
+    voice.end = Completer();
+    await tester.tap(find.byKey(const Key('voice-play')));
+    await tester.pump();
+    expect(find.text('Getting the voice ready…'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // Tapped again while it waits: not said twice.
+    await tester.tap(find.byKey(const Key('voice-play')));
+    await tester.pump();
+    expect(voice.said, hasLength(1));
+
+    voice.sound!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Playing'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    voice.end!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Play it'), findsOneWidget);
   });
 
   testWidgets('a phone with no such voice says so, with a way to get it', (

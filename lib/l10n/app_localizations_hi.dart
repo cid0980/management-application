@@ -14095,4 +14095,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get afterPrintPaper => 'घोषणा-पत्र प्रिंट करें?';
+
+  @override
+  String get voiceGettingReady => 'आवाज़ तैयार हो रही है…';
+
+  @override
+  String get voicePlaying => 'बज रहा है';
 }

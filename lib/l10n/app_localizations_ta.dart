@@ -14324,4 +14324,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get afterPrintPaper => 'உறுதிமொழிப் படிவம் பிரிண்ட் செய்யவா?';
+
+  @override
+  String get voiceGettingReady => 'குரல் தயாராகிறது…';
+
+  @override
+  String get voicePlaying => 'ஒலிக்கிறது';
 }

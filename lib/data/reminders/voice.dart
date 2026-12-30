@@ -115,12 +115,15 @@ class PhoneVoice {
 
   static const _channel = MethodChannel('fm_shop/voice');
 
-  /// [now] cuts off what is being said; else it waits its turn.
+  /// [now] cuts off what is being said; else it waits its turn. With
+  /// [heard] it answers once the sound comes out, not when the phone has
+  /// only taken the words: that can be seconds apart.
   Future<VoiceResult> say(
     String text, {
     required String language,
     double rate = 1,
     bool now = false,
+    bool heard = false,
   }) async {
     try {
       final r = await _channel.invokeMethod<String>('say', {
@@ -128,6 +131,7 @@ class PhoneVoice {
         'lang': language,
         'rate': rate,
         'now': now,
+        'heard': heard,
       });
       return switch (r) {
         'ok' => VoiceResult.ok,
@@ -137,6 +141,20 @@ class PhoneVoice {
     } catch (_) {
       return VoiceResult.failed;
     }
+  }
+
+  /// Answers when what was last said with `heard` has ended.
+  Future<void> finished() async {
+    try {
+      await _channel.invokeMethod<void>('finished');
+    } catch (_) {}
+  }
+
+  /// Starts the voice before it is needed, so the first Play is quicker.
+  Future<void> warm(String language) async {
+    try {
+      await _channel.invokeMethod<void>('warm', {'lang': language});
+    } catch (_) {}
   }
 
   /// The phone's page for getting a voice.
