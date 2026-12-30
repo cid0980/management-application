@@ -4049,13 +4049,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     return [
       StepTitle(icon: SolarIconsOutline.wallet, title: context.l10n.money),
       const SizedBox(height: 12),
-      // Live, with the repairs in it — the reason to cost repairs here. At
-      // the top, so the figure moves under the thumb as the prices are typed
-      // (Buy step 4 board, 2026-12-08).
-      // Board "Money costs B", Colour 1 (owner, 2026-12-21): the repairs
-      // and other costs sit in the profit card, as the sum that makes the
-      // profit. Still at the top of the step (owner, 2026-12-15).
-      _costCard(device, errors),
+      _costCard(errors),
       // Nothing to ask under it when staff edit a phone.
       if (_seeCost(context) || widget.existing == null)
         _MoneyQuestion(SolarIconsOutline.banknote2, context.l10n.buyWhatPaid),
@@ -4249,6 +4243,10 @@ class _PurchaseFormState extends State<PurchaseForm>
           const SizedBox(height: 14),
         ],
       ]),
+      // Under the prices, and only once an amount is in: an empty ring said
+      // nothing (owner, 2026-12-30). Under them, so the boxes do not jump
+      // when it comes.
+      _profitCard(device),
       // The last box: the day and the supplier side by side, then the repair
       // switch on a card of its own (owner, 2026-12-29).
       _MoneyQuestion(SolarIconsOutline.notes, context.l10n.lastFewThings),
@@ -5018,15 +5016,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   bool _seeCost(BuildContext context) =>
       canSeeMargins(context) || widget.existing == null;
 
-  /// The profit as a ring with its amounts, what it is made of under it, two
-  /// big buttons to add a repair or a cost, and a line for each one added
-  /// (owner, 2026-12-29). Staff who may not see the profit get no ring and no
-  /// selling price; on an edit no amounts either.
-  Widget _costCard(SecondHandDevice device, Map<String, String> errors) {
+  /// Two big buttons to add a repair or a cost, and a line for each one added
+  /// (owner, 2026-12-29).
+  Widget _costCard(Map<String, String> errors) {
     final l10n = context.l10n;
-    final margins = canSeeMargins(context);
     final money = _seeCost(context);
-    final costing = device.costing;
     final line = Divider(height: 1, color: context.look.line);
     Widget addButton(String key, String label, VoidCallback onTap) => Expanded(
       child: OutlinedButton.icon(
@@ -5055,67 +5049,6 @@ class _PurchaseFormState extends State<PurchaseForm>
       key: const Key('purchase-cost-card'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ListCard(
-          children: [
-            if (margins) ...[
-              KeyedSubtree(
-                key: const Key('purchase-profit'),
-                child: ProfitRing(
-                  price: costing.askingPrice,
-                  priceName: l10n.fieldAskingPrice,
-                  cost: costing.totalCost,
-                  profit: costing.expectedProfit,
-                  known: costing.askingPrice > 0 && costing.purchasePrice > 0,
-                  parts: [
-                    (costing.purchasePrice, ProfitRing.paid),
-                    (costing.repairTotal, ProfitRing.repairs),
-                    (costing.otherCost, ProfitRing.other),
-                  ],
-                  help: l10n.helpProfit,
-                  amountKey: const Key('purchase-profit-amount'),
-                ),
-              ),
-              line,
-            ],
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (margins) ...[
-                    RingLegendRow(
-                      name: l10n.paidToSeller,
-                      colour: ProfitRing.paid,
-                      amount: costing.purchasePrice,
-                    ),
-                    line,
-                  ],
-                  // Costed here, not as a service order: a service order
-                  // assumes a customer owes money, which lands this in Due
-                  // Payments as a debt and in Reports as revenue nobody paid.
-                  RingLegendRow(
-                    key: const Key('purchase-repairs-line'),
-                    name: l10n.repairs,
-                    colour: margins ? ProfitRing.repairs : null,
-                    help: l10n.helpRepairs,
-                    amount: money ? costing.repairTotal : null,
-                  ),
-                  if (money) ...[
-                    line,
-                    RingLegendRow(
-                      key: const Key('purchase-costs-line'),
-                      name: l10n.otherCosts,
-                      colour: margins ? ProfitRing.other : null,
-                      help: l10n.helpOtherCost,
-                      amount: costing.otherCost,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -5159,6 +5092,86 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         ],
       ],
+    );
+  }
+
+  /// The profit as a ring with its amounts, and what it is made of under it.
+  /// Nothing until an amount is in. Staff who may not see the profit get no
+  /// ring and no selling price; on an edit no amounts either.
+  Widget _profitCard(SecondHandDevice device) {
+    final l10n = context.l10n;
+    final margins = canSeeMargins(context);
+    final money = _seeCost(context);
+    final costing = device.costing;
+    if (costing.repairTotal <= 0 &&
+        costing.otherCost <= 0 &&
+        !(margins && (costing.purchasePrice > 0 || costing.askingPrice > 0))) {
+      return const SizedBox.shrink();
+    }
+    final line = Divider(height: 1, color: context.look.line);
+    return Padding(
+      key: const Key('purchase-profit-card'),
+      padding: const EdgeInsets.only(top: 4, bottom: 14),
+      child: _ListCard(
+        children: [
+          if (margins) ...[
+            KeyedSubtree(
+              key: const Key('purchase-profit'),
+              child: ProfitRing(
+                price: costing.askingPrice,
+                priceName: l10n.fieldAskingPrice,
+                cost: costing.totalCost,
+                profit: costing.expectedProfit,
+                known: costing.askingPrice > 0 && costing.purchasePrice > 0,
+                parts: [
+                  (costing.purchasePrice, ProfitRing.paid),
+                  (costing.repairTotal, ProfitRing.repairs),
+                  (costing.otherCost, ProfitRing.other),
+                ],
+                help: l10n.helpProfit,
+                amountKey: const Key('purchase-profit-amount'),
+              ),
+            ),
+            line,
+          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (margins) ...[
+                  RingLegendRow(
+                    name: l10n.paidToSeller,
+                    colour: ProfitRing.paid,
+                    amount: costing.purchasePrice,
+                  ),
+                  line,
+                ],
+                // Costed here, not as a service order: a service order
+                // assumes a customer owes money, which lands this in Due
+                // Payments as a debt and in Reports as revenue nobody paid.
+                RingLegendRow(
+                  key: const Key('purchase-repairs-line'),
+                  name: l10n.repairs,
+                  colour: margins ? ProfitRing.repairs : null,
+                  help: l10n.helpRepairs,
+                  amount: money ? costing.repairTotal : null,
+                ),
+                if (money) ...[
+                  line,
+                  RingLegendRow(
+                    key: const Key('purchase-costs-line'),
+                    name: l10n.otherCosts,
+                    colour: margins ? ProfitRing.other : null,
+                    help: l10n.helpOtherCost,
+                    amount: costing.otherCost,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

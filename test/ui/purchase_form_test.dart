@@ -1592,8 +1592,8 @@ void main() {
       expect(find.text('Kumar Traders'), findsOneWidget);
     });
 
-    testWidgets('the ring: a dash until both prices are typed, then the '
-        'profit, and a loss in words', (tester) async {
+    testWidgets('no ring until an amount is typed, a dash until both '
+        'prices are, then the profit, and a loss in words', (tester) async {
       await pumpForm(tester);
       await step(tester, 3);
       Future<String> amount() async {
@@ -1603,8 +1603,9 @@ void main() {
         return tester.widget<Text>(figure).data!;
       }
 
-      expect(await amount(), '—');
+      expect(find.byKey(const Key('purchase-profit-card')), findsNothing);
       await fill(tester, 'purchasePrice', '6000');
+      await tester.pumpAndSettle();
       expect(await amount(), '—');
       await fill(tester, 'askingPrice', '9000');
       await tester.pumpAndSettle();
@@ -1620,22 +1621,29 @@ void main() {
   group('cost card', () {
     // Board "Money costs B", Colour 1 (owner, 2026-12-21): the costs sit in
     // the profit card as the sum, with Add on their own lines.
-    testWidgets('the owner sees the sum, the costs and the profit in one '
-        'card, with both Add buttons', (tester) async {
+    testWidgets('the owner gets both Add buttons, and with a price typed '
+        'the sum, the costs and the profit in one card', (tester) async {
       await pumpForm(tester);
       await step(tester, 3);
       final card = find.byKey(const Key('purchase-cost-card'));
-      for (final key in [
-        'purchase-add-repair',
-        'purchase-add-cost',
-        'purchase-profit',
-      ]) {
+      for (final key in ['purchase-add-repair', 'purchase-add-cost']) {
         expect(
           find.descendant(of: card, matching: find.byKey(Key(key))),
           findsOneWidget,
           reason: key,
         );
       }
+      await fill(tester, 'purchasePrice', '6000');
+      final sum = find.byKey(const Key('purchase-profit-card'));
+      await reveal(tester, sum);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: sum,
+          matching: find.byKey(const Key('purchase-profit')),
+        ),
+        findsOneWidget,
+      );
       for (final words in [
         'Selling price',
         'Paid to seller',
@@ -1643,7 +1651,7 @@ void main() {
         'Other costs',
       ]) {
         expect(
-          find.descendant(of: card, matching: find.text(words)),
+          find.descendant(of: sum, matching: find.text(words)),
           findsOneWidget,
           reason: words,
         );
