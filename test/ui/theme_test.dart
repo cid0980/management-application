@@ -18,7 +18,7 @@ void main() {
 
   test('the theme is Forest & Lime, with light top bars', () {
     expect(theme.colorScheme.primary, const Color(0xFF102418));
-    expect(theme.scaffoldBackgroundColor, const Color(0xFFEFF2EC));
+    expect(theme.scaffoldBackgroundColor, const Color(0xFFF1FAED));
     expect(theme.colorScheme.onSurface, const Color(0xFF111713));
     expect(theme.appBarTheme.backgroundColor, AppTheme.page);
     expect(theme.appBarTheme.foregroundColor, AppTheme.text);

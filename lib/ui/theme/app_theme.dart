@@ -107,7 +107,7 @@ abstract final class AppTheme {
 
   // Borders
   /// Field and outlined-button borders: visible on white (3:1).
-  static const Color border = Color(0xFF6FA862);
+  static const Color border = Color(0xFF5C9150);
 
   /// Card borders and dividers.
   static const Color borderSubtle = Color(0xFFD3EBCB);
