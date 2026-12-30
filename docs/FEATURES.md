@@ -565,6 +565,12 @@ and dates.
 - **Photos** open only when tapped, to save mobile data.
 - **Due Payments:** swipe a person right to call, left to send one WhatsApp
   reminder for everything they owe.
+- **Voice announcements** (30 Dec), Settings › Reminders: this phone says new
+  jobs (given to you, or for the owner taken in by somebody else) and jobs due
+  in 10, 15, 30 or 60 minutes aloud, in Tamil, English or Hindi, slow, normal
+  or fast. Off until turned on, for this phone only, while the app is open. It
+  is the phone's own voice; without one for that language the page offers to
+  get it. Each thing is said once.
 - **Search:** one black box with a green mark on every page, the scan button
   inside it where the page scans (30 Dec).
 - **More** (30 Dec): your name in black, with who is in; four large tiles, Due

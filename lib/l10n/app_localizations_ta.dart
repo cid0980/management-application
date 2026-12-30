@@ -14109,4 +14109,83 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get moreTileSettings => 'கடை, பணம், அச்சு';
+
+  @override
+  String get voiceTitle => 'குரல் அறிவிப்புகள்';
+
+  @override
+  String get voiceHear => 'நீங்கள் கேட்பது';
+
+  @override
+  String get voicePlay => 'கேட்டுப் பாருங்கள்';
+
+  @override
+  String get voiceWhat => 'எதைச் சொல்ல வேண்டும்';
+
+  @override
+  String get voiceNewJobs => 'புதிய வேலைகள்';
+
+  @override
+  String get voiceDueReminders => 'டெலிவரி நினைவூட்டல்கள்';
+
+  @override
+  String get voiceBefore => 'எவ்வளவு முன்பு சொல்ல';
+
+  @override
+  String voiceMinutes(String n) {
+    return '$n நிமி';
+  }
+
+  @override
+  String get voiceLangSpeed => 'மொழி, வேகம்';
+
+  @override
+  String get voiceSpeed => 'வேகம்';
+
+  @override
+  String get voiceSlow => 'மெதுவாக';
+
+  @override
+  String get voiceNormal => 'சாதாரணம்';
+
+  @override
+  String get voiceFast => 'வேகமாக';
+
+  @override
+  String voiceJob(String number) {
+    return 'வேலை $number';
+  }
+
+  @override
+  String voiceNewJob(String number) {
+    return 'புதிய வேலை $number';
+  }
+
+  @override
+  String voiceDueIn(String n) {
+    return 'இன்னும் $n நிமிடத்தில் டெலிவரி';
+  }
+
+  @override
+  String get voiceDueInOne => 'இன்னும் 1 நிமிடத்தில் டெலிவரி';
+
+  @override
+  String voiceMissing(String language) {
+    return 'இந்த போனில் $language குரல் இன்னும் இல்லை. அதைப் பெற்று மீண்டும் கேளுங்கள்.';
+  }
+
+  @override
+  String get voiceFailed =>
+      'இந்த போனால் சொல்ல முடியவில்லை. அதன் குரலைப் பாருங்கள்.';
+
+  @override
+  String get voiceGet => 'குரலைப் பெறுங்கள்';
+
+  @override
+  String get voiceLine =>
+      'புதிய வேலைகளையும் விரைவில் தர வேண்டியவற்றையும் இந்த போன் சத்தமாகச் சொல்லும்.';
+
+  @override
+  String get voiceHelp =>
+      'இந்த போனில் மட்டும், ஆப் திறந்திருக்கும்போது மட்டும். போனின் ஒலியைக் கூட்டுங்கள். புதிய வேலைகள் என்பது வேறொருவர் எடுத்த அல்லது உங்களுக்குக் கொடுத்த பழுதுகள். டெலிவரி நினைவூட்டல்கள் உங்கள் வேலைகளுக்கு; உரிமையாளருக்கு, யாருக்கும் கொடுக்காத வேலைகளுக்கும். இது போனின் சொந்தக் குரலைப் பயன்படுத்துகிறது; தமிழ் அல்லது இந்திக்கு அந்தக் குரல் போனில் வேண்டும்.';
 }

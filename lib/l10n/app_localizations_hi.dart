@@ -13882,4 +13882,82 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get moreTileSettings => 'दुकान, पैसा, प्रिंट';
+
+  @override
+  String get voiceTitle => 'आवाज़ में सूचना';
+
+  @override
+  String get voiceHear => 'आप सुनेंगे';
+
+  @override
+  String get voicePlay => 'सुनें';
+
+  @override
+  String get voiceWhat => 'क्या बोलना है';
+
+  @override
+  String get voiceNewJobs => 'नए काम';
+
+  @override
+  String get voiceDueReminders => 'डिलीवरी की याद';
+
+  @override
+  String get voiceBefore => 'कितनी देर पहले';
+
+  @override
+  String voiceMinutes(String n) {
+    return '$n मिनट';
+  }
+
+  @override
+  String get voiceLangSpeed => 'भाषा और गति';
+
+  @override
+  String get voiceSpeed => 'गति';
+
+  @override
+  String get voiceSlow => 'धीमी';
+
+  @override
+  String get voiceNormal => 'सामान्य';
+
+  @override
+  String get voiceFast => 'तेज़';
+
+  @override
+  String voiceJob(String number) {
+    return 'काम $number';
+  }
+
+  @override
+  String voiceNewJob(String number) {
+    return 'नया काम $number';
+  }
+
+  @override
+  String voiceDueIn(String n) {
+    return '$n मिनट में डिलीवरी';
+  }
+
+  @override
+  String get voiceDueInOne => '1 मिनट में डिलीवरी';
+
+  @override
+  String voiceMissing(String language) {
+    return 'इस फ़ोन में अभी $language आवाज़ नहीं है. उसे लें, फिर सुनें.';
+  }
+
+  @override
+  String get voiceFailed => 'यह फ़ोन बोल नहीं सका. उसकी आवाज़ जाँचें.';
+
+  @override
+  String get voiceGet => 'आवाज़ लें';
+
+  @override
+  String get voiceLine =>
+      'यह फ़ोन नए काम और जल्द देने वाले काम बोलकर बताता है.';
+
+  @override
+  String get voiceHelp =>
+      'सिर्फ़ इस फ़ोन पर, और जब ऐप खुला हो. फ़ोन की आवाज़ बढ़ाएँ. नए काम वे मरम्मत हैं जो किसी और ने लीं या आपको दीं. डिलीवरी की याद आपके कामों की है; मालिक के लिए, बिना किसी को दिए कामों की भी. यह फ़ोन की अपनी आवाज़ है, इसलिए तमिल या हिंदी के लिए वह आवाज़ फ़ोन में चाहिए.';
 }

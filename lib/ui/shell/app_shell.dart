@@ -30,6 +30,7 @@ import '../theme/green_white.dart';
 import '../tour/app_tour.dart';
 import 'app_shortcuts.dart';
 import 'reminder_scheduler.dart';
+import 'voice_announcer.dart';
 import 'shop_widget_sync.dart';
 import 'action_dial.dart';
 import 'shell_plus_scope.dart';
@@ -240,6 +241,7 @@ class AppShell extends StatelessWidget {
                 const AppShortcuts(),
                 // The morning reminder and call-backs, kept up to date.
                 const ReminderScheduler(),
+                const VoiceAnnouncer(),
                 // The phone's home-screen widget, kept in step with Home.
                 const ShopWidgetSync(),
                 // An account with no name is asked for one, once per session.

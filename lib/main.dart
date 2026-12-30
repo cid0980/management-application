@@ -86,6 +86,7 @@ import 'data/firestore_tac_registry.dart';
 import 'data/recent_records.dart';
 import 'data/push/push_messaging.dart';
 import 'data/reminders/phone_reminders.dart';
+import 'data/reminders/voice.dart';
 import 'data/reminders/reminder_prefs.dart';
 import 'ui/widgets/root_messenger.dart';
 import 'data/language_memory.dart';
@@ -455,6 +456,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   /// The morning reminder and enquiry call-backs, shown by the phone itself
   /// (data/reminders/). On unless turned off in Settings.
   final ReminderPrefs _reminderPrefs = ReminderPrefs()..load();
+  final VoicePrefs _voicePrefs = VoicePrefs()..load();
   final PhoneReminders _phoneReminders = PhoneReminders();
   final PushMessaging _push = PushMessaging();
 
@@ -817,6 +819,8 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           Provider<TourPrefs>.value(value: _tourPrefs),
           ChangeNotifierProvider<TourSandbox>.value(value: _sandbox),
           ChangeNotifierProvider<ReminderPrefs>.value(value: _reminderPrefs),
+          ChangeNotifierProvider<VoicePrefs>.value(value: _voicePrefs),
+          Provider<PhoneVoice>.value(value: const PhoneVoice()),
           Provider<PhoneReminders>.value(value: _phoneReminders),
           ChangeNotifierProvider<PushMessaging>.value(value: _push),
           // The phone's home-screen widget (data/shop_widget.dart).

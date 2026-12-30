@@ -68,6 +68,8 @@ import 'call_numbers_section.dart';
 import 'rating_answers_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
+import '../../../data/reminders/voice.dart';
+import 'voice_settings.dart';
 import '../../../data/push/push_messaging.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/total_box.dart';
@@ -157,6 +159,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       reminders = context.watch<ReminderPrefs>();
     } on ProviderNotFoundException {
       reminders = null;
+    }
+    VoicePrefs? voice;
+    try {
+      voice = context.watch<VoicePrefs>();
+    } on ProviderNotFoundException {
+      voice = null;
     }
     final brands = settings.list(OptionKind.brands).length;
     int count(OptionKind k) => settings.list(k).length;
@@ -407,6 +415,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   )
                 : null,
           ),
+          item(
+            SettingsPage.voice,
+            SolarIconsOutline.volumeLoud,
+            l10n.voiceTitle,
+            off: voice != null && !voice.on,
+            value: voice == null || !voice.on
+                ? null
+                : [
+                    if (voice.newJobs) l10n.voiceNewJobs,
+                    if (voice.dueSoon) l10n.voiceMinutes('${voice.before}'),
+                  ].join(', '),
+          ),
         ],
       ),
       _Group(
@@ -637,6 +657,7 @@ enum SettingsPage {
   warranty,
   printer,
   reminders,
+  voice,
   expenses,
   outsideLabour,
   attendance,
@@ -683,7 +704,7 @@ enum SettingsPage {
     problems || checklist || warranty => SettingsGroup.repairs,
     printing || papers || labelDesign || printer => SettingsGroup.printing,
     attendance => SettingsGroup.attendance,
-    reminders => SettingsGroup.reminders,
+    reminders || voice => SettingsGroup.reminders,
     web || callNumbers || ratingAnswers => SettingsGroup.customers,
     language => SettingsGroup.app,
   };
@@ -741,6 +762,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.papers => l10n.setPapers,
     SettingsPage.labelDesign => l10n.setLabelDesign,
     SettingsPage.reminders => l10n.settingsReminders,
+    SettingsPage.voice => l10n.voiceTitle,
     SettingsPage.web => l10n.publicWebAddressTitle,
     SettingsPage.callNumbers => l10n.callNumbers,
     SettingsPage.ratingAnswers => l10n.setRatingAnswers,
@@ -917,6 +939,7 @@ class SettingsPageScreen extends StatelessWidget {
       // Its own scrolling page (below).
       SettingsPage.attendance => const <Widget>[],
       SettingsPage.reminders => [const _RemindersSection()],
+      SettingsPage.voice => [const VoiceSection()],
       SettingsPage.web => [
         _PublicWebAddressSection(url: settings.publicWebAddress),
       ],

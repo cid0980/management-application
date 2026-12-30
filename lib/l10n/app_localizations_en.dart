@@ -14143,4 +14143,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreTileSettings => 'Shop, money, printing';
+
+  @override
+  String get voiceTitle => 'Voice announcements';
+
+  @override
+  String get voiceHear => 'You will hear';
+
+  @override
+  String get voicePlay => 'Play it';
+
+  @override
+  String get voiceWhat => 'What to say';
+
+  @override
+  String get voiceNewJobs => 'New jobs';
+
+  @override
+  String get voiceDueReminders => 'Delivery reminders';
+
+  @override
+  String get voiceBefore => 'Remind me before';
+
+  @override
+  String voiceMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String get voiceLangSpeed => 'Language and speed';
+
+  @override
+  String get voiceSpeed => 'Speed';
+
+  @override
+  String get voiceSlow => 'Slow';
+
+  @override
+  String get voiceNormal => 'Normal';
+
+  @override
+  String get voiceFast => 'Fast';
+
+  @override
+  String voiceJob(String number) {
+    return 'Job $number';
+  }
+
+  @override
+  String voiceNewJob(String number) {
+    return 'New job $number';
+  }
+
+  @override
+  String voiceDueIn(String n) {
+    return 'Delivery due in $n minutes';
+  }
+
+  @override
+  String get voiceDueInOne => 'Delivery due in 1 minute';
+
+  @override
+  String voiceMissing(String language) {
+    return 'This phone has no $language voice yet. Get it, then play again.';
+  }
+
+  @override
+  String get voiceFailed => 'This phone could not say it. Check its voice.';
+
+  @override
+  String get voiceGet => 'Get the voice';
+
+  @override
+  String get voiceLine => 'This phone says new jobs and jobs soon due aloud.';
+
+  @override
+  String get voiceHelp =>
+      'Only this phone, and only while the app is open on it. Turn the phone\'s sound up. New jobs are repairs somebody else took in or gave to you. Delivery reminders are for your own jobs; for the owner, also jobs given to nobody. It uses the phone\'s own voice, so Tamil or Hindi needs that voice on the phone.';
 }

@@ -33,6 +33,7 @@ class MainActivity : FlutterActivity() {
 
     /** The link being opened right now, so a hang-up can cut it short. */
     @Volatile private var connecting: BluetoothSocket? = null
+    private var voice: VoiceLink? = null
     private val niimbot by lazy { NiimbotLink(applicationContext) }
 
     /** The sticker height the PSF-20 measured itself (SRS20_HEIGHT), mm. */
@@ -61,6 +62,9 @@ class MainActivity : FlutterActivity() {
         AppUpdateLink(this, flutterEngine.dartExecutor.binaryMessenger)
         // Attendance: the Wi-Fi this phone is on.
         ShopWifiLink(this, flutterEngine.dartExecutor.binaryMessenger)
+        // New jobs and jobs soon due, said aloud.
+        voice?.close()
+        voice = VoiceLink(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fm_shop/label_link")
             .setMethodCallHandler { call, result ->
                 fun answer(value: Any?) = main.post { result.success(value) }
@@ -253,6 +257,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        voice?.close()
         io.execute { close(); niimbot.close() }
         super.onDestroy()
     }

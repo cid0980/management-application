@@ -414,3 +414,5 @@ condition changes an old one, change the old one too.
 - **Settings is eight colour tiles** with a large solid icon (look A3), **More**
   is look M1, and **every page's search box** is the black one (look S3), from
   one shared widget: `lib/ui/widgets/search_box.dart`.
+- **Voice announcements** are for one phone, spoken by the phone itself (look
+  B). No computer or 6-digit code part.

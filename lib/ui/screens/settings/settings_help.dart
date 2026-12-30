@@ -77,6 +77,7 @@ import 'settings_screen.dart' show SettingsPage;
       line: l10n.lineSetReminders,
       more: l10n.remindersHelp,
     ),
+    SettingsPage.voice => (line: l10n.voiceLine, more: l10n.voiceHelp),
     SettingsPage.printer => (line: l10n.lineSetPrinter, more: l10n.lpHint),
     SettingsPage.papers => (
       line: l10n.setPapersSub,

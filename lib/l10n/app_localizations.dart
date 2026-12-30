@@ -23621,6 +23621,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shop, money, printing'**
   String get moreTileSettings;
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice announcements'**
+  String get voiceTitle;
+
+  /// No description provided for @voiceHear.
+  ///
+  /// In en, this message translates to:
+  /// **'You will hear'**
+  String get voiceHear;
+
+  /// No description provided for @voicePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play it'**
+  String get voicePlay;
+
+  /// No description provided for @voiceWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What to say'**
+  String get voiceWhat;
+
+  /// No description provided for @voiceNewJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'New jobs'**
+  String get voiceNewJobs;
+
+  /// No description provided for @voiceDueReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery reminders'**
+  String get voiceDueReminders;
+
+  /// No description provided for @voiceBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me before'**
+  String get voiceBefore;
+
+  /// No description provided for @voiceMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String voiceMinutes(String n);
+
+  /// No description provided for @voiceLangSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and speed'**
+  String get voiceLangSpeed;
+
+  /// No description provided for @voiceSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get voiceSpeed;
+
+  /// No description provided for @voiceSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get voiceSlow;
+
+  /// No description provided for @voiceNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get voiceNormal;
+
+  /// No description provided for @voiceFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get voiceFast;
+
+  /// No description provided for @voiceJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Job {number}'**
+  String voiceJob(String number);
+
+  /// No description provided for @voiceNewJob.
+  ///
+  /// In en, this message translates to:
+  /// **'New job {number}'**
+  String voiceNewJob(String number);
+
+  /// No description provided for @voiceDueIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery due in {n} minutes'**
+  String voiceDueIn(String n);
+
+  /// No description provided for @voiceDueInOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery due in 1 minute'**
+  String get voiceDueInOne;
+
+  /// No description provided for @voiceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no {language} voice yet. Get it, then play again.'**
+  String voiceMissing(String language);
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone could not say it. Check its voice.'**
+  String get voiceFailed;
+
+  /// No description provided for @voiceGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the voice'**
+  String get voiceGet;
+
+  /// No description provided for @voiceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone says new jobs and jobs soon due aloud.'**
+  String get voiceLine;
+
+  /// No description provided for @voiceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this phone, and only while the app is open on it. Turn the phone\'s sound up. New jobs are repairs somebody else took in or gave to you. Delivery reminders are for your own jobs; for the owner, also jobs given to nobody. It uses the phone\'s own voice, so Tamil or Hindi needs that voice on the phone.'**
+  String get voiceHelp;
 }
 
 class _AppLocalizationsDelegate
