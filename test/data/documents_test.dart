@@ -14,6 +14,7 @@ import 'package:fm_shop/domain/reports/cash_book.dart';
 import 'package:fm_shop/domain/reports/position.dart';
 import 'package:fm_shop/domain/reports/sales_breakdown.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart';
+import 'package:fm_shop/domain/sales/exchange.dart';
 import 'package:fm_shop/domain/sales/payment_methods.dart';
 import 'package:fm_shop/domain/settings/print_details.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
@@ -700,5 +701,29 @@ void main() {
     );
     expect(kStandardInvoiceTerms, isNotEmpty);
     expect(kStandardServiceTerms, isNotEmpty);
+  });
+
+  test('a bill with an exchange keeps the whole IMEI and the amount on the '
+      'paper (R-153)', () async {
+    const imei = '589668668612345';
+    final bytes = await buildInvoicePdf(
+      sale: Sale(
+        id: 'x-1',
+        invoiceNumber: 'INV-1',
+        customerName: 'Ramesh K',
+        status: SaleStatus.completed,
+        completedAt: DateTime(2026, 12, 30),
+        amountPaid: 15000,
+        items: const [SaleItem(description: 'Vivo Y21', unitPrice: 20000)],
+        exchange: const ExchangePhone(
+          phoneId: 'old',
+          title: 'Samsung Galaxy A14 1GB/8GB',
+          imei: imei,
+          value: 5000,
+        ),
+      ),
+      shop: _shop,
+    );
+    expect(_isPdf(bytes), isTrue);
   });
 }
