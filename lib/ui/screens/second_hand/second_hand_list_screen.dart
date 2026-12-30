@@ -292,10 +292,8 @@ class _Segments extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
       color: GreenWhite.surface,
-      border: Border.all(color: GreenWhite.line),
       borderRadius: BorderRadius.circular(22),
     ),
     child: Row(
@@ -331,7 +329,7 @@ class _Segment extends StatelessWidget {
       button: true,
       child: Material(
         color: selected ? GreenWhite.green : GreenWhite.surfaceMuted,
-        shape: const StadiumBorder(),
+        shape: const StadiumBorder(side: BorderSide(color: GreenWhite.edge)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
@@ -430,8 +428,12 @@ class _StockCard extends StatelessWidget {
                     height: 72,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: ColoredBox(
+                      child: Container(
                         color: GreenWhite.surfaceMuted,
+                        foregroundDecoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: GreenWhite.edge),
+                        ),
                         // The front photo, so the phone is known at a
                         // glance. Downloaded once and kept on the phone
                         // (PhotoBytes), not again on every scroll.
@@ -592,7 +594,7 @@ class _StockCard extends StatelessWidget {
                                       : const Color(0xFF1F7A12),
                                   soft: stale
                                       ? colours.waitSoft
-                                      : const Color(0xFFE9F9E4),
+                                      : GreenWhite.soft,
                                   icon: SolarIconsOutline.clockCircle,
                                 ),
                             ],

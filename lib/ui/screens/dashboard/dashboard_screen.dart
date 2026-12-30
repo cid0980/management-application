@@ -739,7 +739,11 @@ class _RoundButton extends StatelessWidget {
     message: tooltip,
     child: Material(
       color: color,
-      shape: const CircleBorder(),
+      shape: CircleBorder(
+        side: color == GreenWhite.surface
+            ? const BorderSide(color: GreenWhite.edge)
+            : BorderSide.none,
+      ),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,

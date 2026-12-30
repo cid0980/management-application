@@ -180,6 +180,7 @@ class SoftIcon extends StatelessWidget {
     decoration: BoxDecoration(
       color: GreenWhite.soft,
       borderRadius: BorderRadius.circular(10),
+      border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
     ),
     child: Icon(icon, size: 20, color: GreenWhite.greenInk),
   );
@@ -200,6 +201,7 @@ class SoftNumber extends StatelessWidget {
     decoration: const BoxDecoration(
       color: GreenWhite.soft,
       shape: BoxShape.circle,
+      border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
     ),
     alignment: Alignment.center,
     child: FittedBox(
@@ -230,6 +232,7 @@ class AmountStrip extends StatelessWidget {
     decoration: BoxDecoration(
       color: GreenWhite.surfaceMuted,
       borderRadius: BorderRadius.circular(12),
+      border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -84,8 +84,12 @@ class _DetailHeroState extends State<DetailHero> {
           height: 250,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
-            child: ColoredBox(
+            child: Container(
               color: GreenWhite.soft,
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: GreenWhite.edge),
+              ),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -145,6 +149,7 @@ class _DetailHeroState extends State<DetailHero> {
       decoration: BoxDecoration(
         color: GreenWhite.soft,
         borderRadius: BorderRadius.circular(20),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: initials != null && initials.isNotEmpty
           ? Text(
@@ -476,6 +481,9 @@ class FactBoxes extends StatelessWidget {
                       ? context.shopColors.stopSoft
                       : GreenWhite.soft,
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: f.danger ? context.shopColors.stop : GreenWhite.edge,
+                  ),
                 ),
                 child: _LabelValue(
                   f.$1,

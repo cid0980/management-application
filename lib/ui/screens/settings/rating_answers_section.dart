@@ -86,6 +86,9 @@ class RatingAnswersSection extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: GreenWhite.soft,
                         borderRadius: BorderRadius.circular(20),
+                        border: Border.fromBorderSide(
+                          BorderSide(color: GreenWhite.edge),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

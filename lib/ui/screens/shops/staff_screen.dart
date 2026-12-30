@@ -548,6 +548,7 @@ class _RolesCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: GreenWhite.soft,
         borderRadius: BorderRadius.circular(16),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

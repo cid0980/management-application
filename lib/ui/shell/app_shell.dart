@@ -687,6 +687,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
         return Material(
           key: Key(_show ? 'offline-banner' : 'photos-waiting-banner'),
           color: theme.colorScheme.tertiaryContainer,
+          shape: const Border(bottom: BorderSide(color: GreenWhite.edge)),
           child: SafeArea(
             bottom: false,
             child: Padding(

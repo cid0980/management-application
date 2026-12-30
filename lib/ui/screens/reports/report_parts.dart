@@ -287,7 +287,10 @@ class ReportOpenRow extends StatelessWidget {
     button: true,
     child: Material(
       color: GreenWhite.soft,
-      borderRadius: BorderRadius.circular(14),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: GreenWhite.edge),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
@@ -1013,6 +1016,7 @@ class _ActivityTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: GreenWhite.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1084,6 +1088,9 @@ class RankedBars extends StatelessWidget {
                           ? GreenWhite.onGreen
                           : GreenWhite.surfaceMuted,
                       borderRadius: BorderRadius.circular(7),
+                      border: Border.fromBorderSide(
+                        BorderSide(color: GreenWhite.edge),
+                      ),
                     ),
                     child: Text(
                       '${r.rank}',
@@ -1310,6 +1317,7 @@ class _LeftTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: GreenWhite.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

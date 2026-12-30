@@ -349,7 +349,7 @@ class _SignPageState extends State<_SignPage> {
     backgroundColor: GreenWhite.soft,
     disabledBackgroundColor: GreenWhite.surfaceMuted,
     foregroundColor: const Color(0xFF1F7A10),
-    side: BorderSide.none,
+    side: const BorderSide(color: GreenWhite.edge),
     minimumSize: const Size(48, 48),
     padding: const EdgeInsets.symmetric(horizontal: 18),
     textStyle: _letters(context)
@@ -405,7 +405,7 @@ class _SignPageState extends State<_SignPage> {
       backgroundColor: GreenWhite.surfaceMuted,
       disabledBackgroundColor: GreenWhite.surfaceMuted,
       foregroundColor: AppTheme.text,
-      side: BorderSide.none,
+      side: const BorderSide(color: GreenWhite.edge),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),

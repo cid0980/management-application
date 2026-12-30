@@ -425,6 +425,11 @@ class _Chip extends StatelessWidget {
           ? GreenWhite.lossInk.withValues(alpha: 0.08)
           : GreenWhite.surfaceMuted,
       borderRadius: BorderRadius.circular(16),
+      border: Border.all(
+        color: alert
+            ? GreenWhite.lossInk.withValues(alpha: 0.35)
+            : GreenWhite.edge,
+      ),
     ),
     child: Text(
       text,
@@ -603,6 +608,11 @@ class _MessageCard extends StatelessWidget {
                       ? GreenWhite.lossInk.withValues(alpha: 0.08)
                       : GreenWhite.soft,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: red
+                        ? GreenWhite.lossInk.withValues(alpha: 0.35)
+                        : GreenWhite.edge,
+                  ),
                 ),
                 child: Icon(
                   iconFor(m.need),
@@ -711,6 +721,7 @@ class _ActButton extends StatelessWidget {
         foregroundColor: main ? GreenWhite.onGreen : GreenWhite.greenInk,
         minimumSize: Size(64, icon == null ? 40 : 44),
         padding: const EdgeInsets.symmetric(horizontal: 16),
+        side: main ? BorderSide.none : const BorderSide(color: GreenWhite.edge),
         shape: const StadiumBorder(),
         textStyle: words,
         elevation: 0,
@@ -1019,6 +1030,7 @@ class _PersonView extends StatelessWidget {
             decoration: const BoxDecoration(
               color: GreenWhite.soft,
               shape: BoxShape.circle,
+              border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
             ),
             child: initial.isEmpty || RegExp(r'[0-9+]').hasMatch(initial)
                 ? const Icon(SolarIconsOutline.user, color: GreenWhite.greenInk)
@@ -1103,6 +1115,7 @@ class _PersonView extends StatelessWidget {
           decoration: BoxDecoration(
             color: GreenWhite.surfaceMuted,
             borderRadius: BorderRadius.circular(18),
+            border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
           ),
           child: Text(
             l10n.asstNothingOwed,
@@ -1234,6 +1247,11 @@ class _MoneyCard extends StatelessWidget {
             ? GreenWhite.lossInk.withValues(alpha: 0.07)
             : GreenWhite.soft,
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: red
+              ? GreenWhite.lossInk.withValues(alpha: 0.35)
+              : GreenWhite.edge,
+        ),
       ),
       child: Row(
         children: [

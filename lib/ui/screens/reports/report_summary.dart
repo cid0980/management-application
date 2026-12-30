@@ -425,6 +425,7 @@ class _SummaryRow extends StatelessWidget {
           decoration: BoxDecoration(
             color: big ? GreenWhite.surface : GreenWhite.surfaceMuted,
             borderRadius: BorderRadius.circular(10),
+            border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
           ),
           child: Icon(icon, size: 20, color: colour ?? GreenWhite.inkMuted),
         ),
@@ -478,7 +479,12 @@ class _SummaryRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
         color: big ? GreenWhite.soft : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: big
+              ? const BorderSide(color: GreenWhite.edge)
+              : BorderSide.none,
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
@@ -656,6 +662,7 @@ class _How extends StatelessWidget {
       decoration: BoxDecoration(
         color: GreenWhite.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -858,6 +865,7 @@ class _TalkLines extends StatelessWidget {
       decoration: BoxDecoration(
         color: GreenWhite.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

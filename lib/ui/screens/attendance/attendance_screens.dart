@@ -50,6 +50,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../shell/plus_room.dart';
 import '../../widgets/field_help.dart';
+import '../../theme/green_white.dart';
 
 /// The attendance store, or null when the module is off or not provided.
 AttendanceRepository? attendanceOf(BuildContext context, {bool listen = true}) {
@@ -595,6 +596,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                   decoration: BoxDecoration(
                     color: iconBg,
                     shape: BoxShape.circle,
+                    border: edgeOn(iconBg),
                   ),
                   child: Icon(icon, size: 20, color: iconInk),
                 ),
@@ -839,6 +841,9 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       style: FilledButton.styleFrom(
         // In: the shop's green. Out: a quiet pill, so the two read apart.
         backgroundColor: lastIsIn ? context.look.track : context.look.brand,
+        side: lastIsIn
+            ? const BorderSide(color: GreenWhite.edge)
+            : BorderSide.none,
         foregroundColor: lastIsIn ? Forest.ink900 : context.look.onBrand,
         minimumSize: const Size(0, 40),
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1432,6 +1437,7 @@ class _TeamStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: look.soft,
         borderRadius: BorderRadius.circular(16),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Row(
         children: [
@@ -1555,10 +1561,9 @@ class _TeamRowTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
         child: Row(
           children: [
-            CircleAvatar(
+            EdgeAvatar(
               key: Key('att-avatar-${m.uid}'),
-              radius: 20,
-              backgroundColor: row.inNow ? look.brand : look.track,
+              fill: row.inNow ? look.brand : look.track,
               child: Text(
                 initialsOf(m.label),
                 style: theme.textTheme.titleSmall?.copyWith(
@@ -2142,6 +2147,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
+        border: edgeOn(bg),
       ),
       child: Text(
         text,
@@ -2207,6 +2213,9 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                     decoration: BoxDecoration(
                       color: look.soft,
                       borderRadius: BorderRadius.circular(20),
+                      border: Border.fromBorderSide(
+                        BorderSide(color: GreenWhite.edge),
+                      ),
                     ),
                     child: Text(
                       '${(d.minutes / 60).toStringAsFixed(1)} h',
@@ -2264,6 +2273,9 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                                 ? look.soft
                                 : colours.waitSoft,
                             shape: BoxShape.circle,
+                            border: Border.all(
+                              color: p.isIn ? GreenWhite.edge : colours.wait,
+                            ),
                           ),
                           child: Icon(
                             p.isIn
@@ -2682,6 +2694,7 @@ class _MonthHeader extends StatelessWidget {
             backgroundColor: look.soft,
             foregroundColor: look.accentInk,
             disabledBackgroundColor: look.track,
+            side: const BorderSide(color: GreenWhite.edge),
           ),
           icon: Icon(icon),
         );
@@ -2771,6 +2784,7 @@ class _MonthSummaryCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: look.canvas,
           borderRadius: BorderRadius.circular(12),
+          border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

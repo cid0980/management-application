@@ -7,6 +7,7 @@ import '../../domain/inventory/imei.dart';
 import '../../l10n/l10n.dart';
 import 'imei_scan.dart';
 import '../theme/form_look.dart';
+import '../theme/green_white.dart';
 
 /// WHAT THE SCAN AT THE TOP OF A FORM FOUND
 ///
@@ -220,6 +221,7 @@ class ImeiScanCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: calm ? look.track : look.brand,
             borderRadius: BorderRadius.circular(16),
+            border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
           ),
           child: DefaultTextStyle.merge(
             style: TextStyle(color: onForest),

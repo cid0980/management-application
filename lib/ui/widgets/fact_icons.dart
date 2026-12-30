@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../theme/green_white.dart';
 
 /// ONE ICON PER KIND OF FACT, THE SAME ON EVERY PAGE
 ///
@@ -68,7 +69,8 @@ class FactIcon extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: scheme.primary.withValues(alpha: 0.07),
+          color: GreenWhite.soft,
+          border: Border.all(color: GreenWhite.edge),
           borderRadius: BorderRadius.circular(size * 0.3),
         ),
         child: Icon(icon, size: size * 0.55, color: scheme.primary),

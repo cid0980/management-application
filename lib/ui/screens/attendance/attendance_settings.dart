@@ -627,6 +627,7 @@ class _Saved extends StatelessWidget {
     decoration: BoxDecoration(
       color: ok ? GreenWhite.soft : GreenWhite.surfaceMuted,
       borderRadius: BorderRadius.circular(12),
+      border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
     ),
     child: Row(
       children: [
@@ -783,6 +784,7 @@ class _HowItWorks extends StatelessWidget {
       decoration: BoxDecoration(
         color: GreenWhite.soft,
         borderRadius: BorderRadius.circular(16),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -852,7 +854,8 @@ class _Card extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                      color: GreenWhite.soft,
+                      border: Border.all(color: GreenWhite.edge),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(icon, color: theme.colorScheme.primary),

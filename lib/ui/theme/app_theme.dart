@@ -92,14 +92,14 @@ abstract final class AppTheme {
   ];
 
   // Surfaces
-  static const Color page = Color(0xFFF1FAED);
+  static const Color page = surface;
   static const Color surface = Color(0xFFFFFFFF);
 
-  /// Pale green: what is selected, a pale highlight.
-  static const Color surfaceSubtle = Color(0xFFDDEDD0);
+  /// White since 30 Dec 2026 (no pale green); a green line goes round it.
+  static const Color surfaceSubtle = surface;
 
-  /// Pale sage: small boxes inside a card (Cash / UPI / Card).
-  static const Color surfaceCalm = Color(0xFFDFF2D9);
+  /// Small boxes inside a card (Cash / UPI / Card): white, with a line.
+  static const Color surfaceCalm = surface;
 
   // Text
   static const Color text = Color(0xFF111713);
@@ -234,6 +234,10 @@ abstract final class AppTheme {
         },
       ),
       scaffoldBackgroundColor: page,
+      // The part of a bar not reached yet: seen on a white page.
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        linearTrackColor: borderSubtle,
+      ),
       textTheme: textTheme,
       extensions: const [ShopColors.light],
       // The top bar is light, like Home's: the page's own colour, a heavy
@@ -336,6 +340,7 @@ abstract final class AppTheme {
           disabledForegroundColor: disabled,
           backgroundColor: surfaceCalm,
           disabledBackgroundColor: page,
+          side: const BorderSide(color: Color(0xFFA6DB98)),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           shape: control,
           textStyle: textTheme.labelLarge?.copyWith(
@@ -360,7 +365,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: surface,
         selectedColor: primary,
-        checkmarkColor: const Color(0xFFF1FAED),
+        checkmarkColor: surface,
         side: const BorderSide(color: fieldBorder),
         labelStyle: textTheme.bodyMedium?.copyWith(
           fontSize: 13,
@@ -369,7 +374,7 @@ abstract final class AppTheme {
         secondaryLabelStyle: textTheme.bodyMedium?.copyWith(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: const Color(0xFFF1FAED),
+          color: surface,
         ),
         // 34 high, as on the boards.
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
@@ -485,7 +490,7 @@ class ShopColors extends ThemeExtension<ShopColors> {
   static const light = ShopColors(
     good: Color(0xFF065F46),
     onGood: Colors.white,
-    goodSoft: Color(0xFFD1FAE5),
+    goodSoft: AppTheme.surface,
     wait: Color(0xFF92400E),
     onWait: Colors.white,
     waitSoft: Color(0xFFFEF3C7),
@@ -494,7 +499,7 @@ class ShopColors extends ThemeExtension<ShopColors> {
     info: Color(0xFF1D4ED8),
     infoSoft: Color(0xFFDBEAFE),
     done: AppTheme.textSecondary,
-    doneSoft: Color(0xFFDFF2D9),
+    doneSoft: AppTheme.surface,
   );
 
   @override

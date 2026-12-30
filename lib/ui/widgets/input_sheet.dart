@@ -282,7 +282,7 @@ Future<bool> confirmSheet(
             // No line round it, but a grey ground: a button, not bare words
             // (owner, 2026-12-29).
             style: TextButton.styleFrom(
-              side: BorderSide.none,
+              side: const BorderSide(color: GreenWhite.edge),
               backgroundColor: GreenWhite.surfaceMuted,
             ),
             onPressed: () => Navigator.of(sheet).pop(false),

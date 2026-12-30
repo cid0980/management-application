@@ -1066,7 +1066,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
           child: Container(
             height: 4,
             margin: const EdgeInsets.only(top: 3),
-            color: const Color(0xFFDFF2D9),
+            color: GreenWhite.line,
           ),
         ),
     ],
@@ -1207,7 +1207,11 @@ class _Table extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget row(String a, String b, String c, {bool head = false}) => Container(
-      color: head ? const Color(0xFFE9F9E4) : null,
+      decoration: head
+          ? const BoxDecoration(
+              border: Border(bottom: BorderSide(color: GreenWhite.edge)),
+            )
+          : null,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       child: Row(
         children: [

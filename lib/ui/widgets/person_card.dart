@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
 import 'page_buttons.dart';
+import '../theme/green_white.dart';
 
 /// WHO IT IS, ONCE PICKED: the customer of a repair or a bill, and the seller
 /// of a phone. One card for all of them (owner, 2026-12-29): the first
@@ -58,10 +59,9 @@ class PersonCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
             child: Row(
               children: [
-                CircleAvatar(
+                EdgeAvatar(
                   radius: 22,
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  foregroundColor: theme.colorScheme.onPrimaryContainer,
+                  ink: theme.colorScheme.onPrimaryContainer,
                   child: Text(
                     initials.isEmpty ? '?' : initials,
                     style: const TextStyle(fontWeight: FontWeight.w700),

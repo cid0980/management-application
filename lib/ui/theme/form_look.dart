@@ -218,7 +218,7 @@ class GreenWhiteForm extends StatelessWidget {
     child: child,
   );
 
-  static const _edge = Color(0xFFA6DB98);
+  static const _edge = GreenWhite.edge;
 
   static ThemeData _build({bool quiet = false}) {
     // What is picked, and a box being typed in. The main button is green
@@ -228,7 +228,7 @@ class GreenWhiteForm extends StatelessWidget {
     const muted = GreenWhite.inkMuted;
     const line = GreenWhite.line;
     const calm = GreenWhite.surfaceMuted;
-    final pale = quiet ? calm : const Color(0xFFE9F9E4);
+    final pale = GreenWhite.soft;
     final base = AppTheme.light();
     final words = base.textTheme.apply(bodyColor: ink, displayColor: ink);
     final text = words.copyWith(
@@ -358,7 +358,7 @@ class GreenWhiteForm extends StatelessWidget {
   static const _meanings = ShopColors(
     good: GreenWhite.greenInk,
     onGood: Colors.white,
-    goodSoft: Color(0xFFE9F9E4),
+    goodSoft: GreenWhite.soft,
     wait: GreenWhite.waitInk,
     onWait: Colors.white,
     waitSoft: Color(0xFFFEF3C7),

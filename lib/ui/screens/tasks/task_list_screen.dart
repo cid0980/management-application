@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -162,7 +163,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
                       : l10n.noMatchFor(_query),
                 )
               : ListView.builder(
-                  padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 2, 16, 96)),
+                  padding: PlusRoom.under(
+                    context,
+                    const EdgeInsets.fromLTRB(16, 2, 16, 96),
+                  ),
                   itemCount: rows.length,
                   itemBuilder: (_, i) => rise(
                     _TaskCard(
@@ -193,7 +197,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
       // (ShellPlusScope); its own stood over the + and the last job's Done
       // (owner, 2026-12-22).
       floatingActionButton:
-          widget.manage && auth.can(Perm.tasksGive) && !ShellPlusScope.covers(context)
+          widget.manage &&
+              auth.can(Perm.tasksGive) &&
+              !ShellPlusScope.covers(context)
           ? FloatingActionButton.extended(
               key: const Key('tasks-new'),
               heroTag: 'task-new',
@@ -301,7 +307,7 @@ class _WhoseTasks extends StatelessWidget {
     final who = members.where((m) => m.uid == selected).firstOrNull;
     return Material(
       color: GreenWhite.soft,
-      shape: const StadiumBorder(),
+      shape: const StadiumBorder(side: BorderSide(color: GreenWhite.edge)),
       child: InkWell(
         key: const Key('task-staff-filter'),
         customBorder: const StadiumBorder(),

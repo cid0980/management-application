@@ -468,7 +468,7 @@ class ShareBar extends StatelessWidget {
     child: LinearProgressIndicator(
       value: share.clamp(0, 1),
       minHeight: 8,
-      backgroundColor: GreenWhite.surfaceMuted,
+      backgroundColor: GreenWhite.line,
       color: color,
     ),
   );

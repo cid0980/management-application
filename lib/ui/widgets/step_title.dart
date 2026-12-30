@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/form_look.dart';
 import 'field_help.dart' show HelpButton;
+import '../theme/green_white.dart';
 
 /// The heading of one part of a step: a small picture on a grey tile, and
 /// the question in plain words. The same in Buy phone, Repair and Sales
@@ -42,6 +43,7 @@ class StepTitle extends StatelessWidget {
           decoration: BoxDecoration(
             color: context.look.track,
             borderRadius: BorderRadius.circular(10),
+            border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
           ),
           child: Icon(icon, size: 18, color: context.look.ink),
         ),

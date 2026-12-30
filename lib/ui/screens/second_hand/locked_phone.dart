@@ -235,7 +235,7 @@ Future<LockedAnswer?> showLockedSheet(
             style: TextButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
               foregroundColor: look.ink,
-              side: BorderSide.none,
+              side: const BorderSide(color: GreenWhite.edge),
               backgroundColor: GreenWhite.surfaceMuted,
             ),
             onPressed: () => done(LockedAnswer.carryOn),

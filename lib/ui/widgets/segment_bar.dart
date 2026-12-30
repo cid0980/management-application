@@ -35,6 +35,7 @@ class SegmentBar<T> extends StatelessWidget {
     decoration: BoxDecoration(
       color: GreenWhite.surfaceMuted,
       borderRadius: BorderRadius.circular(16),
+      border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
     ),
     child: Row(
       children: [
@@ -47,9 +48,7 @@ class SegmentBar<T> extends StatelessWidget {
               excludeSemantics: meaningOf != null,
               onTap: () => onPicked(v),
               child: Material(
-                color: v == selected ? GreenWhite.surface : Colors.transparent,
-                elevation: v == selected ? 1 : 0,
-                shadowColor: Colors.black38,
+                color: v == selected ? GreenWhite.green : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
                   key: keyOf?.call(v),
@@ -71,7 +70,7 @@ class SegmentBar<T> extends StatelessWidget {
                                   ? FontWeight.w700
                                   : FontWeight.w600,
                               color: v == selected
-                                  ? GreenWhite.ink
+                                  ? GreenWhite.onGreen
                                   : GreenWhite.inkMuted,
                             ),
                           ),

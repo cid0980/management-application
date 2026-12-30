@@ -2135,8 +2135,11 @@ class _RepairMoney extends StatelessWidget {
                 if (context.watch<AuthState>().can(Perm.repairCosts) &&
                     (isShopAdmin(context) || !order.closed))
                   Material(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    color: GreenWhite.soft,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: const BorderSide(color: GreenWhite.edge),
+                    ),
                     child: InkWell(
                       key: const Key('repair-edit-costs'),
                       borderRadius: BorderRadius.circular(12),

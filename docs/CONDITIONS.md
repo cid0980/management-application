@@ -411,6 +411,11 @@ condition changes an old one, change the old one too.
 - **No grey anywhere in the app:** black, or a suitable green. Only the dot of a
   silver or grey phone's own colour stays. Printed paper is not changed.
   `test/ui/no_grey_test.dart` holds this.
+- **No pale green behind anything** (30 Dec 2026: "that don't look good in
+  white background"): boxes, pills, round buttons and icons are white with a
+  green line (`GreenWhite.edge`). What is picked is full green or black. Pale
+  red and amber stay for late and waiting. `test/ui/no_grey_test.dart` holds
+  this.
 - **Settings is eight colour tiles** with a large solid icon (look A3), **More**
   is look M1, and **every page's search box** is the black one (look S3), from
   one shared widget: `lib/ui/widgets/search_box.dart`.

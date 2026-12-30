@@ -282,7 +282,11 @@ class _Round extends StatelessWidget {
     message: tooltip,
     child: Material(
       color: look.round,
-      shape: const CircleBorder(),
+      shape: CircleBorder(
+        side: look.round == GreenWhite.surface
+            ? const BorderSide(color: GreenWhite.edge)
+            : BorderSide.none,
+      ),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,

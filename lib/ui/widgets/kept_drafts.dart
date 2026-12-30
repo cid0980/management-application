@@ -142,7 +142,10 @@ class _DraftsLineState<T extends LaptopDraft> extends State<DraftsLine<T>>
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: GreenWhite.surfaceMuted,
-        borderRadius: BorderRadius.circular(14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: GreenWhite.edge),
+        ),
         child: InkWell(
           key: Key('${kind.name}-drafts'),
           borderRadius: BorderRadius.circular(14),
@@ -403,9 +406,14 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
                               color: locked
                                   ? const Color(0xFFFFE0E0)
                                   : stand == LaptopStand.read
-                                  ? const Color(0xFFE9F9E4)
+                                  ? GreenWhite.soft
                                   : GreenWhite.surfaceMuted,
                               borderRadius: BorderRadius.circular(99),
+                              border: Border.all(
+                                color: locked
+                                    ? const Color(0xFFE79A9A)
+                                    : GreenWhite.edge,
+                              ),
                             ),
                             child: Text(
                               word,

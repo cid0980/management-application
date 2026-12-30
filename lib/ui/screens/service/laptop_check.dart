@@ -17,7 +17,7 @@ import '../../widgets/page_buttons.dart';
 /// The code comes up over the form; a strip on the form says how far the
 /// laptop has got; a box it filled says "Measured".
 
-const Color _pale = Color(0xFFE9F9E4);
+const Color _pale = GreenWhite.soft;
 
 /// The laptop checks, or null where there are none (no Firebase, a tour).
 CheckupWatch? checkupWatchOf(BuildContext context) {
@@ -459,6 +459,7 @@ class _Strip extends StatelessWidget {
       decoration: BoxDecoration(
         color: good && !calm ? _pale : FormLook.green.track,
         borderRadius: BorderRadius.circular(16),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -572,6 +573,7 @@ class MeasuredMark extends StatelessWidget {
       decoration: BoxDecoration(
         color: look.calm ? look.track : _pale,
         borderRadius: BorderRadius.circular(99),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

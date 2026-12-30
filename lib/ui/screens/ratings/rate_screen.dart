@@ -381,7 +381,9 @@ class _Languages extends StatelessWidget {
             foregroundColor: code == current
                 ? GreenWhite.greenInk
                 : AppTheme.textSecondary,
-            backgroundColor: code == current ? GreenWhite.soft : null,
+            side: BorderSide(
+              color: code == current ? GreenWhite.greenInk : GreenWhite.edge,
+            ),
           ),
           onPressed: () => onPick(code),
           child: Text(name),

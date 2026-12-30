@@ -1490,7 +1490,7 @@ class _TourCard extends StatelessWidget {
     // Skip and Back are quiet grey buttons: only Next is green
     // (owner, 2026-12-29: every button looks like one).
     final plain = TextButton.styleFrom(
-      side: BorderSide.none,
+      side: const BorderSide(color: GreenWhite.edge),
       backgroundColor: GreenWhite.surfaceMuted,
     );
     return TweenAnimationBuilder<double>(

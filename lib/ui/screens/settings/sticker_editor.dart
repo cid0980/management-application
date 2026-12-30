@@ -2107,7 +2107,13 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           final on = i.id == _selId;
           return Material(
             key: ValueKey(i.id),
-            color: on ? const Color(0xFFEEF8E6) : Colors.white,
+            color: Colors.white,
+            // The picked part: a green line round it.
+            shape: on
+                ? const RoundedRectangleBorder(
+                    side: BorderSide(color: GreenWhite.greenInk, width: 2),
+                  )
+                : null,
             child: InkWell(
               onTap: () => setState(() => _selId = i.id),
               child: Container(
@@ -2116,7 +2122,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                   border: n == rows.length - 1
                       ? null
                       : const Border(
-                          bottom: BorderSide(color: Color(0xFFDFF2D9)),
+                          bottom: BorderSide(color: GreenWhite.line),
                         ),
                 ),
                 child: Row(
@@ -2388,8 +2394,9 @@ class _KindIcon extends StatelessWidget {
       height: 28,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xFFDFF2D9),
+        color: GreenWhite.soft,
         borderRadius: BorderRadius.circular(8),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: glyph,
     );
@@ -2632,7 +2639,7 @@ class _AddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: const Color(0xFFF1FAED),
+    color: GreenWhite.soft,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
       side: const BorderSide(color: Color(0xFF9FB39A), width: 1.5),

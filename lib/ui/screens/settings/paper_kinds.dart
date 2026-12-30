@@ -344,7 +344,7 @@ class _MiniPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget bar(double w, {double h = 3, Color c = const Color(0xFFDFF2D9)}) =>
+    Widget bar(double w, {double h = 3, Color c = GreenWhite.line}) =>
         Container(
           width: w,
           height: h,
@@ -438,7 +438,7 @@ class _SharedThumb extends StatelessWidget {
                             Container(
                               height: 2.5,
                               width: 30,
-                              color: const Color(0xFFDFF2D9),
+                              color: GreenWhite.line,
                             ),
                           ],
                         ),

@@ -575,6 +575,9 @@ class _DesignTile extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: GreenWhite.soft,
                             borderRadius: BorderRadius.circular(9),
+                            border: Border.fromBorderSide(
+                              BorderSide(color: GreenWhite.edge),
+                            ),
                           ),
                           alignment: Alignment.center,
                           child: Text(

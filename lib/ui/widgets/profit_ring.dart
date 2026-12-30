@@ -49,7 +49,7 @@ class ProfitRing extends StatelessWidget {
   static const Color paid = Color(0xFF111111);
   static const Color repairs = Color(0xFF1F5A16);
   static const Color other = Color(0xFFA6DB98);
-  static const Color empty = Color(0xFFE4F5DE);
+  static const Color empty = GreenWhite.line;
 
   @override
   Widget build(BuildContext context) {

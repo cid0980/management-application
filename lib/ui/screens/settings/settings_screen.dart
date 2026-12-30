@@ -1034,6 +1034,9 @@ class _DiscountsSection extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: GreenWhite.soft,
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.fromBorderSide(
+                      BorderSide(color: GreenWhite.edge),
+                    ),
                   ),
                   child: FittedBox(
                     child: Text(

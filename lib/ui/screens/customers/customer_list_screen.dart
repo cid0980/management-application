@@ -90,7 +90,10 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                     ],
                   )
                 : ListView.separated(
-                    padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 96)),
+                    padding: PlusRoom.under(
+                      context,
+                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    ),
                     // The black box scrolls away with the list, as on the
                     // other pages under More.
                     itemCount: 1 + rows.length,
@@ -141,9 +144,7 @@ class _CustomerRow extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: () => context.go('/customers/${customer.id}'),
-        leading: CircleAvatar(
-          backgroundColor: GreenWhite.soft,
-          foregroundColor: GreenWhite.greenInk,
+        leading: EdgeAvatar(
           // No name: a person, not the first digit of their number.
           child: customer.name.trim().isEmpty
               ? const Icon(SolarIconsOutline.user, size: 20)

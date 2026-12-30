@@ -170,7 +170,7 @@ class _Bone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final bar = scheme.surfaceContainerHighest;
+    final bar = scheme.outlineVariant;
     Widget line(double share, {double h = 12}) => FractionallySizedBox(
       alignment: Alignment.centerLeft,
       widthFactor: share,

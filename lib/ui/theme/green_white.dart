@@ -18,11 +18,16 @@ abstract final class GreenWhite {
 
   static const Color page = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFF1FAED);
+  static const Color surfaceMuted = surface;
   static const Color line = Color(0xFFD3EBCB);
 
-  /// A pale green behind a pill or an icon.
-  static const Color soft = Color(0xFFE9F9E4);
+  /// Was a pale green behind boxes, pills and icons. White now, with an
+  /// [edge] around it: the pale green did not look good on a white page
+  /// (owner, 30 Dec 2026).
+  static const Color soft = surface;
+
+  /// The green line around a white box, pill or round button.
+  static const Color edge = Color(0xFFA6DB98);
 
   /// The lower edge of a raised [soft] key.
   static const Color softEdge = Color(0xFFCFE9C8);
@@ -51,4 +56,38 @@ abstract final class GreenWhite {
   static const Color nightRaised = Color(0xFF1E3D18);
   static const Color nightLine = Color(0xFF2B5522);
   static const Color nightGreen = Color(0xFF6FE34F);
+}
+
+/// The green line a white box needs on a white page. Nothing for a box that
+/// has a colour of its own (red, amber, the full green, black).
+Border? edgeOn(Color fill, {Color edge = GreenWhite.edge}) =>
+    fill == GreenWhite.surface ? Border.all(color: edge) : null;
+
+/// A person's letters in a circle: white with a green line, or full of
+/// [fill] when that says something (in the shop now).
+class EdgeAvatar extends StatelessWidget {
+  const EdgeAvatar({
+    super.key,
+    this.radius = 20,
+    this.fill = GreenWhite.surface,
+    this.ink = GreenWhite.greenInk,
+    required this.child,
+  });
+
+  final double radius;
+  final Color fill;
+  final Color ink;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(shape: BoxShape.circle, border: edgeOn(fill)),
+    child: CircleAvatar(
+      radius: radius,
+      backgroundColor: fill,
+      foregroundColor: ink,
+      child: child,
+    ),
+  );
 }

@@ -247,7 +247,10 @@ class CheckupCard extends StatelessWidget {
       final ink = look.calm ? look.ink : GreenWhite.greenInk;
       return Material(
         color: look.calm ? look.track : GreenWhite.soft,
-        borderRadius: BorderRadius.circular(16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: GreenWhite.edge),
+        ),
         child: InkWell(
           key: const Key('scan-checkup'),
           borderRadius: BorderRadius.circular(16),

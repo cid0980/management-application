@@ -134,6 +134,7 @@ import '../../theme/form_look.dart';
 import '../../widgets/page_buttons.dart';
 import '../../widgets/pattern_lock.dart';
 import '../../widgets/more_sheet.dart';
+import '../../theme/green_white.dart';
 
 /// THE PURCHASE FORM
 ///
@@ -5568,9 +5569,7 @@ class _SellerFieldState extends State<_SellerField> {
                           ),
                         ListTile(
                           key: Key('customer-${matches[i].id}'),
-                          leading: CircleAvatar(
-                            backgroundColor:
-                                theme.colorScheme.secondaryContainer,
+                          leading: EdgeAvatar(
                             child: Text(
                               matches[i].initials,
                               style: TextStyle(color: context.look.accentInk),
@@ -6253,7 +6252,7 @@ class _CheckTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: on ? const Color(0xFFF1FAED) : AppTheme.textSecondary,
+                color: on ? Colors.white : AppTheme.textSecondary,
               ),
             ),
           ),
@@ -6284,6 +6283,7 @@ class _CheckTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.look.track,
         borderRadius: BorderRadius.circular(21),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -6429,6 +6429,7 @@ class _GradeTile extends StatelessWidget {
     decoration: BoxDecoration(
       color: picked ? context.look.ink : context.look.track,
       borderRadius: BorderRadius.circular(12),
+      border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
     ),
     child: Text(
       grade,
@@ -6810,6 +6811,9 @@ class _PhotoGridState extends State<_PhotoGrid> {
                 decoration: BoxDecoration(
                   color: context.look.track,
                   borderRadius: BorderRadius.circular(13),
+                  border: Border.fromBorderSide(
+                    BorderSide(color: GreenWhite.edge),
+                  ),
                 ),
                 child: const Icon(SolarIconsOutline.cameraAdd, size: 22),
               ),
@@ -7711,6 +7715,7 @@ class _Declaration extends StatelessWidget {
             decoration: BoxDecoration(
               color: context.look.track,
               shape: BoxShape.circle,
+              border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
             ),
             child: Text(
               '${i + 1}',

@@ -19,6 +19,7 @@ import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
 import 'shop_ui.dart' show DashedOutline;
+import '../theme/green_white.dart';
 
 /// A RECORD'S PHOTOS, LOADED ONLY WHEN ASKED FOR
 ///
@@ -524,6 +525,7 @@ class _UploadingTile extends StatelessWidget {
             ? context.look.track
             : AppTheme.surfaceCalm,
         borderRadius: BorderRadius.circular(16),
+        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       padding: const EdgeInsets.all(8),
       child: Stack(
@@ -583,7 +585,10 @@ class _PhotoTileState extends State<_PhotoTile> {
             color: context.look.greenWhite
                 ? context.look.track
                 : AppTheme.surfaceCalm,
-            borderRadius: BorderRadius.circular(16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: GreenWhite.edge),
+            ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: () async {

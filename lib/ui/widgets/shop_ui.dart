@@ -198,6 +198,7 @@ class StatusPill extends StatelessWidget {
     decoration: BoxDecoration(
       color: soft,
       borderRadius: BorderRadius.circular(9),
+      border: edgeOn(soft, edge: color.withValues(alpha: 0.45)),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -260,7 +261,11 @@ class CountChip extends StatelessWidget {
         color: greenWhite
             ? (selected ? GreenWhite.green : GreenWhite.surfaceMuted)
             : (selected ? context.look.brand : Forest.surfaceMuted),
-        shape: const StadiumBorder(),
+        shape: StadiumBorder(
+          side: selected
+              ? BorderSide.none
+              : const BorderSide(color: GreenWhite.edge),
+        ),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
@@ -287,7 +292,7 @@ class CountChip extends StatelessWidget {
                     fontWeight: greenWhite ? FontWeight.w700 : FontWeight.w600,
                     color: greenWhite
                         ? (selected ? GreenWhite.onGreen : GreenWhite.ink)
-                        : (selected ? const Color(0xFFF1FAED) : AppTheme.text),
+                        : (selected ? Colors.white : AppTheme.text),
                   ),
                 ),
                 if (count != null) ...[
@@ -325,7 +330,7 @@ class ChipRow extends StatelessWidget {
     this.greenWhite = false,
   });
 
-  /// A thin outline, for a page that is white too.
+  /// Was a thin outline round the row; each tab has its own line now.
   final bool greenWhite;
 
   final List<Widget> children;
@@ -333,10 +338,9 @@ class ChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
+    padding: greenWhite ? EdgeInsets.zero : const EdgeInsets.all(4),
     decoration: BoxDecoration(
       color: Forest.surface,
-      border: greenWhite ? Border.all(color: GreenWhite.line) : null,
       borderRadius: BorderRadius.circular(22),
     ),
     child: ClipRRect(
@@ -1691,6 +1695,9 @@ class PickTile extends StatelessWidget {
                         ? scheme.primaryContainer
                         : scheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(10),
+                    border: Border.fromBorderSide(
+                      BorderSide(color: GreenWhite.edge),
+                    ),
                   ),
                   child: Icon(
                     icon,

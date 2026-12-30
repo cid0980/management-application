@@ -171,7 +171,7 @@ class _UpdateSheet extends StatelessWidget {
     Widget close(String label, {bool later = false}) => TextButton(
       key: Key(later ? 'update-later' : 'update-close'),
       style: TextButton.styleFrom(
-        side: BorderSide.none,
+        side: const BorderSide(color: GreenWhite.edge),
         backgroundColor: GreenWhite.surfaceMuted,
       ),
       onPressed: () => Navigator.of(context).pop(later),

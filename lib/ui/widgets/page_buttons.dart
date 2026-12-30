@@ -39,6 +39,7 @@ import '../theme/form_look.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import 'press_dip.dart';
+import '../theme/green_white.dart';
 
 /// The space between buttons and boxes (rule 2 and 3).
 abstract final class ButtonGap {
@@ -151,7 +152,7 @@ class BoxAction extends StatelessWidget {
     return TextButton.styleFrom(
       foregroundColor: danger ? red : look.accentInk,
       backgroundColor: danger ? red.withValues(alpha: 0.08) : look.soft,
-      side: BorderSide.none,
+      side: danger ? BorderSide.none : const BorderSide(color: GreenWhite.edge),
       shape: const StadiumBorder(),
       minimumSize: const Size(0, 36),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -190,7 +191,7 @@ class WordPill extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: ShapeDecoration(
       color: context.look.soft,
-      shape: const StadiumBorder(),
+      shape: const StadiumBorder(side: BorderSide(color: GreenWhite.edge)),
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -217,6 +218,7 @@ ButtonStyle softIconLook(BuildContext context, {bool danger = false}) {
   return IconButton.styleFrom(
     foregroundColor: danger ? red : look.accentInk,
     backgroundColor: danger ? red.withValues(alpha: 0.08) : look.soft,
+    side: danger ? BorderSide.none : const BorderSide(color: GreenWhite.edge),
     shape: const CircleBorder(),
   );
 }
@@ -302,7 +304,7 @@ class TapPill extends StatelessWidget {
         scale: 0.95,
         child: Material(
           color: ground ?? look.soft,
-          shape: const StadiumBorder(),
+          shape: const StadiumBorder(side: BorderSide(color: GreenWhite.edge)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,

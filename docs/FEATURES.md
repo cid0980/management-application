@@ -567,7 +567,7 @@ and dates.
   reminder for everything they owe.
 - **Details pages, look F1** (30 Dec): mobile, repair, bill, customer, product,
   enquiry and supplier. A big photo on top (a small mark when there is none),
-  the first facts on pale green (RAM, storage, colour; a repair's problem and
+  the first facts in white boxes with a green line (RAM, storage, colour; a repair's problem and
   promised time), one black card with the money (a tap opens all of it), who
   to ring with Call and WhatsApp beside the number, the IMEI with a copy
   button, and the rest folded to lines. Parts: `detail_layout.dart`.

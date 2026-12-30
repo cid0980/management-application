@@ -40,6 +40,29 @@ void main() {
     expect(found, isEmpty);
   });
 
+  // Owner, 30 Dec 2026: white with a green line, never a pale green box.
+  test('no page names a pale green', () {
+    final colour = RegExp(r'0xFF([0-9A-Fa-f]{6})\b');
+    bool pale(int v) {
+      final r = (v >> 16) & 0xFF, g = (v >> 8) & 0xFF, b = v & 0xFF;
+      return g - r >= 6 && g - b >= 6 && r >= 0xCE && b >= 0xCE;
+    }
+
+    final found = <String>[];
+    for (final e in Directory('lib/ui').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      for (final (i, line) in e.readAsLinesSync().indexed) {
+        if (line.trimLeft().startsWith('//')) continue;
+        if (colour
+            .allMatches(line)
+            .any((m) => pale(int.parse(m[1]!, radix: 16)))) {
+          found.add('${e.path}:${i + 1} ${line.trim()}');
+        }
+      }
+    }
+    expect(found, isEmpty);
+  });
+
   test("the theme's own shades are not grey", () {
     final t = AppTheme.light();
     final s = t.colorScheme;

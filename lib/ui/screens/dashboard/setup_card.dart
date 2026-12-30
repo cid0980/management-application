@@ -351,6 +351,9 @@ class _SetupCardState extends State<SetupCard> {
                       decoration: const BoxDecoration(
                         color: GreenWhite.soft,
                         shape: BoxShape.circle,
+                        border: Border.fromBorderSide(
+                          BorderSide(color: GreenWhite.edge),
+                        ),
                       ),
                       child: const Icon(
                         SolarIconsOutline.checklistMinimalistic,
@@ -401,7 +404,7 @@ class _SetupCardState extends State<SetupCard> {
                   child: LinearProgressIndicator(
                     value: list.total == 0 ? 0 : list.done / list.total,
                     minHeight: 6,
-                    backgroundColor: GreenWhite.surfaceMuted,
+                    backgroundColor: GreenWhite.line,
                     color: GreenWhite.green,
                   ),
                 ),

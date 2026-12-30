@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../theme/form_look.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/green_white.dart';
 
 /// A small moving picture for empty screens and loading, in the app's own
 /// colours: one big icon on a white card in the middle of a pale-green
@@ -94,6 +95,9 @@ class _FloatingArtState extends State<FloatingArt>
                     decoration: BoxDecoration(
                       color: context.look.soft,
                       shape: BoxShape.circle,
+                      border: Border.fromBorderSide(
+                        BorderSide(color: GreenWhite.edge),
+                      ),
                     ),
                   ),
                 ),
@@ -231,6 +235,9 @@ class _LoadingArtState extends State<LoadingArt>
                     decoration: BoxDecoration(
                       color: context.look.soft,
                       shape: BoxShape.circle,
+                      border: Border.fromBorderSide(
+                        BorderSide(color: GreenWhite.edge),
+                      ),
                     ),
                   ),
                 ),

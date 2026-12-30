@@ -353,7 +353,12 @@ class SettingsTile extends StatelessWidget {
         button: true,
         child: Material(
           color: back,
-          borderRadius: BorderRadius.circular(22),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: tone == TileTone.soft
+                ? const BorderSide(color: GreenWhite.edge, width: 1.5)
+                : BorderSide.none,
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,

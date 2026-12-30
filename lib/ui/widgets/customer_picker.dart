@@ -32,6 +32,7 @@ import 'shop_ui.dart' show FieldLabel;
 import 'smart_autocomplete.dart';
 import '../theme/label_above_border.dart' show boxIcon;
 import '../screens/customers/customer_form_sheet.dart' show openCustomerSheet;
+import '../theme/green_white.dart';
 
 /// THE CUSTOMER BOX: ONE FIELD, THE SAME ON EVERY FORM
 ///
@@ -780,7 +781,7 @@ class KeysSwitch extends StatelessWidget {
     padding: const EdgeInsets.only(right: 4),
     child: TextButton(
       style: TextButton.styleFrom(
-        side: BorderSide.none,
+        side: const BorderSide(color: GreenWhite.edge),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         minimumSize: const Size(48, 36),
         backgroundColor: context.look.soft,

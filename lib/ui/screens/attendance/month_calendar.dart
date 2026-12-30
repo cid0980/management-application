@@ -5,6 +5,7 @@ import '../../../domain/attendance/day_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/form_look.dart';
+import '../../theme/green_white.dart';
 
 /// THE MONTH AS A CALENDAR (owner, 16 Dec 2026).
 ///
@@ -155,6 +156,8 @@ class _DayCell extends StatelessWidget {
               ? BorderSide(color: look.brand, width: 1.5)
               : isToday
               ? BorderSide(color: look.brand.withValues(alpha: 0.55))
+              : mark == DayMark.off
+              ? BorderSide(color: look.line)
               : BorderSide.none,
         ),
         child: InkWell(
@@ -177,10 +180,7 @@ class _DayCell extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    SizedBox(
-                      height: 20,
-                      child: _markIcon(context, colours),
-                    ),
+                    SizedBox(height: 20, child: _markIcon(context, colours)),
                   ],
                 ),
               ),
@@ -289,7 +289,11 @@ class _Legend extends StatelessWidget {
               'half',
             ),
             item(
-              Icon(SolarIconsOutline.clockCircle, size: 16, color: colours.wait),
+              Icon(
+                SolarIconsOutline.clockCircle,
+                size: 16,
+                color: colours.wait,
+              ),
               l10n.attLegendOpen,
               'open',
             ),
@@ -333,6 +337,9 @@ class _Legend extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: look.track,
                   borderRadius: BorderRadius.circular(4),
+                  border: Border.fromBorderSide(
+                    BorderSide(color: GreenWhite.edge),
+                  ),
                 ),
               ),
               l10n.attWeeklyOff,

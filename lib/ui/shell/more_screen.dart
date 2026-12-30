@@ -467,6 +467,9 @@ class MoreIcon extends StatelessWidget {
                         offset: Offset(0, 3),
                       ),
                     ],
+                    border: Border.fromBorderSide(
+                      BorderSide(color: GreenWhite.edge),
+                    ),
                   ),
                   child: Icon(icon, size: 27, color: GreenWhite.greenInk),
                 ),
