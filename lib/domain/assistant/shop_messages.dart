@@ -157,8 +157,7 @@ class Mention {
     MentionKind.seller => '/owed-to-sellers',
     MentionKind.supplier => '/suppliers/${Uri.encodeComponent(label)}',
     MentionKind.labour => '/outside-labour',
-    MentionKind.staff =>
-      '/attendance/$id?name=${Uri.encodeComponent(label)}',
+    MentionKind.staff => '/attendance/$id?name=${Uri.encodeComponent(label)}',
   };
 }
 
@@ -655,7 +654,10 @@ List<ShopMessage> shopMessages({
     );
   }
 
-  final open = [for (final o in orders) if (!o.closed) o];
+  final open = [
+    for (final o in orders)
+      if (!o.closed) o,
+  ];
   final asking = [
     for (final o in open)
       if (o.status == 'Awaiting Customer Approval') o,
@@ -756,11 +758,24 @@ List<ShopMessage> shopMessages({
     );
   }
 
+  // The phones that came in for somebody who asked (told further down).
+  final matches = stockMatches(enquiries: enquiries, stock: stock, now: now);
+  // One enquiry, one message (owner, 2026-12-30): "their phone came in, call
+  // them" is said in place of "ring them back".
+  final toldByMatch = {
+    if (matches.length <= kOneByOne)
+      for (final x in matches)
+        if (x.callNow) x.enquiry.id,
+  };
+
   // CALL-BACKS: enquiries to ring back today or already past their day.
   final endOfDay = DateTime(now.year, now.month, now.day + 1);
   final calls = [
     for (final e in enquiries)
-      if (!e.closed && e.followUpAt != null && e.followUpAt!.isBefore(endOfDay))
+      if (!e.closed &&
+          !toldByMatch.contains(e.id) &&
+          e.followUpAt != null &&
+          e.followUpAt!.isBefore(endOfDay))
         e,
   ]..sort((a, b) => a.followUpAt!.compareTo(b.followUpAt!));
   if (calls.length <= kOneByOne) {
@@ -804,7 +819,6 @@ List<ShopMessage> shopMessages({
 
   // A PHONE CAME IN THAT SOMEBODY ASKED FOR (stock_match.dart): ring
   // them. Staff see these too: they are the work, not the money.
-  final matches = stockMatches(enquiries: enquiries, stock: stock, now: now);
   if (matches.length <= kOneByOne) {
     for (final x in matches) {
       final e = x.enquiry;
@@ -823,11 +837,7 @@ List<ShopMessage> shopMessages({
             phone: e.customerPhone,
             key: dueKeyOf(customerId: e.customerId, phone: e.customerPhone),
           ),
-          what: Mention(
-            kind: MentionKind.enquiry,
-            label: x.asked,
-            id: e.id,
-          ),
+          what: Mention(kind: MentionKind.enquiry, label: x.asked, id: e.id),
           route: x.route,
           match: x,
         ),
@@ -1043,7 +1053,10 @@ List<ShopMessage> shopMessages({
     }
 
     // PHONES WAITING FOR A SELLING PRICE: only an admin sets one.
-    final waiting = [for (final d in stock) if (d.needsPrice) d];
+    final waiting = [
+      for (final d in stock)
+        if (d.needsPrice) d,
+    ];
     if (waiting.length == 1) {
       final d = waiting.first;
       out.add(

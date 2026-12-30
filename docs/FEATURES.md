@@ -1089,7 +1089,8 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
 - **Pay all on Outside labour** opens the one money sheet (R-145): "All",
   a part, or Split. It goes on the oldest job first, each job its own payment.
 - **WhatsApp when a phone they asked for comes in** (owner, 30 December): the
-  assistant's message has WhatsApp beside Call. The message is already
+  assistant's message has WhatsApp beside Call, and takes the place of "ring
+  them back" about the same enquiry. The message is already
   written: what they asked for, the phone that came in and its price
   (`cameInMessage`). The enquiry page's WhatsApp and the person's WhatsApp in
   the assistant send the same one.

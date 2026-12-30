@@ -119,13 +119,19 @@ void main() {
     );
     expect(
       _needs(m),
-      containsAll([Need.awaitingApproval, Need.partsAwaiting, Need.withOutside]),
+      containsAll([
+        Need.awaitingApproval,
+        Need.partsAwaiting,
+        Need.withOutside,
+      ]),
     );
     final outside = m.singleWhere((x) => x.need == Need.withOutside);
     expect(outside.who!.label, 'Selvam');
     expect(outside.who!.phone, '9000000001');
-    expect(m.singleWhere((x) => x.need == Need.awaitingApproval).act,
-        NextAct.call);
+    expect(
+      m.singleWhere((x) => x.need == Need.awaitingApproval).act,
+      NextAct.call,
+    );
   });
 
   test('what customers owe matches the Due payments total, bills and '
@@ -154,7 +160,10 @@ void main() {
       sales: sales,
       orders: orders,
     );
-    final owes = [for (final x in m) if (x.need == Need.customerOwes) x];
+    final owes = [
+      for (final x in m)
+        if (x.need == Need.customerOwes) x,
+    ];
     expect(owes.map((x) => x.who!.label), ['Ravi', 'Sita']);
     expect(owes.first.amount, 1200);
     expect(owes.first.act, NextAct.collect);
@@ -204,7 +213,11 @@ void main() {
       sellerPhone: '9876511111',
       purchasedAt: DateTime(2026, 12, 20),
       sellerPayments: [
-        SellerPayment(amount: 15000, method: 'Cash', at: DateTime(2026, 12, 20)),
+        SellerPayment(
+          amount: 15000,
+          method: 'Cash',
+          at: DateTime(2026, 12, 20),
+        ),
       ],
     );
     final m = shopMessages(now: _now, isAdmin: true, stock: [phone]);
@@ -285,6 +298,53 @@ void main() {
     expect(c.act, NextAct.call);
   });
 
+  // Owner, 2026-12-30: the same customer was told of twice.
+  test(
+    'an enquiry whose phone came in is told once, not as a call-back too',
+    () {
+      Enquiry asked(String id, String model) => Enquiry(
+        id: id,
+        customerName: 'Suresh',
+        customerPhone: '9876522222',
+        about: 'Second-hand handset',
+        brand: 'Samsung',
+        model: model,
+        budget: 17000,
+        askedAt: DateTime(2026, 12, 18),
+        followUpAt: DateTime(2026, 12, 22, 10),
+      );
+      List<ShopMessage> told(num price) => shopMessages(
+        now: _now,
+        isAdmin: false,
+        enquiries: [asked('e1', 'M30'), asked('e2', 'S24')],
+        stock: [
+          SecondHandDevice(
+            id: 'p1',
+            brand: 'Samsung',
+            model: 'M31',
+            status: kAvailable,
+            askingPrice: price,
+            createdAt: DateTime(2026, 12, 21),
+          ),
+        ],
+      );
+      List<String> keys(List<ShopMessage> m, Need n) => [
+        for (final x in m)
+          if (x.need == n) x.key,
+      ];
+      final good = told(17500);
+      expect(keys(good, Need.stockMatch), ['match:e1:p1']);
+      expect(keys(good, Need.callBack), ['call-e2']);
+      // Only a "maybe": the promised call-back is still said.
+      final maybe = told(40000);
+      expect(keys(maybe, Need.stockMaybe), ['match:e1:p1']);
+      expect(
+        keys(maybe, Need.callBack),
+        unorderedEquals(['call-e1', 'call-e2']),
+      );
+    },
+  );
+
   test("today's profit is the Reports figure and names the phone that "
       'made most of it', () {
     final sold = SecondHandDevice(
@@ -298,7 +358,11 @@ void main() {
       purchasedAt: DateTime(2026, 12, 22, 10),
       soldAt: DateTime(2026, 12, 22, 12),
       sellerPayments: [
-        SellerPayment(amount: 25000, method: 'Cash', at: DateTime(2026, 12, 22)),
+        SellerPayment(
+          amount: 25000,
+          method: 'Cash',
+          at: DateTime(2026, 12, 22),
+        ),
       ],
     );
     final m = shopMessages(
@@ -450,7 +514,8 @@ void main() {
         rates: const {'u1': rate},
         months: const [],
         now: _now,
-        workedOut: (uid, year, month) => uid == 'u1' && month == 11 ? 9500 : null,
+        workedOut: (uid, year, month) =>
+            uid == 'u1' && month == 11 ? 9500 : null,
       );
       expect(due.single.amount, 9500);
       final m = shopMessages(now: _now, isAdmin: true, pay: due);
@@ -512,10 +577,7 @@ void main() {
     expect(r.act, NextAct.pay);
     // Their wallet, with its Pay (flow review 33).
     expect(r.route, '/admin/ratings/u1');
-    expect(
-      shopMessages(now: _now, isAdmin: false, rewards: [wallet]),
-      isEmpty,
-    );
+    expect(shopMessages(now: _now, isAdmin: false, rewards: [wallet]), isEmpty);
   });
 
   test('the badge counts what needs you, not the news', () {
@@ -641,7 +703,11 @@ void main() {
       purchasedAt: DateTime(2026, 12, 22, 10),
       soldAt: DateTime(2026, 12, 22, 12),
       sellerPayments: [
-        SellerPayment(amount: 15000, method: 'Cash', at: DateTime(2026, 12, 22)),
+        SellerPayment(
+          amount: 15000,
+          method: 'Cash',
+          at: DateTime(2026, 12, 22),
+        ),
       ],
     );
     final job = ServiceOrder(
