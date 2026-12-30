@@ -22,11 +22,6 @@ enum Doubt {
   loss,
 }
 
-/// The RAM and storage phones are really made with (GB). Anything else is a
-/// slip of the finger or of the ear: "56 gb ram" (owner, 30 Dec 2026).
-const List<int> kRealRam = [1, 2, 3, 4, 6, 8, 10, 12, 16, 18, 24, 32];
-const List<int> kRealStorage = [4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048];
-
 class Heard {
   const Heard(this.field, this.value, {this.doubt, this.said = ''});
 

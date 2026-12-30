@@ -532,6 +532,32 @@ condition changes an old one, change the old one too.
   change a saved record.
 - It says its questions aloud (can be switched off). Listening uses an engine
   inside the app, not the phone's own.
+- Listening needs a file downloaded once for each language (English about
+  375 MB, Tamil about 660 MB). The app warns and says the size before it
+  downloads, never by itself. A Settings page downloads and removes each
+  language. Typing needs no download.
+- Its look is V2, the chat, with the app's own icons (the same icon for a
+  thing as on its page).
+- It takes the photos too: the phone, the seller and the ID card. No box of a
+  form is skipped.
+- It answers questions about the shop: how many mobiles came in today, how
+  many repairs today.
+
+## Finding a product (owner, 2026-12-30)
+
+- The card says which phones a product fits, always, and only the ones asked
+  for in a search ("13": iPhone 13, iPhone 13 pro). On every page that finds
+  products.
+- The short names of the lists are the makers: RLME and RLM Realme, SAM
+  Samsung, RM and RMI Redmi, VO and VI Vivo, OP Oppo, 1+ OnePlus, POCO.
+  Typed short or in full, both are found, and the full name is shown. The
+  stored list stays as the shop wrote it.
+- A letter or two wrong still finds it. The very phone asked for comes first.
+
+## Memory sizes (owner, 2026-12-30)
+
+- A size no phone has (56GB RAM, 44GB storage) is refused in Buy phone and
+  in a repair. A saved record that has one still opens, saves and prints.
 
 ## Text size (owner, 2026-12-30, look T2)
 

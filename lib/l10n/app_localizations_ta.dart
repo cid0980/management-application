@@ -14451,4 +14451,17 @@ class AppLocalizationsTa extends AppLocalizations {
   String fitsModels(String models) {
     return '$models பொருந்தும்';
   }
+
+  @override
+  String get newsFitsT => 'ஒரு பொருள் எந்த போன்களுக்குப் பொருந்தும்';
+
+  @override
+  String get newsFitsS => 'இப்போது ஒவ்வொரு பொருள் அட்டையிலும் தெரியும்.';
+
+  @override
+  String get newsFindT => 'பொருட்களைத் தேடுவது எளிது';
+
+  @override
+  String get newsFindS =>
+      '\"sam a12\", \"rlm 5\" அல்லது தவறான எழுத்தும் போதும்.';
 }

@@ -1,3 +1,4 @@
+import '../../../domain/inventory/phone_sizes.dart';
 import '../../../domain/shops/permissions.dart';
 import '../../widgets/raw_suppliers.dart';
 import '../../widgets/profit_ring.dart';
@@ -1546,6 +1547,15 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     final errors = {...base.errors};
     final warnings = {...base.warnings};
     final fresh = widget.existing == null;
+    // "56GB RAM" (owner, 30 Dec 2026). One the saved job already had stays.
+    if (order.ram != (widget.existing?.ram ?? '') &&
+        !isRealSize(order.ram, kRealRam)) {
+      errors.putIfAbsent('ram', () => kNoSuchRam);
+    }
+    if (order.storage != (widget.existing?.storage ?? '') &&
+        !isRealSize(order.storage, kRealStorage)) {
+      errors.putIfAbsent('storage', () => kNoSuchStorage);
+    }
     final locked =
         order.lockType != 'None' &&
         order.lockType != kLockUnchecked &&

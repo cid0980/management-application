@@ -26,6 +26,7 @@ library;
 
 import 'condition_grade.dart';
 import 'imei.dart';
+import 'phone_sizes.dart';
 import 'second_hand_device.dart';
 import '../common/phone.dart';
 import '../service/intake_condition.dart' show isUntestable;
@@ -67,9 +68,13 @@ ValidationResult validatePurchase(SecondHandDevice d) {
   final size = RegExp(r'^\d{1,4}(\.\d)?\s?(MB|GB|TB)$', caseSensitive: false);
   if (d.ram.trim().isNotEmpty && !size.hasMatch(d.ram.trim())) {
     errors['ram'] = 'Write RAM as the box does, like 8GB';
+  } else if (!isRealSize(d.ram, kRealRam)) {
+    errors['ram'] = kNoSuchRam;
   }
   if (d.rom.trim().isNotEmpty && !size.hasMatch(d.rom.trim())) {
     errors['rom'] = 'Write storage as the box does, like 128GB or 1TB';
+  } else if (!isRealSize(d.rom, kRealStorage)) {
+    errors['rom'] = kNoSuchStorage;
   }
   final battery = d.batteryHealth;
   if (battery != null && (battery < 0 || battery > 100)) {
@@ -168,7 +173,9 @@ ValidationResult validatePurchase(SecondHandDevice d) {
 /// nobody signed is worse than not printing one: it looks like proof.
 ValidationResult validateDeclaration(SecondHandDevice d) {
   final base = validatePurchase(d);
-  final errors = Map<String, String>.from(base.errors);
+  // A phone saved before sizes were checked still prints its paper.
+  final errors = Map<String, String>.from(base.errors)
+    ..removeWhere((_, e) => e == kNoSuchRam || e == kNoSuchStorage);
   if ((d.sellerSignature ?? '').isEmpty) {
     errors['sellerSignature'] = 'The seller has to sign the declaration';
   }

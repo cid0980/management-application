@@ -14494,4 +14494,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String fitsModels(String models) {
     return 'Fits $models';
   }
+
+  @override
+  String get newsFitsT => 'Which phones a product fits';
+
+  @override
+  String get newsFitsS =>
+      'It is on every product card now, like \"Fits iPhone 13\".';
+
+  @override
+  String get newsFindT => 'Products are easier to find';
+
+  @override
+  String get newsFindS => 'Type \"sam a12\", \"rlm 5\" or a wrong spelling.';
 }

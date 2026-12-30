@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/domain/inventory/condition_grade.dart';
+import 'package:fm_shop/domain/inventory/phone_sizes.dart';
 import 'package:fm_shop/domain/inventory/purchase_costing.dart';
 import 'package:fm_shop/domain/inventory/purchase_validation.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
@@ -68,6 +69,27 @@ void main() {
       );
       expect(result.errors, contains('brand'));
       expect(result.errors, contains('model'));
+    });
+
+    test('a size no phone has is refused (owner, 30 December 2026)', () {
+      for (final ram in ['56GB', '7GB', '128GB']) {
+        expect(validatePurchase(_good(ram: ram)).errors['ram'], kNoSuchRam);
+      }
+      for (final rom in ['44GB', '100GB', '3TB']) {
+        expect(validatePurchase(_good(rom: rom)).errors['rom'], kNoSuchStorage);
+      }
+      for (final ram in ['4GB', '12GB', '1.5GB', '512MB']) {
+        expect(
+          validatePurchase(_good(ram: ram)).errors,
+          isNot(contains('ram')),
+        );
+      }
+      expect(validatePurchase(_good(rom: '1 TB')).isValid, isTrue);
+      // Saved before this was checked: its paper still prints.
+      expect(
+        validateDeclaration(_good(ram: '56GB')).errors,
+        isNot(contains('ram')),
+      );
     });
 
     test('a missing IMEI blocks the save', () {

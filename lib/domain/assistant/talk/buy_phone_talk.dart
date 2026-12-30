@@ -11,6 +11,7 @@ import '../../common/phone.dart';
 import '../../customers/customer.dart';
 import '../../inventory/condition_grade.dart';
 import '../../inventory/imei.dart';
+import '../../inventory/phone_sizes.dart';
 import '../../inventory/purchase_costing.dart';
 import '../../inventory/second_hand_device.dart';
 import '../../service/intake_condition.dart';
@@ -226,8 +227,8 @@ class BuyPhoneTalk extends TalkForm {
     final n = num.tryParse(value);
     final price = num.tryParse(have['purchasePrice'] ?? '');
     return switch (field) {
-      'ram' when !_real(value, kRealRam) => kNoSuchSize,
-      'rom' when !_real(value, kRealStorage) => kNoSuchSize,
+      'ram' when !isRealSize(value, kRealRam) => kNoSuchSize,
+      'rom' when !isRealSize(value, kRealStorage) => kNoSuchSize,
       'purchasePrice' when (n ?? 0) <= 0 => kNoPrice,
       'paidNow' when n != null && price != null && n > price => kPaidOver,
       // The price going under what is paid is the same mistake.
@@ -246,14 +247,6 @@ class BuyPhoneTalk extends TalkForm {
   bool _stillHere(String imei) {
     final before = memory.before(imei);
     return before != null && before.stillHere && before.id != editing?.id;
-  }
-
-  static bool _real(String value, List<int> sizes) {
-    final m = RegExp(r'^(\d+)(GB|TB)$').firstMatch(value);
-    // MB, or the shop's own way of writing one.
-    if (m == null) return true;
-    final n = int.parse(m[1]!);
-    return sizes.contains(m[2] == 'TB' ? n * 1024 : n);
   }
 
   /// Allowed, but worth a second look before it goes in.

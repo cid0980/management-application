@@ -5,6 +5,7 @@
 /// Only rules, and the shop's own lists; nothing leaves the phone.
 library;
 
+import '../../inventory/phone_sizes.dart';
 import '../../common/phone.dart';
 import '../../inventory/imei.dart';
 import '../../service/intake_condition.dart';

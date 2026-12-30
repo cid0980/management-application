@@ -14227,4 +14227,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String fitsModels(String models) {
     return '$models में लगता है';
   }
+
+  @override
+  String get newsFitsT => 'प्रोडक्ट किन फ़ोन में लगता है';
+
+  @override
+  String get newsFitsS => 'अब हर प्रोडक्ट कार्ड पर दिखता है.';
+
+  @override
+  String get newsFindT => 'प्रोडक्ट ढूँढना आसान';
+
+  @override
+  String get newsFindS => '\"sam a12\", \"rlm 5\" या ग़लत स्पेलिंग भी चलेगी.';
 }

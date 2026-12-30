@@ -22,12 +22,13 @@ import '../widgets/page_top.dart';
 /// FOR EACH UPDATE WITH SOMETHING TO TELL: set [kNewsDay] to its day and
 /// write [_news] anew (at most five lines, in all three languages). An update
 /// that leaves the day alone shows nothing.
-final DateTime kNewsDay = DateTime(2026, 12, 30);
+final DateTime kNewsDay = DateTime(2026, 12, 31);
 
 List<(IconData, String, String)> _news(AppLocalizations l) => [
+  (SolarIconsOutline.smartphone, l.newsFitsT, l.newsFitsS),
+  (SolarIconsOutline.magnifier, l.newsFindT, l.newsFindS),
   (SolarIconsOutline.text, l.newsSizeT, l.newsSizeS),
   (SolarIconsOutline.banknote2, l.newsPayT, l.newsPayS),
-  (SolarIconsOutline.userCircle, l.newsPhotoT, l.newsPhotoS),
   (SolarIconsOutline.settings, l.newsSetT, l.newsSetS),
 ];
 

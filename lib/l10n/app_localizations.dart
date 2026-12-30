@@ -24251,6 +24251,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fits {models}'**
   String fitsModels(String models);
+
+  /// No description provided for @newsFitsT.
+  ///
+  /// In en, this message translates to:
+  /// **'Which phones a product fits'**
+  String get newsFitsT;
+
+  /// No description provided for @newsFitsS.
+  ///
+  /// In en, this message translates to:
+  /// **'It is on every product card now, like \"Fits iPhone 13\".'**
+  String get newsFitsS;
+
+  /// No description provided for @newsFindT.
+  ///
+  /// In en, this message translates to:
+  /// **'Products are easier to find'**
+  String get newsFindT;
+
+  /// No description provided for @newsFindS.
+  ///
+  /// In en, this message translates to:
+  /// **'Type \"sam a12\", \"rlm 5\" or a wrong spelling.'**
+  String get newsFindS;
 }
 
 class _AppLocalizationsDelegate

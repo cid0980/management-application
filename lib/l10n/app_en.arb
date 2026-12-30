@@ -15193,5 +15193,9 @@
   "newsSetT": "New Settings pages",
   "newsSetS": "Easier to read",
   "fitsModels": "Fits {models}",
-  "@fitsModels": {"placeholders": {"models": {"type": "String"}}}
+  "@fitsModels": {"placeholders": {"models": {"type": "String"}}},
+  "newsFitsT": "Which phones a product fits",
+  "newsFitsS": "It is on every product card now, like \"Fits iPhone 13\".",
+  "newsFindT": "Products are easier to find",
+  "newsFindS": "Type \"sam a12\", \"rlm 5\" or a wrong spelling."
 }
