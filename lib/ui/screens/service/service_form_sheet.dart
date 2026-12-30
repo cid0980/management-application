@@ -215,7 +215,18 @@ Future<ServiceOrder?> openServiceSheet(
   // the form itself is gone. Not waited on: whoever opened the form carries
   // on with the saved job meanwhile.
   if (result is SavedToPrint) {
-    if (context.mounted) printRepairPaper(context, result.saved);
+    if (context.mounted) {
+      if (existing == null) {
+        offerAfterNewRepair(
+          context,
+          result.saved,
+          earlier: earlier,
+          printed: true,
+        );
+      } else {
+        printRepairPaper(context, result.saved);
+      }
+    }
   } else if (existing == null && result is ServiceOrder) {
     // A plain Save of a new job: print, WhatsApp or open it, from a small
     // sheet (after_new_repair.dart). Not after an edit. The visit's other

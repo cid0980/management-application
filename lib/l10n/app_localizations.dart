@@ -23915,6 +23915,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Kept long'**
   String get stockKeptLong;
+
+  /// No description provided for @afterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After saving'**
+  String get afterTitle;
+
+  /// No description provided for @afterTabRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get afterTabRepair;
+
+  /// No description provided for @afterTabBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get afterTabBill;
+
+  /// No description provided for @afterTabBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone bought'**
+  String get afterTabBought;
+
+  /// No description provided for @afterTabBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Given back'**
+  String get afterTabBack;
+
+  /// No description provided for @afterAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me'**
+  String get afterAsk;
+
+  /// No description provided for @afterAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'By itself'**
+  String get afterAuto;
+
+  /// No description provided for @afterOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get afterOn;
+
+  /// No description provided for @afterLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Status link in the message'**
+  String get afterLink;
+
+  /// No description provided for @afterTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair terms in the message'**
+  String get afterTerms;
+
+  /// No description provided for @afterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Print the label'**
+  String get afterLabel;
+
+  /// No description provided for @afterSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp the seller'**
+  String get afterSeller;
+
+  /// No description provided for @afterLine.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app does once you save'**
+  String get afterLine;
+
+  /// No description provided for @afterHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: no button for it after saving. You can still do it from the page of that repair, bill or phone.\n\nAsk me: a button for it after saving.\n\nBy itself: it starts without a tap. A paper opens the phone\'s print page. WhatsApp opens with the message ready, and you press send: WhatsApp does not let an app send by itself.\n\nA repair given back prints as Given back says. Every other bill prints as Bill says.\n\nThis is for every phone in the shop.'**
+  String get afterHelp;
+
+  /// No description provided for @afterPrintPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Print the declaration?'**
+  String get afterPrintPaper;
 }
 
 class _AppLocalizationsDelegate

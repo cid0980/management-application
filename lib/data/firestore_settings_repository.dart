@@ -47,6 +47,7 @@ import '../domain/settings/option_set.dart';
 import '../domain/settings/print_details.dart';
 import '../domain/settings/rating_reward_rates.dart';
 import '../domain/sales/usual_pay.dart' show usualPayFrom;
+import '../domain/settings/after_saving.dart';
 import '../domain/settings/shop_settings.dart';
 import '../domain/settings/usual_prices.dart';
 import '../domain/common/money.dart' show roundMoney;
@@ -366,6 +367,25 @@ class FirestoreSettingsStore extends ChangeNotifier
         _ref.set({
           'ratingRewards': [for (final r in history) r.toMap()],
           'updatedAt': now.toIso8601String(),
+        }, SetOptions(merge: true)),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed('Could not save. ${plainError(e)}');
+    }
+  }
+
+  @override
+  Future<OptionWriteResult> setAfterSaving(
+    AfterStep step,
+    AfterDo value,
+  ) async {
+    try {
+      // Only this step: a merge keeps the others.
+      await localWrite(
+        _ref.set({
+          'afterSaving': {step.name: value.name},
+          'updatedAt': DateTime.now().toIso8601String(),
         }, SetOptions(merge: true)),
       );
       return const OptionWriteResult.written(1);

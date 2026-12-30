@@ -16,8 +16,13 @@ import '../../printing/print_sheet.dart';
 String _fileName(Sale sale) => 'bill-${sale.invoiceNumber}';
 
 /// The print sheet for [sale]: look, print, or send.
-Future<void> printBill(BuildContext context, Sale sale) => showPrintSheet(
+Future<void> printBill(
+  BuildContext context,
+  Sale sale, {
+  bool straight = false,
+}) => showPrintSheet(
   context,
+  straight: straight,
   paper: PrintDoc.bill,
   title: context.l10n.printBillTitle,
   fileName: _fileName(sale),

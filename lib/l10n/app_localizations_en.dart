@@ -14309,4 +14309,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockKeptLong => 'Kept long';
+
+  @override
+  String get afterTitle => 'After saving';
+
+  @override
+  String get afterTabRepair => 'Repair';
+
+  @override
+  String get afterTabBill => 'Bill';
+
+  @override
+  String get afterTabBought => 'Phone bought';
+
+  @override
+  String get afterTabBack => 'Given back';
+
+  @override
+  String get afterAsk => 'Ask me';
+
+  @override
+  String get afterAuto => 'By itself';
+
+  @override
+  String get afterOn => 'On';
+
+  @override
+  String get afterLink => 'Status link in the message';
+
+  @override
+  String get afterTerms => 'Repair terms in the message';
+
+  @override
+  String get afterLabel => 'Print the label';
+
+  @override
+  String get afterSeller => 'WhatsApp the seller';
+
+  @override
+  String get afterLine => 'What the app does once you save';
+
+  @override
+  String get afterHelp =>
+      'Off: no button for it after saving. You can still do it from the page of that repair, bill or phone.\n\nAsk me: a button for it after saving.\n\nBy itself: it starts without a tap. A paper opens the phone\'s print page. WhatsApp opens with the message ready, and you press send: WhatsApp does not let an app send by itself.\n\nA repair given back prints as Given back says. Every other bill prints as Bill says.\n\nThis is for every phone in the shop.';
+
+  @override
+  String get afterPrintPaper => 'Print the declaration?';
 }

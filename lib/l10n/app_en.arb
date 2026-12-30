@@ -15173,5 +15173,20 @@
   "@dtlPhotoCount": {"placeholders": {"n": {"type": "String"}}},
   "dtlImeiCopied": "IMEI copied",
   "dtlCopyImei": "Copy the IMEI",
-  "stockKeptLong": "Kept long"
+  "stockKeptLong": "Kept long",
+  "afterTitle": "After saving",
+  "afterTabRepair": "Repair",
+  "afterTabBill": "Bill",
+  "afterTabBought": "Phone bought",
+  "afterTabBack": "Given back",
+  "afterAsk": "Ask me",
+  "afterAuto": "By itself",
+  "afterOn": "On",
+  "afterLink": "Status link in the message",
+  "afterTerms": "Repair terms in the message",
+  "afterLabel": "Print the label",
+  "afterSeller": "WhatsApp the seller",
+  "afterLine": "What the app does once you save",
+  "afterHelp": "Off: no button for it after saving. You can still do it from the page of that repair, bill or phone.\n\nAsk me: a button for it after saving.\n\nBy itself: it starts without a tap. A paper opens the phone's print page. WhatsApp opens with the message ready, and you press send: WhatsApp does not let an app send by itself.\n\nA repair given back prints as Given back says. Every other bill prints as Bill says.\n\nThis is for every phone in the shop.",
+  "afterPrintPaper": "Print the declaration?"
 }

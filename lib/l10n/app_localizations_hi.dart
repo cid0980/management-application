@@ -14049,4 +14049,50 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stockKeptLong => 'ज़्यादा दिन';
+
+  @override
+  String get afterTitle => 'सेव करने के बाद';
+
+  @override
+  String get afterTabRepair => 'रिपेयर';
+
+  @override
+  String get afterTabBill => 'बिल';
+
+  @override
+  String get afterTabBought => 'खरीदा फ़ोन';
+
+  @override
+  String get afterTabBack => 'वापस दिया';
+
+  @override
+  String get afterAsk => 'मुझसे पूछें';
+
+  @override
+  String get afterAuto => 'अपने आप';
+
+  @override
+  String get afterOn => 'चालू';
+
+  @override
+  String get afterLink => 'मैसेज में स्टेटस लिंक';
+
+  @override
+  String get afterTerms => 'मैसेज में रिपेयर की शर्तें';
+
+  @override
+  String get afterLabel => 'लेबल प्रिंट करें';
+
+  @override
+  String get afterSeller => 'बेचने वाले को WhatsApp';
+
+  @override
+  String get afterLine => 'सेव करते ही ऐप क्या करे';
+
+  @override
+  String get afterHelp =>
+      'बंद: सेव करने के बाद उसका बटन नहीं आएगा। उस रिपेयर, बिल या फ़ोन के पेज से आप फिर भी कर सकते हैं।\n\nमुझसे पूछें: सेव करने के बाद उसका बटन आएगा।\n\nअपने आप: बिना टैप के शुरू होगा। काग़ज़ के लिए फ़ोन का प्रिंट पेज खुलेगा। WhatsApp तैयार मैसेज के साथ खुलेगा, भेजें आपको दबाना है: WhatsApp किसी ऐप को अपने आप भेजने नहीं देता।\n\nवापस दिए रिपेयर का बिल \"वापस दिया\" के हिसाब से प्रिंट होगा। बाकी बिल \"बिल\" के हिसाब से।\n\nयह दुकान के हर फ़ोन के लिए है।';
+
+  @override
+  String get afterPrintPaper => 'घोषणा-पत्र प्रिंट करें?';
 }

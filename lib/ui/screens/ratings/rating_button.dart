@@ -108,6 +108,25 @@ class RatingButton extends StatelessWidget {
 
   String get _askKey => order != null ? 'o-${order!.id}' : 's-${sale!.id}';
 
+  /// The link on WhatsApp without the two ways to pick from: once a repair
+  /// is given back (Settings > After saving). Nothing when it cannot be
+  /// asked, or was answered already.
+  Future<void> sendLink(BuildContext context) async {
+    if (canSendLink(context)) {
+      await _sendLink(context, context.read<RatingRepository>());
+    }
+  }
+
+  bool canSendLink(BuildContext context) {
+    try {
+      final rated = _existing(context.read<RatingRepository>())?.answered;
+      return rated != true &&
+          (order != null ? canRequestRating(order!) : canRateSale(sale!));
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
   Future<void> _choose(BuildContext context, RatingRepository repo) =>
       _chooseOnce(context, repo);
 

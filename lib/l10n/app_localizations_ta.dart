@@ -14278,4 +14278,50 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get stockKeptLong => 'நீண்ட நாள்';
+
+  @override
+  String get afterTitle => 'சேமித்த பிறகு';
+
+  @override
+  String get afterTabRepair => 'ரிப்பேர்';
+
+  @override
+  String get afterTabBill => 'பில்';
+
+  @override
+  String get afterTabBought => 'வாங்கிய போன்';
+
+  @override
+  String get afterTabBack => 'திருப்பிக் கொடுத்தது';
+
+  @override
+  String get afterAsk => 'என்னைக் கேள்';
+
+  @override
+  String get afterAuto => 'தானாகவே';
+
+  @override
+  String get afterOn => 'ஆன்';
+
+  @override
+  String get afterLink => 'மெசேஜில் நிலை லிங்க்';
+
+  @override
+  String get afterTerms => 'மெசேஜில் ரிப்பேர் விதிமுறைகள்';
+
+  @override
+  String get afterLabel => 'லேபிள் பிரிண்ட்';
+
+  @override
+  String get afterSeller => 'விற்றவருக்கு WhatsApp';
+
+  @override
+  String get afterLine => 'சேமித்ததும் ஆப் என்ன செய்யும்';
+
+  @override
+  String get afterHelp =>
+      'ஆஃப்: சேமித்த பிறகு அதற்கான பட்டன் இருக்காது. அந்த ரிப்பேர், பில் அல்லது போனின் பக்கத்தில் இருந்து செய்யலாம்.\n\nஎன்னைக் கேள்: சேமித்த பிறகு அதற்கான பட்டன் வரும்.\n\nதானாகவே: தட்டாமலே தொடங்கும். பேப்பர் என்றால் போனின் பிரிண்ட் பக்கம் திறக்கும். WhatsApp மெசேஜ் தயாராகத் திறக்கும், அனுப்பு பட்டனை நீங்கள் தட்ட வேண்டும்: ஆப் தானாக அனுப்ப WhatsApp அனுமதிக்காது.\n\nதிருப்பிக் கொடுத்த ரிப்பேரின் பில் \"திருப்பிக் கொடுத்தது\" சொல்வதுபோல் பிரிண்ட் ஆகும். மற்ற பில்கள் \"பில்\" சொல்வதுபோல்.\n\nகடையின் எல்லா போன்களுக்கும் இது பொருந்தும்.';
+
+  @override
+  String get afterPrintPaper => 'உறுதிமொழிப் படிவம் பிரிண்ட் செய்யவா?';
 }

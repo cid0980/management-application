@@ -262,6 +262,13 @@ await check('staff cannot change the usual way to pay', () =>
 await check('the admin can set the usual way to pay', () =>
   assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
     { usualPay: 'UPI' })));
+// What the app does after a save (owner, 30 Dec 2026).
+await check('staff cannot change what happens after saving', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { afterSaving: { billPrint: 'auto' } })));
+await check('the admin can set what happens after saving', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { afterSaving: { billPrint: 'auto' } })));
 // The numbers a customer's Call button rings (owner, 2026-12-29).
 await check('staff cannot change who the customer calls', () =>
   assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),

@@ -431,3 +431,10 @@ condition changes an old one, change the old one too.
   little colour: not all green, not all plain.
 - **A button that opens WhatsApp shows the WhatsApp logo**, never a message
   icon.
+- **What happens after saving is the owner's choice** (look T2): Settings >
+  The app > After saving, each step Off, Ask me or By itself.
+- **The scan icon is a barcode in a frame** (B1), everywhere something is
+  scanned.
+- **No small button loose at one side under a box.** One on its own takes the
+  full width of its box (`BoxAction(wide: true)`); in a small form, "Clear"
+  sits beside Done.

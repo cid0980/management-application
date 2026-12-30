@@ -23,6 +23,7 @@ import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/labels/intake_prefill.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
+import 'package:fm_shop/domain/settings/after_saving.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
@@ -504,6 +505,18 @@ void main() {
       await fill(tester, 'serial', 'F2LX1234');
       await saveOnly(tester);
       expect(store.devices, hasLength(1));
+    });
+
+    testWidgets('After saving, label off: Save prints nothing, and the label '
+        'is in More', (tester) async {
+      final store = await pumpForm(tester);
+      await lastSettings.setAfterSaving(AfterStep.boughtLabel, AfterDo.off);
+      await tester.pumpAndSettle();
+      await fillValid(tester);
+      expect(find.text('Save & print label'), findsNothing);
+      await tapText(tester, 'Save');
+      expect(store.devices, hasLength(1));
+      expect(lastPrinter.jobs, isEmpty);
     });
 
     testWidgets('Save & print label saves, then assigns and prints a label', (

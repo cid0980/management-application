@@ -13,6 +13,7 @@ import 'package:fm_shop/domain/ratings/rating_parts.dart';
 import 'package:fm_shop/domain/settings/option_set.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/settings/settings_screen.dart';
+import 'package:fm_shop/domain/settings/after_saving.dart';
 
 /// One Settings page, or the menu when [screen] is not given.
 Future<InMemorySettingsStore> pumpSettings(
@@ -313,6 +314,26 @@ void main() {
     expect(store.writes, 1);
     expect(find.text('Saved'), findsNothing);
     expect(find.textContaining('Not allowed'), findsOneWidget);
+  });
+
+  testWidgets('After saving: a tab for each, kept as it is tapped, and a '
+      'part of a message is on or off', (tester) async {
+    final store = await pumpSettings(
+      tester,
+      screen: const SettingsPageScreen(page: SettingsPage.afterSaving),
+    );
+    expect(find.byKey(const Key('after-repairLink-ask')), findsNothing);
+    await tester.tap(find.byKey(const Key('after-repairPrint-auto')));
+    await tester.pumpAndSettle();
+    expect(store.settings.afterDo(AfterStep.repairPrint), AfterDo.auto);
+    await tester.tap(find.byKey(const Key('after-tab-bill')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('after-repairPrint')), findsNothing);
+    await tester.tap(find.byKey(const Key('after-billShare-off')));
+    await tester.pumpAndSettle();
+    expect(store.settings.afterDo(AfterStep.billShare), AfterDo.off);
+    // The first choice is still there.
+    expect(store.settings.afterDo(AfterStep.repairPrint), AfterDo.auto);
   });
 
   testWidgets('a discount renamed to another discount\'s name is refused, '
@@ -910,6 +931,7 @@ void main() {
       SettingsPage.discounts,
       SettingsPage.rewards,
       SettingsPage.usualPay,
+      SettingsPage.afterSaving,
       SettingsPage.web,
       SettingsPage.callNumbers,
       SettingsPage.ratingAnswers,

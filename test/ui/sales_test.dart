@@ -52,6 +52,8 @@ import 'package:fm_shop/ui/theme/app_theme.dart';
 
 import 'customer_line_test.dart' show loadInter;
 
+import 'package:fm_shop/domain/settings/after_saving.dart';
+
 SecondHandDevice _device(String id, {String status = kAvailable}) =>
     SecondHandDevice(
       id: id,
@@ -1484,6 +1486,60 @@ void main() {
       await tester.tap(find.byKey(const Key('sheet-close')));
       await tester.pumpAndSettle();
       expect(sheet, findsNothing);
+    });
+
+    testWidgets('After saving: the thank-you opens by itself, and what is off '
+        'has no button', (tester) async {
+      final opened = <String>[];
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'launch') {
+          opened.add((call.arguments as Map)['url'] as String);
+        }
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final settings = InMemorySettingsStore();
+      await settings.setAfterSaving(AfterStep.billWhatsApp, AfterDo.auto);
+      await settings.setAfterSaving(AfterStep.billShare, AfterDo.off);
+      // Another moment's choice does not touch a plain bill.
+      await settings.setAfterSaving(AfterStep.backPrint, AfterDo.off);
+      await pumpSales(
+        tester,
+        Builder(
+          builder: (c) => Scaffold(
+            body: TextButton(
+              onPressed: () => openSaleSheet(c),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        settings: settings,
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      await completeSale(tester);
+      await tester.pumpAndSettle();
+
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(opened.single, contains('INV-20260304-001'));
+      expect(find.byKey(const Key('bill-done')), findsOneWidget);
+      expect(find.byKey(const Key('bill-done-print')), findsOneWidget);
+      expect(find.byKey(const Key('bill-done-share')), findsNothing);
+      expect(find.byKey(const Key('bill-done-rating')), findsNothing);
     });
 
     testWidgets('a new customer is added from the bill with a number and no '

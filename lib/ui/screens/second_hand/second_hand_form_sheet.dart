@@ -1,4 +1,7 @@
 import '../../../domain/shops/permissions.dart';
+import '../../../domain/common/contact_links.dart';
+import '../../../domain/settings/after_saving.dart';
+import '../../widgets/after_saving.dart';
 import '../../widgets/photo_strip.dart' show PhotoCorner;
 import '../../widgets/big_box.dart';
 import '../../widgets/easy_numbers.dart';
@@ -284,44 +287,71 @@ Future<SecondHandDevice?> openPurchaseSheet(
     }
     purchaseDraftsTick.value++;
   }
-  // A new purchase: thank the seller, one tap (not for an edit).
+  // A new purchase: the declaration and the thank-you to the seller, as
+  // Settings > After saving says (not for an edit). In an exchange the bill
+  // is still open: they are thanked with it.
   final bought = last;
-  // In an exchange the bill is still open: they are thanked with it.
   if (existing == null &&
       exchange == null &&
       bought != null &&
-      bought.sellerPhone.isNotEmpty &&
       context.mounted) {
-    String shop = '';
-    try {
-      shop = context.read<AuthState>().shopName ?? '';
-    } on ProviderNotFoundException {
-      shop = '';
-    }
-    // The declaration can be printed from here too, the same paper as the
-    // phone's page; only once it is complete (signed, with an ID), since a
-    // message about what is missing would be hidden under this sheet.
-    await offerThankYou(
-      context,
-      phone: bought.sellerPhone,
-      // Every phone of the visit from this seller, not only the last.
-      message: thankYouPurchaseText(
-        context.l10n,
-        shop: shop,
-        phones: [
-          for (final p in visit)
-            if (samePhone(p.sellerPhone, bought.sellerPhone)) p,
-        ],
-      ),
-      extraAction: validateDeclaration(bought).isValid
-          ? OutlinedButton.icon(
-              key: const Key('purchase-print-declaration'),
-              onPressed: () => printPurchaseDeclaration(context, bought),
-              icon: const Icon(SolarIconsOutline.printer),
-              label: Text(context.l10n.printDeclaration),
-            )
-          : null,
+    final thank = bought.sellerPhone.isEmpty
+        ? AfterDo.off
+        : afterDo(context, AfterStep.boughtWhatsApp);
+    // Only once it is complete (signed, with an ID): a message about what is
+    // missing would be hidden under the sheet.
+    final paper = validateDeclaration(bought).isValid
+        ? afterDo(context, AfterStep.boughtPaper)
+        : AfterDo.off;
+    // Every phone of the visit from this seller, not only the last.
+    final message = thankYouPurchaseText(
+      context.l10n,
+      shop: shopNameOf(context),
+      phones: [
+        for (final p in visit)
+          if (samePhone(p.sellerPhone, bought.sellerPhone)) p,
+      ],
     );
+    if (paper == AfterDo.auto) {
+      await printPurchaseDeclaration(context, bought, straight: true);
+    }
+    if (thank == AfterDo.auto && context.mounted) {
+      await awayAndBack(
+        () =>
+            openContactLink(context, whatsAppUri(bought.sellerPhone, message)),
+      );
+    }
+    if (thank == AfterDo.ask && context.mounted) {
+      // The declaration can be printed from here too, the same paper as the
+      // phone's page.
+      await offerThankYou(
+        context,
+        phone: bought.sellerPhone,
+        message: message,
+        extraAction: paper == AfterDo.ask
+            ? OutlinedButton.icon(
+                key: const Key('purchase-print-declaration'),
+                onPressed: () => printPurchaseDeclaration(context, bought),
+                icon: const Icon(SolarIconsOutline.printer),
+                label: Text(context.l10n.printDeclaration),
+              )
+            : null,
+      );
+    } else if (paper == AfterDo.ask &&
+        bought.sellerPhone.isNotEmpty &&
+        context.mounted) {
+      final yes = await confirmSheet(
+        context,
+        title: context.l10n.afterPrintPaper,
+        yes: context.l10n.printDeclaration,
+        yesKey: const Key('purchase-print-declaration'),
+        no: context.l10n.notNow,
+        destructive: false,
+      );
+      if (yes && context.mounted) {
+        await printPurchaseDeclaration(context, bought);
+      }
+    }
   }
   return last;
 }
@@ -2213,7 +2243,10 @@ class _PurchaseFormState extends State<PurchaseForm>
     // A sticker that did not print is said until it is closed (record_label).
     var labelFailed = false;
     if (printLabel && labels != null) {
-      choice = await pickLabelPrint(context, StickerUse.secondHand);
+      // By itself (Settings > After saving): the first design, one copy.
+      choice = afterDo(context, AfterStep.boughtLabel) == AfterDo.auto
+          ? const LabelPrintChoice()
+          : await pickLabelPrint(context, StickerUse.secondHand);
       if (!mounted) return;
       if (choice == null) said = '$said · ${l10n.stkNotPrinted}';
     }
@@ -2614,28 +2647,46 @@ class _PurchaseFormState extends State<PurchaseForm>
             : FormSaveRow(
                 onBack: () => _goTo(_step - 1),
                 more: [
-                  MoreAction(
-                    key: 'purchase-save-only',
-                    icon: SolarIconsOutline.checkCircle,
-                    label: context.l10n.formSaveNoPrint,
-                    onTap: () => _save(printLabel: false),
-                  ),
+                  if (_labelOff)
+                    MoreAction(
+                      key: 'purchase-save-label',
+                      icon: SolarIconsOutline.printer,
+                      label: context.l10n.saveAndPrintLabel,
+                      onTap: () => _save(printLabel: true),
+                    )
+                  else
+                    MoreAction(
+                      key: 'purchase-save-only',
+                      icon: SolarIconsOutline.checkCircle,
+                      label: context.l10n.formSaveNoPrint,
+                      onTap: () => _save(printLabel: false),
+                    ),
                   // The same person is selling more than one phone.
                   if (widget.existing == null && widget.exchange == null)
                     MoreAction(
                       key: 'purchase-save-another',
                       icon: SolarIconsOutline.addCircle,
                       label: context.l10n.wizSaveBuyAnother,
-                      onTap: () => _save(printLabel: true, another: true),
+                      onTap: () => _save(printLabel: !_labelOff, another: true),
                     ),
                 ],
                 main: FilledButton.icon(
                   style: _wide,
-                  onPressed: () => _save(printLabel: true),
-                  icon: const Icon(SolarIconsOutline.printer, size: 20),
+                  onPressed: () => _save(printLabel: !_labelOff),
+                  icon: Icon(
+                    _labelOff
+                        ? SolarIconsOutline.checkCircle
+                        : SolarIconsOutline.printer,
+                    size: 20,
+                  ),
                   label: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(context.l10n.saveAndPrintLabel, maxLines: 1),
+                    child: Text(
+                      _labelOff
+                          ? context.l10n.save
+                          : context.l10n.saveAndPrintLabel,
+                      maxLines: 1,
+                    ),
                   ),
                 ),
               ),
@@ -2643,6 +2694,9 @@ class _PurchaseFormState extends State<PurchaseForm>
     );
     return guardClose(wholeForm, onClose: _discard);
   }
+
+  /// Settings > After saving: no label unless asked for in More.
+  bool get _labelOff => afterDo(context, AfterStep.boughtLabel) == AfterDo.off;
 
   /// With a lock found, the red card says it; skipped is said once.
   bool get _showsStrip => switch (_laptop) {
@@ -3845,9 +3899,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _Panel([
         // A phone that cannot be tested has no checkup to come from.
         StepTitle(
-          icon: _untestable
-              ? SolarIconsOutline.smartphone
-              : ShopIcons.scan,
+          icon: _untestable ? SolarIconsOutline.smartphone : ShopIcons.scan,
           title: _untestable ? context.l10n.checkThePhone : context.l10n.ckFrom,
           // Some checks depend on the brand.
           help: _c['brand']!.text.trim().isEmpty

@@ -71,6 +71,8 @@ const _settingsWords = {
   SettingsPage.printer: 'label print bluetooth sticker',
   SettingsPage.reminders: 'notification alarm morning alert',
   SettingsPage.voice: 'speak say aloud sound tamil hindi announcement',
+  SettingsPage.afterSaving:
+      'print whatsapp automatic auto job sheet bill label',
   SettingsPage.web: 'rating review link website',
   SettingsPage.callNumbers: 'phone technician owner status link customer',
   SettingsPage.ratingAnswers: 'rating review stars feedback customer',

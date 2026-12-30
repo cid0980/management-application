@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import 'package:provider/provider.dart';
+
+import '../../../data/settings_repository.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/service/service_order.dart';
+import '../../../domain/settings/after_saving.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/after_saving.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../theme/shop_icons.dart';
 import 'repair_print.dart';
@@ -29,10 +34,16 @@ enum _Next { print, whatsApp, open }
 /// [earlier] are the phones of the same visit saved before [order] with
 /// "Save & add another phone": their numbers are in the title and each has
 /// its own WhatsApp line. Print prints the whole visit (repair_print.dart).
+///
+/// Settings > After saving says which of these are asked here, done by
+/// themselves first, or left out. With nothing left to ask, one line at the
+/// foot says it was saved. [printed]: "Save & print" was tapped, so only
+/// what goes by itself is done, and no sheet.
 Future<void> offerAfterNewRepair(
   BuildContext context,
   ServiceOrder order, {
   List<ServiceOrder> earlier = const [],
+  bool printed = false,
 }) async {
   final root = Navigator.of(context, rootNavigator: true).context;
   final router = GoRouter.maybeOf(context);
@@ -49,10 +60,65 @@ Future<void> offerAfterNewRepair(
   // The status link goes in the message once its page has answered; asked
   // now, so it is known by the time WhatsApp is tapped.
   final words = context.l10n;
-  final address = statusAddressIfUp(statusPageOf(context));
+  final address = afterDo(context, AfterStep.repairLink) == AfterDo.off
+      ? Future<String?>.value()
+      : statusAddressIfUp(statusPageOf(context));
+  final terms = afterDo(context, AfterStep.repairTerms) == AfterDo.off
+      ? const <String>[]
+      : context.read<SettingsRepository>().settings.printDetails.serviceLines;
+  final print = afterDo(context, AfterStep.repairPrint);
+  var tell = afterDo(context, AfterStep.repairWhatsApp);
+  // Several phones are several messages: which one goes is asked.
+  if (several && tell == AfterDo.auto) tell = AfterDo.ask;
+
+  Future<void> send(ServiceOrder o) async {
+    final up = await address;
+    if (!root.mounted) return;
+    await openContactLink(
+      root,
+      whatsAppUri(
+        o.customerPhone,
+        [
+          withStatusLink(words, messages[o.id] ?? '', up, o.statusToken),
+          if (terms.isNotEmpty) terms.join('\n'),
+        ].join('\n\n'),
+      ),
+    );
+  }
+
+  if (printed) {
+    await printRepairPaper(root, order);
+  } else if (print == AfterDo.auto) {
+    await printRepairPaper(root, order, straight: true);
+  }
+  if (tell == AfterDo.auto && order.customerPhone.trim().isNotEmpty) {
+    await awayAndBack(() => send(order));
+  }
+  if (printed || !root.mounted) return;
+  final askTell =
+      tell == AfterDo.ask &&
+      phones.any((o) => o.customerPhone.trim().isNotEmpty);
+  if (print != AfterDo.ask && !askTell) {
+    ScaffoldMessenger.maybeOf(root)?.showSnackBar(
+      SnackBar(
+        persist: false,
+        content: Text(
+          words.savedNamed(phones.map((o) => o.orderNumber).join(', ')),
+        ),
+        action: router == null
+            ? null
+            : SnackBarAction(
+                key: const Key('saved-open'),
+                label: words.openSaved,
+                onPressed: () => router.go('/service/${order.id}'),
+              ),
+      ),
+    );
+    return;
+  }
   ServiceOrder? toSend;
   final next = await showModalBottomSheet<_Next>(
-    context: context,
+    context: context.mounted ? context : root,
     useRootNavigator: true,
     showDragHandle: true,
     builder: (sheet) {
@@ -71,14 +137,15 @@ Future<void> offerAfterNewRepair(
                 style: Theme.of(sheet).textTheme.titleMedium,
               ),
             ),
-            ListTile(
-              key: const Key('after-save-print'),
-              leading: const Icon(SolarIconsOutline.printer),
-              title: Text(l10n.printJobCard),
-              onTap: () => Navigator.of(sheet).pop(_Next.print),
-            ),
+            if (print == AfterDo.ask)
+              ListTile(
+                key: const Key('after-save-print'),
+                leading: const Icon(SolarIconsOutline.printer),
+                title: Text(l10n.printJobCard),
+                onTap: () => Navigator.of(sheet).pop(_Next.print),
+              ),
             for (final o in phones)
-              if (o.customerPhone.trim().isNotEmpty)
+              if (askTell && o.customerPhone.trim().isNotEmpty)
                 ListTile(
                   key: Key(
                     o.id == order.id
@@ -122,16 +189,7 @@ Future<void> offerAfterNewRepair(
     case _Next.print:
       await printRepairPaper(root, order);
     case _Next.whatsApp:
-      final o = toSend ?? order;
-      final up = await address;
-      if (!root.mounted) return;
-      await openContactLink(
-        root,
-        whatsAppUri(
-          o.customerPhone,
-          withStatusLink(words, messages[o.id] ?? '', up, o.statusToken),
-        ),
-      );
+      await send(toSend ?? order);
     case _Next.open:
       router?.go('/service/${order.id}');
   }

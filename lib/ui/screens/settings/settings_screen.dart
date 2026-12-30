@@ -61,6 +61,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../tour/app_tour.dart';
+import 'after_saving_settings.dart';
 import 'print_designs.dart';
 import 'sticker_kinds.dart';
 import 'paper_kinds.dart';
@@ -464,6 +465,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         now: appBuildShort(l10n),
         children: [
           item(
+            SettingsPage.afterSaving,
+            SolarIconsOutline.checkCircle,
+            l10n.afterTitle,
+            sub: l10n.afterLine,
+          ),
+          item(
             SettingsPage.language,
             SolarIconsOutline.globus,
             l10n.language,
@@ -670,7 +677,8 @@ enum SettingsPage {
   labelDesign,
   web,
   callNumbers,
-  ratingAnswers;
+  ratingAnswers,
+  afterSaving;
 
   /// The page for a simple list, or null for lists with their own page. Lock
   /// types have none: every form offers a fixed few (owner, 2026-12-29).
@@ -706,7 +714,7 @@ enum SettingsPage {
     attendance => SettingsGroup.attendance,
     reminders || voice => SettingsGroup.reminders,
     web || callNumbers || ratingAnswers => SettingsGroup.customers,
-    language => SettingsGroup.app,
+    language || afterSaving => SettingsGroup.app,
   };
 
   OptionKind? get kind => switch (this) {
@@ -754,6 +762,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.shop => l10n.shopDetailsTitle,
     SettingsPage.printing => l10n.setPrintDetails,
     SettingsPage.language => l10n.language,
+    SettingsPage.afterSaving => l10n.afterTitle,
     SettingsPage.brands => l10n.setBrandsModels,
     SettingsPage.memory => l10n.setMemory,
     SettingsPage.checklist => l10n.preDeliveryChecklist,
@@ -895,6 +904,7 @@ class SettingsPageScreen extends StatelessWidget {
           SettingsPage.cardCharge,
           SettingsPage.usualPay,
           SettingsPage.ratingRewards,
+          SettingsPage.afterSaving,
         }.contains(page)) {
       return const LoadingWords();
     }
@@ -940,6 +950,7 @@ class SettingsPageScreen extends StatelessWidget {
       SettingsPage.attendance => const <Widget>[],
       SettingsPage.reminders => [const _RemindersSection()],
       SettingsPage.voice => [const VoiceSection()],
+      SettingsPage.afterSaving => [const AfterSavingSection()],
       SettingsPage.web => [
         _PublicWebAddressSection(url: settings.publicWebAddress),
       ],

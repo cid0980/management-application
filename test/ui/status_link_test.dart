@@ -14,6 +14,8 @@ import 'package:fm_shop/ui/screens/service/send_status_link.dart';
 import 'package:fm_shop/ui/screens/settings/call_numbers_section.dart';
 import 'package:fm_shop/ui/theme/app_theme.dart';
 import 'package:provider/provider.dart';
+import 'package:fm_shop/domain/settings/after_saving.dart';
+import 'package:fm_shop/domain/settings/print_details.dart';
 
 class _Host implements StatusPageHost {
   const _Host(this.state);
@@ -44,8 +46,9 @@ Future<InMemoryServiceStore> _pump(
   WidgetTester tester,
   RatingPageState state,
   ServiceOrder job,
-  Future<void> Function(BuildContext context) onTap,
-) async {
+  Future<void> Function(BuildContext context) onTap, {
+  Map<AfterStep, AfterDo> after = const {},
+}) async {
   _opened = [];
   _copied = [];
   final messenger = tester.binding.defaultBinaryMessenger;
@@ -69,6 +72,9 @@ Future<InMemoryServiceStore> _pump(
   );
   final store = InMemoryServiceStore(seed: [job]);
   final settings = InMemorySettingsStore();
+  for (final e in after.entries) {
+    await settings.setAfterSaving(e.key, e.value);
+  }
   addTearDown(store.dispose);
   addTearDown(settings.dispose);
   await tester.pumpWidget(
@@ -111,6 +117,46 @@ void main() {
     await t.pumpAndSettle();
     expect(_words(_opened.single), endsWith('See its status any time: $link'));
     expect(_words(_opened.single), contains('SRV-1042'));
+  });
+
+  // Settings > After saving (T2, owner, 30 Dec 2026).
+  testWidgets('WhatsApp by itself opens it with no sheet, the link left out '
+      'and the repair terms put in', (t) async {
+    final job = _job();
+    await _pump(
+      t,
+      RatingPageState.up,
+      job,
+      (c) => offerAfterNewRepair(c, job),
+      after: const {
+        AfterStep.repairPrint: AfterDo.off,
+        AfterStep.repairWhatsApp: AfterDo.auto,
+        AfterStep.repairLink: AfterDo.off,
+        AfterStep.repairTerms: AfterDo.auto,
+      },
+    );
+    final words = _words(_opened.single);
+    expect(words, contains('SRV-1042'));
+    expect(words, isNot(contains('/status/')));
+    expect(words, contains(kStandardServiceTerms.first));
+    await t.pump(const Duration(seconds: 2));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('after-new-repair')), findsNothing);
+    expect(find.textContaining('Saved'), findsOneWidget);
+  });
+
+  testWidgets('print off: the sheet has only what is asked', (t) async {
+    final job = _job();
+    await _pump(
+      t,
+      RatingPageState.up,
+      job,
+      (c) => offerAfterNewRepair(c, job),
+      after: const {AfterStep.repairPrint: AfterDo.off},
+    );
+    expect(find.byKey(const Key('after-save-print')), findsNothing);
+    expect(find.byKey(const Key('after-save-whatsapp')), findsOneWidget);
+    expect(_opened, isEmpty);
   });
 
   testWidgets('while the page is not up, the message goes without a link', (

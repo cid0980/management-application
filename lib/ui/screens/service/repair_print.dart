@@ -20,7 +20,11 @@ import '../../printing/print_sheet.dart';
 ///
 /// [context] has to stay on screen while the print sheet is open: the form
 /// calls this from the page it was opened over, after it has closed.
-Future<void> printRepairPaper(BuildContext context, ServiceOrder order) async {
+Future<void> printRepairPaper(
+  BuildContext context,
+  ServiceOrder order, {
+  bool straight = false,
+}) async {
   // Handed back on a sale bill: that bill is the paper, with what was paid
   // and what is still owed. The repair's own "final bill" would say FULLY
   // PAID on a part-paid bill (flow review #6). Jobs handed back before
@@ -28,7 +32,7 @@ Future<void> printRepairPaper(BuildContext context, ServiceOrder order) async {
   if (order.closed && order.onBill) {
     final bill = context.read<SalesRepository>().byId(order.saleId);
     if (bill != null) {
-      await printBill(context, bill);
+      await printBill(context, bill, straight: straight);
       return;
     }
   }
@@ -53,6 +57,7 @@ Future<void> printRepairPaper(BuildContext context, ServiceOrder order) async {
   final repairs = context.read<ServiceRepository>();
   await showPrintSheet(
     context,
+    straight: straight,
     paper: order.closed ? PrintDoc.finalBill : PrintDoc.jobCard,
     title: order.closed
         ? context.l10n.printFinalBillTitle

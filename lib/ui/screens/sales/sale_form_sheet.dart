@@ -68,6 +68,9 @@ import '../../../domain/service/order_state.dart';
 import '../../../domain/service/repair_for_bill.dart';
 import '../../../domain/service/service_order.dart';
 import '../../widgets/barcode_scan.dart';
+import '../../../domain/settings/after_saving.dart';
+import '../../widgets/after_saving.dart';
+import '../ratings/rating_button.dart';
 import '../service/hand_over_page.dart' show openHandOver;
 import '../service/repair_for_bill_page.dart' show openRepairForBill;
 import '../../../domain/sales/exchange.dart';
@@ -217,6 +220,20 @@ String thankYouSaleText(
       : l10n.thankYouSale(shop, sale.invoiceNumber, amount);
 }
 
+/// The repair this bill gave back, or null: the last one when it has more.
+ServiceOrder? _givenBackOn(BuildContext context, Sale sale) {
+  try {
+    final repairs = context.read<ServiceRepository>();
+    return sale.repairLines
+        .map((l) => repairs.byId(l.recordId ?? ''))
+        .nonNulls
+        .where((o) => o.closed && !o.isShopStock)
+        .lastOrNull;
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
 /// "BILL DONE": WHAT THE COUNTER DOES NEXT
 ///
 /// Print the bill, send its PDF, say thank you on WhatsApp (when there is a
@@ -224,6 +241,10 @@ String thankYouSaleText(
 /// sending, so more than one can be done; New bill closes it and opens an
 /// empty bill. "Open the bill" goes to its page, except when the form was
 /// opened from that page (finishing a draft): it is already there.
+///
+/// Settings > After saving: a step set to go by itself is done before the
+/// sheet, one that is off has no button here. A bill with a repair on it
+/// prints as the repair given back says, and can ask for its rating.
 Future<void> showBillDoneSheet(
   BuildContext context,
   Sale sale, {
@@ -241,6 +262,31 @@ Future<void> showBillDoneSheet(
     thankYouSaleText(l10n, shop: shop, sale: sale),
   );
   final router = GoRouter.maybeOf(context);
+  final given = _givenBackOn(context, sale);
+  final print = afterDo(
+    context,
+    sale.repairLines.isEmpty ? AfterStep.billPrint : AfterStep.backPrint,
+  );
+  final thank = afterDo(context, AfterStep.billWhatsApp);
+  final share = afterDo(context, AfterStep.billShare);
+  final rate = afterDo(context, AfterStep.backRating);
+  final rating = given == null ? null : RatingButton(order: given);
+  final canRate = rating != null && rating.canSendLink(context);
+  // A bill waiting for the internet has no number yet: nothing goes by
+  // itself.
+  if (sale.completed && !sale.pendingCompletion) {
+    if (print == AfterDo.auto) await printBill(context, sale, straight: true);
+    if (thank == AfterDo.auto && thanks != null && context.mounted) {
+      await awayAndBack(() => openContactLink(context, thanks));
+    }
+    if (share == AfterDo.auto && context.mounted) {
+      await awayAndBack(() => shareBill(context, sale));
+    }
+    if (rate == AfterDo.auto && canRate && context.mounted) {
+      await awayAndBack(() => rating.sendLink(context));
+    }
+    if (!context.mounted) return;
+  }
   final next = await showInputSheet<String>(
     context: context,
     builder: (sheet) => InputSheet(
@@ -272,25 +318,34 @@ Future<void> showBillDoneSheet(
           icon: const Icon(SolarIconsOutline.addCircle),
           label: Text(sheet.l10n.shortcutNewBill),
         ),
-        if (thanks != null)
+        if (canRate && rate != AfterDo.off)
+          OutlinedButton.icon(
+            key: const Key('bill-done-rating'),
+            onPressed: () => rating.sendLink(context),
+            icon: const Icon(ShopIcons.whatsapp),
+            label: Text(sheet.l10n.askForRating),
+          ),
+        if (thanks != null && thank != AfterDo.off)
           OutlinedButton.icon(
             key: const Key('bill-done-thanks'),
             onPressed: () => openContactLink(context, thanks),
             icon: const Icon(ShopIcons.whatsapp),
             label: Text(sheet.l10n.billsDoneThanks),
           ),
-        OutlinedButton.icon(
-          key: const Key('bill-done-share'),
-          onPressed: () => shareBill(context, sale),
-          icon: const Icon(SolarIconsOutline.share),
-          label: Text(sheet.l10n.billsDoneShare),
-        ),
-        FilledButton.icon(
-          key: const Key('bill-done-print'),
-          onPressed: () => printBill(context, sale),
-          icon: const Icon(SolarIconsOutline.printer),
-          label: Text(sheet.l10n.printInvoice),
-        ),
+        if (share != AfterDo.off)
+          OutlinedButton.icon(
+            key: const Key('bill-done-share'),
+            onPressed: () => shareBill(context, sale),
+            icon: const Icon(SolarIconsOutline.share),
+            label: Text(sheet.l10n.billsDoneShare),
+          ),
+        if (print != AfterDo.off)
+          FilledButton.icon(
+            key: const Key('bill-done-print'),
+            onPressed: () => printBill(context, sale),
+            icon: const Icon(SolarIconsOutline.printer),
+            label: Text(sheet.l10n.printInvoice),
+          ),
       ],
     ),
   );

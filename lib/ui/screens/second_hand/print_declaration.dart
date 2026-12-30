@@ -23,8 +23,9 @@ import '../../printing/print_sheet.dart';
 /// says what, which is more use than a disabled button.
 Future<void> printPurchaseDeclaration(
   BuildContext context,
-  SecondHandDevice device,
-) async {
+  SecondHandDevice device, {
+  bool straight = false,
+}) async {
   final declaration = validateDeclaration(device);
   if (!declaration.isValid) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -36,6 +37,7 @@ Future<void> printPurchaseDeclaration(
   }
   await showPrintSheet(
     context,
+    straight: straight,
     paper: PrintDoc.declaration,
     title: context.l10n.printDeclarationTitle,
     fileName: 'declaration-${device.id}',

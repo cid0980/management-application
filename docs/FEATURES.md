@@ -577,6 +577,8 @@ and dates.
   more, being repaired, no price, no ID. Tabs: All, In stock, Sold, Kept long.
   The IMEI is found by search and on the phone's page. Slide right to call,
   left for WhatsApp, as before.
+- **Scan icon** (30 Dec, B1): a barcode in a scan frame, on everything that
+  scans a barcode or QR code (`ShopIcons.scan`).
 - **WhatsApp logo** (30 Dec) on every button that opens WhatsApp
   (`ShopIcons.whatsapp`); the message icon means an enquiry or a chat.
 - **Full-screen repair alarm** (30 Dec): an hour before a repair is promised,
@@ -873,6 +875,24 @@ These follow the boards the owner picked on 17 December.
   open as a small form too. Once there is an address, its line shows it.
 - **Every phone number and IMEI box:** how much is typed (0/10, 0/15) is
   beside the name and counts by itself, as in Buy phone.
+
+### After saving (30 December)
+
+- **Settings > The app > After saving** (owner only, for the whole shop, look
+  T2). Four tabs: Repair, Bill, Phone bought, Given back. Each step is
+  **Off** (no button after the save; still on the record's page), **Ask me**
+  (a button, as before) or **By itself**.
+- Repair: print job card, WhatsApp the customer, and what is in that message
+  (status link, repair terms: on or off). Bill: print, thank on WhatsApp,
+  share. Phone bought: label, WhatsApp the seller, declaration. Given back:
+  print the bill (a bill with a repair on it follows this one), ask for a
+  rating.
+- A shop that never chose works as before. By itself: a paper goes straight to
+  the phone's print page (never with the lock code), a label prints in the
+  first design, one copy, and WhatsApp opens with the message ready; the
+  person presses send. Two in a row wait for the person to come back.
+- Several phones in one visit: which one to message is still asked. A bill
+  waiting for the internet does nothing by itself.
 
 ### The usual way to pay (29 December)
 

@@ -27,6 +27,7 @@ import '../expenses/expense.dart' show kExpenseKinds;
 import '../inventory/second_hand_device.dart' show isRetiredLock, kLockTypes;
 import '../products/product.dart' show kProductCategories;
 import '../sales/usual_pay.dart' show usualPayFrom;
+import 'after_saving.dart';
 import '../service/complaints.dart' show kAccessories, kComplaintTypes;
 import '../service/order_validation.dart' show kDefaultPreDeliveryChecklist;
 import 'rating_reward_rates.dart';
@@ -111,6 +112,7 @@ class ShopSettings {
     this.cardCreditPct = 0,
     this.cardChargeRefund = true,
     this.usualPay = '',
+    this.afterSaving = const {},
     this.ratingRewards = const [],
     this.language = '',
     this.ratingChoices = kUsualRatingChoices,
@@ -224,6 +226,12 @@ class ShopSettings {
   /// '' is "Pick each time", how every shop starts; else 'Cash', 'UPI',
   /// 'Debit' or 'Credit' (a card). See `usual_pay.dart`.
   final String usualPay;
+
+  /// AFTER SAVING (owner, 30 Dec 2026): what was chosen for each step; one
+  /// never set is not in it. Read through [afterDo].
+  final Map<AfterStep, AfterDo> afterSaving;
+
+  AfterDo afterDo(AfterStep step) => afterSaving[step] ?? step.usual;
 
   /// RATING REWARDS (owner, 2026-12-22): rupees a rating gives the staff
   /// member of the repair, per star count, as saved over time (oldest
@@ -371,6 +379,7 @@ class ShopSettings {
     num? cardCreditPct,
     bool? cardChargeRefund,
     String? usualPay,
+    Map<AfterStep, AfterDo>? afterSaving,
     List<RatingRewardRates>? ratingRewards,
     String? language,
     List<String>? ratingChoices,
@@ -399,6 +408,7 @@ class ShopSettings {
     cardCreditPct: cardCreditPct ?? this.cardCreditPct,
     cardChargeRefund: cardChargeRefund ?? this.cardChargeRefund,
     usualPay: usualPay ?? this.usualPay,
+    afterSaving: afterSaving ?? this.afterSaving,
     ratingRewards: ratingRewards ?? this.ratingRewards,
     language: language ?? this.language,
     ratingChoices: ratingChoices ?? this.ratingChoices,
@@ -494,6 +504,7 @@ class ShopSettings {
       cardChargeRefund: map['cardChargeRefund'] != false,
       // Never set (every shop before 29 Dec 2026): pick each time.
       usualPay: usualPayFrom(map['usualPay']),
+      afterSaving: afterSavingFrom(map['afterSaving']),
       // Never set: no reward for any rating.
       ratingRewards: rewardHistoryFrom(map['ratingRewards']),
       language: (map['language'] ?? '').toString().trim(),
@@ -554,6 +565,7 @@ class ShopSettings {
     'cardCreditPct': cardCreditPct,
     'cardChargeRefund': cardChargeRefund,
     'usualPay': usualPay,
+    'afterSaving': afterSavingToMap(afterSaving),
     'ratingRewards': [for (final r in ratingRewards) r.toMap()],
     'language': language,
     'ratingChoices': ratingChoices,

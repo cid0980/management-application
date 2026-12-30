@@ -39,7 +39,25 @@ Future<void> showPrintSheet(
   /// Which paper this is, so it prints in the design chosen for it on this
   /// phone. Null: the standard design.
   PrintDoc? paper,
+
+  /// Straight to the phone's print page, without this app's sheet first
+  /// (Settings > After saving, By itself). The lock code is never on it.
+  bool straight = false,
 }) async {
+  if (straight) {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    try {
+      final header = await loadShopHeader(context, paper);
+      final bytes = await build(header, false);
+      await Printing.layoutPdf(name: fileName, onLayout: (_) async => bytes);
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.printFailed(plainError(e)))),
+      );
+    }
+    return;
+  }
   final header = await loadShopHeader(context, paper);
   if (!context.mounted) return;
   await showModalBottomSheet<void>(

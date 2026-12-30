@@ -30,6 +30,7 @@ import '../domain/settings/option_set.dart';
 import '../domain/settings/print_details.dart';
 import '../domain/settings/rating_reward_rates.dart';
 import '../domain/sales/usual_pay.dart' show usualPayFrom;
+import '../domain/settings/after_saving.dart';
 import '../domain/settings/shop_settings.dart';
 import '../domain/settings/usual_prices.dart';
 import '../domain/common/money.dart' show roundMoney;
@@ -139,6 +140,10 @@ abstract class SettingsRepository extends ChangeNotifier {
   /// time), 'Cash', 'UPI', 'Debit' or 'Credit' (usual_pay.dart). Anything
   /// else is saved as ''. Owner only (firestore.rules).
   Future<OptionWriteResult> setUsualPay(String value);
+
+  /// What the app does after a save, one step at a time (after_saving.dart).
+  /// Owner only (firestore.rules).
+  Future<OptionWriteResult> setAfterSaving(AfterStep step, AfterDo value);
 
   /// Rating rewards: rupees per star count (index 0 = one star), counted
   /// for ratings answered from now on. Owner only (firestore.rules).
@@ -414,6 +419,19 @@ class InMemorySettingsStore extends ChangeNotifier
     _settings = _settings.copyWith(
       ratingRewards: withRewardAmounts(_settings.ratingRewards, amounts, now),
       updatedAt: now,
+    );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setAfterSaving(
+    AfterStep step,
+    AfterDo value,
+  ) async {
+    _settings = _settings.copyWith(
+      afterSaving: {..._settings.afterSaving, step: value},
+      updatedAt: DateTime.now(),
     );
     notifyListeners();
     return const OptionWriteResult.written(1);
