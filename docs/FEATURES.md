@@ -857,8 +857,7 @@ These follow the boards the owner picked on 17 December.
   a place that takes only Cash and UPI (change given back) starts on nothing
   when the usual way is a card. Anyone can tap another way.
 - **Not on it:** spending from a wallet (nothing back, cash back or UPI back:
-  whether money goes back is the question, so nothing is picked) and Pay all
-  on Outside labour (a list where the tap is the choice).
+  whether money goes back is the question, so nothing is picked).
 - **With "Pick each time", nothing starts on Cash** (owner, 30 December):
   Expenses, stock received with a cost, and how money goes back start empty
   and the save asks, as every other pay box did.
@@ -872,8 +871,7 @@ These follow the boards the owner picked on 17 December.
 - **Where it is typed:** New sale, Collect on a bill and Collect all, a new
   repair's advance, Take advance, a repair's balance, Buy phone (and the extra
   paid on an edit), Pay seller, Pay supplier, a new purchase's paid now, stock
-  received with a cost, Pay outside labour and Pay all (there it is over the
-  ways, as one tap pays), Wallet Add credit, Received from the finance company,
+  received with a cost, Pay outside labour and Pay all, Wallet Add credit, Received from the finance company,
   Sold elsewhere, salary advance, Mark paid and staff reward. Expenses already
   had its own note.
 - **Where it shows:** beside that payment on the bill, repair, phone and
@@ -1087,3 +1085,5 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
 - **Sticker page** (`sticker_editor.dart`): `_rectOf` is the frame as it is
   seen, `_under` the parts under a finger, `_small` the small sticker.
 - **Finding code:** `python3 tools/where.py <words>` (see CLAUDE.md).
+- **Pay all on Outside labour** opens the one money sheet (R-145): "All",
+  a part, or Split. It goes on the oldest job first, each job its own payment.

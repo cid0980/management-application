@@ -4079,7 +4079,12 @@ void main() {
 
       await tester.tap(find.byKey(const Key('outside-pay-all-Raju')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('pay-UPI')));
+      await tester.tap(find.byKey(const Key('outside-all-fill')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('outside-all-method-UPI')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('outside-all-confirm')));
+      await tester.tap(find.byKey(const Key('outside-all-confirm')));
       await tester.pumpAndSettle();
       for (final id in ['a', 'b']) {
         final o = store.byId(id)!;
@@ -4104,6 +4109,81 @@ void main() {
       await tester.enterText(find.byKey(const Key('outside-search')), '');
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('outside-person-Mani')), findsOneWidget);
+    });
+
+    // Owner, 2026-12-30 (R-145): Pay all had no Split.
+    testWidgets('Pay all can be part cash, part UPI, the oldest job first; '
+        'more than is owed is refused', (tester) async {
+      final store = await pumpService(
+        tester,
+        const OutsideLabourScreen(),
+        isAdmin: true,
+        seed: [
+          _o('new').copyWith(
+            orderNumber: 'SO-20260304-002',
+            receivedAt: DateTime(2026, 3, 4),
+            outsideLabourCost: 200,
+            outsideLabourBy: 'Raju',
+          ),
+          _o('old').copyWith(
+            receivedAt: DateTime(2026, 3, 1),
+            outsideLabourCost: 300,
+            outsideLabourBy: 'Raju',
+          ),
+        ],
+      );
+      Future<void> press(String key) async {
+        final at = find.byKey(Key(key));
+        await reveal(tester, at);
+        await tester.tap(at);
+        await tester.pumpAndSettle();
+      }
+
+      List<(num, String)> paid(String id) => [
+        for (final p in store.byId(id)!.outsideLabourPayments)
+          (p.amount, p.method),
+      ];
+      await press('outside-pay-all-Raju');
+      await press('outside-all-method-Split');
+      await tester.enterText(
+        find.byKey(const Key('outside-all-split-Cash')),
+        '400',
+      );
+      await tester.enterText(
+        find.byKey(const Key('outside-all-split-UPI')),
+        '150',
+      );
+      await tester.pumpAndSettle();
+      await press('outside-all-confirm');
+      expect(paid('old'), isEmpty);
+      // Without internet no job gets only half of its split.
+      await tester.enterText(
+        find.byKey(const Key('outside-all-split-UPI')),
+        '100',
+      );
+      await tester.pumpAndSettle();
+      ShopOnline.offline.value = true;
+      addTearDown(() => ShopOnline.offline.value = false);
+      await press('outside-all-confirm');
+      ShopOnline.offline.value = false;
+      expect(paid('old'), isEmpty);
+      expect(paid('new'), isEmpty);
+
+      await press('outside-pay-all-Raju');
+      await press('outside-all-method-Split');
+      await tester.enterText(
+        find.byKey(const Key('outside-all-split-Cash')),
+        '400',
+      );
+      await tester.enterText(
+        find.byKey(const Key('outside-all-split-UPI')),
+        '50',
+      );
+      await tester.pumpAndSettle();
+      await press('outside-all-confirm');
+      expect(paid('old'), [(300, 'Cash')]);
+      expect(paid('new'), [(100, 'Cash'), (50, 'UPI')]);
+      expect(store.byId('new')!.outsideLabourOwed, 50);
     });
 
     testWidgets('nothing sent outside: says so', (tester) async {

@@ -8,7 +8,6 @@ import '../../widgets/contact_person_form.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/money_sheet.dart';
 import '../../widgets/pay_row.dart';
-import '../../widgets/pay_note.dart';
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/card_charge_picker.dart';
 import '../../widgets/card_charge_text.dart';
@@ -2591,38 +2590,6 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
       moneyOut: true,
     );
   }
-}
-
-/// "₹1300 to collect — how did they pay?" Cash, UPI or card, recorded with
-/// the day so Reports can count it against the drawer or the bank. Null when
-/// dismissed: nothing is handed back without saying how it was paid. One
-/// tap on a way pays, so the payment note stands over the ways.
-Future<({String method, String note})?> askPaymentMethod(
-  BuildContext context,
-  num amount,
-) {
-  final note = TextEditingController();
-  return showInputSheet<({String method, String note})>(
-    context: context,
-    builder: (context) => PickSheet(
-      title: Text(context.l10n.howPaidAmount(formatIndianNumber(amount))),
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: PayNoteBox(name: 'ask', controller: note),
-        ),
-        for (final m in const ['Cash', 'UPI', 'Card'])
-          ListTile(
-            key: Key('pay-$m'),
-            leading: Icon(kPayIcons[m]),
-            title: Text(m, style: Theme.of(context).textTheme.titleMedium),
-            trailing: const Icon(SolarIconsOutline.altArrowRight),
-            onTap: () =>
-                Navigator.of(context).pop((method: m, note: note.text.trim())),
-          ),
-      ],
-    ),
-  );
 }
 
 /// Products with something on the shelf, searchable, one tap to pick.

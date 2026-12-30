@@ -1318,8 +1318,12 @@ String? outsideLabourPaymentProblem(ServiceOrder o, num amount) {
   if (o.outsideLabourCost <= 0) {
     return 'Enter the outside labour cost first';
   }
+  return outsidePaymentProblem(o.outsideLabourOwed, amount);
+}
+
+/// The same for [owed] over one job or several (Pay all).
+String? outsidePaymentProblem(num owed, num amount) {
   if (amount <= 0) return 'Enter an amount above zero';
-  final owed = o.outsideLabourOwed;
   if (owed <= 0) return 'Nothing is owed for the outside labour';
   if (amount > owed) {
     return 'That is more than is owed for the outside labour (₹'

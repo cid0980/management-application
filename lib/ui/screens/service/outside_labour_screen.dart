@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../../data/offline_write.dart' show refuseHalfSplitOffline;
 import '../../../data/service_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
+import '../../../domain/sales/due_split.dart';
 import '../../../domain/service/outside_labour.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../domain/settings/option_set.dart' show normalizeOption;
@@ -14,7 +16,11 @@ import '../../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../../l10n/l10n.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/card_charge_picker.dart' show MoneyTaken;
+import '../../widgets/input_sheet.dart' show showInputSheet;
+import '../../widgets/money_sheet.dart';
 import '../../widgets/rise_in.dart';
+import '../../../l10n/rule_messages.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/total_box.dart';
@@ -25,8 +31,7 @@ import '../../widgets/supplier_message.dart' show askSupplierNumber;
 import '../../widgets/contact_person_form.dart';
 import '../../shell/shell_plus_scope.dart';
 import 'usual_prices_section.dart';
-import 'service_detail_screen.dart'
-    show askPaymentMethod, payOutsideLabourSheet;
+import 'service_detail_screen.dart' show payOutsideLabourSheet;
 import '../../shell/plus_room.dart';
 import '../../widgets/page_buttons.dart';
 
@@ -254,18 +259,59 @@ class _PersonCard extends StatelessWidget {
     final repo = context.read<ServiceRepository>();
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final how = await askPaymentMethod(context, balance.owed);
-    if (how == null || !context.mounted) return;
+    final jobs = balance.owedJobs;
+    // The one money sheet, Split too (owner, 2026-12-30).
+    final paid = await showInputSheet<List<MoneyTaken>>(
+      context: context,
+      askBeforeClose: true,
+      builder: (context) => MoneySheet(
+        name: 'outside-all',
+        title: l10n.outsideLabourPayTitle,
+        intro: l10n.outsideLabourOwedHint(rupees(balance.owed)),
+        owed: balance.owed,
+        amountLabel: l10n.outsideLabourPayAmount,
+        amountRequired: true,
+        amountIcon: true,
+        check: (amount) {
+          final problem = outsidePaymentProblem(balance.owed, amount);
+          return problem == null ? null : ruleText(context, problem);
+        },
+        confirm: l10n.save,
+        // Money out: no card charge.
+        cardCharge: false,
+        moneyOut: true,
+      ),
+    );
+    if (paid == null || !context.mounted) return;
     // One payment on each job, for what that job still owes, so every job
-    // and Reports read the same as paying them one by one.
+    // and Reports read the same as paying them one by one. The oldest job
+    // first; the UPI part of a split goes on where the cash part stopped.
     final done = await guardRun(context, () async {
-      for (final o in balance.owedJobs) {
-        await repo.payOutsideLabour(
-          o.id,
-          amount: o.outsideLabourOwed,
-          method: how.method,
-          note: how.note,
-        );
+      final placed = splitEachOldestFirst(
+        [
+          // No day given: they are kept in the order they are in.
+          for (final o in jobs)
+            DueItem(kind: DueKind.repair, id: o.id, owed: o.outsideLabourOwed),
+        ],
+        [for (final p in paid) p.amount],
+      );
+      // Of a split, no job may get only its first half.
+      for (final o in jobs) {
+        refuseHalfSplitOffline([
+          for (final parts in placed)
+            for (final part in parts)
+              if (part.item.id == o.id) part.amount,
+        ], o.outsideLabourOwed);
+      }
+      for (final (i, money) in paid.indexed) {
+        for (final part in placed[i]) {
+          await repo.payOutsideLabour(
+            part.item.id,
+            amount: part.amount,
+            method: money.method,
+            note: money.note,
+          );
+        }
       }
     });
     if (done) {
