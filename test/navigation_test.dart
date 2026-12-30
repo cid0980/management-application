@@ -15,6 +15,7 @@ import 'chips.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/ui/widgets/page_top.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 import 'package:fm_shop/ui/widgets/barcode_scan.dart';
 import 'package:fm_shop/ui/widgets/issue_picker.dart';
@@ -1482,7 +1483,7 @@ void main() {
     expect(locationOf(router), '/customers');
     expect(
       find.descendant(
-        of: find.byType(AppBar),
+        of: find.byType(PageTop),
         matching: find.text('Customers'),
       ),
       findsOneWidget,

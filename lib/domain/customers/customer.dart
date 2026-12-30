@@ -291,6 +291,31 @@ List<Customer> suggestCustomers(
   return rows.take(limit).toList();
 }
 
+/// The whole book as a phone's own contacts: A to Z, each letter with its
+/// people, and those who gave no name last under an empty letter.
+List<(String letter, List<Customer>)> customersByLetter(
+  Iterable<Customer> all,
+) {
+  final rows = [...all]
+    ..sort((a, b) {
+      final x = a.name.trim().toLowerCase();
+      final y = b.name.trim().toLowerCase();
+      if (x.isEmpty != y.isEmpty) return x.isEmpty ? 1 : -1;
+      final byName = x.compareTo(y);
+      return byName != 0 ? byName : a.phone.compareTo(b.phone);
+    });
+  final parts = <(String, List<Customer>)>[];
+  for (final c in rows) {
+    final name = c.name.trim();
+    final letter = name.isEmpty
+        ? ''
+        : String.fromCharCode(name.runes.first).toUpperCase();
+    if (parts.isEmpty || parts.last.$1 != letter) parts.add((letter, []));
+    parts.last.$2.add(c);
+  }
+  return parts;
+}
+
 /// Is this customer record good to save.
 ///
 /// One place, as everywhere else. A name is not required — a walk-in who gives

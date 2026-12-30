@@ -14124,4 +14124,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String supplierBuys(String n) {
     return 'खरीदारी: $n';
   }
+
+  @override
+  String customersCountLine(String n) {
+    return 'सूची में $n';
+  }
+
+  @override
+  String get dueOver30 => '30 दिन से ज़्यादा';
+
+  @override
+  String get due8to30 => '8 से 30 दिन';
+
+  @override
+  String get dueUpTo7 => '7 दिन तक';
+
+  @override
+  String get customersNoName => 'बिना नाम';
 }

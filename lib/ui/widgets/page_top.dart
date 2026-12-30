@@ -125,6 +125,86 @@ class DoneRing extends StatelessWidget {
   );
 }
 
+/// A page that has nothing to list yet (loading, empty, an error), under its
+/// own big name.
+class UnderPageTop extends StatelessWidget {
+  const UnderPageTop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const PageTop(),
+      Expanded(child: child),
+    ],
+  );
+}
+
+/// The one figure a page is about, in its biggest letters.
+class BigFigure extends StatelessWidget {
+  const BigFigure(this.words, {super.key});
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(
+      words,
+      maxLines: 1,
+      style: const TextStyle(
+        fontSize: 44,
+        height: 1.15,
+        letterSpacing: -1,
+        fontWeight: FontWeight.w700,
+        color: GreenWhite.ink,
+      ),
+    ),
+  );
+}
+
+/// Amounts side by side as one line, each as long as its share. A small one
+/// is still wide enough to be seen.
+class SplitBar extends StatelessWidget {
+  const SplitBar(this.parts, {super.key, this.height = 12});
+
+  final List<(num, Color)> parts;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = [
+      for (final p in parts)
+        if (p.$1 > 0) p,
+    ];
+    final whole = shown.fold<num>(0, (t, p) => t + p.$1);
+    if (whole <= 0) return const SizedBox.shrink();
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(height),
+        child: SizedBox(
+          height: height,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, (amount, color)) in shown.indexed) ...[
+                if (i > 0) const SizedBox(width: 2),
+                Expanded(
+                  flex: (1000 * amount / whole).round().clamp(15, 1000),
+                  child: ColoredBox(color: color),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// What is paid (green) and what is still owed (black), as one line.
 class PaidBar extends StatelessWidget {
   const PaidBar({
@@ -139,40 +219,106 @@ class PaidBar extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    final whole = paid + owed;
-    if (whole <= 0) return const SizedBox.shrink();
-    final green = (1000 * paid / whole).round().clamp(0, 1000);
-    return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(height),
-        child: SizedBox(
-          height: height,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (green > 0)
-                Expanded(
-                  flex: green,
-                  child: const ColoredBox(color: GreenWhite.green),
-                ),
-              if (green > 0 && green < 1000) const SizedBox(width: 2),
-              if (green < 1000)
-                Expanded(
-                  flex: 1000 - green,
-                  child: const ColoredBox(color: GreenWhite.night),
-                ),
-            ],
+  Widget build(BuildContext context) => SplitBar([
+    (paid, GreenWhite.green),
+    (owed, GreenWhite.night),
+  ], height: height);
+}
+
+/// The small square of a colour in a [SplitBar], beside its words.
+class BarKey extends StatelessWidget {
+  const BarKey(this.color, {super.key});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 10,
+    height: 10,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(3),
+    ),
+  );
+}
+
+/// "Today", a date, "Late": over one part of a list, with its figure at the
+/// right.
+class ListPartHead extends StatelessWidget {
+  const ListPartHead(
+    this.words, {
+    super.key,
+    this.figure = '',
+    this.color = GreenWhite.ink,
+  });
+
+  final String words;
+  final String figure;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 2),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            words,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
           ),
         ),
-      ),
-    );
-  }
+        Text(
+          figure,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
+      ],
+    ),
+  );
 }
+
+/// The small words of a row.
+const kRowSmall = TextStyle(
+  fontSize: 13.5,
+  height: 1.35,
+  color: GreenWhite.inkMuted,
+);
+
+/// The name in a row.
+const kRowName = TextStyle(
+  fontSize: 16.5,
+  fontWeight: FontWeight.w600,
+  color: GreenWhite.ink,
+);
+
+/// The line under a row of a list that has no box round it.
+const kRowLine = BoxDecoration(
+  border: Border(bottom: BorderSide(color: GreenWhite.line)),
+);
 
 /// The first letter of a name in a filled circle.
 class LetterDot extends StatelessWidget {
-  const LetterDot(this.name, {super.key, this.size = 42, this.green = false});
+  const LetterDot(
+    this.name, {
+    super.key,
+    this.size = 42,
+    this.green = false,
+    this.letters,
+    this.icon,
+  });
+
+  /// "RK" in place of the one letter.
+  final String? letters;
+
+  /// A picture in place of a letter (a kind of expense, no name given).
+  final IconData? icon;
 
   final String name;
   final double size;
@@ -190,16 +336,19 @@ class LetterDot extends StatelessWidget {
           color: green ? GreenWhite.green : GreenWhite.night,
           shape: BoxShape.circle,
         ),
-        child: Text(
-          word.isEmpty ? '?' : word.characters.first.toUpperCase(),
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            fontSize: size * 0.42,
-            height: 1,
-            fontWeight: FontWeight.w700,
-            color: GreenWhite.onNight,
-          ),
-        ),
+        child: icon != null
+            ? Icon(icon, size: size * 0.5, color: GreenWhite.onNight)
+            : Text(
+                letters ??
+                    (word.isEmpty ? '?' : word.characters.first.toUpperCase()),
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontSize: size * (letters == null ? 0.42 : 0.36),
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                  color: GreenWhite.onNight,
+                ),
+              ),
       ),
     );
   }

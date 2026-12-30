@@ -928,11 +928,12 @@ class SettingsPageScreen extends StatelessWidget {
     final settings = repo.settings;
     final l10n = context.l10n;
     if (repo.error != null) {
-      return ErrorState(
+      final error = ErrorState(
         title: l10n.settingsCouldNotLoad,
         detail: repo.error!,
         onRetry: repo.load,
       );
+      return page.kind == null ? error : UnderPageTop(child: error);
     }
     // These pages fill their boxes once, from the settings: opened before
     // the settings are read, Save wrote the empty boxes over the real ones

@@ -14353,4 +14353,21 @@ class AppLocalizationsTa extends AppLocalizations {
   String supplierBuys(String n) {
     return 'கொள்முதல்கள்: $n';
   }
+
+  @override
+  String customersCountLine(String n) {
+    return 'பட்டியலில் $n';
+  }
+
+  @override
+  String get dueOver30 => '30 நாட்களுக்கு மேல்';
+
+  @override
+  String get due8to30 => '8 முதல் 30 நாட்கள்';
+
+  @override
+  String get dueUpTo7 => '7 நாட்கள் வரை';
+
+  @override
+  String get customersNoName => 'பெயர் இல்லை';
 }

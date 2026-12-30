@@ -10,7 +10,6 @@ import '../../widgets/rise_in.dart';
 import '../../../data/customer_repository.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
-import '../../theme/app_theme.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/customers/customer.dart';
@@ -19,7 +18,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/loading.dart';
 import '../../shell/shell_plus_scope.dart';
 import '../../widgets/contact_buttons.dart';
-import '../../widgets/total_box.dart';
+import '../../widgets/page_top.dart';
 import '../../shell/plus_room.dart';
 import '../../../domain/common/contact_links.dart';
 
@@ -43,80 +42,111 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     final repo = context.watch<CustomerRepository>();
 
     if (repo.error != null) {
-      return ErrorState(
-        title: context.l10n.customerBookFailed,
-        detail: repo.error!,
-        onRetry: repo.load,
+      return UnderPageTop(
+        child: ErrorState(
+          title: context.l10n.customerBookFailed,
+          detail: repo.error!,
+          onRetry: repo.load,
+        ),
       );
     }
 
-    // Best match first, most recently dealt with after: the shop's repeat
-    // customers are the ones who come back.
-    final rows = suggestCustomers(repo.customers, _query, limit: 500);
+    // While searching: best match first, most recently dealt with after. The
+    // whole book is A to Z, a heading for each letter (owner, 30 Dec 2026).
+    final searching = _query.trim().isNotEmpty;
+    final found = searching
+        ? suggestCustomers(repo.customers, _query, limit: 500)
+        : const <Customer>[];
+    // A letter, or a customer.
+    final items = <Object>[
+      if (searching)
+        ...found
+      else
+        for (final (letter, people) in customersByLetter(repo.customers)) ...[
+          letter,
+          ...people,
+        ],
+    ];
 
-    // The page's number in the black box, as on every page under More
-    // (owner, 2026-12-22). A search never changes it.
-    final total = TotalBox(
-      key: const Key('customers-total'),
-      parts: [
-        TotalPart(
-          context.l10n.customersInBook,
-          value: '${repo.customers.length}',
-        ),
-      ],
-    );
+    // Every second circle is green, headings not counted.
+    final greens = {
+      for (final (i, c) in items.whereType<Customer>().indexed)
+        if (i.isOdd) c.id,
+    };
 
     return Scaffold(
-      body: Column(
-        children: [
-          NavySearchBlock(
-            fieldKey: const Key('customer-search'),
-            memoryKey: 'customers',
-            hint: context.l10n.searchNameOrNumber,
-            onChanged: (v) => setState(() => _query = v),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: PageTop(
+              key: const Key('customers-total'),
+              // A search never changes it.
+              line: repo.customers.isEmpty
+                  ? ''
+                  : context.l10n.customersCountLine('${repo.customers.length}'),
+            ),
           ),
-          Expanded(
-            child: repo.loading && repo.customers.isEmpty
-                ? LoadingWords(first: context.l10n.loadingCustomers)
-                : rows.isEmpty
-                ? Column(
-                    children: [
-                      if (repo.customers.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                          child: total,
+          PinnedHeaderSliver(
+            child: NavySearchBlock(
+              fieldKey: const Key('customer-search'),
+              memoryKey: 'customers',
+              hint: context.l10n.searchNameOrNumber,
+              onChanged: (v) => setState(() => _query = v),
+            ),
+          ),
+          if (repo.loading && repo.customers.isEmpty)
+            SliverFillRemaining(
+              child: LoadingWords(first: context.l10n.loadingCustomers),
+            )
+          else if (items.isEmpty)
+            SliverFillRemaining(child: _NoMatch(query: _query))
+          else
+            SliverPadding(
+              padding: PlusRoom.under(
+                context,
+                const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              ),
+              sliver: SliverList.builder(
+                itemCount: items.length,
+                itemBuilder: (_, i) {
+                  final item = items[i];
+                  if (item is! Customer) {
+                    final letter = item as String;
+                    return Padding(
+                      key: Key('customers-letter-$letter'),
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text(
+                        letter.isEmpty ? context.l10n.customersNoName : letter,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: GreenWhite.greenInk,
                         ),
-                      Expanded(child: _NoMatch(query: _query)),
-                    ],
-                  )
-                : ListView.separated(
-                    padding: PlusRoom.under(
-                      context,
-                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                      ),
+                    );
+                  }
+                  return rise(
+                    DecoratedBox(
+                      decoration: kRowLine,
+                      child: SwipeToContact(
+                        id: item.id,
+                        // A flat row: a round corner would cut its line.
+                        radius: 0,
+                        phone: item.phone,
+                        message: () => context.l10n.waHello(
+                          item.name,
+                          shopNameOf(context),
+                        ),
+                        child: _CustomerRow(
+                          customer: item,
+                          green: greens.contains(item.id),
+                        ),
+                      ),
                     ),
-                    // The black box scrolls away with the list, as on the
-                    // other pages under More.
-                    itemCount: 1 + rows.length,
-                    separatorBuilder: (_, i) =>
-                        SizedBox(height: i == 0 ? 12 : 8),
-                    itemBuilder: (_, i) {
-                      if (i == 0) return total;
-                      final row = rows[i - 1];
-                      return rise(
-                        SwipeToContact(
-                          id: row.id,
-                          outline: GreenWhite.line,
-                          phone: row.phone,
-                          message: () => context.l10n.waHello(
-                            row.name,
-                            shopNameOf(context),
-                          ),
-                          child: _CustomerRow(customer: row),
-                        ),
-                      );
-                    },
-                  ),
-          ),
+                  );
+                },
+              ),
+            ),
         ],
       ),
       // In the frame the + above the bar is this page's Add (ShellPlusScope).
@@ -134,56 +164,68 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
 }
 
 class _CustomerRow extends StatelessWidget {
-  const _CustomerRow({required this.customer});
+  const _CustomerRow({required this.customer, required this.green});
+
+  final bool green;
 
   final Customer customer;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    final name = customer.name.trim();
+    return Material(
+      color: GreenWhite.surface,
       child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        minTileHeight: 62,
+        horizontalTitleGap: 12,
         onTap: () => context.go('/customers/${customer.id}'),
-        leading: EdgeAvatar(
-          // No name: a person, not the first digit of their number.
-          child: customer.name.trim().isEmpty
-              ? const Icon(SolarIconsOutline.user, size: 20)
-              : Text(
-                  customer.initials,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
+        // No name: a person, not the first digit of their number.
+        leading: LetterDot(
+          name,
+          green: green,
+          letters: name.isEmpty ? null : customer.initials,
+          icon: name.isEmpty ? SolarIconsOutline.user : null,
         ),
         // A walk-in who gave only a number is shown by that number rather than
         // as a blank row.
         title: Text(
-          customer.name.isEmpty ? formatPhone(customer.phone) : customer.name,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          name.isEmpty ? formatPhone(customer.phone) : customer.name,
+          style: kRowName,
         ),
         subtitle: Text(
-          customer.name.isEmpty
-              ? context.l10n.noNameGiven
-              : formatPhone(customer.phone),
+          name.isEmpty ? context.l10n.noNameGiven : formatPhone(customer.phone),
+          style: kRowSmall,
         ),
-        // Store credit the customer can still spend.
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (customer.walletBalance > 0)
-              StatusPill(
-                rupees(customer.walletBalance),
-                color: context.shopColors.good,
-                soft: context.shopColors.goodSoft,
-                icon: SolarIconsOutline.wallet,
-              )
-            else
+            // Store credit the customer can still spend.
+            if (customer.walletBalance > 0) ...[
               const Icon(
-                SolarIconsOutline.altArrowRight,
-                size: 18,
-                color: GreenWhite.inkMuted,
+                SolarIconsOutline.wallet,
+                size: 16,
+                color: GreenWhite.greenInk,
               ),
+              const SizedBox(width: 4),
+              Text(
+                rupees(customer.walletBalance),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: GreenWhite.greenInk,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            const Icon(
+              SolarIconsOutline.altArrowRight,
+              size: 18,
+              color: GreenWhite.inkMuted,
+            ),
             // It slides only when there is a number to ring.
             if (callUri(customer.phone) != null) ...[
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               const SwipeGrip(),
             ],
           ],

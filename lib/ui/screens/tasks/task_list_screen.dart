@@ -60,18 +60,20 @@ class _TaskListScreenState extends State<TaskListScreen> {
     final user = auth.user;
 
     if (repo.error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(l10n.tasksCouldNotLoad),
-              const SizedBox(height: 8),
-              Text(repo.error!, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: repo.load, child: Text(l10n.tryAgain)),
-            ],
+      return UnderPageTop(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(l10n.tasksCouldNotLoad),
+                const SizedBox(height: 8),
+                Text(repo.error!, textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                FilledButton(onPressed: repo.load, child: Text(l10n.tryAgain)),
+              ],
+            ),
           ),
         ),
       );
@@ -432,39 +434,18 @@ class _PartHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final color = part == _Part.late ? GreenWhite.lossInk : GreenWhite.ink;
-    return Padding(
+    return ListPartHead(
       key: Key('task-part-${part.name}'),
-      padding: const EdgeInsets.only(top: 16, bottom: 2),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              switch (part) {
-                _Part.late => l10n.taskOverdue,
-                _Part.today => l10n.today,
-                _Part.week => l10n.taskThisWeek,
-                _Part.month => l10n.expenseThisMonth,
-                _Part.later => l10n.updLater,
-                _Part.done => l10n.taskTabDone,
-              },
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: color,
-              ),
-            ),
-          ),
-          Text(
-            part == _Part.today ? formatTaskDay(now) : '$count',
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
-      ),
+      switch (part) {
+        _Part.late => l10n.taskOverdue,
+        _Part.today => l10n.today,
+        _Part.week => l10n.taskThisWeek,
+        _Part.month => l10n.expenseThisMonth,
+        _Part.later => l10n.updLater,
+        _Part.done => l10n.taskTabDone,
+      },
+      figure: part == _Part.today ? formatTaskDay(now) : '$count',
+      color: part == _Part.late ? GreenWhite.lossInk : GreenWhite.ink,
     );
   }
 }

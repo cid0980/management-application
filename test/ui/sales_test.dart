@@ -3123,7 +3123,6 @@ void main() {
       );
       expect(find.text('Nothing is owed'), findsNothing);
       expect(find.text('Owed by 1 customer'), findsOneWidget);
-      expect(find.byKey(const Key('due-repairs-heading-c-1')), findsOneWidget);
       expect(find.byKey(const Key('repair-due-row-r1')), findsOneWidget);
       expect(find.text('RO-r1'), findsOneWidget);
     });

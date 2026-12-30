@@ -22,13 +22,13 @@ import '../../../domain/common/contact_links.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
-import '../../widgets/total_box.dart';
-import '../../theme/app_theme.dart';
+import '../../widgets/page_top.dart';
+import '../../widgets/field_help.dart';
+import '../../../domain/common/initials.dart';
 import '../../theme/green_white.dart';
 import 'collect_dues.dart';
 import 'finance_to_receive.dart';
 import '../../shell/plus_room.dart';
-import '../../widgets/page_buttons.dart';
 import '../../../domain/shops/permissions.dart';
 import '../../widgets/margins.dart';
 
@@ -75,10 +75,12 @@ class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
     final finance = financeToReceive(repo.sales);
 
     if (accounts.isEmpty && repairs.isEmpty && finance.isEmpty) {
-      return EmptyState(
-        icon: SolarIconsOutline.checkCircle,
-        title: context.l10n.nothingOutstanding,
-        detail: context.l10n.financedNotCountedHere,
+      return UnderPageTop(
+        child: EmptyState(
+          icon: SolarIconsOutline.checkCircle,
+          title: context.l10n.nothingOutstanding,
+          detail: context.l10n.financedNotCountedHere,
+        ),
       );
     }
 
@@ -94,58 +96,173 @@ class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
         )
         .toList();
 
-    return Column(
-      children: [
-        // Stays put while the list scrolls (owner, 2026-12-22).
-        // A type box needs Material above it; this page can be shown on
-        // its own (as in a test), not only under the app's Scaffold.
-        Material(
-          type: MaterialType.transparency,
-          child: NavySearchBlock(
-            fieldKey: const Key('due-search'),
-            memoryKey: 'due-payments',
-            hint: context.l10n.searchNameOrNumber,
-            onChanged: (v) => setState(() => _query = v),
+    final searching = _query.trim().isNotEmpty;
+    // A type box needs Material above it; this page can be shown on its own
+    // (as in a test), not only under the app's Scaffold.
+    return Material(
+      type: MaterialType.transparency,
+      child: CustomScrollView(
+        slivers: [
+          // While searching only its short line, so the keyboard leaves room
+          // for what is found.
+          if (searching)
+            SliverToBoxAdapter(
+              child: PageTop(
+                key: const Key('due-total'),
+                line:
+                    '${context.l10n.owedByCount(owed.customers)} · ${rupees(total)}',
+              ),
+            )
+          else
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const PageTop(),
+                  _DueTop(
+                    total: total,
+                    customers: owed.customers,
+                    ages: duesByAge([
+                      for (final a in accounts)
+                        for (final s in a.sales)
+                          (s.balanceDue, s.completedAt ?? s.createdAt),
+                      for (final a in repairs)
+                        for (final o in a.orders)
+                          (repairBalanceDue(o), o.completedAt ?? o.createdAt),
+                    ], now),
+                  ),
+                  if (finance.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                      child: FinanceToReceiveCard(sales: finance, now: now),
+                    ),
+                ],
+              ),
+            ),
+          // Stays put while the list scrolls (owner, 2026-12-22).
+          PinnedHeaderSliver(
+            key: const ValueKey('due-search-block'),
+            child: NavySearchBlock(
+              fieldKey: const Key('due-search'),
+              memoryKey: 'due-payments',
+              hint: context.l10n.searchNameOrNumber,
+              onChanged: (v) => setState(() => _query = v),
+            ),
           ),
-        ),
-        Expanded(
-          child: ListView(
+          SliverPadding(
+            key: const ValueKey('due-list'),
             padding: PlusRoom.under(
               context,
-              const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              const EdgeInsets.fromLTRB(16, 0, 16, 16),
             ),
-            children: riseEach([
-              TotalBox(
-                key: const Key('due-total'),
-                parts: [
-                  TotalPart(
-                    context.l10n.owedByCount(owed.customers),
-                    value: rupees(total),
+            sliver: SliverList.list(
+              children: riseEach([
+                if (shown.isEmpty && searching)
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      context.l10n.noMatchFor(_query),
+                      key: const Key('due-no-match'),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                for (final (i, person) in shown.indexed)
+                  _PersonRow(person: person, now: now, green: i.isOdd),
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// All that customers owe, and how long it has waited.
+class _DueTop extends StatelessWidget {
+  const _DueTop({
+    required this.total,
+    required this.customers,
+    required this.ages,
+  });
+
+  final num total;
+  final int customers;
+  final ({num week, num month, num older}) ages;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final parts = [
+      (ages.older, GreenWhite.lossInk, l10n.dueOver30),
+      (ages.month, GreenWhite.night, l10n.due8to30),
+      (ages.week, GreenWhite.green, l10n.dueUpTo7),
+    ].where((p) => p.$1 > 0).toList();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  key: const Key('due-total'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l10n.owedByCount(customers), style: kRowSmall),
+                    BigFigure(rupees(total)),
+                  ],
+                ),
+              ),
+              HelpButton(
+                key: const Key('due-help'),
+                title: l10n.navDuePayments,
+                body: l10n.financedNotHere,
+              ),
+            ],
+          ),
+          if (parts.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SplitBar([for (final p in parts) (p.$1, p.$2)]),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, (amount, color, words)) in parts.indexed) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            BarKey(color),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  rupees(amount),
+                                  style: const TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: GreenWhite.ink,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(words, style: kRowSmall),
+                      ],
+                    ),
                   ),
                 ],
-                helpKey: const Key('due-help'),
-                helpTitle: context.l10n.navDuePayments,
-                helpBody: context.l10n.financedNotHere,
-              ),
-              const SizedBox(height: 14),
-              if (finance.isNotEmpty) ...[
-                FinanceToReceiveCard(sales: finance, now: now),
-                const SizedBox(height: 14),
               ],
-              if (shown.isEmpty && _query.trim().isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    context.l10n.noMatchFor(_query),
-                    key: const Key('due-no-match'),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              for (final person in shown) _PersonCard(person: person, now: now),
-            ]),
-          ),
-        ),
-      ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -210,8 +327,14 @@ List<_PersonDues> _peopleOf(
 /// One person: what they owe in all, their bills, their repairs, a way to
 /// their page and one Collect for all of it (oldest first; admins only, as
 /// on each bill and repair).
-class _PersonCard extends StatelessWidget {
-  const _PersonCard({required this.person, required this.now});
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({
+    required this.person,
+    required this.now,
+    required this.green,
+  });
+
+  final bool green;
 
   final _PersonDues person;
   final DateTime now;
@@ -230,7 +353,6 @@ class _PersonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     final days = person.daysOutstanding(now);
     final customerId = _customerId(context);
@@ -242,16 +364,6 @@ class _PersonCard extends StatelessWidget {
         ? l10n.billsWalkIn
         : formatPhone(person.phone);
 
-    Widget heading(String text, {Key? key}) => Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-      child: Text(
-        text,
-        key: key,
-        style: theme.textTheme.labelLarge?.copyWith(
-          color: AppTheme.textSecondary,
-        ),
-      ),
-    );
     Widget row({
       Key? key,
       required IconData icon,
@@ -261,17 +373,36 @@ class _PersonCard extends StatelessWidget {
       required String route,
     }) => ListTile(
       key: key,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-      leading: SoftIcon(icon),
-      title: Text(title, style: theme.textTheme.bodyMedium),
-      subtitle: Text(detail, style: theme.textTheme.bodySmall),
+      contentPadding: const EdgeInsets.only(left: 54),
+      minTileHeight: 50,
+      minVerticalPadding: 4,
+      horizontalTitleGap: 4,
+      minLeadingWidth: 26,
+      leading: Icon(icon, size: 20, color: GreenWhite.greenInk),
+      // A bill's number stays in one piece on a narrow phone.
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          title,
+          maxLines: 1,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: GreenWhite.ink,
+          ),
+        ),
+      ),
+      subtitle: Text(detail, style: kRowSmall),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             rupees(owed),
-            style: theme.textTheme.bodyMedium?.copyWith(
+            style: const TextStyle(
+              fontSize: 15,
               fontWeight: FontWeight.w600,
+              color: GreenWhite.ink,
             ),
           ),
           const SizedBox(width: 6),
@@ -284,31 +415,44 @@ class _PersonCard extends StatelessWidget {
       ),
       onTap: () => openPage(context, route),
     );
-    const line = LinedCard.line;
+    final late = (days ?? 0) > 30;
 
-    return Padding(
+    return DecoratedBox(
       key: Key('due-person-${person.key}'),
-      padding: const EdgeInsets.only(bottom: 12),
-      child: LinedCard(
+      decoration: kRowLine,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Right rings them, left opens WhatsApp with the reminder
           // written, as on Repairs. Only who it is slides: the bills
           // and the buttons under it stay still (owner, 2026-12-22).
           SwipeToContact(
             id: 'due-${person.key}',
+            radius: 0,
             phone: person.phone,
             message: () => _reminder(context),
             child: ColoredBox(
               color: GreenWhite.surface,
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Row(
                   children: [
+                    LetterDot(
+                      person.name,
+                      green: green,
+                      letters: person.name.trim().isEmpty
+                          ? null
+                          : initialsOf(person.name),
+                      icon: person.name.trim().isEmpty
+                          ? SolarIconsOutline.user
+                          : null,
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(name, style: theme.textTheme.titleMedium),
+                          Text(name, style: kRowName),
                           Text(
                             [
                               if (person.phone.isNotEmpty)
@@ -316,25 +460,28 @@ class _PersonCard extends StatelessWidget {
                               if (person.sales.isNotEmpty)
                                 l10n.billsCount(person.sales.length),
                             ].join(' · '),
-                            style: theme.textTheme.bodySmall,
+                            style: kRowSmall,
                           ),
-                          if (days != null) ...[
-                            const SizedBox(height: 4),
-                            StatusPill(
+                          if (days != null)
+                            Text(
                               l10n.oldestDays(days),
-                              color: GreenWhite.lossInk,
-                              soft: const Color(0xFFFDEAEA),
+                              style: late
+                                  ? kRowSmall.copyWith(
+                                      color: GreenWhite.lossInk,
+                                      fontWeight: FontWeight.w600,
+                                    )
+                                  : kRowSmall,
                             ),
-                          ],
                         ],
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       rupees(person.outstanding),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: GreenWhite.lossInk,
+                      style: const TextStyle(
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
+                        color: GreenWhite.ink,
                       ),
                     ),
                     if (callUri(person.phone) != null) ...[
@@ -346,69 +493,57 @@ class _PersonCard extends StatelessWidget {
               ),
             ),
           ),
-          if (person.sales.isNotEmpty) ...[
-            line,
-            heading(l10n.billsDueBills),
-            for (final sale in person.sales)
-              row(
-                key: Key('bill-due-row-${sale.id}'),
-                icon: SolarIconsOutline.billList,
-                title: sale.invoiceNumber,
-                detail: l10n.billedPaidMethod(
-                  formatIndianNumber(sale.total),
-                  formatIndianNumber(sale.amountPaid),
-                  shopValue(context, sale.paymentLabel),
-                ),
-                owed: sale.balanceDue,
-                route: '/sales/${sale.id}',
+          for (final sale in person.sales)
+            row(
+              key: Key('bill-due-row-${sale.id}'),
+              icon: SolarIconsOutline.billList,
+              title: sale.invoiceNumber,
+              detail: l10n.billedPaidMethod(
+                formatIndianNumber(sale.total),
+                formatIndianNumber(sale.amountPaid),
+                shopValue(context, sale.paymentLabel),
               ),
-          ],
-          if (person.orders.isNotEmpty) ...[
-            line,
-            heading(
-              l10n.dueRepairsHeading,
-              key: Key('due-repairs-heading-${person.key}'),
+              owed: sale.balanceDue,
+              route: '/sales/${sale.id}',
             ),
-            for (final o in person.orders)
-              row(
-                key: Key('repair-due-row-${o.id}'),
-                icon: SolarIconsOutline.sledgehammer,
-                title: o.orderNumber,
-                detail: o.device,
-                owed: repairBalanceDue(o),
-                route: '/service/${o.id}',
-              ),
-          ],
-          if (mayCollect || customerId != null) ...[
-            line,
+          for (final o in person.orders)
+            row(
+              key: Key('repair-due-row-${o.id}'),
+              icon: SolarIconsOutline.sledgehammer,
+              title: o.orderNumber,
+              detail: o.device,
+              owed: repairBalanceDue(o),
+              route: '/service/${o.id}',
+            ),
+          if (mayCollect || customerId != null)
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.only(top: 6, bottom: 14),
               child: Row(
                 children: [
                   if (customerId != null) ...[
                     Expanded(
-                      child: TextButton(
+                      flex: 2,
+                      child: OutlinedButton.icon(
                         key: Key('due-open-${person.key}'),
-                        // A soft padded button, not bare words (owner, 2026-12-29).
-                        style: BoxAction.look(context).copyWith(
-                          minimumSize: const WidgetStatePropertyAll(
-                            Size(0, 48),
-                          ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 46),
                         ),
                         onPressed: () =>
                             openPage(context, '/customers/$customerId'),
-                        child: Text(
-                          l10n.openTheCustomer,
-                          textAlign: TextAlign.center,
-                        ),
+                        icon: const Icon(SolarIconsOutline.user, size: 18),
+                        label: Text(l10n.lapOpen),
                       ),
                     ),
-                    if (mayCollect) const SizedBox(width: 8),
+                    if (mayCollect) const SizedBox(width: 10),
                   ],
                   if (mayCollect)
                     Expanded(
+                      flex: 3,
                       child: FilledButton.icon(
                         key: Key('due-collect-${person.key}'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 46),
+                        ),
                         onPressed: () => collectOldestFirst(
                           context,
                           bills: person.sales,
@@ -421,7 +556,6 @@ class _PersonCard extends StatelessWidget {
                 ],
               ),
             ),
-          ],
         ],
       ),
     );

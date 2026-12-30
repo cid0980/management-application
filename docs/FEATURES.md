@@ -291,6 +291,8 @@ and dates.
     offline does it by itself later.
 
 ### Customers
+- **The customer list** is A to Z, a letter over its people, those with no
+  name last; a search puts the best match first (30 December 2026).
 
 - A list with search. The same number cannot be saved twice.
 - A customer's page shows their repairs, bills, enquiries, ID and wallet.
@@ -324,7 +326,10 @@ and dates.
 
 ### Money
 
-- **Due payments:** what customers owe. Collect it in parts.
+- **Due payments:** what customers owe. Collect it in parts. The bar at the
+  top splits it by age: up to 7 days, 8 to 30, over 30 (30 December 2026).
+- **Expenses:** this month's total with a bar of what it went on (at most four
+  kinds, the smaller ones together as Other), and today's on the line above.
 - **Owed to sellers:** what is left to pay for phones we bought.
 - **Suppliers:** a page for each one, with what we bought, paid and owe.
   What you owe is the big figure at the top, with a paid and owed bar; each

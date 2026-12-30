@@ -15198,5 +15198,11 @@
   "taskThisWeek": "This week",
   "taskAllDone": "All done",
   "supplierBuys": "Purchases: {n}",
-  "@supplierBuys": {"placeholders": {"n": {"type": "String"}}}
+  "@supplierBuys": {"placeholders": {"n": {"type": "String"}}},
+  "customersCountLine": "{n} in the book",
+  "@customersCountLine": {"placeholders": {"n": {"type": "String"}}},
+  "dueOver30": "Over 30 days",
+  "due8to30": "8 to 30 days",
+  "dueUpTo7": "Up to 7 days",
+  "customersNoName": "No name"
 }

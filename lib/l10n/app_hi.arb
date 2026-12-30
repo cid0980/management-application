@@ -3981,5 +3981,10 @@
   "stkSizeTab": "साइज़",
   "taskThisWeek": "इस हफ़्ते",
   "taskAllDone": "सब हो गया",
-  "supplierBuys": "खरीदारी: {n}"
+  "supplierBuys": "खरीदारी: {n}",
+  "customersCountLine": "सूची में {n}",
+  "dueOver30": "30 दिन से ज़्यादा",
+  "due8to30": "8 से 30 दिन",
+  "dueUpTo7": "7 दिन तक",
+  "customersNoName": "बिना नाम"
 }

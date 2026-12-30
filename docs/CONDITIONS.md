@@ -486,3 +486,5 @@ condition changes an old one, change the old one too.
   round every row, only a line under it. Done: Tasks, Suppliers, and the plain
   lists in Settings (Colours and the ones built like it). Draw the next three
   first and wait for a yes. Buttons and logic stay the same.
+  Customers, Expenses and Due payments were the next three ("Yep", the same
+  day). Customers goes A to Z.

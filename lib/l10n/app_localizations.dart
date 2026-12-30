@@ -24059,6 +24059,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Purchases: {n}'**
   String supplierBuys(String n);
+
+  /// No description provided for @customersCountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} in the book'**
+  String customersCountLine(String n);
+
+  /// No description provided for @dueOver30.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 30 days'**
+  String get dueOver30;
+
+  /// No description provided for @due8to30.
+  ///
+  /// In en, this message translates to:
+  /// **'8 to 30 days'**
+  String get due8to30;
+
+  /// No description provided for @dueUpTo7.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 7 days'**
+  String get dueUpTo7;
+
+  /// No description provided for @customersNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'No name'**
+  String get customersNoName;
 }
 
 class _AppLocalizationsDelegate

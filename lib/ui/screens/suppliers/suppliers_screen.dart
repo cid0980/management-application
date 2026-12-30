@@ -113,7 +113,9 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     final searching = _query.trim().isNotEmpty;
     return Scaffold(
       body: repo.loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const UnderPageTop(
+              child: Center(child: CircularProgressIndicator()),
+            )
           : CustomScrollView(
               slivers: [
                 // Out of the way while searching, so the keyboard leaves
@@ -247,14 +249,7 @@ class _OwedTop extends StatelessWidget {
     Widget part(Color color, String words) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
+        BarKey(color),
         const SizedBox(width: 6),
         Text(words, style: legend),
       ],
@@ -270,19 +265,7 @@ class _OwedTop extends StatelessWidget {
             children: owed > 0
                 ? [
                     Text(l10n.suppliersOweLabel(owing), style: small),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        rupees(owed),
-                        style: const TextStyle(
-                          fontSize: 44,
-                          height: 1.15,
-                          letterSpacing: -1,
-                          fontWeight: FontWeight.w700,
-                          color: GreenWhite.ink,
-                        ),
-                      ),
-                    ),
+                    BigFigure(rupees(owed)),
                     if (phonesOwed > 0)
                       Text(
                         l10n.supplierPhonesPart(rupees(phonesOwed)),
@@ -366,6 +349,7 @@ class _SupplierRow extends StatelessWidget {
             // Right rings them, left opens WhatsApp; only who it is slides.
             SwipeToContact(
               id: 'supplier-${balance.name}',
+              radius: 0,
               phone: phone,
               message: () => l10n.waHello(balance.name, shopNameOf(context)),
               child: Material(

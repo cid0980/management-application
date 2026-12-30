@@ -153,3 +153,25 @@ CollectionCheck canCollect(Sale sale, Object? amount, {required bool isAdmin}) {
   }
   return CollectionCheck.allowed(roundMoney(owed - value));
 }
+
+/// What is owed, by how long it has waited: up to 7 days, 8 to 30, more than
+/// 30. One with no date yet was just made, so it is the newest.
+({num week, num month, num older}) duesByAge(
+  Iterable<(num amount, DateTime? since)> dues,
+  DateTime now,
+) {
+  num week = 0;
+  num month = 0;
+  num older = 0;
+  for (final (amount, since) in dues) {
+    final days = since == null ? 0 : now.difference(since).inDays;
+    if (days > 30) {
+      older += amount;
+    } else if (days > 7) {
+      month += amount;
+    } else {
+      week += amount;
+    }
+  }
+  return (week: week, month: month, older: older);
+}

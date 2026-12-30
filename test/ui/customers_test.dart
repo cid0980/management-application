@@ -124,24 +124,37 @@ void main() {
       },
     );
 
-    testWidgets('the black box counts the book, and a search keeps it '
+    testWidgets('the top counts the book, and a search keeps it '
         '(flow review 48)', (tester) async {
       final stores = await pumpCustomers(tester, const CustomerListScreen());
       final count = '${stores.customers.customers.length}';
       final box = find.byKey(const Key('customers-total'));
       expect(box, findsOneWidget);
       expect(
-        find.descendant(of: box, matching: find.text(count)),
+        find.descendant(of: box, matching: find.text('$count in the book')),
         findsOneWidget,
       );
-      await tester.enterText(
-        find.byKey(const Key('customer-search')),
-        'Priya',
-      );
+      await tester.enterText(find.byKey(const Key('customer-search')), 'Priya');
       await tester.pumpAndSettle();
       expect(
-        find.descendant(of: box, matching: find.text(count)),
+        find.descendant(of: box, matching: find.text('$count in the book')),
         findsOneWidget,
+      );
+    });
+
+    test('the book is A to Z, a letter over its people, no name last', () {
+      Customer c(String id, String name) =>
+          Customer(id: id, name: name, phone: '90000000$id');
+      final parts = customersByLetter([
+        c('01', 'priya'),
+        c('02', ''),
+        c('03', 'Asha'),
+        c('04', 'anand'),
+        c('05', 'கவிதா'),
+      ]);
+      expect(
+        [for (final (l, p) in parts) '$l:${p.map((c) => c.id).join(',')}'],
+        ['A:04,03', 'P:01', 'க:05', ':02'],
       );
     });
 
@@ -264,10 +277,10 @@ void main() {
       await tester.pumpAndSettle();
       final c = stores.customers.byId('c-1')!;
       expect(c.walletBalance, 500);
-      expect([for (final p in c.walletPaidIn) '${p.method} ${p.amount}'], [
-        'Cash 300',
-        'UPI 200',
-      ]);
+      expect(
+        [for (final p in c.walletPaidIn) '${p.method} ${p.amount}'],
+        ['Cash 300', 'UPI 200'],
+      );
     });
 
     testWidgets('credit goes in through the repository', (tester) async {
@@ -400,9 +413,7 @@ void main() {
       expect(find.byKey(const Key('customer-shop-owes')), findsNothing);
       await partPaid(stores, tester);
       expect(find.text('We still owe Ramesh K ₹5,000'), findsOneWidget);
-      await tester.ensureVisible(
-        find.byKey(const Key('customer-pay-seller')),
-      );
+      await tester.ensureVisible(find.byKey(const Key('customer-pay-seller')));
       await tester.tap(find.byKey(const Key('customer-pay-seller')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pay-seller-amount')), findsOneWidget);

@@ -14384,4 +14384,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String supplierBuys(String n) {
     return 'Purchases: $n';
   }
+
+  @override
+  String customersCountLine(String n) {
+    return '$n in the book';
+  }
+
+  @override
+  String get dueOver30 => 'Over 30 days';
+
+  @override
+  String get due8to30 => '8 to 30 days';
+
+  @override
+  String get dueUpTo7 => 'Up to 7 days';
+
+  @override
+  String get customersNoName => 'No name';
 }
