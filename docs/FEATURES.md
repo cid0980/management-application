@@ -580,12 +580,14 @@ and dates.
   promised time), one black card with the money (a tap opens all of it), who
   to ring with Call and WhatsApp beside the number, the IMEI with a copy
   button, and the rest folded to lines. Parts: `detail_layout.dart`.
-- **Mobiles page, look Q1** (30 Dec): each phone has a big photo with the
-  grade on it, RAM and storage in boxes, the price with its profit beside it,
-  then colour and days. Only a problem has a colour: low battery, 30 days or
-  more, being repaired, no price, no ID. Tabs: All, In stock, Sold, Kept long.
-  The IMEI is found by search and on the phone's page. Slide right to call,
-  left for WhatsApp, as before.
+- **Mobiles page, look U2** (30 Dec): each phone has a big photo with its
+  grade, then three rows only: the name; RAM, storage and colour in boxes; the
+  price with the profit beside it. The days in stock (amber when long), or a
+  red Sold, stand in the top corner. Low battery, being repaired and no ID
+  stand over the foot of the photo. Swipe still calls or writes.
+- **What opens on a details page** (lock, technician, condition, dates) opens
+  inside the same card, on the same edges as the lines above it.
+- **Every button with words has an icon**, the same one for the same word.
 - **Scan icon** (30 Dec, B1): a barcode in a scan frame, on everything that
   scans a barcode or QR code (`ShopIcons.scan`).
 - **WhatsApp logo** (30 Dec) on every button that opens WhatsApp

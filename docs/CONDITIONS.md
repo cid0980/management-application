@@ -467,3 +467,13 @@ condition changes an old one, change the old one too.
   pale green (owner's rule against pale green, 30 Dec).
 - **The sticker page is look L1** (owner, 30 Dec): the sticker, then On the
   sticker / Size / Designs, with Test print under all three.
+- **Every button with words has an icon, and the same word has the same icon
+  everywhere** (owner, 2026-12-30). A new word on a button gets its line in
+  `lib/ui/theme/button_icons.dart`; `test/ui/button_icons_test.dart` fails
+  without it.
+- **A phone's card in the Mobiles list has three rows, never more** (owner,
+  2026-12-30, look U2): name; RAM, storage and colour; price with the profit
+  beside it. Days or Sold stand in the top corner, warnings over the photo.
+- **What opens on a details page lines up** (owner, 2026-12-30): it opens as
+  a stretch of the same card (`OpenedPart`), never as a box in a box, and a
+  fact with a button is an `OpenedFact`.

@@ -1552,14 +1552,24 @@ class _TourCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    if (!last)
-                      TextButton(
-                        key: const Key('tour-skip'),
-                        style: plain,
-                        onPressed: () => onMove(_Move.skip),
-                        child: Text(l10n.tourSkip),
-                      ),
-                    const Spacer(),
+                    // Takes what the other two leave, so a long word in
+                    // Tamil or Hindi gets smaller instead of not fitting.
+                    Expanded(
+                      child: last
+                          ? const SizedBox.shrink()
+                          : Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: TextButton(
+                                  key: const Key('tour-skip'),
+                                  style: plain,
+                                  onPressed: () => onMove(_Move.skip),
+                                  child: Text(l10n.tourSkip),
+                                ),
+                              ),
+                            ),
+                    ),
                     if (view.canBack)
                       TextButton(
                         key: const Key('tour-back'),
