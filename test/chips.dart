@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/ui/widgets/page_top.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 
 /// The counted tab chip whose name and count read [label], e.g. "Overdue 1".
@@ -23,8 +24,13 @@ Future<void> tapChip(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-/// The picked chip's "name count", for asserting which tab a list opened on.
+/// The picked tab's "name count", for asserting which tab a list opened on:
+/// a round chip, or a word in the row of tabs with a line under it.
 String selectedChipLabel(WidgetTester tester) {
+  final rows = tester.widgetList<LineTabs>(find.byType(LineTabs));
+  for (final t in rows.expand((r) => r.tabs)) {
+    if (t.on) return '${t.label} ${t.count}';
+  }
   final chip = tester
       .widgetList<CountChip>(find.byType(CountChip))
       .firstWhere((c) => c.selected);
