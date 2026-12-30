@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/l10n/app_localizations_en.dart';
+import 'package:fm_shop/ui/widgets/page_top.dart';
 import 'package:fm_shop/ui/shell/page_intro.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart' show ChoiceRow, SearchMemory;
 import 'package:fm_shop/data/print_server.dart';
@@ -620,6 +621,20 @@ void main() {
   });
 
   group('the list editor', () {
+    testWidgets('a colour stands beside its own colour, and Add is under the '
+        'list', (tester) async {
+      await pumpSettings(tester, screen: coloursPage);
+      expect(find.byType(ColourBlock), findsWidgets);
+      expect(colourOfName('Midnight Black'), colourOfName('black'));
+      expect(colourOfName('Aurora'), isNull);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('add-colours'))).dy,
+        greaterThan(
+          tester.getTopLeft(find.byKey(const Key('option-colours-Black'))).dy,
+        ),
+      );
+    });
+
     testWidgets('one value per row, with rename and remove', (tester) async {
       await pumpSettings(tester, screen: coloursPage);
       expect(find.byKey(const Key('option-colours-Black')), findsOneWidget);

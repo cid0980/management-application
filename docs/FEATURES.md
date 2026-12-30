@@ -327,7 +327,10 @@ and dates.
 - **Due payments:** what customers owe. Collect it in parts.
 - **Owed to sellers:** what is left to pay for phones we bought.
 - **Suppliers:** a page for each one, with what we bought, paid and owe.
-  The + adds a supplier with a form (name and mobile number); **Edit** on
+  What you owe is the big figure at the top, with a paid and owed bar; each
+  supplier has a bar too, and each unpaid purchase its own **Pay**. **New
+  purchase** and **Add supplier** (a form: name and mobile number) are at the
+  top; **Edit** on
   their page changes the number and a note. The same form opens wherever a new
   supplier is added: Buy phone, a product, Receive and New purchase. A supplier added this way shows on
   the list before anything is bought from them. New purchase is a button on
@@ -388,7 +391,9 @@ and dates.
   app at closing time and marked "automatic"; adding a punch out by hand
   replaces it. A punch in outside the shop's day (at night, after closing,
   on a day off) stays open and is not paid until the punch out is added.
-- **Tasks:** the owner gives a task, and staff see only their own.
+- **Tasks:** the owner gives a task, and staff see only their own. They stand
+  under Late, Today, This week, This month and Later, and a ring shows how
+  many are done.
 - **Ratings:** a customer rates a repair or a bill, on this phone or from a
   link, in English, Tamil or Hindi. Part by part: the person, the work, time
   and price, each with stars and ready answers to tap. The Ratings page shows
@@ -1180,3 +1185,5 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
   (by kind, opens Expenses), Money (left over, chart, how it was paid, day by
   day and every entry as their own sheets) and Owed (a tap on a line opens
   how it is worked out and the list).
+- **Colours list in Settings:** each name beside its real colour; the box to
+  add one is at the foot of the page (30 December).

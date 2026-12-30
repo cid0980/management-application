@@ -14113,4 +14113,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stkSizeTab => 'साइज़';
+
+  @override
+  String get taskThisWeek => 'इस हफ़्ते';
+
+  @override
+  String get taskAllDone => 'सब हो गया';
+
+  @override
+  String supplierBuys(String n) {
+    return 'खरीदारी: $n';
+  }
 }

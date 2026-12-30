@@ -14373,4 +14373,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stkSizeTab => 'Size';
+
+  @override
+  String get taskThisWeek => 'This week';
+
+  @override
+  String get taskAllDone => 'All done';
+
+  @override
+  String supplierBuys(String n) {
+    return 'Purchases: $n';
+  }
 }

@@ -186,14 +186,22 @@ void main() {
     final ritchie = find.byKey(const Key('supplier-Ritchie Mobiles'));
     expect(
       find.descendant(of: ritchie, matching: find.text('₹600')),
-      // The owed figure, and what is due on its one purchase.
-      findsNWidgets(2),
+      findsOneWidget,
     );
+    // Its one part-paid purchase says what is left, beside its Pay.
+    expect(
+      find.descendant(
+        of: ritchie,
+        matching: find.textContaining('₹1,000 · Owed ₹600'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('purchase-pay-1')), findsOneWidget);
     expect(find.byKey(const Key('supplier-Kumar Traders')), findsOneWidget);
   });
 
-  testWidgets('Add supplier sits at the end of the list, under the cards '
-      '(one-hand review, owner 29 Dec)', (t) async {
+  testWidgets('New purchase and Add supplier stand side by side over the '
+      'suppliers, and stay while searching (owner, 30 Dec)', (t) async {
     await _pump(
       t,
       seed: [
@@ -201,22 +209,34 @@ void main() {
         _bought('2', 'Kumar Traders', 500, 0),
       ],
     );
-    final add = find.byKey(const Key('suppliers-add'), skipOffstage: false);
+    final buy = find.byKey(const Key('suppliers-new'));
+    final add = find.byKey(const Key('suppliers-add'));
+    expect(t.getTopLeft(buy).dy, t.getTopLeft(add).dy);
+    expect(
+      t.getBottomLeft(add).dy,
+      lessThan(
+        t.getTopLeft(find.byKey(const Key('supplier-Ritchie Mobiles'))).dy,
+      ),
+    );
+    // Typing puts the big figure away, and the box keeps its words.
+    await t.enterText(find.byKey(const Key('supplier-search')), 'kumar');
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('suppliers-total')), findsNothing);
+    expect(find.byKey(const Key('supplier-Ritchie Mobiles')), findsNothing);
+    expect(find.byKey(const Key('supplier-Kumar Traders')), findsOneWidget);
+    expect(find.text('kumar'), findsOneWidget);
+    expect(buy, findsOneWidget);
     expect(add, findsOneWidget);
-    expect(find.byKey(const Key('suppliers-new-purchase')), findsNothing);
-    for (final name in ['Ritchie Mobiles', 'Kumar Traders']) {
-      expect(
-        t.getTopLeft(add).dy,
-        greaterThan(
-          t
-              .getTopLeft(
-                find.byKey(Key('supplier-$name'), skipOffstage: false),
-              )
-              .dy,
-        ),
-        reason: name,
-      );
-    }
+    await t.tap(find.byKey(const Key('search-clear')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('suppliers-total')), findsOneWidget);
+  });
+
+  testWidgets('Pay beside a purchase opens it, with its Pay', (t) async {
+    await _pump(t, seed: [_bought('1', 'Ritchie Mobiles', 1000, 400)]);
+    await t.tap(find.byKey(const Key('purchase-pay-1')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('purchase-pay')), findsOneWidget);
   });
 
   testWidgets('a new purchase with part paid now is owed the rest', (t) async {

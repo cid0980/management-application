@@ -198,9 +198,7 @@ void main() {
   });
 
   testWidgets('a new task starts with the person signed in and offers no '
-      '"Unassigned" (bug review 45)', (
-    tester,
-  ) async {
+      '"Unassigned" (bug review 45)', (tester) async {
     final store = await pumpTasks(
       tester,
       role: Role.admin,
@@ -215,6 +213,40 @@ void main() {
     await tester.tap(find.byKey(const Key('task-save')));
     await tester.pumpAndSettle();
     expect(store.tasks.single.assignedTo, 'local-admin');
+  });
+
+  testWidgets('late, today and this week each have a heading, and the ring '
+      'counts what is done', (tester) async {
+    final now = DateTime.now();
+    await pumpTasks(
+      tester,
+      role: Role.admin,
+      manage: true,
+      seed: [
+        const ShopTask(id: 'd', title: 'Sweep', frequency: TaskFrequency.daily),
+        const ShopTask(
+          id: 'w',
+          title: 'Count cases',
+          frequency: TaskFrequency.weekly,
+        ),
+        ShopTask(
+          id: 'l',
+          title: 'Bank',
+          frequency: TaskFrequency.oneTime,
+          dueDate: now.subtract(const Duration(days: 3)),
+        ),
+      ],
+    );
+    double top(String part) =>
+        tester.getTopLeft(find.byKey(Key('task-part-$part'))).dy;
+    expect(top('late'), lessThan(top('today')));
+    expect(top('today'), lessThan(top('week')));
+    expect(find.text('0/3'), findsOneWidget);
+    expect(find.text('3 left · 1 late'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('task-done-d')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('task-part-today')), findsNothing);
+    expect(find.text('1/3'), findsOneWidget);
   });
 
   testWidgets('a one-time task past its day is marked Late', (tester) async {

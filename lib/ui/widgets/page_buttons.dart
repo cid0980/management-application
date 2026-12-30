@@ -237,6 +237,18 @@ ButtonStyle softIconLook(BuildContext context, {bool danger = false}) {
   );
 }
 
+/// A small box round an icon that is a button, in a row of a list: white
+/// with a green line, or a red one for Remove.
+ButtonStyle boxIconLook({bool danger = false}) => IconButton.styleFrom(
+  foregroundColor: danger ? GreenWhite.lossInk : GreenWhite.greenInk,
+  backgroundColor: GreenWhite.surface,
+  fixedSize: const Size.square(40),
+  minimumSize: const Size.square(40),
+  padding: EdgeInsets.zero,
+  side: BorderSide(color: danger ? GreenWhite.lossInk : GreenWhite.edge),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+);
+
 /// A box with its own small action at its right end, just under it, and
 /// clear space before whatever comes next (rule 3).
 class UnderBox extends StatelessWidget {

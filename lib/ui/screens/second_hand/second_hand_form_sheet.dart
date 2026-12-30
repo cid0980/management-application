@@ -1,6 +1,7 @@
 import '../../../domain/shops/permissions.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/settings/after_saving.dart';
+import '../../widgets/page_top.dart' show colourOfName;
 import '../../widgets/after_saving.dart';
 import '../../widgets/photo_strip.dart' show PhotoCorner;
 import '../../widgets/big_box.dart';
@@ -7485,39 +7486,13 @@ class _Swatch extends StatelessWidget {
 
   final String name;
 
-  static const Map<String, Color> _known = {
-    'black': Color(0xFF1F1F1F),
-    'white': Color(0xFFFFFFFF),
-    'blue': Color(0xFF1E5BD6),
-    'green': Color(0xFF2E8B57),
-    'red': Color(0xFFD32F2F),
-    'gold': Color(0xFFD4AF37),
-    'silver': Color(0xFFC0C0C0),
-    'grey': Color(0xFF8A8F98),
-    'gray': Color(0xFF8A8F98),
-    'purple': Color(0xFF7B3FBF),
-    'pink': Color(0xFFE91E63),
-    'yellow': Color(0xFFFBC02D),
-    'orange': Color(0xFFF57C00),
-    'brown': Color(0xFF6D4C41),
-  };
-
   @override
   Widget build(BuildContext context) {
-    // "Midnight Black", "Ocean Blue": the colour word inside the shop's own
-    // name. A name with none ("Aurora") is an empty ring.
-    final key = normalizeOption(name);
-    final colour =
-        _known[key] ??
-        [
-          for (final w in key.split(RegExp(r'[^a-z]+')))
-            if (_known[w] != null) _known[w]!,
-        ].firstOrNull;
     return Container(
       width: 18,
       height: 18,
       decoration: BoxDecoration(
-        color: colour ?? Colors.transparent,
+        color: colourOfName(name) ?? Colors.transparent,
         shape: BoxShape.circle,
         border: Border.all(color: Theme.of(context).colorScheme.outline),
       ),

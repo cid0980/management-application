@@ -4,6 +4,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/page_top.dart';
 import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/shop_repository.dart';
@@ -14,11 +15,9 @@ import '../../../domain/tasks/task.dart';
 import '../../../domain/tasks/task_list.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
-import '../../theme/app_theme.dart';
 import 'task_form_sheet.dart';
 import '../../theme/green_white.dart';
 import '../../widgets/input_sheet.dart';
-import '../../widgets/total_box.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
@@ -115,74 +114,125 @@ class _TaskListScreenState extends State<TaskListScreen> {
     final shops = context.watch<ShopRepository?>();
     final shopId = auth.shopId;
 
-    Widget body(List<ShopMember> members) => Column(
-      children: [
-        NavySearchBlock(
-          fieldKey: const Key('task-search'),
-          memoryKey: 'tasks',
-          hint: l10n.searchEverythingHint,
-          onChanged: (v) => setState(() => _query = v),
-          // Whose tasks, at the end of the box; the tabs are the one row of
-          // filters under it (owner, 2026-12-22).
-          inside: widget.manage && members.isNotEmpty
-              ? _WhoseTasks(
-                  members: members,
-                  selected: _staffUid,
-                  onChanged: (uid) => setState(() => _staffUid = uid),
-                )
-              : null,
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-          child: ChipRow(
-            greenWhite: true,
-            children: [
-              for (final t in tabs)
-                CountChip(
-                  key: Key('task-tab-${t.name}'),
-                  greenWhite: true,
-                  selected: tab == t,
-                  label: taskTabLabel(l10n, t),
-                  count: counts[t],
-                  onTap: () => setState(() {
-                    SearchMemory.keepFilter('tasks', t.name);
-                    _tab = t;
-                  }),
-                ),
-            ],
+    final done = counts[TaskTab.done] ?? 0;
+    final left = counts[TaskTab.toDo] ?? 0;
+    final late = visibleTasks(
+      repo.tasks,
+      actor,
+      assignedTo: _staffUid,
+    ).where((t) => t.isOverdueOn(now)).length;
+    // What is late, today's, this week's: each under its own heading, in the
+    // order the rows already have.
+    final parts = [
+      for (final part in _Part.values)
+        (part, rows.where((t) => _partOf(t, now) == part).toList()),
+    ].where((p) => p.$2.isNotEmpty).toList();
+    final items = <Widget Function(List<ShopMember>)>[
+      for (final (part, tasks) in parts) ...[
+        // The Done tab says it already.
+        if (tab != TaskTab.done)
+          (_) => _PartHead(part: part, count: tasks.length, now: now),
+        for (final task in tasks)
+          (members) => _TaskRow(
+            task: task,
+            now: now,
+            actor: actor,
+            manage: widget.manage,
+            memberUids: members.isEmpty
+                ? null
+                : {for (final m in members) m.uid},
+            memberNames: {for (final m in members) m.uid: m.label},
+            myName: user?.label ?? '',
+          ),
+      ],
+    ];
+
+    Widget body(List<ShopMember> members) => CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: PageTop(
+            line: repo.loading || left + done == 0
+                ? ''
+                : left == 0
+                ? l10n.taskAllDone
+                : [
+                    l10n.leftCount(left),
+                    if (late > 0) l10n.tabHeaderLate(late),
+                  ].join(' · '),
+            end: repo.loading || left + done == 0
+                ? null
+                : DoneRing(
+                    key: const Key('tasks-ring'),
+                    done: done,
+                    of: left + done,
+                  ),
           ),
         ),
-        Expanded(
-          child: repo.loading
-              ? LoadingWords(first: context.l10n.loadingTasks)
-              : rows.isEmpty
-              ? EmptyState(
-                  icon: SolarIconsOutline.checklist,
-                  title: _query.trim().isEmpty
-                      ? l10n.taskNoTasks
-                      : l10n.noMatchFor(_query),
-                )
-              : ListView.builder(
-                  padding: PlusRoom.under(
-                    context,
-                    const EdgeInsets.fromLTRB(16, 2, 16, 96),
-                  ),
-                  itemCount: rows.length,
-                  itemBuilder: (_, i) => rise(
-                    _TaskCard(
-                      task: rows[i],
-                      now: now,
-                      actor: actor,
-                      manage: widget.manage,
-                      memberUids: members.isEmpty
-                          ? null
-                          : {for (final m in members) m.uid},
-                      memberNames: {for (final m in members) m.uid: m.label},
-                      myName: user?.label ?? '',
-                    ),
-                  ),
+        // The search and the filters stay in view while the list scrolls.
+        PinnedHeaderSliver(
+          child: ColoredBox(
+            color: GreenWhite.page,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NavySearchBlock(
+                  fieldKey: const Key('task-search'),
+                  memoryKey: 'tasks',
+                  hint: l10n.searchEverythingHint,
+                  onChanged: (v) => setState(() => _query = v),
+                  // Whose tasks, at the end of the box; the tabs are the one
+                  // row of filters under it (owner, 2026-12-22).
+                  inside: widget.manage && members.isNotEmpty
+                      ? _WhoseTasks(
+                          members: members,
+                          selected: _staffUid,
+                          onChanged: (uid) => setState(() => _staffUid = uid),
+                        )
+                      : null,
                 ),
+                LineTabs(
+                  tabs: [
+                    for (final t in tabs)
+                      (
+                        key: Key('task-tab-${t.name}'),
+                        label: taskTabLabel(l10n, t),
+                        count: counts[t],
+                        on: tab == t,
+                        tap: () => setState(() {
+                          SearchMemory.keepFilter('tasks', t.name);
+                          _tab = t;
+                        }),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
+        if (repo.loading)
+          SliverFillRemaining(
+            child: LoadingWords(first: context.l10n.loadingTasks),
+          )
+        else if (rows.isEmpty)
+          SliverFillRemaining(
+            child: EmptyState(
+              icon: SolarIconsOutline.checklist,
+              title: _query.trim().isEmpty
+                  ? l10n.taskNoTasks
+                  : l10n.noMatchFor(_query),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: PlusRoom.under(
+              context,
+              const EdgeInsets.fromLTRB(16, 0, 16, 96),
+            ),
+            sliver: SliverList.builder(
+              itemCount: items.length,
+              itemBuilder: (_, i) => rise(items[i](members)),
+            ),
+          ),
       ],
     );
 
@@ -353,8 +403,74 @@ class _WhoseTasks extends StatelessWidget {
   }
 }
 
-class _TaskCard extends StatelessWidget {
-  const _TaskCard({
+/// Where a task stands in the list.
+enum _Part { late, today, week, month, later, done }
+
+_Part _partOf(ShopTask t, DateTime now) {
+  if (t.isDoneOn(now)) return _Part.done;
+  if (t.isOverdueOn(now)) return _Part.late;
+  final due = t.dueDate;
+  return switch (t.frequency) {
+    TaskFrequency.daily => _Part.today,
+    TaskFrequency.weekly => _Part.week,
+    TaskFrequency.monthly => _Part.month,
+    TaskFrequency.oneTime =>
+      due != null && due.isAfter(DateTime(now.year, now.month, now.day))
+          ? _Part.later
+          : _Part.today,
+  };
+}
+
+/// "Late 2", "Today 30/12/2026": over the tasks of one part of the list.
+class _PartHead extends StatelessWidget {
+  const _PartHead({required this.part, required this.count, required this.now});
+
+  final _Part part;
+  final int count;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final color = part == _Part.late ? GreenWhite.lossInk : GreenWhite.ink;
+    return Padding(
+      key: Key('task-part-${part.name}'),
+      padding: const EdgeInsets.only(top: 16, bottom: 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              switch (part) {
+                _Part.late => l10n.taskOverdue,
+                _Part.today => l10n.today,
+                _Part.week => l10n.taskThisWeek,
+                _Part.month => l10n.expenseThisMonth,
+                _Part.later => l10n.updLater,
+                _Part.done => l10n.taskTabDone,
+              },
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ),
+          Text(
+            part == _Part.today ? formatTaskDay(now) : '$count',
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({
     required this.task,
     required this.now,
     required this.actor,
@@ -414,221 +530,145 @@ class _TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.shopColors;
     final l10n = context.l10n;
     final done = task.isDoneOn(now);
     final overdue = task.isOverdueOn(now);
+    final given = task.assignedToName.isEmpty
+        ? task.assignedTo
+        : task.assignedToName;
+    // Said on the row, because a task nobody can see looks exactly like one
+    // that is being ignored.
+    final warning = !manage || (task.isAssigned && !_left)
+        ? null
+        : task.isAssigned
+        ? l10n.taskGivenToLeaver(given)
+        : l10n.taskNobodySees;
+    final name = manage && warning == null ? given : '';
+    const small = TextStyle(
+      fontSize: 13.5,
+      height: 1.35,
+      color: GreenWhite.inkMuted,
+    );
 
-    // Every state is a word and an icon as well as a colour.
-    final (Color fg, Color bg, IconData icon) = switch (task.priority) {
-      TaskPriority.high => (
-        colors.stop,
-        colors.stopSoft,
-        SolarIconsOutline.danger,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: GreenWhite.line)),
       ),
-      TaskPriority.medium => (
-        colors.wait,
-        colors.waitSoft,
-        SolarIconsOutline.minusCircle,
-      ),
-      TaskPriority.low => (
-        colors.info,
-        colors.infoSoft,
-        SolarIconsOutline.arrowDown,
-      ),
-    };
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: LinedCard(
+      child: Row(
         children: [
-          InkWell(
-            key: Key('task-${task.id}'),
-            onTap: manage && actor.isAdmin
-                ? () => openTaskSheet(context, editing: task)
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    done
-                        ? SolarIconsBold.checkCircle
-                        : SolarIconsOutline.record,
-                    color: done ? GreenWhite.greenInk : GreenWhite.inkMuted,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          task.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            decoration: done
-                                ? TextDecoration.lineThrough
-                                : null,
-                            color: done ? theme.disabledColor : null,
-                          ),
-                        ),
-                        if (task.description.isNotEmpty) ...[
-                          const SizedBox(height: 6),
+          Expanded(
+            child: InkWell(
+              key: Key('task-${task.id}'),
+              onTap: manage && actor.isAdmin
+                  ? () => openTaskSheet(context, editing: task)
+                  : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    Icon(
+                      done
+                          ? SolarIconsBold.checkCircle
+                          : SolarIconsOutline.record,
+                      color: overdue ? GreenWhite.lossInk : GreenWhite.greenInk,
+                      size: 28,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            task.description,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ],
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            _Badge(
-                              icon: icon,
-                              text: taskPriorityLabel(l10n, task.priority),
-                              fg: fg,
-                              bg: bg,
-                            ),
-                            _Badge(
-                              icon: SolarIconsOutline.repeat,
-                              text: taskFrequencyLabel(l10n, task.frequency),
-                              fg: colors.done,
-                              bg: colors.doneSoft,
-                            ),
-                            if (overdue)
-                              _Badge(
-                                icon: SolarIconsOutline.dangerTriangle,
-                                text: l10n.taskOverdue,
-                                fg: colors.stop,
-                                bg: colors.stopSoft,
-                              ),
-                          ],
-                        ),
-                        if (task.frequency == TaskFrequency.oneTime &&
-                            task.dueDate != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.taskDueOn(formatTaskDay(task.dueDate!)),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: overdue ? colors.stop : null,
+                            task.title,
+                            style: TextStyle(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w600,
+                              decoration: done
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              color: done
+                                  ? GreenWhite.inkMuted
+                                  : GreenWhite.ink,
                             ),
                           ),
-                        ],
-                        // Who ticked it (X6).
-                        if (done && _doneBy != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.taskDoneBy(_doneBy!),
-                            key: Key('task-done-by-${task.id}'),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.good,
+                          if (task.description.isNotEmpty)
+                            Text(
+                              task.description,
+                              style: small.copyWith(color: GreenWhite.ink),
                             ),
-                          ),
-                        ],
-                        if (manage) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 3),
                           Row(
                             children: [
-                              Icon(
-                                task.isAssigned
-                                    ? SolarIconsOutline.user
-                                    : SolarIconsOutline.eyeClosed,
-                                size: 18,
-                                color: task.isAssigned ? null : colors.wait,
-                              ),
-                              const SizedBox(width: 6),
+                              if (name.isNotEmpty) ...[
+                                LetterDot(name, size: 19),
+                                const SizedBox(width: 6),
+                              ],
                               Expanded(
                                 child: Text(
-                                  task.isAssigned && _left
-                                      ? l10n.taskGivenToLeaver(
-                                          task.assignedToName.isEmpty
-                                              ? task.assignedTo
-                                              : task.assignedToName,
-                                        )
-                                      : task.isAssigned
-                                      ? (task.assignedToName.isEmpty
-                                            ? task.assignedTo
-                                            : task.assignedToName)
-                                      // Said on the row, because a task nobody can see
-                                      // looks exactly like one that is being ignored.
-                                      : l10n.taskNobodySees,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: task.isAssigned && !_left
-                                        ? null
-                                        : colors.wait,
-                                  ),
+                                  [
+                                    if (name.isNotEmpty) name,
+                                    taskFrequencyLabel(l10n, task.frequency),
+                                    taskPriorityLabel(l10n, task.priority),
+                                  ].join(' · '),
+                                  style: small,
                                 ),
                               ),
                             ],
                           ),
+                          if (warning != null)
+                            Text(
+                              warning,
+                              style: small.copyWith(color: GreenWhite.waitInk),
+                            ),
+                          if (task.frequency == TaskFrequency.oneTime &&
+                              task.dueDate != null)
+                            Text(
+                              l10n.taskDueOn(formatTaskDay(task.dueDate!)),
+                              style: small.copyWith(
+                                color: overdue ? GreenWhite.lossInk : null,
+                                fontWeight: overdue ? FontWeight.w600 : null,
+                              ),
+                            ),
+                          // Who ticked it (X6).
+                          if (done && _doneBy != null)
+                            Text(
+                              l10n.taskDoneBy(_doneBy!),
+                              key: Key('task-done-by-${task.id}'),
+                              style: small.copyWith(color: GreenWhite.greenInk),
+                            ),
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-          LinedCard.line,
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: done
-                  ? OutlinedButton.icon(
-                      key: Key('task-undo-${task.id}'),
-                      onPressed: () => _toggle(context, true),
-                      icon: const Icon(SolarIconsOutline.undoLeft),
-                      label: Text(l10n.taskUndo),
-                    )
-                  : FilledButton.icon(
-                      key: Key('task-done-${task.id}'),
-                      onPressed: () => _toggle(context, false),
-                      icon: const Icon(SolarIconsOutline.checkCircle),
-                      label: Text(l10n.taskMarkDone),
+          const SizedBox(width: 10),
+          // Big words in Tamil never push the task's name out.
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 130),
+            child: done
+                ? OutlinedButton.icon(
+                    key: Key('task-undo-${task.id}'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                     ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({
-    required this.icon,
-    required this.text,
-    required this.fg,
-    required this.bg,
-  });
-
-  final IconData icon;
-  final String text;
-  final Color fg;
-  final Color bg;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: fg),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: fg, fontWeight: FontWeight.w600),
+                    onPressed: () => _toggle(context, true),
+                    icon: const Icon(SolarIconsOutline.undoLeft, size: 18),
+                    label: Text(l10n.taskUndo),
+                  )
+                : FilledButton.icon(
+                    key: Key('task-done-${task.id}'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    onPressed: () => _toggle(context, false),
+                    icon: const Icon(SolarIconsOutline.checkCircle, size: 18),
+                    label: Text(l10n.taskMarkDone),
+                  ),
           ),
         ],
       ),

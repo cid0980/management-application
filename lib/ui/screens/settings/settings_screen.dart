@@ -5,6 +5,8 @@ import '../../widgets/busy_button.dart';
 import '../../../data/firestore_errors.dart';
 
 import '../../widgets/big_box.dart';
+import '../../widgets/page_top.dart';
+import '../../widgets/search_box.dart';
 
 import 'package:flutter/material.dart';
 
@@ -77,7 +79,6 @@ import '../../../data/push/push_messaging.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/total_box.dart';
 import 'settings_rows.dart';
-import '../../theme/label_above_border.dart' show boxIcon;
 import '../../shell/plus_room.dart';
 import '../../shell/app_update_watch.dart';
 import '../../../data/app_update.dart';
@@ -745,6 +746,15 @@ enum SettingsPage {
 }
 
 /// The top-bar title for a Settings address, or null when it is not one.
+/// A page that is one plain list (Colours, Suppliers, Problems): it draws its
+/// own name in big letters, and its Add stands at the foot of the page.
+bool isListSettingPage(String location) {
+  const root = '/admin/settings/';
+  if (!location.startsWith(root)) return false;
+  final page = SettingsPage.fromName(location.substring(root.length));
+  return page?.kind != null;
+}
+
 String? settingsTitleFor(BuildContext context, String location) {
   const root = '/admin/settings/';
   if (!location.startsWith(root)) return null;
@@ -990,18 +1000,45 @@ class SettingsPageScreen extends StatelessWidget {
         RatingAnswersSection(choices: settings.ratingChoices),
       ],
       _ => [
-        _OptionSection(kind: page.kind!, values: settings.list(page.kind!)),
+        PageTop(
+          line: l10n.setItemsCount(settings.list(page.kind!).values.length),
+        ),
+        _OptionSection(
+          kind: page.kind!,
+          values: settings.list(page.kind!),
+          addAtFoot: true,
+        ),
       ],
     };
-    return ListView(
+    final plainList = page.kind != null;
+    final list = ListView(
       // Its own list: shared, one page's rows were rebuilt as the next's and
       // the screen reader's tree broke.
       key: ValueKey(page),
       padding: PlusRoom.under(
         context,
-        const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        plainList
+            ? const EdgeInsets.only(bottom: 16)
+            : const EdgeInsets.fromLTRB(16, 4, 16, 32),
       ),
       children: body,
+    );
+    if (!plainList) return list;
+    // Near the thumb, and always in view however long the list is.
+    return Column(
+      children: [
+        Expanded(child: list),
+        SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+          child: SettingAddField(
+            hint: l10n.setAddNew,
+            fieldKey: 'add-${page.kind!.name}',
+            onSubmit: (v) => _addOption(context, page.kind!, v),
+            foot: true,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1957,7 +1994,15 @@ class _ListEditor extends StatefulWidget {
     this.fieldKey,
     this.subtitleFor,
     this.onTap,
+    this.swatches = false,
+    this.addAtFoot = false,
   });
+
+  /// Colours: each name beside its real colour.
+  final bool swatches;
+
+  /// The page has the Add box and the count, so the list has neither.
+  final bool addAtFoot;
 
   /// Names the row keys: `option-KIND-VALUE`, `remove-KIND-VALUE`.
   final String kindKey;
@@ -2057,6 +2102,11 @@ class _ListEditorState extends State<_ListEditor> {
     super.dispose();
   }
 
+  void _searched(String v) {
+    SearchMemory.write(_memory, v);
+    setState(() => _query = v);
+  }
+
   /// From this many, the list gets a search box.
   static const _searchFrom = 10;
 
@@ -2077,30 +2127,27 @@ class _ListEditorState extends State<_ListEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingAddField(
-          hint: widget.addHint,
-          fieldKey: widget.fieldKey ?? 'add-${widget.kindKey}',
-          onSubmit: widget.onAdd,
-        ),
-        const SizedBox(height: 12),
+        if (!widget.addAtFoot) ...[
+          SettingAddField(
+            hint: widget.addHint,
+            fieldKey: widget.fieldKey ?? 'add-${widget.kindKey}',
+            onSubmit: widget.onAdd,
+          ),
+          const SizedBox(height: 12),
+        ],
         if (widget.values.length >= _searchFrom) ...[
-          BigBox(
+          SearchBox(
+            fieldKey: Key('search-${widget.kindKey}'),
             controller: _search,
-            child: TextField(
-              textInputAction: TextInputAction.search,
-              key: Key('search-${widget.kindKey}'),
-              controller: _search,
-              decoration: InputDecoration(
-                hintText: l10n.setSearchList,
-                prefixIcon: boxIcon(
-                  const Icon(SolarIconsOutline.magnifier, size: 20),
-                ),
-              ),
-              onChanged: (v) {
-                SearchMemory.write(_memory, v);
-                setState(() => _query = v);
-              },
-            ),
+            hint: l10n.setSearchList,
+            onChanged: _searched,
+            clearKey: Key('search-${widget.kindKey}-clear'),
+            onClear: _query.isEmpty
+                ? null
+                : () {
+                    _search.clear();
+                    _searched('');
+                  },
           ),
           const SizedBox(height: 12),
         ],
@@ -2110,66 +2157,79 @@ class _ListEditorState extends State<_ListEditor> {
             child: Text(widget.empty, style: theme.textTheme.bodyMedium),
           )
         else ...[
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 6),
-            child: Text(
-              l10n.setItemsCount(widget.values.length),
-              style: theme.textTheme.bodySmall,
+          if (!widget.addAtFoot)
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 6),
+              child: Text(
+                l10n.setItemsCount(widget.values.length),
+                style: theme.textTheme.bodySmall,
+              ),
             ),
-          ),
-          LinedCard(
-            children: [
-              if (shown.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(l10n.noMatchFor(_query)),
-                ),
-              for (final (i, v) in shown.indexed) ...[
-                if (i > 0) const Divider(height: 1),
-                ListTile(
-                  key: Key('option-${widget.kindKey}-$v'),
-                  visualDensity: VisualDensity.compact,
-                  contentPadding: const EdgeInsets.only(left: 14, right: 4),
-                  // A brand: its first letter, to find it by.
-                  leading: widget.subtitleFor == null || v.isEmpty
-                      ? null
-                      : ExcludeSemantics(
-                          child: SoftNumber(v.characters.first.toUpperCase()),
-                        ),
-                  title: Text(v),
-                  subtitle: widget.subtitleFor == null
-                      ? null
-                      : Text(widget.subtitleFor!(v)),
-                  onTap: widget.onTap == null ? null : () => widget.onTap!(v),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        key: Key('rename-${widget.kindKey}-$v'),
-                        style: softIconLook(context),
-                        tooltip: l10n.setRename,
-                        icon: const Icon(SolarIconsOutline.pen, size: 20),
-                        onPressed: () => _rename(context, v),
-                      ),
-                      IconButton(
-                        key: Key('remove-${widget.kindKey}-$v'),
-                        style: softIconLook(context, danger: true),
-                        tooltip: l10n.remove,
-                        icon: Icon(
-                          SolarIconsOutline.trashBinMinimalistic,
-                          size: 20,
-                          color: theme.colorScheme.error,
-                        ),
-                        onPressed: () => _confirmRemove(context, v),
-                      ),
-                      if (widget.onTap != null)
-                        const Icon(SolarIconsOutline.altArrowRight, size: 20),
-                    ],
+          if (shown.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.noMatchFor(_query)),
+            ),
+          // No box round the list: a line under each name (owner, 30 Dec).
+          for (final v in shown)
+            DecoratedBox(
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: GreenWhite.line)),
+              ),
+              child: ListTile(
+                key: Key('option-${widget.kindKey}-$v'),
+                contentPadding: EdgeInsets.zero,
+                minTileHeight: 54,
+                minVerticalPadding: 6,
+                horizontalTitleGap: 12,
+                // A colour: the colour itself. A brand: its first letter,
+                // to find it by.
+                leading: widget.swatches
+                    ? ColourBlock(v)
+                    : widget.subtitleFor == null
+                    ? null
+                    : LetterDot(v, size: 36),
+                title: Text(
+                  v,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: GreenWhite.ink,
                   ),
                 ),
-              ],
-            ],
-          ),
+                subtitle: widget.subtitleFor == null
+                    ? null
+                    : Text(widget.subtitleFor!(v)),
+                onTap: widget.onTap == null ? null : () => widget.onTap!(v),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: Key('rename-${widget.kindKey}-$v'),
+                      style: boxIconLook(),
+                      tooltip: l10n.setRename,
+                      icon: const Icon(SolarIconsOutline.pen, size: 20),
+                      onPressed: () => _rename(context, v),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      key: Key('remove-${widget.kindKey}-$v'),
+                      style: boxIconLook(danger: true),
+                      tooltip: l10n.remove,
+                      icon: const Icon(
+                        SolarIconsOutline.trashBinMinimalistic,
+                        size: 20,
+                      ),
+                      onPressed: () => _confirmRemove(context, v),
+                    ),
+                    if (widget.onTap != null) ...[
+                      const SizedBox(width: 6),
+                      const Icon(SolarIconsOutline.altArrowRight, size: 20),
+                    ],
+                  ],
+                ),
+              ),
+            ),
         ],
       ],
     );
@@ -2440,7 +2500,11 @@ class _OptionSection extends StatelessWidget {
     required this.kind,
     required this.values,
     this.showTitle = false,
+    this.addAtFoot = false,
   });
+
+  /// The page has the Add box at its foot, so the list has none.
+  final bool addAtFoot;
 
   final OptionKind kind;
   final OptionSet values;
@@ -2453,11 +2517,14 @@ class _OptionSection extends StatelessWidget {
     final l10n = context.l10n;
     final repo = context.read<SettingsRepository>();
     return _Section(
+      edge: addAtFoot ? const EdgeInsets.symmetric(horizontal: 16) : null,
       title: showTitle ? optionKindLabel(context, kind) : null,
       help: optionKindHint(context, kind),
       children: [
         _ListEditor(
           kindKey: kind.name,
+          swatches: kind == OptionKind.colours,
+          addAtFoot: addAtFoot,
           values: values.sorted,
           addHint: l10n.setAddNew,
           // An empty list is a real state, not a broken one: a shop may have
@@ -2946,7 +3013,11 @@ class SettingAddField extends StatefulWidget {
     required this.hint,
     required this.fieldKey,
     required this.onSubmit,
+    this.foot = false,
   });
+
+  /// A black bar at the foot of the page, near the thumb.
+  final bool foot;
 
   final String hint;
   final String fieldKey;
@@ -2975,6 +3046,62 @@ class _AddFieldState extends State<SettingAddField> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.foot) {
+      return Material(
+        color: GreenWhite.night,
+        borderRadius: BorderRadius.circular(30),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 7, 7, 7),
+          child: Row(
+            children: [
+              Expanded(
+                child: BigBox(
+                  controller: _controller,
+                  // Below the BigBox: the words grow while typing.
+                  child: Builder(
+                    builder: (context) {
+                      final theme = Theme.of(context);
+                      return TextField(
+                        key: Key(widget.fieldKey),
+                        controller: _controller,
+                        textCapitalization: TextCapitalization.sentences,
+                        cursorColor: GreenWhite.green,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: GreenWhite.onNight,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: widget.hint,
+                          hintStyle: theme.inputDecorationTheme.hintStyle
+                              ?.copyWith(color: GreenWhite.onNightMuted),
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                        ),
+                        onSubmitted: (_) => _submit(),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              FilledButton.icon(
+                key: Key('${widget.fieldKey}-go'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
+                icon: const Icon(SolarIconsOutline.addCircle),
+                label: Text(context.l10n.add),
+                onPressed: _submit,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Row(
       children: [
         Expanded(
@@ -3005,7 +3132,14 @@ class _AddFieldState extends State<SettingAddField> {
 /// One setting on its page. What it is for is said by the line under the
 /// page's name and the question mark at the top (settings_help.dart).
 class _Section extends StatelessWidget {
-  const _Section({required this.children, this.title, this.help = ''});
+  const _Section({
+    required this.children,
+    this.title,
+    this.help = '',
+    this.edge,
+  });
+
+  final EdgeInsets? edge;
 
   final List<Widget> children;
 
@@ -3016,7 +3150,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 12),
+    padding: edge ?? const EdgeInsets.symmetric(vertical: 12),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

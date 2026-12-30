@@ -3978,5 +3978,8 @@
   "dtlCopyNumber": "எண்ணை நகலெடு",
   "dtlNumberCopied": "எண் நகலெடுக்கப்பட்டது",
   "stkTestPrint": "சோதனை அச்சு",
-  "stkSizeTab": "அளவு"
+  "stkSizeTab": "அளவு",
+  "taskThisWeek": "இந்த வாரம்",
+  "taskAllDone": "எல்லாம் முடிந்தது",
+  "supplierBuys": "கொள்முதல்கள்: {n}"
 }

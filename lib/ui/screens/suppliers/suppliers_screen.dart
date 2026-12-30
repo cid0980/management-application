@@ -36,11 +36,10 @@ import '../../widgets/pay_row.dart';
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
-import '../../widgets/total_box.dart';
+import '../../widgets/page_top.dart';
 import '../../theme/green_white.dart';
 import '../../widgets/empty_state.dart';
 import 'supplier_detail_screen.dart' show openSupplier;
-import '../../shell/shell_plus_scope.dart';
 import '../../../domain/common/phone.dart' show formatPhone;
 import '../../widgets/contact_buttons.dart'
     show SwipeGrip, SwipeToContact, shopNameOf;
@@ -111,42 +110,83 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
           ]),
         )
         .toList();
+    final searching = _query.trim().isNotEmpty;
     return Scaffold(
       body: repo.loading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
+          : CustomScrollView(
+              slivers: [
+                // Out of the way while searching, so the keyboard leaves
+                // room for what is found.
+                if (!searching)
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const PageTop(),
+                        _OwedTop(
+                          owed: owed,
+                          owing: owing,
+                          phonesOwed: phonesOwed,
+                          paid: roundMoney(
+                            balances.fold<num>(0, (t, b) => t + b.paid),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                SliverToBoxAdapter(
+                  key: const ValueKey('suppliers-buttons'),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
+                    child: Row(
+                      children: [
+                        // The daily job, green; a new supplier is added now
+                        // and then.
+                        Expanded(
+                          child: FilledButton.icon(
+                            key: const Key('suppliers-new'),
+                            onPressed: () => addSupplierPurchase(context),
+                            icon: const Icon(SolarIconsOutline.boxMinimalistic),
+                            label: Text(l10n.newPurchase),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton.icon(
+                            key: const Key('suppliers-add'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: GreenWhite.night,
+                              foregroundColor: GreenWhite.onNight,
+                            ),
+                            onPressed: () => addOrEditSupplier(context),
+                            icon: const Icon(SolarIconsOutline.userPlus),
+                            label: Text(l10n.contactAddSupplier),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 // Stays put while the list scrolls (owner, 2026-12-22).
                 if (balances.isNotEmpty)
-                  NavySearchBlock(
-                    fieldKey: const Key('supplier-search'),
-                    memoryKey: 'suppliers',
-                    hint: l10n.searchEverythingHint,
-                    onChanged: (v) => setState(() => _query = v),
-                  ),
-                Expanded(
-                  child: ListView(
-                    padding: PlusRoom.under(
-                      context,
-                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                  PinnedHeaderSliver(
+                    key: const ValueKey('suppliers-search'),
+                    child: NavySearchBlock(
+                      fieldKey: const Key('supplier-search'),
+                      memoryKey: 'suppliers',
+                      hint: l10n.searchEverythingHint,
+                      onChanged: (v) => setState(() => _query = v),
                     ),
+                  ),
+                SliverPadding(
+                  key: const ValueKey('suppliers-list'),
+                  padding: PlusRoom.under(
+                    context,
+                    const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                  ),
+                  sliver: SliverList.list(
                     children: riseEach([
-                      TotalBox(
-                        key: const Key('suppliers-total'),
-                        parts: [
-                          owed > 0
-                              ? TotalPart(
-                                  l10n.suppliersOweLabel(owing),
-                                  value: rupees(owed),
-                                  note: phonesOwed > 0
-                                      ? l10n.supplierPhonesPart(
-                                          rupees(phonesOwed),
-                                        )
-                                      : '',
-                                )
-                              : TotalPart(l10n.suppliersNothingOwed),
-                        ],
-                      ),
                       // Nothing bought yet (suppliers on the list may still
                       // show, with nothing owed).
                       if (repo.purchases.isEmpty && phonesOwed == 0)
@@ -164,48 +204,138 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                             textAlign: TextAlign.center,
                           ),
                         ),
-                      for (final b in shown)
-                        _SupplierCard(
+                      for (final (i, b) in shown.indexed)
+                        _SupplierRow(
                           balance: b,
+                          green: i.isOdd,
                           phone: settings?.settings.supplierPhone(b.name) ?? '',
                           note: settings?.settings.supplierNote(b.name) ?? '',
                         ),
-                      // A new purchase is the daily job, so it is the + (or
-                      // the button below the list); a new supplier is added
-                      // now and then, at the end of the list (one-hand
-                      // review, owner 29 Dec: "All as you suggest").
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: OutlinedButton.icon(
-                          key: const Key('suppliers-add'),
-                          onPressed: () => addOrEditSupplier(context),
-                          icon: const Icon(SolarIconsOutline.userPlus),
-                          label: Text(l10n.contactAddSupplier),
-                        ),
-                      ),
                     ]),
                   ),
                 ),
               ],
             ),
-      // In the frame the + above the bar is this page's Add (ShellPlusScope).
-      floatingActionButton: ShellPlusScope.covers(context)
-          ? null
-          : FloatingActionButton.extended(
-              key: const Key('suppliers-new'),
-              heroTag: 'supplier-new',
-              onPressed: () => addSupplierPurchase(context),
-              icon: const Icon(SolarIconsOutline.addCircle),
-              label: Text(l10n.newPurchase),
-            ),
     );
   }
 }
 
-class _SupplierCard extends StatelessWidget {
-  const _SupplierCard({required this.balance, this.phone = '', this.note = ''});
+/// What the shop owes its suppliers, in the biggest letters on the page, and
+/// how much of everything bought is paid.
+class _OwedTop extends StatelessWidget {
+  const _OwedTop({
+    required this.owed,
+    required this.owing,
+    required this.phonesOwed,
+    required this.paid,
+  });
+
+  final num owed;
+  final int owing;
+  final num phonesOwed;
+  final num paid;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    const small = TextStyle(fontSize: 14, color: GreenWhite.inkMuted);
+    const legend = TextStyle(
+      fontSize: 13.5,
+      fontWeight: FontWeight.w600,
+      color: GreenWhite.ink,
+    );
+    Widget part(Color color, String words) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(words, style: legend),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Column(
+            key: const Key('suppliers-total'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: owed > 0
+                ? [
+                    Text(l10n.suppliersOweLabel(owing), style: small),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        rupees(owed),
+                        style: const TextStyle(
+                          fontSize: 44,
+                          height: 1.15,
+                          letterSpacing: -1,
+                          fontWeight: FontWeight.w700,
+                          color: GreenWhite.ink,
+                        ),
+                      ),
+                    ),
+                    if (phonesOwed > 0)
+                      Text(
+                        l10n.supplierPhonesPart(rupees(phonesOwed)),
+                        style: small,
+                      ),
+                  ]
+                : [
+                    Text(
+                      l10n.suppliersNothingOwed,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: GreenWhite.greenInk,
+                      ),
+                    ),
+                  ],
+          ),
+          if (paid + owed > 0) ...[
+            const SizedBox(height: 10),
+            PaidBar(paid: paid, owed: owed, height: 12),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                part(GreenWhite.green, '${l10n.supplierPaid} ${rupees(paid)}'),
+                if (owed > 0)
+                  part(
+                    GreenWhite.night,
+                    '${l10n.supplierOwed} ${rupees(owed)}',
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One supplier: who, how much is owed, how much of what was bought is paid,
+/// and every purchase with its Pay.
+class _SupplierRow extends StatelessWidget {
+  const _SupplierRow({
+    required this.balance,
+    required this.green,
+    this.phone = '',
+    this.note = '',
+  });
 
   final SupplierBalance balance;
+  final bool green;
 
   /// Their number and note, kept with them in the shop's settings.
   final String phone;
@@ -214,96 +344,149 @@ class _SupplierCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final since = balance.owedSince;
-    return Padding(
+    const small = TextStyle(
+      fontSize: 13.5,
+      height: 1.35,
+      color: GreenWhite.inkMuted,
+    );
+    final owes = balance.allDue > 0;
+    return DecoratedBox(
       key: Key('supplier-${balance.name}'),
-      padding: const EdgeInsets.only(top: 12),
-      child: LinedCard(
-        children: [
-          // The name opens the supplier's own page (their number, every
-          // purchase); the purchases below still open on a tap here too.
-          // Right rings them, left opens WhatsApp; only who it is slides.
-          SwipeToContact(
-            id: 'supplier-${balance.name}',
-            phone: phone,
-            message: () => l10n.waHello(balance.name, shopNameOf(context)),
-            child: Material(
-              color: GreenWhite.surface,
-              child: InkWell(
-                key: Key('supplier-open-${balance.name}'),
-                onTap: () => openSupplier(context, balance.name),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              balance.name,
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            if (phone.isNotEmpty || note.isNotEmpty)
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: GreenWhite.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The name opens the supplier's own page (their number, every
+            // purchase); the purchases below still open on a tap here too.
+            // Right rings them, left opens WhatsApp; only who it is slides.
+            SwipeToContact(
+              id: 'supplier-${balance.name}',
+              phone: phone,
+              message: () => l10n.waHello(balance.name, shopNameOf(context)),
+              child: Material(
+                color: GreenWhite.surface,
+                child: InkWell(
+                  key: Key('supplier-open-${balance.name}'),
+                  onTap: () => openSupplier(context, balance.name),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        LetterDot(balance.name, green: green),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                [
-                                  if (phone.isNotEmpty) formatPhone(phone),
-                                  note,
-                                ].where((t) => t.isNotEmpty).join(' · '),
-                                key: Key('supplier-contact-${balance.name}'),
-                                style: theme.textTheme.bodySmall,
+                                balance.name,
+                                style: const TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: GreenWhite.ink,
+                                ),
                               ),
-                            if (since != null) ...[
-                              const SizedBox(height: 4),
-                              StatusPill(
-                                l10n.supplierOwedSince(formatDay(since)),
-                                color: GreenWhite.lossInk,
-                                soft: const Color(0xFFFDEAEA),
+                              if (phone.isNotEmpty || note.isNotEmpty)
+                                Text(
+                                  [
+                                    if (phone.isNotEmpty) formatPhone(phone),
+                                    note,
+                                  ].where((t) => t.isNotEmpty).join(' · '),
+                                  key: Key('supplier-contact-${balance.name}'),
+                                  style: small,
+                                ),
+                              Text(
+                                since != null
+                                    ? l10n.supplierOwedSince(formatDay(since))
+                                    : l10n.supplierBuys(
+                                        '${balance.purchases.length}',
+                                      ),
+                                style: since == null
+                                    ? small
+                                    : small.copyWith(color: GreenWhite.lossInk),
                               ),
                             ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              rupees(balance.allDue),
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: owes
+                                    ? GreenWhite.ink
+                                    : GreenWhite.greenInk,
+                              ),
+                            ),
+                            Text(
+                              owes || balance.purchases.isEmpty
+                                  ? l10n.supplierOwed
+                                  : l10n.supplierSettled,
+                              style: small,
+                            ),
                           ],
                         ),
-                      ),
-                      const Icon(
-                        SolarIconsOutline.altArrowRight,
-                        size: 18,
-                        color: GreenWhite.inkMuted,
-                      ),
-                      if (callUri(phone) != null) ...[
-                        const SizedBox(width: 10),
-                        const SwipeGrip(),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          SolarIconsOutline.altArrowRight,
+                          size: 18,
+                          color: GreenWhite.inkMuted,
+                        ),
+                        if (callUri(phone) != null) ...[
+                          const SizedBox(width: 6),
+                          const SwipeGrip(),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          AmountStrip([
-            (l10n.supplierBought, rupees(balance.bought), false),
-            (l10n.supplierPaid, rupees(balance.paid), false),
-            (l10n.supplierOwed, rupees(balance.allDue), balance.allDue > 0),
-          ]),
-          if (balance.phonesDue > 0)
-            Padding(
-              key: Key('supplier-phones-due-${balance.name}'),
-              padding: const EdgeInsets.fromLTRB(24, 0, 14, 12),
-              child: Text(
-                l10n.supplierPhonesPart(rupees(balance.phonesDue)),
-                style: theme.textTheme.bodySmall,
+            if (balance.purchases.isNotEmpty) ...[
+              PaidBar(paid: balance.paid, owed: balance.allDue),
+              const SizedBox(height: 6),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                children: [
+                  Text(
+                    '${l10n.supplierPaid} ${rupees(balance.paid)}',
+                    style: small,
+                  ),
+                  Text(
+                    '${l10n.supplierBought} ${rupees(balance.bought)}',
+                    style: small,
+                  ),
+                ],
               ),
-            ),
-          for (final p in balance.purchases) ...[
-            LinedCard.line,
-            supplierPurchaseTile(
-              context,
-              p,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              onTap: () => openPurchase(context, p.id),
-            ),
+            ],
+            if (balance.phonesDue > 0)
+              Padding(
+                key: Key('supplier-phones-due-${balance.name}'),
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  l10n.supplierPhonesPart(rupees(balance.phonesDue)),
+                  style: small,
+                ),
+              ),
+            for (final p in balance.purchases)
+              supplierPurchaseTile(
+                context,
+                p,
+                padding: const EdgeInsets.only(left: 54),
+                onTap: () => openPurchase(context, p.id),
+              ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -1265,12 +1448,10 @@ Widget supplierPurchaseTile(
   EdgeInsets padding = EdgeInsets.zero,
 }) {
   final l10n = context.l10n;
-  final theme = Theme.of(context);
   return ListTile(
     key: Key('purchase-${p.id}'),
     dense: true,
     contentPadding: padding,
-    leading: const SoftIcon(SolarIconsOutline.boxMinimalistic),
     title: Text(
       [
         if (p.productName.isNotEmpty) p.productName,
@@ -1281,7 +1462,22 @@ Widget supplierPurchaseTile(
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
     ),
-    subtitle: Text('${formatDay(p.boughtAt)} · ${rupees(p.amount)}'),
+    subtitle: Text.rich(
+      TextSpan(
+        text: '${formatDay(p.boughtAt)} · ${rupees(p.amount)}',
+        children: [
+          // Part paid: what is left of it.
+          if (!p.settled && p.due != p.amount)
+            TextSpan(
+              text: ' · ${l10n.supplierOwed} ${rupees(p.due)}',
+              style: const TextStyle(
+                color: GreenWhite.lossInk,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+        ],
+      ),
+    ),
     trailing: p.settled
         ? Text(
             l10n.supplierSettled,
@@ -1290,12 +1486,19 @@ Widget supplierPurchaseTile(
               fontWeight: FontWeight.w700,
             ),
           )
-        : Text(
-            rupees(p.due),
-            style: TextStyle(
-              color: theme.colorScheme.error,
-              fontWeight: FontWeight.w800,
+        // Opens the purchase, with its payments and its Pay, as a tap on the
+        // row does.
+        : FilledButton.icon(
+            key: Key('purchase-pay-${p.id}'),
+            style: FilledButton.styleFrom(
+              backgroundColor: GreenWhite.night,
+              foregroundColor: GreenWhite.onNight,
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
             ),
+            onPressed: onTap,
+            icon: const Icon(SolarIconsOutline.wallet, size: 17),
+            label: Text(l10n.rewardPay),
           ),
     onTap: onTap,
   );

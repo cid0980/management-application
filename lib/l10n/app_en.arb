@@ -15194,5 +15194,9 @@
   "dtlCopyNumber": "Copy the number",
   "dtlNumberCopied": "Number copied",
   "stkTestPrint": "Test print",
-  "stkSizeTab": "Size"
+  "stkSizeTab": "Size",
+  "taskThisWeek": "This week",
+  "taskAllDone": "All done",
+  "supplierBuys": "Purchases: {n}",
+  "@supplierBuys": {"placeholders": {"n": {"type": "String"}}}
 }

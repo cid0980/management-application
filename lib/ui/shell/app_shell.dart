@@ -1,4 +1,5 @@
 import '../../data/photo_queue.dart';
+import '../widgets/page_top.dart' show PageName;
 import '../widgets/input_sheet.dart';
 
 import 'dart:math' as math;
@@ -25,7 +26,8 @@ import '../../data/demo_stores.dart' show TourSandbox;
 import '../../data/recent_records.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/search/global_search.dart' show isRecordPage;
-import '../screens/settings/settings_screen.dart' show settingsTitleFor;
+import '../screens/settings/settings_screen.dart'
+    show isListSettingPage, settingsTitleFor;
 import '../screens/shops/role_switches_screen.dart' show rolePageTitle;
 import '../theme/form_look.dart';
 import '../theme/green_white.dart';
@@ -115,6 +117,14 @@ class AppShell extends StatelessWidget {
       RegExp(r'^/admin/ratings/[^/]+$').hasMatch(location) ||
       location.startsWith('/admin/settings/');
 
+  /// Pages that draw their own name in big letters ([PageTop]; owner, 30 Dec
+  /// 2026).
+  static bool _bigTop(String location) =>
+      location == '/tasks' ||
+      location == '/admin/tasks' ||
+      location == '/suppliers' ||
+      isListSettingPage(location);
+
   static bool _isActive(String location, String path) =>
       location == path || location.startsWith('$path/');
 
@@ -176,6 +186,8 @@ class AppShell extends StatelessWidget {
                   ? context.l10n.appTitle
                   : current.first.labelIn(context.l10n));
 
+    final bigTop = _bigTop(location);
+
     // Back goes up a level rather than out of the app — see [backTarget].
     final up = backTarget(location);
     return PopScope(
@@ -202,7 +214,8 @@ class AppShell extends StatelessWidget {
                             (_isTabRoot(location) && !openedOnTop(context))
                         ? null
                         : BackButton(onPressed: () => _back(context, up)),
-                    title: Text(title),
+                    // Said in big letters by the page itself ([PageTop]).
+                    title: bigTop ? null : Text(title),
                     actions: [
                       // More left the dock for the +: each tab keeps a way in.
                       if (_isTabRoot(location) &&
@@ -249,7 +262,7 @@ class AppShell extends StatelessWidget {
                 // An account with no name is asked for one, once per session.
                 const _AskName(),
                 // What a page under More is for, in one short line.
-                PageLine(location: location),
+                if (!bigTop) PageLine(location: location),
                 Expanded(
                   child: _ownTop(location)
                       // The body's own MediaQuery (Builder), not the shell's:
@@ -294,7 +307,10 @@ class AppShell extends StatelessWidget {
                                     MediaQuery.viewInsetsOf(context).bottom > 0
                                 ? 0
                                 : _kPlusOverhang,
-                            child: child,
+                            child: PageName(
+                              name: bigTop ? title : '',
+                              child: child,
+                            ),
                           ),
                         ),
                 ),
@@ -310,7 +326,8 @@ class AppShell extends StatelessWidget {
                     child: _BottomBar(location: location, isAdmin: isAdmin),
                   ),
             // The + stands above the bar at the right (owner, 2026-12-15).
-            floatingActionButton: _noDock(location)
+            // Suppliers has New purchase as a button at its top instead.
+            floatingActionButton: _noDock(location) || location == '/suppliers'
                 // Nothing to see: its place is where the message's height is
                 // read (_AboveBarEnd).
                 ? const SizedBox.shrink()
@@ -330,11 +347,7 @@ class AppShell extends StatelessWidget {
                         '/enquiries' => QuickAction.enquiry,
                         '/products' => QuickAction.product,
                         '/customers' => QuickAction.customer,
-                        // The + is a new purchase on Suppliers, the daily
-                        // job; Add supplier is at the end of its list
-                        // (owner, 29 Dec; it was the other way from 22 Dec).
                         // On Outside labour it adds a person.
-                        '/suppliers' => QuickAction.supplierPurchase,
                         '/outside-labour' => QuickAction.outsidePerson,
                         // Add task stood over the + and the last job's
                         // Done (owner, 2026-12-22). Only the owner adds

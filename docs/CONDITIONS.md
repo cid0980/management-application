@@ -198,7 +198,7 @@ condition changes an old one, change the old one too.
   at the bottom for the thumb (owner, 29 December: "All as you suggest"; it
   was all on top from 22 December). No pens, colours or eraser.
 - **Suppliers** (owner, 29 December: "All as you suggest"): the + starts a
-  New purchase, the daily job; Add supplier is a button at the end of the
+  New purchase, the daily job; Add supplier is a button at the end of the (changed 30 Dec: both are buttons side by side at the top, no + there)
   list (from 22 December it was the other way round).
 - **One hand** (24 December): every page must work with one thumb. The main
   buttons sit in the bottom half, nothing needs two hands, and small things
@@ -480,3 +480,9 @@ condition changes an old one, change the old one too.
 - **Settings pages are grouped like the phone's own settings** (owner,
   2026-12-30): rows that belong together in one card, 20 px of room, then the
   next card. Never one long joined card (`cards:` in `settings_screen.dart`).
+- **Pages under More and Settings get a new look, three at a time** (owner,
+  2026-12-30, "Yeah it looks good. Do it while next three"): the page's name
+  in big letters with one line of the shop's own figures (`PageTop`), no box
+  round every row, only a line under it. Done: Tasks, Suppliers, and the plain
+  lists in Settings (Colours and the ones built like it). Draw the next three
+  first and wait for a yes. Buttons and logic stay the same.

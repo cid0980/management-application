@@ -3978,5 +3978,8 @@
   "dtlCopyNumber": "नंबर कॉपी करें",
   "dtlNumberCopied": "नंबर कॉपी हो गया",
   "stkTestPrint": "टेस्ट प्रिंट",
-  "stkSizeTab": "साइज़"
+  "stkSizeTab": "साइज़",
+  "taskThisWeek": "इस हफ़्ते",
+  "taskAllDone": "सब हो गया",
+  "supplierBuys": "खरीदारी: {n}"
 }

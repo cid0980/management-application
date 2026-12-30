@@ -14342,4 +14342,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get stkSizeTab => 'அளவு';
+
+  @override
+  String get taskThisWeek => 'இந்த வாரம்';
+
+  @override
+  String get taskAllDone => 'எல்லாம் முடிந்தது';
+
+  @override
+  String supplierBuys(String n) {
+    return 'கொள்முதல்கள்: $n';
+  }
 }

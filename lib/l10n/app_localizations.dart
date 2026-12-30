@@ -24041,6 +24041,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Size'**
   String get stkSizeTab;
+
+  /// No description provided for @taskThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get taskThisWeek;
+
+  /// No description provided for @taskAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done'**
+  String get taskAllDone;
+
+  /// No description provided for @supplierBuys.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases: {n}'**
+  String supplierBuys(String n);
 }
 
 class _AppLocalizationsDelegate
