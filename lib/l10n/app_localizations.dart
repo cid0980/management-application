@@ -23363,6 +23363,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What they cost'**
   String get reportCostLabel;
+
+  /// No description provided for @attPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff can punch'**
+  String get attPlaceTitle;
+
+  /// No description provided for @attPlaceBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'On the shop Wi-Fi, or within {m} m'**
+  String attPlaceBoth(String m);
+
+  /// No description provided for @attPlaceWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'On the shop Wi-Fi'**
+  String get attPlaceWifi;
+
+  /// No description provided for @attPlaceSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Within {m} m of the shop'**
+  String attPlaceSpot(String m);
+
+  /// No description provided for @attPlaceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet. Save the shop Wi-Fi or the location.'**
+  String get attPlaceNone;
+
+  /// No description provided for @attWifiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Wi-Fi'**
+  String get attWifiTitle;
+
+  /// No description provided for @attWifiHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A person on the shop Wi-Fi can punch, even where the location is weak inside the shop. The app knows your router, not only its name, so a hotspot with the same name does not work.\n\nIf the shop has two routers, stand near each one and save both.\n\nAndroid tells the app the Wi-Fi only while Location is on, so it must stay on.'**
+  String get attWifiHelp;
+
+  /// No description provided for @attWifiUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Wi-Fi I am on now'**
+  String get attWifiUse;
+
+  /// No description provided for @attWifiMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No Wi-Fi saved yet'**
+  String get attWifiMissing;
+
+  /// No description provided for @attWifiSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {name}'**
+  String attWifiSaved(String name);
+
+  /// No description provided for @attWifiHave.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already saved'**
+  String attWifiHave(String name);
+
+  /// No description provided for @attWifiRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String attWifiRemove(String name);
+
+  /// No description provided for @attWifiNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The Wi-Fi name could not be read. Try again.'**
+  String get attWifiNotRead;
+
+  /// No description provided for @attSpotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'I am at the shop now'**
+  String get attSpotHere;
+
+  /// No description provided for @attReasonWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the shop Wi-Fi'**
+  String get attReasonWifi;
+
+  /// No description provided for @wifiHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the shop Wi-Fi'**
+  String get wifiHelpTitle;
+
+  /// No description provided for @wifiHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect this phone to {name}, then punch when you come back.'**
+  String wifiHelpBody(String name);
+
+  /// No description provided for @wifiOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Wi-Fi settings'**
+  String get wifiOpenSettings;
+
+  /// No description provided for @punchGapPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop Wi-Fi or location is not set'**
+  String get punchGapPlace;
+
+  /// No description provided for @attRowLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get attRowLate;
+
+  /// No description provided for @attRowOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Days off'**
+  String get attRowOff;
+
+  /// No description provided for @attRowPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get attRowPay;
+
+  /// No description provided for @attWifiNotOn.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is not on Wi-Fi'**
+  String get attWifiNotOn;
+
+  /// No description provided for @attOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get attOpenSettings;
 }
 
 class _AppLocalizationsDelegate

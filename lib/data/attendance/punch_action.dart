@@ -4,6 +4,7 @@ import '../../domain/attendance/punch.dart';
 import '../../domain/attendance/punch_checks.dart';
 import 'attendance_repository.dart';
 import 'location_reader.dart';
+import 'wifi_reader.dart';
 
 /// How a punch went.
 enum PunchOutcome {
@@ -55,11 +56,13 @@ enum PunchStage { readingLocation, saving }
 /// Nothing is recorded until the owner has set the shop's location, the
 /// opening hours and (for staff) their pay.
 ///
-/// The location is read only now (never in the background). Outside the shop, no location, or offline: nothing is
-/// written, and the person can send it to the owner instead.
+/// The shop's Wi-Fi is looked at first, then the location, each only if the
+/// owner switched it on and only now (never in the background). Neither at
+/// the shop, not read, or offline: nothing is written, and the person can send it to the owner instead.
 Future<PunchResult> punchNow({
   required AttendanceRepository repo,
   required LocationReader reader,
+  WifiReader wifiReader = const DeviceWifiReader(),
   required String uid,
   required PunchKind kind,
   void Function(PunchStage stage)? onStage,
@@ -83,7 +86,26 @@ Future<PunchResult> punchNow({
     return PunchResult(PunchOutcome.notSetUp, gaps: gaps);
   }
   double? lat, lng, acc, dist;
-  if (rules.checksLocation) {
+  var onWifi = '';
+  if (rules.checksWifi) {
+    onStage?.call(PunchStage.readingLocation);
+    final seen = await wifiReader.readOnce();
+    final wifi = seen.wifi;
+    if (wifi != null && rules.isShopWifi(wifi)) {
+      onWifi = wifi.name;
+    } else if (!rules.checksLocation) {
+      final problem = seen.problem ?? FixProblem.notOnWifi;
+      return PunchResult(
+        PunchOutcome.needsRequest,
+        reason: problem == FixProblem.notOnWifi
+            ? RequestReason.notOnWifi
+            : RequestReason.noLocation,
+        fix: problem,
+      );
+    }
+  }
+  // On the shop's Wi-Fi is enough; the location is the other way.
+  if (onWifi.isEmpty && rules.checksLocation) {
     onStage?.call(PunchStage.readingLocation);
     final fix = await reader.readOnce();
     if (fix.problem == FixProblem.mocked) {
@@ -121,6 +143,7 @@ Future<PunchResult> punchNow({
         lng: lng,
         accuracyM: acc,
         distanceM: dist,
+        note: onWifi.isEmpty ? '' : 'Wi-Fi: $onWifi',
       ),
     );
   } on PunchRefused {

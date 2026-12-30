@@ -13989,4 +13989,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportCostLabel => 'What they cost';
+
+  @override
+  String get attPlaceTitle => 'Staff can punch';
+
+  @override
+  String attPlaceBoth(String m) {
+    return 'On the shop Wi-Fi, or within $m m';
+  }
+
+  @override
+  String get attPlaceWifi => 'On the shop Wi-Fi';
+
+  @override
+  String attPlaceSpot(String m) {
+    return 'Within $m m of the shop';
+  }
+
+  @override
+  String get attPlaceNone => 'Not yet. Save the shop Wi-Fi or the location.';
+
+  @override
+  String get attWifiTitle => 'Shop Wi-Fi';
+
+  @override
+  String get attWifiHelp =>
+      'A person on the shop Wi-Fi can punch, even where the location is weak inside the shop. The app knows your router, not only its name, so a hotspot with the same name does not work.\n\nIf the shop has two routers, stand near each one and save both.\n\nAndroid tells the app the Wi-Fi only while Location is on, so it must stay on.';
+
+  @override
+  String get attWifiUse => 'Use the Wi-Fi I am on now';
+
+  @override
+  String get attWifiMissing => 'No Wi-Fi saved yet';
+
+  @override
+  String attWifiSaved(String name) {
+    return 'Saved: $name';
+  }
+
+  @override
+  String attWifiHave(String name) {
+    return '$name is already saved';
+  }
+
+  @override
+  String attWifiRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get attWifiNotRead => 'The Wi-Fi name could not be read. Try again.';
+
+  @override
+  String get attSpotHere => 'I am at the shop now';
+
+  @override
+  String get attReasonWifi => 'Not on the shop Wi-Fi';
+
+  @override
+  String get wifiHelpTitle => 'Not on the shop Wi-Fi';
+
+  @override
+  String wifiHelpBody(String name) {
+    return 'Connect this phone to $name, then punch when you come back.';
+  }
+
+  @override
+  String get wifiOpenSettings => 'Open Wi-Fi settings';
+
+  @override
+  String get punchGapPlace => 'The shop Wi-Fi or location is not set';
+
+  @override
+  String get attRowLate => 'Late';
+
+  @override
+  String get attRowOff => 'Days off';
+
+  @override
+  String get attRowPay => 'Pay';
+
+  @override
+  String get attWifiNotOn => 'This phone is not on Wi-Fi';
+
+  @override
+  String get attOpenSettings => 'Open settings';
 }

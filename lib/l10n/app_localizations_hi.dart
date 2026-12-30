@@ -13728,4 +13728,89 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reportCostLabel => 'लागत';
+
+  @override
+  String get attPlaceTitle => 'कर्मचारी पंच कर सकते हैं';
+
+  @override
+  String attPlaceBoth(String m) {
+    return 'दुकान के Wi-Fi पर, या $m मी के अंदर';
+  }
+
+  @override
+  String get attPlaceWifi => 'दुकान के Wi-Fi पर';
+
+  @override
+  String attPlaceSpot(String m) {
+    return 'दुकान से $m मी के अंदर';
+  }
+
+  @override
+  String get attPlaceNone => 'अभी नहीं। दुकान का Wi-Fi या लोकेशन सेव करें।';
+
+  @override
+  String get attWifiTitle => 'दुकान का Wi-Fi';
+
+  @override
+  String get attWifiHelp =>
+      'दुकान के Wi-Fi पर जुड़ा व्यक्ति पंच कर सकता है, दुकान के अंदर लोकेशन कमज़ोर हो तब भी। ऐप सिर्फ़ नाम नहीं, आपका राउटर पहचानता है, इसलिए उसी नाम का हॉटस्पॉट काम नहीं करेगा।\n\nदो राउटर हों तो हर एक के पास खड़े होकर दोनों सेव करें।\n\nAndroid ऐप को Wi-Fi तभी बताता है जब Location चालू हो, इसलिए उसे चालू रखें।';
+
+  @override
+  String get attWifiUse => 'अभी वाला Wi-Fi इस्तेमाल करें';
+
+  @override
+  String get attWifiMissing => 'अभी कोई Wi-Fi सेव नहीं है';
+
+  @override
+  String attWifiSaved(String name) {
+    return 'सेव हो गया: $name';
+  }
+
+  @override
+  String attWifiHave(String name) {
+    return '$name पहले से सेव है';
+  }
+
+  @override
+  String attWifiRemove(String name) {
+    return '$name हटाएं';
+  }
+
+  @override
+  String get attWifiNotRead => 'Wi-Fi का नाम नहीं पढ़ा जा सका। फिर कोशिश करें।';
+
+  @override
+  String get attSpotHere => 'मैं अभी दुकान पर हूं';
+
+  @override
+  String get attReasonWifi => 'दुकान के Wi-Fi पर नहीं';
+
+  @override
+  String get wifiHelpTitle => 'दुकान के Wi-Fi पर नहीं';
+
+  @override
+  String wifiHelpBody(String name) {
+    return 'इस फ़ोन को $name से जोड़ें, फिर वापस आकर पंच करें।';
+  }
+
+  @override
+  String get wifiOpenSettings => 'Wi-Fi सेटिंग खोलें';
+
+  @override
+  String get punchGapPlace => 'दुकान का Wi-Fi या लोकेशन सेट नहीं है';
+
+  @override
+  String get attRowLate => 'देरी';
+
+  @override
+  String get attRowOff => 'छुट्टी के दिन';
+
+  @override
+  String get attRowPay => 'वेतन';
+
+  @override
+  String get attWifiNotOn => 'यह फ़ोन Wi-Fi पर नहीं है';
+
+  @override
+  String get attOpenSettings => 'सेटिंग खोलें';
 }

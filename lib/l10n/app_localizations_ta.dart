@@ -13953,4 +13953,91 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get reportCostLabel => 'ஆன செலவு';
+
+  @override
+  String get attPlaceTitle => 'ஊழியர்கள் பதிவு செய்ய';
+
+  @override
+  String attPlaceBoth(String m) {
+    return 'கடை Wi-Fi-ல், அல்லது $m மீ-க்குள்';
+  }
+
+  @override
+  String get attPlaceWifi => 'கடை Wi-Fi-ல் இருக்கும்போது';
+
+  @override
+  String attPlaceSpot(String m) {
+    return 'கடையிலிருந்து $m மீ-க்குள்';
+  }
+
+  @override
+  String get attPlaceNone =>
+      'இன்னும் முடியாது. கடை Wi-Fi அல்லது இடத்தைச் சேமிக்கவும்.';
+
+  @override
+  String get attWifiTitle => 'கடை Wi-Fi';
+
+  @override
+  String get attWifiHelp =>
+      'கடை Wi-Fi-ல் இருப்பவர், கடைக்குள் இடம் சரியாகக் கிடைக்காவிட்டாலும் பதிவு செய்யலாம். பெயரை மட்டும் அல்ல, உங்கள் ரவுட்டரையே ஆப் அறியும். அதனால் அதே பெயரில் உள்ள ஹாட்ஸ்பாட் வேலை செய்யாது.\n\nஇரண்டு ரவுட்டர் இருந்தால், ஒவ்வொன்றின் அருகிலும் நின்று இரண்டையும் சேமிக்கவும்.\n\nLocation ஆனில் இருந்தால் மட்டுமே Android ஆப்பிற்கு Wi-Fi-ஐச் சொல்லும். அதனால் அது ஆனில் இருக்க வேண்டும்.';
+
+  @override
+  String get attWifiUse => 'இப்போது உள்ள Wi-Fi-ஐ பயன்படுத்து';
+
+  @override
+  String get attWifiMissing => 'இன்னும் Wi-Fi சேமிக்கவில்லை';
+
+  @override
+  String attWifiSaved(String name) {
+    return 'சேமிக்கப்பட்டது: $name';
+  }
+
+  @override
+  String attWifiHave(String name) {
+    return '$name ஏற்கனவே சேமிக்கப்பட்டுள்ளது';
+  }
+
+  @override
+  String attWifiRemove(String name) {
+    return '$name-ஐ நீக்கு';
+  }
+
+  @override
+  String get attWifiNotRead =>
+      'Wi-Fi பெயரைப் படிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get attSpotHere => 'இப்போது கடையில் இருக்கிறேன்';
+
+  @override
+  String get attReasonWifi => 'கடை Wi-Fi-ல் இல்லை';
+
+  @override
+  String get wifiHelpTitle => 'கடை Wi-Fi-ல் இல்லை';
+
+  @override
+  String wifiHelpBody(String name) {
+    return 'இந்த போனை $name-உடன் இணைத்துவிட்டு, திரும்பி வந்து பதிவு செய்யவும்.';
+  }
+
+  @override
+  String get wifiOpenSettings => 'Wi-Fi அமைப்பைத் திற';
+
+  @override
+  String get punchGapPlace => 'கடை Wi-Fi அல்லது இடம் அமைக்கப்படவில்லை';
+
+  @override
+  String get attRowLate => 'தாமதம்';
+
+  @override
+  String get attRowOff => 'விடுமுறை நாட்கள்';
+
+  @override
+  String get attRowPay => 'சம்பளம்';
+
+  @override
+  String get attWifiNotOn => 'இந்த போன் Wi-Fi-ல் இல்லை';
+
+  @override
+  String get attOpenSettings => 'அமைப்பைத் திற';
 }

@@ -8,6 +8,7 @@
 library;
 
 import '../inventory/purchase_costing.dart' show asAmount;
+import 'shop_wifi.dart';
 
 /// What a late mark costs.
 enum LateRule {
@@ -30,8 +31,8 @@ enum LateRule {
 
 /// What the owner has not set yet that a punch needs.
 enum PunchSetup {
-  /// The shop's spot, with the location check on: a punch is only real if it
-  /// is made at the shop.
+  /// The shop's Wi-Fi or its spot, saved and switched on: a punch is only
+  /// real if it is made at the shop.
   location,
 
   /// Opening and closing time: without them nobody can be late or work
@@ -51,7 +52,7 @@ List<PunchSetup> punchSetupGaps(
   bool needsPay = false,
   num payRate = 0,
 }) => [
-  if (!rules.checksLocation) PunchSetup.location,
+  if (!rules.checksPlace) PunchSetup.location,
   if (rules.opensMinute == null || rules.closesMinute == null) PunchSetup.hours,
   if (needsPay && payRate <= 0) PunchSetup.pay,
 ];
@@ -73,6 +74,8 @@ class AttendanceRules {
   const AttendanceRules({
     this.off = false,
     this.locationCheck = false,
+    this.wifiCheck = false,
+    this.shopWifi = const [],
     this.shopLat,
     this.shopLng,
     this.radiusM = 100,
@@ -94,6 +97,12 @@ class AttendanceRules {
   /// default for every shop: no switch to flip in the console (owner's
   /// choice, 1 Dec 2026).
   final bool off;
+
+  /// A punch on the shop's Wi-Fi counts as made at the shop (needs one in
+  /// [shopWifi]). With [locationCheck] on too, either one is enough (owner,
+  /// 30 Dec 2026).
+  final bool wifiCheck;
+  final List<ShopWifi> shopWifi;
 
   /// Refuse a punch outside the shop (needs [shopLat]/[shopLng]).
   final bool locationCheck;
@@ -142,6 +151,13 @@ class AttendanceRules {
   /// The location check is only real once the shop's spot is set.
   bool get checksLocation => locationCheck && hasShopSpot;
 
+  bool get checksWifi => wifiCheck && shopWifi.isNotEmpty;
+
+  /// The app can tell whether a punch is made at the shop.
+  bool get checksPlace => checksLocation || checksWifi;
+
+  bool isShopWifi(ShopWifi seen) => shopWifi.any((w) => w.sameRouter(seen));
+
   /// Minutes after midnight for an "HH:mm", or null when not set / unreadable.
   static int? minutesOf(String hhmm) {
     final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(hhmm.trim());
@@ -169,6 +185,8 @@ class AttendanceRules {
   AttendanceRules copyWith({
     bool? off,
     bool? locationCheck,
+    bool? wifiCheck,
+    List<ShopWifi>? shopWifi,
     double? shopLat,
     double? shopLng,
     int? radiusM,
@@ -187,6 +205,8 @@ class AttendanceRules {
   }) => AttendanceRules(
     off: off ?? this.off,
     locationCheck: locationCheck ?? this.locationCheck,
+    wifiCheck: wifiCheck ?? this.wifiCheck,
+    shopWifi: shopWifi ?? this.shopWifi,
     shopLat: shopLat ?? this.shopLat,
     shopLng: shopLng ?? this.shopLng,
     radiusM: radiusM ?? this.radiusM,
@@ -211,16 +231,17 @@ class AttendanceRules {
     return AttendanceRules(
       off: m['off'] == true,
       locationCheck: m['locationCheck'] == true,
+      wifiCheck: m['wifiCheck'] == true,
+      shopWifi: m['shopWifi'] is Iterable
+          ? [for (final v in m['shopWifi'] as Iterable) ?ShopWifi.fromMap(v)]
+          : const [],
       shopLat: d(m['shopLat']),
       shopLng: d(m['shopLng']),
       radiusM: i(m['radiusM'], 100).clamp(10, 5000),
       opensAt: (m['opensAt'] ?? '').toString(),
       closesAt: (m['closesAt'] ?? '').toString(),
       graceMin: i(m['graceMin'], 0).clamp(0, 240),
-      lateRule: lateRuleOf(
-        m['lateRule'],
-        picked: m['lateRulePicked'] == true,
-      ),
+      lateRule: lateRuleOf(m['lateRule'], picked: m['lateRulePicked'] == true),
       lateRulePicked: m['lateRulePicked'] == true,
       minuteAmount: asAmount(m['minuteAmount']),
       lateAmount: asAmount(m['lateAmount']),
@@ -244,6 +265,8 @@ class AttendanceRules {
   Map<String, Object?> toMap() => {
     'off': off,
     'locationCheck': locationCheck,
+    'wifiCheck': wifiCheck,
+    'shopWifi': [for (final w in shopWifi) w.toMap()],
     'shopLat': shopLat,
     'shopLng': shopLng,
     'radiusM': radiusM,

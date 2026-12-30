@@ -117,7 +117,7 @@ class Punch {
 }
 
 /// Why a punch could not be made directly.
-enum RequestReason { offline, forgot, noLocation, outsideShop }
+enum RequestReason { offline, forgot, noLocation, outsideShop, notOnWifi }
 
 enum RequestStatus { pending, approved, refused }
 

@@ -405,3 +405,6 @@ condition changes an old one, change the old one too.
   the parts there show under the sticker. The frame of one-line writing is as
   wide as its letters. The page scrolls as a whole; a small sticker shows once
   the big one is off the top (in place of the pinned sticker of 28 December).
+- **Attendance: the shop Wi-Fi or the location, either one is enough** to punch
+  in and out. All attendance settings stay on one page; hours, late, days off
+  and pay are not removed.

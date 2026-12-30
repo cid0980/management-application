@@ -25,6 +25,7 @@ import '../../../app/auth_state.dart';
 import '../../../app/nav.dart' show openPage;
 import '../../../data/attendance/attendance_repository.dart';
 import '../../../data/attendance/location_reader.dart';
+import '../../../data/attendance/wifi_reader.dart';
 import '../../../data/attendance/punch_action.dart';
 import '../../../data/shop_repository.dart';
 import '../../../data/attendance/salary_repository.dart';
@@ -70,11 +71,20 @@ LocationReader _reader(BuildContext context) {
   }
 }
 
+WifiReader _wifiReader(BuildContext context) {
+  try {
+    return context.read<WifiReader>();
+  } on ProviderNotFoundException {
+    return const DeviceWifiReader();
+  }
+}
+
 String _reasonText(BuildContext context, RequestReason r) => switch (r) {
   RequestReason.offline => context.l10n.attReasonOffline,
   RequestReason.forgot => context.l10n.attReasonForgot,
   RequestReason.noLocation => context.l10n.attReasonNoLocation,
   RequestReason.outsideShop => context.l10n.attReasonOutside,
+  RequestReason.notOnWifi => context.l10n.attReasonWifi,
 };
 
 /// THE PUNCH CARD ON HOME
@@ -172,6 +182,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
     final result = await punchNow(
       repo: repo,
       reader: _reader(context),
+      wifiReader: _wifiReader(context),
       uid: me.uid,
       kind: kind,
       needsPay: !auth.isAdmin && (_salaryOrNull(context)?.ratesLoaded ?? false),
@@ -214,7 +225,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         // Location off, not allowed or not read: say which, and what to do,
         // before offering the request (a vague "could not be read" left
         // people not knowing the switch was off).
-        if (result.reason == RequestReason.noLocation && result.fix != null) {
+        if (result.fix != null) {
           await _locationHelp(repo, kind, result.fix!);
           return;
         }
@@ -239,16 +250,28 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         final (title, body) = switch (problem) {
           FixProblem.serviceOff => (l10n.locOffTitle, l10n.locOffBody),
           FixProblem.denied => (l10n.locDeniedTitle, l10n.locDeniedBody),
+          FixProblem.notOnWifi => (
+            l10n.wifiHelpTitle,
+            l10n.wifiHelpBody(
+              {for (final w in repo.rules.shopWifi) w.name}.join(' / '),
+            ),
+          ),
           _ => (l10n.locFailedTitle, l10n.locFailedBody),
         };
+        final wifi = problem == FixProblem.notOnWifi;
         final canFixInSettings =
-            problem == FixProblem.serviceOff || problem == FixProblem.denied;
+            problem == FixProblem.serviceOff ||
+            problem == FixProblem.denied ||
+            wifi;
         return InputSheet(
           title: Row(
             children: [
               // The same pin, in the same green, as the button under it
               // (owner, 2026-12-19).
-              Icon(SolarIconsOutline.mapPoint, color: sheet.look.accentInk),
+              Icon(
+                wifi ? SolarIconsOutline.homeWiFi : SolarIconsOutline.mapPoint,
+                color: sheet.look.accentInk,
+              ),
               const SizedBox(width: 10),
               Expanded(child: Text(title, key: const Key('loc-help-title'))),
             ],
@@ -274,9 +297,15 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
               FilledButton.icon(
                 key: const Key('loc-open-settings'),
                 onPressed: () => Navigator.of(sheet).pop('settings'),
-                icon: const Icon(SolarIconsOutline.mapPoint),
+                icon: Icon(
+                  wifi
+                      ? SolarIconsOutline.homeWiFi
+                      : SolarIconsOutline.mapPoint,
+                ),
                 label: Text(
-                  problem == FixProblem.denied
+                  wifi
+                      ? l10n.wifiOpenSettings
+                      : problem == FixProblem.denied
                       ? l10n.locAllow
                       : l10n.locOpenSettings,
                 ),
@@ -304,7 +333,9 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
           context,
           repo,
           kind: kind,
-          reason: RequestReason.noLocation,
+          reason: problem == FixProblem.notOnWifi
+              ? RequestReason.notOnWifi
+              : RequestReason.noLocation,
         );
     }
   }
@@ -315,7 +346,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
     final l10n = context.l10n;
     final isAdmin = context.read<AuthState>().can(Perm.attendanceAll);
     String say(PunchSetup g) => switch (g) {
-      PunchSetup.location => l10n.punchGapLocation,
+      PunchSetup.location => l10n.punchGapPlace,
       PunchSetup.hours => l10n.punchGapHours,
       PunchSetup.pay => l10n.punchGapPay,
     };

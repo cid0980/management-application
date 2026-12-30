@@ -4,6 +4,8 @@ import 'package:fm_shop/data/attendance/location_reader.dart';
 import 'package:fm_shop/data/attendance/punch_action.dart';
 import 'package:fm_shop/domain/attendance/attendance_rules.dart';
 import 'package:fm_shop/domain/attendance/punch.dart';
+import 'package:fm_shop/data/attendance/wifi_reader.dart';
+import 'package:fm_shop/domain/attendance/shop_wifi.dart';
 
 class _Reader implements LocationReader {
   _Reader(this.fix);
@@ -16,7 +18,108 @@ class _Reader implements LocationReader {
   }
 }
 
+class _Wifi implements WifiReader {
+  const _Wifi(this.seen);
+  final WifiSeen seen;
+  @override
+  Future<WifiSeen> readOnce() async => seen;
+}
+
 void main() {
+  group('the shop Wi-Fi (owner, 30 Dec 2026)', () {
+    const router = ShopWifi(name: 'Shop', id: 'a4:2b:b0:11:22:33');
+    const wifiOnly = AttendanceRules(
+      wifiCheck: true,
+      shopWifi: [router],
+      opensAt: '09:00',
+      closesAt: '18:00',
+    );
+    final both = wifiOnly.copyWith(
+      locationCheck: true,
+      shopLat: 11,
+      shopLng: 77,
+    );
+    const far = LocationFix.ok(12, 77, 8);
+    const near = LocationFix.ok(11.0003, 77, 8);
+    const elsewhere = WifiSeen.on(
+      ShopWifi(name: 'Home', id: '10:20:30:40:50:60'),
+    );
+    Future<(PunchResult, int, InMemoryAttendanceStore)> go(
+      AttendanceRules rules,
+      WifiSeen seen,
+      LocationFix fix, {
+      PunchKind kind = PunchKind.pin,
+    }) async {
+      final repo = InMemoryAttendanceStore(initialRules: rules);
+      final reader = _Reader(fix);
+      final res = await punchNow(
+        repo: repo,
+        reader: reader,
+        wifiReader: _Wifi(seen),
+        uid: 'ravi',
+        kind: kind,
+      );
+      return (res, reader.reads, repo);
+    }
+
+    test('either one is enough, in and out', () async {
+      for (final kind in PunchKind.values) {
+        final (a, reads, repo) = await go(
+          both,
+          const WifiSeen.on(router),
+          far,
+          kind: kind,
+        );
+        expect(a.outcome, PunchOutcome.done);
+        expect(reads, 0, reason: 'the location is not needed');
+        expect(repo.punches.single.note, 'Wi-Fi: Shop');
+        final (b, _, _) = await go(both, elsewhere, near, kind: kind);
+        expect(b.outcome, PunchOutcome.done);
+      }
+    });
+
+    test('neither one: asked of the owner', () async {
+      final (r, _, repo) = await go(both, elsewhere, far);
+      expect(r.reason, RequestReason.outsideShop);
+      expect(repo.punches, isEmpty);
+    });
+
+    test('only the Wi-Fi switched on', () async {
+      expect(punchSetupGaps(wifiOnly), isEmpty);
+      final (r, reads, _) = await go(wifiOnly, elsewhere, near);
+      expect(r.reason, RequestReason.notOnWifi);
+      expect(r.fix, FixProblem.notOnWifi);
+      expect(reads, 0);
+      final (off, _, _) = await go(
+        wifiOnly,
+        const WifiSeen.problem(FixProblem.serviceOff),
+        near,
+      );
+      expect(off.reason, RequestReason.noLocation);
+      expect(off.fix, FixProblem.serviceOff);
+    });
+
+    test('a hotspot with the shop name is not the shop; the router\'s other '
+        'band is', () {
+      bool ok(String name, String id) =>
+          wifiOnly.isShopWifi(ShopWifi(name: name, id: id));
+      expect(ok('Shop', 'f2:99:10:20:30:40'), isFalse);
+      expect(ok('Shop', 'a6:2b:b0:11:22:37'), isTrue);
+      expect(ok('Other', 'a6:2b:b0:11:22:37'), isFalse);
+    });
+
+    test('kept and read back; an old shop has none', () {
+      final back = AttendanceRules.fromMap(both.toMap());
+      expect(back.checksWifi, isTrue);
+      expect(back.shopWifi, [router]);
+      expect(AttendanceRules.fromMap(const {}).checksWifi, isFalse);
+      expect(
+        punchSetupGaps(both.copyWith(wifiCheck: false, locationCheck: false)),
+        [PunchSetup.location],
+      );
+    });
+  });
+
   const shop = AttendanceRules(
     locationCheck: true,
     shopLat: 11.0,

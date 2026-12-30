@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/fact_icons.dart';
 import '../../widgets/field_help.dart';
 
 import 'package:flutter/material.dart';
@@ -12,13 +13,18 @@ import 'package:provider/provider.dart';
 
 import '../../../data/attendance/attendance_repository.dart';
 import '../../../data/attendance/location_reader.dart';
+import '../../../data/attendance/wifi_reader.dart';
 import '../../../domain/attendance/attendance_rules.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/input_rules.dart';
+import '../../widgets/input_sheet.dart';
+import '../../widgets/segment_bar.dart';
+import '../reports/report_parts.dart' show ReportNight;
 import '../../widgets/shop_ui.dart';
 import '../../widgets/page_buttons.dart';
 
@@ -35,38 +41,7 @@ class AttendanceSettingsPage extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     void save(AttendanceRules next) => repo.saveRules(next);
-    // Said, and nothing saved (a closing before the opening counted every
-    // hour as overtime).
-    void refuse(String why) =>
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(why)));
-    Future<String?> time(String current) async {
-      final m = AttendanceRules.minutesOf(current) ?? 10 * 60;
-      final t = await pickTimeSheet(
-        context,
-        initial: TimeOfDay(hour: m ~/ 60, minute: m % 60),
-      );
-      if (t == null) return null;
-      return '${t.hour.toString().padLeft(2, '0')}:'
-          '${t.minute.toString().padLeft(2, '0')}';
-    }
-
-    String shown(String hhmm) {
-      final m = AttendanceRules.minutesOf(hhmm);
-      if (m == null) return l10n.attNotSet;
-      return formatTime12(DateTime(2026, 1, 1, m ~/ 60, m % 60));
-    }
-
-    const days = [1, 2, 3, 4, 5, 6, 7];
-    final dayNames = [
-      l10n.attMon,
-      l10n.attTue,
-      l10n.attWed,
-      l10n.attThu,
-      l10n.attFri,
-      l10n.attSat,
-      l10n.attSun,
-    ];
+    String shown(String hhmm) => _shown(l10n, hhmm);
 
     String metres(int m) => switch (m) {
       50 => l10n.attRadiusSmall,
@@ -91,327 +66,705 @@ class AttendanceSettingsPage extends StatelessWidget {
           children: const [],
         ),
         if (!r.off) ...[
-          _HowItWorks(
-            title: l10n.attHowTitle,
-            steps: [l10n.attHow1, l10n.attHow2, l10n.attHow3],
-          ),
-          _Checklist(
-            title: l10n.attSetupTitle,
-            items: [
-              (l10n.attCheckSpot, r.hasShopSpot || !r.locationCheck),
-              (l10n.attCheckHours, r.opensAt.isNotEmpty),
-              (l10n.attCheckOff, r.weeklyOff.isNotEmpty),
-            ],
-            note: l10n.attSettingsHint,
-          ),
-          // 1 ── where
-          _Card(
-            icon: SolarIconsOutline.mapPoint,
-            number: 1,
-            title: l10n.attCardWhere,
-            help: l10n.attCardWhereHelp,
-            status: r.locationCheck
-                ? (r.hasShopSpot ? l10n.attSpotIsSet : l10n.attSpotIsMissing)
-                : l10n.attCheckOffStatus,
-            statusOk: !r.locationCheck || r.hasShopSpot,
-            children: [
-              HelpSwitchRow(
-                switchKey: const Key('att-location-check'),
-                padding: EdgeInsets.zero,
-                title: l10n.attLocationCheck,
-                help: l10n.attLocationHint,
-                value: r.locationCheck,
-                onChanged: (v) => save(r.copyWith(locationCheck: v)),
+          const SizedBox(height: 14),
+          ReportNight(
+            key: const Key('att-place'),
+            title: l10n.attPlaceTitle,
+            child: Text(
+              !r.checksPlace
+                  ? l10n.attPlaceNone
+                  : r.checksWifi && r.checksLocation
+                  ? l10n.attPlaceBoth('${r.radiusM}')
+                  : r.checksWifi
+                  ? l10n.attPlaceWifi
+                  : l10n.attPlaceSpot('${r.radiusM}'),
+              key: const Key('att-place-says'),
+              style: const TextStyle(
+                color: GreenWhite.onNight,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
               ),
-              if (r.locationCheck) ...[
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        key: const Key('att-set-spot'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
-                        ),
-                        onPressed: () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          LocationReader reader;
-                          try {
-                            reader = context.read<LocationReader>();
-                          } on ProviderNotFoundException {
-                            reader = const DeviceLocationReader();
-                          }
-                          final fix = await reader.readOnce();
-                          if (!fix.ok) {
-                            messenger.showSnackBar(
-                              SnackBar(content: Text(l10n.attNoFix)),
-                            );
-                            return;
-                          }
-                          save(r.copyWith(shopLat: fix.lat, shopLng: fix.lng));
-                          messenger.showSnackBar(
-                            SnackBar(content: Text(l10n.attSpotSaved)),
-                          );
-                        },
-                        icon: const Icon(SolarIconsOutline.gps),
-                        label: Text(
-                          r.hasShopSpot
-                              ? l10n.attSpotSetAgain
-                              : l10n.attSpotSet,
+            ),
+          ),
+          _Card(
+            icon: SolarIconsOutline.homeWiFi,
+            title: l10n.attWifiTitle,
+            help: l10n.attWifiHelp,
+            trailing: Switch(
+              key: const Key('att-wifi-check'),
+              value: r.wifiCheck,
+              onChanged: (v) => save(r.copyWith(wifiCheck: v)),
+            ),
+            children: [
+              if (r.wifiCheck) ...[
+                if (r.shopWifi.isEmpty)
+                  _Saved(text: l10n.attWifiMissing, ok: false)
+                else
+                  for (final w in r.shopWifi)
+                    _Saved(
+                      key: Key('att-wifi-${w.id}'),
+                      text: w.name,
+                      ok: true,
+                      removeTip: l10n.attWifiRemove(w.name),
+                      onRemove: () => save(
+                        r.copyWith(
+                          shopWifi: [
+                            for (final o in r.shopWifi)
+                              if (o != w) o,
+                          ],
                         ),
                       ),
                     ),
-                    HelpButton(
-                      title: r.hasShopSpot
-                          ? l10n.attSpotSetAgain
-                          : l10n.attSpotSet,
-                      body: l10n.attSpotHow,
-                      size: 20,
-                    ),
-                  ],
+                const SizedBox(height: 10),
+                _ReadButton(
+                  key: const Key('att-wifi-use'),
+                  icon: SolarIconsOutline.homeWiFi,
+                  label: l10n.attWifiUse,
+                  read: () => _useWifi(context, repo),
                 ),
-
-                if (!r.hasShopSpot)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      l10n.attSpotNeeded,
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
-                  ),
-                const SizedBox(height: 16),
+              ],
+            ],
+          ),
+          _Card(
+            icon: SolarIconsOutline.mapPoint,
+            title: l10n.attLocationTitle,
+            help:
+                '${l10n.attCardWhereHelp}\n\n${l10n.attLocationHint}'
+                '\n\n${l10n.attSpotHow}',
+            trailing: Switch(
+              key: const Key('att-location-check'),
+              value: r.locationCheck,
+              onChanged: (v) => save(r.copyWith(locationCheck: v)),
+            ),
+            children: [
+              if (r.locationCheck) ...[
+                _Saved(
+                  text: r.hasShopSpot
+                      ? l10n.attSpotIsSet
+                      : l10n.attSpotIsMissing,
+                  ok: r.hasShopSpot,
+                ),
+                const SizedBox(height: 14),
                 Text(l10n.attRadius, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 6),
-                ChoiceRow<int>(
+                SegmentBar<int>(
                   key: const Key('att-radius'),
                   values: const [50, 100, 200, 500],
                   selected: r.radiusM,
+                  keyOf: (m) => Key('att-radius-$m'),
                   labelOf: (m) => '$m m',
                   onPicked: (m) => save(r.copyWith(radiusM: m)),
                 ),
                 const SizedBox(height: 4),
                 Text(metres(r.radiusM), style: theme.textTheme.bodySmall),
-              ],
-            ],
-          ),
-          // 2 ── hours
-          _Card(
-            icon: SolarIconsOutline.clockCircle,
-            number: 2,
-            title: l10n.attHoursTitle,
-            help: l10n.attHoursHint,
-            status: r.opensAt.isEmpty
-                ? l10n.attNotSet
-                : '${shown(r.opensAt)} – ${shown(r.closesAt)}',
-            statusOk: r.opensAt.isNotEmpty,
-            children: [
-              ActionTileRow(
-                tiles: [
-                  ActionTile(
-                    icon: SolarIconsOutline.login,
-                    label: '${l10n.attOpens}: ${shown(r.opensAt)}',
-                    onTap: () async {
-                      final t = await time(r.opensAt);
-                      if (t == null) return;
-                      if (!hoursInOrder(t, r.closesAt)) {
-                        refuse(l10n.attHoursOrder);
-                        return;
-                      }
-                      save(r.copyWith(opensAt: t));
-                    },
-                  ),
-                  ActionTile(
-                    icon: SolarIconsOutline.logout,
-                    label: '${l10n.attCloses}: ${shown(r.closesAt)}',
-                    onTap: () async {
-                      final t = await time(r.closesAt);
-                      if (t == null) return;
-                      if (!hoursInOrder(r.opensAt, t)) {
-                        refuse(l10n.attHoursOrder);
-                        return;
-                      }
-                      save(r.copyWith(closesAt: t));
-                    },
-                  ),
-                ],
-              ),
-              if (r.opensAt.isNotEmpty || r.closesAt.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: ButtonGap.underBox),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: BoxAction(
-                      icon: SolarIconsOutline.restart,
-                      onPressed: () => save(
-                        AttendanceRules.fromMap({
-                          ...r.toMap(),
-                          'opensAt': '',
-                          'closesAt': '',
-                        }),
-                      ),
-                      label: l10n.attClearHours,
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 12),
-              Text(l10n.attGrace, style: theme.textTheme.titleSmall),
-              const SizedBox(height: 6),
-              ChoiceRow<int>(
-                values: const [0, 5, 10, 15, 30],
-                selected: r.graceMin,
-                labelOf: (m) => l10n.attMinutes(m),
-                onPicked: (m) => save(r.copyWith(graceMin: m)),
-              ),
-            ],
-          ),
-          // 3 ── late
-          _Card(
-            icon: SolarIconsOutline.alarmTurnOff,
-            number: 3,
-            title: l10n.attLateTitle,
-            help: l10n.attLateHelp,
-            children: [
-              ChoiceRow<LateRule>(
-                key: const Key('att-late-rule'),
-                values: LateRule.values,
-                selected: r.lateRule,
-                labelOf: (v) => switch (v) {
-                  LateRule.perMinute => l10n.attLatePerMinute,
-                  LateRule.none => l10n.attLateNone,
-                  LateRule.amount => l10n.attLateAmount,
-                  LateRule.halfDayAfter => l10n.attLateHalfDay,
-                },
-                onPicked: (v) =>
-                    save(r.copyWith(lateRule: v, lateRulePicked: true)),
-              ),
-              if (r.lateRule == LateRule.perMinute) ...[
-                const SizedBox(height: 6),
-                HelpTitle(
-                  key: const Key('att-late-minute-help'),
-                  text: l10n.attLatePerMinute,
-                  help: l10n.attLateMinuteHelp,
-                  style: theme.textTheme.titleSmall,
-                  size: 20,
-                  beside: true,
-                ),
-                _MoneyBox(
-                  key: const Key('att-minute-amount'),
-                  label: l10n.attMinuteAmountBox,
-                  value: r.minuteAmount,
-                  onSaved: (v) => save(repo.rules.copyWith(minuteAmount: v)),
+                const SizedBox(height: 10),
+                _ReadButton(
+                  key: const Key('att-set-spot'),
+                  icon: SolarIconsOutline.gps,
+                  label: l10n.attSpotHere,
+                  read: () => _useSpot(context, repo),
                 ),
               ],
-              if (r.lateRule == LateRule.amount)
-                _MoneyBox(
-                  label: l10n.attLateAmountBox,
-                  value: r.lateAmount,
-                  onSaved: (v) => save(repo.rules.copyWith(lateAmount: v)),
+            ],
+          ),
+          const SizedBox(height: 14),
+          // The rest, a line each, its own small form on a tap.
+          Material(
+            color: theme.colorScheme.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            child: Column(
+              children: [
+                _OpenRow(
+                  key: const Key('att-open-hours'),
+                  icon: SolarIconsOutline.clockCircle,
+                  title: l10n.attHoursTitle,
+                  value: r.opensAt.isEmpty && r.closesAt.isEmpty
+                      ? l10n.attNotSet
+                      : '${shown(r.opensAt)} – ${shown(r.closesAt)}',
+                  missing: r.opensMinute == null || r.closesMinute == null,
+                  onTap: () => _open(
+                    context,
+                    repo,
+                    l10n.attHoursTitle,
+                    l10n.attHoursHint,
+                    _hours,
+                  ),
                 ),
-              if (r.lateRule == LateRule.halfDayAfter) ...[
-                const SizedBox(height: 8),
-                ChoiceRow<int>(
-                  values: const [2, 3, 4, 5],
-                  selected: r.lateCount,
-                  labelOf: (n) => l10n.attEveryNLate(n),
-                  onPicked: (n) => save(r.copyWith(lateCount: n)),
+                _OpenRow(
+                  key: const Key('att-open-late'),
+                  icon: SolarIconsOutline.alarmTurnOff,
+                  title: l10n.attRowLate,
+                  value: lateRuleLabel(l10n, r.lateRule),
+                  onTap: () => _open(
+                    context,
+                    repo,
+                    l10n.attLateTitle,
+                    l10n.attLateHelp,
+                    _late,
+                  ),
+                ),
+                _OpenRow(
+                  key: const Key('att-open-off'),
+                  icon: SolarIconsOutline.calendar,
+                  title: l10n.attRowOff,
+                  value: r.weeklyOff.isEmpty
+                      ? l10n.attNotSet
+                      : r.weeklyOff
+                            .map((d) => _dayNames(l10n)[d - 1])
+                            .join(', '),
+                  onTap: () => _open(
+                    context,
+                    repo,
+                    l10n.attWeeklyOffTitle,
+                    l10n.attWeeklyOffHelp,
+                    _daysOff,
+                  ),
+                ),
+                _OpenRow(
+                  key: const Key('att-open-pay'),
+                  icon: SolarIconsOutline.banknote,
+                  title: l10n.attRowPay,
+                  value: payDaysLabel(l10n, r.payDays),
+                  last: true,
+                  onTap: () => _open(
+                    context,
+                    repo,
+                    l10n.attPayCardTitle,
+                    l10n.attPayCardHelp,
+                    _pay,
+                  ),
                 ),
               ],
-              const SizedBox(height: 16),
-              HelpTitle(
-                text: l10n.attHalfDayTitle,
-                help: l10n.attHalfDayHelp,
-                style: theme.textTheme.titleSmall,
-                size: 20,
-                beside: true,
-              ),
-              const SizedBox(height: 6),
-              ChoiceRow<num>(
-                values: const [0, 3, 4, 5, 6],
-                selected: r.halfDayHours,
-                labelOf: (h) => h == 0 ? l10n.attOff2 : l10n.attUnderHours(h),
-                onPicked: (h) => save(r.copyWith(halfDayHours: h)),
-              ),
-            ],
+            ),
           ),
-          // 4 ── days off
-          _Card(
-            icon: SolarIconsOutline.calendar,
-            number: 4,
-            title: l10n.attWeeklyOffTitle,
-            help: l10n.attWeeklyOffHelp,
-            status: r.weeklyOff.isEmpty
-                ? l10n.attNotSet
-                : r.weeklyOff.map((d) => dayNames[d - 1]).join(', '),
-            statusOk: r.weeklyOff.isNotEmpty,
-            children: [
-              ToggleRow(
-                keyPrefix: 'att-off',
-                values: [for (final d in days) dayNames[d - 1]],
-                picked: {for (final d in r.weeklyOff) dayNames[d - 1]},
-                onToggle: (name, on) {
-                  final d = dayNames.indexOf(name) + 1;
-                  final next = {...r.weeklyOff};
-                  on ? next.add(d) : next.remove(d);
-                  save(r.copyWith(weeklyOff: next.toList()..sort()));
-                },
-              ),
-            ],
-          ),
-          // 5 ── pay
-          _Card(
-            icon: SolarIconsOutline.banknote,
-            number: 5,
-            title: l10n.attPayCardTitle,
-            help: l10n.attPayCardHelp,
-            children: [
-              HelpTitle(
-                text: l10n.attPayDaysTitle,
-                help: l10n.attPayDaysHint,
-                style: theme.textTheme.titleSmall,
-                size: 20,
-                beside: true,
-              ),
-              const SizedBox(height: 6),
-              ChoiceRow<PayDays>(
-                values: PayDays.values,
-                selected: r.payDays,
-                labelOf: (p) => switch (p) {
-                  PayDays.d26 => l10n.attPayDays26,
-                  PayDays.d30 => l10n.attPayDays30,
-                  PayDays.month => l10n.attPayDaysMonth,
-                },
-                onPicked: (p) => save(r.copyWith(payDays: p)),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                switch (r.payDays) {
-                  PayDays.d26 => l10n.attPayExample('15,000', '26', '577'),
-                  PayDays.d30 => l10n.attPayExample('15,000', '30', '500'),
-                  PayDays.month => l10n.attPayExampleMonth,
-                },
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              HelpTitle(
-                text: l10n.attOvertimeTitle,
-                style: theme.textTheme.titleSmall,
-                help: l10n.attOvertimeHint,
-                size: 18,
-                beside: true,
-              ),
-              _MoneyBox(
-                label: l10n.attOvertimeBox,
-                value: r.overtimePerHour,
-                onSaved: (v) => save(repo.rules.copyWith(overtimePerHour: v)),
-              ),
-            ],
+          _HowItWorks(
+            title: l10n.attHowTitle,
+            steps: [l10n.attHow1, l10n.attHow2, l10n.attHow3],
           ),
         ],
       ],
     );
   }
+}
+
+/// "9:30 am", or "Not set".
+String _shown(AppLocalizations l10n, String hhmm) {
+  final m = AttendanceRules.minutesOf(hhmm);
+  if (m == null) return l10n.attNotSet;
+  return formatTime12(DateTime(2026, 1, 1, m ~/ 60, m % 60));
+}
+
+List<String> _dayNames(AppLocalizations l10n) => [
+  l10n.attMon,
+  l10n.attTue,
+  l10n.attWed,
+  l10n.attThu,
+  l10n.attFri,
+  l10n.attSat,
+  l10n.attSun,
+];
+
+String lateRuleLabel(AppLocalizations l10n, LateRule v) => switch (v) {
+  LateRule.perMinute => l10n.attLatePerMinute,
+  LateRule.none => l10n.attLateNone,
+  LateRule.amount => l10n.attLateAmount,
+  LateRule.halfDayAfter => l10n.attLateHalfDay,
+};
+
+String payDaysLabel(AppLocalizations l10n, PayDays p) => switch (p) {
+  PayDays.d26 => l10n.attPayDays26,
+  PayDays.d30 => l10n.attPayDays30,
+  PayDays.month => l10n.attPayDaysMonth,
+};
+
+/// One setting's own small form. Each change saves at once, as before.
+Future<void> _open(
+  BuildContext context,
+  AttendanceRepository repo,
+  String title,
+  String help,
+  List<Widget> Function(BuildContext context, AttendanceRepository repo) boxes,
+) => showInputSheet<void>(
+  context: context,
+  builder: (sheet) => InputSheet(
+    title: Text(title),
+    help: help,
+    content: ListenableBuilder(
+      listenable: repo,
+      builder: (context, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: boxes(context, repo),
+      ),
+    ),
+    actions: [
+      FilledButton(
+        key: const Key('att-sheet-done'),
+        onPressed: () => Navigator.of(sheet).pop(),
+        child: Text(sheet.l10n.tourDone),
+      ),
+    ],
+  ),
+);
+
+/// Why the phone's place could not be read, said, with the way to fix it.
+void _sayProblem(BuildContext context, FixProblem problem, String other) {
+  final l10n = context.l10n;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(switch (problem) {
+        FixProblem.serviceOff => l10n.locOffTitle,
+        FixProblem.denied => l10n.locDeniedTitle,
+        FixProblem.notOnWifi => l10n.attWifiNotOn,
+        _ => other,
+      }),
+      action: switch (problem) {
+        FixProblem.serviceOff ||
+        FixProblem.denied ||
+        FixProblem.notOnWifi => SnackBarAction(
+          label: l10n.attOpenSettings,
+          onPressed: () => openPhoneSettingsFor(problem),
+        ),
+        _ => null,
+      },
+    ),
+  );
+}
+
+/// The Wi-Fi this phone is on becomes one of the shop's.
+Future<void> _useWifi(BuildContext context, AttendanceRepository repo) async {
+  WifiReader reader;
+  try {
+    reader = context.read<WifiReader>();
+  } on ProviderNotFoundException {
+    reader = const DeviceWifiReader();
+  }
+  final seen = await reader.readOnce();
+  if (!context.mounted) return;
+  final l10n = context.l10n;
+  final wifi = seen.wifi;
+  if (wifi == null) {
+    _sayProblem(context, seen.problem!, l10n.attWifiNotRead);
+    return;
+  }
+  final r = repo.rules;
+  final have = r.isShopWifi(wifi);
+  if (!have) repo.saveRules(r.copyWith(shopWifi: [...r.shopWifi, wifi]));
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        have ? l10n.attWifiHave(wifi.name) : l10n.attWifiSaved(wifi.name),
+      ),
+    ),
+  );
+}
+
+/// Where this phone is now becomes the shop's spot.
+Future<void> _useSpot(BuildContext context, AttendanceRepository repo) async {
+  LocationReader reader;
+  try {
+    reader = context.read<LocationReader>();
+  } on ProviderNotFoundException {
+    reader = const DeviceLocationReader();
+  }
+  final fix = await reader.readOnce();
+  if (!context.mounted) return;
+  final l10n = context.l10n;
+  if (!fix.ok) {
+    _sayProblem(context, fix.problem!, l10n.attNoFix);
+    return;
+  }
+  repo.saveRules(repo.rules.copyWith(shopLat: fix.lat, shopLng: fix.lng));
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(l10n.attSpotSaved)));
+}
+
+List<Widget> _hours(BuildContext context, AttendanceRepository repo) {
+  final r = repo.rules;
+  final l10n = context.l10n;
+  final theme = Theme.of(context);
+  void save(AttendanceRules next) => repo.saveRules(next);
+  // Said, and nothing saved (a closing before the opening counted every
+  // hour as overtime).
+  void refuse(String why) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(why)));
+  Future<String?> time(String current) async {
+    final m = AttendanceRules.minutesOf(current) ?? 10 * 60;
+    final t = await pickTimeSheet(
+      context,
+      initial: TimeOfDay(hour: m ~/ 60, minute: m % 60),
+    );
+    if (t == null) return null;
+    return '${t.hour.toString().padLeft(2, '0')}:'
+        '${t.minute.toString().padLeft(2, '0')}';
+  }
+
+  String shown(String hhmm) => _shown(l10n, hhmm);
+  return [
+    ActionTileRow(
+      tiles: [
+        ActionTile(
+          icon: SolarIconsOutline.login,
+          label: '${l10n.attOpens}: ${shown(r.opensAt)}',
+          onTap: () async {
+            final t = await time(r.opensAt);
+            if (t == null) return;
+            if (!hoursInOrder(t, r.closesAt)) {
+              refuse(l10n.attHoursOrder);
+              return;
+            }
+            save(r.copyWith(opensAt: t));
+          },
+        ),
+        ActionTile(
+          icon: SolarIconsOutline.logout,
+          label: '${l10n.attCloses}: ${shown(r.closesAt)}',
+          onTap: () async {
+            final t = await time(r.closesAt);
+            if (t == null) return;
+            if (!hoursInOrder(r.opensAt, t)) {
+              refuse(l10n.attHoursOrder);
+              return;
+            }
+            save(r.copyWith(closesAt: t));
+          },
+        ),
+      ],
+    ),
+    if (r.opensAt.isNotEmpty || r.closesAt.isNotEmpty)
+      Padding(
+        padding: const EdgeInsets.only(top: ButtonGap.underBox),
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: BoxAction(
+            icon: SolarIconsOutline.restart,
+            onPressed: () => save(
+              AttendanceRules.fromMap({
+                ...r.toMap(),
+                'opensAt': '',
+                'closesAt': '',
+              }),
+            ),
+            label: l10n.attClearHours,
+          ),
+        ),
+      ),
+    const SizedBox(height: 12),
+    Text(l10n.attGrace, style: theme.textTheme.titleSmall),
+    const SizedBox(height: 6),
+    ChoiceRow<int>(
+      values: const [0, 5, 10, 15, 30],
+      selected: r.graceMin,
+      labelOf: (m) => l10n.attMinutes(m),
+      onPicked: (m) => save(r.copyWith(graceMin: m)),
+    ),
+  ];
+}
+
+List<Widget> _late(BuildContext context, AttendanceRepository repo) {
+  final r = repo.rules;
+  final l10n = context.l10n;
+  final theme = Theme.of(context);
+  void save(AttendanceRules next) => repo.saveRules(next);
+  return [
+    ChoiceRow<LateRule>(
+      key: const Key('att-late-rule'),
+      values: LateRule.values,
+      selected: r.lateRule,
+      labelOf: (v) => lateRuleLabel(l10n, v),
+      onPicked: (v) => save(r.copyWith(lateRule: v, lateRulePicked: true)),
+    ),
+    if (r.lateRule == LateRule.perMinute) ...[
+      const SizedBox(height: 6),
+      HelpTitle(
+        key: const Key('att-late-minute-help'),
+        text: l10n.attLatePerMinute,
+        help: l10n.attLateMinuteHelp,
+        style: theme.textTheme.titleSmall,
+        size: 20,
+        beside: true,
+      ),
+      _MoneyBox(
+        key: const Key('att-minute-amount'),
+        label: l10n.attMinuteAmountBox,
+        value: r.minuteAmount,
+        onSaved: (v) => save(repo.rules.copyWith(minuteAmount: v)),
+      ),
+    ],
+    if (r.lateRule == LateRule.amount)
+      _MoneyBox(
+        label: l10n.attLateAmountBox,
+        value: r.lateAmount,
+        onSaved: (v) => save(repo.rules.copyWith(lateAmount: v)),
+      ),
+    if (r.lateRule == LateRule.halfDayAfter) ...[
+      const SizedBox(height: 8),
+      ChoiceRow<int>(
+        values: const [2, 3, 4, 5],
+        selected: r.lateCount,
+        labelOf: (n) => l10n.attEveryNLate(n),
+        onPicked: (n) => save(r.copyWith(lateCount: n)),
+      ),
+    ],
+    const SizedBox(height: 16),
+    HelpTitle(
+      text: l10n.attHalfDayTitle,
+      help: l10n.attHalfDayHelp,
+      style: theme.textTheme.titleSmall,
+      size: 20,
+      beside: true,
+    ),
+    const SizedBox(height: 6),
+    ChoiceRow<num>(
+      values: const [0, 3, 4, 5, 6],
+      selected: r.halfDayHours,
+      labelOf: (h) => h == 0 ? l10n.attOff2 : l10n.attUnderHours(h),
+      onPicked: (h) => save(r.copyWith(halfDayHours: h)),
+    ),
+  ];
+}
+
+List<Widget> _daysOff(BuildContext context, AttendanceRepository repo) {
+  final r = repo.rules;
+  final l10n = context.l10n;
+  void save(AttendanceRules next) => repo.saveRules(next);
+  const days = [1, 2, 3, 4, 5, 6, 7];
+  final dayNames = _dayNames(l10n);
+  return [
+    ToggleRow(
+      wrap: true,
+      keyPrefix: 'att-off',
+      values: [for (final d in days) dayNames[d - 1]],
+      picked: {for (final d in r.weeklyOff) dayNames[d - 1]},
+      onToggle: (name, on) {
+        final d = dayNames.indexOf(name) + 1;
+        final next = {...r.weeklyOff};
+        on ? next.add(d) : next.remove(d);
+        save(r.copyWith(weeklyOff: next.toList()..sort()));
+      },
+    ),
+  ];
+}
+
+List<Widget> _pay(BuildContext context, AttendanceRepository repo) {
+  final r = repo.rules;
+  final l10n = context.l10n;
+  final theme = Theme.of(context);
+  void save(AttendanceRules next) => repo.saveRules(next);
+  return [
+    HelpTitle(
+      text: l10n.attPayDaysTitle,
+      help: l10n.attPayDaysHint,
+      style: theme.textTheme.titleSmall,
+      size: 20,
+      beside: true,
+    ),
+    const SizedBox(height: 6),
+    ChoiceRow<PayDays>(
+      values: PayDays.values,
+      selected: r.payDays,
+      labelOf: (p) => payDaysLabel(l10n, p),
+      onPicked: (p) => save(r.copyWith(payDays: p)),
+    ),
+    const SizedBox(height: 4),
+    Text(
+      switch (r.payDays) {
+        PayDays.d26 => l10n.attPayExample('15,000', '26', '577'),
+        PayDays.d30 => l10n.attPayExample('15,000', '30', '500'),
+        PayDays.month => l10n.attPayExampleMonth,
+      },
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.primary,
+      ),
+    ),
+    const SizedBox(height: 16),
+    HelpTitle(
+      text: l10n.attOvertimeTitle,
+      style: theme.textTheme.titleSmall,
+      help: l10n.attOvertimeHint,
+      size: 18,
+      beside: true,
+    ),
+    _MoneyBox(
+      label: l10n.attOvertimeBox,
+      value: r.overtimePerHour,
+      onSaved: (v) => save(repo.rules.copyWith(overtimePerHour: v)),
+    ),
+  ];
+}
+
+/// What is saved, or that nothing is yet.
+class _Saved extends StatelessWidget {
+  const _Saved({
+    super.key,
+    required this.text,
+    required this.ok,
+    this.onRemove,
+    this.removeTip,
+  });
+
+  final String text;
+  final bool ok;
+  final VoidCallback? onRemove;
+  final String? removeTip;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 6),
+    padding: EdgeInsetsDirectional.only(
+      start: 12,
+      end: onRemove == null ? 12 : 0,
+    ),
+    constraints: const BoxConstraints(minHeight: 44),
+    decoration: BoxDecoration(
+      color: ok ? GreenWhite.soft : GreenWhite.surfaceMuted,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Row(
+      children: [
+        Icon(
+          ok ? SolarIconsBold.checkCircle : SolarIconsOutline.infoCircle,
+          size: 18,
+          color: ok ? GreenWhite.greenInk : GreenWhite.lossInk,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: ok ? GreenWhite.greenInk : GreenWhite.lossInk,
+            ),
+          ),
+        ),
+        if (onRemove != null)
+          IconButton(
+            tooltip: removeTip,
+            onPressed: onRemove,
+            icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 20),
+          ),
+      ],
+    ),
+  );
+}
+
+/// Reads something off the phone: a moment's wait shows on the button, and a
+/// second tap does nothing meanwhile.
+class _ReadButton extends StatefulWidget {
+  const _ReadButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.read,
+  });
+
+  final IconData icon;
+  final String label;
+  final Future<void> Function() read;
+
+  @override
+  State<_ReadButton> createState() => _ReadButtonState();
+}
+
+class _ReadButtonState extends State<_ReadButton> {
+  bool _busy = false;
+
+  Future<void> _go() async {
+    setState(() => _busy = true);
+    try {
+      await widget.read();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+    onPressed: _busy ? null : _go,
+    icon: _busy
+        ? const SizedBox.square(
+            dimension: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : Icon(widget.icon),
+    label: Text(widget.label, textAlign: TextAlign.center),
+  );
+}
+
+/// One of the other settings: its name, what it is now, an arrow.
+class _OpenRow extends StatelessWidget {
+  const _OpenRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+    this.missing = false,
+    this.last = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+
+  /// Nobody can punch until it is set.
+  final bool missing;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      decoration: last
+          ? null
+          : const BoxDecoration(
+              border: Border(bottom: BorderSide(color: GreenWhite.line)),
+            ),
+      child: Row(
+        children: [
+          FactIcon(icon, meaning: title, size: 36),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: missing ? FontWeight.w600 : null,
+                    color: missing ? GreenWhite.lossInk : GreenWhite.inkMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Icon(
+            SolarIconsOutline.altArrowRight,
+            size: 18,
+            color: GreenWhite.inkMuted,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The three lines that say how the whole thing works, before any setting.
@@ -458,72 +811,20 @@ class _HowItWorks extends StatelessWidget {
   }
 }
 
-/// What is done and what is still to do, so the page never has to be
-/// understood all at once.
-class _Checklist extends StatelessWidget {
-  const _Checklist({
-    required this.title,
-    required this.items,
-    required this.note,
-  });
-
-  final String title;
-  final List<(String, bool)> items;
-  final String note;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final done = items.where((i) => i.$2).length;
-    return _Card(
-      icon: SolarIconsOutline.checklist,
-      title: title,
-      help: note,
-      status: '$done / ${items.length}',
-      statusOk: done == items.length,
-      children: [
-        for (final (label, ok) in items)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              children: [
-                Icon(
-                  ok ? SolarIconsBold.checkCircle : SolarIconsOutline.record,
-                  size: 20,
-                  color: ok
-                      ? const Color(0xFF1B7F4B)
-                      : theme.colorScheme.outline,
-                ),
-                const SizedBox(width: 10),
-                Expanded(child: Text(label)),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// One decision on its own card: a number, a plain title, one sentence saying
-/// what it is for, whether it is done, and then the choices.
+/// One decision on its own card: a plain title, its (i), a switch, and the
+/// choices.
 class _Card extends StatelessWidget {
   const _Card({
     required this.icon,
     required this.title,
     required this.children,
-    this.number,
     this.help,
-    this.status,
-    this.statusOk = false,
     this.trailing,
   });
 
   final IconData icon;
-  final int? number;
   final String title;
   final String? help;
-  final String? status;
-  final bool statusOk;
   final Widget? trailing;
   final List<Widget> children;
 
@@ -546,7 +847,6 @@ class _Card extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     width: 40,
@@ -563,45 +863,13 @@ class _Card extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (help == null)
-                          Text(
-                            number == null ? title : '$number. $title',
-                            style: theme.textTheme.titleMedium,
-                          )
+                          Text(title, style: theme.textTheme.titleMedium)
                         else
                           HelpTitle(
-                            text: number == null ? title : '$number. $title',
+                            text: title,
                             help: help!,
                             beside: true,
                             size: 20,
-                          ),
-                        if (status != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 3),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  statusOk
-                                      ? SolarIconsBold.checkCircle
-                                      : SolarIconsOutline.infoCircle,
-                                  size: 16,
-                                  color: statusOk
-                                      ? const Color(0xFF1B7F4B)
-                                      : theme.colorScheme.error,
-                                ),
-                                const SizedBox(width: 5),
-                                Flexible(
-                                  child: Text(
-                                    status!,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: statusOk
-                                          ? const Color(0xFF1B7F4B)
-                                          : theme.colorScheme.error,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ),
                       ],
                     ),

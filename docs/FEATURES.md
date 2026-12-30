@@ -364,7 +364,9 @@ and dates.
 ### Staff
 
 - **Staff page:** invite people, set their role, pay and work hours.
-- **Attendance:** punch in and out at the shop, checked by location. Staff can
+- **Attendance:** punch in and out at the shop, on the shop's Wi-Fi or within
+  the distance set (either one is enough). One settings page: Wi-Fi, location,
+  then opening hours, late, days off and pay as small forms. Staff can
   ask to fix a missed punch, and the owner says yes or no.
 - **Month calendar:** a tick for present, a cross for absent, and an empty day
   for leave.

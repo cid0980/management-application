@@ -1,8 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
+import 'wifi_reader.dart';
+
 /// What one location reading gave.
-enum FixProblem { denied, serviceOff, mocked, failed }
+enum FixProblem {
+  denied,
+  serviceOff,
+  mocked,
+  failed,
+
+  /// The phone is on no Wi-Fi, or not the shop's (wifi_reader.dart).
+  notOnWifi,
+}
 
 class LocationFix {
   const LocationFix.ok(this.lat, this.lng, this.accuracyM) : problem = null;
@@ -29,7 +39,9 @@ Future<void> openPhoneSettingsFor(FixProblem problem) async {
   final fake = debugSettingsOpener;
   if (fake != null) return fake(problem);
   try {
-    if (problem == FixProblem.serviceOff) {
+    if (problem == FixProblem.notOnWifi) {
+      await DeviceWifiReader.openSettings();
+    } else if (problem == FixProblem.serviceOff) {
       await Geolocator.openLocationSettings();
     } else {
       await Geolocator.openAppSettings();

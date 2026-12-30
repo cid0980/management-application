@@ -59,6 +59,8 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         // In-app update: fingerprint, free space, the install screen.
         AppUpdateLink(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Attendance: the Wi-Fi this phone is on.
+        ShopWifiLink(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fm_shop/label_link")
             .setMethodCallHandler { call, result ->
                 fun answer(value: Any?) = main.post { result.success(value) }

@@ -26,6 +26,8 @@ plain punch in / punch out with no setup.
 | field | type | default | meaning |
 |---|---|---|---|
 | `locationCheck` | bool | false | refuse a punch outside the shop |
+| `wifiCheck` | bool | false | a punch on the shop's Wi-Fi counts as made at the shop; with `locationCheck` on too, **either one is enough** (owner, 30 Dec 2026) |
+| `shopWifi` | list of `{name, id}` | [] | the shop's routers: the name and the router's own number (BSSID), so a hotspot with the same name does not pass |
 | `shopLat`, `shopLng` | number | — | set by the owner standing in the shop |
 | `radiusM` | int | 100 | allowed distance in metres |
 | `opensAt` | "HH:mm" | "" (off) | for late marks |
@@ -51,7 +53,7 @@ out, with the reason) and adds the right one.
 
 ### `punchRequests/{id}` — what the owner approves
 `uid`, `kind`, `claimedAt` (the phone's time, only a claim), `reason`
-("offline" / "forgot" / "noLocation" / "outsideShop"), `note`, `createdAt`
+("offline" / "forgot" / "noLocation" / "outsideShop" / "notOnWifi"), `note`, `createdAt`
 (server time), `status` ("pending" / "approved" / "refused"), `decidedBy`,
 `decidedAt`. Approving writes a punch with `source: "request"` at the time the
 owner confirms (they can adjust it).
@@ -72,7 +74,11 @@ owner confirms (they can adjust it).
 ## How a punch is made (Phase 1)
 
 1. Staff taps **Punch in** on Home (their own phone, signed in as themselves).
-2. If `locationCheck` is on: ask for location **while in use only** (no
+2. If `wifiCheck` is on, the Wi-Fi the phone is on is read once
+   (`wifi_reader.dart`, `ShopWifiLink.kt`; Android gives the name only with
+   location allowed and Location on). The shop's own: the punch passes, with
+   "Wi-Fi: name" as its `note`, and the location is not read. Otherwise, if
+   `locationCheck` is on: ask for location **while in use only** (no
    background location), read one fix now, refuse a mock location
    (`isMocked`), work out the distance to the shop.
 3. The punch is written in a **transaction** with `at: serverTimestamp()`.
