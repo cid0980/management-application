@@ -209,6 +209,8 @@ const _public = [
   '/setup',
   '/scan',
   '/rate',
+  // The ringing repair alarm: a tour cannot start over a lock screen.
+  '/alarm',
 ];
 
 /// Every path the router knows, parents joined to children.
