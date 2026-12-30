@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/busy_button.dart';
 import '../../widgets/fact_icons.dart';
 import '../../widgets/field_help.dart';
 
@@ -317,6 +318,8 @@ void _sayProblem(BuildContext context, FixProblem problem, String other) {
   final l10n = context.l10n;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
+      // With a button it would stay until tapped.
+      persist: false,
       content: Text(switch (problem) {
         FixProblem.serviceOff => l10n.locOffTitle,
         FixProblem.denied => l10n.locDeniedTitle,
@@ -684,16 +687,13 @@ class _ReadButtonState extends State<_ReadButton> {
   }
 
   @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
+  Widget build(BuildContext context) => BusyButton(
+    outlined: true,
+    busy: _busy,
     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-    onPressed: _busy ? null : _go,
-    icon: _busy
-        ? const SizedBox.square(
-            dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
-        : Icon(widget.icon),
-    label: Text(widget.label, textAlign: TextAlign.center),
+    onPressed: _go,
+    icon: widget.icon,
+    label: widget.label,
   );
 }
 
