@@ -585,6 +585,9 @@ and dates.
   price with the profit beside it. The days in stock (amber when long), or a
   red Sold, stand in the top corner. Low battery, being repaired and no ID
   stand over the foot of the photo. Swipe still calls or writes.
+- **Settings pages** (30 Dec): the rows inside Money, Lists, Repairs,
+  Printing, Reminders, Customers and App stand in small cards with room
+  between them, as on the phone's own settings.
 - **What opens on a details page** (lock, technician, condition, dates) opens
   inside the same card, on the same edges as the lines above it.
 - **Every button with words has an icon**, the same one for the same word.

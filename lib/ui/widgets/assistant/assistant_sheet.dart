@@ -672,7 +672,8 @@ class _MessageCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         alignment: AlignmentDirectional.centerEnd,
         decoration: BoxDecoration(
-          color: GreenWhite.line,
+          color: GreenWhite.surface,
+          border: Border.all(color: GreenWhite.edge),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Row(

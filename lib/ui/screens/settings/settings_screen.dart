@@ -210,6 +210,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final groups = <_Group>[
       _Group(
         SettingsGroup.money,
+        cards: const [1, 3, 1],
         title: l10n.setGroupMoney,
         icon: SolarIconsBold.walletMoney,
         now: usualPayName(context, settings.usualPay),
@@ -269,6 +270,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _Group(
         SettingsGroup.lists,
+        cards: const [3, 3, 2],
         title: l10n.setTileLists,
         icon: SolarIconsBold.layersMinimalistic,
         now: l10n.setTileListsN(
@@ -308,6 +310,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _Group(
         SettingsGroup.repairs,
+        cards: const [2, 1],
         title: l10n.setGroupRepairs,
         icon: SolarIconsBold.sledgehammer,
         now: l10n.setTileWarranty(
@@ -340,6 +343,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _Group(
         SettingsGroup.printing,
+        cards: const [3, 1],
         title: l10n.setGroupPrinting,
         icon: SolarIconsBold.printer,
         now: printer != null && printer.usesBluetooth
@@ -397,6 +401,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       _Group(
         SettingsGroup.reminders,
+        cards: const [1, 1],
         title: l10n.setGroupReminders,
         icon: SolarIconsBold.bellBing,
         now: reminders == null
@@ -434,6 +439,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _Group(
         SettingsGroup.customers,
+        cards: const [2, 1],
         title: l10n.setTileCustomers,
         icon: SolarIconsBold.chatRoundCall,
         now: l10n.setTileCustomersSub,
@@ -462,6 +468,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _Group(
         SettingsGroup.app,
+        cards: const [2, 2, 1],
         title: l10n.setTileApp,
         icon: SolarIconsBold.settings,
         now: appBuildShort(l10n),
@@ -540,7 +547,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           context,
           const EdgeInsets.fromLTRB(16, 8, 16, 32),
         ),
-        children: [if (here != null) _RowsCard(children: here.children)],
+        children: [
+          if (here != null)
+            for (final part in here.parts) _RowsCard(children: part),
+        ],
       );
     }
 
@@ -795,6 +805,7 @@ class _Group {
     required this.icon,
     required this.children,
     this.now,
+    this.cards = const [],
   });
 
   final SettingsGroup group;
@@ -804,6 +815,22 @@ class _Group {
   /// What is set now, under the name.
   final String? now;
   final List<Widget> children;
+
+  /// How many rows each card of the page holds, from the top, like the
+  /// phone's own settings: what belongs together in one card, room between
+  /// the cards (owner, 2026-12-30). Rows not counted here share a last card.
+  final List<int> cards;
+
+  List<List<Widget>> get parts {
+    final parts = <List<Widget>>[];
+    var from = 0;
+    for (final n in [...cards, children.length]) {
+      final to = (from + n).clamp(0, children.length);
+      if (to > from) parts.add(children.sublist(from, to));
+      from = to;
+    }
+    return parts;
+  }
 
   /// The group's page; a group of one opens that one setting at once.
   String get address {

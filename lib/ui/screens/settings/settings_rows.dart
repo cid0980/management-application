@@ -31,7 +31,7 @@ class SettingsRow extends StatelessWidget {
   /// A short value at the right.
   final String? value;
 
-  /// The value says the setting is off: on a grey tag.
+  /// The value says the setting is off: in a small box with a green line.
   final bool off;
   final IconData end;
 
@@ -79,7 +79,8 @@ class SettingsRow extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: GreenWhite.line,
+                            color: GreenWhite.surface,
+                            border: Border.all(color: GreenWhite.edge),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(value!, style: quiet),

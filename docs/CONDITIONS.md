@@ -477,3 +477,6 @@ condition changes an old one, change the old one too.
 - **What opens on a details page lines up** (owner, 2026-12-30): it opens as
   a stretch of the same card (`OpenedPart`), never as a box in a box, and a
   fact with a button is an `OpenedFact`.
+- **Settings pages are grouped like the phone's own settings** (owner,
+  2026-12-30): rows that belong together in one card, 20 px of room, then the
+  next card. Never one long joined card (`cards:` in `settings_screen.dart`).
