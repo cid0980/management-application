@@ -2536,7 +2536,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpStockTabs =>
-      'Green = in the shop. Orange label on a phone = it is being repaired. Grey = already sold. Tap a box to see only those phones.';
+      'Green = in the shop. Orange label on a phone = it is being repaired. Kept long = in the shop 30 days or more. Tap a box to see only those phones.';
 
   @override
   String get chkFrontCamera => 'Front Camera (Clear dust)';
@@ -14306,4 +14306,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dtlCopyImei => 'Copy the IMEI';
+
+  @override
+  String get stockKeptLong => 'Kept long';
 }

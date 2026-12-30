@@ -56,6 +56,7 @@ String phoneStateLabel(BuildContext context, SecondHandDevice device) =>
 String stockTabLabel(BuildContext context, StockTab tab) => switch (tab) {
   StockTab.available => context.l10n.stateInStock,
   StockTab.sold => context.l10n.stateSold,
+  StockTab.keptLong => context.l10n.stockKeptLong,
   StockTab.all => context.l10n.all,
 };
 

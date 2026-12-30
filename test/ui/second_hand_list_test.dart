@@ -187,9 +187,10 @@ void main() {
     expect(tab('Sold 1'), findsOneWidget);
     expect(tab('All 4'), findsOneWidget);
 
-    // The shelf and the bench together are what the shop's money is in, which
-    // is a different number from the "In stock" tab and says so.
-    expect(find.textContaining('3 on hand'), findsOneWidget);
+    // No total of all asking prices on top: it says nothing about money the
+    // shop has (owner, 2026-12-30).
+    expect(find.byKey(const Key('mobiles-summary')), findsNothing);
+    expect(find.textContaining('Selling for'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'xiaomi');
     await tester.pumpAndSettle();
@@ -218,7 +219,56 @@ void main() {
 
     // Under In stock, with its badge saying it is being repaired.
     expect(find.text(kStockLabels[kRepairing]!), findsOneWidget);
-    expect(find.text('Xiaomi Redmi Note 12 · 6/128'), findsOneWidget);
+    expect(find.text('Xiaomi Redmi Note 12'), findsOneWidget);
+  });
+
+  // Owner's look Q1, 2026-12-30.
+  testWidgets('RAM and storage stand in boxes, low battery and long waits say '
+      'so, and Kept long lists only the long ones', (tester) async {
+    final now = DateTime.now();
+    final repo = InMemorySecondHandStore(
+      seed: [
+        SecondHandDevice(
+          id: 'new',
+          brand: 'Vivo',
+          model: 'Y21',
+          ram: '4GB',
+          rom: '64GB',
+          colour: 'Blue',
+          imei: '354879104523681',
+          batteryHealth: 91,
+          askingPrice: 9500,
+          sellerPhone: '9876543210',
+          purchasedAt: now,
+        ),
+        SecondHandDevice(
+          id: 'old',
+          brand: 'Oppo',
+          model: 'A78',
+          batteryHealth: 55,
+          askingPrice: 13200,
+          purchasedAt: now.subtract(const Duration(days: 46)),
+        ),
+      ],
+    );
+    addTearDown(repo.dispose);
+    await pumpList(tester, repo);
+
+    expect(find.text('RAM'), findsOneWidget);
+    expect(find.text('4GB'), findsOneWidget);
+    expect(find.text('Storage'), findsOneWidget);
+    expect(find.text('64GB'), findsOneWidget);
+    expect(find.text('Blue · Today · Battery 91%'), findsOneWidget);
+    expect(find.textContaining('354879104523681'), findsNothing);
+    expect(find.text('55%'), findsOneWidget);
+    expect(find.text('46 days'), findsOneWidget);
+    // The slide to call or write is still there.
+    expect(find.byKey(const ValueKey('swipe-new')), findsOneWidget);
+    expect(find.byType(SwipeGrip), findsOneWidget);
+
+    await tapTab(tester, 'Kept long 1');
+    expect(find.text('Oppo A78'), findsOneWidget);
+    expect(find.text('Vivo Y21'), findsNothing);
   });
 
   // Owner's pick C, 2026-12-21: phones with no selling price wait; a strip

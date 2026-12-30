@@ -3094,7 +3094,7 @@
   "helpSigned": "Turn on after the seller has signed the paper saying the phone is theirs to sell. Needed to print the declaration.",
   "helpNotes": "Anything else to remember about this phone. Example: small scratch near the camera, comes with charger.",
   "helpSearchStock": "Type anything you know about the phone: brand, model, IMEI number, label number or the seller's name. The list shows only phones that match.",
-  "helpStockTabs": "Green = in the shop. Orange label on a phone = it is being repaired. Grey = already sold. Tap a box to see only those phones.",
+  "helpStockTabs": "Green = in the shop. Orange label on a phone = it is being repaired. Kept long = in the shop 30 days or more. Tap a box to see only those phones.",
   "chkFrontCamera": "Front Camera (Clear dust)",
   "chkRearCamera": "Rear Camera (Clear dust)",
   "chkFingerprint": "Fingerprint Sensor",
@@ -15172,5 +15172,6 @@
   "dtlPhotoCount": "{n} photos",
   "@dtlPhotoCount": {"placeholders": {"n": {"type": "String"}}},
   "dtlImeiCopied": "IMEI copied",
-  "dtlCopyImei": "Copy the IMEI"
+  "dtlCopyImei": "Copy the IMEI",
+  "stockKeptLong": "Kept long"
 }

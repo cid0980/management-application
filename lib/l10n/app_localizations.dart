@@ -4327,7 +4327,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpStockTabs.
   ///
   /// In en, this message translates to:
-  /// **'Green = in the shop. Orange label on a phone = it is being repaired. Grey = already sold. Tap a box to see only those phones.'**
+  /// **'Green = in the shop. Orange label on a phone = it is being repaired. Kept long = in the shop 30 days or more. Tap a box to see only those phones.'**
   String get helpStockTabs;
 
   /// No description provided for @chkFrontCamera.
@@ -23909,6 +23909,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy the IMEI'**
   String get dtlCopyImei;
+
+  /// No description provided for @stockKeptLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept long'**
+  String get stockKeptLong;
 }
 
 class _AppLocalizationsDelegate

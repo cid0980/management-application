@@ -14,20 +14,25 @@ import 'stock_state.dart';
 
 /// No "Repairing" tab: a phone sent to the Repairs page is still the shop's
 /// stock, so it stays under In stock (its badge says it is being repaired).
-enum StockTab { available, sold, all }
+///
+/// [StockTab.keptLong] is the part of In stock that has sat [kStaleStockDays]
+/// or more (owner's look Q1, 2026-12-30).
+enum StockTab { available, sold, keptLong, all }
 
 const Map<StockTab, String> kStockTabLabels = {
   StockTab.available: 'In stock',
   StockTab.sold: 'Sold',
+  StockTab.keptLong: 'Kept long',
   StockTab.all: 'All',
 };
 
-bool inTab(SecondHandDevice d, StockTab tab) => switch (tab) {
+bool inTab(SecondHandDevice d, StockTab tab, {DateTime? now}) => switch (tab) {
   // A phone waiting for its selling price is not in stock yet: it moves
   // here once an admin sets one (owner, 2026-12-21). All still shows it.
   StockTab.available =>
     (d.stockState == kAvailable || d.stockState == kRepairing) && !d.needsPrice,
   StockTab.sold => d.stockState == kSold,
+  StockTab.keptLong => !d.needsPrice && isStale(d, now ?? DateTime.now()),
   StockTab.all => true,
 };
 
@@ -40,8 +45,11 @@ List<SecondHandDevice> stockRows(
   Iterable<SecondHandDevice> all, {
   StockTab tab = StockTab.available,
   String? query,
+  DateTime? now,
 }) {
-  return phonesNewestFirst(all.where((d) => inTab(d, tab) && d.matches(query)));
+  return phonesNewestFirst(
+    all.where((d) => inTab(d, tab, now: now) && d.matches(query)),
+  );
 }
 
 /// The newest phone on top, the same everywhere phones are listed (owner,
@@ -68,12 +76,13 @@ List<SecondHandDevice> phonesNewestFirst(Iterable<SecondHandDevice> all) =>
 Map<StockTab, int> stockTabCounts(
   Iterable<SecondHandDevice> all, {
   String? query,
+  DateTime? now,
 }) {
   final counts = {for (final t in StockTab.values) t: 0};
   for (final d in all) {
     if (!d.matches(query)) continue;
     for (final t in StockTab.values) {
-      if (inTab(d, t)) counts[t] = counts[t]! + 1;
+      if (inTab(d, t, now: now)) counts[t] = counts[t]! + 1;
     }
   }
   return counts;

@@ -571,6 +571,12 @@ and dates.
   promised time), one black card with the money (a tap opens all of it), who
   to ring with Call and WhatsApp beside the number, the IMEI with a copy
   button, and the rest folded to lines. Parts: `detail_layout.dart`.
+- **Mobiles page, look Q1** (30 Dec): each phone has a big photo with the
+  grade on it, RAM and storage in boxes, the price with its profit beside it,
+  then colour and days. Only a problem has a colour: low battery, 30 days or
+  more, being repaired, no price, no ID. Tabs: All, In stock, Sold, Kept long.
+  The IMEI is found by search and on the phone's page. Slide right to call,
+  left for WhatsApp, as before.
 - **WhatsApp logo** (30 Dec) on every button that opens WhatsApp
   (`ShopIcons.whatsapp`); the message icon means an enquiry or a chat.
 - **Full-screen repair alarm** (30 Dec): an hour before a repair is promised,

@@ -77,7 +77,7 @@ class TabHeader extends StatefulWidget {
     required this.location,
     required this.hint,
     required this.onChanged,
-    required this.summary,
+    this.summary,
     this.actionLabel,
     this.onAction,
     this.actionKey,
@@ -101,8 +101,8 @@ class TabHeader extends StatefulWidget {
   /// Where to scan from; the scanner page when not given.
   final VoidCallback? onScan;
 
-  /// The figures line, light on forest.
-  final Widget summary;
+  /// The figures line; Mobiles has none (owner, 2026-12-30).
+  final Widget? summary;
   final Key? summaryKey;
 
   /// The page's main action; left out on Mobiles, Repairs and Sales, where
@@ -204,58 +204,60 @@ class _TabHeaderState extends State<TabHeader> {
               scanKey: const Key('tab-scan'),
               onScan: widget.onScan ?? () => scanAndLookUp(context),
             ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: KeyedSubtree(
-                    key: widget.summaryKey,
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.35,
-                        color: look.summary,
+            if (widget.summary != null || widget.actionLabel != null) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: widget.summaryKey,
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.35,
+                          color: look.summary,
+                        ),
+                        child: widget.summary ?? const SizedBox.shrink(),
                       ),
-                      child: widget.summary,
                     ),
                   ),
-                ),
-                if (widget.actionLabel case final label?) ...[
-                  const SizedBox(width: 10),
-                  Material(
-                    color: look.action,
-                    shape: const StadiumBorder(),
-                    child: InkWell(
-                      key: widget.actionKey,
-                      customBorder: const StadiumBorder(),
-                      onTap: widget.onAction,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              SolarIconsOutline.addCircle,
-                              size: 20,
-                              color: look.actionInk,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              label,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                  if (widget.actionLabel case final label?) ...[
+                    const SizedBox(width: 10),
+                    Material(
+                      color: look.action,
+                      shape: const StadiumBorder(),
+                      child: InkWell(
+                        key: widget.actionKey,
+                        customBorder: const StadiumBorder(),
+                        onTap: widget.onAction,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                SolarIconsOutline.addCircle,
+                                size: 20,
                                 color: look.actionInk,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: look.actionInk,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
+              ),
+            ],
           ],
         ),
       ),

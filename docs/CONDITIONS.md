@@ -411,6 +411,9 @@ condition changes an old one, change the old one too.
 - **No grey anywhere in the app:** black, or a suitable green. Only the dot of a
   silver or grey phone's own colour stays. Printed paper is not changed.
   `test/ui/no_grey_test.dart` holds this.
+- **No total of asking prices on the Mobiles page** (30 Dec 2026: "just
+  useless"). Each phone's own profit stays. The slide to call and to write on
+  WhatsApp stays on every card.
 - **No pale green behind anything** (30 Dec 2026: "that don't look good in
   white background"): boxes, pills, round buttons and icons are white with a
   green line (`GreenWhite.edge`). What is picked is full green or black. Pale

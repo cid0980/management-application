@@ -2437,7 +2437,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpStockTabs =>
-      'हरा = दुकान में। फ़ोन पर नारंगी लेबल = मरम्मत में है। स्लेटी = बिक चुका। सिर्फ़ वही फ़ोन देखने के लिए किसी बॉक्स को छुएँ।';
+      'हरा = दुकान में। फ़ोन पर नारंगी लेबल = मरम्मत में है। ज़्यादा दिन = 30 दिन या उससे ज़्यादा से दुकान में। सिर्फ़ वही फ़ोन देखने के लिए किसी बॉक्स को छुएँ।';
 
   @override
   String get chkFrontCamera => 'आगे का कैमरा (धूल नहीं)';
@@ -14046,4 +14046,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dtlCopyImei => 'IMEI कॉपी करें';
+
+  @override
+  String get stockKeptLong => 'ज़्यादा दिन';
 }

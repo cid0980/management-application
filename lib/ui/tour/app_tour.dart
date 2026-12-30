@@ -110,12 +110,11 @@ TourChapter gettingAround(AppLocalizations l) => TourChapter(
     TourStep('home-queue', l.tourQueueTitle, l.tourQueueBody),
     TourStep('nav-bar', l.tourNavTitle, l.tourNavBody),
     TourStep(
-      'mobiles-summary',
-      l.tourStockTitle,
-      l.tourStockBody,
+      'mobiles-tabs',
+      l.tourStockTabsTitle,
+      l.tourStockTabsBody,
       route: '/inventory/second-hand',
     ),
-    TourStep('mobiles-tabs', l.tourStockTabsTitle, l.tourStockTabsBody),
     TourStep('mobiles-buy', l.tourBuyTitle, l.tourBuyBody),
     TourStep(
       'repairs-tabs',

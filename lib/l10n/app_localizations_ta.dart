@@ -2493,7 +2493,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get helpStockTabs =>
-      'பச்சை = கடையில் உள்ளது. போனில் ஆரஞ்சு லேபிள் = பழுதுபார்ப்பில் உள்ளது. சாம்பல் = ஏற்கனவே விற்றது. அந்த போன்களை மட்டும் பார்க்க ஒரு பெட்டியைத் தொடுங்கள்.';
+      'பச்சை = கடையில் உள்ளது. போனில் ஆரஞ்சு லேபிள் = பழுதுபார்ப்பில் உள்ளது. நீண்ட நாள் = 30 நாள் அல்லது அதற்கு மேல் கடையில் உள்ளது. அந்த போன்களை மட்டும் பார்க்க ஒரு பெட்டியைத் தொடுங்கள்.';
 
   @override
   String get chkFrontCamera => 'முன் கேமரா (தூசி இல்லை)';
@@ -14275,4 +14275,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get dtlCopyImei => 'IMEI ஐ நகலெடு';
+
+  @override
+  String get stockKeptLong => 'நீண்ட நாள்';
 }
