@@ -14509,7 +14509,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String chatQAny(String what) {
-    return '$what?';
+    return '$what என்ன?';
   }
 
   @override
@@ -14744,4 +14744,11 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get newsChatS =>
       '\"Samsung A12 is coming in\" அல்லது \"find iPhone 13\" என்று தட்டச்சு செய்யுங்கள். வட்ட பச்சை பட்டனில் இருந்து திறக்கவும்.';
+
+  @override
+  String get tourChatT => 'உதவியாளருடன் பேசுங்கள்';
+
+  @override
+  String get tourChatB =>
+      'என்ன வந்தது என்று சொன்னால் படிவத்தை நிரப்பும்; தேடவும் கேட்கலாம்.';
 }

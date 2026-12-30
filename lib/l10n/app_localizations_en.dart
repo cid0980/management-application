@@ -14787,4 +14787,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get newsChatS =>
       'Type \"Samsung A12 is coming in\" or \"find iPhone 13\". Open it from the round green button.';
+
+  @override
+  String get tourChatT => 'Talk to the assistant';
+
+  @override
+  String get tourChatB =>
+      'Tell it what came in and it fills the form, or ask it to find something.';
 }

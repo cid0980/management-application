@@ -4030,7 +4030,7 @@
   "chatGotIt": "ठीक है.",
   "chatWas": "पहले {old}",
   "chatChange": "{what} बदलें",
-  "chatQAny": "{what}?",
+  "chatQAny": "{what} क्या है?",
   "chatQBrand": "कौन सा ब्रांड है?",
   "chatQModel": "कौन सा मॉडल?",
   "chatQRam": "RAM कितनी है?",
@@ -4094,5 +4094,7 @@
   "chatTitle": "सहायक",
   "chatWarranty": "वारंटी",
   "newsChatT": "सहायक से बात करें",
-  "newsChatS": "\"Samsung A12 is coming in\" या \"find iPhone 13\" लिखें। गोल हरे बटन से खोलें।"
+  "newsChatS": "\"Samsung A12 is coming in\" या \"find iPhone 13\" लिखें। गोल हरे बटन से खोलें।",
+  "tourChatT": "सहायक से बात करें",
+  "tourChatB": "क्या आया बताइए, यह फ़ॉर्म भर देगा; कुछ खोजने को भी कह सकते हैं।"
 }

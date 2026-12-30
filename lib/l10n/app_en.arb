@@ -15295,5 +15295,7 @@
   "chatTitle": "Assistant",
   "chatWarranty": "Warranty",
   "newsChatT": "Talk to the assistant",
-  "newsChatS": "Type \"Samsung A12 is coming in\" or \"find iPhone 13\". Open it from the round green button."
+  "newsChatS": "Type \"Samsung A12 is coming in\" or \"find iPhone 13\". Open it from the round green button.",
+  "tourChatT": "Talk to the assistant",
+  "tourChatB": "Tell it what came in and it fills the form, or ask it to find something."
 }

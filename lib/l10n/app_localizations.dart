@@ -24737,6 +24737,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type \"Samsung A12 is coming in\" or \"find iPhone 13\". Open it from the round green button.'**
   String get newsChatS;
+
+  /// No description provided for @tourChatT.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to the assistant'**
+  String get tourChatT;
+
+  /// No description provided for @tourChatB.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell it what came in and it fills the form, or ask it to find something.'**
+  String get tourChatB;
 }
 
 class _AppLocalizationsDelegate
