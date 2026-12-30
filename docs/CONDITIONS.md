@@ -503,3 +503,6 @@ condition changes an old one, change the old one too.
 - **A person is shown by their Google picture**, not their letters, wherever
   the shop's own people are listed (`PersonPhoto`). The letters stay for
   somebody with no picture, and without internet. (Owner, 2026-12-30.)
+- **Every way to pay has its picture** (Cash, UPI, Card, debit, credit, wallet),
+  and so does the note box under it, on every form and sheet: `PayTiles`, and
+  `ChoiceRow` draws it by itself (`choiceIconOf`). (Owner, 2026-12-30.)

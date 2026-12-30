@@ -640,6 +640,7 @@ class _OutcomeDialogState extends State<_OutcomeDialog> {
             key: const Key('outcome-ref'),
             controller: _controller,
             decoration: InputDecoration(
+              prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
               labelText: context.l10n.saleRepairOrNote,
               hintText: 'INV-20260304-007',
               errorText: _error,

@@ -1238,7 +1238,10 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                 textCapitalization: TextCapitalization.sentences,
                 maxLines: 2,
                 minLines: 1,
-                decoration: InputDecoration(labelText: l10n.notes),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
+                  labelText: l10n.notes,
+                ),
               ),
             ),
           ] else ...[

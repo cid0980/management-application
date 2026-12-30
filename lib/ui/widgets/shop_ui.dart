@@ -21,6 +21,7 @@ import 'fact_icons.dart';
 import '../theme/form_look.dart';
 import '../theme/label_above_border.dart' show boxIcon;
 import 'field_help.dart' show HelpAbove;
+import 'pay_tiles.dart';
 
 /// THE SHOP'S BUILDING BLOCKS
 ///
@@ -1806,7 +1807,12 @@ class ChoiceRow<T> extends StatefulWidget {
     this.similarWords = true,
     this.findBox,
     this.findKey,
+    this.iconOf,
   });
+
+  /// A choice's picture. Ways to pay have theirs without asking
+  /// ([choiceIconOf]).
+  final IconData? Function(T value)? iconOf;
 
   /// A find box over the row when it is long (more than [kFindOver]
   /// choices). Left null, only a row of the shop's own words has one (one
@@ -1958,6 +1964,16 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
                 padding: const EdgeInsets.only(right: 6),
                 child: ChoiceChip(
                   key: widget.keyOf?.call(v),
+                  avatar: switch (widget.iconOf?.call(v) ?? choiceIconOf(v)) {
+                    final icon? => Icon(
+                      icon,
+                      size: 18,
+                      color: v == widget.selected
+                          ? scheme.onPrimary
+                          : scheme.onSurface,
+                    ),
+                    _ => null,
+                  },
                   label: Text(widget.labelOf(v)),
                   showCheckmark: false,
                   visualDensity: VisualDensity.compact,

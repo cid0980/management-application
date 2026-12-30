@@ -939,6 +939,7 @@ class _MovementDialogState extends State<_MovementDialog> {
               key: const Key('move-reason'),
               controller: _reason,
               decoration: InputDecoration(
+                prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
                 label: FieldLabel(context.l10n.why, required: true),
                 // "Why is the count three" has no answer if the lines in the
                 // history do not say.

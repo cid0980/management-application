@@ -41,6 +41,7 @@ import '../../widgets/more_sheet.dart';
 import 'pay_terms_fields.dart';
 import '../../widgets/page_buttons.dart';
 import '../../widgets/save_guard.dart';
+import '../../widgets/pay_tiles.dart';
 
 /// THE MONTH'S PAY, under a person's month sheet.
 ///
@@ -646,10 +647,9 @@ class _SalaryCardState extends State<SalaryCard> {
                 ),
               ),
               const SizedBox(height: 12),
-              ChoiceRow<String>(
-                values: kExpenseMethods,
-                selected: method,
-                labelOf: (m) => shopValue(context, m),
+              PayTiles(
+                ways: kExpenseMethods,
+                picked: method,
                 keyOf: (m) => Key('advance-method-$m'),
                 onPicked: (m) => set(() {
                   method = m;
@@ -882,10 +882,9 @@ class _SalaryCardState extends State<SalaryCard> {
                 ],
                 if (!owes) ...[
                   const SizedBox(height: 10),
-                  ChoiceRow<String>(
-                    values: kExpenseMethods,
-                    selected: method,
-                    labelOf: (m) => shopValue(context, m),
+                  PayTiles(
+                    ways: kExpenseMethods,
+                    picked: method,
                     keyOf: (m) => Key('salary-method-$m'),
                     onPicked: (m) => set(() {
                       method = m;

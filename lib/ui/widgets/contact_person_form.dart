@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import 'big_box.dart';
 import 'typed_count.dart';
@@ -206,7 +207,10 @@ class _ContactSheetState extends State<_ContactSheet> {
                 minLines: 1,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(labelText: l10n.contactNote),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
+                  labelText: l10n.contactNote,
+                ),
               ),
             ),
           ],

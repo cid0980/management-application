@@ -26,6 +26,7 @@ import '../../widgets/pay_row.dart' show usualPayHere;
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/pay_tiles.dart';
 
 /// What a staff member earned, was paid and is still owed, said as a
 /// sentence: "Earned ₹120 from ratings. ₹50 paid, so ₹70 is still to give."
@@ -106,10 +107,9 @@ Future<void> showRewardPaySheet(
                   ),
                 ),
               ),
-              ChoiceRow<String>(
-                values: kExpenseMethods,
-                selected: method,
-                labelOf: (m) => shopValue(sheet, m),
+              PayTiles(
+                ways: kExpenseMethods,
+                picked: method,
                 keyOf: (m) => Key('reward-method-$m'),
                 onPicked: (m) => set(() {
                   method = m;

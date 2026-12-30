@@ -472,6 +472,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
               enabled: !locked,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
+                prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
                 labelText: l10n.expenseNote,
                 hintText: l10n.expenseNoteHint,
               ),

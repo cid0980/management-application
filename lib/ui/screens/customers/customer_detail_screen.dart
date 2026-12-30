@@ -669,6 +669,7 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
               key: const Key('wallet-reason'),
               controller: _reason,
               decoration: InputDecoration(
+                prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
                 label: FieldLabel(context.l10n.whatItIsFor, required: true),
                 // An unexplained line in a wallet history is how an argument at
                 // the counter becomes unwinnable.
@@ -738,6 +739,7 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
                 'Cash' => context.l10n.walletCashBack,
                 _ => context.l10n.walletUpiBack,
               },
+              iconOf: (m) => m == 'none' ? SolarIconsOutline.wallet : null,
               keyOf: (m) => Key('wallet-how-$m'),
               onPicked: (m) => setState(() {
                 _how = m;

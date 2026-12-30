@@ -3008,6 +3008,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.newline,
               decoration: InputDecoration(
+                prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
                 label: FieldLabel(context.l10n.notes),
               ),
             ),

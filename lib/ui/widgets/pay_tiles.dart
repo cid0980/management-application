@@ -13,9 +13,20 @@ const Map<String, IconData> kPayIcons = {
   'Split': SolarIconsOutline.pieChart2,
   'Finance': SolarIconsOutline.documentText,
   'Wallet': SolarIconsOutline.wallet,
+  // Wallet credit nobody paid for.
+  'free': SolarIconsOutline.gift,
   // An advance paid two ways, given back the same two ways.
   'Same way': SolarIconsOutline.restart,
 };
+
+/// The picture beside a word in a row of choices: a way to pay, a kind of
+/// card, or null for a word that has none.
+IconData? choiceIconOf(Object? value) =>
+    kPayIcons[value] ??
+    switch (value) {
+      'Debit' || 'Credit' => SolarIconsOutline.card,
+      _ => null,
+    };
 
 /// HOW IT WAS PAID: square tiles, a picture and a word each, all in sight
 /// (owner, 2026-12-29: no round buttons here, and the same in Buy phone,

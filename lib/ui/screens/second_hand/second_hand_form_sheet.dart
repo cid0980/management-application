@@ -1982,6 +1982,9 @@ class _PurchaseFormState extends State<PurchaseForm>
                   labelOf: (c) => c == 'paid'
                       ? l10n.buyExtraPaidYes
                       : l10n.buyExtraStillOwed,
+                  iconOf: (c) => c == 'paid'
+                      ? SolarIconsOutline.checkCircle
+                      : SolarIconsOutline.clockCircle,
                   keyOf: (c) => Key('extra-$c'),
                   onPicked: (c) => set(() {
                     choice = c;

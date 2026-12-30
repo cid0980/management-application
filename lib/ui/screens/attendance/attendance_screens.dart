@@ -1155,7 +1155,10 @@ class _RequestSheetState extends State<_RequestSheet> {
             child: TextField(
               key: const Key('request-note'),
               controller: _note,
-              decoration: InputDecoration(labelText: l10n.notes),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
+                labelText: l10n.notes,
+              ),
             ),
           ),
         ],
@@ -2671,6 +2674,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                     key: const Key('void-reason'),
                     controller: reason,
                     decoration: InputDecoration(
+                      prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
                       label: FieldLabel(sheet.l10n.why, required: true),
                       errorText: error,
                     ),

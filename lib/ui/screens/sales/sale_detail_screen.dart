@@ -687,6 +687,7 @@ class _CancelDialogState extends State<_CancelDialog> {
               key: const Key('cancel-reason'),
               controller: _controller,
               decoration: InputDecoration(
+                prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
                 label: FieldLabel(context.l10n.why, required: true),
                 errorText: _error,
               ),
@@ -724,6 +725,9 @@ class _CancelDialogState extends State<_CancelDialog> {
             labelOf: (v) => v == kExchangeReturned
                 ? context.l10n.exchangeGiveBack
                 : context.l10n.exchangeKeep,
+            iconOf: (v) => v == kExchangeReturned
+                ? SolarIconsOutline.restart
+                : SolarIconsOutline.smartphone,
             keyOf: (v) => Key('cancel-exchange-$v'),
             onPicked: (v) => setState(() {
               _oldPhone = v;

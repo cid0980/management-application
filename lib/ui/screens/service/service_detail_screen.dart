@@ -1546,6 +1546,7 @@ class _ChargeDialogState extends State<_ChargeDialog> {
                 maxLength: 120,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
+                  prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
                   label: FieldLabel(context.l10n.priceWhy),
                   counterText: '',
                 ),
@@ -1689,6 +1690,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
               key: const Key('return-reason'),
               controller: _controller,
               decoration: InputDecoration(
+                prefixIcon: const Icon(SolarIconsOutline.notes, size: 20),
                 label: FieldLabel(context.l10n.why, required: true),
                 // No checklist here: there is nothing to verify on a phone nobody
                 // worked on. The reason is what the record needs instead.
@@ -1730,6 +1732,8 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             labelOf: (r) => r
                 ? context.l10n.advanceGivenBack
                 : context.l10n.advanceKeptAsFee,
+            iconOf: (r) =>
+                r ? SolarIconsOutline.restart : SolarIconsOutline.wallet,
             keyOf: (r) => Key(r ? 'advance-refund' : 'advance-keep'),
             onPicked: (r) => setState(() {
               _refund = r;
