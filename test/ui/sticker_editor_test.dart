@@ -250,7 +250,7 @@ void main() {
     await _pump(tester);
     await _tap(tester, const Key('stk-add'));
     await _tap(tester, const Key('stk-add-price'));
-    tester.view.physicalSize = const Size(420, 900);
+    tester.view.physicalSize = const Size(420, 800);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('stk-small')), findsNothing);
     final before = tester.getRect(find.byKey(const Key('stk-canvas')));
