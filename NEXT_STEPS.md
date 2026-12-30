@@ -1,3 +1,5 @@
+> **Old (14 December).** Start with `.claude/memory/handoff-2026-12-30.md`.
+
 # NEXT STEPS — read this first, with your agent, before changing anything
 
 Written 2026-12-14 (end of the overnight session). `main` and the dev branch

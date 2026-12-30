@@ -77,8 +77,27 @@
 The project's notes are in `.claude/memory/`. Read
 `.claude/memory/MEMORY.md` first.
 
-Read `NEXT_STEPS.md` first: it is what is left to build, and the
-rules to follow while building it.
+Start with `.claude/memory/handoff-2026-12-30.md`: what was built last, what is
+open, how to test and push. `NEXT_STEPS.md` is from 14 December, only for its
+history.
+
+## Finding code: never read a whole file to look for something
+
+Many files have 1,000 to 6,000 lines (owner, 2026-12-30: do not dump whole
+files, know the structure first). Use the finder; it reads the code as it is
+now, so it is never out of date:
+
+```
+python3 tools/where.py tick all          # which file and line (all the words)
+python3 tools/where.py -o <file>         # a file's classes and methods, with lines
+python3 tools/where.py -m lib/ui/screens/service   # what each file of a folder is
+```
+
+Then read only those lines (`sed -n 553,562p <file>`). For words seen on a
+page: grep them in `lib/l10n/app_en.arb`, then grep the key in `lib/ui`. For a
+saved field: its row in `docs/FIELD_MAP.md`. The docs are long too: grep them
+for the area at hand, do not print them whole (`docs/CONDITIONS.md` is the one
+to read before work).
 
 ## How the app is laid out
 

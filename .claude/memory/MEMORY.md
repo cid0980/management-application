@@ -1,8 +1,9 @@
+- [HANDOFF 30 Dec: READ FIRST](handoff-2026-12-30.md) — how to find code without reading whole files, where the big things are, how to test and push, what is open
 - [Design guide](../../docs/DESIGN_GUIDE.md) — read before building or changing a screen: colours, sizes, shared pieces, behaviour; drawings in docs/design/README.md
-- [HANDOFF 29 Dec — READ FIRST](handoff-2026-12-29.md) — two people work here at once: what the Mac side did, which notes are old, what is open
+- [Handoff 29 Dec](handoff-2026-12-29.md) — two people work here at once: what the Mac side did, which notes are old, what is open
 - [UI: keep behaviour](ui-keep-behaviour.md) — when building UI, never change how an existing function works; ask first
-- [handoff-2026-11-27](handoff-2026-11-27.md) — READ FIRST with 11-26: what 27 Nov built (#82-#86), what is still not done
-- [HANDOFF 26 Nov — READ FIRST](handoff-2026-11-26.md) — owner's rules (commit as Asen, no emoji, icons+words, keep it simple), setup + emulator/preview commands, everything built to build #76, what the owner still has to do
+- [handoff-2026-11-27](handoff-2026-11-27.md) — history: what 27 Nov built (#82-#86), what is still not done
+- [Handoff 26 Nov (history)](handoff-2026-11-26.md) — owner's rules (commit as Asen, no emoji, icons+words, keep it simple), setup + emulator/preview commands, everything built to build #76, what the owner still has to do
 - [Handoff 22 Nov (older history)](handoff-2026-11-22.md) — rules (commit as Asen, no Claude name), Flutter 3.47.9 setup, what's built, what's left
 - [No APK builds](no-apk-builds.md) — no local APK builds; GitHub Actions builds the APK on push to main
 - [graphify + the code graph](graphify-available.md) — /graphify skill installed; graph.json uses `links`; no import cycles
