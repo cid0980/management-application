@@ -38,6 +38,38 @@ void main() {
     }
   });
 
+  // Word for word what the listening engine wrote down when it was tried.
+  group('as the engine hears it', () {
+    final reader = PhoneReader(ShopSettings.initial());
+    const heard = {
+      'Galaxy A12 8GB RAM 128GB storage Black color': [
+        'brand=Samsung', 'model=Galaxy A12', 'ram=8GB', 'rom=128GB', //
+        'colour=Black',
+      ],
+      'Why 21, 4GB, 64GB. Camera not working.': [
+        'brand=Vivo', 'model=Y21', 'ram=4GB', 'rom=64GB', //
+        'check.rear_camera=false', 'cameIn=works',
+      ],
+      'Price 6,500 Paid 4000 by G-Pace': [
+        'purchasePrice=6500', 'paidNow=4000', 'payMethod=UPI', //
+      ],
+      'I found 13 blue color, battery 87%.': [
+        'brand=Apple', 'model=iPhone 13', 'colour=Blue', 'batteryHealth=87', //
+      ],
+      'Cellar name is Kumar, #9876543210.': [
+        'sellerName=Kumar', 'sellerPhone=9876543210', //
+      ],
+      'Selling price 9000.': ['askingPrice=9000'],
+    };
+    for (final e in heard.entries) {
+      test(e.key, () {
+        expect([
+          for (final h in reader.read(e.key)) '$h',
+        ], unorderedEquals(e.value));
+      });
+    }
+  });
+
   group('a sentence', () {
     final reader = PhoneReader(ShopSettings.initial());
     const says = {

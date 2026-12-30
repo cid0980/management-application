@@ -21,6 +21,17 @@ const Map<String, String> _oneWord = {
   'google pay': 'gpay',
   'g pay': 'gpay',
   'phone pe': 'phonepe',
+  // What the listening engine wrote for these when it was tried (30 Dec
+  // 2026), said by Indian voices.
+  'g-pay': 'gpay',
+  'g pace': 'gpay',
+  'g-pace': 'gpay',
+  'by gps': 'by gpay',
+  'cellar name': 'seller name',
+  'cellar number': 'seller number',
+  'i found': 'iphone',
+  'eye phone': 'iphone',
+  'red me': 'redmi',
 };
 
 const Map<String, String> _alias = {
@@ -112,6 +123,14 @@ List<String> plainWords(String text) {
         RegExp(r'\d{1,3}(?:,\d{2,3})+(?!\d)'),
         (m) => m[0]!.replaceAll(',', ''),
       )
+      // "Why 21" is Y21; "Y 21" and "A 12" are one word on the box.
+      .replaceAllMapped(
+        RegExp(
+          r'(?<![^\s])(?:why|([afmstvxy]))[\s-](\d{2,3})(?![\d\s]*\d|\s*gb)(?![^\s,.])',
+        ),
+        (m) => '${m[1] ?? 'y'}${m[2]}',
+      )
+      .replaceAll('#', ' ')
       .replaceAll('+', ' + ')
       .replaceAllMapped(RegExp(r'[,;!?\n]|\.(?!\d)'), (_) => ' , ')
       .replaceAll(RegExp(r'''['"()]'''), '')
