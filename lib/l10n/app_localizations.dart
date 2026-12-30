@@ -24125,6 +24125,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What they said'**
   String get ratingsSaidTitle;
+
+  /// No description provided for @labelsPrintedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} printed'**
+  String labelsPrintedCount(String count);
+
+  /// No description provided for @labelsPrintedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed'**
+  String get labelsPrintedTitle;
+
+  /// No description provided for @attInShopNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In the shop now'**
+  String get attInShopNow;
+
+  /// No description provided for @attCountOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{some} of {all}'**
+  String attCountOf(String some, String all);
+
+  /// No description provided for @attPayDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay due this month'**
+  String get attPayDueTitle;
+
+  /// No description provided for @attAllPayslips.
+  ///
+  /// In en, this message translates to:
+  /// **'All payslips'**
+  String get attAllPayslips;
+
+  /// No description provided for @attStillIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Still in'**
+  String get attStillIn;
+
+  /// No description provided for @importPhoneTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone contacts'**
+  String get importPhoneTile;
+
+  /// No description provided for @importPhoneTileLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from this phone'**
+  String get importPhoneTileLine;
+
+  /// No description provided for @importFileTile.
+  ///
+  /// In en, this message translates to:
+  /// **'From a file'**
+  String get importFileTile;
+
+  /// No description provided for @importFileTileLine.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV or VCF'**
+  String get importFileTileLine;
+
+  /// No description provided for @importOrPasteList.
+  ///
+  /// In en, this message translates to:
+  /// **'Or paste a list'**
+  String get importOrPasteList;
 }
 
 class _AppLocalizationsDelegate

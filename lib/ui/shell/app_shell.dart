@@ -132,6 +132,11 @@ class AppShell extends StatelessWidget {
       location == '/enquiries' ||
       location == '/admin/staff' ||
       location == '/admin/ratings' ||
+      location == '/admin/labels' ||
+      location == '/attendance' ||
+      location == '/admin/import-contacts' ||
+      location == '/my-wallet' ||
+      location == kProfilePath ||
       isListSettingPage(location);
 
   static bool _isActive(String location, String path) =>

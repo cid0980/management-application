@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/page_top.dart';
+import '../../widgets/person_photo.dart';
+import '../attendance/attendance_screens.dart' show ShopMembers;
 import '../../../app/auth_state.dart';
 import '../../../data/rating_repository.dart';
 import '../../../domain/common/dates.dart';
@@ -12,7 +15,6 @@ import '../../../l10n/value_labels.dart';
 import '../../shell/plus_room.dart';
 import '../../theme/green_white.dart';
 import '../../widgets/loading.dart';
-import '../../widgets/total_box.dart';
 import 'reward_pay_sheet.dart';
 import 'reward_wallets.dart';
 
@@ -60,21 +62,22 @@ class _RewardWalletScreenState extends State<RewardWalletScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final repo = context.watch<RatingRepository>();
     if (repo.loading && repo.ratings.isEmpty) {
-      return LoadingWords(first: l10n.loadingRatings);
+      return UnderPageTop(child: LoadingWords(first: l10n.loadingRatings));
     }
     if (repo.error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(repo.error!, textAlign: TextAlign.center),
+      return UnderPageTop(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(repo.error!, textAlign: TextAlign.center),
+          ),
         ),
       );
     }
     final data = RewardData.of(context);
-    if (data == null) return const SizedBox.shrink();
+    if (data == null) return const UnderPageTop(child: SizedBox.shrink());
     final wallet = walletFor(_key, data.wallets);
     final name = wallet.name.isEmpty ? l10n.technician : wallet.name;
     final ratings = [
@@ -86,148 +89,151 @@ class _RewardWalletScreenState extends State<RewardWalletScreen> {
     // Payments not read (no internet, or refused): "to pay" would be too
     // much, so it is not said.
     final known = repo.payoutsRead;
-    Widget small(String label, String value, Key key) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: TotalBox.small),
-          Text(
-            value,
-            key: key,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: GreenWhite.onNight,
-            ),
-          ),
-        ],
-      ),
-    );
-    Widget heading(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-      child: Text(text, style: theme.textTheme.titleMedium),
-    );
     Widget none(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-      child: Text(text, style: theme.textTheme.bodySmall),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Text(text, style: kRowSmall),
+    );
+    Widget row(
+      Key key,
+      String title,
+      Widget under,
+      String amount, {
+      IconData? icon,
+      Color ink = GreenWhite.ink,
+    }) => DecoratedBox(
+      key: key,
+      decoration: kRowLine,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: GreenWhite.greenInk),
+              const SizedBox(width: 14),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: kRowName),
+                  const SizedBox(height: 2),
+                  under,
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(amount, style: kRowName.copyWith(color: ink)),
+          ],
+        ),
+      ),
     );
     return Column(
       children: [
         Expanded(
           child: ListView(
-            padding: PlusRoom.under(
-              context,
-              const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            ),
+            padding: PlusRoom.under(context, const EdgeInsets.only(bottom: 24)),
             children: [
-              if (!widget.mine)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Text(
-                    name,
-                    key: const Key('wallet-name'),
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-              TotalBox(
-                key: const Key('wallet-total'),
+              const PageTop(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      widget.mine ? l10n.myDayToCollect : l10n.walletToPay,
-                      style: TotalBox.small,
-                    ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        known ? rupees(wallet.due) : '–',
-                        key: const Key('wallet-due'),
-                        style: TotalBox.big(),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        small(
-                          l10n.rewardWalletEarned,
-                          rupees(wallet.earned),
-                          const Key('wallet-earned'),
+                    if (!widget.mine)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          children: [
+                            ShopMembers(
+                              builder: (members) => PersonPhoto(
+                                photo:
+                                    members
+                                        .where((m) => _key == 'uid:${m.uid}')
+                                        .firstOrNull
+                                        ?.photo ??
+                                    '',
+                                size: 48,
+                                child: LetterDot(name, size: 48, green: true),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                name,
+                                key: const Key('wallet-name'),
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: GreenWhite.ink,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        small(
-                          l10n.walletPaid,
-                          known ? rupees(wallet.paid) : '–',
-                          const Key('wallet-paid'),
+                      ),
+                    Column(
+                      key: const Key('wallet-total'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          widget.mine ? l10n.myDayToCollect : l10n.walletToPay,
+                          style: kRowSmall,
+                        ),
+                        BigFigure(
+                          known ? rupees(wallet.due) : '–',
+                          key: const Key('wallet-due'),
+                        ),
+                        if (known && wallet.earned > 0) ...[
+                          const SizedBox(height: 10),
+                          SplitBar([
+                            (wallet.paid, GreenWhite.green),
+                            (wallet.due > 0 ? wallet.due : 0, GreenWhite.night),
+                          ]),
+                        ],
+                        const SizedBox(height: 6),
+                        BarEnds(
+                          '${l10n.walletPaid} '
+                              '${known ? rupees(wallet.paid) : '–'}',
+                          '${l10n.rewardWalletEarned} '
+                              '${rupees(wallet.earned)}',
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              LinedCard(
-                children: [
-                  heading(l10n.navRatings),
-                  if (ratings.isEmpty) none(l10n.ratingRewardsNoneYet),
-                  for (final r in ratings) ...[
-                    LinedCard.line,
-                    ListTile(
-                      key: Key('wallet-rating-${r.token}'),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                      ),
-                      title: Text(
+                    ListPartHead(l10n.navRatings),
+                    if (ratings.isEmpty) none(l10n.ratingRewardsNoneYet),
+                    for (final r in ratings)
+                      row(
+                        Key('wallet-rating-${r.token}'),
                         r.isSale
                             ? l10n.ratingBill(r.orderNumber)
                             : l10n.ratingJob(r.orderNumber),
-                      ),
-                      subtitle: Row(
-                        children: [
-                          for (var i = 0; i < 5; i++)
-                            Icon(
-                              i < (r.personStars ?? 0)
-                                  ? SolarIconsBold.star
-                                  : SolarIconsOutline.star,
-                              size: 15,
-                              color: Colors.amber.shade800,
+                        Row(
+                          children: [
+                            FiveStars(r.personStars ?? 0, size: 15),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                formatDay(r.ratedAt!),
+                                style: kRowSmall,
+                              ),
                             ),
-                          const SizedBox(width: 8),
-                          Flexible(child: Text(formatDay(r.ratedAt!))),
-                        ],
-                      ),
-                      trailing: Text(
-                        '+ ${rupees(data.amountOf(r))}',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: GreenWhite.greenInk,
+                          ],
                         ),
+                        '+ ${rupees(data.amountOf(r))}',
+                        ink: GreenWhite.greenInk,
                       ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 12),
-              LinedCard(
-                children: [
-                  heading(l10n.walletPayments),
-                  if (payments.isEmpty) none(l10n.walletNoPayments),
-                  for (final p in payments) ...[
-                    LinedCard.line,
-                    ListTile(
-                      key: Key('wallet-payment-${p.id}'),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                      ),
-                      title: Text(formatDay(p.at)),
-                      subtitle: Text(shopValue(context, p.method)),
-                      trailing: Text(
+                    ListPartHead(l10n.walletPayments),
+                    if (payments.isEmpty) none(l10n.walletNoPayments),
+                    for (final p in payments)
+                      row(
+                        Key('wallet-payment-${p.id}'),
+                        formatDay(p.at),
+                        Text(shopValue(context, p.method), style: kRowSmall),
                         rupees(p.amount),
-                        style: theme.textTheme.titleSmall,
+                        icon: SolarIconsOutline.wallet,
                       ),
-                    ),
                   ],
-                ],
+                ),
               ),
             ],
           ),

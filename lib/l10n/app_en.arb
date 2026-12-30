@@ -15212,5 +15212,19 @@
   "enquiryNoDate": "No date",
   "staffJobsWord": "Open repairs",
   "staffRewardWord": "Reward due",
-  "ratingsSaidTitle": "What they said"
+  "ratingsSaidTitle": "What they said",
+  "labelsPrintedCount": "{count} printed",
+  "@labelsPrintedCount": {"placeholders": {"count": {"type": "String"}}},
+  "labelsPrintedTitle": "Printed",
+  "attInShopNow": "In the shop now",
+  "attCountOf": "{some} of {all}",
+  "@attCountOf": {"placeholders": {"some": {"type": "String"}, "all": {"type": "String"}}},
+  "attPayDueTitle": "Pay due this month",
+  "attAllPayslips": "All payslips",
+  "attStillIn": "Still in",
+  "importPhoneTile": "Phone contacts",
+  "importPhoneTileLine": "Pick from this phone",
+  "importFileTile": "From a file",
+  "importFileTileLine": "CSV or VCF",
+  "importOrPasteList": "Or paste a list"
 }

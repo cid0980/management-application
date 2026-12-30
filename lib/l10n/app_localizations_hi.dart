@@ -14163,4 +14163,44 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ratingsSaidTitle => 'उन्होंने क्या कहा';
+
+  @override
+  String labelsPrintedCount(String count) {
+    return '$count छपे';
+  }
+
+  @override
+  String get labelsPrintedTitle => 'छपे हुए';
+
+  @override
+  String get attInShopNow => 'अभी दुकान में';
+
+  @override
+  String attCountOf(String some, String all) {
+    return '$all में से $some';
+  }
+
+  @override
+  String get attPayDueTitle => 'इस महीने का बाकी वेतन';
+
+  @override
+  String get attAllPayslips => 'सभी वेतन पर्चियाँ';
+
+  @override
+  String get attStillIn => 'अभी अंदर';
+
+  @override
+  String get importPhoneTile => 'फ़ोन के संपर्क';
+
+  @override
+  String get importPhoneTileLine => 'इसी फ़ोन से चुनें';
+
+  @override
+  String get importFileTile => 'फ़ाइल से';
+
+  @override
+  String get importFileTileLine => 'CSV या VCF';
+
+  @override
+  String get importOrPasteList => 'या सूची पेस्ट करें';
 }

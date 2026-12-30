@@ -495,7 +495,9 @@ condition changes an old one, change the old one too.
   their usual prices behind a button. Then Enquiries, Staff and Ratings
   ("Good go head"): the ring-back day as a calendar leaf, red when late;
   people first and Invite at the top on Staff; stars are green, red for
-  what customers marked low.
+  what customers marked low. Then Labels, Attendance, Import contacts, My
+  wallet and My profile ("Looks good"): that is every page on More. The
+  Settings option pages are next, drawn in bigger groups.
 - **A person is shown by their Google picture**, not their letters, wherever
   the shop's own people are listed (`PersonPhoto`). The letters stay for
   somebody with no picture, and without internet. (Owner, 2026-12-30.)

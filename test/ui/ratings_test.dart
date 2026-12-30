@@ -996,8 +996,15 @@ void main() {
       return (store, expenses);
     }
 
-    String words(WidgetTester tester, String key) =>
-        tester.widget<Text>(find.byKey(Key(key))).data!;
+    String words(WidgetTester tester, String key) => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(Text),
+            matchRoot: true,
+          ),
+        )
+        .data!;
 
     testWidgets("a person's wallet: repairs and bills together, and Pay moves "
         'the big number', (tester) async {
@@ -1008,8 +1015,8 @@ void main() {
       );
       expect(words(tester, 'wallet-name'), 'Kumar');
       expect(words(tester, 'wallet-due'), '₹70');
-      expect(words(tester, 'wallet-earned'), '₹70');
-      expect(words(tester, 'wallet-paid'), '₹0');
+      expect(find.text('Earned ₹70'), findsOneWidget);
+      expect(find.text('Paid ₹0'), findsOneWidget);
       expect(find.text('+ ₹50'), findsOneWidget);
       expect(find.text('+ ₹20'), findsOneWidget);
       await tester.tap(find.byKey(const Key('wallet-pay')));
@@ -1020,7 +1027,7 @@ void main() {
       await tester.tap(find.byKey(const Key('reward-pay')));
       await tester.pumpAndSettle();
       expect(words(tester, 'wallet-due'), '₹40');
-      expect(words(tester, 'wallet-paid'), '₹30');
+      expect(find.text('Paid ₹30'), findsOneWidget);
       expect(
         find.byKey(Key('wallet-payment-${store.payouts.single.id}')),
         findsOneWidget,

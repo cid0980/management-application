@@ -14392,4 +14392,44 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get ratingsSaidTitle => 'அவர்கள் சொன்னது';
+
+  @override
+  String labelsPrintedCount(String count) {
+    return '$count அச்சிடப்பட்டது';
+  }
+
+  @override
+  String get labelsPrintedTitle => 'அச்சிட்டவை';
+
+  @override
+  String get attInShopNow => 'இப்போது கடையில்';
+
+  @override
+  String attCountOf(String some, String all) {
+    return '$all இல் $some';
+  }
+
+  @override
+  String get attPayDueTitle => 'இந்த மாத சம்பள பாக்கி';
+
+  @override
+  String get attAllPayslips => 'எல்லா சம்பள சீட்டுகள்';
+
+  @override
+  String get attStillIn => 'இன்னும் உள்ளார்';
+
+  @override
+  String get importPhoneTile => 'போன் தொடர்புகள்';
+
+  @override
+  String get importPhoneTileLine => 'இந்த போனில் இருந்து';
+
+  @override
+  String get importFileTile => 'கோப்பில் இருந்து';
+
+  @override
+  String get importFileTileLine => 'CSV அல்லது VCF';
+
+  @override
+  String get importOrPasteList => 'அல்லது பட்டியலை ஒட்டவும்';
 }

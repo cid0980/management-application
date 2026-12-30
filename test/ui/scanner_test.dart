@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/ui/widgets/field_help.dart';
 import 'package:fm_shop/ui/widgets/contact_buttons.dart';
 import 'package:fm_shop/domain/printing/sticker_layout.dart';
 import 'package:fm_shop/app/auth_state.dart';
@@ -508,11 +509,17 @@ void main() {
     testWidgets('shows the next number without taking it', (tester) async {
       final h = await pumpScan(tester, const LabelRegistryScreen());
       expect(find.text('Next label'), findsOneWidget);
-      expect(find.text('26001'), findsOneWidget);
+      // Once large, and once on the picture of its sticker.
+      expect(find.text('26001'), findsNWidgets(2));
       // Opening the page must not consume one.
       expect(h.labels.nextNumber, 26001);
       // Why the number is safe is behind the box's "?".
-      await tester.tap(find.byKey(const Key('label-next-help')));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('label-next-help')),
+          matching: find.byType(HelpButton),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         find.textContaining('one counter for the whole shop'),
@@ -537,10 +544,11 @@ void main() {
       await h.labels.assign(LabelTargetKind.secondHand, 'sh-2');
       await tester.pumpAndSettle();
 
-      expect(find.text('26003'), findsOneWidget);
-      expect(find.textContaining('26002 ·'), findsOneWidget);
-      final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
-      expect((tiles.first.title as Text).data, startsWith('26002'));
+      expect(find.text('26003'), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('swipe-label-26002')), findsOneWidget);
+      double top(int n) =>
+          tester.getTopLeft(find.byKey(ValueKey('swipe-label-$n'))).dy;
+      expect(top(26002), lessThan(top(26001)));
       // Each has a record behind it, so sliding left opens it.
       for (final row in tester.widgetList<SwipeCard>(find.byType(SwipeCard))) {
         expect(row.left, isNotNull);
@@ -563,7 +571,7 @@ void main() {
         );
         await h.labels.assign(LabelTargetKind.secondHand, 'sh-1');
         await tester.pumpAndSettle();
-        expect(find.textContaining('26001 ·'), findsOneWidget);
+        expect(find.byKey(const ValueKey('swipe-label-26001')), findsOneWidget);
         expect(
           find.textContaining('18,500'),
           role == Role.staff ? findsNothing : findsOneWidget,
@@ -663,8 +671,8 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('label-search')), '26002');
       await tester.pumpAndSettle();
-      expect(find.textContaining('26002 ·'), findsOneWidget);
-      expect(find.textContaining('26001 ·'), findsNothing);
+      expect(find.byKey(const ValueKey('swipe-label-26002')), findsOneWidget);
+      expect(find.byKey(const ValueKey('swipe-label-26001')), findsNothing);
     });
 
     testWidgets('the search is still there after leaving the list and '
@@ -698,8 +706,8 @@ void main() {
             .text,
         '26002',
       );
-      expect(find.textContaining('26002 ·'), findsOneWidget);
-      expect(find.textContaining('26001 ·'), findsNothing);
+      expect(find.byKey(const ValueKey('swipe-label-26002')), findsOneWidget);
+      expect(find.byKey(const ValueKey('swipe-label-26001')), findsNothing);
     });
   });
 

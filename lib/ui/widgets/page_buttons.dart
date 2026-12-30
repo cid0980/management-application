@@ -109,7 +109,11 @@ class WideButton extends StatelessWidget {
       // A red button has a red line, never the green one.
       side: danger ? const BorderSide(color: Color(0xFFE79A9A)) : null,
       textStyle: compact
-          ? const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)
+          // From the theme, or the words fall back to the phone's own font.
+          ? Theme.of(context).textTheme.labelLarge?.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            )
           : null,
     );
     return SizedBox(

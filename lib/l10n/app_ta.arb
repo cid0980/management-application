@@ -3992,5 +3992,17 @@
   "enquiryNoDate": "தேதி இல்லை",
   "staffJobsWord": "முடியாத ரிப்பேர்கள்",
   "staffRewardWord": "தர வேண்டிய பரிசு",
-  "ratingsSaidTitle": "அவர்கள் சொன்னது"
+  "ratingsSaidTitle": "அவர்கள் சொன்னது",
+  "labelsPrintedCount": "{count} அச்சிடப்பட்டது",
+  "labelsPrintedTitle": "அச்சிட்டவை",
+  "attInShopNow": "இப்போது கடையில்",
+  "attCountOf": "{all} இல் {some}",
+  "attPayDueTitle": "இந்த மாத சம்பள பாக்கி",
+  "attAllPayslips": "எல்லா சம்பள சீட்டுகள்",
+  "attStillIn": "இன்னும் உள்ளார்",
+  "importPhoneTile": "போன் தொடர்புகள்",
+  "importPhoneTileLine": "இந்த போனில் இருந்து",
+  "importFileTile": "கோப்பில் இருந்து",
+  "importFileTileLine": "CSV அல்லது VCF",
+  "importOrPasteList": "அல்லது பட்டியலை ஒட்டவும்"
 }

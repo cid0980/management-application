@@ -14429,4 +14429,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingsSaidTitle => 'What they said';
+
+  @override
+  String labelsPrintedCount(String count) {
+    return '$count printed';
+  }
+
+  @override
+  String get labelsPrintedTitle => 'Printed';
+
+  @override
+  String get attInShopNow => 'In the shop now';
+
+  @override
+  String attCountOf(String some, String all) {
+    return '$some of $all';
+  }
+
+  @override
+  String get attPayDueTitle => 'Pay due this month';
+
+  @override
+  String get attAllPayslips => 'All payslips';
+
+  @override
+  String get attStillIn => 'Still in';
+
+  @override
+  String get importPhoneTile => 'Phone contacts';
+
+  @override
+  String get importPhoneTileLine => 'Pick from this phone';
+
+  @override
+  String get importFileTile => 'From a file';
+
+  @override
+  String get importFileTileLine => 'CSV or VCF';
+
+  @override
+  String get importOrPasteList => 'Or paste a list';
 }

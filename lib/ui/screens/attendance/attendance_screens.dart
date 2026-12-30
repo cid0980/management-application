@@ -1,3 +1,5 @@
+import '../shops/staff_screen.dart' show roleLabel;
+import '../../widgets/page_top.dart';
 import '../../widgets/person_photo.dart';
 import '../../../domain/shops/permissions.dart';
 
@@ -52,7 +54,6 @@ import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../shell/plus_room.dart';
-import '../../widgets/field_help.dart';
 import '../../theme/green_white.dart';
 
 /// The attendance store, or null when the module is off or not provided.
@@ -1235,23 +1236,27 @@ class AttendanceScreen extends StatelessWidget {
     final auth = context.watch<AuthState>();
     final l10n = context.l10n;
     if (repo == null) {
-      return Center(child: Text(l10n.attOff));
+      return UnderPageTop(child: Center(child: Text(l10n.attOff)));
     }
     // Said, not shown as "nobody in" and "nothing waiting".
     if (repo.error != null) {
-      return ErrorState(
-        title: l10n.attCouldNotLoad,
-        detail: ruleTextIn(
-          Localizations.localeOf(context).languageCode,
-          repo.error!,
+      return UnderPageTop(
+        child: ErrorState(
+          title: l10n.attCouldNotLoad,
+          detail: ruleTextIn(
+            Localizations.localeOf(context).languageCode,
+            repo.error!,
+          ),
+          onRetry: repo.reload,
         ),
-        onRetry: repo.reload,
       );
     }
     if (!auth.can(Perm.attendanceAll)) {
-      return MonthSheetScreen(
-        uid: auth.user?.uid ?? '',
-        name: auth.user?.label ?? '',
+      return UnderPageTop(
+        child: MonthSheetScreen(
+          uid: auth.user?.uid ?? '',
+          name: auth.user?.label ?? '',
+        ),
       );
     }
     final now = DateTime.now();
@@ -1271,55 +1276,49 @@ class AttendanceScreen extends StatelessWidget {
           0,
           (t, r) => t + (r.due != null && r.due! > 0 ? r.due! : 0),
         );
+        final waiting = repo.requests.where((r) => r.pending).toList();
         return ListView(
-          padding: PlusRoom.under(context, const EdgeInsets.all(16)),
-          children: riseEach([
-            // The team at a glance, with the payslips beside it (owner,
-            // 22 Dec 2026: "2 of 3 in now · ₹12,600 pay due this month").
-            _TeamStrip(
-              inNow: inNow,
-              total: rows.length,
-              due: salary == null ? null : due,
-              onPrint: salary == null
-                  ? null
-                  : () => _printAllPayslips(context, repo, members),
+          padding: PlusRoom.under(context, const EdgeInsets.only(bottom: 16)),
+          children: [
+            PageTop(
+              line: MaterialLocalizations.of(context).formatFullDate(now),
             ),
-            const SizedBox(height: 16),
-            HelpTitle(
-              text: l10n.attWhoIsIn,
-              style: Theme.of(context).textTheme.titleMedium,
-              help: l10n.attTapForCalendar,
-              size: 18,
-              beside: true,
-            ),
-            const SizedBox(height: 8),
-            Card(
-              key: const Key('att-team'),
-              clipBehavior: Clip.antiAlias,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
-                children: [
-                  for (final (i, r) in rows.indexed) ...[
-                    if (i > 0)
-                      Divider(height: 1, indent: 68, color: context.look.line),
-                    _TeamRowTile(row: r),
-                  ],
-                ],
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: riseEach([
+                  // The team at a glance, with the payslips under it (owner,
+                  // 22 Dec 2026: "2 of 3 in now · ₹12,600 pay due this
+                  // month").
+                  _TeamStrip(
+                    inNow: inNow,
+                    total: rows.length,
+                    due: salary == null ? null : due,
+                    onPrint: salary == null
+                        ? null
+                        : () => _printAllPayslips(context, repo, members),
+                  ),
+                  ListPartHead(l10n.attWhoIsIn, help: l10n.attTapForCalendar),
+                  Column(
+                    key: const Key('att-team'),
+                    children: [
+                      for (final (i, r) in rows.indexed)
+                        _TeamRowTile(row: r, green: i.isEven),
+                    ],
+                  ),
+                  ListPartHead(
+                    l10n.attRequests,
+                    figure: waiting.isEmpty ? '' : '${waiting.length}',
+                  ),
+                  if (waiting.isEmpty)
+                    Text(l10n.attNoRequests, style: kRowSmall)
+                  else
+                    _PendingRequests(requests: waiting, members: members),
+                ]),
               ),
             ),
-            const SizedBox(height: 20),
-            Text(
-              l10n.attRequests,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            if (repo.requests.where((r) => r.pending).isEmpty)
-              Text(l10n.attNoRequests)
-            else
-              _PendingRequests(
-                requests: repo.requests.where((r) => r.pending).toList(),
-                members: members,
-              ),
-          ]),
+          ],
         );
       },
     );
@@ -1338,7 +1337,13 @@ class _TeamRow {
     this.paid = false,
     this.todayCut,
     this.autoOut = false,
+    this.opens,
+    this.closes,
   });
+
+  /// Their hours today, in minutes after midnight: the ends of the bar.
+  final int? opens;
+  final int? closes;
 
   /// Today's punch out was made by the app at closing time.
   final bool autoOut;
@@ -1375,11 +1380,8 @@ _TeamRow _teamRowOf(
   final today =
       theirs.where((p) => !p.voided && isSameDay(p.at.toLocal(), now)).toList()
         ..sort((a, b) => a.at.compareTo(b.at));
-  final day = workDays(
-    today,
-    rulesForPerson(repo.rules, salary?.rates[m.uid]),
-    now: now,
-  ).firstOrNull;
+  final hours = rulesForPerson(repo.rules, salary?.rates[m.uid]);
+  final day = workDays(today, hours, now: now).firstOrNull;
   // Past closing with no punch out, the app has punched them out
   // (owner, 22 Dec 2026).
   final auto = day?.autoOut;
@@ -1412,6 +1414,8 @@ _TeamRow _teamRowOf(
     due: slip == null || slip.month.paid ? null : slip.month.net,
     paid: slip?.month.paid ?? false,
     autoOut: auto != null,
+    opens: hours.opensMinute,
+    closes: AttendanceRules.minutesOf(hours.closesAt),
     todayCut: slip?.month.minuteCuts
         .where((c) => c.day == PayRate.leaveKey(now))
         .firstOrNull
@@ -1436,65 +1440,61 @@ class _TeamStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final look = context.look;
-    final theme = Theme.of(context);
-    return Container(
+    return DecoratedBox(
       key: const Key('att-strip'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-      decoration: BoxDecoration(
-        color: look.soft,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: look.brand,
-              shape: BoxShape.circle,
+      decoration: kRowLine,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.attInShopNow, style: kRowSmall),
+            BigFigure(
+              l10n.attCountOf('$inNow', '$total'),
+              key: const Key('att-strip-in'),
             ),
-            child: Icon(
-              SolarIconsOutline.usersGroupRounded,
-              color: look.onBrand,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.attInNowOf(inNow, total),
-                  key: const Key('att-strip-in'),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: look.ink,
+            const SizedBox(height: 10),
+            SplitBar([
+              (inNow, GreenWhite.green),
+              (total - inNow, GreenWhite.night),
+            ]),
+            if (due != null || onPrint != null) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: due == null
+                        ? const SizedBox.shrink()
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.attPayDueTitle, style: kRowSmall),
+                              Text(
+                                rupees(due),
+                                key: const Key('att-strip-due'),
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: GreenWhite.ink,
+                                ),
+                              ),
+                            ],
+                          ),
                   ),
-                ),
-                if (due != null)
-                  Text(
-                    l10n.attPayDueMonth(rupees(due)),
-                    key: const Key('att-strip-due'),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: look.accentInk,
-                      fontWeight: FontWeight.w600,
+                  if (onPrint != null) ...[
+                    const SizedBox(width: 10),
+                    FilledButton.icon(
+                      key: const Key('payslips-all'),
+                      onPressed: onPrint,
+                      icon: const Icon(SolarIconsOutline.printer, size: 18),
+                      label: Text(l10n.attAllPayslips, maxLines: 1),
                     ),
-                  ),
-              ],
-            ),
-          ),
-          if (onPrint != null)
-            IconButton(
-              key: const Key('payslips-all'),
-              style: softIconLook(context),
-              tooltip: l10n.salPrintAllSlips,
-              onPressed: onPrint,
-              icon: Icon(SolarIconsOutline.printer, color: look.accentInk),
-            ),
-        ],
+                  ],
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -1503,158 +1503,258 @@ class _TeamStrip extends StatelessWidget {
 /// One person's row: initials (green while in), name, today's In and Out
 /// in two lined-up columns, a late tag, and the month's pay on the right.
 class _TeamRowTile extends StatelessWidget {
-  const _TeamRowTile({required this.row});
+  const _TeamRowTile({required this.row, required this.green});
 
   final _TeamRow row;
+  final bool green;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final look = context.look;
-    final theme = Theme.of(context);
-    final colours = context.shopColors;
     final m = row.member;
     final day = row.day;
     final late = day != null && day.late;
     final early = day != null && day.early;
-    final muted = theme.textTheme.bodySmall?.copyWith(color: look.inkMuted);
-    // Two columns of the same width on every row, so the In times and the
-    // Out times line up down the list.
-    Widget time(String label, DateTime? at, Key key) => SizedBox(
-      width: 108,
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(text: '$label  ', style: muted),
-            TextSpan(
-              text: at == null ? '—' : formatTime12(at),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: look.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+    final wrong = late || early || row.autoOut;
+    Widget time(String label, String said, Key key) => Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '$label '),
+          TextSpan(
+            text: said,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: GreenWhite.ink,
             ),
-          ],
-        ),
-        key: key,
-        maxLines: 1,
-        overflow: TextOverflow.fade,
-        softWrap: false,
+          ),
+        ],
       ),
-    );
-    Widget tag(String text, Key key) => Container(
       key: key,
-      margin: const EdgeInsets.only(top: 4, right: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: colours.waitSoft,
-        borderRadius: BorderRadius.circular(20),
+      style: kRowSmall,
+    );
+    Widget tag(String text, Key key) => Text(
+      text,
+      key: key,
+      style: kRowSmall.copyWith(
+        fontWeight: FontWeight.w600,
+        color: GreenWhite.waitInk,
       ),
-      child: Text(
-        text,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: colours.wait,
-          fontWeight: FontWeight.w600,
+    );
+    return DecoratedBox(
+      decoration: kRowLine,
+      child: InkWell(
+        key: Key('att-member-${m.uid}'),
+        onTap: () => context.push(
+          '/attendance/${m.uid}'
+          '?name=${Uri.encodeComponent(m.label)}',
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  _InDot(
+                    inNow: row.inNow,
+                    child: PersonPhoto(
+                      photo: m.photo,
+                      size: 46,
+                      child: LetterDot(
+                        m.label,
+                        key: Key('att-avatar-${m.uid}'),
+                        letters: initialsOf(m.label),
+                        size: 46,
+                        green: green,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          m.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: kRowName,
+                        ),
+                        Text(roleLabel(context, m.role), style: kRowSmall),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (row.due != null || row.paid)
+                    Column(
+                      key: Key('att-due-${m.uid}'),
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          row.paid ? l10n.attRowPaid : rupees(row.due),
+                          style: kRowName.copyWith(
+                            color: row.paid ? GreenWhite.greenInk : null,
+                          ),
+                        ),
+                        if (!row.paid) Text(l10n.attRowDue, style: kRowSmall),
+                      ],
+                    ),
+                  const SizedBox(width: 6),
+                  const Icon(
+                    SolarIconsOutline.altArrowRight,
+                    color: GreenWhite.ink,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _DayBar(
+                row: row,
+                color: wrong
+                    ? GreenWhite.waitInk
+                    : row.inNow
+                    ? GreenWhite.green
+                    : GreenWhite.night,
+              ),
+              const SizedBox(height: 5),
+              if (row.firstIn == null)
+                Text(l10n.attNotInYet, style: kRowSmall)
+              else
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
+                  children: [
+                    time(
+                      l10n.attIn,
+                      formatTime12(row.firstIn!),
+                      Key('att-in-${m.uid}'),
+                    ),
+                    time(
+                      l10n.attOut,
+                      row.lastOut != null
+                          ? formatTime12(row.lastOut!)
+                          : l10n.attStillIn,
+                      Key('att-out-${m.uid}'),
+                    ),
+                  ],
+                ),
+              if (row.autoOut)
+                tag(l10n.attAutoOutTag, Key('att-auto-${m.uid}')),
+              // Said as a sentence when money is cut (owner, 22 Dec 2026: the
+              // app talks, the sums stay exact).
+              if (late)
+                tag(
+                  row.todayCut != null && !early
+                      ? l10n.attLateCutToday(
+                          day.lateByMin,
+                          rupees(row.todayCut),
+                        )
+                      : l10n.attLateBy(day.lateByMin),
+                  Key('att-late-${m.uid}'),
+                ),
+              if (early)
+                tag(
+                  l10n.attLeftEarlyBy(day.earlyByMin),
+                  Key('att-early-${m.uid}'),
+                ),
+            ],
+          ),
         ),
       ),
     );
-    return InkWell(
-      key: Key('att-member-${m.uid}'),
-      onTap: () => context.push(
-        '/attendance/${m.uid}'
-        '?name=${Uri.encodeComponent(m.label)}',
+  }
+}
+
+/// A green mark on somebody's picture while they are in; a ring when not.
+class _InDot extends StatelessWidget {
+  const _InDot({required this.inNow, required this.child});
+
+  final bool inNow;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      child,
+      Positioned(
+        right: -2,
+        bottom: -2,
+        child: Container(
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            color: GreenWhite.surface,
+            shape: BoxShape.circle,
+          ),
+          padding: const EdgeInsets.all(2),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: inNow ? GreenWhite.green : null,
+              border: inNow
+                  ? null
+                  : Border.all(color: GreenWhite.greenInk, width: 2),
+            ),
+          ),
+        ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-        child: Row(
-          children: [
-            PersonPhoto(
-              photo: m.photo,
-              size: 40,
-              child: EdgeAvatar(
-                key: Key('att-avatar-${m.uid}'),
-                fill: row.inNow ? look.brand : look.track,
-                child: Text(
-                  initialsOf(m.label),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: row.inNow ? look.onBrand : look.inkMuted,
-                    fontWeight: FontWeight.w700,
-                  ),
+    ],
+  );
+}
+
+/// Their day from opening to closing, filled for the time they were in.
+class _DayBar extends StatelessWidget {
+  const _DayBar({required this.row, required this.color});
+
+  final _TeamRow row;
+  final Color color;
+
+  static int _minute(DateTime at) => at.hour * 60 + at.minute;
+
+  @override
+  Widget build(BuildContext context) {
+    final from = row.firstIn == null ? null : _minute(row.firstIn!);
+    final to = row.firstIn == null
+        ? null
+        : _minute(row.lastOut ?? DateTime.now());
+    // No hours set: nine to nine. Somebody in before or out after makes the
+    // day that much longer.
+    var start = row.opens ?? 9 * 60;
+    var end = row.closes ?? 21 * 60;
+    if (from != null && from < start) start = from;
+    if (to != null && to > end) end = to;
+    final whole = end > start ? end - start : 1;
+    return ExcludeSemantics(
+      child: Container(
+        height: 9,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(color: GreenWhite.edge),
+        ),
+        child: from == null
+            ? null
+            : LayoutBuilder(
+                builder: (_, box) => Stack(
+                  children: [
+                    PositionedDirectional(
+                      start: box.maxWidth * ((from - start) / whole),
+                      width: (box.maxWidth * ((to! - from) / whole)).clamp(
+                        6,
+                        box.maxWidth,
+                      ),
+                      top: 0,
+                      bottom: 0,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    m.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: look.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  if (row.firstIn == null)
-                    Text(l10n.attNotInYet, style: muted)
-                  else
-                    Wrap(
-                      spacing: 2,
-                      children: [
-                        time(l10n.attIn, row.firstIn, Key('att-in-${m.uid}')),
-                        time(l10n.attOut, row.lastOut, Key('att-out-${m.uid}')),
-                      ],
-                    ),
-                  if (late || early || row.autoOut)
-                    Wrap(
-                      children: [
-                        if (row.autoOut)
-                          tag(l10n.attAutoOutTag, Key('att-auto-${m.uid}')),
-                        // Said as a sentence when money is cut (owner, 22 Dec
-                        // 2026: the app talks, the sums stay exact).
-                        if (late)
-                          tag(
-                            row.todayCut != null && !early
-                                ? l10n.attLateCutToday(
-                                    day.lateByMin,
-                                    rupees(row.todayCut),
-                                  )
-                                : l10n.attLateBy(day.lateByMin),
-                            Key('att-late-${m.uid}'),
-                          ),
-                        if (early)
-                          tag(
-                            l10n.attLeftEarlyBy(day.earlyByMin),
-                            Key('att-early-${m.uid}'),
-                          ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (row.due != null || row.paid)
-              Column(
-                key: Key('att-due-${m.uid}'),
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    row.paid ? l10n.attRowPaid : rupees(row.due),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: row.paid ? look.accentInk : look.ink,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  if (!row.paid) Text(l10n.attRowDue, style: muted),
-                ],
-              ),
-            Icon(SolarIconsOutline.altArrowRight, color: look.inkMuted),
-          ],
-        ),
       ),
     );
   }
@@ -1685,6 +1785,8 @@ class _PendingRequests extends StatelessWidget {
         for (final r in requests)
           _RequestTile(
             request: r,
+            photo:
+                members.where((m) => m.uid == r.uid).firstOrNull?.photo ?? '',
             hasLeft: !here.contains(r.uid),
             leftOn: former[r.uid]?.leftAt,
           ),
@@ -1703,11 +1805,13 @@ class _PendingRequests extends StatelessWidget {
 class _RequestTile extends StatelessWidget {
   const _RequestTile({
     required this.request,
+    this.photo = '',
     this.hasLeft = false,
     this.leftOn,
   });
 
   final PunchRequest request;
+  final String photo;
 
   /// The person is no longer in the shop.
   final bool hasLeft;
@@ -1732,77 +1836,125 @@ class _RequestTile extends StatelessWidget {
     final repo = context.read<AttendanceRepository>();
     final me = context.read<AuthState>().user?.uid ?? '';
     final r = request;
-    return Card(
+    return DecoratedBox(
       key: Key('att-request-${r.id}'),
+      decoration: kRowLine,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              '${r.name} · ${r.kind == PunchKind.pin ? l10n.attIn : l10n.attOut}'
-              ' · ${formatDayTime(r.claimedAt.toLocal())}',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            if (hasLeft)
-              Text(
-                key: Key('att-request-left-${r.id}'),
-                leftOn == null
-                    ? l10n.attRequestLeft
-                    : l10n.attRequestLeftOn(formatDay(leftOn!)),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            Text(_reasonText(context, r.reason)),
-            if (r.note.isNotEmpty) Text(r.note),
-            const SizedBox(height: 8),
-            ActionTileRow(
-              tiles: [
-                ActionTile(
-                  icon: SolarIconsOutline.closeCircle,
-                  label: l10n.attRefuse,
-                  onTap: () => _guardPunch(
-                    context,
-                    () => repo.decide(r, approve: false, by: me),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PersonPhoto(
+                  photo: photo,
+                  size: 46,
+                  child: LetterDot(
+                    r.name,
+                    letters: r.name.isEmpty ? null : initialsOf(r.name),
+                    size: 46,
                   ),
                 ),
-                ActionTile(
-                  icon: SolarIconsOutline.clockCircle,
-                  label: l10n.attOtherTime,
-                  onTap: () async {
-                    final c = r.claimedAt.toLocal();
-                    final now = DateTime.now();
-                    final today =
-                        c.year == now.year &&
-                        c.month == now.month &&
-                        c.day == now.day;
-                    final t = await pickTimeSheet(
-                      context,
-                      initial: TimeOfDay.fromDateTime(c),
-                      latest: today ? TimeOfDay.fromDateTime(now) : null,
-                    );
-                    if (t == null || !context.mounted) return;
-                    final done = await _guardPunch(
-                      context,
-                      () => repo.decide(
-                        r,
-                        approve: true,
-                        by: me,
-                        at: DateTime(c.year, c.month, c.day, t.hour, t.minute),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${r.name} · '
+                        '${r.kind == PunchKind.pin ? l10n.attIn : l10n.attOut}',
+                        style: kRowName,
                       ),
-                    );
-                    if (done && context.mounted) _approved(context, r);
-                  },
+                      Text(
+                        formatDayTime(r.claimedAt.toLocal()),
+                        style: kRowSmall,
+                      ),
+                      if (hasLeft)
+                        Text(
+                          key: Key('att-request-left-${r.id}'),
+                          leftOn == null
+                              ? l10n.attRequestLeft
+                              : l10n.attRequestLeftOn(formatDay(leftOn!)),
+                          style: kRowSmall.copyWith(color: GreenWhite.lossInk),
+                        ),
+                      Text(_reasonText(context, r.reason), style: kRowSmall),
+                      if (r.note.isNotEmpty)
+                        Text(
+                          r.note,
+                          style: kRowSmall.copyWith(color: GreenWhite.ink),
+                        ),
+                    ],
+                  ),
                 ),
-                ActionTile(
-                  icon: SolarIconsOutline.checkCircle,
-                  label: l10n.attApprove,
-                  onTap: () async {
-                    final done = await _guardPunch(
+              ],
+            ),
+            const SizedBox(height: 12),
+            WideButton(
+              icon: SolarIconsOutline.checkCircle,
+              label: l10n.attApprove,
+              filled: true,
+              compact: true,
+              onPressed: () async {
+                final done = await _guardPunch(
+                  context,
+                  () => repo.decide(r, approve: true, by: me),
+                );
+                if (done && context.mounted) _approved(context, r);
+              },
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: WideButton(
+                    icon: SolarIconsOutline.closeCircle,
+                    label: l10n.attRefuse,
+                    danger: true,
+                    compact: true,
+                    onPressed: () => _guardPunch(
                       context,
-                      () => repo.decide(r, approve: true, by: me),
-                    );
-                    if (done && context.mounted) _approved(context, r);
-                  },
+                      () => repo.decide(r, approve: false, by: me),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: WideButton(
+                    icon: SolarIconsOutline.clockCircle,
+                    label: l10n.attOtherTime,
+                    compact: true,
+                    onPressed: () async {
+                      final c = r.claimedAt.toLocal();
+                      final now = DateTime.now();
+                      final today =
+                          c.year == now.year &&
+                          c.month == now.month &&
+                          c.day == now.day;
+                      final t = await pickTimeSheet(
+                        context,
+                        initial: TimeOfDay.fromDateTime(c),
+                        latest: today ? TimeOfDay.fromDateTime(now) : null,
+                      );
+                      if (t == null || !context.mounted) return;
+                      final done = await _guardPunch(
+                        context,
+                        () => repo.decide(
+                          r,
+                          approve: true,
+                          by: me,
+                          at: DateTime(
+                            c.year,
+                            c.month,
+                            c.day,
+                            t.hour,
+                            t.minute,
+                          ),
+                        ),
+                      );
+                      if (done && context.mounted) _approved(context, r);
+                    },
+                  ),
                 ),
               ],
             ),

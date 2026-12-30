@@ -3992,5 +3992,17 @@
   "enquiryNoDate": "तारीख नहीं",
   "staffJobsWord": "खुली रिपेयर",
   "staffRewardWord": "देना बाकी इनाम",
-  "ratingsSaidTitle": "उन्होंने क्या कहा"
+  "ratingsSaidTitle": "उन्होंने क्या कहा",
+  "labelsPrintedCount": "{count} छपे",
+  "labelsPrintedTitle": "छपे हुए",
+  "attInShopNow": "अभी दुकान में",
+  "attCountOf": "{all} में से {some}",
+  "attPayDueTitle": "इस महीने का बाकी वेतन",
+  "attAllPayslips": "सभी वेतन पर्चियाँ",
+  "attStillIn": "अभी अंदर",
+  "importPhoneTile": "फ़ोन के संपर्क",
+  "importPhoneTileLine": "इसी फ़ोन से चुनें",
+  "importFileTile": "फ़ाइल से",
+  "importFileTileLine": "CSV या VCF",
+  "importOrPasteList": "या सूची पेस्ट करें"
 }

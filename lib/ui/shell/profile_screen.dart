@@ -1,3 +1,5 @@
+import '../widgets/page_top.dart';
+import '../widgets/page_buttons.dart';
 import '../widgets/person_photo.dart';
 import '../../domain/shops/permissions.dart';
 import '../screens/shops/staff_screen.dart' show roleLabel;
@@ -11,8 +13,6 @@ import '../../app/nav.dart';
 import '../../domain/settings/languages.dart';
 import '../../l10n/l10n.dart';
 import '../screens/attendance/attendance_screens.dart';
-import '../theme/app_theme.dart';
-import '../theme/forest.dart';
 import '../theme/green_white.dart';
 import '../widgets/rise_in.dart';
 import 'more_screen.dart' show confirmSignOut, openDeleteAccountSheet;
@@ -32,9 +32,6 @@ class ProfileScreen extends StatelessWidget {
     final auth = context.watch<AuthState>();
     final user = auth.user;
     final l10n = context.l10n;
-    final error = Theme.of(context).colorScheme.error;
-    final heading = Theme.of(context).textTheme.titleSmall
-        ?.copyWith(color: AppTheme.textSecondary);
     // The language the app is showing: the shop's.
     final language =
         languageFrom(Localizations.localeOf(context).languageCode) ??
@@ -45,182 +42,169 @@ class ProfileScreen extends StatelessWidget {
     final isAdmin = auth.can(Perm.settings);
     final seesTeam = auth.can(Perm.attendanceAll);
 
-    Widget group(List<Widget> rows) => Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (i, r) in rows.indexed) ...[
-            if (i > 0) const Divider(height: 1, indent: 56),
-            r,
-          ],
-        ],
-      ),
-    );
+    // The name of the thing small, the shop's own word for it under it.
     Widget fact(
       Key key,
       IconData icon,
       String title,
       String value, {
+      String under = '',
       VoidCallback? onTap,
-    }) => ListTile(
+    }) => InkWell(
       key: key,
       onTap: onTap,
-      leading: Icon(icon, color: GreenWhite.greenInk),
-      title: Text(title),
-      trailing: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 180),
-        child: Text(
-          value,
-          textAlign: TextAlign.end,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 15, color: GreenWhite.inkMuted),
+      child: DecoratedBox(
+        decoration: kRowLine,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          child: Row(
+            children: [
+              Icon(icon, color: GreenWhite.greenInk),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: kRowSmall),
+                    Text(value, style: kRowName),
+                    if (under.isNotEmpty) Text(under, style: kRowSmall),
+                  ],
+                ),
+              ),
+              if (onTap != null)
+                const Icon(
+                  SolarIconsOutline.altArrowRight,
+                  color: GreenWhite.ink,
+                ),
+            ],
+          ),
         ),
       ),
     );
 
     return ListView(
-      padding: PlusRoom.under(
-        context,
-        const EdgeInsets.fromLTRB(16, 24, 16, 24),
-      ),
-      children: riseEach([
-        // The letter large, the name, the email.
-        Center(
-          child: PersonPhoto(
-            photo: user?.photo ?? '',
-            size: 80,
-            child: CircleAvatar(
-              radius: 40,
-              backgroundColor: GreenWhite.green,
-              foregroundColor: GreenWhite.onGreen,
-              child: Text(
-                user?.initials ?? '?',
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          user?.label ?? l10n.signedOut,
-          key: const Key('profile-name'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Forest.ink900,
-          ),
-        ),
-        if ((user?.email ?? '').isNotEmpty) ...[
-          const SizedBox(height: 2),
-          Text(
-            user!.email,
-            key: const Key('profile-email'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: GreenWhite.inkMuted),
-          ),
-        ],
-        const SizedBox(height: 20),
-        group([
-          if (auth.shopName != null && auth.shopName!.isNotEmpty)
-            fact(
-              const Key('profile-shop'),
-              SolarIconsOutline.shop,
-              l10n.profileShop,
-              auth.shopName!,
-              // The shop's own details, for the owner (asked for 22 Dec 2026).
-              onTap: isAdmin
-                  ? () => openPage(context, '/admin/settings/shop')
-                  : null,
-            ),
-          fact(
-            const Key('profile-role'),
-            SolarIconsOutline.userId,
-            l10n.profileRole,
-            user == null ? l10n.roleStaff : roleLabel(context, user.shopRole),
-          ),
-          // The language is the shop's: the owner changes it in Settings,
-          // staff are told who sets it.
-          ListTile(
-            key: const Key('profile-language'),
-            leading: const Icon(
-              SolarIconsOutline.globus,
-              color: GreenWhite.greenInk,
-            ),
-            title: Text(l10n.language),
-            subtitle: isAdmin ? null : Text(l10n.profileLanguageShop),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  kLanguageNames[language] ?? '',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: GreenWhite.inkMuted,
+      padding: PlusRoom.under(context, const EdgeInsets.only(bottom: 24)),
+      children: [
+        const PageTop(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: riseEach([
+              // The picture large, the name and the email beside it.
+              DecoratedBox(
+                decoration: kRowLine,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: Row(
+                    children: [
+                      PersonPhoto(
+                        photo: user?.photo ?? '',
+                        size: 84,
+                        child: LetterDot(
+                          user?.label ?? '',
+                          letters: user?.initials ?? '?',
+                          size: 84,
+                          green: true,
+                        ),
+                      ),
+                      const SizedBox(width: 18),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user?.label ?? l10n.signedOut,
+                              key: const Key('profile-name'),
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                color: GreenWhite.ink,
+                              ),
+                            ),
+                            if ((user?.email ?? '').isNotEmpty)
+                              Text(
+                                user!.email,
+                                key: const Key('profile-email'),
+                                style: kRowSmall,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                if (isAdmin) ...[
-                  const SizedBox(width: 4),
-                  const Icon(SolarIconsOutline.altArrowRight),
-                ],
-              ],
-            ),
-            onTap: isAdmin
-                ? () => openPage(context, '/admin/settings/language')
-                : null,
+              ),
+              if (auth.shopName != null && auth.shopName!.isNotEmpty)
+                fact(
+                  const Key('profile-shop'),
+                  SolarIconsOutline.shop,
+                  l10n.profileShop,
+                  auth.shopName!,
+                  // The shop's own details, for the owner (asked for 22 Dec
+                  // 2026).
+                  onTap: isAdmin
+                      ? () => openPage(context, '/admin/settings/shop')
+                      : null,
+                ),
+              fact(
+                const Key('profile-role'),
+                SolarIconsOutline.userId,
+                l10n.profileRole,
+                user == null
+                    ? l10n.roleStaff
+                    : roleLabel(context, user.shopRole),
+              ),
+              // The language is the shop's: the owner changes it in Settings,
+              // staff are told who sets it.
+              fact(
+                const Key('profile-language'),
+                SolarIconsOutline.globus,
+                l10n.language,
+                kLanguageNames[language] ?? '',
+                under: isAdmin ? '' : l10n.profileLanguageShop,
+                onTap: isAdmin
+                    ? () => openPage(context, '/admin/settings/language')
+                    : null,
+              ),
+              if (attendance != null && user != null)
+                fact(
+                  const Key('profile-payslips'),
+                  SolarIconsOutline.wallet,
+                  l10n.profilePayslips,
+                  seesTeam
+                      ? l10n.profilePayslipsOwner
+                      : l10n.profilePayslipsStaff,
+                  // Staff: their own month, where the payslip is printed. The
+                  // owner: everybody, with "Print all payslips".
+                  onTap: () => openPage(
+                    context,
+                    seesTeam
+                        ? '/attendance'
+                        : '/attendance/${user.uid}'
+                              '?name=${Uri.encodeComponent(user.label)}',
+                  ),
+                ),
+              ListPartHead(l10n.profileAccount),
+              const SizedBox(height: 6),
+              WideButton(
+                key: const Key('profile-logout'),
+                icon: SolarIconsOutline.logout,
+                label: l10n.navLogout,
+                onPressed: () => confirmSignOut(context),
+              ),
+              const SizedBox(height: 12),
+              WideButton(
+                key: const Key('profile-delete-account'),
+                icon: SolarIconsOutline.userMinus,
+                label: l10n.deleteMyAccount,
+                danger: true,
+                onPressed: () => openDeleteAccountSheet(context),
+              ),
+            ]),
           ),
-          if (attendance != null && user != null)
-            ListTile(
-              key: const Key('profile-payslips'),
-              leading: const Icon(
-                SolarIconsOutline.wallet,
-                color: GreenWhite.greenInk,
-              ),
-              title: Text(l10n.profilePayslips),
-              subtitle: Text(
-                seesTeam
-                    ? l10n.profilePayslipsOwner
-                    : l10n.profilePayslipsStaff,
-              ),
-              trailing: const Icon(SolarIconsOutline.altArrowRight),
-              // Staff: their own month, where the payslip is printed. The
-              // owner: everybody, with "Print all payslips".
-              onTap: () => openPage(
-                context,
-                seesTeam
-                    ? '/attendance'
-                    : '/attendance/${user.uid}'
-                          '?name=${Uri.encodeComponent(user.label)}',
-              ),
-            ),
-        ]),
-        const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
-          child: Text(l10n.profileAccount, style: heading),
         ),
-        group([
-          ListTile(
-            key: const Key('profile-logout'),
-            leading: const Icon(
-              SolarIconsOutline.logout,
-              color: GreenWhite.greenInk,
-            ),
-            title: Text(l10n.navLogout),
-            onTap: () => confirmSignOut(context),
-          ),
-          ListTile(
-            key: const Key('profile-delete-account'),
-            leading: Icon(SolarIconsOutline.userMinus, color: error),
-            title: Text(l10n.deleteMyAccount, style: TextStyle(color: error)),
-            onTap: () => openDeleteAccountSheet(context),
-          ),
-        ]),
-      ]),
+      ],
     );
   }
 }
