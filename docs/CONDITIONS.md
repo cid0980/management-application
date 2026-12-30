@@ -522,6 +522,14 @@ condition changes an old one, change the old one too.
   mean Samsung?" and adds it only after a yes.
 - Anything can be changed by saying so: "change IMEI", "change colour",
   "change model", "change customer name", or with the new value in it.
+- It finds mistakes: a size no phone has ("56 gb ram", "rom 44") is refused and
+  the real sizes offered; storage said as RAM, a wrong IMEI, a phone still in
+  the shop, more paid than the price, selling below cost, and a price or size
+  far from what the shop has seen for that model are all asked about.
+- It uses what the app already holds: the lists in Settings, and the phones
+  bought, sold and repaired (`shop_memory.dart`).
+- It takes the supplier, send to repair and costs (raw material too), and can
+  change a saved record.
 - It says its questions aloud (can be switched off). Listening uses an engine
   inside the app, not the phone's own.
 
