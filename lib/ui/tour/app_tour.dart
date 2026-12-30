@@ -579,7 +579,10 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         'report-how-paid',
         l.tourMoney2T,
         l.tourMoney2B,
-        act: (d) async => _sweepFor('report-how-paid'),
+        act: (d) async {
+          await d.tap('report-tab-money');
+          await _sweepFor('report-how-paid');
+        },
       ),
       TourStep('share-report', l.tourMoney3T, l.tourMoney3B),
       TourStep(null, l.tourMoney4T, l.tourMoney4B, route: '/due-payments'),
@@ -612,6 +615,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         act: (d) async {
           await d.close();
           await d.go('/reports');
+          await d.tap('report-tab-money');
           await _sweepFor('report-money-out');
         },
       ),
