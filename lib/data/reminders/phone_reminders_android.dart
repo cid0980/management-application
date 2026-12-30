@@ -175,7 +175,7 @@ class PhoneReminders {
     try {
       final exact = await exactAllowed();
       await _plugin.zonedSchedule(
-        id: 2,
+        id: kAlarmTestId,
         scheduledDate: tz.TZDateTime.now(tz.local)
             .add(Duration(seconds: afterSeconds)),
         notificationDetails: _details(ReminderKind.alarm),
@@ -184,7 +184,7 @@ class PhoneReminders {
             : AndroidScheduleMode.inexactAllowWhileIdle,
         title: title,
         body: body,
-        payload: alarmRoute(kAlarmTest, 2),
+        payload: alarmRoute(kAlarmTest, kAlarmTestId),
       );
       return true;
     } catch (_) {
@@ -236,6 +236,19 @@ class PhoneReminders {
       ),
     ),
   };
+
+  /// The alarms ringing now, by their numbers.
+  Future<List<int>> ringing() async {
+    if (!_ready) return const [];
+    try {
+      return [
+        for (final n in await _plugin.getActiveNotifications())
+          if (n.channelId == 'repair-alarms' && n.id != null) n.id!,
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
 
   /// Stops the alarm that is ringing.
   Future<void> stop(int id) async {

@@ -42,6 +42,10 @@ class ReminderScheduler extends StatefulWidget {
 
 class _ReminderSchedulerState extends State<ReminderScheduler> {
   Timer? _soon;
+  Timer? _watch;
+
+  /// The alarms whose page was opened already, while they still ring.
+  final _shown = <int>{};
   bool _started = false;
   bool _ready = false;
   bool _pushOn = false;
@@ -136,7 +140,40 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
         }
         _ready = true;
         _replanSoon();
+        if (!mounted) return;
+        _watch = Timer.periodic(
+          const Duration(seconds: 2),
+          (_) => _openRinging(phone, router),
+        );
       }());
+    }
+  }
+
+  /// Android shows a banner, not the page, while the phone is in use. With
+  /// this app on the screen the page opens by itself (owner, 30 Dec 2026).
+  Future<void> _openRinging(PhoneReminders phone, GoRouter router) async {
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) return;
+    if (_maybe<TourSandbox>()?.active ?? false) return;
+    if (!(_maybe<AuthState>()?.hasShop ?? false)) return;
+    final ids = await phone.ringing();
+    if (!mounted) return;
+    _shown.retainAll(ids);
+    // The page is up already, from the banner or the lock screen.
+    if (router.routerDelegate.currentConfiguration.matches.any(
+      (m) => m.matchedLocation.startsWith('$kAlarmPath/'),
+    )) {
+      _shown.addAll(ids);
+      return;
+    }
+    final orders = _maybe<ServiceRepository>()?.orders ?? const [];
+    for (final id in ids) {
+      if (_shown.contains(id)) continue;
+      final route = alarmRouteFor(id, orders);
+      if (route == null) continue;
+      _shown.add(id);
+      unawaited(router.push(route));
+      return;
     }
   }
 
@@ -452,6 +489,7 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
   @override
   void dispose() {
     _soon?.cancel();
+    _watch?.cancel();
     // The shell goes when somebody signs out: their phone leaves the list.
     if (_pushOn) unawaited(_push?.stop() ?? Future<void>.value());
     super.dispose();

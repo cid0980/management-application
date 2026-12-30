@@ -568,7 +568,8 @@ and dates.
 - **Due Payments:** swipe a person right to call, left to send one WhatsApp
   reminder for everything they owe.
 - **Details pages, look F1** (30 Dec): mobile, repair, bill, customer, product,
-  enquiry and supplier. A big photo on top (a small mark when there is none),
+  enquiry and supplier. A big photo on top (a small mark when there is none);
+  the first one loads by itself, the others wait for a tap,
   the first facts in white boxes with a green line (RAM, storage, colour; a repair's problem and
   promised time), one black card with the money (a tap opens all of it), who
   to ring with Call and WhatsApp beside the number, the IMEI with a copy
@@ -588,7 +589,8 @@ and dates.
   (or the owner's, when given to nobody with an account) rings and shows the
   job over the lock screen, with the app closed too. It is ready, 10 minutes,
   Call, Stop the sound. All late jobs ring as one alarm. On a phone in use it
-  comes as a banner. Settings › Reminders says if the phone lets it open full
+  comes as a banner over other apps; with this app open on the screen the page
+  opens by itself, over a half-filled form. Settings › Reminders says if the phone lets it open full
   screen, and has a test alarm.
 - **Voice announcements** (30 Dec), Settings › Reminders: this phone says new
   jobs (given to you, or for the owner taken in by somebody else) and jobs due

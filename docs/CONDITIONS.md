@@ -445,3 +445,7 @@ condition changes an old one, change the old one too.
   in full has a thick green line. Never the shop's cost.
 - **No stock total on the Mobiles page** (owner, 30 Dec, asked twice): no "on
   hand", selling, paid or profit line over the list.
+- **The first photo on a details page loads by itself** (owner, 30 Dec); the
+  others, and every other photo, wait for a tap.
+- **The repair alarm's page opens by itself while this app is on the screen**
+  (owner, 30 Dec). Over other apps it stays Android's banner.

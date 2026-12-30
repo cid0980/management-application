@@ -28,6 +28,7 @@ class PhoneReminders {
     Set<int> keep = const {},
   }) async {}
   Future<void> stop(int id) async {}
+  Future<List<int>> ringing() async => const [];
   Future<bool> ringAgain(PlannedReminder r) async => false;
   Future<bool> fullScreenAllowed() async => true;
   Future<void> askFullScreen() async {}
