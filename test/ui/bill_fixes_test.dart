@@ -157,6 +157,27 @@ void main() {
       expect(barTotal(tester), '₹900');
     });
 
+    testWidgets('Undo puts a line back in its place, with the discount as it '
+        'was', (tester) async {
+      await form(tester);
+      await addLine(tester, 'Case', '125000');
+      await addLine(tester, 'Cable', '1000');
+      await ownDiscount(tester, 'finalPrice', '120000');
+      expect(barTotal(tester), '₹1,20,000');
+      await tester.tap(find.byTooltip('Remove from the bill').first);
+      await tester.pumpAndSettle();
+      expect(barTotal(tester), '₹1,000');
+      expect(find.text('Case removed'), findsOneWidget);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(barTotal(tester), '₹1,20,000');
+      expect(find.byKey(const Key('sale-bill-discount-line')), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Case')).dy,
+        lessThan(tester.getTopLeft(find.text('Cable')).dy),
+      );
+    });
+
     testWidgets('a price agreed comes off, said, when the lines fall under '
         'it', (tester) async {
       await form(tester);

@@ -1341,7 +1341,7 @@ void main() {
       expect(typed(), '');
       await tester.tap(find.byKey(const Key('sale-fill-exact')));
       await tester.pumpAndSettle();
-      expect(typed(), '18500');
+      expect(typed(), '18,500');
       await completeSale(tester);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('sale-owed-yes')), findsNothing);
@@ -1366,10 +1366,10 @@ void main() {
       expect(typed(), '');
       await tester.tap(find.byKey(const Key('sale-fill-exact')));
       await tester.pumpAndSettle();
-      expect(typed(), '18500');
+      expect(typed(), '18,500');
       await tester.enterText(box, '9000');
       await tester.pumpAndSettle();
-      expect(typed(), '9000');
+      expect(typed(), '9,000');
       await completeSale(tester);
       await tester.pumpAndSettle();
       // What stays owed is asked about (owner, 2026-12-24).
@@ -1397,7 +1397,7 @@ void main() {
       expect(typed(), '');
       await tester.tap(find.byKey(const Key('sale-fill-exact')));
       await tester.pumpAndSettle();
-      expect(typed(), '18500');
+      expect(typed(), '18,500');
       Future<void> tapIt(String key) async {
         final f = find.byKey(Key(key));
         await tester.ensureVisible(f);
@@ -1418,7 +1418,7 @@ void main() {
       );
       await tapIt('small-form-cancel');
       expect(find.byKey(const Key('sale-finance')), findsNothing);
-      expect(typed(), '18500');
+      expect(typed(), '18,500');
       await tapIt('sale-method-Finance');
       await tapIt('finance-done');
       expect(find.byKey(const Key('sale-finance')), findsOneWidget);
@@ -2198,7 +2198,7 @@ void main() {
       await tapKey(tester, 'sale-down-Split');
       expect(find.byKey(const Key('sale-down-amount')), findsNothing);
       final cash = find.byKey(const Key('sale-down-split-Cash'));
-      expect(tester.widget<TextField>(cash).controller!.text, '4000');
+      expect(tester.widget<TextField>(cash).controller!.text, '4,000');
       await tester.enterText(cash, '3000');
       await tester.enterText(
         find.byKey(const Key('sale-down-split-UPI')),

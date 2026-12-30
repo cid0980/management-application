@@ -28,6 +28,10 @@ import 'page_slide.dart';
 ///   information, grey is finished. Each always comes with a word and, where
 ///   it helps, an icon.
 abstract final class AppTheme {
+  /// The app's one font. A button's own `textStyle` replaces the theme's, so
+  /// it has to name this, or the words come out in the phone's font.
+  static const font = 'Inter';
+
   /// THE PRESS (owner, 2026-12-14: "add animations to buttons"). Pressed, a
   /// button's words and icon dip in a little; let go, they spring back with
   /// a small bounce. The theme gives it to every kind of button (filled,
@@ -140,7 +144,7 @@ abstract final class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      fontFamily: 'Inter',
+      fontFamily: font,
       // Tapped: a green wave in round corners, no grey square (owner,
       // 2026-12-22).
       splashFactory: const GreenWave(),

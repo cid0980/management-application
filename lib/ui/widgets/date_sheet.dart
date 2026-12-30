@@ -503,5 +503,9 @@ final ButtonStyle _boxStyle = OutlinedButton.styleFrom(
   alignment: Alignment.centerLeft,
   padding: const EdgeInsets.symmetric(horizontal: 14),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+  textStyle: const TextStyle(
+    fontFamily: AppTheme.font,
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+  ),
 );

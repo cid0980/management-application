@@ -6,6 +6,9 @@
 /// rupees and the reason.
 library;
 
+import 'big_box.dart';
+import 'easy_numbers.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/common/money.dart';
@@ -79,13 +82,18 @@ class DiscountSheet extends StatefulWidget {
 }
 
 class DiscountSheetState extends State<DiscountSheet> {
-  late final _amount = TextEditingController(
-    text: widget.kind != DiscountTyped.rupees && widget.typed > 0
+  late final _amount = _box(
+    widget.kind != DiscountTyped.rupees && widget.typed > 0
         ? formatIndianNumber(widget.typed)
         : widget.amount > 0
         ? formatIndianNumber(widget.amount)
         : '',
   );
+
+  /// With commas while typing, in a form that has them.
+  TextEditingController _box(String text) => context.bigTyping
+      ? MoneyBoxController(text: text)
+      : TextEditingController(text: text);
   late final _why = TextEditingController(text: widget.reason);
   String? _amountError;
   String? _whyError;
@@ -152,26 +160,29 @@ class DiscountSheetState extends State<DiscountSheet> {
               _amountError = null;
             }),
           ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('bill-discount-amount'),
+          const SizedBox(height: 18),
+          BigBox(
             controller: _amount,
-            autofocus: true,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              label: FieldLabel(switch (_kind) {
-                DiscountTyped.rupees => l10n.billDiscountAmount,
-                DiscountTyped.percent => l10n.billDiscountPercent,
-                DiscountTyped.finalPrice => l10n.finalPrice,
-              }, required: true),
-              prefixIcon: _kind == DiscountTyped.percent
-                  ? null
-                  : const Icon(Icons.currency_rupee, size: 20),
-              suffixText: _kind == DiscountTyped.percent ? '%' : null,
-              errorText: _amountError,
+            child: TextField(
+              key: const Key('bill-discount-amount'),
+              controller: _amount,
+              autofocus: true,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInputFor(_amount),
+              decoration: InputDecoration(
+                label: FieldLabel(switch (_kind) {
+                  DiscountTyped.rupees => l10n.billDiscountAmount,
+                  DiscountTyped.percent => l10n.billDiscountPercent,
+                  DiscountTyped.finalPrice => l10n.finalPrice,
+                }, required: true),
+                prefixIcon: _kind == DiscountTyped.percent
+                    ? null
+                    : const Icon(Icons.currency_rupee, size: 20),
+                suffixText: _kind == DiscountTyped.percent ? '%' : null,
+                errorText: _amountError,
+              ),
+              onChanged: (_) => setState(() => _amountError = null),
             ),
-            onChanged: (_) => setState(() => _amountError = null),
           ),
           if (off > 0)
             Padding(
@@ -207,17 +218,20 @@ class DiscountSheetState extends State<DiscountSheet> {
                 color: Theme.of(context).colorScheme.error,
               ),
             ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('bill-discount-why'),
+          const SizedBox(height: 20),
+          BigBox(
             controller: _why,
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.billDiscountWhy, required: true),
-              errorText: _whyError,
+            child: TextField(
+              key: const Key('bill-discount-why'),
+              controller: _why,
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.billDiscountWhy, required: true),
+                errorText: _whyError,
+              ),
+              onChanged: (_) {
+                if (_whyError != null) setState(() => _whyError = null);
+              },
             ),
-            onChanged: (_) {
-              if (_whyError != null) setState(() => _whyError = null);
-            },
           ),
           PickRow(
             keyPrefix: 'bill-discount-why',

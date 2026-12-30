@@ -194,8 +194,8 @@ class GreenWhiteForm extends StatelessWidget {
     required this.child,
   });
 
-  /// The box being typed in is drawn bigger ([BigTyping]). Buy phone only,
-  /// to try it there first (owner, 2026-12-30). Goes with [calm].
+  /// The box being typed in is drawn bigger ([BigTyping]). Buy phone,
+  /// Repair and Sales (owner, 2026-12-30). Goes with [calm].
   final bool bigTyping;
 
   /// Black for what is picked ([FormLook.quiet]).

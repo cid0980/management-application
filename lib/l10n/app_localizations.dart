@@ -4072,12 +4072,6 @@ abstract class AppLocalizations {
   /// **'Quantity'**
   String get quantity;
 
-  /// Field label
-  ///
-  /// In en, this message translates to:
-  /// **'Discount (₹)'**
-  String get discountRupees;
-
   /// Button that completes a repair
   ///
   /// In en, this message translates to:
@@ -17828,6 +17822,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calculator'**
   String get calcTitle;
+
+  /// No description provided for @calcAddUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up: {what}'**
+  String calcAddUp(String what);
 
   /// No description provided for @costRemoved.
   ///

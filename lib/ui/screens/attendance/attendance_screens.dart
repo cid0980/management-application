@@ -397,6 +397,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                     minimumSize: const Size(0, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     textStyle: const TextStyle(
+                      fontFamily: AppTheme.font,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -610,6 +611,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     textStyle: const TextStyle(
+                      fontFamily: AppTheme.font,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -809,7 +811,11 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         foregroundColor: lastIsIn ? Forest.ink900 : context.look.onBrand,
         minimumSize: const Size(0, 40),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: AppTheme.font,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
         shape: const StadiumBorder(),
       ),
       busy: _busy,

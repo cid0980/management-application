@@ -2336,9 +2336,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get quantity => 'எண்ணிக்கை';
 
   @override
-  String get discountRupees => 'தள்ளுபடி (₹)';
-
-  @override
   String get handThePhoneBack => 'மொபைலைத் திருப்பிக் கொடு';
 
   @override
@@ -10481,6 +10478,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get calcTitle => 'கணிப்பான்';
+
+  @override
+  String calcAddUp(String what) {
+    return 'கூட்டு: $what';
+  }
 
   @override
   String costRemoved(String what) {
