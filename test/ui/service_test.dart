@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -27,6 +29,7 @@ import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/data/shop_photos.dart';
 import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
@@ -3134,26 +3137,36 @@ void main() {
     },
   );
 
-  testWidgets('photos wait for a tap; empty slots show where they go', (
-    tester,
-  ) async {
+  testWidgets('photos wait for a tap, but for the first; empty slots show '
+      'where they go', (tester) async {
+    // The first loads by itself for the big photo on top: here already.
+    PhotoBytes.instance.remember(
+      'fs://shops/s1/photos/202611/1.jpg',
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      ),
+    );
     await pumpService(
       tester,
       const ServiceDetailScreen(id: 'a'),
       seed: [
-        _o('a').copyWith(photos: const ['fs://shops/s1/photos/202611/1.jpg']),
+        _o('a').copyWith(
+          photos: const [
+            'fs://shops/s1/photos/202611/1.jpg',
+            'fs://shops/s1/photos/202611/2.jpg',
+          ],
+        ),
       ],
     );
     expect(find.byKey(const Key('repair-photo-strip')), findsOneWidget);
     // Not downloaded yet: the tile says so.
     expect(
       find.descendant(
-        of: find.byKey(const Key('repair-photo-0')),
+        of: find.byKey(const Key('repair-photo-1')),
         matching: find.text('Tap to view'),
       ),
       findsOneWidget,
     );
-    expect(find.byType(Image), findsNothing);
     expect(find.byKey(const Key('repair-photo-empty-0')), findsOneWidget);
   });
 

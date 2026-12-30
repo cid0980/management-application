@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/shop_photos.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/widgets/detail_layout.dart';
+import 'package:fm_shop/ui/widgets/shop_photo_image.dart';
 
 /// A 1×1 PNG.
 final _png = base64Decode(
@@ -12,31 +13,41 @@ final _png = base64Decode(
   '60e6kgAAAABJRU5ErkJggg==',
 );
 
+Widget _page(Widget child) => MaterialApp(
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: Scaffold(body: ListView(children: [child])),
+);
+
 Future<void> _pump(WidgetTester tester, Widget child) async {
-  await tester.pumpWidget(
-    MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: ListView(children: [child])),
-    ),
-  );
+  await tester.pumpWidget(_page(child));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('a photo on top waits for a tap, like every photo', (
+  testWidgets('the first photo on top loads by itself, the next waits', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      const DetailHero(
-        photos: ['fs://shops/s1/photos/202612/not-here.jpg'],
-        summary: Text('Redmi Note 12'),
+    // Not settled: with no server here it goes on loading.
+    await tester.pumpWidget(
+      _page(
+        const DetailHero(
+          photos: [
+            'fs://shops/s1/photos/202612/not-here.jpg',
+            'fs://shops/s1/photos/202612/nor-here.jpg',
+          ],
+          summary: Text('Redmi Note 12'),
+        ),
       ),
     );
-    // Not downloaded on opening the page: it says how to see it.
+    await tester.pump();
+    expect(find.byType(ShopPhotoImage), findsOneWidget);
+    expect(find.text('Tap to view'), findsNothing);
+    await tester.drag(find.byType(PageView), const Offset(-700, 0));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    // Not downloaded: it says how to see it.
     expect(find.text('Tap to view'), findsOneWidget);
-    expect(find.byType(Image), findsNothing);
     expect(find.text('Redmi Note 12'), findsOneWidget);
   });
 

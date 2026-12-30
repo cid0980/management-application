@@ -96,7 +96,10 @@ class _DetailHeroState extends State<DetailHero> {
                   PageView(
                     key: widget.photosKey,
                     onPageChanged: (i) => setState(() => _page = i),
-                    children: [for (final p in photos) _HeroPhoto(p)],
+                    children: [
+                      for (final (i, p) in photos.indexed)
+                        _HeroPhoto(p, load: i == 0),
+                    ],
                   ),
                   if (photos.length > 1) ...[
                     Positioned(
@@ -181,14 +184,15 @@ class _DetailHeroState extends State<DetailHero> {
   );
 }
 
-/// One photo on top. Like every photo in the app (photo_strip.dart), it is
-/// not downloaded until someone taps it: a details page is opened many
-/// times a day, and pulling every picture each time spends mobile data and
-/// the storage quota. Once opened (or taken on this phone) it shows here.
+/// One photo on top. The first one loads by itself (owner, 30 Dec 2026) and
+/// is kept on the phone, so it is downloaded once. The others, like every
+/// photo in the app (photo_strip.dart), wait for a tap: pulling every picture
+/// spends mobile data and the storage quota.
 class _HeroPhoto extends StatefulWidget {
-  const _HeroPhoto(this.ref);
+  const _HeroPhoto(this.ref, {this.load = false});
 
   final String ref;
+  final bool load;
 
   @override
   State<_HeroPhoto> createState() => _HeroPhotoState();
@@ -203,7 +207,7 @@ class _HeroPhotoState extends State<_HeroPhoto> {
         await openPhotoViewer(context, widget.ref);
         if (mounted) setState(() {});
       },
-      child: here
+      child: here || widget.load
           ? ShopPhotoImage(widget.ref)
           : Align(
               alignment: Alignment.center,
