@@ -147,7 +147,7 @@ class _PhoneReadNoticeState extends State<PhoneReadNotice> {
                             ? l10n.lapIsReadNoName
                             : l10n.lapIsRead(d.name),
                         style: const TextStyle(
-                          fontSize: 14.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),
@@ -159,7 +159,7 @@ class _PhoneReadNoticeState extends State<PhoneReadNotice> {
                             if (locked) l10n.buyLockedT,
                           ].join(' · '),
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 11,
                             height: 1.35,
                             color: Color(0xFFCDE6C4),
                           ),

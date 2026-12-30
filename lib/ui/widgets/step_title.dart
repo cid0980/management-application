@@ -63,7 +63,7 @@ class StepTitle extends StatelessWidget {
               ],
             ),
             style: TextStyle(
-              fontSize: 17,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               height: 1.25,
               color: context.look.ink,
@@ -74,7 +74,7 @@ class StepTitle extends StatelessWidget {
           Text(
             n,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: context.look.inkMuted,
             ),

@@ -359,7 +359,7 @@ class _HitTile extends StatelessWidget {
                     Text(
                       rupees(hit.amount),
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: GreenWhite.ink,
                       ),
@@ -427,7 +427,7 @@ class _Card extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: GreenWhite.ink,
                     ),
@@ -439,7 +439,7 @@ class _Card extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         color: GreenWhite.inkMuted,
                       ),
                     ),
@@ -471,7 +471,7 @@ class _Heading extends StatelessWidget {
           child: Text(
             name,
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: GreenWhite.ink,
             ),
@@ -481,7 +481,7 @@ class _Heading extends StatelessWidget {
           Text(
             '$n',
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: GreenWhite.inkMuted,
             ),

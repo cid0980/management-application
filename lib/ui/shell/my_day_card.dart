@@ -68,7 +68,7 @@ class MyDayCard extends StatelessWidget {
                   child: Text(
                     user?.initials ?? '?',
                     style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -84,7 +84,7 @@ class MyDayCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: GreenWhite.onNight,
                       ),
@@ -99,7 +99,7 @@ class MyDayCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         color: GreenWhite.onNightMuted,
                       ),
                     ),
@@ -299,7 +299,7 @@ class _Figure extends StatelessWidget {
               Text(
                 value,
                 style: const TextStyle(
-                  fontSize: 20,
+                  fontSize: 19,
                   fontWeight: FontWeight.w700,
                   color: Forest.ink900,
                   fontFeatures: [FontFeature.tabularFigures()],
@@ -316,7 +316,7 @@ class _Figure extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             maxLines: 2,
-            style: const TextStyle(fontSize: 12, color: GreenWhite.inkMuted),
+            style: const TextStyle(fontSize: 11, color: GreenWhite.inkMuted),
           ),
         ],
       ),
@@ -378,7 +378,7 @@ class _WhoIsIn extends StatelessWidget {
                         : l10n.myDayInCount(split.inNow.length, others.length),
                     key: const Key('my-day-in-count'),
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: GreenWhite.onNight,
                     ),
@@ -441,7 +441,7 @@ class _Faces extends StatelessWidget {
         child: Text(
           text,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 10.5,
             fontWeight: FontWeight.w700,
             color: ink,
           ),

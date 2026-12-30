@@ -511,3 +511,24 @@ condition changes an old one, change the old one too.
   `kNewsDay` and its lines in `lib/ui/shell/whats_new.dart`. (Owner, 2026-12-30.)
 - **The assistant uses no online AI service** ("No real service").
   (Owner, 2026-12-30.)
+
+## The assistant that fills forms (owner, 2026-12-30)
+
+- It fills any form from what somebody says or types plainly, and asks for
+  what is still missing, one question at a time. It must feel like talking,
+  not like a form.
+- No online AI service. Our own rules on the phone (`lib/domain/assistant/talk/`).
+- A spelling mistake ("samsug") is never put in silently: it asks "Did you
+  mean Samsung?" and adds it only after a yes.
+- Anything can be changed by saying so: "change IMEI", "change colour",
+  "change model", "change customer name", or with the new value in it.
+- It says its questions aloud (can be switched off). Listening uses an engine
+  inside the app, not the phone's own.
+
+## Text size (owner, 2026-12-30, look T2)
+
+- One set of sizes on every page: page name 19, names and main words 14,
+  lines under them 12 to 13, small words 11 (10.5 the smallest), big figures
+  25, or 19 where there are two. Nothing in between.
+- Not counted: the sticker and print editors (sizes on paper) and the
+  full-screen alarm.

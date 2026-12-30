@@ -31,7 +31,7 @@ class PlainNotes extends StatelessWidget {
               child: Text(
                 ruleText(context, n),
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: context.shopColors.wait,
                 ),

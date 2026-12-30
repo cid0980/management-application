@@ -89,7 +89,7 @@ class SmallFormLine extends StatelessWidget {
                         Text(
                           title,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: context.look.ink,
                           ),
@@ -103,7 +103,7 @@ class SmallFormLine extends StatelessWidget {
                                 ? null
                                 : TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               color: context.look.inkMuted,
                             ),
                           ),
@@ -326,7 +326,7 @@ class _SplitFormState extends State<SplitForm> {
             said.words,
             key: const Key('split-left'),
             style: TextStyle(
-              fontSize: 13.5,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
               color: said.waiting
                   ? context.shopColors.wait

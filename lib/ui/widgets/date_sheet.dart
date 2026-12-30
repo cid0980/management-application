@@ -167,7 +167,7 @@ Future<DateTime?> pickDateSheet(
                       ).format(clamp(picked)),
                       key: const Key('date-words'),
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -299,7 +299,7 @@ Future<TimeOfDay?> pickTimeSheet(
                     words(picked),
                     key: const Key('time-words'),
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -522,7 +522,7 @@ final ButtonStyle _boxStyle = OutlinedButton.styleFrom(
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
   textStyle: const TextStyle(
     fontFamily: AppTheme.font,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
   ),
 );

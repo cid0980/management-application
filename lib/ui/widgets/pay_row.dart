@@ -364,7 +364,7 @@ class _PayRowState extends State<PayRow> {
                 left,
                 key: Key('${widget.name}-split-left'),
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(fontSize: 13),
+                    ?.copyWith(fontSize: 12),
               ),
             ),
         ],

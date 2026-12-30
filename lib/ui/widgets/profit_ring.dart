@@ -67,7 +67,7 @@ class ProfitRing extends StatelessWidget {
           Expanded(
             child: Text(
               name,
-              style: TextStyle(fontSize: 13, color: look.inkMuted),
+              style: TextStyle(fontSize: 12, color: look.inkMuted),
             ),
           ),
           const SizedBox(width: 6),
@@ -79,7 +79,7 @@ class ProfitRing extends StatelessWidget {
               child: Text(
                 amount > 0 ? rupees(amount) : '—',
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: look.ink,
                 ),
@@ -126,7 +126,7 @@ class ProfitRing extends StatelessWidget {
                                   ? l10n.lossWord
                                   : '${(margin * 100).round()}%',
                               style: TextStyle(
-                                fontSize: 24,
+                                fontSize: 19,
                                 fontWeight: FontWeight.w700,
                                 height: 1.15,
                                 color: loss ? red : look.ink,
@@ -136,7 +136,7 @@ class ProfitRing extends StatelessWidget {
                               Text(
                                 l10n.profitWord,
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: 11,
                                   color: look.inkMuted,
                                 ),
                               ),
@@ -158,7 +158,7 @@ class ProfitRing extends StatelessWidget {
                           child: Text(
                             loss ? l10n.lossWord : l10n.profitTitle,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               color: look.inkMuted,
                             ),
                           ),
@@ -180,7 +180,7 @@ class ProfitRing extends StatelessWidget {
                                   '${rupees(profit.abs())}',
                         key: amountKey,
                         style: TextStyle(
-                          fontSize: 26,
+                          fontSize: 19,
                           fontWeight: FontWeight.w700,
                           height: 1.2,
                           color: loss
@@ -246,7 +246,7 @@ class RingLegendRow extends StatelessWidget {
               Flexible(
                 child: Text(
                   name,
-                  style: TextStyle(fontSize: 14, color: context.look.ink),
+                  style: TextStyle(fontSize: 13, color: context.look.ink),
                 ),
               ),
               if (help case final h?)
@@ -258,7 +258,7 @@ class RingLegendRow extends StatelessWidget {
           Text(
             rupees(a),
             style: TextStyle(
-              fontSize: 14.5,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: context.look.ink,
             ),

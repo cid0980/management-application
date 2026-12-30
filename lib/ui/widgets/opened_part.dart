@@ -98,7 +98,7 @@ class OpenedFact extends StatelessWidget {
                   Text(
                     label,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       color: GreenWhite.inkMuted,
                     ),
                   ),
@@ -106,7 +106,7 @@ class OpenedFact extends StatelessWidget {
                     value,
                     key: valueKey,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                       height: 1.25,
                       fontWeight: FontWeight.w700,
                       color: GreenWhite.ink,

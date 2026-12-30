@@ -147,7 +147,7 @@ class _RightPhoneSheet extends StatelessWidget {
             flex: 2,
             child: Text(
               label,
-              style: TextStyle(fontSize: 13.5, color: context.look.inkMuted),
+              style: TextStyle(fontSize: 12, color: context.look.inkMuted),
             ),
           ),
           Expanded(
@@ -158,7 +158,7 @@ class _RightPhoneSheet extends StatelessWidget {
                 Text(
                   name.isEmpty ? '-' : name,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -166,7 +166,7 @@ class _RightPhoneSheet extends StatelessWidget {
                   Text(
                     under,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 11,
                       color: context.look.inkMuted,
                     ),
                   ),
@@ -191,7 +191,7 @@ class _RightPhoneSheet extends StatelessWidget {
               CheckupDoubt.old => l10n.ckOld,
             },
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 13,
               height: 1.4,
               color: wrongKind ? context.shopColors.stop : null,
               fontWeight: wrongKind ? FontWeight.w600 : null,
@@ -266,7 +266,7 @@ class CheckupCard extends StatelessWidget {
                   child: Text(
                     l10n.ckScan,
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: ink,
                     ),
@@ -299,7 +299,7 @@ class CheckupCard extends StatelessWidget {
                     Text(
                       done.name,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: GreenWhite.onNight,
                       ),
@@ -307,7 +307,7 @@ class CheckupCard extends StatelessWidget {
                     Text(
                       l10n.ckChecked(checkedWhen(context, done.checkedAt)),
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 11,
                         color: GreenWhite.onNightMuted,
                       ),
                     ),
@@ -337,7 +337,7 @@ class CheckupCard extends StatelessWidget {
               counts.join(' · '),
               key: const Key('checkup-counts'),
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: GreenWhite.onNight,
               ),

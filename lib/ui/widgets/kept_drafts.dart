@@ -171,7 +171,7 @@ class _DraftsLineState<T extends LaptopDraft> extends State<DraftsLine<T>>
                       Text(
                         l10n.repDraftsCount(drafts.length),
                         style: const TextStyle(
-                          fontSize: 14.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: GreenWhite.ink,
                         ),
@@ -181,7 +181,7 @@ class _DraftsLineState<T extends LaptopDraft> extends State<DraftsLine<T>>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 11,
                           color: GreenWhite.inkMuted,
                         ),
                       ),
@@ -275,7 +275,7 @@ class _DraftsPageState<T extends LaptopDraft> extends State<DraftsPage<T>>
                       Text(
                         l10n.drafts,
                         style: const TextStyle(
-                          fontSize: 22,
+                          fontSize: 19,
                           fontWeight: FontWeight.w700,
                           color: GreenWhite.ink,
                         ),
@@ -283,7 +283,7 @@ class _DraftsPageState<T extends LaptopDraft> extends State<DraftsPage<T>>
                       Text(
                         l10n.repDraftsOnly,
                         style: const TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 12,
                           color: GreenWhite.inkMuted,
                         ),
                       ),
@@ -372,7 +372,7 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
       if (draft.name.isNotEmpty) draft.name,
       if (draft.phone.isNotEmpty) spacedPhone(draft.phone),
     ].join(' · ');
-    const small = TextStyle(fontSize: 12.5, color: GreenWhite.inkMuted);
+    const small = TextStyle(fontSize: 11, color: GreenWhite.inkMuted);
     final card = Material(
       color: GreenWhite.surface,
       child: InkWell(
@@ -418,7 +418,7 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
                           child: Text(
                             word,
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 10.5,
                               fontWeight: FontWeight.w600,
                               color: locked
                                   ? GreenWhite.lossInk
@@ -442,7 +442,7 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: GreenWhite.ink,
                     ),
@@ -453,7 +453,7 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
                       about,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: small.copyWith(fontSize: 13),
+                      style: small.copyWith(fontSize: 12),
                     ),
                   ],
                   if (who.isNotEmpty) ...[

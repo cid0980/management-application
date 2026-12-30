@@ -167,7 +167,7 @@ class ProfitSteps extends StatelessWidget {
                     child: Text(
                       n,
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 10.5,
                         color: GreenWhite.inkMuted,
                       ),
                     ),

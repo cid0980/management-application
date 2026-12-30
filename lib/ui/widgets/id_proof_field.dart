@@ -180,7 +180,7 @@ class _IdProofFieldState extends State<IdProofField> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: scheme.onSurface,
                     ),

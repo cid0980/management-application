@@ -65,7 +65,7 @@ class SegmentBar<T> extends StatelessWidget {
                             labelOf(v),
                             maxLines: 1,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 13,
                               fontWeight: v == selected
                                   ? FontWeight.w700
                                   : FontWeight.w600,

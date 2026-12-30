@@ -2735,7 +2735,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           child: Text(
             e,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 12,
               color: Theme.of(context).colorScheme.error,
             ),
           ),
@@ -3648,7 +3648,7 @@ class _PurchaseFormState extends State<PurchaseForm>
               picked,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: Forest.ink900,
               ),
@@ -4212,7 +4212,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             padding: const EdgeInsets.only(bottom: 12),
             child: DefaultTextStyle.merge(
               key: const Key('price-history'),
-              style: TextStyle(fontSize: 12.5, color: context.look.inkMuted),
+              style: TextStyle(fontSize: 11, color: context.look.inkMuted),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -5044,7 +5044,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           label,
           maxLines: 2,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -5189,13 +5189,13 @@ class _PurchaseFormState extends State<PurchaseForm>
     contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 6),
     title: Text(
       name,
-      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
+      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
     ),
     subtitle: kind == null
         ? null
         : Text(
             kind,
-            style: TextStyle(fontSize: 12.5, color: context.look.inkMuted),
+            style: TextStyle(fontSize: 11, color: context.look.inkMuted),
           ),
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
@@ -5203,7 +5203,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         if (_seeCost(context))
           Text(
             rupees(cost.amount),
-            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         IconButton(
           tooltip: context.l10n.remove,
@@ -5734,7 +5734,7 @@ class _SellerCard extends StatelessWidget {
               said,
               key: const Key('seller-card-problem'),
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 12,
                 color: Theme.of(context).colorScheme.error,
               ),
             ),
@@ -5979,7 +5979,7 @@ class _PhoneCard extends StatelessWidget {
                     Text(
                       name,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -6004,7 +6004,7 @@ class _PhoneCard extends StatelessWidget {
                   Text(
                     label,
                     style: const TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 12,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -6014,7 +6014,7 @@ class _PhoneCard extends StatelessWidget {
                       value,
                       textAlign: TextAlign.end,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -6123,7 +6123,7 @@ class _CheckLine extends StatelessWidget {
                     child: Text(
                       name,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -6140,7 +6140,7 @@ class _CheckLine extends StatelessWidget {
                       says,
                       textAlign: TextAlign.end,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: colour,
                       ),
@@ -6246,7 +6246,7 @@ class _HandEnd extends StatelessWidget {
                   child: Text(
                     bad > 0 ? l10n.notWorkingCount(bad) : l10n.allFine,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: colour,
                     ),
@@ -6320,7 +6320,7 @@ class _CheckTile extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: on ? Colors.white : AppTheme.textSecondary,
               ),
@@ -6345,7 +6345,7 @@ class _CheckTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               words,
-              Text(note!, style: TextStyle(fontSize: 12.5, color: c.stop)),
+              Text(note!, style: TextStyle(fontSize: 11, color: c.stop)),
             ],
           );
     final track = Container(
@@ -6369,7 +6369,7 @@ class _CheckTile extends StatelessWidget {
         text: TextSpan(
           text: text,
           style: DefaultTextStyle.of(context).style.merge(
-            const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
           ),
         ),
         textDirection: Directionality.of(context),
@@ -6470,7 +6470,7 @@ class _GradePicker extends StatelessWidget {
                 kGradeB => l10n.gradeMeansB,
                 kGradeC => l10n.gradeMeansC,
                 _ => l10n.gradeMeansD,
-              }, style: const TextStyle(fontSize: 14.5)),
+              }, style: const TextStyle(fontSize: 13)),
               selected: g == shown,
               trailing: g == shown
                   ? const Icon(SolarIconsOutline.checkCircle, size: 22)
@@ -6562,7 +6562,7 @@ class _PickedLine extends StatelessWidget {
                   child: Text(
                     title,
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: look.ink,
                     ),
@@ -6639,7 +6639,7 @@ class _Square extends StatelessWidget {
                       ),
                   ],
                 ),
-                style: TextStyle(fontSize: 12.5, color: look.inkMuted),
+                style: TextStyle(fontSize: 11, color: look.inkMuted),
               ),
               const SizedBox(height: 2),
               Text(
@@ -6647,7 +6647,7 @@ class _Square extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: look.ink,
                 ),
@@ -6900,14 +6900,14 @@ class _PhotoGridState extends State<_PhotoGrid> {
                     Text(
                       labels[i],
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
                       l10n.photoNext,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 11,
                         color: AppTheme.textSecondary,
                       ),
                     ),
@@ -7142,7 +7142,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
                   ? '${labels[i]}, ${l10n.required}'
                   : null,
               style: TextStyle(
-                fontSize: small ? 12 : 14,
+                fontSize: small ? 11 : 13,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.text,
                 height: 1.2,
@@ -7170,12 +7170,15 @@ class _PhotoGridState extends State<_PhotoGrid> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: small ? 12 : 14,
+              fontSize: small ? 11 : 13,
               fontWeight: FontWeight.w600,
               color: AppTheme.text,
             ),
           ),
-          Text(l10n.photoTaken, style: TextStyle(fontSize: 11, color: c.good)),
+          Text(
+            l10n.photoTaken,
+            style: TextStyle(fontSize: 10.5, color: c.good),
+          ),
         ],
       ),
     );
@@ -7279,7 +7282,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppTheme.text,
-                            fontSize: 11,
+                            fontSize: 10.5,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -7319,7 +7322,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: 10.5,
                             fontWeight: FontWeight.w800,
                             color: AppTheme.primary,
                           ),
@@ -7615,7 +7618,7 @@ class _MoreDetails extends StatelessWidget {
                       child: Text(
                         words,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: Forest.ink900,
                         ),
@@ -7686,10 +7689,7 @@ class _SwitchCard extends StatelessWidget {
             value: value,
             title: Text(
               title,
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             onChanged: onChanged,
           ),
@@ -7769,7 +7769,7 @@ class _Declaration extends StatelessWidget {
             child: Text(
               '${i + 1}',
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.text,
               ),
@@ -7779,7 +7779,7 @@ class _Declaration extends StatelessWidget {
             child: Text(
               terms[i],
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 13,
                 height: 1.4,
                 color: AppTheme.text,
               ),
@@ -7930,7 +7930,7 @@ class _TickRow extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -8308,7 +8308,7 @@ class _TotalCost extends StatelessWidget {
               child: Text(
                 what,
                 style: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 13,
                   fontWeight: total ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
@@ -8317,7 +8317,7 @@ class _TotalCost extends StatelessWidget {
             Text(
               rupees(amount),
               style: TextStyle(
-                fontSize: total ? 17 : 14.5,
+                fontSize: total ? 14 : 13,
                 fontWeight: total ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
@@ -8359,12 +8359,12 @@ class _TotalCost extends StatelessWidget {
           Expanded(
             child: Text(
               context.l10n.totalCost,
-              style: TextStyle(fontSize: 14, color: context.look.inkMuted),
+              style: TextStyle(fontSize: 13, color: context.look.inkMuted),
             ),
           ),
           Text(
             rupees(device.costing.totalCost),
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 8),
           const Icon(SolarIconsOutline.altArrowUp, size: 20),

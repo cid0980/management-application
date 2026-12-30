@@ -1153,7 +1153,7 @@ class _DiscountsSection extends StatelessWidget {
                       child: Text(
                         '${e.value}%',
                         style: const TextStyle(
-                          fontSize: 32,
+                          fontSize: 25,
                           height: 1.1,
                           letterSpacing: -0.6,
                           fontWeight: FontWeight.w700,
@@ -1761,7 +1761,7 @@ class _CardTile extends StatelessWidget {
           child: Text(
             amount,
             style: const TextStyle(
-              fontSize: 23,
+              fontSize: 19,
               fontWeight: FontWeight.w700,
               color: GreenWhite.onNight,
             ),
@@ -2832,7 +2832,7 @@ class _ChecklistSection extends StatelessWidget {
                         child: Text(
                           '${i + 1}',
                           style: const TextStyle(
-                            fontSize: 22,
+                            fontSize: 19,
                             fontWeight: FontWeight.w700,
                             color: GreenWhite.greenInk,
                           ),
@@ -2947,7 +2947,7 @@ class _ChecklistSection extends StatelessWidget {
             ? context.l10n.ckByHand
             : context.l10n.ckTicks(handOverTestLabel(context, test)),
         style: TextStyle(
-          fontSize: 13.5,
+          fontSize: 12,
           color: hand ? context.look.inkMuted : context.look.accentInk,
         ),
       ),
@@ -3053,7 +3053,7 @@ class _LabelPrinterSection extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 21,
+            fontSize: 19,
             fontWeight: FontWeight.w700,
             color: GreenWhite.ink,
           ),
@@ -3223,7 +3223,7 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
                               host,
                               maxLines: 1,
                               style: const TextStyle(
-                                fontSize: 20,
+                                fontSize: 19,
                                 fontWeight: FontWeight.w700,
                                 color: GreenWhite.onNight,
                               ),
@@ -3910,7 +3910,7 @@ class _CheckLine extends StatelessWidget {
             text,
             key: textKey,
             style: const TextStyle(
-              fontSize: 15.5,
+              fontSize: 14,
               height: 1.35,
               color: GreenWhite.ink,
             ),

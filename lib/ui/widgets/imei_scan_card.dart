@@ -246,7 +246,7 @@ class ImeiScanCard extends StatelessWidget {
                             Text(
                               l10n.imeiTopTitle,
                               style: const TextStyle(
-                                fontSize: 14,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -258,7 +258,7 @@ class ImeiScanCard extends StatelessWidget {
                                   ? const Key('imei-top-number')
                                   : null,
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 11,
                                 color: scanned ? onForest : muted,
                                 fontWeight: scanned ? FontWeight.w600 : null,
                               ),
@@ -279,7 +279,7 @@ class ImeiScanCard extends StatelessWidget {
                           minimumSize: const Size(0, 36),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           textStyle: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(fontSize: 13),
+                              ?.copyWith(fontSize: 12),
                         ),
                         onPressed: () => _scan(context),
                         child: Text(scanned ? l10n.imeiTopAgain : l10n.tabScan),

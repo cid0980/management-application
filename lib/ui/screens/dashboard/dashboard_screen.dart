@@ -648,7 +648,7 @@ class _TopBar extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 11,
                           color: GreenWhite.inkMuted,
                         ),
                       ),
@@ -658,7 +658,7 @@ class _TopBar extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 22,
+                          fontSize: 19,
                           fontWeight: FontWeight.w600,
                           color: GreenWhite.ink,
                         ),
@@ -693,7 +693,7 @@ class _TopBar extends StatelessWidget {
                     child: Text(
                       initials,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -761,7 +761,7 @@ class _RoundButton extends StatelessWidget {
           child: IconTheme(
             data: IconThemeData(color: ink),
             child: DefaultTextStyle.merge(
-              style: TextStyle(color: ink, fontSize: 12),
+              style: TextStyle(color: ink, fontSize: 11),
               child: Center(child: child),
             ),
           ),
@@ -959,7 +959,7 @@ class _TillCard extends StatelessWidget {
         (cash == null ? 0 : 1) -
         (card == null ? 0 : 1);
     final billCount = bills.value?.toInt();
-    const muted = TextStyle(fontSize: 13, color: GreenWhite.onNightMuted);
+    const muted = TextStyle(fontSize: 12, color: GreenWhite.onNightMuted);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1020,7 +1020,7 @@ class _TillCard extends StatelessWidget {
         if (takings.unavailable != null)
           Text(
             takings.unavailable!,
-            style: const TextStyle(color: GreenWhite.onNight, fontSize: 13),
+            style: const TextStyle(color: GreenWhite.onNight, fontSize: 12),
           )
         else if (takings.loading)
           const Align(
@@ -1049,7 +1049,7 @@ class _TillCard extends StatelessWidget {
                     builder: (n) => Text(
                       _money(n),
                       style: const TextStyle(
-                        fontSize: 36,
+                        fontSize: 25,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -0.5,
                         height: 1,
@@ -1157,7 +1157,7 @@ class _TillCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 12,
                             color: GreenWhite.onNight,
                           ),
                         ),
@@ -1207,7 +1207,7 @@ class _Legend extends StatelessWidget {
       const SizedBox(width: 5),
       Text(
         '$label ',
-        style: const TextStyle(fontSize: 13, color: GreenWhite.onNightMuted),
+        style: const TextStyle(fontSize: 12, color: GreenWhite.onNightMuted),
       ),
       CountUp(
         memory: memory,
@@ -1216,7 +1216,7 @@ class _Legend extends StatelessWidget {
         builder: (n) => Text(
           show(n),
           style: const TextStyle(
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: GreenWhite.onNight,
             fontFeatures: [FontFeature.tabularFigures()],
@@ -1244,7 +1244,7 @@ class _Heading extends StatelessWidget {
           child: Text(
             title,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               color: GreenWhite.ink,
             ),
@@ -1362,7 +1362,7 @@ class _GroupTitle extends StatelessWidget {
           child: Text(
             text,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: color,
             ),
@@ -1439,7 +1439,7 @@ class _RepairRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: GreenWhite.ink,
                     ),
@@ -1451,7 +1451,7 @@ class _RepairRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         color: GreenWhite.inkMuted,
                       ),
                     ),
@@ -1475,7 +1475,7 @@ class _RepairRow extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 11,
                               color: GreenWhite.inkMuted,
                             ),
                           ),
@@ -1493,7 +1493,7 @@ class _RepairRow extends StatelessWidget {
                 Text(
                   dueText,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: ink,
                   ),
@@ -1512,7 +1512,7 @@ class _RepairRow extends StatelessWidget {
                     child: Text(
                       l10n.paid,
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                         color: Forest.readyInk,
                       ),
@@ -1523,7 +1523,7 @@ class _RepairRow extends StatelessWidget {
                   Text(
                     rupees(price),
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: GreenWhite.ink,
                       fontFeatures: [FontFeature.tabularFigures()],
@@ -1556,7 +1556,7 @@ class _EmptyRepairs extends StatelessWidget {
               Text(
                 l10n.homeNothingNeedsAction,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: GreenWhite.ink,
                 ),
@@ -1565,7 +1565,7 @@ class _EmptyRepairs extends StatelessWidget {
               Text(
                 l10n.homeBenchClear,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 12,
                   color: GreenWhite.inkMuted,
                 ),
               ),
@@ -1757,7 +1757,7 @@ class _BoardRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const big = TextStyle(
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: FontWeight.w600,
       color: GreenWhite.ink,
       fontFeatures: [FontFeature.tabularFigures()],
@@ -1776,7 +1776,7 @@ class _BoardRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontSize: 14, color: GreenWhite.ink),
+                    style: const TextStyle(fontSize: 13, color: GreenWhite.ink),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
@@ -1785,7 +1785,7 @@ class _BoardRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         color: GreenWhite.inkMuted,
                       ),
                     ),

@@ -456,7 +456,7 @@ class _SummaryRow extends StatelessWidget {
               rupees(amount),
               key: Key('$id-amount'),
               style: TextStyle(
-                fontSize: big ? 24 : 18,
+                fontSize: big ? 19 : 14,
                 fontWeight: FontWeight.w800,
                 color: ink,
               ),

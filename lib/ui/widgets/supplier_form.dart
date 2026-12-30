@@ -86,7 +86,7 @@ class _SupplierFormState extends State<SupplierForm> {
                   child: Text(
                     words,
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 13,
                       fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                       color: context.look.ink,
                     ),
@@ -179,7 +179,7 @@ class _SupplierFormState extends State<SupplierForm> {
                           child: Text(
                             l10n.addAsNewSupplier(typed),
                             style: TextStyle(
-                              fontSize: 14.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: context.look.ink,
                             ),

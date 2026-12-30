@@ -45,7 +45,7 @@ class PageTop extends StatelessWidget {
                       name,
                       maxLines: 1,
                       style: const TextStyle(
-                        fontSize: 31,
+                        fontSize: 19,
                         height: 1.2,
                         letterSpacing: -0.6,
                         fontWeight: FontWeight.w700,
@@ -58,7 +58,7 @@ class PageTop extends StatelessWidget {
                     line,
                     key: const Key('page-top-line'),
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 12,
                       height: 1.35,
                       color: GreenWhite.inkMuted,
                     ),
@@ -117,7 +117,7 @@ class DoneRing extends StatelessWidget {
             child: Text(
               '$done/$of',
               style: const TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: GreenWhite.ink,
               ),
@@ -160,7 +160,7 @@ class BigFigure extends StatelessWidget {
       words,
       maxLines: 1,
       style: const TextStyle(
-        fontSize: 44,
+        fontSize: 25,
         height: 1.15,
         letterSpacing: -1,
         fontWeight: FontWeight.w700,
@@ -220,7 +220,7 @@ class OwedFigure extends StatelessWidget {
             Text(
               words,
               style: const TextStyle(
-                fontSize: 20,
+                fontSize: 19,
                 fontWeight: FontWeight.w700,
                 color: GreenWhite.greenInk,
               ),
@@ -361,7 +361,7 @@ class ListPartHead extends StatelessWidget {
           child: Text(
             words,
             style: TextStyle(
-              fontSize: 17,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: color,
             ),
@@ -370,7 +370,7 @@ class ListPartHead extends StatelessWidget {
         Text(
           figure,
           style: TextStyle(
-            fontSize: 13.5,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: color,
           ),
@@ -383,14 +383,14 @@ class ListPartHead extends StatelessWidget {
 
 /// The small words of a row.
 const kRowSmall = TextStyle(
-  fontSize: 13.5,
+  fontSize: 12,
   height: 1.35,
   color: GreenWhite.inkMuted,
 );
 
 /// The name in a row.
 const kRowName = TextStyle(
-  fontSize: 16.5,
+  fontSize: 14,
   fontWeight: FontWeight.w600,
   color: GreenWhite.ink,
 );
@@ -489,7 +489,7 @@ class LineTabs extends StatelessWidget {
                           maxLines: 1,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 13,
                             fontWeight: t.on
                                 ? FontWeight.w700
                                 : FontWeight.w600,

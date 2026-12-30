@@ -89,7 +89,7 @@ class PayTiles extends StatelessWidget {
                             labelOf?.call(way) ?? shopValue(context, way),
                             maxLines: 1,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: context.look.ink,
                             ),

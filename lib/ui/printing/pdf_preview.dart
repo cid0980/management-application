@@ -181,7 +181,7 @@ class _PdfPreviewPageState extends State<PdfPreviewPage> {
                                         l10n.previewPage(i + 1, pages.length),
                                         style: const TextStyle(
                                           color: GreenWhite.onNightMuted,
-                                          fontSize: 12,
+                                          fontSize: 11,
                                         ),
                                       ),
                                     ),

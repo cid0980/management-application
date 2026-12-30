@@ -87,7 +87,7 @@ class PartName extends StatelessWidget {
       size: 20,
       beside: true,
       style: const TextStyle(
-        fontSize: 17,
+        fontSize: 14,
         fontWeight: FontWeight.w700,
         color: GreenWhite.ink,
       ),
@@ -142,7 +142,7 @@ class PaperSketch extends StatelessWidget {
                 size,
                 textScaler: TextScaler.noScaling,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 10.5,
                   height: 1,
                   fontWeight: FontWeight.w700,
                   color: GreenWhite.ink,
@@ -213,7 +213,7 @@ class SettingTile extends StatelessWidget {
     final words = Text(
       label,
       style: TextStyle(
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: FontWeight.w600,
         color: on ? GreenWhite.onGreen : GreenWhite.ink,
       ),

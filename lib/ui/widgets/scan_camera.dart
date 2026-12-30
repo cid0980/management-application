@@ -207,7 +207,7 @@ class _ScanCameraState extends State<ScanCamera>
                 child: Text(
                   widget.noCamera,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 15),
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
                 ),
               ),
             ),
@@ -336,7 +336,7 @@ class _ScanCameraState extends State<ScanCamera>
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.search,
                 textAlignVertical: TextAlignVertical.center,
-                style: const TextStyle(fontSize: 15, color: GreenWhite.ink),
+                style: const TextStyle(fontSize: 14, color: GreenWhite.ink),
                 decoration: InputDecoration(
                   isCollapsed: true,
                   contentPadding: EdgeInsets.zero,
@@ -347,7 +347,7 @@ class _ScanCameraState extends State<ScanCamera>
                   hintText: l10n.scanTypeNumber,
                   hintMaxLines: 1,
                   hintStyle: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
                     color: GreenWhite.inkMuted,
                   ),
                 ),
@@ -399,7 +399,7 @@ class _Words extends StatelessWidget {
             child: Text(
               text!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: const TextStyle(color: Colors.white, fontSize: 12),
             ),
           ),
         );
@@ -498,7 +498,7 @@ class _Zoom extends StatelessWidget {
                   child: Text(
                     times,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: near == isNear
                           ? const Color(0xFFFFD60A)

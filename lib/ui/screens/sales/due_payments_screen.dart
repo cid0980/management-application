@@ -244,7 +244,7 @@ class _DueTop extends StatelessWidget {
                                 child: Text(
                                   rupees(amount),
                                   style: const TextStyle(
-                                    fontSize: 15.5,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                     color: GreenWhite.ink,
                                   ),
@@ -387,7 +387,7 @@ class _PersonRow extends StatelessWidget {
           title,
           maxLines: 1,
           style: const TextStyle(
-            fontSize: 15,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
             color: GreenWhite.ink,
           ),
@@ -400,7 +400,7 @@ class _PersonRow extends StatelessWidget {
           Text(
             rupees(owed),
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               color: GreenWhite.ink,
             ),
@@ -479,7 +479,7 @@ class _PersonRow extends StatelessWidget {
                     Text(
                       rupees(person.outstanding),
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: GreenWhite.ink,
                       ),

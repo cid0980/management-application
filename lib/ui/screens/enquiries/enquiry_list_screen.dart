@@ -359,7 +359,7 @@ class _DateBox extends StatelessWidget {
                     line(
                       l10n.enquiryNoDate,
                       kRowSmall.copyWith(
-                        fontSize: 11.5,
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -373,7 +373,7 @@ class _DateBox extends StatelessWidget {
                   line(
                     '${day.day}',
                     TextStyle(
-                      fontSize: 21,
+                      fontSize: 19,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
                       color: color,
@@ -387,7 +387,7 @@ class _DateBox extends StatelessWidget {
                           ? monthOf(day)
                           : '${monthOf(day)} ${day.year}',
                       TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         height: 1.2,
                         fontWeight: FontWeight.w600,
                         color: color,
@@ -404,7 +404,7 @@ class _DateBox extends StatelessWidget {
                       child: line(
                         timed ? formatTime12(day) : weekdayOf(day),
                         const TextStyle(
-                          fontSize: 11,
+                          fontSize: 10.5,
                           height: 1.25,
                           fontWeight: FontWeight.w600,
                           color: GreenWhite.onNight,

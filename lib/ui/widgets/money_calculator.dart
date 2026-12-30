@@ -60,12 +60,12 @@ class _MoneyCalculatorState extends State<MoneyCalculator> {
               ? FilledButton.tonal(
                   key: Key('calc-key-${_keyName(k)}'),
                   onPressed: () => _press(k),
-                  child: Text(k, style: const TextStyle(fontSize: 24)),
+                  child: Text(k, style: const TextStyle(fontSize: 19)),
                 )
               : OutlinedButton(
                   key: Key('calc-key-${_keyName(k)}'),
                   onPressed: () => _press(k),
-                  child: Text(k, style: const TextStyle(fontSize: 22)),
+                  child: Text(k, style: const TextStyle(fontSize: 19)),
                 ),
         ),
       ),
@@ -107,7 +107,7 @@ class _MoneyCalculatorState extends State<MoneyCalculator> {
                   key: const Key('calc-sum'),
                   textAlign: TextAlign.end,
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 14,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -116,7 +116,7 @@ class _MoneyCalculatorState extends State<MoneyCalculator> {
                   l10n.calcTotal(formatIndianNumber(total ?? 0)),
                   key: const Key('calc-total'),
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 19,
                     fontWeight: FontWeight.w700,
                     color: scheme.onSurface,
                   ),

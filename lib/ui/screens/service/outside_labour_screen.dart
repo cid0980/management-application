@@ -375,7 +375,7 @@ class _PersonRow extends StatelessWidget {
                           Text(
                             rupees(balance.owed),
                             style: const TextStyle(
-                              fontSize: 18,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: GreenWhite.ink,
                             ),
@@ -507,7 +507,7 @@ class _JobRow extends StatelessWidget {
           rupees(order.outsideLabourCost),
         ].join(' · '),
         style: const TextStyle(
-          fontSize: 15,
+          fontSize: 14,
           fontWeight: FontWeight.w600,
           color: GreenWhite.ink,
         ),

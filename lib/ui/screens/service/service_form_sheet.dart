@@ -2342,7 +2342,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               _previousNumber.isEmpty ? _previousId : _previousNumber,
             ),
             key: const Key('old-photos-line'),
-            style: TextStyle(fontSize: 13.5, color: context.look.inkMuted),
+            style: TextStyle(fontSize: 12, color: context.look.inkMuted),
           ),
           const SizedBox(height: 6),
           // Two answers side by side, the same size (owner, 2026-12-22).
@@ -2572,7 +2572,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   rupees(order.toCollect),
                   key: const Key('service-leftToPay'),
                   style: const TextStyle(
-                    fontSize: 15.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

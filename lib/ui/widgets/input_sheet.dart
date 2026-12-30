@@ -472,7 +472,7 @@ class SheetTitle extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle!,
-                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
+                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
                 ),
               ],
             ],
@@ -548,7 +548,7 @@ class QuickPill extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: selected ? scheme.onPrimary : scheme.onSurface,
               ),

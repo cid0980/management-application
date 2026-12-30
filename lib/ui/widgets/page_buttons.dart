@@ -110,10 +110,8 @@ class WideButton extends StatelessWidget {
       side: danger ? const BorderSide(color: Color(0xFFE79A9A)) : null,
       textStyle: compact
           // From the theme, or the words fall back to the phone's own font.
-          ? Theme.of(context).textTheme.labelLarge?.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            )
+          ? Theme.of(context).textTheme.labelLarge
+                ?.copyWith(fontSize: 13, fontWeight: FontWeight.w600)
           : null,
     );
     return SizedBox(
@@ -165,7 +163,7 @@ class BoxAction extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       textStyle: const TextStyle(
         fontFamily: AppTheme.font,
-        fontSize: 13.5,
+        fontSize: 12,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -179,7 +177,7 @@ class BoxAction extends StatelessWidget {
             textStyle: const WidgetStatePropertyAll(
               TextStyle(
                 fontFamily: AppTheme.font,
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -216,7 +214,7 @@ class WordPill extends StatelessWidget {
       child: Text(
         word,
         style: TextStyle(
-          fontSize: 13.5,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
           color: context.look.accentInk,
         ),
@@ -366,7 +364,7 @@ class TapPill extends StatelessWidget {
                             Text(
                               label,
                               style: const TextStyle(
-                                fontSize: 13.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ).merge(style).copyWith(color: color),
                             ),

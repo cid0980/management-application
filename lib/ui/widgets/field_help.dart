@@ -199,7 +199,7 @@ class _Bubble extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: look.greenWhite ? Colors.white : Forest.onForest,
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -213,7 +213,7 @@ class _Bubble extends StatelessWidget {
               color: look.greenWhite
                   ? const Color(0xD9FFFFFF)
                   : Forest.onForestMuted,
-              fontSize: 13.5,
+              fontSize: 12,
               height: 1.45,
             ),
           ),
@@ -231,7 +231,7 @@ class _Bubble extends StatelessWidget {
                 context.l10n.helpGotIt,
                 style: TextStyle(
                   color: ground,
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),

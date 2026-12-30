@@ -147,7 +147,7 @@ Future<void> showWhatsNew(BuildContext context) => showDialog<void>(
                   Text(
                     l10n.newsTitle,
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 19,
                       fontWeight: FontWeight.w700,
                       color: GreenWhite.onNight,
                     ),
@@ -156,7 +156,7 @@ Future<void> showWhatsNew(BuildContext context) => showDialog<void>(
                   Text(
                     l10n.newsUpdated(formatDay(kNewsDay)),
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       color: GreenWhite.onNight,
                     ),
                   ),

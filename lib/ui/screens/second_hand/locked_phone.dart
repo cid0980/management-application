@@ -129,7 +129,7 @@ Future<LockedAnswer?> showLockedSheet(
                 Text(
                   l10n.buyLockedT,
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: 19,
                     fontWeight: FontWeight.w700,
                     color: _red,
                   ),
@@ -138,7 +138,7 @@ Future<LockedAnswer?> showLockedSheet(
                   Text(
                     device,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w400,
                       color: look.inkMuted,
                     ),
@@ -171,7 +171,7 @@ Future<LockedAnswer?> showLockedSheet(
                         Text(
                           r.name,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: look.ink,
                           ),
@@ -180,7 +180,7 @@ Future<LockedAnswer?> showLockedSheet(
                           Text(
                             r.detail,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               color: look.inkMuted,
                             ),
                           ),
@@ -191,7 +191,7 @@ Future<LockedAnswer?> showLockedSheet(
                   Text(
                     r.state,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: _red,
                     ),
@@ -209,7 +209,7 @@ Future<LockedAnswer?> showLockedSheet(
             ),
             child: Text(
               _tips(context, locks).join('\n\n'),
-              style: TextStyle(fontSize: 14, height: 1.4, color: look.ink),
+              style: TextStyle(fontSize: 13, height: 1.4, color: look.ink),
             ),
           ),
           const SizedBox(height: 14),
@@ -279,7 +279,7 @@ class LockedCard extends StatelessWidget {
       foregroundColor: filled ? Colors.white : _red,
       side: const BorderSide(color: _red),
     );
-    const bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w700);
+    const bold = TextStyle(fontSize: 13, fontWeight: FontWeight.w700);
     return Semantics(
       liveRegion: true,
       container: true,
@@ -304,7 +304,7 @@ class LockedCard extends StatelessWidget {
                       Text(
                         l10n.buyLockedT,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: _red,
                         ),
@@ -314,7 +314,7 @@ class LockedCard extends StatelessWidget {
                             ? l10n.buyLockedAccounts(names.length, said)
                             : l10n.buyLockedFound(said),
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
                           height: 1.35,
                           color: _red,
                         ),

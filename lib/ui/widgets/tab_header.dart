@@ -163,7 +163,7 @@ class _TabHeaderState extends State<TabHeader> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 19,
                       fontWeight: FontWeight.w700,
                       color: look.title,
                     ),
@@ -213,7 +213,7 @@ class _TabHeaderState extends State<TabHeader> {
                       key: widget.summaryKey,
                       child: DefaultTextStyle.merge(
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
                           height: 1.35,
                           color: look.summary,
                         ),
@@ -244,7 +244,7 @@ class _TabHeaderState extends State<TabHeader> {
                               Text(
                                 label,
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: look.actionInk,
                                 ),

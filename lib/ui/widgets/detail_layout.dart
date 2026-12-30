@@ -118,7 +118,7 @@ class _DetailHeroState extends State<DetailHero> {
                           child: Text(
                             context.l10n.dtlPhotoCount('${photos.length}'),
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: GreenWhite.onNight,
                             ),
@@ -158,7 +158,7 @@ class _DetailHeroState extends State<DetailHero> {
           ? Text(
               initials,
               style: const TextStyle(
-                fontSize: 24,
+                fontSize: 19,
                 fontWeight: FontWeight.w800,
                 color: GreenWhite.greenInk,
               ),
@@ -223,7 +223,7 @@ class _HeroPhotoState extends State<_HeroPhoto> {
                   Text(
                     context.l10n.photoTapToView,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textSecondary,
                     ),
@@ -251,7 +251,7 @@ class SummaryTitle extends StatelessWidget {
         child: Text(
           text,
           style: const TextStyle(
-            fontSize: 20,
+            fontSize: 19,
             fontWeight: FontWeight.w800,
             height: 1.2,
           ),
@@ -280,7 +280,7 @@ class SummaryAmount extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             text,
-            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
           ),
         ),
       ),
@@ -389,7 +389,7 @@ class _FoldRowState extends State<FoldRow> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -405,7 +405,7 @@ class _FoldRowState extends State<FoldRow> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.end,
-                            style: TextStyle(fontSize: 13, color: tone),
+                            style: TextStyle(fontSize: 12, color: tone),
                           ),
                   ),
                   const SizedBox(width: 4),
@@ -528,7 +528,7 @@ class _LabelValue extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 12, color: labelInk),
+        style: TextStyle(fontSize: 11, color: labelInk),
       ),
       const SizedBox(height: 1),
       Text(
@@ -604,7 +604,7 @@ class _NightAmountState extends State<NightAmount> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 11,
                         color: GreenWhite.onNightMuted,
                       ),
                     ),
@@ -614,7 +614,7 @@ class _NightAmountState extends State<NightAmount> {
                       child: Text(
                         widget.amount,
                         style: const TextStyle(
-                          fontSize: 29,
+                          fontSize: 25,
                           height: 1.2,
                           fontWeight: FontWeight.w800,
                           color: GreenWhite.onNight,
@@ -631,7 +631,7 @@ class _NightAmountState extends State<NightAmount> {
                   child: DefaultTextStyle.merge(
                     textAlign: TextAlign.end,
                     style: const TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 12,
                       height: 1.4,
                       color: GreenWhite.onNight,
                     ),
@@ -699,13 +699,13 @@ class PersonCard extends StatelessWidget {
         if (role.isNotEmpty)
           Text(
             role,
-            style: const TextStyle(fontSize: 12.5, color: GreenWhite.inkMuted),
+            style: const TextStyle(fontSize: 11, color: GreenWhite.inkMuted),
           ),
         if (name.isNotEmpty)
           Text(
             name,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: GreenWhite.ink,
             ),
@@ -714,7 +714,7 @@ class PersonCard extends StatelessWidget {
           Text(
             address,
             key: addressKey,
-            style: const TextStyle(fontSize: 13, color: GreenWhite.inkMuted),
+            style: const TextStyle(fontSize: 12, color: GreenWhite.inkMuted),
           ),
       ],
     );
@@ -764,7 +764,7 @@ class PersonCard extends StatelessWidget {
                         formatPhone(phone),
                         maxLines: 1,
                         style: const TextStyle(
-                          fontSize: 16.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: GreenWhite.ink,
                         ),

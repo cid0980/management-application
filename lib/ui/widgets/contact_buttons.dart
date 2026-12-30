@@ -358,7 +358,7 @@ class _SwipeCardState extends State<SwipeCard>
     }
     final right = _dx >= 0;
     const under = TextStyle(
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: FontWeight.w600,
       color: Colors.white,
     );

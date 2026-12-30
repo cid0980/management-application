@@ -752,7 +752,7 @@ class _MemberCard extends StatelessWidget {
           value,
           key: key,
           style: TextStyle(
-            fontSize: 15,
+            fontSize: 14,
             height: 1.3,
             fontWeight: FontWeight.w600,
             color: color ?? GreenWhite.ink,

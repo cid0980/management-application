@@ -61,7 +61,7 @@ class ExchangeLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = context.look;
     final style = TextStyle(
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: FontWeight.w600,
       color: look.accentInk,
     );
@@ -85,7 +85,7 @@ class ExchangeLine extends StatelessWidget {
                   if (phone.imei.isNotEmpty)
                     Text(
                       'IMEI ${phone.imei}',
-                      style: TextStyle(fontSize: 13, color: look.accentInk),
+                      style: TextStyle(fontSize: 12, color: look.accentInk),
                     ),
                 ],
               ),

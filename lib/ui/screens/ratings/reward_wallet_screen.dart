@@ -162,7 +162,7 @@ class _RewardWalletScreenState extends State<RewardWalletScreen> {
                                 name,
                                 key: const Key('wallet-name'),
                                 style: const TextStyle(
-                                  fontSize: 22,
+                                  fontSize: 19,
                                   fontWeight: FontWeight.w700,
                                   color: GreenWhite.ink,
                                 ),

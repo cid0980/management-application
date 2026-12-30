@@ -88,7 +88,7 @@ class PickError extends StatelessWidget {
         t,
         style: TextStyle(
           color: Theme.of(context).colorScheme.error,
-          fontSize: 12.5,
+          fontSize: 11,
         ),
       ),
     );

@@ -118,7 +118,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                       child: Text(
                         letter.isEmpty ? context.l10n.customersNoName : letter,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: GreenWhite.greenInk,
                         ),
@@ -211,7 +211,7 @@ class _CustomerRow extends StatelessWidget {
               Text(
                 rupees(customer.walletBalance),
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: GreenWhite.greenInk,
                 ),

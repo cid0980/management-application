@@ -221,7 +221,7 @@ class StatusPill extends StatelessWidget {
             style: TextStyle(
               color: color,
               fontWeight: FontWeight.w600,
-              fontSize: 11,
+              fontSize: 10.5,
             ),
           ),
         ),
@@ -294,7 +294,7 @@ class CountChip extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: greenWhite ? FontWeight.w700 : FontWeight.w600,
                     color: greenWhite
                         ? (selected ? GreenWhite.onGreen : GreenWhite.ink)
@@ -306,7 +306,7 @@ class CountChip extends StatelessWidget {
                   Text(
                     '$count',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: selected
                           ? (greenWhite
@@ -409,7 +409,7 @@ class FactsCard extends StatelessWidget {
                     child: Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontSize: 17,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -528,7 +528,7 @@ Widget _stackedRow(BuildContext context, FactRow r) {
                     r.label,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppTheme.textSecondary,
-                      fontSize: 12.5,
+                      fontSize: 11,
                       height: 1.2,
                     ),
                   ),
@@ -585,7 +585,7 @@ Widget _row(BuildContext context, FactRow r) {
   final labelIcon = factLabelIcon(context.l10n, r.label);
   final labelStyle = theme.textTheme.bodyMedium?.copyWith(
     color: AppTheme.textSecondary,
-    fontSize: 15,
+    fontSize: 14,
   );
   // A value too long to sit beside its label goes under it, at full width,
   // instead of breaking into a narrow column ("30/11/2026, 9:17" / "PM",
@@ -734,7 +734,7 @@ class FactBlock extends StatelessWidget {
                   Text(
                     e.key,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -860,7 +860,7 @@ class FormSection extends StatelessWidget {
         ],
       ),
       style: const TextStyle(
-        fontSize: 13,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         color: AppTheme.text,
       ),
@@ -905,7 +905,7 @@ class ListSection extends StatelessWidget {
                     child: Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontSize: 17,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1636,7 +1636,7 @@ class FieldLabel extends StatelessWidget {
     }
     return DefaultTextStyle.merge(
       style: const TextStyle(
-        fontSize: 13,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         color: AppTheme.text,
       ),
@@ -2060,7 +2060,7 @@ class ActionTile extends StatelessWidget {
                   },
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
                     height: 1.15,
                   ),
@@ -2272,7 +2272,7 @@ class NewChip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textSecondary,
                   ),

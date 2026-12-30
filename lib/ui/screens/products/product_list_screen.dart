@@ -101,7 +101,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             child: Text(
               rupees(amount),
               style: const TextStyle(
-                fontSize: 30,
+                fontSize: 25,
                 height: 1.2,
                 letterSpacing: -.5,
                 fontWeight: FontWeight.w700,
@@ -339,7 +339,7 @@ class _Left extends StatelessWidget {
             child: Text(
               '${product.stockCount}',
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 19,
                 fontWeight: FontWeight.w700,
                 color: color,
               ),

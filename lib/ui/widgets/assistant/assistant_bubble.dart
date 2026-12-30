@@ -403,7 +403,7 @@ class _Face extends StatelessWidget {
                   count > 99 ? '99+' : '$count',
                   style: const TextStyle(
                     color: GreenWhite.onGreen,
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
                     height: 1,
                     // No Material over it: Flutter's yellow lines (R-38).

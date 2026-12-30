@@ -641,7 +641,7 @@ class _DockItem extends StatelessWidget {
                       label,
                       maxLines: 1,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                         // The bright green is too light to read as words.
                         color: active

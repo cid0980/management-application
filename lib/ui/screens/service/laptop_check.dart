@@ -156,7 +156,7 @@ class _LaptopSheetState extends State<_LaptopSheet> {
     final look = context.look;
     final check = widget.watch.of(widget.checkKey);
     final stage = check?.stage ?? LaptopStage.reading;
-    final muted = TextStyle(fontSize: 14, height: 1.4, color: look.inkMuted);
+    final muted = TextStyle(fontSize: 13, height: 1.4, color: look.inkMuted);
     final stopped = stage == LaptopStage.expired || stage == LaptopStage.failed;
     const size = Size.fromHeight(56);
     return InputSheet(
@@ -217,7 +217,7 @@ class _LaptopSheetState extends State<_LaptopSheet> {
                 stage == LaptopStage.reading
                     ? step.replaceFirst(RegExp(r'^\d+\.\s*'), '• ')
                     : step,
-                style: TextStyle(fontSize: 15, color: look.ink),
+                style: TextStyle(fontSize: 14, color: look.ink),
               ),
             ],
           ],
@@ -426,7 +426,7 @@ class _Pill extends StatelessWidget {
     child: Text(
       label,
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
     ),
   );
 }
@@ -475,18 +475,14 @@ class _Strip extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 14.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: ink,
                       ),
                     ),
                     Text(
                       body,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.35,
-                        color: ink,
-                      ),
+                      style: TextStyle(fontSize: 11, height: 1.35, color: ink),
                     ),
                   ],
                 ),
@@ -533,14 +529,14 @@ class WhoLine extends StatelessWidget {
               Text(
                 who,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 context.l10n.lapPhoneWorks,
-                style: TextStyle(fontSize: 12.5, color: context.look.inkMuted),
+                style: TextStyle(fontSize: 11, color: context.look.inkMuted),
               ),
             ],
           ),
@@ -593,7 +589,7 @@ class MeasuredMark extends StatelessWidget {
                 context.l10n.lapMeasured,
                 maxLines: 1,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 14,
                   height: 1.2,
                   fontWeight: FontWeight.w700,
                   color: look.calm ? look.ink : GreenWhite.greenInk,
@@ -623,7 +619,7 @@ class LaptopSays extends StatelessWidget {
         Expanded(
           child: Text(
             context.l10n.lapSays(value),
-            style: TextStyle(fontSize: 13.5, color: context.look.ink),
+            style: TextStyle(fontSize: 12, color: context.look.ink),
           ),
         ),
         TextButton(onPressed: onUse, child: Text(context.l10n.lapUse)),
@@ -651,7 +647,7 @@ Future<StillChecking?> askStillChecking(BuildContext context, {String? body}) =>
               Text(
                 body ?? l10n.lapStillB,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   height: 1.45,
                   color: context.look.inkMuted,
                 ),

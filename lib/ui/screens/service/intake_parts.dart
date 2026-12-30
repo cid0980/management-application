@@ -83,14 +83,14 @@ class ConditionPicker extends StatelessWidget {
                 Text(
                   conditionLabel(context, c),
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: look.ink,
                   ),
                 ),
                 Text(
                   hint,
-                  style: TextStyle(fontSize: 13, color: look.inkMuted),
+                  style: TextStyle(fontSize: 12, color: look.inkMuted),
                 ),
               ],
             ),
@@ -188,11 +188,11 @@ class IntakeNote extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Text(body, style: const TextStyle(fontSize: 12.5, height: 1.35)),
+              Text(body, style: const TextStyle(fontSize: 11, height: 1.35)),
             ],
           ),
         ),
@@ -254,7 +254,7 @@ class EarlierRepairsLine extends StatelessWidget {
               l10n.repLastRepair(what),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13.5, color: context.look.inkMuted),
+              style: TextStyle(fontSize: 12, color: context.look.inkMuted),
             ),
           ),
           see,
@@ -286,7 +286,7 @@ class EarlierRepairsLine extends StatelessWidget {
                     Text(
                       l10n.repEarlierOnName(repairs.length),
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: scheme.onSecondaryContainer,
                       ),
@@ -297,7 +297,7 @@ class EarlierRepairsLine extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 12,
                         color: scheme.onSecondaryContainer,
                       ),
                     ),
@@ -352,7 +352,7 @@ class _EarlierJob extends StatelessWidget {
   Widget build(BuildContext context) {
     final o = order;
     final l10n = context.l10n;
-    final muted = TextStyle(fontSize: 13.5, color: context.look.inkMuted);
+    final muted = TextStyle(fontSize: 12, color: context.look.inkMuted);
     final charged = o.finalPrice ?? o.estimatedPrice;
     return Column(
       key: Key('earlier-job-${o.id}'),
@@ -363,7 +363,7 @@ class _EarlierJob extends StatelessWidget {
             if (o.orderNumber.isNotEmpty) o.orderNumber,
             if (o.device.isNotEmpty) o.device,
           ].join(' · '),
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 2),
         Text(
@@ -458,7 +458,7 @@ class IntakeFold extends StatelessWidget {
                           Text(
                             title,
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -468,7 +468,7 @@ class IntakeFold extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 12,
                                 color: danger
                                     ? Theme.of(context).colorScheme.error
                                     : look.inkMuted,

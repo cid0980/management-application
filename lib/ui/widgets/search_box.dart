@@ -63,7 +63,7 @@ class _SearchBoxState extends State<SearchBox> {
   @override
   Widget build(BuildContext context) {
     const words = TextStyle(
-      fontSize: 15,
+      fontSize: 14,
       color: GreenWhite.ink,
       fontWeight: FontWeight.w600,
     );

@@ -16,7 +16,7 @@ class TypedCount extends StatelessWidget {
     listenable: box,
     builder: (context, _) => Text(
       '${box.text.length}/$most',
-      style: TextStyle(fontSize: 12.5, color: context.look.inkMuted),
+      style: TextStyle(fontSize: 11, color: context.look.inkMuted),
     ),
   );
 }

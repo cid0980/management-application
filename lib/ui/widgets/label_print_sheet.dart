@@ -162,7 +162,7 @@ class _LabelPrintSheetState extends State<LabelPrintSheet> {
                   key: const Key('lp-copies'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 22,
+                    fontSize: 19,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -182,7 +182,7 @@ class _LabelPrintSheetState extends State<LabelPrintSheet> {
                       ? l10n.stkOneCopy
                       : l10n.stkManyCopies('$_copies'),
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     color: AppTheme.textSecondary,
                   ),
                 ),
@@ -352,7 +352,7 @@ class _PrinterRowState extends State<PrinterRow> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -362,7 +362,7 @@ class _PrinterRowState extends State<PrinterRow> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: 12,
                                 color: AppTheme.textSecondary,
                               ),
                             ),
@@ -395,7 +395,7 @@ class _SheetHeading extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
     child: Text(
       text,
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
     ),
   );
 }
@@ -560,7 +560,7 @@ class _DesignTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: compact ? 12 : 13,
+                    fontSize: compact ? 11 : 12,
                     fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
@@ -585,7 +585,7 @@ class _DesignTile extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 11,
+                              fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                               color: GreenWhite.greenInk,
                             ),

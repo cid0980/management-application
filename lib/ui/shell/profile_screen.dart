@@ -117,7 +117,7 @@ class ProfileScreen extends StatelessWidget {
                               user?.label ?? l10n.signedOut,
                               key: const Key('profile-name'),
                               style: const TextStyle(
-                                fontSize: 22,
+                                fontSize: 19,
                                 fontWeight: FontWeight.w700,
                                 color: GreenWhite.ink,
                               ),

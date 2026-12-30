@@ -41,11 +41,11 @@ class TotalBox extends StatelessWidget {
   /// Something drawn by the page itself in place of [parts].
   final Widget? child;
 
-  static const small = TextStyle(fontSize: 13, color: GreenWhite.onNightMuted);
+  static const small = TextStyle(fontSize: 12, color: GreenWhite.onNightMuted);
 
   /// The big number. Two side by side are a little smaller.
   static TextStyle big({bool two = false}) => TextStyle(
-    fontSize: two ? 26 : 34,
+    fontSize: two ? 19 : 25,
     height: 1.2,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.6,
@@ -59,7 +59,7 @@ class TotalBox extends StatelessWidget {
         Text(
           p.label,
           style: const TextStyle(
-            fontSize: 17,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
             color: GreenWhite.onNight,
           ),
@@ -209,7 +209,7 @@ class SoftNumber extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: 14,
+          fontSize: 13,
           fontWeight: FontWeight.w700,
           color: GreenWhite.greenInk,
         ),
@@ -247,7 +247,7 @@ class AmountStrip extends StatelessWidget {
                   Text(
                     label,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       color: GreenWhite.inkMuted,
                     ),
                   ),
@@ -257,7 +257,7 @@ class AmountStrip extends StatelessWidget {
                     child: Text(
                       value,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: bad ? GreenWhite.lossInk : GreenWhite.ink,
                       ),

@@ -83,7 +83,7 @@ class PersonCard extends StatelessWidget {
                           said,
                           key: const Key('person-note'),
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 11,
                             color: context.look.inkMuted,
                           ),
                         ),
@@ -156,7 +156,7 @@ class PersonMoreRow extends StatelessWidget {
                     Text(
                       e,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         color: theme.colorScheme.error,
                       ),
                     ),

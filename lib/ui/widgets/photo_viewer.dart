@@ -139,10 +139,10 @@ class _DetailsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const label = TextStyle(color: GreenWhite.onNightMuted, fontSize: 13);
+    const label = TextStyle(color: GreenWhite.onNightMuted, fontSize: 12);
     const value = TextStyle(
       color: Colors.white,
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: FontWeight.w600,
     );
     Widget row(String name, String text) => Padding(

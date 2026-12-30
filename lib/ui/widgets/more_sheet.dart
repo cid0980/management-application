@@ -244,7 +244,7 @@ class _Tile extends StatelessWidget {
                   action.short ?? action.label,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 12,
                     height: 1.2,
                     fontWeight: FontWeight.w600,
                     color: GreenWhite.ink,
@@ -294,7 +294,7 @@ class _FootButton extends StatelessWidget {
               // The picture stays beside words that take two lines.
               textWidthBasis: TextWidthBasis.longestLine,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 13,
                 height: 1.2,
                 fontWeight: FontWeight.w700,
               ),

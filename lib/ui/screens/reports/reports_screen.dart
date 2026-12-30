@@ -365,7 +365,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   key: const Key('report-dates'),
                   maxLines: 1,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: GreenWhite.ink,
                   ),

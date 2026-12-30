@@ -172,7 +172,7 @@ class ShopNameBox extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: GreenWhite.onNight,
                       ),
@@ -180,7 +180,7 @@ class ShopNameBox extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: name.isEmpty ? 18 : 14,
+                      fontSize: name.isEmpty ? 14 : 13,
                       color: name.isEmpty
                           ? GreenWhite.onNight
                           : GreenWhite.onNightMuted,
@@ -236,7 +236,7 @@ class BillTop extends StatelessWidget {
                 name.text.trim(),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 21,
+                  fontSize: 19,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -376,7 +376,7 @@ class SettingsTile extends StatelessWidget {
                         Text(
                           title,
                           style: TextStyle(
-                            fontSize: 17,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: words,
                           ),
@@ -387,7 +387,7 @@ class SettingsTile extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: quiet,
                             ),

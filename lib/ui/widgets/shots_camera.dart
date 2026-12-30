@@ -507,7 +507,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
               l10n.shotsNoCamera,
               key: const Key('shots-failed'),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
+              style: const TextStyle(color: Colors.white, fontSize: 14),
             ),
           ),
         )
@@ -577,7 +577,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                   child: Text(
                     l10n.shotsSkipped(_skipped!),
                     key: const Key('shots-skipped'),
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
                   ),
                 ),
               ),
@@ -620,7 +620,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                           )
                         : null,
                     style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: GreenWhite.ink,
                     ),
@@ -633,7 +633,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                       l10n.photoBatch(_at + 1, total),
                       key: const Key('shots-count'),
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: GreenWhite.inkMuted,
                       ),
@@ -645,7 +645,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                     l10n.shotsTaken(_taken),
                     key: const Key('shots-taken'),
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: GreenWhite.inkMuted,
                     ),
@@ -692,7 +692,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                           ? l10n.photoChooseMany(_galleryCount)
                           : l10n.photoChoose,
                       maxLines: 1,
-                      style: const TextStyle(fontSize: 15),
+                      style: const TextStyle(fontSize: 14),
                     ),
                   ],
                 ),
@@ -716,7 +716,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             l10n.shotsSkip,
-                            style: const TextStyle(fontSize: 16),
+                            style: const TextStyle(fontSize: 14),
                           ),
                         ),
                       ),
@@ -766,7 +766,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       l10n.shotsClose,
-                      style: const TextStyle(fontSize: 16),
+                      style: const TextStyle(fontSize: 14),
                     ),
                   ),
                 ),

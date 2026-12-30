@@ -504,7 +504,7 @@ class _HandOverPageState extends State<HandOverPage>
               style: TextStyle(
                 color: theme.colorScheme.onPrimary,
                 fontWeight: FontWeight.w700,
-                fontSize: 13,
+                fontSize: 12,
               ),
             ),
           ),
@@ -913,7 +913,7 @@ class _CheckRow extends StatelessWidget {
       subtitle: switch (note) {
         (final words, final colour) => Text(
           words,
-          style: TextStyle(fontSize: 13, height: 1.35, color: colour),
+          style: TextStyle(fontSize: 12, height: 1.35, color: colour),
         ),
         null => null,
       },

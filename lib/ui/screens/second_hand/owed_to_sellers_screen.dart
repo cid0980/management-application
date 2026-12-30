@@ -178,7 +178,7 @@ class _SellerRow extends StatelessWidget {
                     Text(
                       rupees(due.owed),
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: GreenWhite.ink,
                       ),
@@ -244,7 +244,7 @@ class OwedPhoneRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: GreenWhite.ink,
                         ),

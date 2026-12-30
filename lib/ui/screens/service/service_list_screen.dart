@@ -385,8 +385,8 @@ class _OrderRow extends StatelessWidget {
     final due = order.expectedCompletionAt;
     // A job the advance already covers says Paid (as on Home).
     final paidUp = price > 0 && order.toCollect <= 0 && order.advancePaid > 0;
-    final secondary = const TextStyle(fontSize: 13, color: GreenWhite.inkMuted);
-    final small = secondary.copyWith(fontSize: 12);
+    final secondary = const TextStyle(fontSize: 12, color: GreenWhite.inkMuted);
+    final small = secondary.copyWith(fontSize: 11);
     final dueLabel = order.closed && order.completedAt != null
         ? l10n.rowHandedBack(formatDay(order.completedAt!))
         : due == null
@@ -427,7 +427,7 @@ class _OrderRow extends StatelessWidget {
                                 Text(
                                   order.orderNumber,
                                   style: const TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: GreenWhite.inkMuted,
                                   ),
@@ -454,7 +454,7 @@ class _OrderRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -537,7 +537,7 @@ class _OrderRow extends StatelessWidget {
                           Text(
                             rupees(price),
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -598,7 +598,7 @@ class _OrderRow extends StatelessWidget {
                       Text(
                         l10n.homeDaysLate(daysLate(order, now)),
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 10.5,
                           fontWeight: FontWeight.w600,
                           color: c.stop,
                         ),

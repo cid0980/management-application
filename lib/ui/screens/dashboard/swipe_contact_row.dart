@@ -108,7 +108,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
     final l10n = context.l10n;
     final right = _dx >= 0;
     const under = TextStyle(
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: FontWeight.w600,
       color: Colors.white,
     );
@@ -188,7 +188,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 14,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w600,
                                       color: GreenWhite.ink,
                                     ),
@@ -200,7 +200,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 12,
                                       color: GreenWhite.inkMuted,
                                     ),
                                   ),

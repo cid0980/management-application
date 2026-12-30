@@ -714,7 +714,7 @@ class _ActButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = Theme.of(context).textTheme.labelLarge
-        ?.copyWith(fontWeight: FontWeight.w700, fontSize: 14);
+        ?.copyWith(fontWeight: FontWeight.w700, fontSize: 13);
     return FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
@@ -852,7 +852,7 @@ class _ProfitCard extends StatelessWidget {
                             ? const Color(0xFFFF8A80)
                             : GreenWhite.onNight,
                         fontWeight: FontWeight.w800,
-                        fontSize: 28,
+                        fontSize: 25,
                       ),
                     ),
                   ),

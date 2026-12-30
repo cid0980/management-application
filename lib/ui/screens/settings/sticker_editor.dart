@@ -1584,7 +1584,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                 '${_mm(layout.widthMm)} × ${_mm(layout.heightMm)} mm',
                 key: const Key('stk-size-now'),
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: GreenWhite.inkMuted,
                 ),
@@ -1632,7 +1632,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           l10n.stkSmaller,
           const Text(
             'A−',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
           false,
           () => _setFont(i, i.fontPt - 1),
@@ -1642,7 +1642,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           l10n.stkBigger,
           const Text(
             'A+',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
           false,
           () => _setFont(i, i.fontPt + 1),
@@ -1743,7 +1743,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       child: HelpTitle(
         text: t,
         help: help,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         size: 18,
         beside: true,
       ),
@@ -1768,7 +1768,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                   child: Text(
                     '“${i.text}”',
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1799,7 +1799,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                     ? '${l10n.stkPrivateNote} ${l10n.stkFromRecord}'
                     : l10n.stkFromRecord,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
                   color: AppTheme.textSecondary,
                 ),
               ),
@@ -1839,7 +1839,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
             Text(
               _hasLogo == false ? l10n.stkNoLogoBody : l10n.stkLogoFrom,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: 11,
                 color: AppTheme.textSecondary,
               ),
             ),
@@ -1868,7 +1868,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
               child: Text(
                 l10n.stkDragCorner,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
                   color: AppTheme.textSecondary,
                 ),
               ),
@@ -1911,7 +1911,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                   text: l10n.stkHolds,
                   help: l10n.stkImeiNote,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                   size: 20,
@@ -2168,7 +2168,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: i.visible ? null : const Color(0xFF6FA862),
                             ),
@@ -2178,7 +2178,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 11,
                               color: GreenWhite.inkMuted,
                             ),
                           ),
@@ -2386,7 +2386,7 @@ class _KindIcon extends StatelessWidget {
       StickerKind.barcode => const Text(
         '|||',
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: FontWeight.w800,
           letterSpacing: -1,
         ),
@@ -2508,7 +2508,7 @@ class _AddSheet extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -2532,7 +2532,7 @@ class _AddSheet extends StatelessWidget {
       child: Text(
         t,
         style: const TextStyle(
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: FontWeight.w600,
           color: AppTheme.textSecondary,
         ),
@@ -2571,7 +2571,7 @@ class _AddSheet extends StatelessWidget {
                     child: Text(
                       l10n.stkAddTitle,
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: 19,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -2594,7 +2594,7 @@ class _AddSheet extends StatelessWidget {
                   const Text(
                     '|||',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -1,
                     ),
@@ -2679,7 +2679,7 @@ class _Chip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: on ? FontWeight.w600 : FontWeight.w500,
             color: on ? Colors.white : null,
           ),
@@ -2734,7 +2734,7 @@ class _Seg<T> extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: values[n] == selected
                           ? FontWeight.w600
                           : FontWeight.w500,

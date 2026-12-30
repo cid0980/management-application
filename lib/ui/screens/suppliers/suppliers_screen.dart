@@ -241,9 +241,9 @@ class _OwedTop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const small = TextStyle(fontSize: 14, color: GreenWhite.inkMuted);
+    const small = TextStyle(fontSize: 13, color: GreenWhite.inkMuted);
     const legend = TextStyle(
-      fontSize: 13.5,
+      fontSize: 12,
       fontWeight: FontWeight.w600,
       color: GreenWhite.ink,
     );
@@ -277,7 +277,7 @@ class _OwedTop extends StatelessWidget {
                     Text(
                       l10n.suppliersNothingOwed,
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: 19,
                         fontWeight: FontWeight.w700,
                         color: GreenWhite.greenInk,
                       ),
@@ -330,7 +330,7 @@ class _SupplierRow extends StatelessWidget {
     final l10n = context.l10n;
     final since = balance.owedSince;
     const small = TextStyle(
-      fontSize: 13.5,
+      fontSize: 12,
       height: 1.35,
       color: GreenWhite.inkMuted,
     );
@@ -371,7 +371,7 @@ class _SupplierRow extends StatelessWidget {
                               Text(
                                 balance.name,
                                 style: const TextStyle(
-                                  fontSize: 16.5,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: GreenWhite.ink,
                                 ),
@@ -405,7 +405,7 @@ class _SupplierRow extends StatelessWidget {
                             Text(
                               rupees(balance.allDue),
                               style: TextStyle(
-                                fontSize: 18,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: owes
                                     ? GreenWhite.ink

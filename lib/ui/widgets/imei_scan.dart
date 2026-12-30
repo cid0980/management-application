@@ -314,7 +314,7 @@ class _ReadRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 13, color: context.look.inkMuted),
+            style: TextStyle(fontSize: 12, color: context.look.inkMuted),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -325,7 +325,7 @@ class _ReadRow extends StatelessWidget {
                 v ?? '—',
                 maxLines: 1,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: context.look.ink,
                 ),

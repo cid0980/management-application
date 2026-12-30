@@ -300,7 +300,7 @@ class _Segment extends StatelessWidget {
                     TextSpan(
                       text: '  $count',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         color: selected
                             ? GreenWhite.onGreen.withValues(alpha: 0.85)
                             : warn
@@ -311,7 +311,7 @@ class _Segment extends StatelessWidget {
                   ],
                 ),
                 maxLines: 1,
-                style: TextStyle(fontSize: 14, color: ink),
+                style: TextStyle(fontSize: 13, color: ink),
               ),
             ),
           ),
@@ -480,7 +480,7 @@ class _StockCard extends StatelessWidget {
                             child: Text(
                               name,
                               style: const TextStyle(
-                                fontSize: 16,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: GreenWhite.ink,
                               ),
@@ -503,7 +503,7 @@ class _StockCard extends StatelessWidget {
                               corner.$1,
                               maxLines: 1,
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               ),
@@ -531,7 +531,7 @@ class _StockCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: colours.wait,
                           ),
@@ -555,7 +555,7 @@ class _StockCard extends StatelessWidget {
                                 child: Text(
                                   rupees(price),
                                   style: const TextStyle(
-                                    fontSize: 20,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                     color: GreenWhite.ink,
                                   ),
@@ -575,7 +575,7 @@ class _StockCard extends StatelessWidget {
                                     '${rupees(profit.abs())}',
                                     key: Key('stock-profit-${device.id}'),
                                     style: TextStyle(
-                                      fontSize: 15,
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                       color: profit < 0
                                           ? GreenWhite.lossInk
@@ -623,7 +623,7 @@ class _StockCard extends StatelessWidget {
                     grade,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -681,7 +681,7 @@ class _MemoryBoxes extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 10.5,
                       color: GreenWhite.greenInk,
                     ),
                   ),
@@ -691,7 +691,7 @@ class _MemoryBoxes extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       // A long colour name gets smaller letters first.
-                      fontSize: value.length > 7 ? 12 : 14.5,
+                      fontSize: value.length > 7 ? 11 : 13,
                       height: value.length > 7 ? 1.46 : null,
                       fontWeight: FontWeight.w700,
                       color: GreenWhite.ink,
@@ -737,7 +737,7 @@ class _PhotoNote extends StatelessWidget {
             text,
             maxLines: 1,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
@@ -789,7 +789,7 @@ class _WaitingForPriceLine extends StatelessWidget {
                       Text(
                         l10n.phonesWaitForPrice(phones.length),
                         style: TextStyle(
-                          fontSize: 14.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: colours.wait,
                         ),
@@ -799,7 +799,7 @@ class _WaitingForPriceLine extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 11,
                           color: GreenWhite.inkMuted,
                         ),
                       ),
@@ -811,7 +811,7 @@ class _WaitingForPriceLine extends StatelessWidget {
                   showing ? l10n.showAllPhones : l10n.showWord,
                   key: const Key('waiting-for-price-show'),
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: colours.wait,
                   ),

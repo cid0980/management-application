@@ -353,7 +353,7 @@ class _SignPageState extends State<_SignPage> {
     minimumSize: const Size(48, 48),
     padding: const EdgeInsets.symmetric(horizontal: 18),
     textStyle: _letters(context)
-        .copyWith(fontSize: 17, fontWeight: FontWeight.w500),
+        .copyWith(fontSize: 14, fontWeight: FontWeight.w500),
   );
 
   /// Cancel and the page's name.
@@ -376,7 +376,7 @@ class _SignPageState extends State<_SignPage> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
           ),
           // As wide as Cancel, so the name stays in the middle.
@@ -426,7 +426,7 @@ class _SignPageState extends State<_SignPage> {
             style: _word(context).copyWith(
               textStyle: WidgetStatePropertyAll(
                 _letters(context)
-                    .copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                    .copyWith(fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ),
             onPressed: _strokes.isEmpty || _saving ? null : _done,
@@ -463,7 +463,7 @@ class _SignPageState extends State<_SignPage> {
                     Text(
                       widget.title,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14, color: muted),
+                      style: TextStyle(fontSize: 13, color: muted),
                     ),
                   ],
                 ),

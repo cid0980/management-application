@@ -199,7 +199,7 @@ class _FinanceFormState extends State<FinanceForm> {
                   : l10n.financeNothing(_company),
               key: const Key('sale-financed'),
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: rest > 0
                     ? context.look.accentInk

@@ -382,7 +382,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                   child: Text(
                     l10n.punchNotReadyTitle,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Forest.ink900,
                     ),
@@ -412,7 +412,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                         say(g),
                         key: Key('punch-gap-${g.name}'),
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 13,
                           color: Forest.ink600,
                         ),
                       ),
@@ -434,7 +434,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     textStyle: const TextStyle(
                       fontFamily: AppTheme.font,
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                     shape: const StadiumBorder(),
@@ -449,13 +449,13 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     l10n.punchOwnerSetPay,
-                    style: const TextStyle(fontSize: 13, color: Forest.ink600),
+                    style: const TextStyle(fontSize: 12, color: Forest.ink600),
                   ),
                 ),
             ] else
               Text(
                 l10n.punchAskOwner,
-                style: const TextStyle(fontSize: 14, color: Forest.ink600),
+                style: const TextStyle(fontSize: 13, color: Forest.ink600),
               ),
           ],
         ),
@@ -477,7 +477,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
           child: Text(
             context.l10n.homeAttendance,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               color: Forest.ink900,
             ),
@@ -612,7 +612,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                       Text(
                         status,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: Forest.ink900,
                         ),
@@ -631,7 +631,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                         Text(
                           l10n.attWaitingOwner(pending.length),
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 12,
                             color: Forest.dueInk,
                           ),
                         ),
@@ -649,7 +649,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     textStyle: const TextStyle(
                       fontFamily: AppTheme.font,
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                     shape: const StadiumBorder(),
@@ -696,7 +696,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                     child: Text(
                       isAdmin ? l10n.attOwnerForgot : l10n.attForgot,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         color: Forest.ink900,
                       ),
                     ),
@@ -755,7 +755,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Forest.ink900,
                   ),
@@ -791,7 +791,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             context.read<AuthState>().can(Perm.attendanceAll)
                 ? l10n.punchOpenSetup
                 : l10n.punchAskOwner,
-            style: const TextStyle(fontSize: 13, color: Forest.ink600),
+            style: const TextStyle(fontSize: 12, color: Forest.ink600),
           ),
         ],
       );
@@ -853,7 +853,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         textStyle: const TextStyle(
           fontFamily: AppTheme.font,
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
         shape: const StadiumBorder(),
@@ -891,7 +891,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             l10n.myDayLateBy(lateMin),
             key: const Key('my-day-late'),
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
               color: Forest.lateInk,
             ),
@@ -914,7 +914,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                     Text(
                       l10n.attWaitingOwner(pending.length),
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         color: Forest.dueInk,
                       ),
                     ),
@@ -996,7 +996,7 @@ class _WorkedClockState extends State<_WorkedClock> {
       l10n.homeWorkedToday(clock),
       key: const Key('punch-worked'),
       style: const TextStyle(
-        fontSize: 13,
+        fontSize: 12,
         color: Forest.ink600,
         fontFeatures: [FontFeature.tabularFigures()],
       ),
@@ -1476,7 +1476,7 @@ class _TeamStrip extends StatelessWidget {
                                 rupees(due),
                                 key: const Key('att-strip-due'),
                                 style: const TextStyle(
-                                  fontSize: 22,
+                                  fontSize: 19,
                                   fontWeight: FontWeight.w700,
                                   color: GreenWhite.ink,
                                 ),

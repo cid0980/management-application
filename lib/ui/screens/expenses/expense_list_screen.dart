@@ -202,14 +202,14 @@ class _MonthOut extends StatelessWidget {
             expenseKindLabel(l10n, kinds[i].$1),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13.5, color: GreenWhite.ink),
+            style: const TextStyle(fontSize: 12, color: GreenWhite.ink),
           ),
         ),
         const SizedBox(width: 6),
         Text(
           rupees(kinds[i].$2),
           style: const TextStyle(
-            fontSize: 13.5,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
             color: GreenWhite.ink,
           ),
@@ -288,7 +288,7 @@ class _ExpenseRow extends StatelessWidget {
             Text(
               rupees(e.amount),
               style: const TextStyle(
-                fontSize: 16.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: GreenWhite.ink,
               ),

@@ -136,7 +136,7 @@ class _MoreScreenState extends State<MoreScreen> {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: GreenWhite.ink,
                 ),
@@ -479,7 +479,7 @@ class MoreIcon extends StatelessWidget {
                   label,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 11,
                     height: 1.2,
                     fontWeight: FontWeight.w600,
                     color: GreenWhite.ink,

@@ -81,7 +81,7 @@ class LanguagePicker extends StatelessWidget {
                       },
                       textScaler: TextScaler.noScaling,
                       style: const TextStyle(
-                        fontSize: 24,
+                        fontSize: 19,
                         height: 1.2,
                         fontWeight: FontWeight.w700,
                         color: GreenWhite.onNight,

@@ -162,7 +162,7 @@ class _PatternLockState extends State<PatternLock> {
                         Text(
                           l10n.patternOrder,
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -176,7 +176,7 @@ class _PatternLockState extends State<PatternLock> {
                             child: Text(
                               '${d + 1}',
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               ),
@@ -315,7 +315,7 @@ class _Painter extends CustomPainter {
             text: '${dots.indexOf(i) + 1}',
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
           ),

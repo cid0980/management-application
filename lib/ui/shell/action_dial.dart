@@ -471,7 +471,7 @@ class _DialLabel extends StatelessWidget {
           // there is no text style to take them from.
           style: TextStyle(
             fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
             color: dark ? GreenWhite.onNight : GreenWhite.ink,
             decoration: TextDecoration.none,

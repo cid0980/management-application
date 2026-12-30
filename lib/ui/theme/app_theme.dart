@@ -191,29 +191,30 @@ abstract final class AppTheme {
     // The boards' sizes (owner, 2026-12-08: "make it exactly like we
     // created"): body 14, help lines 12, card titles 15, page titles 20.
     final textTheme = t.copyWith(
-      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15),
-      bodyMedium: t.bodyMedium?.copyWith(fontSize: 14),
-      bodySmall: t.bodySmall?.copyWith(fontSize: 12, color: textSecondary),
+      bodyLarge: t.bodyLarge?.copyWith(fontSize: 14),
+      bodyMedium: t.bodyMedium?.copyWith(fontSize: 13),
+      bodySmall: t.bodySmall?.copyWith(fontSize: 11, color: textSecondary),
       titleLarge: t.titleLarge?.copyWith(
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: FontWeight.w600,
       ),
       titleMedium: t.titleMedium?.copyWith(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-      ),
-      titleSmall: t.titleSmall?.copyWith(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-      ),
-      labelLarge: t.labelLarge?.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
-      labelMedium: t.labelMedium?.copyWith(fontSize: 12),
-      labelSmall: t.labelSmall?.copyWith(fontSize: 11),
+      titleSmall: t.titleSmall?.copyWith(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
+      labelLarge: t.labelLarge?.copyWith(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+      ),
+      labelMedium: t.labelMedium?.copyWith(fontSize: 11),
+      labelSmall: t.labelSmall?.copyWith(fontSize: 10.5),
+      headlineMedium: t.headlineMedium?.copyWith(fontSize: 25),
       headlineSmall: t.headlineSmall?.copyWith(
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -268,7 +269,7 @@ abstract final class AppTheme {
         iconTheme: const IconThemeData(color: text),
         actionsIconTheme: const IconThemeData(color: text),
         titleTextStyle: textTheme.titleLarge?.copyWith(
-          fontSize: 20,
+          fontSize: 19,
           color: text,
         ),
       ),
@@ -380,11 +381,11 @@ abstract final class AppTheme {
         checkmarkColor: surface,
         side: const BorderSide(color: fieldBorder),
         labelStyle: textTheme.bodyMedium?.copyWith(
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
         secondaryLabelStyle: textTheme.bodyMedium?.copyWith(
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
           color: surface,
         ),
@@ -419,7 +420,7 @@ abstract final class AppTheme {
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => TextStyle(
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: s.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,

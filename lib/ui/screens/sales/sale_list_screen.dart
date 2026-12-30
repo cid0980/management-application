@@ -26,7 +26,8 @@ import '../../widgets/field_help.dart';
 import '../../widgets/tab_header.dart';
 import 'bill_print.dart';
 import '../../theme/green_white.dart';
-import '../../widgets/contact_buttons.dart' show SwipeAction, SwipeCard, SwipeGrip;
+import '../../widgets/contact_buttons.dart'
+    show SwipeAction, SwipeCard, SwipeGrip;
 import '../../../domain/dashboard/board.dart' show takingsOn, billsOn;
 
 /// BILLS RAISED AT THE COUNTER
@@ -307,7 +308,7 @@ class _SaleRow extends StatelessWidget {
     // Board Sales-A: lines under the title at 12.
     final secondary = theme.textTheme.bodySmall?.copyWith(
       color: GreenWhite.inkMuted,
-      fontSize: 12,
+      fontSize: 11,
     );
     final today = DateTime.now();
     // A bill from today shows its time; an older one its day.
@@ -356,7 +357,7 @@ class _SaleRow extends StatelessWidget {
                             Text(
                               sale.invoiceNumber,
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: GreenWhite.inkMuted,
                               ),
@@ -388,7 +389,7 @@ class _SaleRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -417,7 +418,7 @@ class _SaleRow extends StatelessWidget {
                     Text(
                       rupees(sale.total),
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

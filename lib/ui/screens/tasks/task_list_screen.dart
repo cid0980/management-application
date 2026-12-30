@@ -391,7 +391,7 @@ class _WhoseTasks extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: GreenWhite.greenInk,
                     ),
@@ -537,7 +537,7 @@ class _TaskRow extends StatelessWidget {
         : l10n.taskNobodySees;
     final name = manage && warning == null ? given : '';
     const small = TextStyle(
-      fontSize: 13.5,
+      fontSize: 12,
       height: 1.35,
       color: GreenWhite.inkMuted,
     );
@@ -573,7 +573,7 @@ class _TaskRow extends StatelessWidget {
                           Text(
                             task.title,
                             style: TextStyle(
-                              fontSize: 16.5,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                               decoration: done
                                   ? TextDecoration.lineThrough

@@ -129,7 +129,7 @@ class PhotoProgressBody extends StatelessWidget {
                       key: const Key('photo-percent'),
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w800,
-                        fontSize: compact ? 11 : 13,
+                        fontSize: compact ? 10.5 : 12,
                       ),
                     ),
                   ],
@@ -143,7 +143,7 @@ class PhotoProgressBody extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 2,
             style: TextStyle(
-              fontSize: compact ? 12 : 14,
+              fontSize: compact ? 11 : 13,
               fontWeight: FontWeight.w600,
               color: AppTheme.textSecondary,
             ),

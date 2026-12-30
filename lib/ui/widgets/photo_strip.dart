@@ -240,7 +240,7 @@ class _PhotoStripState extends State<PhotoStrip> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               error,
-              style: TextStyle(fontSize: 13, color: theme.colorScheme.error),
+              style: TextStyle(fontSize: 12, color: theme.colorScheme.error),
             ),
           ),
 
@@ -548,7 +548,7 @@ class _UploadingTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                   color: context.look.accentInk,
                 ),
@@ -610,7 +610,7 @@ class _PhotoTileState extends State<_PhotoTile> {
                           l10n.photoTapToView,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: context.look.inkMuted,
                           ),
@@ -726,7 +726,7 @@ class _EmptySlot extends StatelessWidget {
                   label ?? (can ? l10n.photoAdd : l10n.photoNoneYet),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: can ? context.look.ink : context.look.inkMuted,
                   ),
@@ -739,7 +739,7 @@ class _EmptySlot extends StatelessWidget {
                     error,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),

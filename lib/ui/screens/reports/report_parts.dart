@@ -164,7 +164,7 @@ class ReportNight extends StatelessWidget {
                 a < 0 ? '− ${rupees(-a)}' : rupees(a),
                 style: const TextStyle(
                   color: GreenWhite.onNight,
-                  fontSize: 34,
+                  fontSize: 25,
                   fontWeight: FontWeight.w800,
                   height: 1.15,
                 ),
@@ -176,7 +176,7 @@ class ReportNight extends StatelessWidget {
               note!,
               style: const TextStyle(
                 color: GreenWhite.onNightMuted,
-                fontSize: 13,
+                fontSize: 12,
               ),
             ),
           ],
@@ -233,7 +233,7 @@ class NightFigure extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   color: GreenWhite.onNightMuted,
-                  fontSize: 13,
+                  fontSize: 12,
                 ),
               ),
             ),
@@ -247,7 +247,7 @@ class NightFigure extends StatelessWidget {
             rupees(amount),
             style: const TextStyle(
               color: GreenWhite.onNight,
-              fontSize: 18,
+              fontSize: 14,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -433,7 +433,7 @@ class ReportHeadline extends StatelessWidget {
                   l10n.fromRecords(lead.count),
                   style: const TextStyle(
                     color: GreenWhite.onNightMuted,
-                    fontSize: 13,
+                    fontSize: 12,
                   ),
                 ),
               IconButton(
@@ -806,7 +806,7 @@ class HowPaidCard extends StatelessWidget {
                                   Text(
                                     rupees(total),
                                     style: const TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -1109,7 +1109,7 @@ class RankedBars extends StatelessWidget {
                       '${r.rank}',
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 12,
+                        fontSize: 11,
                         color: Forest.ink900,
                       ),
                     ),
@@ -1349,7 +1349,7 @@ class _LeftTile extends StatelessWidget {
             child: Text(
               rupees(amount),
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 19,
                 fontWeight: FontWeight.w800,
                 color: negative ? theme.colorScheme.error : Forest.ink900,
               ),
@@ -1358,7 +1358,7 @@ class _LeftTile extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: AppTheme.textSecondary,
             ),

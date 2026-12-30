@@ -117,7 +117,7 @@ class _SaleDiscountSheetState extends State<SaleDiscountSheet> {
                 end: Text(
                   rupees(g.total),
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     color: AppTheme.textSecondary,
                   ),
                 ),
@@ -185,7 +185,7 @@ class _Choice extends StatelessWidget {
                             TextSpan(
                               text: '  $note',
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w400,
                                 color: AppTheme.textSecondary,
                               ),
@@ -193,7 +193,7 @@ class _Choice extends StatelessWidget {
                         ],
                       ),
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

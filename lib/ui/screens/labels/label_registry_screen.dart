@@ -457,7 +457,7 @@ class _Sticker extends StatelessWidget {
           maxLines: 1,
           textScaler: TextScaler.noScaling,
           style: TextStyle(
-            fontSize: large ? 15 : 12.5,
+            fontSize: large ? 14 : 11,
             letterSpacing: large ? 3 : 1,
             fontWeight: FontWeight.w600,
             color: GreenWhite.ink,

@@ -723,7 +723,7 @@ class _RatingTile extends StatelessWidget {
                   ? (rating.comment.isEmpty ? record : rating.comment)
                   : l10n.ratingWaiting,
               style: const TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 height: 1.35,
                 color: GreenWhite.ink,
               ),

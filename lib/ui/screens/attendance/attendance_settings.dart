@@ -93,7 +93,7 @@ class AttendanceSettingsPage extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: r.checksPlace ? GreenWhite.ink : GreenWhite.lossInk,
-                    fontSize: 20,
+                    fontSize: 19,
                     fontWeight: FontWeight.w700,
                     height: 1.3,
                   ),
@@ -745,7 +745,7 @@ class _OpenRow extends StatelessWidget {
                 Text(
                   value,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 12,
                     fontWeight: missing ? FontWeight.w600 : null,
                     color: missing ? GreenWhite.lossInk : GreenWhite.inkMuted,
                   ),
@@ -992,7 +992,7 @@ class _PlacePicture extends StatelessWidget {
                     '$metres m',
                     textScaler: TextScaler.noScaling,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: GreenWhite.onGreen,
                     ),

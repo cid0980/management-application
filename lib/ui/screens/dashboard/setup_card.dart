@@ -369,7 +369,7 @@ class _SetupCardState extends State<SetupCard> {
                           Text(
                             l10n.setupTitle,
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: GreenWhite.ink,
                             ),
@@ -379,7 +379,7 @@ class _SetupCardState extends State<SetupCard> {
                             l10n.setupProgress(list.done, list.total),
                             key: const Key('home-setup-progress'),
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 11,
                               color: GreenWhite.inkMuted,
                             ),
                           ),
@@ -529,7 +529,7 @@ class _StepRow extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       color: done ? GreenWhite.inkMuted : GreenWhite.ink,
                     ),
                   ),
@@ -540,7 +540,7 @@ class _StepRow extends StatelessWidget {
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         color: GreenWhite.inkMuted,
                       ),
                     ),

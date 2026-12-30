@@ -210,7 +210,7 @@ class _StickerKindsPageState extends State<StickerKindsPage> {
                     Text(
                       stickerUseName(l10n, use),
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -218,7 +218,7 @@ class _StickerKindsPageState extends State<StickerKindsPage> {
                     Text(
                       '${_useSub(l10n, use)} · $size',
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         color: AppTheme.textSecondary,
                       ),
                     ),
@@ -226,7 +226,7 @@ class _StickerKindsPageState extends State<StickerKindsPage> {
                     Text(
                       when,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         color: AppTheme.textSecondary,
                       ),
                     ),
@@ -238,7 +238,7 @@ class _StickerKindsPageState extends State<StickerKindsPage> {
                       ),
                       key: Key('stk-kind-primary-${use.name}'),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: GreenWhite.greenInk,
                       ),

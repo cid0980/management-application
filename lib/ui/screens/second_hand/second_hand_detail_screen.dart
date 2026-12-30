@@ -1785,7 +1785,7 @@ class _Hero extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
-                        fontSize: 15,
+                        fontSize: 14,
                       ),
                     ),
                   ),
@@ -1817,7 +1817,7 @@ class _Hero extends StatelessWidget {
               if (device.labelNumber != null)
                 Text(
                   l10n.labelNamed('${device.labelNumber}'),
-                  style: const TextStyle(fontSize: 12.5, color: Forest.ink600),
+                  style: const TextStyle(fontSize: 11, color: Forest.ink600),
                 ),
             ],
           ),
@@ -1905,7 +1905,7 @@ class _RepairLines extends StatelessWidget {
                   child: Text(
                     context.l10n.repairs,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontSize: 17,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1921,7 +1921,7 @@ class _RepairLines extends StatelessWidget {
                 title: Text(
                   r.description.isEmpty ? context.l10n.repairs : r.description,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
