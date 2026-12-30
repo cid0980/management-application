@@ -4177,14 +4177,16 @@ class _PickerFrame extends StatelessWidget {
               ),
               suffixIcon: onScan == null
                   ? null
-                  : IconButton(
-                      key: scanKey,
-                      tooltip: context.l10n.tabScan,
-                      icon: Icon(
-                        ShopIcons.scan,
-                        color: Theme.of(context).colorScheme.primary,
+                  : boxIcon(
+                      IconButton(
+                        key: scanKey,
+                        tooltip: context.l10n.tabScan,
+                        icon: Icon(
+                          ShopIcons.scan,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        onPressed: onScan,
                       ),
-                      onPressed: onScan,
                     ),
             ),
           ),

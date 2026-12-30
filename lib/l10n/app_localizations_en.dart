@@ -14361,4 +14361,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voicePlaying => 'Playing';
+
+  @override
+  String get dtlCopyNumber => 'Copy the number';
+
+  @override
+  String get dtlNumberCopied => 'Number copied';
 }

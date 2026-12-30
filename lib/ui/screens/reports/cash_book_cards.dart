@@ -62,8 +62,8 @@ class CashBookCard extends StatelessWidget {
           title: l10n.cashBookNet,
           amount: book.net,
           // Not the bills made: only money that moved (flow review 22).
-          note: l10n.cashBookCounts,
-          noteKey: const Key('cashbook-counts'),
+          help: l10n.cashBookCounts,
+          helpKey: const Key('cashbook-counts'),
           child: NightPair(
             NightFigure(
               key: const Key('cashbook-in'),

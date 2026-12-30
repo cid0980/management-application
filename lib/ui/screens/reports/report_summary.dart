@@ -19,7 +19,7 @@ import '../../theme/green_white.dart';
 import '../../widgets/input_sheet.dart';
 import 'cash_book_cards.dart';
 import 'report_parts.dart';
-import '../../widgets/page_buttons.dart';
+import '../../widgets/total_box.dart';
 
 /// THE REPORTS PAGE'S SUMMARY: THE SHOP AT A GLANCE
 ///
@@ -75,7 +75,6 @@ class ReportSummaryCard extends StatelessWidget {
               id: 'summary-money-in',
               icon: SolarIconsOutline.inboxIn,
               label: l10n.summaryMoneyIn,
-              note: l10n.summaryMoneyInNote,
               amount: book.moneyIn,
               colour: _inInk,
               onTap: () => _moneyInSheet(context),
@@ -84,7 +83,6 @@ class ReportSummaryCard extends StatelessWidget {
               id: 'summary-money-out',
               icon: SolarIconsOutline.inboxOut,
               label: l10n.summaryMoneyOut,
-              note: l10n.summaryMoneyOutNote,
               amount: book.moneyOut,
               colour: theme.colorScheme.error,
               onTap: () => _moneyOutSheet(context),
@@ -95,7 +93,6 @@ class ReportSummaryCard extends StatelessWidget {
                 id: 'summary-profit',
                 icon: SolarIconsOutline.graphUp,
                 label: l10n.summaryProfit,
-                note: l10n.summaryProfitNote,
                 amount: p.total,
                 colour: p.total < 0 ? GreenWhite.lossInk : GreenWhite.greenInk,
                 big: true,
@@ -106,18 +103,16 @@ class ReportSummaryCard extends StatelessWidget {
                 id: 'summary-left',
                 icon: SolarIconsOutline.wallet,
                 label: l10n.summaryLeft,
-                note: l10n.summaryLeftNote,
                 amount: book.net,
                 colour: book.net < 0 ? GreenWhite.lossInk : GreenWhite.greenInk,
                 big: true,
-                onTap: () => _moneyInSheet(context),
+                onTap: () => _moneyInSheet(context, left: true),
               ),
             const Divider(height: 20),
             _SummaryRow(
               id: 'summary-customers-owe',
               icon: SolarIconsOutline.hourglass,
               label: l10n.notSettledOwedToYou,
-              note: l10n.summaryCustomersOweNote,
               amount: position.customersOwe.amount,
               colour: position.customersOwe.amount > 0
                   ? GreenWhite.waitInk
@@ -132,7 +127,7 @@ class ReportSummaryCard extends StatelessWidget {
 
   /// Money in: by how it was paid, then by what it was for, then how it is
   /// worked out.
-  void _moneyInSheet(BuildContext context) {
+  void _moneyInSheet(BuildContext context, {bool left = false}) {
     final l10n = context.l10n;
     final methods = [
       for (final m in book.byMethod)
@@ -148,6 +143,11 @@ class ReportSummaryCard extends StatelessWidget {
       key: const Key('sheet-money-in'),
       title: l10n.summaryMoneyIn,
       total: book.moneyIn,
+      help: [
+        if (left) '${l10n.summaryLeft}: ${l10n.summaryLeftNote}.',
+        '${l10n.summaryMoneyInNote}.',
+        l10n.summaryMoneyInHow,
+      ].join('\n\n'),
       children: (sheet) => [
         if (methods.isNotEmpty) ...[
           _Heading(
@@ -188,7 +188,6 @@ class ReportSummaryCard extends StatelessWidget {
           label: l10n.reportCashLeft,
           amount: book.cashNet,
         ),
-        _How(l10n.summaryMoneyInHow),
         if (!book.isEmpty) _EntriesButton(book: book),
       ],
     );
@@ -208,6 +207,7 @@ class ReportSummaryCard extends StatelessWidget {
       key: const Key('sheet-money-out'),
       title: l10n.summaryMoneyOut,
       total: book.moneyOut,
+      help: '${l10n.summaryMoneyOutNote}.\n\n${l10n.summaryMoneyOutHow}',
       children: (sheet) => [
         if (rows.isNotEmpty) ...[
           _Heading(l10n.summaryByWhat),
@@ -226,7 +226,6 @@ class ReportSummaryCard extends StatelessWidget {
           const SizedBox(height: 14),
         ],
         _Line(label: l10n.summaryInMinusOut, amount: book.net, bold: true),
-        _How(l10n.summaryMoneyOutHow),
         if (!book.isEmpty) _EntriesButton(book: book),
       ],
     );
@@ -240,6 +239,11 @@ class ReportSummaryCard extends StatelessWidget {
       key: const Key('sheet-profit'),
       title: l10n.summaryProfit,
       total: p.total,
+      help: [
+        '${l10n.summaryProfitNote}.',
+        l10n.summaryProfitHow,
+        l10n.summaryProfitWhy,
+      ].join('\n\n'),
       negativeIsBad: true,
       children: (sheet) => [
         _Line(
@@ -284,7 +288,6 @@ class ReportSummaryCard extends StatelessWidget {
         else
           for (final ph in phones)
             PhoneLine(key: Key('profit-phone-${ph.id}'), line: ph),
-        _How(l10n.summaryProfitHow, extra: l10n.summaryProfitWhy),
       ],
     );
   }
@@ -297,7 +300,9 @@ void showCustomersOwe(BuildContext context, MoneyPosition position) =>
       context,
       title: context.l10n.notSettledOwedToYou,
       line: position.customersOwe,
-      how: context.l10n.summaryCustomersOweHow,
+      how:
+          '${context.l10n.summaryCustomersOweNote}.\n\n'
+          '${context.l10n.summaryCustomersOweHow}',
       route: '/due-payments',
     );
 
@@ -333,9 +338,9 @@ void _oweSheet(
     key: Key('sheet-owe-$route'),
     title: title,
     total: line.amount,
+    help: how,
     children: (sheet) => [
       if (line.count > 0) _Small(l10n.notSettledRecords(line.count)),
-      _How(how),
       if (GoRouter.maybeOf(context) != null) ...[
         const SizedBox(height: 16),
         OutlinedButton.icon(
@@ -359,6 +364,10 @@ void _sheet(
   required Key key,
   required String title,
   required num total,
+
+  /// How the number is worked out, behind the (?) by the title (owner, 30 Dec
+  /// 2026): never a box of words on the sheet.
+  required String help,
   required List<Widget> Function(BuildContext sheet) children,
   bool negativeIsBad = false,
 }) {
@@ -367,6 +376,7 @@ void _sheet(
     builder: (sheet) => InputSheet(
       key: key,
       title: Text(title),
+      help: help,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -394,7 +404,6 @@ class _SummaryRow extends StatelessWidget {
     required this.id,
     required this.icon,
     required this.label,
-    required this.note,
     required this.amount,
     required this.onTap,
     this.colour,
@@ -405,7 +414,6 @@ class _SummaryRow extends StatelessWidget {
   final String id;
   final IconData icon;
   final String label;
-  final String note;
   final num amount;
   final VoidCallback onTap;
   final Color? colour;
@@ -431,23 +439,11 @@ class _SummaryRow extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                note,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppTheme.textSecondary,
-                  height: 1.2,
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -478,20 +474,15 @@ class _SummaryRow extends StatelessWidget {
       key: Key(id),
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
-        color: big ? GreenWhite.soft : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: big
-              ? const BorderSide(color: GreenWhite.edge)
-              : BorderSide.none,
-        ),
+        // No box of its own inside the card's box: the bigger number says it.
+        color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: big ? 10 : 4,
-              vertical: big ? 12 : 8,
+              horizontal: 4,
+              vertical: big ? 10 : 8,
             ),
             child: row,
           ),
@@ -646,54 +637,6 @@ class PhoneLine extends StatelessWidget {
   }
 }
 
-/// "How it is worked out", on a soft panel.
-class _How extends StatelessWidget {
-  const _How(this.text, {this.extra});
-
-  final String text;
-  final String? extra;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: GreenWhite.surfaceMuted,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                SolarIconsOutline.questionCircle,
-                size: 18,
-                color: GreenWhite.greenInk,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.l10n.summaryHowWorked,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(text),
-          if (extra != null) ...[const SizedBox(height: 8), Text(extra!)],
-        ],
-      ),
-    );
-  }
-}
-
 /// Every entry behind the number, on the cash book's own list.
 class _EntriesButton extends StatelessWidget {
   const _EntriesButton({required this.book});
@@ -826,17 +769,37 @@ class _TalkLines extends StatelessWidget {
       if (from != null) {
         final phoneId = from.phoneId;
         final canOpen = phoneId != null && GoRouter.maybeOf(context) != null;
+        final onTap = canOpen
+            ? () => openPage(context, '/inventory/second-hand/$phoneId')
+            : onProfit;
+        // A line of the list with an arrow, no pill round a sentence
+        // (owner, 30 Dec 2026).
         lines.add(
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: TapPill(
-                key: const Key('talk-mostly'),
-                onTap: canOpen
-                    ? () => openPage(context, '/inventory/second-hand/$phoneId')
-                    : onProfit,
-                label: l10n.talkMostlyFrom(from.thing),
+          Semantics(
+            button: onTap != null,
+            child: InkWell(
+              key: const Key('talk-mostly'),
+              onTap: onTap,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.talkMostlyFrom(from.thing),
+                      style: style?.copyWith(
+                        color: GreenWhite.greenInk,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (onTap != null) ...[
+                    const SizedBox(width: 8),
+                    const Icon(
+                      SolarIconsOutline.altArrowRight,
+                      size: 18,
+                      color: GreenWhite.greenInk,
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
@@ -859,23 +822,25 @@ class _TalkLines extends StatelessWidget {
         l10n.talkSellersOwed(rupees(position.owedToSellers.amount)),
       );
     }
-    return Container(
+    return Column(
       key: const Key('report-talk'),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: GreenWhite.surfaceMuted,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, l) in lines.indexed) ...[
-            if (i > 0) const SizedBox(height: 4),
-            l,
-          ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, l) in lines.indexed) ...[
+          if (i > 0) LinedCard.line,
+          // The tapped line's own touch fills the whole row.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Center(
+              heightFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: SizedBox(width: double.infinity, child: l),
+              ),
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

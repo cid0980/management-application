@@ -14330,4 +14330,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get voicePlaying => 'ஒலிக்கிறது';
+
+  @override
+  String get dtlCopyNumber => 'எண்ணை நகலெடு';
+
+  @override
+  String get dtlNumberCopied => 'எண் நகலெடுக்கப்பட்டது';
 }

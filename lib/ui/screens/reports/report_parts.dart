@@ -103,7 +103,8 @@ class ReportNight extends StatelessWidget {
     this.amount,
     this.trailing,
     this.note,
-    this.noteKey,
+    this.help,
+    this.helpKey,
     this.child,
   });
 
@@ -114,9 +115,12 @@ class ReportNight extends StatelessWidget {
   final num? amount;
   final Widget? trailing;
 
-  /// What the number counts.
+  /// A fact under the number ("from 12 records"), never an explanation.
   final String? note;
-  final Key? noteKey;
+
+  /// What the number counts, behind the (?) (owner, 30 Dec 2026).
+  final String? help;
+  final Key? helpKey;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +147,13 @@ class ReportNight extends StatelessWidget {
                   ),
                 ),
                 ?trailing,
+                if (help != null)
+                  HelpButton(
+                    key: helpKey,
+                    title: title!,
+                    text: help!,
+                    colour: GreenWhite.onNight,
+                  ),
               ],
             ),
           if (a != null)
@@ -163,7 +174,6 @@ class ReportNight extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               note!,
-              key: noteKey,
               style: const TextStyle(
                 color: GreenWhite.onNightMuted,
                 fontSize: 13,
@@ -437,10 +447,6 @@ class ReportHeadline extends StatelessWidget {
               ),
             ],
           ),
-          // What Takings counts, so it is not taken for Home's sales or
-          // the money in (flow review 22).
-          note: lead.label == 'Takings' ? l10n.reportTakingsCounts : null,
-          noteKey: const Key('report-takings-counts'),
           child: sofar.length > 1 && sofar.any((d) => d.amount > 0)
               ? CustomPaint(
                   key: const Key('report-headline-line'),
@@ -484,6 +490,13 @@ class ReportHeadline extends StatelessWidget {
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           Text(reportFigureText(sheet, f.label, f.note).$2),
+                          // What Takings counts, so it is not taken for
+                          // Home's sales or the money in (flow review 22).
+                          if (f.label == 'Takings')
+                            Text(
+                              sheet.l10n.reportTakingsCounts,
+                              key: const Key('report-takings-counts'),
+                            ),
                         ],
                       ),
                     ),
@@ -1285,7 +1298,7 @@ class MoneyOutCard extends StatelessWidget {
             key: const Key('report-cash-left'),
             icon: SolarIconsOutline.bag4,
             label: l10n.reportCashLeft,
-            hint: l10n.reportCashLeftHint,
+            help: l10n.reportCashLeftHint,
             amount: book.cashNet,
           ),
         ],
@@ -1300,12 +1313,12 @@ class _LeftTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.amount,
-    this.hint,
+    this.help,
   });
 
   final IconData icon;
   final String label;
-  final String? hint;
+  final String? help;
   final num amount;
 
   @override
@@ -1322,8 +1335,14 @@ class _LeftTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: theme.colorScheme.primary),
-          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(icon, size: 20, color: theme.colorScheme.primary),
+              const Spacer(),
+              if (help != null) HelpButton(title: label, text: help!),
+            ],
+          ),
+          const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -1344,15 +1363,6 @@ class _LeftTile extends StatelessWidget {
               color: AppTheme.textSecondary,
             ),
           ),
-          if (hint != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              hint!,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-            ),
-          ],
         ],
       ),
     );

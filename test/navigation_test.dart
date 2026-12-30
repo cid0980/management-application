@@ -1726,6 +1726,10 @@ void main() {
     expect(find.byKey(const Key('home-today-counts')), findsOneWidget);
     router.go('/reports');
     await tester.pumpAndSettle();
+    // Behind the (?), not on the page (owner, 30 Dec 2026).
+    expect(find.byKey(const Key('report-takings-counts')), findsNothing);
+    await tester.tap(find.byKey(const Key('report-explain')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('report-takings-counts')), findsOneWidget);
   });
 

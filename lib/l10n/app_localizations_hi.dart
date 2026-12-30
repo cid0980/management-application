@@ -14101,4 +14101,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get voicePlaying => 'बज रहा है';
+
+  @override
+  String get dtlCopyNumber => 'नंबर कॉपी करें';
+
+  @override
+  String get dtlNumberCopied => 'नंबर कॉपी हो गया';
 }

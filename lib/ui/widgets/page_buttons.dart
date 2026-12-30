@@ -110,6 +110,8 @@ class WideButton extends StatelessWidget {
       minimumSize: Size.fromHeight(height),
       padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16),
       foregroundColor: danger ? red : null,
+      // A red button has a red line, never the green one.
+      side: danger ? const BorderSide(color: Color(0xFFE79A9A)) : null,
       textStyle: compact
           ? const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)
           : null,
@@ -320,7 +322,14 @@ class TapPill extends StatelessWidget {
         scale: 0.95,
         child: Material(
           color: ground ?? look.soft,
-          shape: const StadiumBorder(side: BorderSide(color: GreenWhite.edge)),
+          // A pill in a colour of its own (red: owed) has its line in it too.
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: ground == null
+                  ? GreenWhite.edge
+                  : color.withValues(alpha: 0.45),
+            ),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,

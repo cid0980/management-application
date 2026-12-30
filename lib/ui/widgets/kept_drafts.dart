@@ -379,123 +379,123 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
         key: Key('${kind.name}-draft-$index'),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 18, 12),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          l10n.draftStatus,
-                          style: small.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        if (laptopWord case final word?)
-                          Container(
-                            key: Key('${kind.name}-draft-laptop-$index'),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        l10n.draftStatus,
+                        style: small.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      if (laptopWord case final word?)
+                        Container(
+                          key: Key('${kind.name}-draft-laptop-$index'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: locked
+                                ? const Color(0xFFFFE0E0)
+                                : stand == LaptopStand.read
+                                ? GreenWhite.soft
+                                : GreenWhite.surfaceMuted,
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(
                               color: locked
-                                  ? const Color(0xFFFFE0E0)
-                                  : stand == LaptopStand.read
-                                  ? GreenWhite.soft
-                                  : GreenWhite.surfaceMuted,
-                              borderRadius: BorderRadius.circular(99),
-                              border: Border.all(
-                                color: locked
-                                    ? const Color(0xFFE79A9A)
-                                    : GreenWhite.edge,
-                              ),
-                            ),
-                            child: Text(
-                              word,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: locked
-                                    ? GreenWhite.lossInk
-                                    : stand == LaptopStand.read
-                                    ? GreenWhite.greenInk
-                                    : GreenWhite.ink,
-                              ),
+                                  ? const Color(0xFFE79A9A)
+                                  : GreenWhite.edge,
                             ),
                           ),
-                      ],
+                          child: Text(
+                            word,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: locked
+                                  ? GreenWhite.lossInk
+                                  : stand == LaptopStand.read
+                                  ? GreenWhite.greenInk
+                                  : GreenWhite.ink,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    draft.device.isEmpty
+                        ? stand == LaptopStand.waiting
+                              ? l10n.lapNotYet
+                              : l10n.repDraftNoPhone
+                        : (kind.unsure?.call(draft) ?? false)
+                        ? '${draft.device} · ${l10n.repModelNotSure}'
+                        : draft.device,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: GreenWhite.ink,
                     ),
+                  ),
+                  if (about.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
-                      draft.device.isEmpty
-                          ? stand == LaptopStand.waiting
-                                ? l10n.lapNotYet
-                                : l10n.repDraftNoPhone
-                          : (kind.unsure?.call(draft) ?? false)
-                          ? '${draft.device} · ${l10n.repModelNotSure}'
-                          : draft.device,
+                      about,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: GreenWhite.ink,
-                      ),
+                      style: small.copyWith(fontSize: 13),
                     ),
-                    if (about.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        about,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: small.copyWith(fontSize: 13),
-                      ),
-                    ],
-                    if (who.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        who,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: small,
-                      ),
-                    ],
+                  ],
+                  if (who.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
-                      left.isEmpty
-                          ? l10n.repDraftReady
-                          : l10n.repStillMissing(left.join(', ')),
+                      who,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: small,
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
+                  const SizedBox(height: 3),
                   Text(
-                    l10n.repDraftFinish,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: GreenWhite.greenInk,
+                    left.isEmpty
+                        ? l10n.repDraftReady
+                        : l10n.repStillMissing(left.join(', ')),
+                    style: small,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Two buttons the same size, side by side (owner, 30 Dec 2026).
+              Row(
+                children: [
+                  Expanded(
+                    child: WideButton(
+                      key: Key('${kind.name}-draft-throw-$index'),
+                      label: l10n.discardChangesYes,
+                      compact: true,
+                      danger: true,
+                      onPressed: onThrow,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  TapPill(
-                    key: Key('${kind.name}-draft-throw-$index'),
-                    label: l10n.discardChangesYes,
-                    arrow: null,
-                    style: const TextStyle(fontSize: 13),
-                    ink: GreenWhite.lossInk,
-                    ground: const Color(0xFFFEF2F2),
-                    onTap: onThrow,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: WideButton(
+                      key: Key('${kind.name}-draft-finish-$index'),
+                      label: l10n.repDraftFinish,
+                      compact: true,
+                      filled: true,
+                      onPressed: onTap,
+                    ),
                   ),
                 ],
               ),

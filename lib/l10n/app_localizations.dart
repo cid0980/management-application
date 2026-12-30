@@ -24017,6 +24017,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Playing'**
   String get voicePlaying;
+
+  /// No description provided for @dtlCopyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the number'**
+  String get dtlCopyNumber;
+
+  /// No description provided for @dtlNumberCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Number copied'**
+  String get dtlNumberCopied;
 }
 
 class _AppLocalizationsDelegate

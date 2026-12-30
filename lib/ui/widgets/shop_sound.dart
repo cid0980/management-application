@@ -54,10 +54,12 @@ class ShopSound {
     }
   }
 
-  /// One row passing under the finger.
+  /// One row passing under the finger: the same buzz as a button. The
+  /// phone's own "selection" tick is too weak to feel on many phones (owner,
+  /// 30 Dec 2026).
   static void tick() => _run(
     () => SystemSound.play(SystemSoundType.click),
-    HapticFeedback.selectionClick,
+    HapticFeedback.lightImpact,
   );
 
   /// Done: a scan was read, a swipe reached its line.
@@ -133,7 +135,7 @@ class ShopBuzz {
   static void move() => _run(HapticFeedback.mediumImpact);
 
   /// Passing over a choice while the finger is held down.
-  static void pass() => _run(HapticFeedback.selectionClick);
+  static void pass() => _run(HapticFeedback.lightImpact);
 }
 
 /// The firmer buzz as a page or a form opens. One for each navigator: the

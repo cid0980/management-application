@@ -31,7 +31,8 @@ void expectButtonBudget(
   WidgetTester tester, {
   required String bar,
   required String more,
-  int onPage = 6,
+  // 7: the copy button by a person's number (owner, 30 Dec 2026).
+  int onPage = 7,
   String? reason,
 }) {
   final tag = reason ?? bar;

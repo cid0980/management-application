@@ -57,7 +57,7 @@ class ContactButtons extends StatelessWidget {
             style: IconButton.styleFrom(
               minimumSize: const Size(46, 46),
               foregroundColor: GreenWhite.greenInk,
-              side: const BorderSide(color: GreenWhite.greenInk),
+              side: const BorderSide(color: GreenWhite.edge),
             ),
             onPressed: () =>
                 openContactLink(context, whatsAppUri(phone, message)),

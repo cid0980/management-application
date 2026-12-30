@@ -777,20 +777,31 @@ class KeysSwitch extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: 4),
-    child: TextButton(
-      style: TextButton.styleFrom(
-        side: const BorderSide(color: GreenWhite.edge),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        minimumSize: const Size(48, 36),
-        backgroundColor: context.look.soft,
-        foregroundColor: context.look.accentInk,
-      ),
-      onPressed: () => _switch(context),
-      child: Text(
-        letters ? context.l10n.billsKeysNumbers : context.l10n.billsKeysLetters,
+  // boxIcon: into the middle of the white box, as the magnifier is.
+  Widget build(BuildContext context) => boxIcon(
+    Padding(
+      // Clear of the box's own line all round: it was a circle on top of it
+      // (owner, 30 Dec 2026).
+      padding: const EdgeInsets.fromLTRB(4, 6, 7, 6),
+      child: TextButton(
+        style: TextButton.styleFrom(
+          side: const BorderSide(color: GreenWhite.edge),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          minimumSize: const Size(48, 34),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          backgroundColor: context.look.soft,
+          foregroundColor: context.look.accentInk,
+        ),
+        onPressed: () => _switch(context),
+        child: Text(
+          letters
+              ? context.l10n.billsKeysNumbers
+              : context.l10n.billsKeysLetters,
+        ),
       ),
     ),
-  );
+  )!;
 }

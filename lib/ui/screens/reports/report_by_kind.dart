@@ -125,7 +125,7 @@ class RepairsReport extends StatelessWidget {
         ReportNight(
           title: l10n.figService,
           amount: report.serviceRevenue,
-          note: l10n.figServiceNote,
+          help: l10n.figServiceNote,
           child: p == null
               ? null
               : NightPair(

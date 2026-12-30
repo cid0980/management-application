@@ -16,6 +16,7 @@ import '../../../data/product_repository.dart';
 import '../../../domain/products/product.dart';
 import '../../../domain/sales/product_profit.dart';
 import '../../../domain/sales/sale_item.dart';
+import '../../theme/green_white.dart';
 import '../../widgets/margins.dart';
 import '../../../domain/suppliers/supplier_purchase.dart';
 import 'cash_book_cards.dart';
@@ -345,55 +346,80 @@ class _ReportsScreenState extends State<ReportsScreen> {
               : setState(() => _period = period),
         ),
         const SizedBox(height: 10),
+        // The dates on one line of their own, the two buttons under them
+        // (owner, 30 Dec 2026): never broken over three lines.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              SolarIconsOutline.calendar,
+              size: 17,
+              color: GreenWhite.greenInk,
+            ),
+            const SizedBox(width: 7),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  _rangeLabel(range),
+                  key: const Key('report-dates'),
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: GreenWhite.ink,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(
-              child: Text(
-                // The days on their own line, not broken in the middle.
-                _rangeLabel(range).replaceFirst(' · ', '\n'),
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-            const SizedBox(width: 8),
             // The closing summary, as a PDF to print or send on WhatsApp.
-            TapPill(
-              key: const Key('share-report'),
-              icon: SolarIconsOutline.share,
-              arrow: null,
-              label: context.l10n.reportShareShort,
-              onTap: () => showPrintSheet(
-                context,
-                title: context.l10n.shareReport,
-                fileName: 'report-${_rangeLabel(range)}'.replaceAll(
-                  RegExp(r'[^A-Za-z0-9-]+'),
-                  '-',
-                ),
-                build: (shop, _) => buildShopReportPdf(
-                  shop: shop,
-                  rangeLabel: _rangeLabel(range),
-                  report: report,
-                  split: split,
-                  topSellers: topSellers(allSales, range),
-                  spent: summarizeExpenses(expenses, range),
-                  book: book,
-                  position: position,
+            Expanded(
+              child: WideButton(
+                key: const Key('share-report'),
+                compact: true,
+                icon: SolarIconsOutline.share,
+                label: context.l10n.reportShareShort,
+                onPressed: () => showPrintSheet(
+                  context,
+                  title: context.l10n.shareReport,
+                  fileName: 'report-${_rangeLabel(range)}'.replaceAll(
+                    RegExp(r'[^A-Za-z0-9-]+'),
+                    '-',
+                  ),
+                  build: (shop, _) => buildShopReportPdf(
+                    shop: shop,
+                    rangeLabel: _rangeLabel(range),
+                    report: report,
+                    split: split,
+                    topSellers: topSellers(allSales, range),
+                    spent: summarizeExpenses(expenses, range),
+                    book: book,
+                    position: position,
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             // The period's bills or repairs as a spreadsheet file.
-            TapPill(
-              key: const Key('export-csv'),
-              icon: SolarIconsOutline.list,
-              arrow: null,
-              label: context.l10n.exportCsv,
-              onTap: () => _export(
-                context,
-                range: range,
-                sales: allSales,
-                orders: allOrders,
-                expenses: expenses,
-                book: book,
+            Expanded(
+              child: WideButton(
+                key: const Key('export-csv'),
+                compact: true,
+                icon: SolarIconsOutline.list,
+                label: context.l10n.exportCsv,
+                onPressed: () => _export(
+                  context,
+                  range: range,
+                  sales: allSales,
+                  orders: allOrders,
+                  expenses: expenses,
+                  book: book,
+                ),
               ),
             ),
           ],

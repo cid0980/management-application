@@ -6482,7 +6482,9 @@ class _GradeTile extends StatelessWidget {
     decoration: BoxDecoration(
       color: picked ? context.look.ink : context.look.track,
       borderRadius: BorderRadius.circular(12),
-      border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
+      border: Border.fromBorderSide(
+        BorderSide(color: picked ? context.look.ink : GreenWhite.edge),
+      ),
     ),
     child: Text(
       grade,

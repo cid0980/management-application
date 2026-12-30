@@ -449,3 +449,8 @@ condition changes an old one, change the old one too.
   others, and every other photo, wait for a tap.
 - **The repair alarm's page opens by itself while this app is on the screen**
   (owner, 30 Dec). Over other apps it stays Android's banner.
+- **A button inside a text box is a small box** with clear space to the box's
+  line ("123" / "ABC"), never a circle over it (owner, 30 Dec).
+- **Two actions on one card are two buttons the same size, side by side**
+  (Drafts: Throw away, Finish). Bare words are not a button, and a red button
+  has a red line, not a green one (owner, 30 Dec).

@@ -18,7 +18,6 @@ import 'package:fm_shop/domain/labels/intake_prefill.dart';
 
 import '../chips.dart';
 
-import 'package:fm_shop/ui/widgets/page_buttons.dart';
 import 'package:fm_shop/ui/widgets/pay_tiles.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 import 'package:provider/provider.dart';
@@ -448,7 +447,7 @@ void main() {
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a')],
       );
-      final name = tester.widget<TapPill>(
+      final name = tester.widget<InkWell>(
         find.byKey(const Key('repair-customer-open')),
       );
       expect(name.onTap, isNotNull);
@@ -463,10 +462,10 @@ void main() {
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a').copyWith(customerId: '')],
       );
-      final name = tester.widget<TapPill>(
-        find.byKey(const Key('repair-customer-open')),
+      expect(
+        tester.widget(find.byKey(const Key('repair-customer-open'))),
+        isNot(isA<InkWell>()),
       );
-      expect(name.onTap, isNull);
     });
   });
 

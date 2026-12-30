@@ -198,7 +198,8 @@ class StatusPill extends StatelessWidget {
     decoration: BoxDecoration(
       color: soft,
       borderRadius: BorderRadius.circular(9),
-      border: edgeOn(soft, edge: color.withValues(alpha: 0.45)),
+      // The same light green line as every white box.
+      border: edgeOn(soft),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,

@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 // The Reports page's top card (22 Dec 2026): five plain numbers on one
 // screen, each a tap from where it comes from, with the old cards folded
 // under "More details". The top numbers must be the same numbers the cards
@@ -215,8 +216,22 @@ void main() {
     expect(_text(t, 'sheet-total'), '₹31,500');
     expect(find.byKey(const Key('in-method-Cash')), findsOneWidget);
     expect(find.byKey(const Key('in-method-UPI')), findsOneWidget);
-    expect(find.text('How it is worked out'), findsOneWidget);
-    await _closeSheet(t);
+    // How it is worked out: behind the (i), not a box on the sheet.
+    expect(find.textContaining('Every payment customers made'), findsNothing);
+    await t.tap(
+      find.descendant(
+        of: find.byKey(const Key('sheet-money-in')),
+        matching: find.byIcon(SolarIconsOutline.infoCircle),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.textContaining('Every payment customers made'), findsOneWidget);
+    // The help, then the sheet itself.
+    await t.tapAt(const Offset(10, 10));
+    await t.pumpAndSettle();
+    if (find.byKey(const Key('sheet-money-in')).evaluate().isNotEmpty) {
+      await _closeSheet(t);
+    }
   });
 
   testWidgets('a tap on profit shows each phone sold', (t) async {

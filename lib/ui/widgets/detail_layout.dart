@@ -12,7 +12,6 @@ import '../../data/shop_photos.dart';
 import '../../l10n/l10n.dart';
 import '../../domain/common/phone.dart';
 import 'contact_buttons.dart';
-import 'page_buttons.dart';
 import 'photo_viewer.dart';
 import 'shop_photo_image.dart';
 import 'total_box.dart';
@@ -695,59 +694,136 @@ class PersonCard extends StatelessWidget {
   final Key? addressKey;
 
   @override
-  Widget build(BuildContext context) => LinedCard(
-    children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (role.isNotEmpty)
-                    Text(
-                      role,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: GreenWhite.inkMuted,
-                      ),
-                    ),
-                  if (name.isNotEmpty)
-                    TapPill(
-                      key: nameKey,
-                      onTap: onOpen,
-                      label: name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  if (phone.isNotEmpty)
-                    Text(
-                      formatPhone(phone),
-                      style: const TextStyle(fontSize: 15.5, height: 1.4),
-                    ),
-                  if (address.isNotEmpty)
-                    Text(
-                      address,
-                      key: addressKey,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: GreenWhite.inkMuted,
-                      ),
-                    ),
-                ],
-              ),
+  Widget build(BuildContext context) {
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (role.isNotEmpty)
+          Text(
+            role,
+            style: const TextStyle(fontSize: 12.5, color: GreenWhite.inkMuted),
+          ),
+        if (name.isNotEmpty)
+          Text(
+            name,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: GreenWhite.ink,
             ),
-            if (phone.isNotEmpty) ...[
-              const SizedBox(width: 8),
-              ContactButtons.beside(phone: phone, message: message),
-            ],
-          ],
-        ),
+          ),
+        if (address.isNotEmpty)
+          Text(
+            address,
+            key: addressKey,
+            style: const TextStyle(fontSize: 13, color: GreenWhite.inkMuted),
+          ),
+      ],
+    );
+    final who = Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      child: Row(
+        children: [
+          const SoftIcon(SolarIconsOutline.user),
+          const SizedBox(width: 12),
+          Expanded(child: words),
+          if (onOpen != null)
+            const Icon(
+              SolarIconsOutline.altArrowRight,
+              size: 18,
+              color: GreenWhite.greenInk,
+            ),
+        ],
       ),
-    ],
+    );
+    // The name over the number, a line between: no pill round the name
+    // (owner, 30 Dec 2026). With a page of their own the whole line opens it.
+    return LinedCard(
+      children: [
+        if (role.isNotEmpty || name.isNotEmpty || address.isNotEmpty)
+          onOpen == null
+              ? KeyedSubtree(key: nameKey, child: who)
+              : Semantics(
+                  button: true,
+                  child: InkWell(key: nameKey, onTap: onOpen, child: who),
+                ),
+        if (phone.isNotEmpty) ...[
+          if (role.isNotEmpty || name.isNotEmpty || address.isNotEmpty)
+            LinedCard.line,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 7, 12, 7),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          formatPhone(phone),
+                          style: const TextStyle(
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w700,
+                            color: GreenWhite.ink,
+                          ),
+                        ),
+                      ),
+                      CopyButton(
+                        key: const Key('copy-phone'),
+                        text: phone,
+                        tooltip: context.l10n.dtlCopyNumber,
+                        said: context.l10n.dtlNumberCopied,
+                      ),
+                    ],
+                  ),
+                ),
+                ContactButtons.beside(phone: phone, message: message),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Copies a number: one small box for the IMEI and a person's number on every
+/// details page (owner, 30 Dec 2026).
+class CopyButton extends StatelessWidget {
+  const CopyButton({
+    super.key,
+    required this.text,
+    required this.tooltip,
+    required this.said,
+  });
+
+  final String text;
+  final String tooltip;
+
+  /// Shown once it is copied.
+  final String said;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    // The place to tap is bigger than the box.
+    icon: Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: GreenWhite.edge),
+      ),
+      child: const Icon(
+        SolarIconsOutline.copy,
+        size: 17,
+        color: GreenWhite.greenInk,
+      ),
+    ),
+    onPressed: () async {
+      final messenger = ScaffoldMessenger.of(context);
+      await Clipboard.setData(ClipboardData(text: text));
+      messenger.showSnackBar(SnackBar(content: Text(said)));
+    },
   );
 }
 
@@ -834,17 +910,11 @@ class _FactGridState extends State<FactGrid> {
             child: Row(
               children: [
                 Expanded(child: _LabelValue('IMEI', imei, size: 16.5)),
-                IconButton(
+                CopyButton(
                   key: const Key('copy-imei'),
+                  text: imei,
                   tooltip: context.l10n.dtlCopyImei,
-                  color: GreenWhite.greenInk,
-                  icon: const Icon(SolarIconsOutline.copy, size: 21),
-                  onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final said = context.l10n.dtlImeiCopied;
-                    await Clipboard.setData(ClipboardData(text: imei));
-                    messenger.showSnackBar(SnackBar(content: Text(said)));
-                  },
+                  said: context.l10n.dtlImeiCopied,
                 ),
               ],
             ),

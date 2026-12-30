@@ -33,6 +33,13 @@ void main() {
     expect(calls.join(), contains('mediumImpact'));
   });
 
+  test('a row of a wheel is a click and a buzz that can be felt', () async {
+    ShopSound.tick();
+    await Future<void>.delayed(Duration.zero);
+    expect(calls, hasLength(2));
+    expect(calls.join(), contains('lightImpact'));
+  });
+
   test('a problem is two buzzes, no click', () async {
     ShopSound.problem();
     await Future<void>.delayed(const Duration(milliseconds: 300));
