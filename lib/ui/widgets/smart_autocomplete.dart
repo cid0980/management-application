@@ -5,10 +5,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'big_box.dart';
-import '../../domain/common/search.dart';
+import 'marked_text.dart';
 import 'typing_to_top.dart' show TypingToTop, kRoomAboveBox;
 import '../theme/app_theme.dart';
-import '../theme/green_white.dart';
 import '../theme/label_above_border.dart';
 
 /// SEARCH FIRST, SELECT IF IT IS THERE, CREATE IF IT IS NOT
@@ -450,29 +449,6 @@ class _ResultRow extends StatelessWidget {
   final Widget? leading;
   final VoidCallback onTap;
 
-  Widget _marked(String text, TextStyle? style) {
-    final ranges = matchRanges(text, query);
-    if (ranges.isEmpty) return Text(text, style: style);
-    var at = 0;
-    final spans = <TextSpan>[];
-    for (final r in ranges) {
-      spans
-        ..add(TextSpan(text: text.substring(at, r.start)))
-        ..add(
-          TextSpan(
-            text: text.substring(r.start, r.end),
-            style: const TextStyle(
-              backgroundColor: GreenWhite.mark,
-              color: GreenWhite.ink,
-            ),
-          ),
-        );
-      at = r.end;
-    }
-    spans.add(TextSpan(text: text.substring(at)));
-    return Text.rich(TextSpan(children: spans), style: style);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -494,9 +470,17 @@ class _ResultRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _marked(title, theme.textTheme.bodyLarge),
+                      MarkedText(
+                        title,
+                        query: query,
+                        style: theme.textTheme.bodyLarge,
+                      ),
                       if (subtitle != null && subtitle!.isNotEmpty)
-                        _marked(subtitle!, theme.textTheme.bodySmall),
+                        MarkedText(
+                          subtitle!,
+                          query: query,
+                          style: theme.textTheme.bodySmall,
+                        ),
                     ],
                   ),
                 ),

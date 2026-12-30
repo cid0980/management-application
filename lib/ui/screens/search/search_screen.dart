@@ -27,6 +27,7 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading.dart';
+import '../../widgets/marked_text.dart';
 import '../../widgets/shop_ui.dart' show SearchMemory, StatusPill;
 import '../../widgets/total_box.dart' show SoftIcon;
 import '../../theme/app_theme.dart';
@@ -259,7 +260,7 @@ class _SearchResultsState extends State<SearchResults> {
               ],
               for (final g in groups) ...[
                 _Heading(kindLabel(l10n, g.kind), g.total),
-                for (final h in g.hits) _HitTile(h),
+                for (final h in g.hits) _HitTile(h, query: q),
                 if (g.more > 0)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -297,9 +298,12 @@ class _SearchResultsState extends State<SearchResults> {
 /// What it is on the left, its money and where it stands on the right. The
 /// one whose number was typed in full has a thick green line.
 class _HitTile extends StatelessWidget {
-  const _HitTile(this.hit, {this.prefix = 'hit'});
+  const _HitTile(this.hit, {this.prefix = 'hit', this.query = ''});
 
   final SearchHit hit;
+
+  /// What was typed, marked in the phones a product fits.
+  final String query;
   final String prefix;
 
   /// The same words and colours as on the record's own list.
@@ -349,6 +353,9 @@ class _HitTile extends StatelessWidget {
         icon: _SearchResultsState.kindIcon(hit.kind),
         title: hit.title,
         subtitle: hit.subtitle,
+        under: hit.fits.isEmpty
+            ? null
+            : FitsLine(models: hit.fits, query: query),
         end: hit.amount <= 0 && state == null
             ? null
             : Column(
@@ -389,6 +396,7 @@ class _Card extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.subtitle = '',
+    this.under,
     this.end,
     this.strong = false,
   });
@@ -396,6 +404,7 @@ class _Card extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final Widget? under;
   final Widget? end;
   final bool strong;
   final VoidCallback onTap;
@@ -444,6 +453,7 @@ class _Card extends StatelessWidget {
                       ),
                     ),
                   ],
+                  ?under,
                 ],
               ),
             ),

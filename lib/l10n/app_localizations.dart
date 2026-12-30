@@ -24245,6 +24245,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Easier to read'**
   String get newsSetS;
+
+  /// No description provided for @fitsModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits {models}'**
+  String fitsModels(String models);
 }
 
 class _AppLocalizationsDelegate

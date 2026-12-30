@@ -123,4 +123,62 @@ void main() {
       expect(productRows([caseT12, glass], query: 't67'), isEmpty);
     });
   });
+
+  group('why a search found a glass (owner, 30 December 2026)', () {
+    const long = [
+      'T9 FOR RMI 10A/9C/91 XMI POCO C3/M5/SAM A12/A02S A03/VO Y20/'
+          'RLME 5/5i/C15 5G/RM NOTE 9 PRO/12/13C(4G/5G)/1+7T',
+    ];
+    test('the phones are said one by one, with their full make', () {
+      expect(modelsFound(['T4 iPhone 13/13 pro/14/16e'], '13'), [
+        'iPhone 13',
+        'iPhone 13 pro',
+      ]);
+      expect(modelsFound(long, 'a12'), ['Samsung A12']);
+      expect(modelsFound(long, 'c3'), ['Poco C3']);
+      expect(modelsFound(long, '13'), ['Redmi NOTE 13C(4G/5G)']);
+      expect(modelsFound(['iPhone 12 pro Max 13 /14 13 pro Max'], '13'), [
+        'iPhone 13',
+        'iPhone 13 pro Max',
+      ]);
+    });
+    test('short names and full names are the same', () {
+      for (final typed in ['rlm 5', 'rlme 5', 'realme 5', 'Relme 5']) {
+        expect(modelsFound(long, typed), [
+          'Realme 5',
+          'Realme 5i',
+        ], reason: typed);
+      }
+      for (final typed in ['sam a12', 'samsung a12', 'samsug a 12']) {
+        expect(modelsFound(long, typed), ['Samsung A12'], reason: typed);
+      }
+      expect(modelsFound(long, '1+ 7t'), ['OnePlus 7T']);
+      expect(modelsFound(long, 'oneplus 7t'), ['OnePlus 7T']);
+    });
+    test('note12, note 12 and node 12 are the same', () {
+      for (final typed in ['note12', 'note 12', 'redmi node 12']) {
+        expect(modelsFound(long, typed), ['Redmi NOTE 12'], reason: typed);
+      }
+    });
+    test('one that only holds the number is said when nothing is nearer', () {
+      expect(modelsFound(['SAM A13/F13'], '13'), [
+        'Samsung A13',
+        'Samsung F13',
+      ]);
+      expect(modelsFound(['SAM A13/RM 13'], '13'), ['Redmi 13']);
+    });
+    test('nothing is said when the row already says it, or on no search', () {
+      expect(modelsFound(long, ''), isEmpty);
+      expect(modelsFound(long, 'glass', shown: ['Tempered Glass']), isEmpty);
+      // The T5 on the row is not the 5 that was asked for.
+      expect(modelsFound(long, 'realme 5', shown: ['T5']), [
+        'Realme 5',
+        'Realme 5i',
+      ]);
+    });
+    test('a word that is no phone is left as typed', () {
+      expect(fullMakeNames('charger cable'), 'charger cable');
+      expect(fullMakeNames('sams'), 'sams');
+    });
+  });
 }

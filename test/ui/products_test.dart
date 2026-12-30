@@ -8,6 +8,7 @@ import '../folds.dart';
 import '../more.dart';
 
 import 'package:provider/provider.dart';
+import 'package:fm_shop/ui/widgets/marked_text.dart';
 import 'package:fm_shop/ui/screens/products/product_form_sheet.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 
@@ -31,6 +32,7 @@ Product _p(
   int count = 10,
   int reorder = 4,
   num selling = 199,
+  List<String> compatibleModels = const [],
 }) => Product(
   id: id,
   name: name,
@@ -40,6 +42,7 @@ Product _p(
   sellingPrice: selling,
   stockCount: count,
   reorderLevel: reorder,
+  compatibleModels: compatibleModels,
 );
 
 class Harness {
@@ -267,6 +270,36 @@ void main() {
       expect(find.text('Spigen Back cover'), findsOneWidget);
       expect(find.text('Spigen Fast charger'), findsNothing);
     });
+  });
+
+  testWidgets('a glass found by a phone says which phone on its row, the '
+      'very phone first (owner, 30 December 2026)', (tester) async {
+    await pumpProducts(
+      tester,
+      const ProductListScreen(),
+      seed: [
+        _p('a', name: 'T59', compatibleModels: ['SAM A13/F13']),
+        _p('b', name: 'T4', compatibleModels: ['iPhone 13/13 pro/14']),
+        _p('c', name: 'T9', compatibleModels: ['iPhone 15']),
+      ],
+    );
+    // On the card without a search too: the first phones it fits.
+    expect(find.byType(FitsLine), findsNWidgets(3));
+    expect(
+      find.text('Fits iPhone 13 · iPhone 13 pro · iPhone 14'),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byKey(const Key('product-search')), '13');
+    await tester.pumpAndSettle();
+    final iphone = find.text('Fits iPhone 13 · iPhone 13 pro');
+    final samsung = find.text('Fits Samsung A13 · Samsung F13');
+    expect(iphone, findsOneWidget);
+    expect(samsung, findsOneWidget);
+    expect(
+      tester.getTopLeft(iphone).dy,
+      lessThan(tester.getTopLeft(samsung).dy),
+    );
+    expect(find.byType(FitsLine), findsNWidgets(2));
   });
 
   testWidgets('the Name box starts each word with a capital, like the other '

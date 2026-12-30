@@ -14222,4 +14222,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newsSetS => 'पढ़ने में आसान';
+
+  @override
+  String fitsModels(String models) {
+    return '$models में लगता है';
+  }
 }

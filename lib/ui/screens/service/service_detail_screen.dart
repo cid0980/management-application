@@ -1,4 +1,5 @@
 import '../../widgets/raw_suppliers.dart';
+import '../../widgets/marked_text.dart';
 import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
 
@@ -2732,13 +2733,10 @@ class _PartPickerState extends State<_PartPicker> {
   @override
   Widget build(BuildContext context) {
     final categories = groupsByCount(widget.products.map((p) => p.category));
-    final rows = widget.products
-        .where(
-          (p) =>
-              p.matches(_query) &&
-              (_category.isEmpty || p.category.trim() == _category),
-        )
-        .toList();
+    final rows = [
+      for (final p in productsFound(widget.products, _query))
+        if (_category.isEmpty || p.category.trim() == _category) p,
+    ];
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
     // Above the keyboard while typing, above the phone's own buttons when
@@ -2792,6 +2790,7 @@ class _PartPickerState extends State<_PartPicker> {
                       context.l10n.nowOnTheShelf('${p.stockCount}'),
                       if (p.category.isNotEmpty) shopValue(context, p.category),
                     ].join(' · '),
+                    under: FitsLine.of(p, _query),
                     onTap: () => Navigator.of(context).pop(p),
                   ),
               ],

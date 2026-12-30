@@ -22,6 +22,7 @@ import '../enquiries/enquiry.dart';
 import '../inventory/second_hand_device.dart';
 import '../inventory/stock_list.dart';
 import '../products/product.dart';
+import '../products/product_list.dart' show productsFound;
 import '../sales/sale.dart';
 import '../service/service_order.dart';
 
@@ -37,6 +38,7 @@ class SearchHit {
     this.status = '',
     this.exact = false,
     this.amount = 0,
+    this.fits = const [],
   });
 
   final HitKind kind;
@@ -47,6 +49,9 @@ class SearchHit {
   /// Where the record stands, as it is stored ('Parts Awaiting'). The page
   /// says it in the same words as everywhere else in the app.
   final String status;
+
+  /// A product: the phones it fits, the ones asked for first.
+  final List<String> fits;
 
   /// The money it is known by (selling price, bill total, repair charge); 0
   /// for none. Never what the shop paid.
@@ -129,8 +134,7 @@ List<SearchGroup> searchEverything(
         if (c.matches(query)) customerHit(c, query),
     ],
     HitKind.product: [
-      for (final p in products)
-        if (p.matches(query)) productHit(p, query),
+      for (final p in productsFound(products, query)) productHit(p, query),
     ],
     HitKind.enquiry: [
       for (final e in enquiries)
@@ -219,8 +223,9 @@ SearchHit productHit(Product p, [String query = '']) => SearchHit(
   kind: HitKind.product,
   id: p.id,
   title: p.title,
-  // The models it fits, when it has them: found by "t12", it says why.
-  subtitle: p.compatibleModels.join(', '),
+  // The phones it fits are said on their own line ([fits]).
+  subtitle: p.category,
+  fits: p.phonesFor(query),
   amount: p.sellingPrice,
   route: '/products/${p.id}',
   exact: _same(query, [p.sku]),

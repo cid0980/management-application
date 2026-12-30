@@ -1,4 +1,5 @@
 import '../../widgets/big_box.dart';
+import '../../widgets/marked_text.dart';
 import '../../widgets/easy_numbers.dart';
 import '../../widgets/shake.dart';
 import '../../widgets/field_help.dart';
@@ -4269,10 +4270,8 @@ class _ProductPickerState extends State<_ProductPicker> {
         if (p.isSellable && p.stockCount > 0) p.category,
     ]);
     final all = [
-      for (final p in productsNewestFirst(products))
-        if (p.matches(_query) &&
-            (_category.isEmpty || p.category.trim() == _category))
-          p,
+      for (final p in productsFound(products, _query))
+        if ((_category.isEmpty || p.category.trim() == _category)) p,
     ];
     // "Left" is what is on the shelf less what this bill already takes.
     int left(Product p) => p.stockCount - (onBill[p.id] ?? 0);
@@ -4316,6 +4315,7 @@ class _ProductPickerState extends State<_ProductPicker> {
                 context.l10n.leftCount(left(p)),
                 if (p.category.isNotEmpty) shopValue(context, p.category),
               ].join(' · '),
+              under: FitsLine.of(p, _query),
               onTap: () async {
                 final quantity = await showInputSheet<int>(
                   context: context,
@@ -4355,6 +4355,7 @@ class _ProductPickerState extends State<_ProductPicker> {
               subtitle: p.isSellable
                   ? context.l10n.allOnThisBill
                   : context.l10n.noneOnTheShelf,
+              under: FitsLine.of(p, _query),
             ),
         ],
       ],

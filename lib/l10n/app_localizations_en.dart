@@ -14489,4 +14489,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsSetS => 'Easier to read';
+
+  @override
+  String fitsModels(String models) {
+    return 'Fits $models';
+  }
 }

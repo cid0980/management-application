@@ -1660,12 +1660,17 @@ class PickTile extends StatelessWidget {
     this.onTap,
     this.actionLabel,
     this.actionIcon,
+    this.under,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final String? price;
+
+  /// Under the subtitle: which phones a product fits, when a search found it
+  /// by one (`FitsLine`).
+  final Widget? under;
 
   /// The button's words and icon: "Add" with a plus unless given (a repair
   /// says "Hand over" or "Make ready").
@@ -1745,6 +1750,7 @@ class PickTile extends StatelessWidget {
                           color: enabled ? scheme.onSurfaceVariant : faded,
                         ),
                       ),
+                      ?under,
                     ],
                   ),
                 ),

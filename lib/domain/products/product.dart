@@ -142,7 +142,30 @@ class Product {
 
   String? get frontPhoto => photos.isEmpty ? null : photos.first;
 
-  bool matches(String? query) => matchesQuery(query, [
+  bool matches(String? query) =>
+      matchesQuery(query, _searched) ||
+      // The same words with the makers' names in full: "realme 5" finds a
+      // glass written "RLME 5", and "samsug" a Samsung.
+      matchesQuery(fullMakeNames(query), _searched) ||
+      foundRank(query) < 3;
+
+  /// How well a search fits: 0 is the very phone or product asked for, 3 only
+  /// words here and there. The best stand on top.
+  int foundRank(String? query) =>
+      modelRank(compatibleModels, query, shown: [title, category, sku]);
+
+  /// The phones said on its card (owner, 30 December 2026: "show it on the
+  /// product cards"): the ones a search found it by, else the first it fits.
+  List<String> phonesFor(String? query) {
+    final found = modelsFound(
+      compatibleModels,
+      query,
+      shown: [title, category, sku],
+    );
+    return found.isEmpty ? phonesIn(compatibleModels) : found;
+  }
+
+  List<String?> get _searched => [
     name,
     brand,
     category,
@@ -152,7 +175,7 @@ class Product {
     sku,
     supplier,
     labelNumber?.toString(),
-  ]);
+  ];
 
   Product copyWith({
     String? name,

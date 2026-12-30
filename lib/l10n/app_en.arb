@@ -15191,5 +15191,7 @@
   "newsPhotoT": "Google photos",
   "newsPhotoS": "Your team, not letters",
   "newsSetT": "New Settings pages",
-  "newsSetS": "Easier to read"
+  "newsSetS": "Easier to read",
+  "fitsModels": "Fits {models}",
+  "@fitsModels": {"placeholders": {"models": {"type": "String"}}}
 }

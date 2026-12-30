@@ -25,6 +25,7 @@ import '../../widgets/page_top.dart';
 import '../../theme/green_white.dart';
 import '../../../domain/common/money.dart';
 import '../../widgets/margins.dart';
+import '../../widgets/marked_text.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/loading.dart';
 import '../../shell/shell_plus_scope.dart';
@@ -220,7 +221,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ),
               sliver: SliverList.builder(
                 itemCount: rows.length,
-                itemBuilder: (_, i) => rise(_ProductRow(product: rows[i])),
+                itemBuilder: (_, i) =>
+                    rise(_ProductRow(product: rows[i], query: _query)),
               ),
             ),
           ],
@@ -241,9 +243,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
 }
 
 class _ProductRow extends StatelessWidget {
-  const _ProductRow({required this.product});
+  const _ProductRow({required this.product, required this.query});
 
   final Product product;
+  final String query;
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +257,19 @@ class _ProductRow extends StatelessWidget {
       StockLevel.low => GreenWhite.waitInk,
       StockLevel.inStock => GreenWhite.greenInk,
     };
+    final reorder = product.reorderLevel > 0
+        ? '${l10n.reorderAt('${product.reorderLevel}')}'
+              '${suggested != null && suggested > 0 ? ' · ${l10n.suggestedOrder} $suggested' : ''}'
+        // Said rather than left blank: this product will never show as low,
+        // and that is worth knowing.
+        : l10n.noReorderLevel;
+    final fits = FitsLine.of(product, query);
+    final about = [
+      if (product.category.isNotEmpty) product.category,
+      if (product.labelNumber != null)
+        l10n.labelNamed('${product.labelNumber}'),
+      if (fits != null) reorder,
+    ];
     return DecoratedBox(
       decoration: kRowLine,
       child: InkWell(
@@ -269,25 +285,11 @@ class _ProductRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(product.title, style: kRowName),
-                    if (product.category.isNotEmpty ||
-                        product.labelNumber != null)
-                      Text(
-                        [
-                          if (product.category.isNotEmpty) product.category,
-                          if (product.labelNumber != null)
-                            l10n.labelNamed('${product.labelNumber}'),
-                        ].join(' · '),
-                        style: kRowSmall,
-                      ),
-                    Text(
-                      product.reorderLevel > 0
-                          ? '${l10n.reorderAt('${product.reorderLevel}')}'
-                                '${suggested != null && suggested > 0 ? ' · ${l10n.suggestedOrder} $suggested' : ''}'
-                          // Said rather than left blank: this product will
-                          // never show as low, and that is worth knowing.
-                          : l10n.noReorderLevel,
-                      style: kRowSmall,
-                    ),
+                    if (about.isNotEmpty)
+                      Text(about.join(' · '), style: kRowSmall),
+                    // With phones to say, the reorder level moves up a line:
+                    // the row stays three lines.
+                    fits ?? Text(reorder, style: kRowSmall),
                   ],
                 ),
               ),

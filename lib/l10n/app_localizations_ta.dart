@@ -14446,4 +14446,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get newsSetS => 'படிக்க எளிது';
+
+  @override
+  String fitsModels(String models) {
+    return '$models பொருந்தும்';
+  }
 }

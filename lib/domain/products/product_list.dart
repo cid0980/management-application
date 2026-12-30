@@ -8,6 +8,8 @@
 /// The other tabs keep what has run out above what is low.
 library;
 
+import '../common/search.dart';
+import 'compatible_models.dart';
 import 'product.dart';
 import 'stock_level.dart';
 
@@ -41,15 +43,46 @@ List<Product> productRows(
     for (final p in all)
       if (inProductTab(p, tab) && p.matches(query)) p,
   ];
-  rows.sort((a, b) {
+  return _bestFirst(rows, query, (a, b) {
     if (tab != ProductTab.all) {
       final byLevel = _levelRank(a.level).compareTo(_levelRank(b.level));
       if (byLevel != 0) return byLevel;
     }
     return _byNewest(a, b);
   });
-  return rows;
 }
+
+/// [rows] by [order], what a search asked for by name before what only has
+/// its words somewhere (owner, 30 December 2026: make it easier to search).
+List<Product> _bestFirst(
+  List<Product> rows,
+  String? query,
+  int Function(Product a, Product b) order,
+) {
+  if ((query ?? '').trim().isEmpty) return rows..sort(order);
+  final rank = {for (final p in rows) p.id: searchRank(p, query)};
+  return rows..sort((a, b) {
+    final by = rank[a.id]!.compareTo(rank[b.id]!);
+    return by != 0 ? by : order(a, b);
+  });
+}
+
+/// 0 when the row's own words say it all, else how well a phone it fits does.
+int searchRank(Product p, String? query) =>
+    matchesQuery(query, [p.title, p.category, p.sku]) ||
+        matchesQuery(fullMakeNames(query), [p.title, p.category, p.sku])
+    ? 0
+    : p.foundRank(query);
+
+/// What a search finds among [all], the best first, newest first after that.
+List<Product> productsFound(Iterable<Product> all, String? query) => _bestFirst(
+  [
+    for (final p in all)
+      if (p.matches(query)) p,
+  ],
+  query,
+  _byNewest,
+);
 
 int _byNewest(Product a, Product b) {
   final byDate = (b.createdAt ?? DateTime(0)).compareTo(
