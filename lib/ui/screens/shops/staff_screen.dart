@@ -1,3 +1,4 @@
+import '../../widgets/person_photo.dart';
 import '../../../data/settings_repository.dart';
 import '../../widgets/page_buttons.dart';
 import 'role_switches_screen.dart' show oldStaffSeeCosts, rolePagePath;
@@ -795,11 +796,15 @@ class _MemberCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  LetterDot(
-                    member.label,
-                    letters: _initials(member),
+                  PersonPhoto(
+                    photo: member.photo,
                     size: 48,
-                    green: green,
+                    child: LetterDot(
+                      member.label,
+                      letters: _initials(member),
+                      size: 48,
+                      green: green,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

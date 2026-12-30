@@ -198,15 +198,23 @@ service cloud.firestore {
           || claimsInvite(shopId, uid);
 
         // An admin changes anything; a person may change only their own
-        // name (written after sign-up, report 2 #6) — never their role.
+        // name (written after sign-up, report 2 #6) and their own Google
+        // picture (owner, 2026-12-30), never their role. The picture may
+        // only sit on Google's picture server: every phone in the shop
+        // fetches it.
         allow update: if (managesPerson(shopId, resource.data)
               && managesPerson(shopId, request.resource.data))
           || (signedIn()
               && uid == request.auth.uid
               && request.resource.data.diff(resource.data).affectedKeys()
-                   .hasOnly(['name'])
-              && request.resource.data.name is string
-              && request.resource.data.name.size() <= 80);
+                   .hasOnly(['name', 'photoUrl'])
+              && request.resource.data.get('name', '') is string
+              && request.resource.data.get('name', '').size() <= 80
+              && request.resource.data.get('photoUrl', '') is string
+              && request.resource.data.get('photoUrl', '').size() <= 500
+              && (request.resource.data.get('photoUrl', '') == ''
+                  || request.resource.data.photoUrl.matches(
+                       'https://[a-z0-9-]+[.]googleusercontent[.]com/.*')));
 
         // An admin removes people; anybody may remove THEMSELVES, which is
         // how deleting your own account works (a Google Play requirement).

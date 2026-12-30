@@ -1,5 +1,7 @@
+import '../widgets/person_photo.dart';
 import '../../domain/shops/permissions.dart';
 import '../screens/shops/staff_screen.dart' show roleLabel;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -85,13 +87,20 @@ class ProfileScreen extends StatelessWidget {
       children: riseEach([
         // The letter large, the name, the email.
         Center(
-          child: CircleAvatar(
-            radius: 40,
-            backgroundColor: GreenWhite.green,
-            foregroundColor: GreenWhite.onGreen,
-            child: Text(
-              user?.initials ?? '?',
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+          child: PersonPhoto(
+            photo: user?.photo ?? '',
+            size: 80,
+            child: CircleAvatar(
+              radius: 40,
+              backgroundColor: GreenWhite.green,
+              foregroundColor: GreenWhite.onGreen,
+              child: Text(
+                user?.initials ?? '?',
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
         ),

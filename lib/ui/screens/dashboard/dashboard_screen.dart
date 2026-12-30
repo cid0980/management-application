@@ -1,3 +1,4 @@
+import '../../widgets/person_photo.dart';
 import '../../../domain/shops/permissions.dart';
 import '../../widgets/rise_in.dart';
 import '../../widgets/person_label.dart';
@@ -243,6 +244,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final top = _TopBar(
       shopName: auth.shopName ?? l10n.appTitle,
       initials: auth.user?.initials ?? '?',
+      photo: auth.user?.photo ?? '',
       now: now,
       search: _search,
       searchFocus: _searchFocus,
@@ -605,6 +607,7 @@ class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.shopName,
     required this.initials,
+    required this.photo,
     required this.now,
     required this.search,
     required this.searchFocus,
@@ -621,6 +624,7 @@ class _TopBar extends StatelessWidget {
 
   final String shopName;
   final String initials;
+  final String photo;
   final DateTime now;
 
   @override
@@ -683,11 +687,15 @@ class _TopBar extends StatelessWidget {
                   onTap: () => openPage(context, kProfilePath),
                   color: GreenWhite.green,
                   ink: GreenWhite.onGreen,
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                  child: PersonPhoto(
+                    photo: photo,
+                    size: 40,
+                    child: Text(
+                      initials,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

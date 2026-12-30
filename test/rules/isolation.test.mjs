@@ -348,6 +348,15 @@ await check("shop B's admin cannot touch A's logo", () =>
 await check('staff can set their own name', () =>
   assertSucceeds(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
     { name: 'Suresh' })));
+await check('and their own Google picture', () =>
+  assertSucceeds(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
+    { photoUrl: 'https://lh3.googleusercontent.com/a/x=s256-c' })));
+await check('but not a picture kept anywhere else', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
+    { photoUrl: 'https://evil.example/lh3.googleusercontent.com/x' })));
+await check("nor somebody else's picture", () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff2'),
+    { photoUrl: 'https://lh3.googleusercontent.com/a/x=s256-c' })));
 await check('but not their role along with it', () =>
   assertFails(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
     { name: 'Suresh', role: 'admin' })));

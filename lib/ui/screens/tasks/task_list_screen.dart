@@ -1,3 +1,4 @@
+import '../../widgets/person_photo.dart';
 import '../../../domain/shops/permissions.dart';
 
 import 'package:solar_icons/solar_icons.dart';
@@ -144,6 +145,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
                 ? null
                 : {for (final m in members) m.uid},
             memberNames: {for (final m in members) m.uid: m.label},
+            photo:
+                members
+                    .where((m) => m.uid == task.assignedTo)
+                    .firstOrNull
+                    ?.photo ??
+                '',
             myName: user?.label ?? '',
           ),
       ],
@@ -458,11 +465,15 @@ class _TaskRow extends StatelessWidget {
     required this.manage,
     this.memberUids,
     this.memberNames = const {},
+    this.photo = '',
     this.myName = '',
   });
 
   /// Everybody in the shop by login, for who ticked it (X6).
   final Map<String, String> memberNames;
+
+  /// The Google picture of who it is for.
+  final String photo;
 
   /// The name of whoever is signed in.
   final String myName;
@@ -581,7 +592,11 @@ class _TaskRow extends StatelessWidget {
                           Row(
                             children: [
                               if (name.isNotEmpty) ...[
-                                LetterDot(name, size: 19),
+                                PersonPhoto(
+                                  photo: photo,
+                                  size: 19,
+                                  child: LetterDot(name, size: 19),
+                                ),
                                 const SizedBox(width: 6),
                               ],
                               Expanded(

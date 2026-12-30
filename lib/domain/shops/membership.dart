@@ -13,6 +13,7 @@
 /// claimed on their first sign-in, which is the moment a uid first exists.
 library;
 
+import 'account_photo.dart';
 import '../common/email.dart';
 import '../common/dates.dart';
 
@@ -88,12 +89,16 @@ class ShopMember {
     this.name = '',
     this.isOwner = false,
     this.addedAt,
+    this.photo = '',
   });
 
   final String uid;
   final ShopRole role;
   final String email;
   final String name;
+
+  /// Their Google picture ([accountPhoto]); empty when there is none.
+  final String photo;
 
   /// Created the shop. Protected — see the library note.
   final bool isOwner;
@@ -117,6 +122,7 @@ class ShopMember {
     name: (map['name'] ?? '').toString().trim(),
     isOwner: map['isOwner'] == true,
     addedAt: normalizeDate(map['addedAt']),
+    photo: accountPhoto(map['photoUrl']),
   );
 
   Map<String, Object?> toMap() => {
@@ -124,6 +130,7 @@ class ShopMember {
     'email': email,
     'name': name,
     'isOwner': isOwner,
+    if (photo.isNotEmpty) 'photoUrl': photo,
     'addedAt': addedAt?.toIso8601String(),
   };
 }

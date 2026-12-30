@@ -21,6 +21,11 @@ Collections (see `lib/data/firestore_paths.dart`): `service_orders`,
 `salaryAdvances`, `salaryMonths`, `punches`, `payRates`. Ratings are in the
 top-level `ratings` collection.
 
+Google picture (`members/<uid>.photoUrl`, no form): written by the app when a
+person signs in with Google. Shows on Home (top corner), More, My profile,
+Staff, Attendance, Tasks and Ratings, in place of the letters. `OK`; needs the
+rule in `firestore.rules` to be live before the others in the shop see it.
+
 ## Repairs (`service_orders`)
 
 Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),

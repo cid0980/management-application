@@ -1,3 +1,6 @@
+import '../attendance/attendance_screens.dart' show ShopMembers;
+import '../../widgets/person_photo.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import 'package:flutter/material.dart';
@@ -303,31 +306,41 @@ class _RatingsScreenState extends State<RatingsScreen> {
               // Everyone who fixed or sold, as soon as one of them is
               // known: a tap shows their ratings and what they are due.
               if (named)
-                Column(
-                  key: const Key('ratings-by-technician'),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ListPartHead(
-                      l10n.ratingsByPerson,
-                      help: l10n.ratingsTapToFilter,
-                    ),
-                    for (final (i, g) in groups.indexed)
-                      _TechnicianRow(
-                        key: Key(g.key.isEmpty ? 'tech-none' : 'tech-${g.key}'),
-                        name: nameOf(g),
-                        green: i.isOdd,
-                        summary: g.summary,
-                        role: g.key.isEmpty
-                            ? ''
-                            : g.sells
-                            ? l10n.ratingsSells
-                            : l10n.technician,
-                        selected: g.key == chosen?.key && chosen != null,
-                        onTap: () => setState(
-                          () => _only = _only == g.key ? null : g.key,
-                        ),
+                ShopMembers(
+                  builder: (members) => Column(
+                    key: const Key('ratings-by-technician'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListPartHead(
+                        l10n.ratingsByPerson,
+                        help: l10n.ratingsTapToFilter,
                       ),
-                  ],
+                      for (final (i, g) in groups.indexed)
+                        _TechnicianRow(
+                          key: Key(
+                            g.key.isEmpty ? 'tech-none' : 'tech-${g.key}',
+                          ),
+                          name: nameOf(g),
+                          photo:
+                              members
+                                  .where((m) => g.key == 'uid:${m.uid}')
+                                  .firstOrNull
+                                  ?.photo ??
+                              '',
+                          green: i.isOdd,
+                          summary: g.summary,
+                          role: g.key.isEmpty
+                              ? ''
+                              : g.sells
+                              ? l10n.ratingsSells
+                              : l10n.technician,
+                          selected: g.key == chosen?.key && chosen != null,
+                          onTap: () => setState(
+                            () => _only = _only == g.key ? null : g.key,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               // With nobody named on any repair or bill there is nobody to
               // reward, and nothing is said.
@@ -438,6 +451,7 @@ class _TechnicianRow extends StatelessWidget {
   const _TechnicianRow({
     super.key,
     required this.name,
+    required this.photo,
     required this.green,
     required this.summary,
     required this.role,
@@ -446,6 +460,7 @@ class _TechnicianRow extends StatelessWidget {
   });
 
   final String name;
+  final String photo;
   final bool green;
   final RatingSummary summary;
 
@@ -474,7 +489,11 @@ class _TechnicianRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 11),
             child: Row(
               children: [
-                LetterDot(name, green: green),
+                PersonPhoto(
+                  photo: photo,
+                  size: 42,
+                  child: LetterDot(name, green: green),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

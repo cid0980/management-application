@@ -1,3 +1,4 @@
+import '../../widgets/person_photo.dart';
 import '../../../domain/shops/permissions.dart';
 
 import 'dart:async';
@@ -1195,8 +1196,8 @@ class ShopMembers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthState>();
-    final me = auth.user;
+    final auth = context.watch<AuthState?>();
+    final me = auth?.user;
     final fallback = [
       if (me != null)
         ShopMember(
@@ -1204,6 +1205,7 @@ class ShopMembers extends StatelessWidget {
           role: me.shopRole,
           email: me.email,
           name: me.name,
+          photo: me.photo,
         ),
     ];
     ShopRepository? shops;
@@ -1212,7 +1214,7 @@ class ShopMembers extends StatelessWidget {
     } on ProviderNotFoundException {
       shops = null;
     }
-    final shopId = auth.shopId;
+    final shopId = auth?.shopId;
     if (shops == null || shopId == null) return builder(fallback);
     return StreamBuilder<List<ShopMember>>(
       stream: shops.watchMembers(shopId),
@@ -1566,14 +1568,18 @@ class _TeamRowTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
         child: Row(
           children: [
-            EdgeAvatar(
-              key: Key('att-avatar-${m.uid}'),
-              fill: row.inNow ? look.brand : look.track,
-              child: Text(
-                initialsOf(m.label),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: row.inNow ? look.onBrand : look.inkMuted,
-                  fontWeight: FontWeight.w700,
+            PersonPhoto(
+              photo: m.photo,
+              size: 40,
+              child: EdgeAvatar(
+                key: Key('att-avatar-${m.uid}'),
+                fill: row.inNow ? look.brand : look.track,
+                child: Text(
+                  initialsOf(m.label),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: row.inNow ? look.onBrand : look.inkMuted,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),

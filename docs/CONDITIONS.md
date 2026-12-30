@@ -496,3 +496,6 @@ condition changes an old one, change the old one too.
   ("Good go head"): the ring-back day as a calendar leaf, red when late;
   people first and Invite at the top on Staff; stars are green, red for
   what customers marked low.
+- **A person is shown by their Google picture**, not their letters, wherever
+  the shop's own people are listed (`PersonPhoto`). The letters stay for
+  somebody with no picture, and without internet. (Owner, 2026-12-30.)

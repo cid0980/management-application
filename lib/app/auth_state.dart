@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import '../data/firestore_paths.dart';
 import '../ui/widgets/shop_ui.dart' show SearchMemory;
 import '../domain/attendance/salary.dart' show invitePayId;
+import '../domain/shops/account_photo.dart';
 import '../domain/shops/membership.dart';
 import '../domain/shops/permissions.dart';
 
@@ -55,7 +56,11 @@ class ShopUser {
     required this.name,
     required this.role,
     this.isOwner = false,
+    this.photo = '',
   });
+
+  /// Their Google picture; empty for somebody who signs in with a password.
+  final String photo;
 
   final String uid;
   final String email;
@@ -333,6 +338,19 @@ class AuthState extends ChangeNotifier {
     return mine ? _signUpName : (u.displayName ?? '').trim();
   }
 
+  /// The picture on their Google account. The Google sign-in's own copy
+  /// first: an account made with a password and joined to Google later has
+  /// none of its own.
+  static String _photoOf(User u) {
+    for (final p in u.providerData) {
+      if (p.providerId == 'google.com') {
+        final photo = accountPhoto(p.photoURL);
+        if (photo.isNotEmpty) return photo;
+      }
+    }
+    return accountPhoto(u.photoURL);
+  }
+
   void _forgetSignUp() {
     _signUpName = '';
     _signUpEmail = '';
@@ -363,6 +381,7 @@ class AuthState extends ChangeNotifier {
     }
     _user = ShopUser(
       uid: current.uid,
+      photo: current.photo,
       email: current.email,
       name: n,
       role: current.role,
@@ -503,6 +522,7 @@ class AuthState extends ChangeNotifier {
         // one rather than to an empty dashboard.
         _user = ShopUser(
           uid: firebaseUser.uid,
+          photo: _photoOf(firebaseUser),
           email: firebaseUser.email ?? '',
           name: _knownName(firebaseUser),
           role: Role.admin,
@@ -521,6 +541,7 @@ class AuthState extends ChangeNotifier {
       _error = 'Could not read your shop. ${plainError(e)}';
       _user = ShopUser(
         uid: firebaseUser.uid,
+        photo: _photoOf(firebaseUser),
         email: firebaseUser.email ?? '',
         name: firebaseUser.displayName ?? '',
         role: Role.staff,
@@ -549,6 +570,7 @@ class AuthState extends ChangeNotifier {
       _shopName = null;
       _user = ShopUser(
         uid: firebaseUser.uid,
+        photo: _photoOf(firebaseUser),
         email: firebaseUser.email ?? '',
         name: firebaseUser.displayName ?? '',
         role: Role.staff,
@@ -567,6 +589,18 @@ class AuthState extends ChangeNotifier {
       } catch (_) {
         // Shown from this phone anyway; the next sign-in tries again.
       }
+    }
+
+    // Their picture, for the staff and attendance pages on the others'
+    // phones. Not waited for: signing in never stands still for it.
+    final photo = _photoOf(firebaseUser);
+    if (photo != member.photo) {
+      unawaited(
+        scope.members
+            .doc(firebaseUser.uid)
+            .update({'photoUrl': photo})
+            .catchError((Object _) {}),
+      );
     }
 
     _watchMember(scope, firebaseUser);
@@ -592,6 +626,7 @@ class AuthState extends ChangeNotifier {
     _shopName = shopName;
     _user = ShopUser(
       uid: firebaseUser.uid,
+      photo: _photoOf(firebaseUser),
       email: firebaseUser.email ?? member.email,
       name: name,
       role: roleOfShop(member.role),
@@ -611,6 +646,7 @@ class AuthState extends ChangeNotifier {
           _shopName = null;
           _user = ShopUser(
             uid: current.uid,
+            photo: current.photo,
             email: current.email,
             name: current.name,
             role: Role.staff,
@@ -623,6 +659,7 @@ class AuthState extends ChangeNotifier {
         if (role == current.role && member.isOwner == current.isOwner) return;
         _user = ShopUser(
           uid: current.uid,
+          photo: current.photo,
           email: current.email,
           name: current.name,
           role: role,
@@ -658,6 +695,7 @@ class AuthState extends ChangeNotifier {
       email: email,
       name: _knownName(firebaseUser),
       addedAt: DateTime.now(),
+      photo: _photoOf(firebaseUser),
     );
 
     await scope.members.doc(firebaseUser.uid).set(member.toMap());
@@ -1008,6 +1046,7 @@ class AuthState extends ChangeNotifier {
       // Whoever created the shop is its admin and owner by definition.
       _user = ShopUser(
         uid: current.uid,
+        photo: current.photo,
         email: current.email,
         name: current.name,
         role: Role.admin,

@@ -1,3 +1,4 @@
+import '../widgets/person_photo.dart';
 import '../../domain/shops/permissions.dart';
 import '../screens/shops/staff_screen.dart' show roleLabel;
 
@@ -57,15 +58,19 @@ class MyDayCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: GreenWhite.green,
-                foregroundColor: GreenWhite.onGreen,
-                child: Text(
-                  user?.initials ?? '?',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
+              PersonPhoto(
+                photo: user?.photo ?? '',
+                size: 48,
+                child: CircleAvatar(
+                  radius: 24,
+                  backgroundColor: GreenWhite.green,
+                  foregroundColor: GreenWhite.onGreen,
+                  child: Text(
+                    user?.initials ?? '?',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -418,6 +423,7 @@ class _Faces extends StatelessWidget {
       required String text,
       required Color bg,
       required Color ink,
+      String photo = '',
       Key? key,
     }) => Container(
       key: key,
@@ -429,9 +435,17 @@ class _Faces extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: GreenWhite.night, width: 2),
       ),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ink),
+      child: PersonPhoto(
+        photo: photo,
+        size: _size - 4,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: ink,
+          ),
+        ),
       ),
     );
     return SizedBox(
@@ -450,6 +464,7 @@ class _Faces extends StatelessWidget {
                         '${shown[i].$2 ? 'in' : 'out'}',
                       ),
                       text: initialsOf(shown[i].$1.label),
+                      photo: shown[i].$1.photo,
                       bg: shown[i].$2
                           ? GreenWhite.green
                           : GreenWhite.nightRaised,
