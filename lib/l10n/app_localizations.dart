@@ -24089,6 +24089,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No name'**
   String get customersNoName;
+
+  /// No description provided for @outsidePeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 person} other{{n} people}}'**
+  String outsidePeopleCount(int n);
 }
 
 class _AppLocalizationsDelegate

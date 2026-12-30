@@ -23,11 +23,10 @@ import '../../widgets/rise_in.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
-import '../../widgets/total_box.dart';
+import '../../widgets/page_top.dart';
 import '../../theme/green_white.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/common/search.dart';
-import '../../widgets/supplier_message.dart' show askSupplierNumber;
 import '../../widgets/contact_person_form.dart';
 import '../../shell/shell_plus_scope.dart';
 import 'usual_prices_section.dart';
@@ -37,11 +36,11 @@ import '../../widgets/page_buttons.dart';
 
 /// OUTSIDE LABOUR: WHO DID OUTSIDE WORK, AND WHAT THE SHOP STILL OWES THEM
 ///
-/// One card per person, from the repair jobs themselves: what was agreed,
+/// One part per person, from the repair jobs themselves: what was agreed,
 /// what has been paid, what is still owed, and each job under it. A payment
 /// made here is the same payment as on the job's own page (it goes on that
 /// job, on its day). Each person's phone number is kept in the shop's
-/// settings (labourPhones), with Call and WhatsApp on their card.
+/// settings (labourPhones) and changed under Edit; a swipe rings or writes.
 class OutsideLabourScreen extends StatefulWidget {
   const OutsideLabourScreen({super.key});
 
@@ -90,7 +89,6 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final repo = context.watch<ServiceRepository>();
     SettingsRepository? settings;
     try {
@@ -130,44 +128,80 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
               b.jobs.any((o) => o.matches(_query)),
         )
         .toList();
+    final searching = _query.trim().isNotEmpty;
+    final rows = <Widget>[
+      if (_olderFailed)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            l10n.outsideLabourOlderNotLoaded,
+            key: const Key('outside-older-failed'),
+            style: kRowSmall,
+          ),
+        ),
+      if (balances.isEmpty)
+        EmptyState(
+          key: const Key('outside-none'),
+          icon: SolarIconsOutline.handShake,
+          title: l10n.outsideLabourPageEmpty,
+        ),
+      if (balances.isNotEmpty && shown.isEmpty)
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            l10n.noMatchFor(_query),
+            key: const Key('outside-no-match'),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      for (final (i, b) in shown.indexed)
+        _PersonRow(
+          balance: b,
+          onPaid: _load,
+          phone: phoneOf(b),
+          note: settings?.settings.labourNote(b.name) ?? '',
+          green: i.isOdd,
+        ),
+    ];
     return Scaffold(
       body: _loading && balances.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                // Stays put while the list scrolls, as on every page.
-                if (balances.isNotEmpty)
-                  NavySearchBlock(
-                    fieldKey: const Key('outside-search'),
-                    memoryKey: 'outside-labour',
-                    hint: l10n.searchNameOrNumber,
-                    onChanged: (v) => setState(() => _query = v),
-                  ),
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: _load,
-                    child: ListView(
-                      padding: PlusRoom.under(
-                        context,
-                        const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                      ),
-                      children: riseEach([
-                        TotalBox(
+          ? const UnderPageTop(
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        PageTop(
+                          line: balances.isEmpty
+                              ? ''
+                              : l10n.outsidePeopleCount(
+                                  balances
+                                      .where((b) => b.name.isNotEmpty)
+                                      .length,
+                                ),
+                        ),
+                        OwedFigure(
                           key: const Key('outside-total'),
-                          parts: [
-                            owed > 0
-                                ? TotalPart(
-                                    l10n.outsideOweLabel(owing),
-                                    value: rupees(owed),
-                                  )
-                                : TotalPart(l10n.outsideLabourNothingOwed),
-                          ],
+                          words: owed > 0
+                              ? l10n.outsideOweLabel(owing)
+                              : l10n.outsideLabourNothingOwed,
+                          owed: owed,
+                          paid: balances.fold<num>(0, (t, b) => t + b.paid),
+                          small: searching,
+                          paidWord: l10n.outsideLabourPaidLabel,
+                          owedWord: l10n.outsideLabourOwedLabel,
                         ),
                         // In the frame the + above the bar adds a person
                         // (ShellPlusScope).
                         if (!ShellPlusScope.covers(context))
                           Padding(
-                            padding: const EdgeInsets.only(top: 8),
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                             child: OutlinedButton.icon(
                               key: const Key('outside-add-person'),
                               onPressed: settings == null ? null : _addPerson,
@@ -175,55 +209,43 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
                               label: Text(l10n.outsideLabourAddPerson),
                             ),
                           ),
-                        if (_olderFailed)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                              l10n.outsideLabourOlderNotLoaded,
-                              key: const Key('outside-older-failed'),
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ),
-                        if (balances.isEmpty)
-                          EmptyState(
-                            key: const Key('outside-none'),
-                            icon: SolarIconsOutline.handShake,
-                            title: l10n.outsideLabourPageEmpty,
-                          ),
-                        if (balances.isNotEmpty && shown.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                              l10n.noMatchFor(_query),
-                              key: const Key('outside-no-match'),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        for (final b in shown)
-                          _PersonCard(
-                            balance: b,
-                            onPaid: _load,
-                            phone: phoneOf(b),
-                            note: settings?.settings.labourNote(b.name) ?? '',
-                          ),
-                      ]),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                  // Stays put while the list scrolls, as on every page.
+                  if (balances.isNotEmpty)
+                    PinnedHeaderSliver(
+                      child: NavySearchBlock(
+                        fieldKey: const Key('outside-search'),
+                        memoryKey: 'outside-labour',
+                        hint: l10n.searchNameOrNumber,
+                        onChanged: (v) => setState(() => _query = v),
+                      ),
+                    ),
+                  SliverPadding(
+                    padding: PlusRoom.under(
+                      context,
+                      const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                    ),
+                    sliver: SliverList.list(children: riseEach(rows)),
+                  ),
+                ],
+              ),
             ),
     );
   }
 }
 
-class _PersonCard extends StatelessWidget {
-  const _PersonCard({
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({
+    required this.green,
     required this.balance,
     required this.onPaid,
     this.phone = '',
     this.note = '',
   });
 
+  final bool green;
   final OutsideLabourBalance balance;
   final Future<void> Function() onPaid;
 
@@ -232,28 +254,6 @@ class _PersonCard extends StatelessWidget {
 
   /// The note kept with them ('' when none).
   final String note;
-
-  Future<void> _editPhone(BuildContext context) async {
-    final SettingsRepository settings;
-    try {
-      settings = context.read<SettingsRepository>();
-    } on ProviderNotFoundException {
-      return;
-    }
-    final l10n = context.l10n;
-    final typed = await askSupplierNumber(
-      context,
-      supplier: balance.name,
-      initial: phone,
-      title: l10n.outsideLabourPhoneOf(balance.name),
-      canClear: true,
-    );
-    if (typed == null || !context.mounted) return;
-    await guardRun(context, () async {
-      final r = await settings.setLabourPhone(balance.name, typed);
-      if (!r.ok) throw StateError(r.error ?? '');
-    });
-  }
 
   Future<void> _payAll(BuildContext context) async {
     final repo = context.read<ServiceRepository>();
@@ -325,52 +325,72 @@ class _PersonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final name = balance.name.isEmpty
-        ? l10n.outsideLabourNoPerson
-        : balance.name;
-    final canCall = callUri(phone) != null;
-    return Padding(
+    final named = balance.name.isNotEmpty;
+    return DecoratedBox(
       key: Key('outside-person-${balance.name}'),
-      padding: const EdgeInsets.only(top: 12),
-      child: LinedCard(
+      decoration: kRowLine,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Right rings them, left opens WhatsApp. Only who it is slides.
           SwipeToContact(
             id: 'outside-${balance.name}',
+            radius: 0,
             phone: phone,
             message: () => l10n.waHello(balance.name, shopNameOf(context)),
             child: ColoredBox(
               color: GreenWhite.surface,
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Row(
                   children: [
+                    LetterDot(
+                      balance.name,
+                      green: green,
+                      icon: named ? null : SolarIconsOutline.user,
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(name, style: theme.textTheme.titleMedium),
-                          if (balance.name.isNotEmpty && phone.isNotEmpty)
+                          Text(
+                            named ? balance.name : l10n.outsideLabourNoPerson,
+                            style: kRowName,
+                          ),
+                          if (named && phone.isNotEmpty)
                             Text(
                               phone,
                               key: Key('outside-phone-${balance.name}'),
-                              style: theme.textTheme.bodySmall,
+                              style: kRowSmall,
                             ),
                         ],
                       ),
                     ),
                     if (balance.owed > 0) ...[
                       const SizedBox(width: 8),
-                      Text(
-                        rupees(balance.owed),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: GreenWhite.lossInk,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            rupees(balance.owed),
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: GreenWhite.ink,
+                            ),
+                          ),
+                          Text(
+                            l10n.outsideLabourOwedLabel,
+                            style: kRowSmall.copyWith(
+                              color: GreenWhite.lossInk,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
-                    if (canCall) ...[
+                    if (callUri(phone) != null) ...[
                       const SizedBox(width: 10),
                       const SwipeGrip(),
                     ],
@@ -379,108 +399,90 @@ class _PersonCard extends StatelessWidget {
               ),
             ),
           ),
-          // Their note, and the form with their name, number and note.
-          if (balance.name.isNotEmpty)
+          if (named && note.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: note.isEmpty
-                        ? const SizedBox.shrink()
-                        : Text(
-                            note,
-                            key: Key('outside-note-${balance.name}'),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                  ),
-                  const SizedBox(width: 8),
-                  BoxAction(
-                    key: Key('outside-edit-${balance.name}'),
-                    onPressed: () =>
-                        addOrEditOutsidePerson(context, name: balance.name),
-                    icon: SolarIconsOutline.pen,
-                    label: l10n.edit,
-                  ),
-                ],
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                note,
+                key: Key('outside-note-${balance.name}'),
+                style: kRowSmall,
               ),
             ),
-          AmountStrip([
-            (l10n.outsideLabourAgreed, rupees(balance.agreed), false),
-            (l10n.outsideLabourPaidLabel, rupees(balance.paid), false),
-            (
-              l10n.outsideLabourOwedLabel,
-              rupees(balance.owed),
-              balance.owed > 0,
+          if (balance.agreed > 0) ...[
+            PaidBar(paid: balance.paid, owed: balance.owed),
+            const SizedBox(height: 5),
+            BarEnds(
+              '${l10n.outsideLabourPaidLabel} ${rupees(balance.paid)}',
+              '${l10n.outsideLabourAgreed} ${rupees(balance.agreed)}',
             ),
-          ]),
+          ],
           if (balance.notCosted.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+              padding: const EdgeInsets.only(top: 4),
               child: Text(
                 l10n.outsideLabourNotCosted('${balance.notCosted.length}'),
                 key: Key('outside-not-costed-${balance.name}'),
-                style: theme.textTheme.bodySmall,
+                style: kRowSmall,
               ),
             ),
-          for (final o in balance.jobs) ...[
-            LinedCard.line,
-            _JobRow(order: o, onPaid: onPaid),
-          ],
-          if (balance.name.isNotEmpty) ...[
-            LinedCard.line,
-            // What they usually charge, by problem (owner, 2026-12-22).
+          for (final o in balance.jobs) _JobRow(order: o, onPaid: onPaid),
+          if (named)
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-              child: UsualPricesSection(person: balance.name),
-            ),
-            LinedCard.line,
-            Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.only(top: 6),
               child: Row(
                 children: [
-                  // Their number: change it, or add one.
+                  // What they usually charge, by problem (owner, 2026-12-22).
                   Expanded(
-                    child: TextButton(
-                      key: Key('outside-edit-phone-${balance.name}'),
-                      style: BoxAction.look(context).copyWith(
-                        minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
-                      ),
-                      onPressed: () => _editPhone(context),
-                      child: Text(
-                        phone.isEmpty
-                            ? l10n.supplierAddPhone
-                            : l10n.supplierChangePhone,
-                        textAlign: TextAlign.center,
+                    child: OutlinedButton.icon(
+                      key: Key('outside-prices-${balance.name}'),
+                      style: _small,
+                      onPressed: () => showUsualPrices(context, balance.name),
+                      icon: const Icon(SolarIconsOutline.tagPrice, size: 18),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(l10n.usualPricesTitle, maxLines: 1),
                       ),
                     ),
                   ),
-                  // Everything owed to one named person in one go. A job with
-                  // no person picked is paid from its own row, where the name
-                  // is asked.
-                  if (balance.owedJobs.length > 1) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: FilledButton(
-                        key: Key('outside-pay-all-${balance.name}'),
-                        onPressed: () => _payAll(context),
-                        child: Text(
-                          l10n.outsideLabourPayAll(
-                            formatIndianNumber(balance.owed),
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                  const SizedBox(width: 10),
+                  // The form with their number and note.
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: Key('outside-edit-${balance.name}'),
+                      style: _small,
+                      onPressed: () =>
+                          addOrEditOutsidePerson(context, name: balance.name),
+                      icon: const Icon(SolarIconsOutline.pen, size: 18),
+                      label: Text(l10n.edit),
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
-          ],
+          // Everything owed to one named person in one go. A job with no
+          // person picked is paid from its own row, where the name is asked.
+          if (named && balance.owedJobs.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: FilledButton.icon(
+                key: Key('outside-pay-all-${balance.name}'),
+                onPressed: () => _payAll(context),
+                icon: const Icon(SolarIconsOutline.wallet, size: 20),
+                label: Text(
+                  l10n.outsideLabourPayAll(formatIndianNumber(balance.owed)),
+                ),
+              ),
+            ),
+          const SizedBox(height: 14),
         ],
       ),
     );
   }
+
+  static final _small = OutlinedButton.styleFrom(
+    minimumSize: const Size(0, 46),
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+  );
 }
 
 class _JobRow extends StatelessWidget {
@@ -492,18 +494,23 @@ class _JobRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final owed = order.outsideLabourOwed;
     final when = order.receivedAt ?? order.createdAt;
     return ListTile(
       key: Key('outside-job-${order.id}'),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+      contentPadding: EdgeInsets.zero,
+      minTileHeight: 54,
+      minVerticalPadding: 6,
       title: Text(
         [
           order.device.isEmpty ? order.orderNumber : order.device,
           rupees(order.outsideLabourCost),
         ].join(' · '),
-        style: const TextStyle(fontWeight: FontWeight.w600),
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: GreenWhite.ink,
+        ),
       ),
       subtitle: Text(
         [
@@ -511,7 +518,7 @@ class _JobRow extends StatelessWidget {
           if (when != null) formatDay(when),
           if (order.customerName.isNotEmpty) order.customerName,
         ].join(' · '),
-        style: theme.textTheme.bodySmall,
+        style: kRowSmall,
       ),
       onTap: () {
         if (GoRouter.maybeOf(context) != null) {
@@ -519,19 +526,19 @@ class _JobRow extends StatelessWidget {
         }
       },
       trailing: owed > 0
-          ? OutlinedButton(
+          ? PayButton(
               key: Key('outside-pay-${order.id}'),
               onPressed: () async {
                 await payOutsideLabourSheet(context, order);
                 await onPaid();
               },
-              child: Text(l10n.outsideLabourPayOne(rupees(owed))),
+              words: l10n.outsideLabourPayOne(rupees(owed)),
             )
           : !order.outsideCostKnown
           ? Text(
               l10n.outsideLabourNoAmount,
               key: Key('outside-no-amount-${order.id}'),
-              style: theme.textTheme.bodySmall,
+              style: kRowSmall,
             )
           // "No cost" tapped on purpose: nothing to pay, nothing to type
           // (flow review 16).
@@ -539,12 +546,13 @@ class _JobRow extends StatelessWidget {
           ? Text(
               l10n.handOverNoCost,
               key: Key('outside-no-cost-${order.id}'),
-              style: theme.textTheme.bodySmall,
+              style: kRowSmall,
             )
           : Text(
               l10n.outsideLabourJobPaid,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.primary,
+              style: kRowSmall.copyWith(
+                color: GreenWhite.greenInk,
+                fontWeight: FontWeight.w600,
               ),
             ),
     );

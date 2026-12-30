@@ -14401,4 +14401,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customersNoName => 'No name';
+
+  @override
+  String outsidePeopleCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
 }

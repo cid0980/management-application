@@ -15204,5 +15204,7 @@
   "dueOver30": "Over 30 days",
   "due8to30": "8 to 30 days",
   "dueUpTo7": "Up to 7 days",
-  "customersNoName": "No name"
+  "customersNoName": "No name",
+  "outsidePeopleCount": "{n, plural, =1{1 person} other{{n} people}}",
+  "@outsidePeopleCount": {"placeholders": {"n": {"type": "int"}}}
 }

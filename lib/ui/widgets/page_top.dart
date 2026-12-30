@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/settings/option_set.dart' show normalizeOption;
+import '../../domain/common/money.dart';
 import '../theme/green_white.dart';
 
 /// THE BIG TOP OF A PAGE UNDER MORE OR SETTINGS
@@ -163,6 +164,94 @@ class BigFigure extends StatelessWidget {
         color: GreenWhite.ink,
       ),
     ),
+  );
+}
+
+/// What the shop owes on a page, under its name: the words, the figure in big
+/// letters and, when [paid] is given, a bar of what is paid. While searching
+/// ([small]) it is one line, so the keyboard leaves room for what is found.
+class OwedFigure extends StatelessWidget {
+  const OwedFigure({
+    super.key,
+    required this.words,
+    required this.owed,
+    this.paid,
+    this.small = false,
+    this.paidWord = '',
+    this.owedWord = '',
+  });
+
+  final String words;
+  final num owed;
+  final num? paid;
+  final bool small;
+  final String paidWord;
+  final String owedWord;
+
+  @override
+  Widget build(BuildContext context) {
+    if (small) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Row(
+          children: [
+            Expanded(child: Text(words, style: kRowSmall)),
+            if (owed > 0) ...[
+              const SizedBox(width: 10),
+              Text(rupees(owed), style: kRowName),
+            ],
+          ],
+        ),
+      );
+    }
+    final given = paid ?? 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (owed > 0) ...[
+            Text(words, style: kRowSmall),
+            BigFigure(rupees(owed)),
+          ] else
+            Text(
+              words,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: GreenWhite.greenInk,
+              ),
+            ),
+          if (given > 0) ...[
+            const SizedBox(height: 10),
+            PaidBar(paid: given, owed: owed, height: 12),
+            const SizedBox(height: 6),
+            BarEnds(
+              '$paidWord ${rupees(given)}',
+              owed > 0 ? '$owedWord ${rupees(owed)}' : '',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The words under a bar: one at each end, on two lines when both do not fit.
+class BarEnds extends StatelessWidget {
+  const BarEnds(this.start, this.end, {super.key});
+
+  final String start;
+  final String end;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    spacing: 12,
+    children: [
+      Text(start, style: kRowSmall),
+      if (end.isNotEmpty) Text(end, style: kRowSmall),
+    ],
   );
 }
 

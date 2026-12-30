@@ -126,6 +126,9 @@ class AppShell extends StatelessWidget {
       location == '/customers' ||
       location == '/expenses' ||
       location == '/due-payments' ||
+      location == '/outside-labour' ||
+      location == '/owed-to-sellers' ||
+      location == '/products' ||
       isListSettingPage(location);
 
   static bool _isActive(String location, String path) =>

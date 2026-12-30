@@ -382,3 +382,31 @@ class TapPill extends StatelessWidget {
     );
   }
 }
+
+/// The black Pay at the end of a row: a purchase, a job, a phone. Its words
+/// stay on one line; long ones (Tamil) are drawn a little smaller.
+class PayButton extends StatelessWidget {
+  const PayButton({super.key, required this.words, required this.onPressed});
+
+  final String words;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 150),
+    child: FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: GreenWhite.night,
+        foregroundColor: GreenWhite.onNight,
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+      ),
+      onPressed: onPressed,
+      icon: const Icon(SolarIconsOutline.wallet, size: 17),
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(words, maxLines: 1, softWrap: false),
+      ),
+    ),
+  );
+}

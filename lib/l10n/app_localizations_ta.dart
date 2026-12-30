@@ -14370,4 +14370,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get customersNoName => 'பெயர் இல்லை';
+
+  @override
+  String outsidePeopleCount(int n) {
+    return '$n பேர்';
+  }
 }

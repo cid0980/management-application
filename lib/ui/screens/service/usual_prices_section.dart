@@ -18,7 +18,36 @@ import '../../widgets/page_buttons.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/usual_price.dart' show formatMoneyInput;
 
-/// ONE OUTSIDE PERSON'S USUAL PRICES, ON THEIR CARD
+/// Opens [person]'s usual prices as their own small sheet.
+Future<void> showUsualPrices(BuildContext context, String person) {
+  final SettingsRepository settings;
+  try {
+    settings = context.read<SettingsRepository>();
+  } on ProviderNotFoundException {
+    return Future.value();
+  }
+  return showInputSheet<void>(
+    context: context,
+    builder: (sheet) => ListenableProvider<SettingsRepository>.value(
+      value: settings,
+      child: InputSheet(
+        title: Text(sheet.l10n.usualPricesTitle),
+        subtitle: person,
+        help: sheet.l10n.usualPriceHelp,
+        content: UsualPricesSection(person: person),
+        actions: [
+          FilledButton(
+            key: const Key('usual-prices-done'),
+            onPressed: () => Navigator.of(sheet).pop(),
+            child: Text(sheet.l10n.done),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// ONE OUTSIDE PERSON'S USUAL PRICES
 ///
 /// "Display change ₹1,500", one line each. A tap on a line changes the
 /// price or takes it off; "Add usual price" adds one. A repair sent to this
@@ -44,16 +73,6 @@ class UsualPricesSection extends StatelessWidget {
       key: Key('usual-prices-$person'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 10),
-        HelpTitle(
-          text: l10n.usualPricesTitle,
-          help: l10n.usualPriceHelp,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          size: 18,
-          beside: true,
-        ),
         if (prices.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2),

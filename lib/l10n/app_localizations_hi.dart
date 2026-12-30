@@ -14141,4 +14141,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get customersNoName => 'बिना नाम';
+
+  @override
+  String outsidePeopleCount(int n) {
+    return '$n लोग';
+  }
 }

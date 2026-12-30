@@ -21,8 +21,8 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/display_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
-import '../../widgets/total_box.dart';
-import '../../theme/app_theme.dart';
+import '../../widgets/page_top.dart';
+import '../../theme/green_white.dart';
 import '../../../domain/common/money.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/contact_buttons.dart';
@@ -76,10 +76,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
     // A failed load says so. An empty shelf and a broken query look identical
     // otherwise, and staff read both as "we stock nothing".
     if (repo.error != null) {
-      return ErrorState(
-        title: context.l10n.productsCouldNotBeLoaded,
-        detail: repo.error!,
-        onRetry: repo.load,
+      return UnderPageTop(
+        child: ErrorState(
+          title: context.l10n.productsCouldNotBeLoaded,
+          detail: repo.error!,
+          onRetry: repo.load,
+        ),
       );
     }
 
@@ -89,93 +91,139 @@ class _ProductListScreenState extends State<ProductListScreen> {
     // The line above the list describes what is listed (report 2 #21).
     final value = productStockValue(rows);
 
-    final head = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ChipRow(
-          greenWhite: true,
-          children: [
-            for (final tab in ProductTab.values)
-              CountChip(
-                key: Key('products-tab-${tab.name}'),
-                greenWhite: true,
-                label: productTabLabel(context, tab),
-                count: counts[tab],
-                selected: _tab == tab,
-                onTap: () => setState(() {
-                  SearchMemory.keepFilter('products', tab.name);
-                  _tab = tab;
-                }),
+    Widget figure(String words, num amount) => Flexible(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(words, style: kRowSmall),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              rupees(amount),
+              style: const TextStyle(
+                fontSize: 30,
+                height: 1.2,
+                letterSpacing: -.5,
+                fontWeight: FontWeight.w700,
+                color: GreenWhite.ink,
               ),
-          ],
-        ),
-        // The messages to the suppliers, written from the list: one per
-        // supplier, each with what to ask for, to that supplier's number.
-        if (_tab == ProductTab.toOrder && rows.isNotEmpty)
-          _SupplierMessages(all: all),
-        const SizedBox(height: 12),
-        // Lines and units are different numbers, and people mean the first by
-        // "how many products do we stock". What it cost is for those who may
-        // see what the shop earns.
-        TotalBox(
-          key: const Key('products-total'),
-          top: context.l10n.productsAndUnits(value.lines, value.units),
-          parts: [
-            if (canSeeMargins(context))
-              TotalPart(context.l10n.cost, value: rupees(value.cost)),
-            TotalPart(context.l10n.retailWord, value: rupees(value.retail)),
-          ],
-        ),
-        // Products with no cost price, for the owner to fill in (owner,
-        // 2026-12-24): their profit is not known until then.
-        if (canSeeMargins(context) && _query.trim().isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: MissingCostCard(products: productsMissingCost(all)),
+            ),
           ),
-      ],
+        ],
+      ),
     );
 
     return Scaffold(
-      body: Column(
-        children: [
-          NavySearchBlock(
-            fieldKey: const Key('product-search'),
-            memoryKey: 'products',
-            hint: context.l10n.searchProducts,
-            onChanged: (v) => setState(() => _query = v),
-            onScan: () => scanAndLookUp(context),
-          ),
-          Expanded(
-            child: repo.loading && all.isEmpty
-                ? LoadingWords(first: context.l10n.loadingProducts)
-                : ListView.separated(
-                    padding: PlusRoom.under(
-                      context,
-                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                    ),
-                    // The tabs and the black box scroll away with the list,
-                    // so a small phone keeps its room for the products.
-                    itemCount: 1 + (rows.isEmpty ? 1 : rows.length),
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) => i == 0
-                        ? head
-                        : rows.isEmpty
-                        ? EmptyState(
-                            icon: _query.isEmpty
-                                ? SolarIconsOutline.boxMinimalistic
-                                : SolarIconsOutline.magnifier,
-                            title: _query.isEmpty
-                                ? _tab == ProductTab.all
-                                      ? context.l10n.nothingOnTheListYet
-                                      : context.l10n.nothingInTab(
-                                          productTabLabel(context, _tab),
-                                        )
-                                : context.l10n.noMatchFor(_query),
-                          )
-                        : rise(_ProductRow(product: rows[i - 1])),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              key: const Key('products-total'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Lines and units are different numbers, and people mean the
+                // first by "how many products do we stock".
+                PageTop(
+                  line: context.l10n.productsAndUnits(value.lines, value.units),
+                ),
+                // What it cost is for those who may see what the shop earns.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Row(
+                    children: [
+                      if (canSeeMargins(context)) ...[
+                        figure(context.l10n.cost, value.cost),
+                        const SizedBox(width: 26),
+                      ],
+                      figure(context.l10n.retailWord, value.retail),
+                    ],
                   ),
+                ),
+              ],
+            ),
           ),
+          PinnedHeaderSliver(
+            child: Material(
+              color: GreenWhite.surface,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NavySearchBlock(
+                    fieldKey: const Key('product-search'),
+                    memoryKey: 'products',
+                    hint: context.l10n.searchProducts,
+                    onChanged: (v) => setState(() => _query = v),
+                    onScan: () => scanAndLookUp(context),
+                  ),
+                  LineTabs(
+                    tabs: [
+                      for (final tab in ProductTab.values)
+                        (
+                          key: Key('products-tab-${tab.name}'),
+                          label: productTabLabel(context, tab),
+                          count: counts[tab],
+                          on: _tab == tab,
+                          tap: () => setState(() {
+                            SearchMemory.keepFilter('products', tab.name);
+                            _tab = tab;
+                          }),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (repo.loading && all.isEmpty)
+            SliverFillRemaining(
+              child: LoadingWords(first: context.l10n.loadingProducts),
+            )
+          else ...[
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverList.list(
+                children: [
+                  // The messages to the suppliers, written from the list: one
+                  // per supplier, each with what to ask for, to that
+                  // supplier's number.
+                  if (_tab == ProductTab.toOrder && rows.isNotEmpty)
+                    _SupplierMessages(all: all),
+                  // Products with no cost price, for the owner to fill in
+                  // (owner, 2026-12-24): their profit is not known until then.
+                  if (canSeeMargins(context) && _query.trim().isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: MissingCostCard(
+                        products: productsMissingCost(all),
+                      ),
+                    ),
+                  if (rows.isEmpty)
+                    EmptyState(
+                      icon: _query.isEmpty
+                          ? SolarIconsOutline.boxMinimalistic
+                          : SolarIconsOutline.magnifier,
+                      title: _query.isEmpty
+                          ? _tab == ProductTab.all
+                                ? context.l10n.nothingOnTheListYet
+                                : context.l10n.nothingInTab(
+                                    productTabLabel(context, _tab),
+                                  )
+                          : context.l10n.noMatchFor(_query),
+                    ),
+                ],
+              ),
+            ),
+            SliverPadding(
+              padding: PlusRoom.under(
+                context,
+                const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              ),
+              sliver: SliverList.builder(
+                itemCount: rows.length,
+                itemBuilder: (_, i) => rise(_ProductRow(product: rows[i])),
+              ),
+            ),
+          ],
         ],
       ),
       // In the frame the + above the bar is this page's Add (ShellPlusScope).
@@ -199,66 +247,126 @@ class _ProductRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = context.l10n;
     final suggested = product.suggestedOrder;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        visualDensity: VisualDensity.compact,
+    final color = switch (product.level) {
+      StockLevel.outOfStock => GreenWhite.lossInk,
+      StockLevel.low => GreenWhite.waitInk,
+      StockLevel.inStock => GreenWhite.greenInk,
+    };
+    return DecoratedBox(
+      decoration: kRowLine,
+      child: InkWell(
         onTap: () => context.go('/products/${product.id}'),
-        leading: SoftNumber('${product.stockCount}'),
-        title: Text(
-          product.title,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          child: Row(
+            children: [
+              _Left(product: product, color: color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(product.title, style: kRowName),
+                    if (product.category.isNotEmpty ||
+                        product.labelNumber != null)
+                      Text(
+                        [
+                          if (product.category.isNotEmpty) product.category,
+                          if (product.labelNumber != null)
+                            l10n.labelNamed('${product.labelNumber}'),
+                        ].join(' · '),
+                        style: kRowSmall,
+                      ),
+                    Text(
+                      product.reorderLevel > 0
+                          ? '${l10n.reorderAt('${product.reorderLevel}')}'
+                                '${suggested != null && suggested > 0 ? ' · ${l10n.suggestedOrder} $suggested' : ''}'
+                          // Said rather than left blank: this product will
+                          // never show as low, and that is worth knowing.
+                          : l10n.noReorderLevel,
+                      style: kRowSmall,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(rupees(product.sellingPrice), style: kRowName),
+                  Text(
+                    stockLevelLabel(context, product.level),
+                    style: kRowSmall.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                SolarIconsOutline.altArrowRight,
+                size: 18,
+                color: GreenWhite.inkMuted,
+              ),
+            ],
+          ),
         ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              [
-                if (product.category.isNotEmpty) product.category,
-                rupees(product.sellingPrice),
-                if (product.labelNumber != null)
-                  context.l10n.labelNamed('${product.labelNumber}'),
-              ].join(' · '),
-              style: theme.textTheme.bodySmall,
-            ),
-            Text(
-              product.reorderLevel > 0
-                  ? '${context.l10n.reorderAt('${product.reorderLevel}')}'
-                        '${suggested != null && suggested > 0 ? ' · ${context.l10n.suggestedOrder} $suggested' : ''}'
-                  // Said rather than left blank: this product will never show as
-                  // low, and that is worth knowing on the row.
-                  : context.l10n.noReorderLevel,
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-        ),
-        trailing: _LevelChip(level: product.level),
-        titleAlignment: ListTileTitleAlignment.center,
       ),
     );
   }
 }
 
-/// How many are left, as one word. Out of stock is its own answer, not a
-/// shade of low.
-class _LevelChip extends StatelessWidget {
-  const _LevelChip({required this.level});
+/// How many are left, with a small bar against its reorder level: half full
+/// at the level, full at twice it. No level set, no bar.
+class _Left extends StatelessWidget {
+  const _Left({required this.product, required this.color});
 
-  final StockLevel level;
+  final Product product;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.shopColors;
-    final (Color bg, Color fg) = switch (level) {
-      StockLevel.outOfStock => (c.stopSoft, c.stop),
-      StockLevel.low => (c.waitSoft, c.wait),
-      StockLevel.inStock => (c.goodSoft, c.good),
-    };
-    return StatusPill(stockLevelLabel(context, level), color: fg, soft: bg);
+    final level = product.reorderLevel;
+    return SizedBox(
+      width: 42,
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${product.stockCount}',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ),
+          if (level > 0)
+            Container(
+              height: 6,
+              decoration: BoxDecoration(
+                border: Border.all(color: GreenWhite.edge),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              alignment: AlignmentDirectional.centerStart,
+              child: FractionallySizedBox(
+                widthFactor: (product.stockCount / (level * 2)).clamp(0.0, 1.0),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

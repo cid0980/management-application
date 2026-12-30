@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../folds.dart';
-import '../chips.dart';
 import '../more.dart';
 
 import 'package:provider/provider.dart';
@@ -120,8 +119,12 @@ class _SlowMoveStore extends InMemoryProductStore {
   }
 }
 
-Future<void> tapTab(WidgetTester tester, String label) =>
-    tapChip(tester, label);
+Future<void> tapTab(WidgetTester tester, String label) async {
+  final tab = find.text(label);
+  await tester.ensureVisible(tab);
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('the product page starts folded, like the handset page', (
@@ -161,8 +164,8 @@ void main() {
           _p('out', name: 'Cable', count: 0, reorder: 12),
         ],
       );
-      expect(chipLabelled('Out of stock 1'), findsOneWidget);
-      expect(chipLabelled('To order 2'), findsOneWidget);
+      expect(find.text('Out of stock 1'), findsOneWidget);
+      expect(find.text('To order 2'), findsOneWidget);
 
       await tapTab(tester, 'Out of stock 1');
       expect(find.text('Spigen Cable'), findsOneWidget);

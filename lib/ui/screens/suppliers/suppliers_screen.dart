@@ -36,6 +36,7 @@ import '../../widgets/pay_row.dart';
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/page_buttons.dart';
 import '../../widgets/page_top.dart';
 import '../../theme/green_white.dart';
 import '../../widgets/empty_state.dart';
@@ -1472,17 +1473,10 @@ Widget supplierPurchaseTile(
           )
         // Opens the purchase, with its payments and its Pay, as a tap on the
         // row does.
-        : FilledButton.icon(
+        : PayButton(
             key: Key('purchase-pay-${p.id}'),
-            style: FilledButton.styleFrom(
-              backgroundColor: GreenWhite.night,
-              foregroundColor: GreenWhite.onNight,
-              minimumSize: const Size(0, 40),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-            ),
             onPressed: onTap,
-            icon: const Icon(SolarIconsOutline.wallet, size: 17),
-            label: Text(l10n.rewardPay),
+            words: l10n.rewardPay,
           ),
     onTap: onTap,
   );

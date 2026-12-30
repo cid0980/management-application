@@ -330,7 +330,8 @@ and dates.
   top splits it by age: up to 7 days, 8 to 30, over 30 (30 December 2026).
 - **Expenses:** this month's total with a bar of what it went on (at most four
   kinds, the smaller ones together as Other), and today's on the line above.
-- **Owed to sellers:** what is left to pay for phones we bought.
+- **Owed to sellers:** what is left to pay for phones we bought, each phone
+  with a bar of what is paid.
 - **Suppliers:** a page for each one, with what we bought, paid and owe.
   What you owe is the big figure at the top, with a paid and owed bar; each
   supplier has a bar too, and each unpaid purchase its own **Pay**. **New
@@ -1135,8 +1136,8 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
 - **Condition:** the grade is one line; a tap opens A, B, C and D with what
   each means. The unlock pattern is one line with its picture, and Undo takes
   back the last dot.
-- **Money:** the profit is a ring (a dash until both prices are typed, a loss
-  in red). Add a repair and Add a cost are two big buttons, and each thing
+- **Money:** the profit is a ring under the prices, shown once an amount is in
+  (a dash until both prices are typed, a loss in red). Add a repair and Add a cost are two big buttons, and each thing
   added has its own line with a bin. Purchase date and Supplier are two
   squares. Supplier opens a small form: find one, or type a new name and add
   it with its number. "Send to repair" is a switch on its own card: turned

@@ -101,7 +101,8 @@ condition changes an old one, change the old one too.
 - **The bars at the top of a form are plain lines** (owner, 29 December), with no
   tick on them.
 - **Buy phone, Money** (owner, 29 December): the profit is a ring, with no minus
-  signs; Add a repair and Add a cost are two big buttons under it. The date and
+  signs, under the prices and only once an amount is in (30 December); Add a
+  repair and Add a cost are two big buttons at the top. The date and
   the supplier are two squares, and "Send to repair" is a card of its own.
   Turned on, it asks its questions right there, never after Save (owner, 30
   December).
@@ -117,6 +118,8 @@ condition changes an old one, change the old one too.
 - **Exchange on a sale** (owner, 29 December): after a mobile is on the bill, a
   button with its own icon opens the Buy phone form with the customer's name and
   number in it. The price paid for that phone comes off the mobile being sold.
+  The button sits beside Add discount, in the items card, never out of sight
+  under the add buttons (30 December).
 - Do not put a box inside a box when it is not needed.
 - Keep clear space between boxes, and between a box and its icons.
 - Too much in one column is hard to read. Show only what is needed.
@@ -487,4 +490,6 @@ condition changes an old one, change the old one too.
   lists in Settings (Colours and the ones built like it). Draw the next three
   first and wait for a yes. Buttons and logic stay the same.
   Customers, Expenses and Due payments were the next three ("Yep", the same
-  day). Customers goes A to Z.
+  day). Customers goes A to Z. Then Outside labour, Owed to sellers and
+  Products ("Sure"): one Edit for an outside person's number and note, and
+  their usual prices behind a button.

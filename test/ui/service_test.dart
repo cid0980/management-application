@@ -4201,6 +4201,30 @@ void main() {
       expect(store.byId('new')!.outsideLabourOwed, 50);
     });
 
+    testWidgets('Edit and Usual prices open their own small forms', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const OutsideLabourScreen(),
+        isAdmin: true,
+        seed: [
+          _o('a').copyWith(outsideLabourCost: 300, outsideLabourBy: 'Raju'),
+        ],
+      );
+      expect(find.byKey(const Key('usual-price-add-Raju')), findsNothing);
+      await tester.tap(find.byKey(const Key('outside-prices-Raju')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('usual-price-add-Raju')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('usual-prices-done')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('usual-price-add-Raju')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('outside-edit-Raju')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('contact-phone')), findsOneWidget);
+    });
+
     testWidgets('nothing sent outside: says so', (tester) async {
       await pumpService(
         tester,

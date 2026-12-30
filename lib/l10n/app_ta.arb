@@ -3986,5 +3986,6 @@
   "dueOver30": "30 நாட்களுக்கு மேல்",
   "due8to30": "8 முதல் 30 நாட்கள்",
   "dueUpTo7": "7 நாட்கள் வரை",
-  "customersNoName": "பெயர் இல்லை"
+  "customersNoName": "பெயர் இல்லை",
+  "outsidePeopleCount": "{n} பேர்"
 }

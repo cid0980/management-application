@@ -3986,5 +3986,6 @@
   "dueOver30": "30 दिन से ज़्यादा",
   "due8to30": "8 से 30 दिन",
   "dueUpTo7": "7 दिन तक",
-  "customersNoName": "बिना नाम"
+  "customersNoName": "बिना नाम",
+  "outsidePeopleCount": "{n} लोग"
 }
