@@ -20,6 +20,7 @@ import '../../l10n/l10n.dart';
 import '../shell/keyboard_release.dart';
 import '../widgets/input_sheet.dart';
 import '../theme/green_white.dart';
+import '../theme/shop_icons.dart';
 
 /// THE APP TOURS
 ///
@@ -622,7 +623,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'labels',
-    icon: SolarIconsOutline.scanner,
+    icon: ShopIcons.scan,
     title: l.tourChLabelsTitle,
     blurb: l.tourChLabelsBlurb,
     pages: const ['/scanner', '/admin/labels', '/search'],

@@ -135,16 +135,14 @@ class FinanceToReceiveCard extends StatelessWidget {
                 ],
               ),
               if (admin)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: BoxAction(
-                      key: Key('finance-received-${s.id}'),
-                      label: l10n.financeReceived,
-                      icon: SolarIconsOutline.checkCircle,
-                      onPressed: () => _received(context, s),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: BoxAction(
+                    wide: true,
+                    key: Key('finance-received-${s.id}'),
+                    label: l10n.financeReceived,
+                    icon: SolarIconsOutline.checkCircle,
+                    onPressed: () => _received(context, s),
                   ),
                 ),
             ],

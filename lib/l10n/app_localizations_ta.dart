@@ -6031,7 +6031,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get attByOwner => 'உரிமையாளர் பதிவு';
 
   @override
-  String get attClearHours => 'கடை நேரத்தை நீக்கு';
+  String get attClearHours => 'நேரத்தை அழி';
 
   @override
   String get attCloses => 'மூடும் நேரம்';

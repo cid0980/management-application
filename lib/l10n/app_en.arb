@@ -6940,7 +6940,7 @@
   "@attByOwner": {
     "description": "Attendance"
   },
-  "attClearHours": "Clear opening and closing time",
+  "attClearHours": "Clear times",
   "@attClearHours": {
     "description": "Attendance"
   },

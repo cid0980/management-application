@@ -36,6 +36,7 @@ import '../widgets/input_sheet.dart';
 import '../theme/label_above_border.dart' show boxIcon;
 import 'my_day_card.dart';
 import 'plus_room.dart';
+import '../theme/shop_icons.dart';
 
 /// The More tab: every area the bottom bar has no room for, then logout.
 ///
@@ -301,7 +302,7 @@ class _MoreScreenState extends State<MoreScreen> {
     '/outside-labour': SolarIconsBold.handShake,
     '/products': SolarIconsBold.box,
     '/admin/labels': SolarIconsBold.tag,
-    '/scanner': SolarIconsBold.scanner,
+    '/scanner': ShopIcons.scan,
     '/label-printer': SolarIconsBold.printer,
     '/customers': SolarIconsBold.usersGroupRounded,
     '/admin/staff': SolarIconsBold.userId,

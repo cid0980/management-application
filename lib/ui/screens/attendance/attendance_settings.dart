@@ -27,7 +27,6 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/segment_bar.dart';
 import '../reports/report_parts.dart' show ReportNight;
 import '../../widgets/shop_ui.dart';
-import '../../widgets/page_buttons.dart';
 
 /// SETTINGS > ATTENDANCE
 ///
@@ -194,6 +193,14 @@ class AttendanceSettingsPage extends StatelessWidget {
                     l10n.attHoursTitle,
                     l10n.attHoursHint,
                     _hours,
+                    // Beside Done, not loose under the boxes (owner, 30 Dec).
+                    clear: (r) => r.opensAt.isEmpty && r.closesAt.isEmpty
+                        ? null
+                        : AttendanceRules.fromMap({
+                            ...r.toMap(),
+                            'opensAt': '',
+                            'closesAt': '',
+                          }),
                   ),
                 ),
                 _OpenRow(
@@ -289,27 +296,36 @@ Future<void> _open(
   AttendanceRepository repo,
   String title,
   String help,
-  List<Widget> Function(BuildContext context, AttendanceRepository repo) boxes,
-) => showInputSheet<void>(
+  List<Widget> Function(BuildContext context, AttendanceRepository repo)
+  boxes, {
+  // The rules with these times taken off; null when there are none.
+  AttendanceRules? Function(AttendanceRules rules)? clear,
+}) => showInputSheet<void>(
   context: context,
-  builder: (sheet) => InputSheet(
-    title: Text(title),
-    help: help,
-    content: ListenableBuilder(
-      listenable: repo,
-      builder: (context, _) => Column(
+  builder: (_) => ListenableBuilder(
+    listenable: repo,
+    builder: (sheet, _) => InputSheet(
+      title: Text(title),
+      help: help,
+      content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: boxes(context, repo),
+        children: boxes(sheet, repo),
       ),
+      actions: [
+        if (clear?.call(repo.rules) case final none?)
+          OutlinedButton(
+            key: const Key('att-clear-hours'),
+            onPressed: () => repo.saveRules(none),
+            child: Text(sheet.l10n.attClearHours),
+          ),
+        FilledButton(
+          key: const Key('att-sheet-done'),
+          onPressed: () => Navigator.of(sheet).pop(),
+          child: Text(sheet.l10n.tourDone),
+        ),
+      ],
     ),
-    actions: [
-      FilledButton(
-        key: const Key('att-sheet-done'),
-        onPressed: () => Navigator.of(sheet).pop(),
-        child: Text(sheet.l10n.tourDone),
-      ),
-    ],
   ),
 );
 
@@ -439,25 +455,7 @@ List<Widget> _hours(BuildContext context, AttendanceRepository repo) {
         ),
       ],
     ),
-    if (r.opensAt.isNotEmpty || r.closesAt.isNotEmpty)
-      Padding(
-        padding: const EdgeInsets.only(top: ButtonGap.underBox),
-        child: Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: BoxAction(
-            icon: SolarIconsOutline.restart,
-            onPressed: () => save(
-              AttendanceRules.fromMap({
-                ...r.toMap(),
-                'opensAt': '',
-                'closesAt': '',
-              }),
-            ),
-            label: l10n.attClearHours,
-          ),
-        ),
-      ),
-    const SizedBox(height: 12),
+    const SizedBox(height: 20),
     Text(l10n.attGrace, style: theme.textTheme.titleSmall),
     const SizedBox(height: 6),
     ChoiceRow<int>(

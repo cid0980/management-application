@@ -135,6 +135,7 @@ import '../../widgets/page_buttons.dart';
 import '../../widgets/pattern_lock.dart';
 import '../../widgets/more_sheet.dart';
 import '../../theme/green_white.dart';
+import '../../theme/shop_icons.dart';
 
 /// THE PURCHASE FORM
 ///
@@ -3846,7 +3847,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         StepTitle(
           icon: _untestable
               ? SolarIconsOutline.smartphone
-              : SolarIconsOutline.qrCode,
+              : ShopIcons.scan,
           title: _untestable ? context.l10n.checkThePhone : context.l10n.ckFrom,
           // Some checks depend on the brand.
           help: _c['brand']!.text.trim().isEmpty

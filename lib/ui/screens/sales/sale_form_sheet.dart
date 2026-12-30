@@ -2337,7 +2337,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           child: Row(
             children: [
               Icon(
-                SolarIconsOutline.qrCode,
+                ShopIcons.scan,
                 size: 24,
                 color: context.look.calm
                     ? context.look.ink
@@ -4126,7 +4126,7 @@ class _PickerFrame extends StatelessWidget {
                       key: scanKey,
                       tooltip: context.l10n.tabScan,
                       icon: Icon(
-                        SolarIconsOutline.scanner,
+                        ShopIcons.scan,
                         color: Theme.of(context).colorScheme.primary,
                       ),
                       onPressed: onScan,

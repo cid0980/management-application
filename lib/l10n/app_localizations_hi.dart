@@ -5918,7 +5918,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get attByOwner => 'मालिक ने';
 
   @override
-  String get attClearHours => 'दुकान का समय हटाएँ';
+  String get attClearHours => 'समय हटाएं';
 
   @override
   String get attCloses => 'बंद';

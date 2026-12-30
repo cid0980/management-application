@@ -77,14 +77,12 @@ class UsualPricesSection extends StatelessWidget {
             ),
         ],
         const SizedBox(height: ButtonGap.underBox),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: BoxAction(
-            key: Key('usual-price-add-$person'),
-            onPressed: () => editUsualPrice(context, person: person),
-            icon: SolarIconsOutline.tagPrice,
-            label: l10n.usualPriceAdd,
-          ),
+        BoxAction(
+          wide: true,
+          key: Key('usual-price-add-$person'),
+          onPressed: () => editUsualPrice(context, person: person),
+          icon: SolarIconsOutline.tagPrice,
+          label: l10n.usualPriceAdd,
         ),
       ],
     );

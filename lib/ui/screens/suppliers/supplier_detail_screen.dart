@@ -172,21 +172,22 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                 // Settings: the same place the product form keeps it (U16).
                 if (settings != null) ...[
                   const SizedBox(height: ButtonGap.underBox),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: ButtonGap.between,
-                      runSpacing: ButtonGap.between,
-                      children: [
-                        BoxAction(
+                  Row(
+                    children: [
+                      Expanded(
+                        child: BoxAction(
+                          wide: true,
                           key: const Key('supplier-edit'),
                           onPressed: () =>
                               addOrEditSupplier(context, name: name),
                           icon: SolarIconsOutline.pen,
                           label: l10n.contactEditSupplier,
                         ),
-                        BoxAction(
+                      ),
+                      const SizedBox(width: ButtonGap.between),
+                      Expanded(
+                        child: BoxAction(
+                          wide: true,
                           key: const Key('supplier-phone-edit'),
                           onPressed: () => _editPhone(phone),
                           icon: SolarIconsOutline.phone,
@@ -194,8 +195,8 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                               ? l10n.supplierAddPhone
                               : l10n.supplierChangePhone,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
               ],
@@ -485,13 +486,11 @@ class _RawForRepairsState extends State<_RawForRepairs> {
                 onTap: () => openPage(context, '/service/${o.id}'),
               ),
             if (!_all && jobs.length > 5)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: BoxAction(
-                  key: const Key('supplier-raw-all'),
-                  onPressed: () => setState(() => _all = true),
-                  label: l10n.showAllPhones,
-                ),
+              BoxAction(
+                wide: true,
+                key: const Key('supplier-raw-all'),
+                onPressed: () => setState(() => _all = true),
+                label: l10n.showAllPhones,
               ),
           ],
         ),

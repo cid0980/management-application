@@ -3,6 +3,7 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../l10n/l10n.dart';
 import '../theme/green_white.dart';
+import '../theme/shop_icons.dart';
 
 /// THE SEARCH BOX, ONE FOR THE WHOLE APP (look S3, owner, 30 Dec 2026)
 ///
@@ -148,7 +149,7 @@ class _SearchBoxState extends State<SearchBox> {
                           borderRadius: BorderRadius.circular(13),
                         ),
                         child: const Icon(
-                          SolarIconsOutline.scanner,
+                          ShopIcons.scan,
                           size: 21,
                           color: GreenWhite.onGreen,
                         ),

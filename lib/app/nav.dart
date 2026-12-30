@@ -7,6 +7,8 @@ import '../domain/shops/permissions.dart';
 
 import 'package:go_router/go_router.dart';
 
+import '../ui/theme/shop_icons.dart';
+
 /// NAV ITEMS
 ///
 /// One list, read by both the More page and the bottom bar, so the two can
@@ -122,7 +124,7 @@ const List<NavItem> kNavItems = [
     perm: Perm.sellersPay,
   ),
   NavItem('Enquiries', '/enquiries', SolarIconsOutline.chatRoundDots),
-  NavItem('Scanner', '/scanner', SolarIconsOutline.scanner),
+  NavItem('Scanner', '/scanner', ShopIcons.scan),
   NavItem(
     'Labels',
     '/admin/labels',
@@ -400,8 +402,8 @@ Uri currentUri(GoRouter router) {
 /// "Leave without saving?" (R-27).
 NavigatorState? shellNavigatorOf(GoRouter router) {
   NavigatorState? found;
-  RouteMatchBase? m = router.routerDelegate.currentConfiguration.matches
-      .lastOrNull;
+  RouteMatchBase? m =
+      router.routerDelegate.currentConfiguration.matches.lastOrNull;
   while (m is ShellRouteMatch) {
     found = m.navigatorKey.currentState ?? found;
     m = m.matches.lastOrNull;

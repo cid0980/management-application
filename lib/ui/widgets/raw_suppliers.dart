@@ -130,14 +130,12 @@ class RawSuppliers extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: BoxAction(
-            key: const Key('raw-supplier-add'),
-            icon: SolarIconsOutline.shop,
-            label: value.isEmpty ? l10n.rawBoughtFrom : l10n.rawAddAnother,
-            onPressed: () => _ask(context),
-          ),
+        BoxAction(
+          wide: true,
+          key: const Key('raw-supplier-add'),
+          icon: SolarIconsOutline.shop,
+          label: value.isEmpty ? l10n.rawBoughtFrom : l10n.rawAddAnother,
+          onPressed: () => _ask(context),
         ),
         const SizedBox(height: 8),
       ],

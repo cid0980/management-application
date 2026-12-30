@@ -138,12 +138,17 @@ class BoxAction extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.danger = false,
+    this.wide = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool danger;
+
+  /// On a line of its own: the full width of its box and easy to tap, never
+  /// a small pill loose at one side (owner, 30 Dec 2026).
+  final bool wide;
 
   /// The look on its own, for a [TextButton] that needs its own child.
   static ButtonStyle look(BuildContext context, {bool danger = false}) {
@@ -166,7 +171,18 @@ class BoxAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = look(context, danger: danger);
+    final style = wide
+        ? look(context, danger: danger).copyWith(
+            minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48)),
+            textStyle: const WidgetStatePropertyAll(
+              TextStyle(
+                fontFamily: AppTheme.font,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          )
+        : look(context, danger: danger);
     final words = Text(label, maxLines: 2, overflow: TextOverflow.ellipsis);
     return icon == null
         ? TextButton(onPressed: onPressed, style: style, child: words)

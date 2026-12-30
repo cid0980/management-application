@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import 'floating_art.dart';
 import 'loading.dart';
+import '../theme/shop_icons.dart';
 
 /// What a list shows when there is nothing in it.
 ///
@@ -86,7 +87,7 @@ class EmptyState extends StatelessWidget {
     ],
     SolarIconsOutline.magnifier || SolarIconsOutline.magnifier => const [
       SolarIconsOutline.text,
-      SolarIconsOutline.scanner,
+      ShopIcons.scan,
       SolarIconsOutline.filter,
     ],
     _ => const [

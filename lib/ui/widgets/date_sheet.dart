@@ -11,6 +11,21 @@ import '../../domain/common/dates.dart';
 import '../../l10n/l10n.dart';
 import 'input_sheet.dart';
 import 'shop_sound.dart';
+import '../theme/green_white.dart';
+
+/// The band over what the wheel is on: green lines, not the phone's grey
+/// (owner: no grey anywhere).
+Widget _pickedBand(
+  BuildContext context, {
+  required int selectedIndex,
+  required int columnCount,
+}) => const DecoratedBox(
+  decoration: BoxDecoration(
+    border: Border.symmetric(
+      horizontal: BorderSide(color: GreenWhite.green, width: 1.5),
+    ),
+  ),
+);
 
 /// The tick a wheel makes as each row passes under the finger (see
 /// [ShopSound]; off with the switch in Settings).
@@ -122,6 +137,7 @@ Future<DateTime?> pickDateSheet(
               SizedBox(
                 height: 180,
                 child: CupertinoDatePicker(
+                  selectionOverlayBuilder: _pickedBand,
                   key: const Key('date-calendar'),
                   mode: CupertinoDatePickerMode.date,
                   dateOrder: DatePickerDateOrder.dmy,
@@ -253,6 +269,7 @@ Future<TimeOfDay?> pickTimeSheet(
               SizedBox(
                 height: 180,
                 child: CupertinoDatePicker(
+                  selectionOverlayBuilder: _pickedBand,
                   key: const Key('time-wheel'),
                   mode: CupertinoDatePickerMode.time,
                   use24hFormat: false,

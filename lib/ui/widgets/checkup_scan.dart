@@ -11,6 +11,7 @@ import 'field_help.dart';
 import 'input_sheet.dart';
 import 'scan_camera.dart';
 import 'shop_sound.dart';
+import '../theme/shop_icons.dart';
 
 /// THE CHECKUP SCANNED OFF THE PHONE, ON SCREEN
 ///
@@ -259,7 +260,7 @@ class CheckupCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
             child: Row(
               children: [
-                Icon(SolarIconsOutline.qrCode, size: 24, color: ink),
+                Icon(ShopIcons.scan, size: 24, color: ink),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

@@ -10257,7 +10257,7 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Clear opening and closing time'**
+  /// **'Clear times'**
   String get attClearHours;
 
   /// Attendance

@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import 'imei_scan.dart';
 import '../theme/form_look.dart';
 import '../theme/green_white.dart';
+import '../theme/shop_icons.dart';
 
 /// WHAT THE SCAN AT THE TOP OF A FORM FOUND
 ///
@@ -233,7 +234,7 @@ class ImeiScanCard extends StatelessWidget {
                   Row(
                     children: [
                       Icon(
-                        SolarIconsOutline.qrCode,
+                        ShopIcons.scan,
                         size: 24,
                         color: calm ? look.ink : look.brandMark,
                       ),

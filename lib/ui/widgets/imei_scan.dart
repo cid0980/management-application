@@ -16,6 +16,7 @@ import 'photo_source.dart';
 import 'scan_camera.dart';
 import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
+import '../theme/shop_icons.dart';
 
 /// SCANNING AN IMEI
 ///
@@ -62,10 +63,7 @@ class ImeiScanButton extends StatelessWidget {
     return IconButton(
       key: const Key('imei-scan'),
       tooltip: context.l10n.imeiScanTitle,
-      icon: Icon(
-        SolarIconsOutline.scanner,
-        color: Theme.of(context).colorScheme.primary,
-      ),
+      icon: Icon(ShopIcons.scan, color: Theme.of(context).colorScheme.primary),
       onPressed: () => _scan(context),
     );
   }
@@ -378,10 +376,7 @@ class SerialScanButton extends StatelessWidget {
     return IconButton(
       key: const Key('serial-scan'),
       tooltip: context.l10n.serialScanTitle,
-      icon: Icon(
-        SolarIconsOutline.scanner,
-        color: Theme.of(context).colorScheme.primary,
-      ),
+      icon: Icon(ShopIcons.scan, color: Theme.of(context).colorScheme.primary),
       onPressed: () => _scan(context),
     );
   }

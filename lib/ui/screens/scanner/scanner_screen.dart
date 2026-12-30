@@ -28,6 +28,7 @@ import '../../widgets/barcode_scan.dart';
 import '../../shell/plus_room.dart';
 import '../../widgets/page_buttons.dart';
 import '../second_hand/send_stock_to_repair.dart';
+import '../../theme/shop_icons.dart';
 
 /// THE SCANNER
 ///
@@ -244,7 +245,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
             _code.text = code;
             _scan();
           },
-          icon: const Icon(SolarIconsOutline.scanner, size: 28),
+          icon: const Icon(ShopIcons.scan, size: 28),
           label: Text(context.l10n.scanWithCamera),
         ),
         const SizedBox(height: 16),

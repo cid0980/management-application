@@ -499,15 +499,13 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
             ),
             if (_logo != null) ...[
               const SizedBox(height: ButtonGap.section),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: BoxAction(
-                  key: const Key('print-logo-remove'),
-                  danger: true,
-                  onPressed: () => Navigator.of(sheet).pop('remove'),
-                  icon: SolarIconsOutline.trashBinMinimalistic,
-                  label: l10n.printLogoRemove,
-                ),
+              BoxAction(
+                wide: true,
+                key: const Key('print-logo-remove'),
+                danger: true,
+                onPressed: () => Navigator.of(sheet).pop('remove'),
+                icon: SolarIconsOutline.trashBinMinimalistic,
+                label: l10n.printLogoRemove,
               ),
             ],
           ],

@@ -6103,7 +6103,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attByOwner => 'by the owner';
 
   @override
-  String get attClearHours => 'Clear opening and closing time';
+  String get attClearHours => 'Clear times';
 
   @override
   String get attCloses => 'Closes';
