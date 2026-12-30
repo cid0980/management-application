@@ -136,6 +136,10 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.otf
           weight: 700
+    # The WhatsApp logo as an icon (Simple Icons, CC0): lib/ui/theme/shop_icons.dart.
+    - family: ShopIcons
+      fonts:
+        - asset: assets/fonts/ShopIcons.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

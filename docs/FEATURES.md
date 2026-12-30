@@ -565,6 +565,14 @@ and dates.
 - **Photos** open only when tapped, to save mobile data.
 - **Due Payments:** swipe a person right to call, left to send one WhatsApp
   reminder for everything they owe.
+- **Details pages, look F1** (30 Dec): mobile, repair, bill, customer, product,
+  enquiry and supplier. A big photo on top (a small mark when there is none),
+  the first facts on pale green (RAM, storage, colour; a repair's problem and
+  promised time), one black card with the money (a tap opens all of it), who
+  to ring with Call and WhatsApp beside the number, the IMEI with a copy
+  button, and the rest folded to lines. Parts: `detail_layout.dart`.
+- **WhatsApp logo** (30 Dec) on every button that opens WhatsApp
+  (`ShopIcons.whatsapp`); the message icon means an enquiry or a chat.
 - **Full-screen repair alarm** (30 Dec): an hour before a repair is promised,
   at the time, and while it is late, the phone of the technician it is given to
   (or the owner's, when given to nobody with an account) rings and shows the

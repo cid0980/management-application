@@ -36,7 +36,6 @@ import '../../../data/service_repository.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/dates.dart';
-import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/inventory/second_hand_device.dart' show kExchangeWay;
@@ -101,41 +100,22 @@ class SaleDetailScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
           _SaleHeader(sale: sale),
-          const SizedBox(height: 4),
-          ListSection(
-            title: context.l10n.items,
-            empty: context.l10n.nothingYet,
-            children: [
-              for (final item in sale.items)
-                ListTile(
-                  // To the product or the phone the line came from (S8).
-                  onTap: _lineRoute(item) == null
-                      ? null
-                      : () => openPage(context, _lineRoute(item)!),
-                  title: Text(item.description),
-                  subtitle: Text(
-                    [
-                      '${rupees(item.unitPrice)} × ${item.effectiveQuantity}',
-                      if (item.discount > 0) '− ${rupees(item.discount)}',
-                      // The IMEI is on the invoice because a warranty claim
-                      // is made against it.
-                      if ((item.imei ?? '').isNotEmpty) 'IMEI ${item.imei}',
-                    ].join(' · '),
-                  ),
-                  trailing: Text(
-                    rupees(item.total),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-            ],
-          ),
-          FoldRow(
+          NightAmount(
             keyName: 'bill',
-            title: context.l10n.bill,
-            summary: sale.isFinanced
-                ? context.l10n.financePays(sale.paymentMethod)
-                : '${context.l10n.balance} ${rupees(sale.stillOwed)}',
-            danger: !sale.isFinanced && sale.stillOwed > 0,
+            label: context.l10n.total,
+            amount: rupees(sale.total),
+            side: [
+              if (sale.isFinanced)
+                Text(context.l10n.financePays(sale.paymentMethod))
+              else if (sale.stillOwed > 0)
+                StatusPill(
+                  context.l10n.homeAmountDue(rupees(sale.stillOwed)),
+                  color: context.shopColors.stop,
+                  soft: context.shopColors.stopSoft,
+                )
+              else
+                Text('${context.l10n.balance} ${rupees(sale.stillOwed)}'),
+            ],
             child: FactBlock(context.l10n.bill, {
               context.l10n.gross: rupees(totals.gross),
               context.l10n.discount: rupees(totals.discount),
@@ -211,6 +191,54 @@ class SaleDetailScreen extends StatelessWidget {
                 ].join(' · '),
             }),
           ),
+          // To the customer's page when the bill is linked to one (S8). A
+          // walk-in sale has nobody on it (no name, no number).
+          PersonCard(
+            role: context.l10n.customer,
+            name: sale.noCustomer
+                ? context.l10n.billsWalkIn
+                : sale.customerName.isEmpty
+                ? context.l10n.noNameGiven
+                : sale.customerName,
+            phone: sale.customerPhone,
+            message: context.l10n.waHello(
+              sale.customerName,
+              shopNameOf(context),
+            ),
+            nameKey: const Key('sale-customer-open'),
+            onOpen: (sale.customerId ?? '').isEmpty
+                ? null
+                : () => openPage(context, '/customers/${sale.customerId}'),
+            address: sale.customerPhone.isEmpty ? '' : sale.customerAddress,
+            addressKey: const Key('sale-customer-address'),
+          ),
+          ListSection(
+            title: context.l10n.items,
+            empty: context.l10n.nothingYet,
+            children: [
+              for (final item in sale.items)
+                ListTile(
+                  // To the product or the phone the line came from (S8).
+                  onTap: _lineRoute(item) == null
+                      ? null
+                      : () => openPage(context, _lineRoute(item)!),
+                  title: Text(item.description),
+                  subtitle: Text(
+                    [
+                      '${rupees(item.unitPrice)} × ${item.effectiveQuantity}',
+                      if (item.discount > 0) '− ${rupees(item.discount)}',
+                      // The IMEI is on the invoice because a warranty claim
+                      // is made against it.
+                      if ((item.imei ?? '').isNotEmpty) 'IMEI ${item.imei}',
+                    ].join(' · '),
+                  ),
+                  trailing: Text(
+                    rupees(item.total),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+            ],
+          ),
           // Every payment with what it was for, how, and the day.
           _BillPayments(sale: sale),
           if (sale.exchange case final old?)
@@ -222,11 +250,16 @@ class SaleDetailScreen extends StatelessWidget {
                   openPage(context, '/inventory/second-hand/${old.phoneId}'),
             ),
           if (sale.notes.isNotEmpty)
-            FoldRow(
-              keyName: 'notes',
-              title: context.l10n.notes,
-              summary: sale.notes.split('\n').first,
-              child: FactBlock(context.l10n.notes, {'': sale.notes}),
+            FoldGroup(
+              children: [
+                FoldRow(
+                  keyName: 'notes',
+                  icon: SolarIconsOutline.document,
+                  title: context.l10n.notes,
+                  summary: sale.notes.split('\n').first,
+                  child: FactBlock(context.l10n.notes, {'': sale.notes}),
+                ),
+              ],
             ),
           const SizedBox(height: 80),
         ],
@@ -970,7 +1003,6 @@ class _SaleHeader extends StatelessWidget {
     // photo, so its summary stands over a short panel.
     return DetailHero(
       icon: SolarIconsOutline.billList,
-      height: 150,
       summaryKey: const Key('sale-summary'),
       summary: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1028,56 +1060,6 @@ class _SaleHeader extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           SummaryTitle(sale.headline),
-          const SizedBox(height: 6),
-          SummaryAmount(rupees(sale.total)),
-          if (!sale.isFinanced && sale.stillOwed > 0)
-            Text(
-              l10n.homeAmountDue(rupees(sale.stillOwed)),
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: c.stop,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          const SizedBox(height: 12),
-          const Divider(height: 1),
-          const SizedBox(height: 12),
-          // To the customer's page when the bill is linked to one (S8).
-          TapPill(
-            key: const Key('sale-customer-open'),
-            onTap: (sale.customerId ?? '').isEmpty
-                ? null
-                : () => openPage(context, '/customers/${sale.customerId}'),
-            // A walk-in sale has nobody on it (no name, no number).
-            label: sale.noCustomer
-                ? l10n.billsWalkIn
-                : sale.customerName.isEmpty
-                ? l10n.noNameGiven
-                : sale.customerName,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (sale.customerPhone.isNotEmpty) ...[
-            Text(
-              formatPhone(sale.customerPhone),
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
-            ),
-            if (sale.customerAddress.isNotEmpty)
-              Text(
-                sale.customerAddress,
-                key: const Key('sale-customer-address'),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-            const SizedBox(height: 10),
-            ContactButtons(
-              phone: sale.customerPhone,
-              message: l10n.waHello(sale.customerName, shopNameOf(context)),
-            ),
-          ],
         ],
       ),
     );

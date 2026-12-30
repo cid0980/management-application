@@ -8,6 +8,7 @@ import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
 import '../../theme/green_white.dart';
 import '../../widgets/shop_sound.dart';
+import '../../theme/shop_icons.dart';
 
 /// A customer row you swipe: right to call, left to open their WhatsApp chat
 /// (the owner's pick on 2026-12-07, "like Samsung Contacts").
@@ -150,7 +151,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
                             Text(l10n.homeWhatsApp, style: under),
                             const SizedBox(width: 8),
                             const Icon(
-                              SolarIconsOutline.chatRoundDots,
+                              ShopIcons.whatsapp,
                               size: 22,
                               color: Colors.white,
                             ),

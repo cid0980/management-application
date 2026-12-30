@@ -14035,4 +14035,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifFullButton => 'पूरी स्क्रीन की अनुमति दें';
+
+  @override
+  String dtlPhotoCount(String n) {
+    return '$n फ़ोटो';
+  }
+
+  @override
+  String get dtlImeiCopied => 'IMEI कॉपी हुआ';
+
+  @override
+  String get dtlCopyImei => 'IMEI कॉपी करें';
 }

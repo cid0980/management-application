@@ -15168,5 +15168,9 @@
   "alarmDone": "Nothing left to do for this alarm.",
   "notifFullOn": "Alarms open full screen on a locked phone",
   "notifFullOff": "The phone does not let alarms open full screen",
-  "notifFullButton": "Allow full screen"
+  "notifFullButton": "Allow full screen",
+  "dtlPhotoCount": "{n} photos",
+  "@dtlPhotoCount": {"placeholders": {"n": {"type": "String"}}},
+  "dtlImeiCopied": "IMEI copied",
+  "dtlCopyImei": "Copy the IMEI"
 }

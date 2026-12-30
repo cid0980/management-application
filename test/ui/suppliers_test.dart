@@ -155,7 +155,7 @@ void main() {
     expect(find.text('Total: ₹300'), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byKey(const Key('supplier-summary')),
+        of: find.byKey(const Key('supplier-owed')),
         matching: find.text('₹0'),
       ),
       findsOneWidget,
@@ -514,7 +514,10 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.descendant(of: summary, matching: find.text('₹600')),
+          find.descendant(
+            of: find.byKey(const Key('supplier-owed')),
+            matching: find.text('₹600'),
+          ),
           findsOneWidget,
         );
         final numbers = find.byKey(const Key('supplier-numbers'));

@@ -6,6 +6,7 @@ import '../../../domain/common/contact_links.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/contact_buttons.dart';
+import '../../theme/shop_icons.dart';
 import 'repair_print.dart';
 import 'send_status_link.dart';
 import 'service_detail_screen.dart' show serviceCustomerMessage;
@@ -84,7 +85,7 @@ Future<void> offerAfterNewRepair(
                         ? 'after-save-whatsapp'
                         : 'after-save-whatsapp-${o.id}',
                   ),
-                  leading: const Icon(SolarIconsOutline.chatRoundDots),
+                  leading: const Icon(ShopIcons.whatsapp),
                   title: FutureBuilder<String?>(
                     future: address,
                     builder: (_, up) => Text(

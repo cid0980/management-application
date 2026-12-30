@@ -14295,4 +14295,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifFullButton => 'Allow full screen';
+
+  @override
+  String dtlPhotoCount(String n) {
+    return '$n photos';
+  }
+
+  @override
+  String get dtlImeiCopied => 'IMEI copied';
+
+  @override
+  String get dtlCopyImei => 'Copy the IMEI';
 }

@@ -46,6 +46,7 @@ void expectButtonBudget(
     lessThanOrEqualTo(2),
     reason: '$tag: more than the main button and More at the foot',
   );
+  // An icon button is built from a ButtonStyleButton of its own: count it once.
   final page = find
       .descendant(
         of: find.byType(Scaffold).last,
@@ -54,6 +55,11 @@ void expectButtonBudget(
         ),
       )
       .evaluate()
+      .where(
+        (e) =>
+            e.widget is IconButton ||
+            e.findAncestorWidgetOfExactType<IconButton>() == null,
+      )
       .length;
   expect(
     page,

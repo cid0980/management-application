@@ -29,6 +29,7 @@ import '../../widgets/contact_buttons.dart';
 import '../../widgets/loading.dart';
 import '../../shell/shell_plus_scope.dart';
 import '../../shell/plus_room.dart';
+import '../../theme/shop_icons.dart';
 
 /// NEW GOODS
 ///
@@ -311,7 +312,7 @@ class _SupplierMessages extends StatelessWidget {
                           key: const Key('send-order-list'),
                           style: softIconLook(context),
                           tooltip: l10n.sendOrderList,
-                          icon: const Icon(SolarIconsOutline.plain),
+                          icon: const Icon(ShopIcons.whatsapp),
                           onPressed: () => openContactLink(
                             context,
                             Uri.https('wa.me', '/', {
@@ -326,7 +327,7 @@ class _SupplierMessages extends StatelessWidget {
                           key: Key('message-${o.supplier}'),
                           style: softIconLook(context),
                           tooltip: l10n.messageSupplierName(o.supplier),
-                          icon: const Icon(SolarIconsOutline.chatRoundDots),
+                          icon: const Icon(ShopIcons.whatsapp),
                           onPressed: () => messageSupplier(
                             context,
                             supplier: o.supplier,

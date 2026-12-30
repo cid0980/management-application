@@ -14264,4 +14264,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get notifFullButton => 'முழுத் திரையை அனுமதி';
+
+  @override
+  String dtlPhotoCount(String n) {
+    return '$n படங்கள்';
+  }
+
+  @override
+  String get dtlImeiCopied => 'IMEI நகலெடுக்கப்பட்டது';
+
+  @override
+  String get dtlCopyImei => 'IMEI ஐ நகலெடு';
 }

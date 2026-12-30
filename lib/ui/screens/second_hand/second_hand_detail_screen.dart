@@ -57,6 +57,7 @@ import 'stock_badges.dart';
 import 'locked_phone.dart' show lockNamesOf;
 import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../l10n/l10n.dart';
+import '../../widgets/contact_buttons.dart' show shopNameOf;
 import '../../widgets/margins.dart';
 import '../sales/sale_form_sheet.dart';
 import '../../widgets/input_sheet.dart';
@@ -114,7 +115,59 @@ class SecondHandDetailScreen extends StatelessWidget {
           // Layout B (owner's pick, 2026-12-13): the photo on top, the
           // summary card over its edge, then each section folded to a line.
           _Hero(device: device),
-          const SizedBox(height: 12),
+          FactBoxes([
+            if (device.ram.isEmpty && device.rom.isEmpty)
+              (context.l10n.fieldVariant, device.variant, danger: false),
+            (context.l10n.optionRam, device.ram, danger: false),
+            (context.l10n.stkStorage, device.rom, danger: false),
+            (context.l10n.colour, device.colour, danger: false),
+          ]),
+          NightAmount(
+            keyName: 'money',
+            label: device.isSold && !device.givenBack
+                ? context.l10n.soldPrice
+                : context.l10n.fieldAskingPrice,
+            amount: device.needsPrice
+                ? context.l10n.noPriceYet
+                : rupees(
+                    device.isSold && !device.givenBack
+                        ? device.soldPrice
+                        : device.costing.askingPrice,
+                  ),
+            side: [
+              if (canSeeMargins(context)) ...[
+                Text(
+                  '${context.l10n.totalCost} ${rupees(device.costing.totalCost)}',
+                ),
+                if (!device.needsPrice) ...[
+                  const SizedBox(height: 4),
+                  ProfitPill(
+                    profit:
+                        device.costing.realisedProfit ??
+                        device.costing.expectedProfit,
+                  ),
+                ],
+              ],
+            ],
+            child: _MoneyCard(device: device),
+          ),
+          if (device.sellerName.isNotEmpty || device.sellerPhone.isNotEmpty)
+            PersonCard(
+              role: context.l10n.seller,
+              name: device.sellerName,
+              phone: device.sellerPhone,
+              message: context.l10n.waHello(
+                device.sellerName,
+                shopNameOf(context),
+              ),
+              nameKey: const Key('seller-name-open'),
+              onOpen: (device.sellerCustomerId ?? '').isEmpty
+                  ? null
+                  : () => _openRoute(
+                      context,
+                      '/customers/${device.sellerCustomerId}',
+                    ),
+            ),
           _OwedLine(device: device),
           // The laptop check found it locked when it was bought (P7).
           _LocksLine(device: device),
@@ -123,261 +176,273 @@ class SecondHandDetailScreen extends StatelessWidget {
           // The same phone, sold before and bought again (fix prompt 108, B7).
           _SoldBefore(device: device),
           _BatchCard(device: device, batch: batchOf(device, repo.devices)),
-          FoldRow(
-            keyName: 'money',
-            title: context.l10n.money,
-            summary: canSeeMargins(context)
-                ? '${context.l10n.totalCost} ${rupees(device.costing.totalCost)}'
-                : rupees(
-                    device.isSold && !device.givenBack
-                        ? device.soldPrice
-                        : device.costing.askingPrice,
-                  ),
-            child: _MoneyCard(device: device),
-          ),
-          FoldRow(
-            keyName: 'device',
-            title: context.l10n.device,
-            summary: device.imei.length > 8
-                ? 'IMEI ${device.imei.substring(0, 8)}…'
-                : device.imei.isEmpty && isUntestable(device.cameIn)
-                ? conditionLabel(context, device.cameIn)
-                : device.imei,
-            child: FactBlock(
-              context.l10n.device,
-              icon: SolarIconsOutline.smartphone,
-              {
-                if (isUntestable(device.cameIn))
-                  context.l10n.buyCameIn: conditionLabel(
-                    context,
-                    device.cameIn,
-                  ),
-                context.l10n.brand: device.brand,
-                context.l10n.model: device.model,
-                if (device.ram.isNotEmpty) context.l10n.optionRam: device.ram,
-                if (device.rom.isNotEmpty) context.l10n.optionRom: device.rom,
-                // A record from before RAM and storage were asked apart.
-                if (device.ram.isEmpty && device.rom.isEmpty)
-                  context.l10n.fieldVariant: device.variant,
-                context.l10n.colour: device.colour,
-                'IMEI': device.imei,
-                if (device.imei2.isNotEmpty) context.l10n.imei2: device.imei2,
-                if (device.serial.isNotEmpty)
-                  context.l10n.serial: device.serial,
-              },
-            ),
-          ),
-          // How to get into the phone, as on a repair: the kind of lock, the
-          // code hidden until Show (owner, 2026-12-28).
-          FoldRow(
-            keyName: 'lock',
-            title: context.l10n.lock,
-            summary: device.lockType == kScreenLockNone
-                ? context.l10n.lockNone
-                : shopValue(context, device.lockType),
-            child: LockCard(type: device.lockType, value: device.lockValue),
-          ),
-          if (device.repairs.isNotEmpty)
-            FoldRow(
-              keyName: 'repairs',
-              title: context.l10n.repairs,
-              summary: '${device.repairs.length}',
-              // A list, not a map by name: two lines with the same name are
-              // two lines (P2). A line from a job in Repairs opens it.
-              child: _RepairLines(device: device),
-            ),
-          FoldRow(
-            keyName: 'condition',
-            title: context.l10n.condition,
-            summary: computed.faults.isEmpty
-                ? context.l10n.noFaults
-                : context.l10n.faultsFound(computed.faults.join(', ')),
-            danger: computed.faults.isNotEmpty,
-            child: FactBlock(
-              context.l10n.condition,
-              icon: SolarIconsOutline.clipboardCheck,
-              {
-                context.l10n.storedGrade:
-                    device.grade ?? context.l10n.notGraded,
-                if (device.batteryHealth != null)
-                  context.l10n.batteryHealthLabel.replaceAll(' %', ''): context
-                      .l10n
-                      .batteryHealthValue(device.batteryHealth!),
-                context.l10n.fromTheChecklist: computed.grade,
-                if (device.gradeOverridden)
-                  context.l10n.setByHand: context.l10n.yes,
-                context.l10n.checklistTitle: computed.faults.isEmpty
+          FactGrid(
+            imei: device.imei,
+            cells: [
+              FactCell(
+                context.l10n.condition,
+                computed.faults.isEmpty
                     ? context.l10n.noFaults
                     : context.l10n.faultsFound(computed.faults.join(', ')),
-                for (final e in device.gradeDetails.entries)
-                  switch (e.key) {
-                    kWarrantyExpiry => context.l10n.warrantyExpiry,
-                    kAccessories => context.l10n.accessoriesIncluded,
-                    _ => context.l10n.notesFeatures,
-                  }: e.value,
-              },
-            ),
-          ),
-          FoldRow(
-            keyName: 'seller',
-            title: context.l10n.seller,
-            summary: device.sellerName.isNotEmpty
-                ? device.sellerName
-                : device.sellerPhone,
-            child: _WithLinks(
-              block: FactBlock(
-                context.l10n.seller,
-                icon: SolarIconsOutline.user,
-                {
-                  context.l10n.name: device.sellerName,
-                  context.l10n.shopPhone: device.sellerPhone,
-                  if (device.sellerAltPhone.isNotEmpty)
-                    context.l10n.fieldAltPhone: device.sellerAltPhone,
-                  if (device.sellerAddress.isNotEmpty)
-                    context.l10n.address: device.sellerAddress,
-                  if (device.supplier.isNotEmpty)
-                    context.l10n.fieldSupplier: device.supplier,
-                  if (device.purchasedAt != null)
-                    context.l10n.purchaseDate: formatDay(device.purchasedAt!),
-                  if (device.givenBackAt case final back?)
-                    context.l10n.exchangeStateBack: formatDay(back),
-                  context.l10n.idProof: device.sellerIdProof.isNotEmpty
-                      ? device.sellerIdProof
-                      : device.hasIdProof
-                      ? context.l10n.idProofPhotosOnly
-                      : device.sellerHadNoId
-                      ? context.l10n.sellerNoIdLine
-                      : context.l10n.notRecorded,
-                  // Who at the shop bought it in (P11).
-                  if (device.addedByName.isNotEmpty)
-                    context.l10n.shdBoughtInBy: device.addedByName,
-                },
-              ),
-              links: [
-                // The seller's page in Customers (P4).
-                if ((device.sellerCustomerId ?? '').isNotEmpty)
-                  _OpenLink(
-                    keyName: 'seller-open-customer',
-                    label: context.l10n.openTheCustomer,
-                    onTap: () => _openRoute(
-                      context,
-                      '/customers/${device.sellerCustomerId}',
-                    ),
-                  ),
-                // The bill it was given in exchange on.
-                if (device.exchangeSaleId.isNotEmpty)
-                  _OpenLink(
-                    keyName: 'exchange-open-bill',
-                    label: context.l10n.shdOpenBill,
-                    onTap: () =>
-                        _openRoute(context, '/sales/${device.exchangeSaleId}'),
-                  ),
-                // The supplier's page (P10).
-                if (device.supplier.isNotEmpty)
-                  _OpenLink(
-                    keyName: 'seller-open-supplier',
-                    label: context.l10n.shdOpenSupplier,
-                    onTap: () => openSupplier(context, device.supplier),
-                  ),
-              ],
-            ),
-          ),
-          // Sold: when, for how much, to whom and on which bill (P3).
-          if (device.isSold && !device.givenBack)
-            FoldRow(
-              keyName: 'sold',
-              title: context.l10n.stateSold,
-              summary: device.buyerName.isNotEmpty
-                  ? device.buyerName
-                  : device.soldAt == null
-                  ? rupees(device.soldPrice)
-                  : formatDay(device.soldAt!),
-              child: _WithLinks(
-                block: FactBlock(
-                  context.l10n.stateSold,
-                  icon: SolarIconsOutline.bag4,
+                danger: computed.faults.isNotEmpty,
+                keyName: 'condition',
+                child: FactBlock(
+                  context.l10n.condition,
+                  icon: SolarIconsOutline.clipboardCheck,
                   {
-                    if (device.soldAt != null)
-                      context.l10n.stkDate: formatDay(device.soldAt!),
-                    if (device.soldPrice != null)
-                      context.l10n.soldPrice: rupees(device.soldPrice),
-                    if (device.soldMethod.isNotEmpty)
-                      context.l10n.soldElsewhere: shopValue(
-                        context,
-                        device.soldMethod,
+                    context.l10n.storedGrade:
+                        device.grade ?? context.l10n.notGraded,
+                    if (device.batteryHealth != null)
+                      context.l10n.batteryHealthLabel.replaceAll(
+                        ' %',
+                        '',
+                      ): context.l10n.batteryHealthValue(
+                        device.batteryHealth!,
                       ),
-                    if (device.soldNote.isNotEmpty)
-                      context.l10n.payNote: device.soldNote,
-                    context.l10n.customer: device.buyerName,
-                    context.l10n.shopPhone: device.buyerPhone,
+                    context.l10n.fromTheChecklist: computed.grade,
+                    if (device.gradeOverridden)
+                      context.l10n.setByHand: context.l10n.yes,
+                    context.l10n.checklistTitle: computed.faults.isEmpty
+                        ? context.l10n.noFaults
+                        : context.l10n.faultsFound(computed.faults.join(', ')),
+                    for (final e in device.gradeDetails.entries)
+                      switch (e.key) {
+                        kWarrantyExpiry => context.l10n.warrantyExpiry,
+                        kAccessories => context.l10n.accessoriesIncluded,
+                        _ => context.l10n.notesFeatures,
+                      }: e.value,
                   },
                 ),
-                links: [
-                  if (device.buyerCustomerId.isNotEmpty)
-                    _OpenLink(
-                      keyName: 'sold-open-customer',
-                      label: context.l10n.openTheCustomer,
-                      onTap: () => _openRoute(
+              ),
+              FactCell(
+                context.l10n.lock,
+                device.lockType == kScreenLockNone
+                    ? context.l10n.lockNone
+                    : shopValue(context, device.lockType),
+                keyName: 'lock',
+                child: LockCard(type: device.lockType, value: device.lockValue),
+              ),
+            ],
+          ),
+          FoldGroup(
+            children: [
+              FoldRow(
+                keyName: 'device',
+                icon: SolarIconsOutline.smartphone,
+                title: context.l10n.device,
+                summary: isUntestable(device.cameIn)
+                    ? conditionLabel(context, device.cameIn)
+                    : device.brand,
+                child: FactBlock(
+                  context.l10n.device,
+                  icon: SolarIconsOutline.smartphone,
+                  {
+                    if (isUntestable(device.cameIn))
+                      context.l10n.buyCameIn: conditionLabel(
                         context,
-                        '/customers/${device.buyerCustomerId}',
+                        device.cameIn,
                       ),
-                    ),
-                  if (device.saleId.isNotEmpty)
-                    _OpenLink(
-                      keyName: 'sold-open-bill',
-                      label: context.l10n.shdOpenBill,
-                      onTap: () =>
-                          _openRoute(context, '/sales/${device.saleId}'),
-                    ),
-                ],
+                    context.l10n.brand: device.brand,
+                    context.l10n.model: device.model,
+                    if (device.ram.isNotEmpty)
+                      context.l10n.optionRam: device.ram,
+                    if (device.rom.isNotEmpty)
+                      context.l10n.optionRom: device.rom,
+                    // A record from before RAM and storage were asked apart.
+                    if (device.ram.isEmpty && device.rom.isEmpty)
+                      context.l10n.fieldVariant: device.variant,
+                    context.l10n.colour: device.colour,
+                    'IMEI': device.imei,
+                    if (device.imei2.isNotEmpty)
+                      context.l10n.imei2: device.imei2,
+                    if (device.serial.isNotEmpty)
+                      context.l10n.serial: device.serial,
+                  },
+                ),
               ),
-            ),
-          // Adding or removing a photo works as before, from here.
-          FoldRow(
-            keyName: 'photos',
-            title: context.l10n.photos,
-            // Only the photos it has: an empty slot is not a photo (P1).
-            summary: '${device.photoCount}',
-            child: PhotoStrip(
-              keyPrefix: 'device-photo',
-              photos: device.photos,
-              slots: 2,
-              onAdd: device.isSold
-                  ? null
-                  : (url) {
-                      // Onto the record as it is now (a batch from the
-                      // gallery adds one after another), into its first
-                      // empty slot, so the form still has it on the next
-                      // edit (P1).
-                      final now = repo.byId(device.id) ?? device;
-                      return repo.save(
-                        now.copyWith(photos: withPhotoAdded(now.photos, url)),
-                        opened: now,
-                      );
+              if (device.repairs.isNotEmpty)
+                FoldRow(
+                  keyName: 'repairs',
+                  icon: SolarIconsOutline.sledgehammer,
+                  title: context.l10n.repairs,
+                  summary: '${device.repairs.length}',
+                  // A list, not a map by name: two lines with the same name are
+                  // two lines (P2). A line from a job in Repairs opens it.
+                  child: _RepairLines(device: device),
+                ),
+              FoldRow(
+                keyName: 'seller',
+                icon: SolarIconsOutline.user,
+                title: context.l10n.seller,
+                summary: device.sellerName.isNotEmpty
+                    ? device.sellerName
+                    : device.sellerPhone,
+                child: _WithLinks(
+                  block: FactBlock(
+                    context.l10n.seller,
+                    icon: SolarIconsOutline.user,
+                    {
+                      context.l10n.name: device.sellerName,
+                      context.l10n.shopPhone: device.sellerPhone,
+                      if (device.sellerAltPhone.isNotEmpty)
+                        context.l10n.fieldAltPhone: device.sellerAltPhone,
+                      if (device.sellerAddress.isNotEmpty)
+                        context.l10n.address: device.sellerAddress,
+                      if (device.supplier.isNotEmpty)
+                        context.l10n.fieldSupplier: device.supplier,
+                      if (device.purchasedAt != null)
+                        context.l10n.purchaseDate: formatDay(
+                          device.purchasedAt!,
+                        ),
+                      if (device.givenBackAt case final back?)
+                        context.l10n.exchangeStateBack: formatDay(back),
+                      context.l10n.idProof: device.sellerIdProof.isNotEmpty
+                          ? device.sellerIdProof
+                          : device.hasIdProof
+                          ? context.l10n.idProofPhotosOnly
+                          : device.sellerHadNoId
+                          ? context.l10n.sellerNoIdLine
+                          : context.l10n.notRecorded,
+                      // Who at the shop bought it in (P11).
+                      if (device.addedByName.isNotEmpty)
+                        context.l10n.shdBoughtInBy: device.addedByName,
                     },
-            ),
-          ),
-          // What the seller signed and showed: the proof, not a yes/no.
-          FoldRow(
-            keyName: 'declaration',
-            title: context.l10n.declarationTitle,
-            summary: (device.sellerSignature ?? '').isEmpty
-                ? context.l10n.notSigned
-                : context.l10n.signed,
-            danger: (device.sellerSignature ?? '').isEmpty,
-            child: _DeclarationCard(device: device),
-          ),
-          if (device.notes.isNotEmpty)
-            FoldRow(
-              keyName: 'notes',
-              title: context.l10n.notes,
-              summary: device.notes.split('\n').first,
-              child: FactBlock(
-                context.l10n.notes,
-                icon: SolarIconsOutline.document,
-                {'': device.notes},
+                  ),
+                  links: [
+                    // The seller's page in Customers (P4).
+                    if ((device.sellerCustomerId ?? '').isNotEmpty)
+                      _OpenLink(
+                        keyName: 'seller-open-customer',
+                        label: context.l10n.openTheCustomer,
+                        onTap: () => _openRoute(
+                          context,
+                          '/customers/${device.sellerCustomerId}',
+                        ),
+                      ),
+                    // The bill it was given in exchange on.
+                    if (device.exchangeSaleId.isNotEmpty)
+                      _OpenLink(
+                        keyName: 'exchange-open-bill',
+                        label: context.l10n.shdOpenBill,
+                        onTap: () => _openRoute(
+                          context,
+                          '/sales/${device.exchangeSaleId}',
+                        ),
+                      ),
+                    // The supplier's page (P10).
+                    if (device.supplier.isNotEmpty)
+                      _OpenLink(
+                        keyName: 'seller-open-supplier',
+                        label: context.l10n.shdOpenSupplier,
+                        onTap: () => openSupplier(context, device.supplier),
+                      ),
+                  ],
+                ),
               ),
-            ),
+              // Sold: when, for how much, to whom and on which bill (P3).
+              if (device.isSold && !device.givenBack)
+                FoldRow(
+                  keyName: 'sold',
+                  icon: SolarIconsOutline.bag4,
+                  title: context.l10n.stateSold,
+                  summary: device.buyerName.isNotEmpty
+                      ? device.buyerName
+                      : device.soldAt == null
+                      ? rupees(device.soldPrice)
+                      : formatDay(device.soldAt!),
+                  child: _WithLinks(
+                    block: FactBlock(
+                      context.l10n.stateSold,
+                      icon: SolarIconsOutline.bag4,
+                      {
+                        if (device.soldAt != null)
+                          context.l10n.stkDate: formatDay(device.soldAt!),
+                        if (device.soldPrice != null)
+                          context.l10n.soldPrice: rupees(device.soldPrice),
+                        if (device.soldMethod.isNotEmpty)
+                          context.l10n.soldElsewhere: shopValue(
+                            context,
+                            device.soldMethod,
+                          ),
+                        if (device.soldNote.isNotEmpty)
+                          context.l10n.payNote: device.soldNote,
+                        context.l10n.customer: device.buyerName,
+                        context.l10n.shopPhone: device.buyerPhone,
+                      },
+                    ),
+                    links: [
+                      if (device.buyerCustomerId.isNotEmpty)
+                        _OpenLink(
+                          keyName: 'sold-open-customer',
+                          label: context.l10n.openTheCustomer,
+                          onTap: () => _openRoute(
+                            context,
+                            '/customers/${device.buyerCustomerId}',
+                          ),
+                        ),
+                      if (device.saleId.isNotEmpty)
+                        _OpenLink(
+                          keyName: 'sold-open-bill',
+                          label: context.l10n.shdOpenBill,
+                          onTap: () =>
+                              _openRoute(context, '/sales/${device.saleId}'),
+                        ),
+                    ],
+                  ),
+                ),
+              // Adding or removing a photo works as before, from here.
+              FoldRow(
+                keyName: 'photos',
+                icon: SolarIconsOutline.gallery,
+                title: context.l10n.photos,
+                // Only the photos it has: an empty slot is not a photo (P1).
+                summary: '${device.photoCount}',
+                child: PhotoStrip(
+                  keyPrefix: 'device-photo',
+                  photos: device.photos,
+                  slots: 2,
+                  onAdd: device.isSold
+                      ? null
+                      : (url) {
+                          // Onto the record as it is now (a batch from the
+                          // gallery adds one after another), into its first
+                          // empty slot, so the form still has it on the next
+                          // edit (P1).
+                          final now = repo.byId(device.id) ?? device;
+                          return repo.save(
+                            now.copyWith(
+                              photos: withPhotoAdded(now.photos, url),
+                            ),
+                            opened: now,
+                          );
+                        },
+                ),
+              ),
+              // What the seller signed and showed: the proof, not a yes/no.
+              FoldRow(
+                keyName: 'declaration',
+                icon: SolarIconsOutline.penNewSquare,
+                title: context.l10n.declarationTitle,
+                summary: (device.sellerSignature ?? '').isEmpty
+                    ? context.l10n.notSigned
+                    : context.l10n.signed,
+                danger: (device.sellerSignature ?? '').isEmpty,
+                child: _DeclarationCard(device: device),
+              ),
+              if (device.notes.isNotEmpty)
+                FoldRow(
+                  keyName: 'notes',
+                  icon: SolarIconsOutline.document,
+                  title: context.l10n.notes,
+                  summary: device.notes.split('\n').first,
+                  child: FactBlock(
+                    context.l10n.notes,
+                    icon: SolarIconsOutline.document,
+                    {'': device.notes},
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
       bottomNavigationBar: _Actions(device: device),
@@ -1684,7 +1749,6 @@ class _Hero extends StatelessWidget {
     };
     final now = DateTime.now();
     final days = device.isSold ? null : daysInStock(device, now);
-    final costing = device.costing;
     return DetailHero(
       photos: device.photos,
       photosKey: const Key('device-hero'),
@@ -1745,21 +1809,6 @@ class _Hero extends StatelessWidget {
                   style: const TextStyle(fontSize: 12.5, color: Forest.ink600),
                 ),
             ],
-          ),
-          const SizedBox(height: 8),
-          SummaryAmount(
-            device.needsPrice
-                ? l10n.noPriceYet
-                : rupees(
-                    device.isSold && !device.givenBack
-                        ? device.soldPrice
-                        : costing.askingPrice,
-                  ),
-            pill: canSeeMargins(context) && !device.needsPrice
-                ? ProfitPill(
-                    profit: costing.realisedProfit ?? costing.expectedProfit,
-                  )
-                : null,
           ),
         ],
       ),

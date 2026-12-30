@@ -78,7 +78,7 @@ void main() {
   testWidgets('a record with no photo shows its initials', (tester) async {
     await _pump(
       tester,
-      const DetailHero(initials: 'RK', height: 150, summary: Text('Ravi K')),
+      const DetailHero(initials: 'RK', summary: Text('Ravi K')),
     );
     expect(find.text('RK'), findsOneWidget);
     expect(find.text('Ravi K'), findsOneWidget);

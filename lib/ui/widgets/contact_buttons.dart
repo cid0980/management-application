@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../theme/forest.dart';
+import '../theme/green_white.dart';
 
 import 'input_sheet.dart';
 import 'shop_picture.dart';
@@ -15,6 +16,7 @@ import '../../app/auth_state.dart';
 
 import '../../domain/common/contact_links.dart';
 import '../../l10n/l10n.dart';
+import '../theme/shop_icons.dart';
 
 /// CALL AND WHATSAPP, SIDE BY SIDE
 ///
@@ -27,7 +29,17 @@ import '../../l10n/l10n.dart';
 /// why when tapped — a button that silently does nothing is the one people
 /// stop trusting.
 class ContactButtons extends StatelessWidget {
-  const ContactButtons({super.key, required this.phone, required this.message});
+  const ContactButtons({super.key, required this.phone, required this.message})
+    : beside = false;
+
+  /// Small, beside a number: WhatsApp as a round icon, then Call.
+  const ContactButtons.beside({
+    super.key,
+    required this.phone,
+    required this.message,
+  }) : beside = true;
+
+  final bool beside;
 
   final String phone;
   final String message;
@@ -35,6 +47,37 @@ class ContactButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (beside) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton.outlined(
+            key: const Key('contact-whatsapp'),
+            tooltip: l10n.contactWhatsApp,
+            style: IconButton.styleFrom(
+              minimumSize: const Size(46, 46),
+              foregroundColor: GreenWhite.greenInk,
+              side: const BorderSide(color: GreenWhite.greenInk),
+            ),
+            onPressed: () =>
+                openContactLink(context, whatsAppUri(phone, message)),
+            icon: const Icon(ShopIcons.whatsapp, size: 21),
+          ),
+          const SizedBox(width: 8),
+          FilledButton.icon(
+            key: const Key('contact-call'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 46),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              shape: const StadiumBorder(),
+            ),
+            onPressed: () => openContactLink(context, callUri(phone)),
+            icon: const Icon(SolarIconsOutline.phone, size: 19),
+            label: Text(l10n.contactCall),
+          ),
+        ],
+      );
+    }
     final style = OutlinedButton.styleFrom(
       minimumSize: const Size.fromHeight(52),
       shape: const StadiumBorder(),
@@ -62,7 +105,7 @@ class ContactButtons extends StatelessWidget {
             ),
             onPressed: () =>
                 openContactLink(context, whatsAppUri(phone, message)),
-            icon: const Icon(SolarIconsOutline.chatRoundDots),
+            icon: const Icon(ShopIcons.whatsapp),
             label: Text(l10n.contactWhatsApp),
           ),
         ),
@@ -155,7 +198,7 @@ class SwipeToContact extends StatelessWidget {
           : null,
       left: reachable
           ? SwipeAction(
-              icon: SolarIconsOutline.chatRoundDots,
+              icon: ShopIcons.whatsapp,
               label: l10n.contactWhatsApp,
               run: () =>
                   openContactLink(context, whatsAppUri(phone, message())),
@@ -409,7 +452,7 @@ Future<void> offerThankYou(
         FilledButton.icon(
           key: const Key('thank-you-send'),
           onPressed: () => Navigator.of(sheet).pop(true),
-          icon: const Icon(SolarIconsOutline.chatRoundDots),
+          icon: const Icon(ShopIcons.whatsapp),
           label: Text(sheet.l10n.sendOnWhatsApp),
         ),
       ],

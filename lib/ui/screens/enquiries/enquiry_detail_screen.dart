@@ -98,7 +98,6 @@ class EnquiryDetailScreen extends StatelessWidget {
           // summary over a panel on top, the status open, the rest folded.
           DetailHero(
             icon: SolarIconsOutline.chatRoundDots,
-            height: 150,
             summaryKey: const Key('enquiry-summary'),
             summary: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,96 +129,27 @@ class EnquiryDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 SummaryTitle(enquiry.headline),
-                const SizedBox(height: 10),
-                ContactButtons(
-                  phone: enquiry.customerPhone,
-                  // Their phone came in: the message says so.
-                  message: switch (enquiry.closed
-                      ? null
-                      : _cameIn(context, enquiry, listen: true)) {
-                    final phone? => cameInMessage(
-                      context.l10n,
-                      enquiry: enquiry,
-                      device: phone,
-                      shop: shopNameOf(context),
-                    ),
-                    null => context.l10n.waEnquiry(
-                      enquiry.customerName,
-                      shopNameOf(context),
-                      enquiry.headline,
-                    ),
-                  },
-                ),
               ],
             ),
           ),
-          // The phone in stock that came in for them, as the alert said
-          // (flow review #4, owner's B): tapping it opens that phone, and
-          // Make a bill sells it.
-          if (!enquiry.closed)
-            if (_cameIn(context, enquiry, listen: true) case final phone?)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: _CameIn(phone: phone),
-              ),
-          const SizedBox(height: 4),
-          _StatusPicker(enquiry: enquiry),
-          FoldRow(
-            keyName: 'who',
-            title: context.l10n.whoAsked,
-            summary: [
-              enquiry.customerName.isEmpty
-                  ? context.l10n.noNameGiven
-                  : enquiry.customerName,
-              formatPhone(enquiry.customerPhone),
-            ].join(' · '),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FactBlock(context.l10n.whoAsked, {
-                  context.l10n.name: enquiry.customerName.isEmpty
-                      ? context.l10n.noNameGiven
-                      : enquiry.customerName,
-                  context.l10n.shopPhone: formatPhone(enquiry.customerPhone),
-                  if (enquiry.handledBy.isNotEmpty)
-                    context.l10n.takenBy: enquiry.handledBy,
-                }),
-                // Who asked opens their customer page (E11).
-                if (_customerRoute(context, enquiry) case final route?)
-                  _LinkButton(
-                    keyName: 'enquiry-open-customer',
-                    label: context.l10n.openTheCustomer,
-                    route: route,
-                  ),
-              ],
-            ),
-          ),
-          FoldRow(
-            keyName: 'asked',
-            title: context.l10n.whatTheyAsked,
-            summary: enquiry.question.isNotEmpty
-                ? enquiry.question.split('\n').first
-                : enquiry.about.isNotEmpty
-                ? shopValue(context, enquiry.about)
-                : enquiry.devices.join(', '),
-            child: FactBlock(context.l10n.whatTheyAsked, {
-              if (enquiry.about.isNotEmpty)
-                context.l10n.about: shopValue(context, enquiry.about),
-              if (enquiry.question.isNotEmpty)
-                context.l10n.inTheirWords: enquiry.question,
-              if (enquiry.devices.isNotEmpty)
-                context.l10n.device: enquiry.devices.join(', '),
-            }),
-          ),
-          FoldRow(
+          NightAmount(
             keyName: 'money',
-            title: context.l10n.money,
-            summary: enquiry.quotedPrice > 0
-                ? '${context.l10n.quoted} ${rupees(enquiry.quotedPrice)}'
+            label: enquiry.quotedPrice > 0
+                ? context.l10n.quoted
+                : context.l10n.theirBudget,
+            amount: enquiry.quotedPrice > 0
+                ? rupees(enquiry.quotedPrice)
                 : enquiry.hasBudget
-                ? '${context.l10n.theirBudget} ${rupees(enquiry.budget)}'
-                : context.l10n.notQuoted,
-            danger: enquiry.quotedOverBudget,
+                ? rupees(enquiry.budget)
+                : context.l10n.theyDidNotSay,
+            side: [
+              if (enquiry.quotedPrice > 0)
+                Text(
+                  '${context.l10n.theirBudget} ${enquiry.hasBudget ? rupees(enquiry.budget) : context.l10n.theyDidNotSay}',
+                )
+              else
+                Text(context.l10n.notQuoted),
+            ],
             child: FactBlock(context.l10n.money, {
               // Zero means they did not say, which is not a zero budget.
               context.l10n.theirBudget: enquiry.hasBudget
@@ -246,44 +176,135 @@ class EnquiryDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-          FoldRow(
-            keyName: 'followup',
-            title: context.l10n.followUp,
-            summary: enquiry.followUpAt == null
-                ? context.l10n.notSet
-                : formatDayAndTimeIfSet(enquiry.followUpAt!),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FactBlock(context.l10n.followUp, {
-                  context.l10n.askedOn: _formatDate(enquiry.askedAt),
-                  context.l10n.ringBack: enquiry.followUpAt == null
-                      ? context.l10n.notSet
-                      : formatDayAndTimeIfSet(enquiry.followUpAt!),
-                  if (enquiry.closedAt != null)
-                    context.l10n.dealtWith: _formatDate(enquiry.closedAt),
-                  if (enquiry.outcomeRef.isNotEmpty)
-                    context.l10n.whatItBecame: enquiry.outcomeRef,
-                }),
-                // What it became opens that bill or repair, when the
-                // reference is one this phone knows (E11).
-                if (_outcomeRoute(context, enquiry.outcomeRef)
-                    case final route?)
-                  _LinkButton(
-                    keyName: 'enquiry-open-outcome',
-                    label: context.l10n.openTheRecord,
-                    route: route,
-                  ),
-              ],
-            ),
+          PersonCard(
+            role: context.l10n.whoAsked,
+            name: enquiry.customerName.isEmpty
+                ? context.l10n.noNameGiven
+                : enquiry.customerName,
+            phone: enquiry.customerPhone,
+            // Their phone came in: the message says so.
+            message: switch (enquiry.closed
+                ? null
+                : _cameIn(context, enquiry, listen: true)) {
+              final phone? => cameInMessage(
+                context.l10n,
+                enquiry: enquiry,
+                device: phone,
+                shop: shopNameOf(context),
+              ),
+              null => context.l10n.waEnquiry(
+                enquiry.customerName,
+                shopNameOf(context),
+                enquiry.headline,
+              ),
+            },
           ),
-          if (enquiry.notes.isNotEmpty)
-            FoldRow(
-              keyName: 'notes',
-              title: context.l10n.notes,
-              summary: enquiry.notes.split('\n').first,
-              child: FactBlock(context.l10n.notes, {'': enquiry.notes}),
-            ),
+          // The phone in stock that came in for them, as the alert said
+          // (flow review #4, owner's B): tapping it opens that phone, and
+          // Make a bill sells it.
+          if (!enquiry.closed)
+            if (_cameIn(context, enquiry, listen: true) case final phone?)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: _CameIn(phone: phone),
+              ),
+          const SizedBox(height: 4),
+          _StatusPicker(enquiry: enquiry),
+          FoldGroup(
+            children: [
+              FoldRow(
+                keyName: 'who',
+                icon: SolarIconsOutline.user,
+                title: context.l10n.whoAsked,
+                summary: [
+                  enquiry.customerName.isEmpty
+                      ? context.l10n.noNameGiven
+                      : enquiry.customerName,
+                  formatPhone(enquiry.customerPhone),
+                ].join(' · '),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FactBlock(context.l10n.whoAsked, {
+                      context.l10n.name: enquiry.customerName.isEmpty
+                          ? context.l10n.noNameGiven
+                          : enquiry.customerName,
+                      context.l10n.shopPhone: formatPhone(
+                        enquiry.customerPhone,
+                      ),
+                      if (enquiry.handledBy.isNotEmpty)
+                        context.l10n.takenBy: enquiry.handledBy,
+                    }),
+                    // Who asked opens their customer page (E11).
+                    if (_customerRoute(context, enquiry) case final route?)
+                      _LinkButton(
+                        keyName: 'enquiry-open-customer',
+                        label: context.l10n.openTheCustomer,
+                        route: route,
+                      ),
+                  ],
+                ),
+              ),
+              FoldRow(
+                keyName: 'asked',
+                icon: SolarIconsOutline.chatRoundDots,
+                title: context.l10n.whatTheyAsked,
+                summary: enquiry.question.isNotEmpty
+                    ? enquiry.question.split('\n').first
+                    : enquiry.about.isNotEmpty
+                    ? shopValue(context, enquiry.about)
+                    : enquiry.devices.join(', '),
+                child: FactBlock(context.l10n.whatTheyAsked, {
+                  if (enquiry.about.isNotEmpty)
+                    context.l10n.about: shopValue(context, enquiry.about),
+                  if (enquiry.question.isNotEmpty)
+                    context.l10n.inTheirWords: enquiry.question,
+                  if (enquiry.devices.isNotEmpty)
+                    context.l10n.device: enquiry.devices.join(', '),
+                }),
+              ),
+              FoldRow(
+                keyName: 'followup',
+                icon: SolarIconsOutline.incomingCall,
+                title: context.l10n.followUp,
+                summary: enquiry.followUpAt == null
+                    ? context.l10n.notSet
+                    : formatDayAndTimeIfSet(enquiry.followUpAt!),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FactBlock(context.l10n.followUp, {
+                      context.l10n.askedOn: _formatDate(enquiry.askedAt),
+                      context.l10n.ringBack: enquiry.followUpAt == null
+                          ? context.l10n.notSet
+                          : formatDayAndTimeIfSet(enquiry.followUpAt!),
+                      if (enquiry.closedAt != null)
+                        context.l10n.dealtWith: _formatDate(enquiry.closedAt),
+                      if (enquiry.outcomeRef.isNotEmpty)
+                        context.l10n.whatItBecame: enquiry.outcomeRef,
+                    }),
+                    // What it became opens that bill or repair, when the
+                    // reference is one this phone knows (E11).
+                    if (_outcomeRoute(context, enquiry.outcomeRef)
+                        case final route?)
+                      _LinkButton(
+                        keyName: 'enquiry-open-outcome',
+                        label: context.l10n.openTheRecord,
+                        route: route,
+                      ),
+                  ],
+                ),
+              ),
+              if (enquiry.notes.isNotEmpty)
+                FoldRow(
+                  keyName: 'notes',
+                  icon: SolarIconsOutline.document,
+                  title: context.l10n.notes,
+                  summary: enquiry.notes.split('\n').first,
+                  child: FactBlock(context.l10n.notes, {'': enquiry.notes}),
+                ),
+            ],
+          ),
           if (validation.warnings.keys.any((k) => k != 'quotedPrice'))
             // Over budget has its own line under Money (#32).
             PlainNotes([

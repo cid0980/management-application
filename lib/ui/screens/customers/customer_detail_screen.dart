@@ -57,7 +57,6 @@ import 'customer_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
-import '../../theme/forest.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/page_buttons.dart';
 import '../second_hand/pay_seller.dart';
@@ -132,7 +131,6 @@ class CustomerDetailScreen extends StatelessWidget {
           DetailHero(
             initials: customer.name.trim().isEmpty ? null : customer.initials,
             icon: SolarIconsOutline.user,
-            height: 150,
             summaryKey: const Key('customer-summary'),
             summary: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,28 +140,20 @@ class CustomerDetailScreen extends StatelessWidget {
                       ? context.l10n.noNameGiven
                       : customer.name,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  formatPhone(customer.phone),
-                  style: const TextStyle(fontSize: 15, color: Forest.ink600),
-                ),
                 if (customer.hidden)
                   Text(
                     context.l10n.recHiddenPill,
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
-                const SizedBox(height: 10),
-                ContactButtons(
-                  phone: customer.phone,
-                  message: context.l10n.waHello(
-                    customer.name,
-                    shopNameOf(context),
-                  ),
-                ),
               ],
             ),
           ),
-          const SizedBox(height: 4),
+          PersonCard(
+            role: '',
+            name: '',
+            phone: customer.phone,
+            message: context.l10n.waHello(customer.name, shopNameOf(context)),
+          ),
           // What they still owe on bills and handed-back repairs (C5).
           if (owed > 0)
             Card(
@@ -212,6 +202,7 @@ class CustomerDetailScreen extends StatelessWidget {
               customer.notes.isNotEmpty)
             FoldRow(
               keyName: 'details',
+              icon: SolarIconsOutline.user,
               title: context.l10n.details,
               summary: [
                 customer.address,
@@ -237,6 +228,7 @@ class CustomerDetailScreen extends StatelessWidget {
           if (customer.idDetails.isNotEmpty)
             FoldRow(
               keyName: 'id',
+              icon: SolarIconsOutline.card,
               title: context.l10n.idDetailsTitle,
               summary: customer.idDetails.split('\n').first,
               child: FactBlock(
@@ -892,6 +884,7 @@ class _SoldToShopState extends State<_SoldToShop> {
             padding: const EdgeInsets.only(bottom: 12),
             child: FoldRow(
               keyName: 'id-on-file',
+              icon: SolarIconsOutline.card,
               title: context.l10n.idProofOnFile,
               // Their own record first: an ID changed on the customer
               // form is the one on file now, not the one an older

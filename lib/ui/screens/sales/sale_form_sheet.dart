@@ -98,6 +98,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../theme/form_look.dart';
 import '../../widgets/more_sheet.dart';
+import '../../theme/shop_icons.dart';
 
 /// RAISING A BILL
 ///
@@ -275,7 +276,7 @@ Future<void> showBillDoneSheet(
           OutlinedButton.icon(
             key: const Key('bill-done-thanks'),
             onPressed: () => openContactLink(context, thanks),
-            icon: const Icon(SolarIconsOutline.chatRoundDots),
+            icon: const Icon(ShopIcons.whatsapp),
             label: Text(sheet.l10n.billsDoneThanks),
           ),
         OutlinedButton.icon(

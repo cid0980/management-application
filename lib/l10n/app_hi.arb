@@ -3953,5 +3953,8 @@
   "alarmDone": "इस अलार्म के लिए अब कुछ बाकी नहीं.",
   "notifFullOn": "लॉक फ़ोन पर अलार्म पूरी स्क्रीन पर खुलता है",
   "notifFullOff": "फ़ोन अलार्म को पूरी स्क्रीन पर नहीं खुलने देता",
-  "notifFullButton": "पूरी स्क्रीन की अनुमति दें"
+  "notifFullButton": "पूरी स्क्रीन की अनुमति दें",
+  "dtlPhotoCount": "{n} फ़ोटो",
+  "dtlImeiCopied": "IMEI कॉपी हुआ",
+  "dtlCopyImei": "IMEI कॉपी करें"
 }

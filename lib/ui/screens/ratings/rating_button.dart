@@ -18,6 +18,7 @@ import '../../../domain/ratings/rating.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
+import '../../theme/shop_icons.dart';
 import 'rate_screen.dart';
 
 /// "Ask for a rating" on a finished job: two ways, chosen each time.
@@ -144,7 +145,7 @@ class RatingButton extends StatelessWidget {
               ListTile(
                 key: const Key('rate-link'),
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(SolarIconsOutline.chatRoundDots),
+                leading: const Icon(ShopIcons.whatsapp),
                 title: Text(l10n.rateLinkTitle),
                 trailing: HelpButton(
                   title: l10n.rateLinkTitle,

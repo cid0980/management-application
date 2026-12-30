@@ -22,6 +22,7 @@ import '../../theme/green_white.dart';
 import '../came_in_message.dart';
 import '../contact_buttons.dart';
 import '../input_sheet.dart';
+import '../../theme/shop_icons.dart';
 import 'assistant_data.dart';
 import 'assistant_hidden.dart';
 import 'assistant_words.dart';
@@ -756,7 +757,7 @@ class _CameInButtons extends StatelessWidget {
         child: _ActButton(
           key: Key('assistant-whatsapp-${message.key}'),
           label: context.l10n.contactWhatsApp,
-          icon: SolarIconsOutline.chatRoundDots,
+          icon: ShopIcons.whatsapp,
           main: true,
           onPressed: () {
             final text = _cameInText(context, message);
@@ -1126,7 +1127,7 @@ class _PersonView extends StatelessWidget {
             Expanded(
               child: _Tile(
                 key: const Key('assistant-person-whatsapp'),
-                icon: SolarIconsOutline.chatRoundDots,
+                icon: ShopIcons.whatsapp,
                 label: l10n.contactWhatsApp,
                 color: const Color(0xFF128C4A),
                 // A phone they asked for came in: the message says so.

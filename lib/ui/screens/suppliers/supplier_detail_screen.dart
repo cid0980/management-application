@@ -18,7 +18,6 @@ import '../../../domain/service/raw_buy.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../l10n/l10n.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
 import '../../widgets/shop_ui.dart' show DetailList, NavySearchBlock;
@@ -157,50 +156,17 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
         children: [
           DetailHero(
             icon: SolarIconsOutline.delivery,
-            height: 150,
             summaryKey: const Key('supplier-summary'),
             summary: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SummaryTitle(name),
-                const SizedBox(height: 4),
-                Text(l10n.supplierOwed, style: theme.textTheme.bodySmall),
-                SummaryAmount(
-                  rupees(due),
-                  pill: due > 0
-                      ? null
-                      : Text(
-                          l10n.supplierSettled,
-                          style: TextStyle(
-                            color: context.shopColors.good,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                ),
-                if (phonesOwed > 0)
-                  Text(
-                    l10n.supplierPhonesPart(rupees(phonesOwed)),
-                    key: const Key('supplier-phones-part'),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                if (since != null)
-                  Text(
-                    l10n.supplierOwedSince(formatDay(since)),
-                    style: theme.textTheme.bodySmall,
-                  ),
                 if (note.isNotEmpty)
                   Text(
                     note,
                     key: const Key('supplier-note'),
                     style: theme.textTheme.bodySmall,
                   ),
-                if (phone.trim().isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  ContactButtons(
-                    phone: phone,
-                    message: l10n.waHello(name, shopNameOf(context)),
-                  ),
-                ],
                 // Edit: name, number and note in one form (owner,
                 // 2026-12-22). Their number alone, kept with the supplier in
                 // Settings: the same place the product form keeps it (U16).
@@ -235,7 +201,27 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 4),
+          NightAmount(
+            key: const Key('supplier-owed'),
+            label: l10n.supplierOwed,
+            amount: rupees(due),
+            side: [
+              if (due <= 0) Text(l10n.supplierSettled),
+              if (since != null) Text(l10n.supplierOwedSince(formatDay(since))),
+              if (phonesOwed > 0)
+                Text(
+                  l10n.supplierPhonesPart(rupees(phonesOwed)),
+                  key: const Key('supplier-phones-part'),
+                ),
+            ],
+          ),
+          if (phone.trim().isNotEmpty)
+            PersonCard(
+              role: '',
+              name: '',
+              phone: phone,
+              message: l10n.waHello(name, shopNameOf(context)),
+            ),
           Card(
             key: const Key('supplier-numbers'),
             child: Padding(

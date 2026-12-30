@@ -23891,6 +23891,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow full screen'**
   String get notifFullButton;
+
+  /// No description provided for @dtlPhotoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} photos'**
+  String dtlPhotoCount(String n);
+
+  /// No description provided for @dtlImeiCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEI copied'**
+  String get dtlImeiCopied;
+
+  /// No description provided for @dtlCopyImei.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the IMEI'**
+  String get dtlCopyImei;
 }
 
 class _AppLocalizationsDelegate

@@ -418,3 +418,8 @@ condition changes an old one, change the old one too.
   B). No computer or 6-digit code part.
 - **Repair alarms open full screen** (look N2), over the lock screen, and late
   jobs ring as one alarm, not one each.
+- **Details pages show what matters without a tap** (look F1): the phone
+  number with Call, RAM and storage, the money, a big photo. White page with a
+  little colour: not all green, not all plain.
+- **A button that opens WhatsApp shows the WhatsApp logo**, never a message
+  icon.

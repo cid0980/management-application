@@ -3953,5 +3953,8 @@
   "alarmDone": "இந்த அலாரத்துக்கு இனி வேலை இல்லை.",
   "notifFullOn": "பூட்டிய போனில் அலாரம் முழுத் திரையில் வரும்",
   "notifFullOff": "அலாரம் முழுத் திரையில் வர போன் அனுமதிக்கவில்லை",
-  "notifFullButton": "முழுத் திரையை அனுமதி"
+  "notifFullButton": "முழுத் திரையை அனுமதி",
+  "dtlPhotoCount": "{n} படங்கள்",
+  "dtlImeiCopied": "IMEI நகலெடுக்கப்பட்டது",
+  "dtlCopyImei": "IMEI ஐ நகலெடு"
 }
