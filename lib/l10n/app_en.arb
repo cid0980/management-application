@@ -15090,5 +15090,16 @@
   "attRowOff": "Days off",
   "attRowPay": "Pay",
   "attWifiNotOn": "This phone is not on Wi-Fi",
-  "attOpenSettings": "Open settings"
+  "attOpenSettings": "Open settings",
+  "setTileLists": "Lists",
+  "setTileCustomers": "Customers",
+  "setTileApp": "App",
+  "setTileListsN": "{n} lists",
+  "@setTileListsN": {"placeholders": {"n": {"type": "String"}}},
+  "setTileWarranty": "Warranty: {days}",
+  "@setTileWarranty": {"placeholders": {"days": {"type": "String"}}},
+  "setTileCustomersSub": "Links, calls, answers",
+  "setTileBuild": "Build {n}",
+  "@setTileBuild": {"placeholders": {"n": {"type": "String"}}},
+  "setTileWifi": "Shop Wi-Fi"
 }

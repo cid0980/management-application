@@ -3889,5 +3889,13 @@
   "attRowOff": "छुट्टी के दिन",
   "attRowPay": "वेतन",
   "attWifiNotOn": "यह फ़ोन Wi-Fi पर नहीं है",
-  "attOpenSettings": "सेटिंग खोलें"
+  "attOpenSettings": "सेटिंग खोलें",
+  "setTileLists": "सूचियाँ",
+  "setTileCustomers": "ग्राहक",
+  "setTileApp": "ऐप",
+  "setTileListsN": "{n} सूचियाँ",
+  "setTileWarranty": "वारंटी: {days}",
+  "setTileCustomersSub": "लिंक, कॉल, जवाब",
+  "setTileBuild": "बिल्ड {n}",
+  "setTileWifi": "दुकान का Wi-Fi"
 }

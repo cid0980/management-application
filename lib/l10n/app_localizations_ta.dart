@@ -14040,4 +14040,34 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get attOpenSettings => 'அமைப்பைத் திற';
+
+  @override
+  String get setTileLists => 'பட்டியல்கள்';
+
+  @override
+  String get setTileCustomers => 'வாடிக்கையாளர்கள்';
+
+  @override
+  String get setTileApp => 'ஆப்';
+
+  @override
+  String setTileListsN(String n) {
+    return '$n பட்டியல்கள்';
+  }
+
+  @override
+  String setTileWarranty(String days) {
+    return 'உத்தரவாதம்: $days';
+  }
+
+  @override
+  String get setTileCustomersSub => 'இணைப்பு, அழைப்பு, பதில்';
+
+  @override
+  String setTileBuild(String n) {
+    return 'பில்ட் $n';
+  }
+
+  @override
+  String get setTileWifi => 'கடை Wi-Fi';
 }

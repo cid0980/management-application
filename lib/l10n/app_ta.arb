@@ -3889,5 +3889,13 @@
   "attRowOff": "விடுமுறை நாட்கள்",
   "attRowPay": "சம்பளம்",
   "attWifiNotOn": "இந்த போன் Wi-Fi-ல் இல்லை",
-  "attOpenSettings": "அமைப்பைத் திற"
+  "attOpenSettings": "அமைப்பைத் திற",
+  "setTileLists": "பட்டியல்கள்",
+  "setTileCustomers": "வாடிக்கையாளர்கள்",
+  "setTileApp": "ஆப்",
+  "setTileListsN": "{n} பட்டியல்கள்",
+  "setTileWarranty": "உத்தரவாதம்: {days}",
+  "setTileCustomersSub": "இணைப்பு, அழைப்பு, பதில்",
+  "setTileBuild": "பில்ட் {n}",
+  "setTileWifi": "கடை Wi-Fi"
 }

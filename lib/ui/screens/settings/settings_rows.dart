@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../theme/green_white.dart';
+import '../../widgets/press_dip.dart';
 import '../../widgets/total_box.dart' show SoftIcon;
 
 /// One row of the Settings menu: an icon on pale green, the name, and what
@@ -273,4 +274,137 @@ class BillTop extends StatelessWidget {
       );
     },
   );
+}
+
+/// The colours of a tile: the app's green, its soft green, or grey.
+enum TileTone { green, soft, grey }
+
+/// Settings' tiles, two in a row, each pair as tall as its taller one.
+class SettingsTiles extends StatelessWidget {
+  const SettingsTiles({super.key, required this.tiles});
+
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < tiles.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: tiles[i]),
+              const SizedBox(width: 10),
+              Expanded(
+                child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox(),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// One group of settings: its name, what is set now, and a large icon
+/// running off the corner.
+class SettingsTile extends StatelessWidget {
+  const SettingsTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.tone,
+    required this.onTap,
+    this.now,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? now;
+  final TileTone tone;
+  final VoidCallback onTap;
+
+  /// Dark on the full green: white is too faint there for small words.
+  static const _onGreen = Color(0xFF0B2404);
+  static const _greenDeep = Color(0xFF2A9A0E);
+
+  @override
+  Widget build(BuildContext context) {
+    final (back, words, quiet, mark) = switch (tone) {
+      TileTone.green => (GreenWhite.green, _onGreen, _onGreen, _greenDeep),
+      TileTone.soft => (
+        GreenWhite.soft,
+        GreenWhite.ink,
+        GreenWhite.greenInk,
+        GreenWhite.green,
+      ),
+      TileTone.grey => (
+        GreenWhite.surfaceMuted,
+        GreenWhite.ink,
+        GreenWhite.inkMuted,
+        GreenWhite.ink,
+      ),
+    };
+    return PressDip(
+      scale: 0.96,
+      child: Semantics(
+        container: true,
+        button: true,
+        child: Material(
+          color: back,
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Stack(
+              children: [
+                PositionedDirectional(
+                  end: -10,
+                  bottom: -12,
+                  child: ExcludeSemantics(
+                    child: Icon(icon, size: 74, color: mark),
+                  ),
+                ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: 112,
+                    minWidth: double.infinity,
+                  ),
+                  child: Padding(
+                    // Room under the words, so they stay off the icon.
+                    padding: const EdgeInsets.fromLTRB(15, 14, 12, 50),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: words,
+                          ),
+                        ),
+                        if (now case final now?)
+                          Text(
+                            now,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: quiet,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

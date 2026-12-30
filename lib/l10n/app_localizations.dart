@@ -23507,6 +23507,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get attOpenSettings;
+
+  /// No description provided for @setTileLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get setTileLists;
+
+  /// No description provided for @setTileCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get setTileCustomers;
+
+  /// No description provided for @setTileApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get setTileApp;
+
+  /// No description provided for @setTileListsN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} lists'**
+  String setTileListsN(String n);
+
+  /// No description provided for @setTileWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty: {days}'**
+  String setTileWarranty(String days);
+
+  /// No description provided for @setTileCustomersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Links, calls, answers'**
+  String get setTileCustomersSub;
+
+  /// No description provided for @setTileBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build {n}'**
+  String setTileBuild(String n);
+
+  /// No description provided for @setTileWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Wi-Fi'**
+  String get setTileWifi;
 }
 
 class _AppLocalizationsDelegate

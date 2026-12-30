@@ -16,6 +16,9 @@ import 'settings_screen.dart' show SettingsPage;
   if (rest.startsWith('models/')) {
     return (line: l10n.modelsOfferedHint, more: l10n.listsGrowExplainer);
   }
+  if (rest == 'group/lists') {
+    return (line: l10n.setGroupLists, more: l10n.listsGrowExplainer);
+  }
   final page = SettingsPage.fromName(rest);
   if (page == null) return null;
   ({String line, String more}) list(String hint) =>

@@ -93,7 +93,10 @@ import '../../widgets/page_buttons.dart';
 /// and removing something says plainly that records already using it are
 /// untouched.
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.group});
+
+  /// Null: the menu, a tile for each group. Else that group's own rows.
+  final SettingsGroup? group;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -186,75 +189,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       value: off ? l10n.gstOff : value,
       off: off,
       mark: q,
-      onTap: () => context.go('/admin/settings/${page.name}'),
+      // Over its group's page, so Back returns to the group.
+      onTap: () => widget.group == null
+          ? context.go('/admin/settings/${page.name}')
+          : context.push('/admin/settings/${page.name}'),
     );
 
-    final groups = <_MenuGroup>[
-      // First, so it is found by the person who needs it.
-      _MenuGroup(
-        title: l10n.setGroupHelp,
-        children: [
-          SettingsRow(
-            key: const Key('settings-tour'),
-            icon: SolarIconsOutline.signpost,
-            title: l10n.settingsTour,
-            subtitle: l10n.settingsTourSub,
-            end: SolarIconsOutline.playCircle,
-            mark: q,
-            // Every tour, to pick one.
-            onTap: () => showTourMenu(context),
-          ),
-          SettingsRow(
-            key: const Key('settings-setup'),
-            icon: SolarIconsOutline.checklistMinimalistic,
-            title: l10n.setupTitle,
-            subtitle: l10n.setupSettingsSub,
-            mark: q,
-            onTap: () async {
-              final shop = context.read<AuthState>().shopId;
-              if (shop != null && shop.isNotEmpty) {
-                await const SetupPrefs().setHidden(shop, false);
-              }
-              if (context.mounted) context.go('/dashboard');
-            },
-          ),
-        ],
-      ),
-      _MenuGroup(
-        title: l10n.setGroupShop,
-        // In black over the group; an ordinary row among search results.
-        top: q.isNotEmpty
-            ? null
-            : ShopNameBox(
-                key: const Key('settings-shop'),
-                title: l10n.shopDetailsTitle,
-                name: shopName,
-                onTap: () => context.go('/admin/settings/shop'),
-              ),
-        children: [
-          if (q.isNotEmpty)
-            item(
-              SettingsPage.shop,
-              SolarIconsOutline.shop_2,
-              l10n.shopDetailsTitle,
-              sub: shopName,
-            ),
-          item(
-            SettingsPage.printing,
-            SolarIconsOutline.billList,
-            l10n.setPrintDetails,
-            sub: l10n.printDetailsSub,
-          ),
-          item(
-            SettingsPage.language,
-            SolarIconsOutline.globus,
-            l10n.language,
-            value: kLanguageNames[language],
-          ),
-        ],
-      ),
-      _MenuGroup(
+    final attendance = _attendanceNow(context);
+    final groups = <_Group>[
+      _Group(
+        SettingsGroup.money,
         title: l10n.setGroupMoney,
+        icon: SolarIconsBold.walletMoney,
+        now: usualPayName(context, settings.usualPay),
         children: [
           // First (owner, 2026-12-29): where every pay box starts.
           item(
@@ -309,9 +256,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
-      _MenuGroup(
-        title: l10n.setGroupLists,
-        hint: l10n.listsGrowExplainer,
+      _Group(
+        SettingsGroup.lists,
+        title: l10n.setTileLists,
+        icon: SolarIconsBold.layersMinimalistic,
+        now: l10n.setTileListsN(
+          '${SettingsPage.values.where((p) => p.group == SettingsGroup.lists).length}',
+        ),
         children: [
           item(
             SettingsPage.brands,
@@ -344,8 +295,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
         ],
       ),
-      _MenuGroup(
+      _Group(
+        SettingsGroup.repairs,
         title: l10n.setGroupRepairs,
+        icon: SolarIconsBold.sledgehammer,
+        now: l10n.setTileWarranty(
+          settings.repairWarrantyDays == 0
+              ? l10n.warrantyNone
+              : l10n.warrantyDaysN(settings.repairWarrantyDays),
+        ),
         children: [
           item(
             SettingsPage.problems,
@@ -369,25 +327,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
-      _MenuGroup(
-        title: l10n.setGroupReminders,
+      _Group(
+        SettingsGroup.printing,
+        title: l10n.setGroupPrinting,
+        icon: SolarIconsBold.printer,
+        now: printer != null && printer.usesBluetooth
+            ? printer.name
+            : l10n.lpNone,
         children: [
           item(
-            SettingsPage.reminders,
-            SolarIconsOutline.bellBing,
-            l10n.settingsReminders,
-            off: reminders != null && !reminders.on,
-            value: reminders != null && reminders.on
-                ? MaterialLocalizations.of(context).formatTimeOfDay(
-                    TimeOfDay(hour: reminders.hour, minute: reminders.minute),
-                  )
-                : null,
+            SettingsPage.printing,
+            SolarIconsOutline.billList,
+            l10n.setPrintDetails,
+            sub: l10n.printDetailsSub,
           ),
-        ],
-      ),
-      _MenuGroup(
-        title: l10n.setGroupPrinting,
-        children: [
           item(
             SettingsPage.papers,
             SolarIconsOutline.documentText,
@@ -411,24 +364,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
-      _MenuGroup(
-        title: l10n.setGroupStaff,
+      if (_hasAttendance(context))
+        _Group(
+          SettingsGroup.attendance,
+          title: l10n.navAttendance,
+          icon: SolarIconsBold.userCheckRounded,
+          now: attendance,
+          children: [
+            // "Staff can see cost and profit" moved to the role switches on
+            // the Staff page, with the rest of who can do what (owner,
+            // 2026-12-28): its value is Staff's start value there.
+            // Always here: on by default, the owner switches it off or on
+            // on its own page (owner's choice, 1 Dec).
+            if (_hasAttendance(context))
+              item(
+                SettingsPage.attendance,
+                SolarIconsOutline.userCheckRounded,
+                l10n.navAttendance,
+              ),
+          ],
+        ),
+      _Group(
+        SettingsGroup.reminders,
+        title: l10n.setGroupReminders,
+        icon: SolarIconsBold.bellBing,
+        now: reminders == null
+            ? null
+            : reminders.on
+            ? MaterialLocalizations.of(context).formatTimeOfDay(
+                TimeOfDay(hour: reminders.hour, minute: reminders.minute),
+              )
+            : l10n.gstOff,
         children: [
-          // "Staff can see cost and profit" moved to the role switches on
-          // the Staff page, with the rest of who can do what (owner,
-          // 2026-12-28): its value is Staff's start value there.
-          // Always here: on by default, the owner switches it off or on
-          // on its own page (owner's choice, 1 Dec).
-          if (_hasAttendance(context))
-            item(
-              SettingsPage.attendance,
-              SolarIconsOutline.userCheckRounded,
-              l10n.navAttendance,
-            ),
+          item(
+            SettingsPage.reminders,
+            SolarIconsOutline.bellBing,
+            l10n.settingsReminders,
+            off: reminders != null && !reminders.on,
+            value: reminders != null && reminders.on
+                ? MaterialLocalizations.of(context).formatTimeOfDay(
+                    TimeOfDay(hour: reminders.hour, minute: reminders.minute),
+                  )
+                : null,
+          ),
         ],
       ),
-      _MenuGroup(
-        title: l10n.setGroupOnline,
+      _Group(
+        SettingsGroup.customers,
+        title: l10n.setTileCustomers,
+        icon: SolarIconsBold.chatRoundCall,
+        now: l10n.setTileCustomersSub,
         children: [
           item(
             SettingsPage.web,
@@ -452,12 +437,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
-      // Last (owner, 28 Dec 2026): looks for a new build now, downloads it
-      // and opens the phone's install screen. The app also does this by
-      // itself, for staff too (app_update_watch.dart).
-      _MenuGroup(
-        title: l10n.updGroup,
+      _Group(
+        SettingsGroup.app,
+        title: l10n.setTileApp,
+        icon: SolarIconsBold.settings,
+        now: appBuildShort(l10n),
         children: [
+          item(
+            SettingsPage.language,
+            SolarIconsOutline.globus,
+            l10n.language,
+            value: kLanguageNames[language],
+          ),
+          SettingsRow(
+            key: const Key('settings-tour'),
+            icon: SolarIconsOutline.signpost,
+            title: l10n.settingsTour,
+            subtitle: l10n.settingsTourSub,
+            end: SolarIconsOutline.playCircle,
+            mark: q,
+            // Every tour, to pick one.
+            onTap: () => showTourMenu(context),
+          ),
+          SettingsRow(
+            key: const Key('settings-setup'),
+            icon: SolarIconsOutline.checklistMinimalistic,
+            title: l10n.setupTitle,
+            subtitle: l10n.setupSettingsSub,
+            mark: q,
+            onTap: () async {
+              final shop = context.read<AuthState>().shopId;
+              if (shop != null && shop.isNotEmpty) {
+                await const SetupPrefs().setHidden(shop, false);
+              }
+              if (context.mounted) context.go('/dashboard');
+            },
+          ),
           SettingsRow(
             key: const Key('settings-update'),
             icon: SolarIconsOutline.refreshCircle,
@@ -472,10 +487,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Searching: every row, from every group, that has the words, each
     // with its group's name under it; a tap opens its page as before.
     final found = [
+      // The shop's own details: the black box on the menu, a row here.
+      if ('${l10n.shopDetailsTitle} $shopName ${l10n.setGroupShop}'
+          .toLowerCase()
+          .contains(q))
+        item(
+          SettingsPage.shop,
+          SolarIconsOutline.shop_2,
+          l10n.shopDetailsTitle,
+          sub: shopName,
+        ),
       for (final g in groups)
         for (final row in g.children)
           if ('${_rowWords(row)} ${g.title}'.toLowerCase().contains(q)) row,
     ];
+
+    // One group's page: its rows and nothing else; the top bar has its name.
+    if (widget.group case final open?) {
+      final here = groups.where((g) => g.group == open).firstOrNull;
+      return ListView(
+        key: ValueKey(open),
+        padding: PlusRoom.under(
+          context,
+          const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        ),
+        children: [if (here != null) _RowsCard(children: here.children)],
+      );
+    }
 
     return Column(
       children: [
@@ -496,9 +534,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const EdgeInsets.fromLTRB(16, 8, 16, 32),
             ),
             children: [
-              if (q.isEmpty)
-                ...groups
-              else if (found.isEmpty)
+              if (q.isEmpty) ...[
+                ShopNameBox(
+                  key: const Key('settings-shop'),
+                  title: l10n.shopDetailsTitle,
+                  name: shopName,
+                  onTap: () => context.go('/admin/settings/shop'),
+                ),
+                const SizedBox(height: 12),
+                SettingsTiles(
+                  tiles: [
+                    for (final g in groups)
+                      SettingsTile(
+                        key: Key('settings-group-${g.group.name}'),
+                        icon: g.icon,
+                        title: g.title,
+                        now: g.now,
+                        tone: g.group.tone,
+                        onTap: () => context.go(g.address),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+              ] else if (found.isEmpty)
                 Padding(
                   key: const Key('settings-search-none'),
                   padding: const EdgeInsets.symmetric(vertical: 24),
@@ -508,7 +566,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 )
               else
-                _MenuGroup(title: l10n.settingsSearchFound, children: found),
+                _RowsCard(title: l10n.settingsSearchFound, children: found),
               // Which APK this phone has: the GitHub build number.
               Text(
                 appBuildLine(l10n),
@@ -532,6 +590,34 @@ String appBuildLine(AppLocalizations l10n) {
   return build.isEmpty
       ? l10n.appBuildLocal(version)
       : l10n.appBuild(build, version);
+}
+
+/// "Build 432", for the App tile.
+String appBuildShort(AppLocalizations l10n) {
+  const build = String.fromEnvironment('BUILD_NUMBER');
+  return build.isEmpty ? l10n.language : l10n.setTileBuild(build);
+}
+
+/// THE EIGHT TILES OF SETTINGS (look A3, owner, 30 Dec 2026)
+///
+/// The menu had 30 rows down one page. Each group is a tile now, and its
+/// rows are on its own page: /admin/settings/group/money.
+enum SettingsGroup {
+  money(TileTone.green),
+  lists(TileTone.soft),
+  repairs(TileTone.soft),
+  printing(TileTone.grey),
+  attendance(TileTone.grey),
+  reminders(TileTone.soft),
+  customers(TileTone.soft),
+  app(TileTone.green);
+
+  const SettingsGroup(this.tone);
+
+  final TileTone tone;
+
+  static SettingsGroup? fromName(String? name) =>
+      SettingsGroup.values.where((g) => g.name == name).firstOrNull;
 }
 
 /// The pages Settings opens, one per thing to set. The name is the last
@@ -578,6 +664,30 @@ enum SettingsPage {
     _ => null,
   };
 
+  /// The tile it is under; the shop's details are the black box over them.
+  SettingsGroup? get group => switch (this) {
+    shop => null,
+    usualPay ||
+    discounts ||
+    rewards ||
+    cardCharge ||
+    ratingRewards => SettingsGroup.money,
+    brands ||
+    memory ||
+    colours ||
+    accessories ||
+    categories ||
+    suppliers ||
+    expenses ||
+    outsideLabour => SettingsGroup.lists,
+    problems || checklist || warranty => SettingsGroup.repairs,
+    printing || papers || labelDesign || printer => SettingsGroup.printing,
+    attendance => SettingsGroup.attendance,
+    reminders => SettingsGroup.reminders,
+    web || callNumbers || ratingAnswers => SettingsGroup.customers,
+    language => SettingsGroup.app,
+  };
+
   OptionKind? get kind => switch (this) {
     colours => OptionKind.colours,
     accessories => OptionKind.accessories,
@@ -603,9 +713,22 @@ String? settingsTitleFor(BuildContext context, String location) {
     final use = stickerUseFromName(rest.substring('sticker/'.length));
     return use == null ? null : stickerUseName(context.l10n, use);
   }
+  final l10n = context.l10n;
+  if (rest.startsWith('group/')) {
+    return switch (SettingsGroup.fromName(rest.substring('group/'.length))) {
+      null => null,
+      SettingsGroup.money => l10n.setGroupMoney,
+      SettingsGroup.lists => l10n.setGroupLists,
+      SettingsGroup.repairs => l10n.setGroupRepairs,
+      SettingsGroup.printing => l10n.setGroupPrinting,
+      SettingsGroup.attendance => l10n.navAttendance,
+      SettingsGroup.reminders => l10n.setGroupReminders,
+      SettingsGroup.customers => l10n.setTileCustomers,
+      SettingsGroup.app => l10n.setTileApp,
+    };
+  }
   final page = SettingsPage.fromName(rest);
   if (page == null) return null;
-  final l10n = context.l10n;
   return switch (page) {
     SettingsPage.shop => l10n.shopDetailsTitle,
     SettingsPage.printing => l10n.setPrintDetails,
@@ -631,63 +754,88 @@ String? settingsTitleFor(BuildContext context, String location) {
   };
 }
 
-/// A titled card of rows on the Settings menu.
-class _MenuGroup extends StatelessWidget {
-  const _MenuGroup({
+/// One tile of the menu, and the rows its page holds.
+class _Group {
+  const _Group(
+    this.group, {
     required this.title,
+    required this.icon,
     required this.children,
-    this.hint,
-    this.top,
+    this.now,
   });
 
-  /// Over the card of rows: the shop's own black box.
-  final Widget? top;
-
+  final SettingsGroup group;
   final String title;
+  final IconData icon;
 
-  /// Longer words about the group, behind the (i) after its name.
-  final String? hint;
+  /// What is set now, under the name.
+  final String? now;
+  final List<Widget> children;
+
+  /// The group's page; a group of one opens that one setting at once.
+  String get address {
+    final only = SettingsPage.values.where((p) => p.group == group).toList();
+    return children.length == 1 && only.length == 1
+        ? '/admin/settings/${only.single.name}'
+        : '/admin/settings/group/${group.name}';
+  }
+}
+
+/// How staff can punch now, for the Attendance tile.
+String? _attendanceNow(BuildContext context) {
+  final l10n = context.l10n;
+  try {
+    final repo = context.watch<AttendanceRepository>();
+    if (!repo.enabled) return l10n.gstOff;
+    final r = repo.rules;
+    if (!r.checksPlace) return l10n.attNotSet;
+    return [
+      if (r.checksWifi) l10n.setTileWifi,
+      if (r.checksLocation) '${r.radiusM} m',
+    ].join(', ');
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
+/// Rows in one card, with a name over them when they need one.
+class _RowsCard extends StatelessWidget {
+  const _RowsCard({required this.children, this.title});
+
+  final String? title;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final heading = Theme.of(context).textTheme.titleSmall
-        ?.copyWith(color: AppTheme.textSecondary);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title case final title?)
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 6),
-            child: hint == null
-                ? Text(title, style: heading)
-                : HelpTitle(
-                    text: title,
-                    help: hint!,
-                    style: heading,
-                    size: 20,
-                    beside: true,
-                  ),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(color: AppTheme.textSecondary),
+            ),
           ),
-          if (top != null) ...[top!, const SizedBox(height: 10)],
-          LinedCard(
-            children: [
-              for (final (i, c) in children.indexed) ...[
-                if (i > 0)
-                  const Divider(height: 1, indent: 60, color: GreenWhite.line),
-                // Each row its own area for screen readers: "Attendance"
-                // once claimed the whole card, over the cost switch, and a
-                // tap at its reported centre flipped the switch (fix
-                // prompt 108, A6).
-                Semantics(container: true, child: c),
-              ],
+        LinedCard(
+          children: [
+            for (final (i, c) in children.indexed) ...[
+              if (i > 0)
+                const Divider(height: 1, indent: 60, color: GreenWhite.line),
+              // Each row its own area for screen readers: "Attendance"
+              // once claimed the whole card, over the cost switch, and a
+              // tap at its reported centre flipped the switch (fix
+              // prompt 108, A6).
+              Semantics(container: true, child: c),
             ],
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 /// One Settings page: the setting it is for, and nothing else.
@@ -1539,7 +1687,7 @@ class _BrandsSection extends StatelessWidget {
           empty: l10n.noBrandsYet,
           subtitleFor: (b) => l10n.modelCount(settings.modelsFor(b).length),
           onTap: (b) =>
-              context.go('/admin/settings/models/${Uri.encodeComponent(b)}'),
+              context.push('/admin/settings/models/${Uri.encodeComponent(b)}'),
           onAdd: (v) => _addOption(context, OptionKind.brands, v),
           onRemove: (v) => _removeOption(context, OptionKind.brands, v),
           onRename: (old, now) async {

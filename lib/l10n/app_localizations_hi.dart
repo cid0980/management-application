@@ -13813,4 +13813,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get attOpenSettings => 'सेटिंग खोलें';
+
+  @override
+  String get setTileLists => 'सूचियाँ';
+
+  @override
+  String get setTileCustomers => 'ग्राहक';
+
+  @override
+  String get setTileApp => 'ऐप';
+
+  @override
+  String setTileListsN(String n) {
+    return '$n सूचियाँ';
+  }
+
+  @override
+  String setTileWarranty(String days) {
+    return 'वारंटी: $days';
+  }
+
+  @override
+  String get setTileCustomersSub => 'लिंक, कॉल, जवाब';
+
+  @override
+  String setTileBuild(String n) {
+    return 'बिल्ड $n';
+  }
+
+  @override
+  String get setTileWifi => 'दुकान का Wi-Fi';
 }

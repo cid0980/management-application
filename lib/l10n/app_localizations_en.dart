@@ -14074,4 +14074,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attOpenSettings => 'Open settings';
+
+  @override
+  String get setTileLists => 'Lists';
+
+  @override
+  String get setTileCustomers => 'Customers';
+
+  @override
+  String get setTileApp => 'App';
+
+  @override
+  String setTileListsN(String n) {
+    return '$n lists';
+  }
+
+  @override
+  String setTileWarranty(String days) {
+    return 'Warranty: $days';
+  }
+
+  @override
+  String get setTileCustomersSub => 'Links, calls, answers';
+
+  @override
+  String setTileBuild(String n) {
+    return 'Build $n';
+  }
+
+  @override
+  String get setTileWifi => 'Shop Wi-Fi';
 }

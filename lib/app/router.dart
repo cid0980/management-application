@@ -56,7 +56,9 @@ import '../ui/screens/search/search_screen.dart';
 import 'nav.dart';
 import 'auth_state.dart';
 import '../l10n/l10n.dart';
+
 import 'package:solar_icons/solar_icons.dart';
+
 import '../ui/theme/page_slide.dart';
 import '../ui/widgets/shop_sound.dart';
 
@@ -433,6 +435,18 @@ GoRouter buildRouter(AuthState auth) {
                         : StickerEditorPage(use: use),
                   );
                 },
+              ),
+              // A tile's own rows.
+              GoRoute(
+                path: 'group/:group',
+                pageBuilder: (_, state) => _page(
+                  state,
+                  SettingsScreen(
+                    group: SettingsGroup.fromName(
+                      state.pathParameters['group'],
+                    ),
+                  ),
+                ),
               ),
               GoRoute(
                 path: ':page',
