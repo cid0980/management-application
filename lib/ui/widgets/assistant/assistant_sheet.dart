@@ -22,6 +22,7 @@ import '../../theme/green_white.dart';
 import '../came_in_message.dart';
 import '../contact_buttons.dart';
 import '../input_sheet.dart';
+import '../page_buttons.dart';
 import '../../theme/shop_icons.dart';
 import 'assistant_data.dart';
 import 'assistant_hidden.dart';
@@ -195,6 +196,25 @@ class AssistantMark extends StatelessWidget {
   );
 }
 
+/// "Ask or tell me anything": opens the chat.
+class _AskBar extends StatelessWidget {
+  const _AskBar({required this.host});
+
+  final BuildContext host;
+
+  @override
+  Widget build(BuildContext context) => WideButton(
+    key: const Key('assistant-ask'),
+    filled: true,
+    icon: SolarIconsOutline.chatRoundLine,
+    label: context.l10n.chatOpen,
+    onPressed: () {
+      Navigator.of(context).pop();
+      if (host.mounted) openPage(host, kChatPath);
+    },
+  );
+}
+
 class _TodayView extends StatelessWidget {
   const _TodayView({
     super.key,
@@ -289,6 +309,8 @@ class _TodayView extends StatelessWidget {
           const _CloseButton(),
         ],
       ),
+      const SizedBox(height: 14),
+      _AskBar(host: host),
       if (chips.isNotEmpty) ...[
         const SizedBox(height: 14),
         Wrap(

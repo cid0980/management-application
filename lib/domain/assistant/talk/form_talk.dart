@@ -20,6 +20,7 @@ class TalkField {
     this.canSkip = false,
     this.ask = true,
     this.choices = const [],
+    this.photo = false,
   });
 
   /// The form's own field name.
@@ -36,7 +37,16 @@ class TalkField {
 
   /// Shown as buttons under the question.
   final List<String> choices;
+
+  /// Filled with the camera, not with words: the page shows its camera
+  /// button and hands the addresses to [FormTalk.photos].
+  final bool photo;
 }
+
+/// Several photos in one answer, a place each (empty where none was taken).
+String joinPhotos(Iterable<String> photos) => photos.join('\n');
+List<String> splitPhotos(String? value) =>
+    (value ?? '').isEmpty ? const [] : value!.split('\n');
 
 /// What the assistant does with the next sentence.
 enum Say {
@@ -70,6 +80,7 @@ class KnownPerson {
     required this.phone,
     this.address = '',
     this.idNumber = '',
+    this.idPhotos = const [],
   });
 
   final String id;
@@ -77,6 +88,9 @@ class KnownPerson {
   final String phone;
   final String address;
   final String idNumber;
+
+  /// Their ID card, front and back, from their record.
+  final List<String> idPhotos;
 }
 
 /// The very phone, known from an earlier purchase or repair.
@@ -261,6 +275,10 @@ class FormTalk {
     }
     return _change(text, words) ?? _heard(text, asked);
   }
+
+  /// Photos taken for [field]: the next question.
+  TalkTurn photos(String field, List<String> taken) =>
+      _put([Heard(field, joinPhotos(taken))], checked: true);
 
   String get _askedNow => switch (_last?.say) {
     Say.ask || Say.notClear || Say.problem => _last!.field,

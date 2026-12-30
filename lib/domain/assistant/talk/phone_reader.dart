@@ -800,12 +800,14 @@ class _Reading {
       add('cameIn', kIntakeNoDisplay);
     } else if (RegExp(
       r'\b(?:all|everything|fully|phone|good) (?:is )?(?:working|works|condition|fine|ok|yes)|'
-      r'(?<!not )\bworking (?:condition|fine|good|well)|no (?:problem|issue|complaint|fault)s?|'
+      r'(?<!not )\b(?:working|works) (?:condition|fine|good|well|ok)|no (?:problem|issue|complaint|fault)s?|'
       r'(?:good|neat|mint|super|excellent) condition',
     ).hasMatch(line)) {
       add('cameIn', kIntakeWorks);
       for (var i = 0; i < w.length; i++) {
-        if ({'working', 'condition', 'good', 'problem', 'no'}.contains(w[i])) {
+        if (const {
+          'working', 'works', 'condition', 'good', 'fine', 'problem', 'no', //
+        }.contains(w[i])) {
           take(i);
         }
       }

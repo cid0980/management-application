@@ -25,11 +25,11 @@ import '../widgets/page_top.dart';
 final DateTime kNewsDay = DateTime(2026, 12, 31);
 
 List<(IconData, String, String)> _news(AppLocalizations l) => [
+  (SolarIconsOutline.chatRoundLine, l.newsChatT, l.newsChatS),
   (SolarIconsOutline.smartphone, l.newsFitsT, l.newsFitsS),
   (SolarIconsOutline.magnifier, l.newsFindT, l.newsFindS),
   (SolarIconsOutline.text, l.newsSizeT, l.newsSizeS),
   (SolarIconsOutline.banknote2, l.newsPayT, l.newsPayS),
-  (SolarIconsOutline.settings, l.newsSetT, l.newsSetS),
 ];
 
 /// The day of the news last shown on this phone, as 20261230.

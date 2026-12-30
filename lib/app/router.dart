@@ -1,4 +1,5 @@
 import '../domain/shops/membership.dart' show roleFrom;
+import '../ui/screens/assistant/assistant_chat.dart';
 import '../ui/screens/shops/role_switches_screen.dart';
 import '../domain/shops/permissions.dart';
 
@@ -211,6 +212,10 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/dashboard',
             pageBuilder: (_, s) => _tab(s, 0, const DashboardScreen()),
+          ),
+          GoRoute(
+            path: kChatPath,
+            pageBuilder: (_, s) => _page(s, const AssistantChat()),
           ),
           GoRoute(
             path: '/search',

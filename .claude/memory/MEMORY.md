@@ -1,5 +1,5 @@
 - [HANDOFF 30 Dec: READ FIRST](handoff-2026-12-30.md) — how to find code without reading whole files, where the big things are, how to test and push, what is open
-- [The assistant that fills forms](assistant-fills-forms.md) — 30 Dec: look V2 chosen, rules built, the page, photos, other forms and voice still to do
+- [The assistant that fills forms](assistant-fills-forms.md) — 30 Dec: the typed chat is built (Buy phone, photos, search, today's answers); other forms and voice still to do
 - [Design guide](../../docs/DESIGN_GUIDE.md) — read before building or changing a screen: colours, sizes, shared pieces, behaviour; drawings in docs/design/README.md
 - [Handoff 29 Dec](handoff-2026-12-29.md) — two people work here at once: what the Mac side did, which notes are old, what is open
 - [UI: keep behaviour](ui-keep-behaviour.md) — when building UI, never change how an existing function works; ask first

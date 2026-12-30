@@ -108,6 +108,24 @@ class SearchResults extends StatefulWidget {
   /// Round the list, so its last row clears what floats over it.
   final EdgeInsets padding;
 
+  static String kindLabel(AppLocalizations l10n, HitKind k) => switch (k) {
+    HitKind.repair => l10n.tabRepairs,
+    HitKind.phone => l10n.tabMobiles,
+    HitKind.bill => l10n.navSales,
+    HitKind.customer => l10n.navCustomers,
+    HitKind.product => l10n.navProducts,
+    HitKind.enquiry => l10n.navEnquiries,
+  };
+
+  static IconData kindIcon(HitKind k) => switch (k) {
+    HitKind.repair => SolarIconsOutline.sledgehammer,
+    HitKind.phone => SolarIconsOutline.smartphone,
+    HitKind.bill => SolarIconsOutline.billList,
+    HitKind.customer => SolarIconsOutline.user,
+    HitKind.product => SolarIconsOutline.boxMinimalistic,
+    HitKind.enquiry => SolarIconsOutline.chatRoundDots,
+  };
+
   @override
   State<SearchResults> createState() => _SearchResultsState();
 }
@@ -259,8 +277,8 @@ class _SearchResultsState extends State<SearchResults> {
                   ),
               ],
               for (final g in groups) ...[
-                _Heading(kindLabel(l10n, g.kind), g.total),
-                for (final h in g.hits) _HitTile(h, query: q),
+                _Heading(SearchResults.kindLabel(l10n, g.kind), g.total),
+                for (final h in g.hits) SearchHitTile(h, query: q),
                 if (g.more > 0)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -273,32 +291,23 @@ class _SearchResultsState extends State<SearchResults> {
             ]),
           );
   }
-
-  static String kindLabel(AppLocalizations l10n, HitKind k) => switch (k) {
-    HitKind.repair => l10n.tabRepairs,
-    HitKind.phone => l10n.tabMobiles,
-    HitKind.bill => l10n.navSales,
-    HitKind.customer => l10n.navCustomers,
-    HitKind.product => l10n.navProducts,
-    HitKind.enquiry => l10n.navEnquiries,
-  };
-
-  static IconData kindIcon(HitKind k) => switch (k) {
-    HitKind.repair => SolarIconsOutline.sledgehammer,
-    HitKind.phone => SolarIconsOutline.smartphone,
-    HitKind.bill => SolarIconsOutline.billList,
-    HitKind.customer => SolarIconsOutline.user,
-    HitKind.product => SolarIconsOutline.boxMinimalistic,
-    HitKind.enquiry => SolarIconsOutline.chatRoundDots,
-  };
 }
 
 /// ONE RESULT, A WHITE CARD (look R1, owner, 30 Dec 2026)
 ///
 /// What it is on the left, its money and where it stands on the right. The
 /// one whose number was typed in full has a thick green line.
-class _HitTile extends StatelessWidget {
-  const _HitTile(this.hit, {this.prefix = 'hit', this.query = ''});
+class SearchHitTile extends StatelessWidget {
+  const SearchHitTile(
+    this.hit, {
+    super.key,
+    this.prefix = 'hit',
+    this.query = '',
+    this.side = 16,
+  });
+
+  /// Room at both sides.
+  final double side;
 
   final SearchHit hit;
 
@@ -346,11 +355,11 @@ class _HitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = _state(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 9),
+      padding: EdgeInsets.fromLTRB(side, 0, side, 9),
       child: _Card(
         key: Key('$prefix-${hit.kind.name}-${hit.id}'),
         strong: hit.exact,
-        icon: _SearchResultsState.kindIcon(hit.kind),
+        icon: SearchResults.kindIcon(hit.kind),
         title: hit.title,
         subtitle: hit.subtitle,
         under: hit.fits.isEmpty
@@ -552,7 +561,7 @@ class _Recent extends StatelessWidget {
             ],
           ),
         ),
-        for (final h in hits) _HitTile(h, prefix: 'recent'),
+        for (final h in hits) SearchHitTile(h, prefix: 'recent'),
       ]),
     );
   }

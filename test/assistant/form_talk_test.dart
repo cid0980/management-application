@@ -165,6 +165,18 @@ void main() {
   });
 
   group('talking', () {
+    /// Every photo asked for, left for the form.
+    TalkTurn noPhotos(FormTalk t, TalkTurn turn) {
+      while (const {
+        kPhonePhotos,
+        kSellerPhoto,
+        kIdPhotos,
+      }.contains(turn.field)) {
+        turn = t.hear('skip');
+      }
+      return turn;
+    }
+
     FormTalk talk() => FormTalk(
       BuyPhoneTalk(
         settings: ShopSettings.initial(),
@@ -205,7 +217,7 @@ void main() {
       expect(t.hear('camera not working').field, 'colour');
       expect(t.hear('black').field, 'imei');
       expect(t.hear('356938035643809').field, 'warranty');
-      expect(t.hear('6 months').field, 'purchasePrice');
+      expect(noPhotos(t, t.hear('6 months')).field, 'purchasePrice');
       expect(t.hear('6500').field, 'paidNow');
       // More than the price: asked again, nothing put in.
       final over = t.hear('7000');
@@ -217,7 +229,7 @@ void main() {
       expect((who.say, who.person!.name), (Say.sameCustomer, 'Ramesh K'));
       expect(t.hear('yes').field, 'sellerIdProof');
       // A fault was said: does it go to Repairs?
-      expect(t.hear('skip').field, kSendToRepair);
+      expect(noPhotos(t, t.hear('skip')).field, kSendToRepair);
       expect(t.hear('no').say, Say.ready);
 
       expect(t.hear('I want to change imie').field, 'imei');
@@ -250,6 +262,36 @@ void main() {
         PurchaseStep.photos,
         PurchaseStep.sign,
       ]);
+    });
+
+    test('"works fine" is an answer', () {
+      final t = talk()..hear('vivo y21 4gb 64gb works fine black');
+      expect(t.have['cameIn'], 'works');
+      expect(t.have['colour'], 'Black');
+    });
+
+    test('the photos are asked for in their turn, and reach the form', () {
+      final t = talk()..hear('vivo y21 4gb 64gb green good condition');
+      expect(t.hear('356938035643809').field, kPhonePhotos);
+      // Words are no photo.
+      expect(t.hear('hello').field, kPhonePhotos);
+      expect(
+        t.photos(kPhonePhotos, ['f.jpg', '', 'l.jpg', '', '', '']).field,
+        'purchasePrice',
+      );
+      t
+        ..hear('5000')
+        ..hear('0')
+        ..hear('skip')
+        ..hear('9123456780')
+        ..hear('Kumar');
+      expect(t.hear('skip').field, kSellerPhoto);
+      expect(t.photos(kSellerPhoto, ['s.jpg']).field, kIdPhotos);
+      expect(t.photos(kIdPhotos, ['a.jpg', 'b.jpg']).say, Say.ready);
+      final draft = t.draft;
+      expect(draft['photos'], ['f.jpg', '', 'l.jpg', '', '', '']);
+      expect(draft['sellerPhoto'], 's.jpg');
+      expect(draft['idCardPhotos'], ['a.jpg', 'b.jpg']);
     });
 
     test('56GB of RAM: no phone has it, so it is asked again', () {
@@ -365,7 +407,7 @@ void main() {
         ]);
         t.hear('vivo y18e 4gb 64gb good condition price 5000 paid 5000 cash');
         t.hear('green');
-        expect(t.hear('356938035643809').suggestion, 7200);
+        expect(noPhotos(t, t.hear('356938035643809')).suggestion, 7200);
       });
 
       test('a phone sold before fills itself in after a yes', () {
@@ -419,9 +461,10 @@ void main() {
         ..hear('356938035643809')
         ..hear('price 5000 paid 5000 cash')
         ..hear('skip')
+        ..hear('skip')
         ..hear('9123456780')
         ..hear('Kumar');
-      expect(t.hear('skip').field, kSendToRepair);
+      expect(noPhotos(t, t.hear('skip')).field, kSendToRepair);
       expect(t.hear('yes').say, Say.ready);
       expect(t.have[kSendToRepair], 'yes');
     });
@@ -490,6 +533,7 @@ void main() {
     test('a name that sounds like "yes" is still a name', () {
       final t = talk()
         ..hear('oppo a17 4gb 64gb dead')
+        ..hear('skip')
         ..hear('skip')
         ..hear('skip')
         ..hear('2000')

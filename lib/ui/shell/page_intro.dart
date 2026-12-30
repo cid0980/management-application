@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../app/nav.dart' show kChatPath;
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
 import '../screens/settings/settings_help.dart';
@@ -14,6 +15,7 @@ import '../widgets/input_sheet.dart';
   AppLocalizations l10n,
   String location,
 ) => switch (location) {
+  kChatPath => (line: '', more: l10n.chatHelp),
   '/customers' => (line: l10n.lineCustomers, more: l10n.introCustomers),
   '/due-payments' => (line: l10n.lineDuePayments, more: l10n.introDuePayments),
   '/enquiries' => (line: l10n.lineEnquiries, more: l10n.introEnquiries),
@@ -58,7 +60,7 @@ class PageLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final intro = pageIntroFor(context.l10n, location);
-    if (intro == null) return const SizedBox.shrink();
+    if (intro == null || intro.line.isEmpty) return const SizedBox.shrink();
     return Padding(
       key: Key('page-line-$location'),
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),

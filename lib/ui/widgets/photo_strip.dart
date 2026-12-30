@@ -139,7 +139,8 @@ class _PhotoStripState extends State<PhotoStrip> {
     final here = uploading && _into == null;
     final slots = widget.slots - widget.named.length;
     final empty = (slots - shown.length - (here ? 1 : 0)).clamp(
-      widget.onAdd == null || uploading ? 0 : 1,
+      // Every place has a name: no plain one beside them.
+      widget.onAdd == null || uploading || slots < 1 ? 0 : 1,
       slots,
     );
     PhotoUploader? uploader;

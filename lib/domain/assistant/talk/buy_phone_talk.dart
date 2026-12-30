@@ -1,9 +1,9 @@
 /// BUYING A PHONE BY TALKING
 ///
 /// What the Buy phone form needs, in the order a person at the counter would
-/// ask it: the phone, its state, the money, then who is selling. Photos, the
-/// signature and Save stay on the form, which opens filled in (its own
-/// draft), so every check it makes is still made.
+/// ask it: the phone, its state and photos, the money, then who is selling,
+/// their photo and ID card. The signature and Save stay on the form, which
+/// opens filled in (its own draft), so every check it makes is still made.
 library;
 
 import '../../common/money.dart';
@@ -154,6 +154,14 @@ class BuyPhoneTalk extends TalkForm {
         ask: have.containsKey(kWarrantySaid),
         canSkip: true,
       ),
+      // Skipped here, the form still asks for the front before it saves.
+      TalkField(
+        kPhonePhotos,
+        words: const ['photo', 'photos', 'picture', 'pictures', 'pic', 'pics'],
+        photo: true,
+        ask: editing == null,
+        canSkip: true,
+      ),
       const TalkField(
         'purchasePrice',
         words: ['price', 'buying price', 'purchase price', 'amount', 'cost'],
@@ -191,6 +199,20 @@ class BuyPhoneTalk extends TalkForm {
       const TalkField(
         'sellerIdProof',
         words: ['id', 'id proof', 'id number', 'aadhaar'],
+        canSkip: true,
+      ),
+      TalkField(
+        kSellerPhoto,
+        words: const ['seller photo', 'seller picture', 'seller pic'],
+        photo: true,
+        ask: editing == null,
+        canSkip: true,
+      ),
+      TalkField(
+        kIdPhotos,
+        words: const ['id photo', 'id photos', 'id card', 'id picture'],
+        photo: true,
+        ask: editing == null,
         canSkip: true,
       ),
       const TalkField('imei2', words: ['second imei', 'imei 2'], ask: false),
@@ -321,6 +343,10 @@ class BuyPhoneTalk extends TalkForm {
         phone: value,
         address: c.address,
         idNumber: c.idNumber,
+        idPhotos: [
+          for (final p in c.idPhotos)
+            if (p.trim().isNotEmpty) p,
+        ],
       );
     }
     return null;
@@ -332,16 +358,28 @@ class BuyPhoneTalk extends TalkForm {
     'sellerName': person.name,
     if (person.address.isNotEmpty) 'sellerAddress': person.address,
     if (person.idNumber.isNotEmpty) 'sellerIdProof': person.idNumber,
+    // Both sides are on their record: the card is not photographed again.
+    if (person.idPhotos.length > 1) kIdPhotos: joinPhotos(person.idPhotos),
   };
 
   @override
   Set<String> goesWith(String field) => switch (field) {
     // Another make is another phone; another number, another person.
     'brand' => const {'model'},
-    'sellerPhone' ||
-    'sellerName' => const {kCustomerId, 'sellerAddress', 'sellerIdProof'},
+    'sellerPhone' || 'sellerName' => const {
+      kCustomerId,
+      'sellerAddress',
+      'sellerIdProof',
+      kIdPhotos,
+      kSellerPhoto,
+    },
     _ => const {},
   };
+
+  bool _onlySignLeft(Map<String, String> have) =>
+      splitPhotos(have[kPhonePhotos]).firstOrNull?.isNotEmpty == true &&
+      fields(have)
+          .every((f) => !f.ask || f.canSkip || (have[f.key] ?? '').isNotEmpty);
 
   @override
   Map<String, Object?> draft(Map<String, String> have) {
@@ -385,10 +423,22 @@ class BuyPhoneTalk extends TalkForm {
       ],
       'sellerCustomerId': have[kCustomerId] ?? '',
       'purchasedAt': now.toIso8601String(),
-      'step': 0,
+      for (final f in const [kPhonePhotos, kIdPhotos])
+        if (splitPhotos(have[f]) case final photos when photos.isNotEmpty)
+          f: photos,
+      if ((have[kSellerPhoto] ?? '').isNotEmpty)
+        kSellerPhoto: have[kSellerPhoto],
+      // Only the seller's word is left: the form opens on its Sign step (the
+      // sixth), else at the start. Save checks every step either way.
+      'step': _onlySignLeft(have) ? 5 : 0,
     };
   }
 }
+
+/// The photos, by the form's own names.
+const String kPhonePhotos = 'photos';
+const String kSellerPhoto = 'sellerPhoto';
+const String kIdPhotos = 'idCardPhotos';
 
 /// The customer record that was confirmed.
 const String kCustomerId = 'sellerCustomerId';

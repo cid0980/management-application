@@ -111,6 +111,8 @@ class AppShell extends StatelessWidget {
   /// and unnecessary"). The tab pages keep the dock.
   static bool _noDock(String location) =>
       location == '/admin/settings/labelDesign' ||
+      // The chat's own box is at the bottom.
+      location == kChatPath ||
       isRecordPage(location) ||
       RegExp(r'^/attendance/[^/]+$').hasMatch(location) ||
       // A person's wallet: Pay is at the bottom.
@@ -192,6 +194,8 @@ class AppShell extends StatelessWidget {
         ? context.l10n.profileTitle
         : location == '/search'
         ? context.l10n.searchTitle
+        : location == kChatPath
+        ? context.l10n.chatTitle
         : rolePageTitle(context, location) ??
               settingsTitleFor(context, location) ??
               (tab.isNotEmpty

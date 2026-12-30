@@ -350,6 +350,11 @@ class _ReadRow extends StatelessWidget {
 /// The serial is printed as a barcode on the box label (next to "Serial No."
 /// on an iPhone box), so it is scanned like the IMEI rather than typed. Only
 /// a code that reads as a serial is taken (see `serialFromBarcode`).
+/// The serial number off the box or the phone's own screen; null when none
+/// was read. [apple]: its barcode carries a leading S.
+Future<String?> scanSerial(BuildContext context, {bool apple = false}) =>
+    openScanCamera<String>(context, (_) => _SerialScanDialog(apple: apple));
+
 class SerialScanButton extends StatelessWidget {
   const SerialScanButton({
     super.key,
@@ -363,10 +368,7 @@ class SerialScanButton extends StatelessWidget {
   final bool apple;
 
   Future<void> _scan(BuildContext context) async {
-    final serial = await openScanCamera<String>(
-      context,
-      (_) => _SerialScanDialog(apple: apple),
-    );
+    final serial = await scanSerial(context, apple: apple);
     if (serial == null) return;
     onScanned(serial);
   }

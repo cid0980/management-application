@@ -318,6 +318,9 @@ String? backTarget(String location) {
   return '/dashboard';
 }
 
+/// The assistant's chat (owner, 30 December 2026).
+const String kChatPath = '/assistant';
+
 /// Opens [route] from a page: a bottom-bar tab is switched to (it sits beside
 /// the others), anything else is opened ON TOP of the page you are on, so it
 /// slides in over it and Back slides it off again, back to where you were —

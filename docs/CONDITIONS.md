@@ -518,6 +518,11 @@ condition changes an old one, change the old one too.
   what is still missing, one question at a time. It must feel like talking,
   not like a form.
 - No online AI service. Our own rules on the phone (`lib/domain/assistant/talk/`).
+- The chat searches the shop: "search samsung a15", "samsung a15 available?",
+  "find", "do we have" (owner, 31 Dec 2026).
+- While typing, words are offered over the box ("sam" offers Samsung), and a
+  misspelt one gets the right spelling (owner, 31 Dec 2026).
+- The photos are taken inside the chat too: the phone, the seller, the ID card.
 - A spelling mistake ("samsug") is never put in silently: it asks "Did you
   mean Samsung?" and adds it only after a yes.
 - Anything can be changed by saying so: "change IMEI", "change colour",

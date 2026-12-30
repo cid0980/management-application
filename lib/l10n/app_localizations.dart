@@ -24275,6 +24275,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type \"sam a12\", \"rlm 5\" or a wrong spelling.'**
   String get newsFindS;
+
+  /// No description provided for @chatOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask or tell me anything'**
+  String get chatOpen;
+
+  /// No description provided for @chatHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me what came in, or ask me anything about the shop.'**
+  String get chatHello;
+
+  /// No description provided for @chatBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy a phone'**
+  String get chatBuy;
+
+  /// No description provided for @chatPhonesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobiles in today'**
+  String get chatPhonesToday;
+
+  /// No description provided for @chatRepairsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs today'**
+  String get chatRepairsToday;
+
+  /// No description provided for @chatFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a mobile'**
+  String get chatFind;
+
+  /// No description provided for @chatHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it as you would to a person: \"Samsung A12 is coming in, 4GB 64GB, black\". I put it in the Buy phone form and ask for what is missing. To change something, say \"change the IMEI\".\n\nAsk \"how many mobiles came in today?\" or \"how many repairs today?\". To search, say \"find iPhone 13\".\n\nNothing is sent to any outside service.'**
+  String get chatHelp;
+
+  /// No description provided for @chatNotClear.
+  ///
+  /// In en, this message translates to:
+  /// **'I did not get that.'**
+  String get chatNotClear;
+
+  /// No description provided for @chatNotKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'I did not get that. I can do these:'**
+  String get chatNotKnown;
+
+  /// No description provided for @chatGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it.'**
+  String get chatGotIt;
+
+  /// No description provided for @chatWas.
+  ///
+  /// In en, this message translates to:
+  /// **'was {old}'**
+  String chatWas(String old);
+
+  /// No description provided for @chatChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {what}'**
+  String chatChange(String what);
+
+  /// No description provided for @chatQAny.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}?'**
+  String chatQAny(String what);
+
+  /// No description provided for @chatQBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Which brand is it?'**
+  String get chatQBrand;
+
+  /// No description provided for @chatQModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Which model?'**
+  String get chatQModel;
+
+  /// No description provided for @chatQRam.
+  ///
+  /// In en, this message translates to:
+  /// **'How much RAM?'**
+  String get chatQRam;
+
+  /// No description provided for @chatQRom.
+  ///
+  /// In en, this message translates to:
+  /// **'How much storage?'**
+  String get chatQRom;
+
+  /// No description provided for @chatQWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Does it switch on and work?'**
+  String get chatQWorks;
+
+  /// No description provided for @chatQColour.
+  ///
+  /// In en, this message translates to:
+  /// **'What colour?'**
+  String get chatQColour;
+
+  /// No description provided for @chatQImei.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the IMEI, or type it.'**
+  String get chatQImei;
+
+  /// No description provided for @chatQSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the serial number, or type it.'**
+  String get chatQSerial;
+
+  /// No description provided for @chatQBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the battery health, in %?'**
+  String get chatQBattery;
+
+  /// No description provided for @chatQWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'How many months of warranty are left?'**
+  String get chatQWarranty;
+
+  /// No description provided for @chatQPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Now the photos of the mobile. The front is a must.'**
+  String get chatQPhotos;
+
+  /// No description provided for @chatQPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'How much are you buying it for?'**
+  String get chatQPrice;
+
+  /// No description provided for @chatQPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'How much did you pay now?'**
+  String get chatQPaid;
+
+  /// No description provided for @chatQMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you pay?'**
+  String get chatQMethod;
+
+  /// No description provided for @chatQSell.
+  ///
+  /// In en, this message translates to:
+  /// **'What will you sell it for?'**
+  String get chatQSell;
+
+  /// No description provided for @chatQSellerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is selling? Their mobile number.'**
+  String get chatQSellerPhone;
+
+  /// No description provided for @chatQSellerName.
+  ///
+  /// In en, this message translates to:
+  /// **'What is their name?'**
+  String get chatQSellerName;
+
+  /// No description provided for @chatQId.
+  ///
+  /// In en, this message translates to:
+  /// **'What is their ID number?'**
+  String get chatQId;
+
+  /// No description provided for @chatQSellerPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of the seller.'**
+  String get chatQSellerPhoto;
+
+  /// No description provided for @chatQIdPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Now their ID card, both sides.'**
+  String get chatQIdPhotos;
+
+  /// No description provided for @chatQBench.
+  ///
+  /// In en, this message translates to:
+  /// **'Shall I send it to Repairs too?'**
+  String get chatQBench;
+
+  /// No description provided for @chatSoldFor.
+  ///
+  /// In en, this message translates to:
+  /// **'One like it sold for {amount}.'**
+  String chatSoldFor(String amount);
+
+  /// No description provided for @chatPaidAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All of it'**
+  String get chatPaidAll;
+
+  /// No description provided for @chatPaidNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet'**
+  String get chatPaidNone;
+
+  /// No description provided for @chatMean.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean {value}?'**
+  String chatMean(String value);
+
+  /// No description provided for @chatMeanAs.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}: is that the {what}?'**
+  String chatMeanAs(String value, String what);
+
+  /// No description provided for @chatOdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} is not usual for this phone. Is it right?'**
+  String chatOdd(String value);
+
+  /// No description provided for @chatLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} is not more than what you pay for it. Is it right?'**
+  String chatLoss(String value);
+
+  /// No description provided for @chatSamePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this {name}? They are in your customers.'**
+  String chatSamePerson(String name);
+
+  /// No description provided for @chatSamePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone was here before. Use what you wrote then?'**
+  String get chatSamePhone;
+
+  /// No description provided for @chatBadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone has that size. Which one is it?'**
+  String get chatBadSize;
+
+  /// No description provided for @chatBadPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The price must be more than 0.'**
+  String get chatBadPrice;
+
+  /// No description provided for @chatPaidOver.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than the price.'**
+  String get chatPaidOver;
+
+  /// No description provided for @chatBadImei.
+  ///
+  /// In en, this message translates to:
+  /// **'That IMEI is not right. Scan it, or type it again.'**
+  String get chatBadImei;
+
+  /// No description provided for @chatStillHere.
+  ///
+  /// In en, this message translates to:
+  /// **'That phone is in your stock now. Check the IMEI.'**
+  String get chatStillHere;
+
+  /// No description provided for @chatSameNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'That number is already in. Give the other one.'**
+  String get chatSameNumber;
+
+  /// No description provided for @chatReady.
+  ///
+  /// In en, this message translates to:
+  /// **'That is everything. Check it, then sign and save.'**
+  String get chatReady;
+
+  /// No description provided for @chatOpenForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign and save'**
+  String get chatOpenForm;
+
+  /// No description provided for @chatSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {phone}.'**
+  String chatSaved(String phone);
+
+  /// No description provided for @chatPhotosDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get chatPhotosDone;
+
+  /// No description provided for @chatMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} months'**
+  String chatMonths(String n);
+
+  /// No description provided for @chatPhotosN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} taken'**
+  String chatPhotosN(String n);
+
+  /// No description provided for @chatPhonesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobiles in today: {n}.'**
+  String chatPhonesIn(String n);
+
+  /// No description provided for @chatPhonesInY.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobiles in yesterday: {n}.'**
+  String chatPhonesInY(String n);
+
+  /// No description provided for @chatPhonesSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobiles sold today: {n}.'**
+  String chatPhonesSold(String n);
+
+  /// No description provided for @chatPhonesSoldY.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobiles sold yesterday: {n}.'**
+  String chatPhonesSoldY(String n);
+
+  /// No description provided for @chatPaidSum.
+  ///
+  /// In en, this message translates to:
+  /// **'They cost {amount}.'**
+  String chatPaidSum(String amount);
+
+  /// No description provided for @chatRepairsY.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs yesterday'**
+  String get chatRepairsY;
+
+  /// No description provided for @chatCameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'came in'**
+  String get chatCameIn;
+
+  /// No description provided for @chatReadyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'ready now'**
+  String get chatReadyNow;
+
+  /// No description provided for @chatHandedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'handed over'**
+  String get chatHandedOver;
+
+  /// No description provided for @chatFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from {name}'**
+  String chatFrom(String name);
+
+  /// No description provided for @chatOpenMobiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Mobiles'**
+  String get chatOpenMobiles;
+
+  /// No description provided for @chatOpenRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Repairs'**
+  String get chatOpenRepairs;
+
+  /// No description provided for @chatOpenSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'See all in Search'**
+  String get chatOpenSearch;
+
+  /// No description provided for @chatFindWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What shall I look for?'**
+  String get chatFindWhat;
+
+  /// No description provided for @chatFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} found for \"{what}\".'**
+  String chatFound(String n, String what);
+
+  /// No description provided for @chatFoundNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here for \"{what}\".'**
+  String chatFoundNone(String what);
+
+  /// No description provided for @chatBuyThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy one: {what}'**
+  String chatBuyThis(String what);
+
+  /// No description provided for @chatIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card'**
+  String get chatIdCard;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get chatTitle;
+
+  /// No description provided for @chatWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get chatWarranty;
+
+  /// No description provided for @newsChatT.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to the assistant'**
+  String get newsChatT;
+
+  /// No description provided for @newsChatS.
+  ///
+  /// In en, this message translates to:
+  /// **'Type \"Samsung A12 is coming in\" or \"find iPhone 13\". Open it from the round green button.'**
+  String get newsChatS;
 }
 
 class _AppLocalizationsDelegate

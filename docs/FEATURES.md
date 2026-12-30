@@ -661,6 +661,20 @@ and dates.
   that has a phone number: Repairs, Customers, Enquiries, Mobiles (the
   seller), Sales (the customer), Suppliers, Outside labour, Owed to sellers
   and Due payments. A row with no number does not slide (22 December).
+- **Talk to the assistant** (31 December): "Ask or tell me anything" in the
+  assistant's sheet opens a chat. Tell it what came in ("samsung a12 is coming
+  in, 4gb 64gb, black") and it fills Buy phone, asking for what is missing, one
+  thing at a time, with the scan button for the IMEI and serial number, places
+  for the photos, the selling price others went for, and a known seller's
+  details to confirm. A wrong spelling is asked first; "change the colour"
+  changes a thing, and so does its pen. At the end the form opens filled in for
+  the signature and Save. Left half way, it waits as a draft on Mobiles.
+  "How many mobiles came in today?" and "how many repairs today?" are answered
+  from the shop's records (what was paid only for those who may see costs), and
+  "find iPhone 13", "samsung a15 available?" or "do we have a Y21?" searches
+  mobiles, products that fit, repairs, bills, customers and enquiries. The
+  words offered while typing are the shop's brands and models. Typing only;
+  speaking is not built yet. Nothing leaves the phone.
 - **The assistant** (22 December): a round green button with a number,
   floating over every page that has the bottom bar. It starts bottom left,
   in line with the +; drag it anywhere and it goes to the nearer side, and

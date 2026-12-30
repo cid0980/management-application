@@ -14464,4 +14464,284 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get newsFindS =>
       '\"sam a12\", \"rlm 5\" அல்லது தவறான எழுத்தும் போதும்.';
+
+  @override
+  String get chatOpen => 'எதையும் கேளுங்கள், சொல்லுங்கள்';
+
+  @override
+  String get chatHello =>
+      'என்ன வந்தது என்று சொல்லுங்கள், அல்லது கடை பற்றி எதையும் கேளுங்கள்.';
+
+  @override
+  String get chatBuy => 'போன் வாங்கு';
+
+  @override
+  String get chatPhonesToday => 'இன்று வந்த மொபைல்கள்';
+
+  @override
+  String get chatRepairsToday => 'இன்றைய ரிப்பேர்கள்';
+
+  @override
+  String get chatFind => 'மொபைல் தேடு';
+
+  @override
+  String get chatHelp =>
+      'ஒருவரிடம் சொல்வது போல் சொல்லுங்கள்: \"Samsung A12 is coming in, 4GB 64GB, black\". அதை வாங்கும் படிவத்தில் நிரப்பி, இல்லாததைக் கேட்பேன். மாற்ற \"change the IMEI\" என்று சொல்லுங்கள்.\n\n\"how many mobiles came in today?\" அல்லது \"how many repairs today?\" என்று கேளுங்கள். தேட \"find iPhone 13\" என்று சொல்லுங்கள்.\n\nவெளி சேவை எதற்கும் எதுவும் அனுப்பப்படாது.';
+
+  @override
+  String get chatNotClear => 'அது புரியவில்லை.';
+
+  @override
+  String get chatNotKnown => 'அது புரியவில்லை. இவற்றைச் செய்ய முடியும்:';
+
+  @override
+  String get chatGotIt => 'சரி.';
+
+  @override
+  String chatWas(String old) {
+    return 'முன்பு $old';
+  }
+
+  @override
+  String chatChange(String what) {
+    return '$what மாற்று';
+  }
+
+  @override
+  String chatQAny(String what) {
+    return '$what?';
+  }
+
+  @override
+  String get chatQBrand => 'எந்த பிராண்ட்?';
+
+  @override
+  String get chatQModel => 'எந்த மாடல்?';
+
+  @override
+  String get chatQRam => 'RAM எவ்வளவு?';
+
+  @override
+  String get chatQRom => 'ஸ்டோரேஜ் எவ்வளவு?';
+
+  @override
+  String get chatQWorks => 'ஆன் ஆகி வேலை செய்கிறதா?';
+
+  @override
+  String get chatQColour => 'என்ன நிறம்?';
+
+  @override
+  String get chatQImei => 'IMEI ஸ்கேன் செய்யுங்கள், அல்லது டைப் செய்யுங்கள்.';
+
+  @override
+  String get chatQSerial => 'சீரியல் எண்ணை ஸ்கேன் அல்லது டைப் செய்யுங்கள்.';
+
+  @override
+  String get chatQBattery => 'பேட்டரி ஹெல்த் எத்தனை %?';
+
+  @override
+  String get chatQWarranty => 'வாரண்டி இன்னும் எத்தனை மாதம்?';
+
+  @override
+  String get chatQPhotos => 'இப்போது மொபைலின் படங்கள். முன்பக்கம் கட்டாயம்.';
+
+  @override
+  String get chatQPrice => 'எவ்வளவுக்கு வாங்குகிறீர்கள்?';
+
+  @override
+  String get chatQPaid => 'இப்போது எவ்வளவு கொடுத்தீர்கள்?';
+
+  @override
+  String get chatQMethod => 'எப்படிக் கொடுத்தீர்கள்?';
+
+  @override
+  String get chatQSell => 'எவ்வளவுக்கு விற்பீர்கள்?';
+
+  @override
+  String get chatQSellerPhone => 'யார் விற்கிறார்கள்? அவர்களின் மொபைல் எண்.';
+
+  @override
+  String get chatQSellerName => 'அவர்களின் பெயர்?';
+
+  @override
+  String get chatQId => 'அவர்களின் ID எண்?';
+
+  @override
+  String get chatQSellerPhoto => 'விற்பவரைப் படம் எடுங்கள்.';
+
+  @override
+  String get chatQIdPhotos => 'இப்போது அவர்களின் ID கார்டு, இரண்டு பக்கமும்.';
+
+  @override
+  String get chatQBench => 'இதை ரிப்பேருக்கும் அனுப்பவா?';
+
+  @override
+  String chatSoldFor(String amount) {
+    return 'இதே போன்றது $amount க்கு விற்றது.';
+  }
+
+  @override
+  String get chatPaidAll => 'முழுவதும்';
+
+  @override
+  String get chatPaidNone => 'இன்னும் இல்லை';
+
+  @override
+  String chatMean(String value) {
+    return '$value என்று சொன்னீர்களா?';
+  }
+
+  @override
+  String chatMeanAs(String value, String what) {
+    return '$value: இது $what தானா?';
+  }
+
+  @override
+  String chatOdd(String value) {
+    return 'இந்த போனுக்கு $value வழக்கமல்ல. சரியா?';
+  }
+
+  @override
+  String chatLoss(String value) {
+    return '$value நீங்கள் கொடுப்பதை விட அதிகம் இல்லை. சரியா?';
+  }
+
+  @override
+  String chatSamePerson(String name) {
+    return 'இது $name தானா? உங்கள் வாடிக்கையாளர்களில் இருக்கிறார்.';
+  }
+
+  @override
+  String get chatSamePhone =>
+      'இந்த போன் முன்பு வந்தது. அப்போது எழுதியதைப் பயன்படுத்தவா?';
+
+  @override
+  String get chatBadSize => 'எந்த போனிலும் அந்த அளவு இல்லை. எது சரி?';
+
+  @override
+  String get chatBadPrice => 'விலை 0 ஐ விட அதிகமாக வேண்டும்.';
+
+  @override
+  String get chatPaidOver => 'அது விலையை விட அதிகம்.';
+
+  @override
+  String get chatBadImei =>
+      'அந்த IMEI சரியில்லை. ஸ்கேன் செய்யுங்கள், அல்லது மீண்டும் டைப் செய்யுங்கள்.';
+
+  @override
+  String get chatStillHere =>
+      'அந்த போன் இப்போது உங்கள் ஸ்டாக்கில் உள்ளது. IMEI சரிபாருங்கள்.';
+
+  @override
+  String get chatSameNumber => 'அந்த எண் ஏற்கனவே உள்ளது. மற்றதைச் சொல்லுங்கள்.';
+
+  @override
+  String get chatReady =>
+      'எல்லாம் வந்துவிட்டது. சரிபார்த்து, கையொப்பமிட்டு சேமியுங்கள்.';
+
+  @override
+  String get chatOpenForm => 'கையொப்பமிட்டு சேமி';
+
+  @override
+  String chatSaved(String phone) {
+    return 'சேமிக்கப்பட்டது: $phone.';
+  }
+
+  @override
+  String get chatPhotosDone => 'முடிந்தது';
+
+  @override
+  String chatMonths(String n) {
+    return '$n மாதங்கள்';
+  }
+
+  @override
+  String chatPhotosN(String n) {
+    return '$n எடுக்கப்பட்டது';
+  }
+
+  @override
+  String chatPhonesIn(String n) {
+    return 'இன்று $n மொபைல்கள் வந்தன.';
+  }
+
+  @override
+  String chatPhonesInY(String n) {
+    return 'நேற்று $n மொபைல்கள் வந்தன.';
+  }
+
+  @override
+  String chatPhonesSold(String n) {
+    return 'இன்று $n மொபைல்கள் விற்றன.';
+  }
+
+  @override
+  String chatPhonesSoldY(String n) {
+    return 'நேற்று $n மொபைல்கள் விற்றன.';
+  }
+
+  @override
+  String chatPaidSum(String amount) {
+    return 'மொத்த விலை $amount.';
+  }
+
+  @override
+  String get chatRepairsY => 'நேற்றைய ரிப்பேர்கள்';
+
+  @override
+  String get chatCameIn => 'வந்தவை';
+
+  @override
+  String get chatReadyNow => 'இப்போது தயார்';
+
+  @override
+  String get chatHandedOver => 'கொடுக்கப்பட்டவை';
+
+  @override
+  String chatFrom(String name) {
+    return '$name இடமிருந்து';
+  }
+
+  @override
+  String get chatOpenMobiles => 'மொபைல்களைத் திற';
+
+  @override
+  String get chatOpenRepairs => 'ரிப்பேர்களைத் திற';
+
+  @override
+  String get chatOpenSearch => 'தேடலில் எல்லாம் பார்';
+
+  @override
+  String get chatFindWhat => 'எதைத் தேட வேண்டும்?';
+
+  @override
+  String chatFound(String n, String what) {
+    return '\"$what\" க்கு $n கிடைத்தன.';
+  }
+
+  @override
+  String chatFoundNone(String what) {
+    return '\"$what\" க்கு எதுவும் இல்லை.';
+  }
+
+  @override
+  String chatBuyThis(String what) {
+    return 'இதை வாங்கு: $what';
+  }
+
+  @override
+  String get chatIdCard => 'ID கார்டு';
+
+  @override
+  String get chatTitle => 'உதவியாளர்';
+
+  @override
+  String get chatWarranty => 'வாரண்டி';
+
+  @override
+  String get newsChatT => 'உதவியாளருடன் பேசுங்கள்';
+
+  @override
+  String get newsChatS =>
+      '\"Samsung A12 is coming in\" அல்லது \"find iPhone 13\" என்று தட்டச்சு செய்யுங்கள். வட்ட பச்சை பட்டனில் இருந்து திறக்கவும்.';
 }
