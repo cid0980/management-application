@@ -420,8 +420,8 @@ condition changes an old one, change the old one too.
   red and amber stay for late and waiting. `test/ui/no_grey_test.dart` holds
   this.
 - **Settings is eight colour tiles** with a large solid icon (look A3), **More**
-  is look M1, and **every page's search box** is the black one (look S3), from
-  one shared widget: `lib/ui/widgets/search_box.dart`.
+  is look M1, and **every page's search box** is white with a green
+  line (look K1), from one shared widget: `lib/ui/widgets/search_box.dart`.
 - **Voice announcements** are for one phone, spoken by the phone itself (look
   B). No computer or 6-digit code part.
 - **Repair alarms open full screen** (look N2), over the lock screen, and late
@@ -438,3 +438,5 @@ condition changes an old one, change the old one too.
 - **No small button loose at one side under a box.** One on its own takes the
   full width of its box (`BoxAction(wide: true)`); in a small form, "Clear"
   sits beside Done.
+- **Never a black block right over another black block** (owner, 30 Dec): the
+  search box over the sales card did that when it was black.

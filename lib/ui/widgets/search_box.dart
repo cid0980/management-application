@@ -5,10 +5,11 @@ import '../../l10n/l10n.dart';
 import '../theme/green_white.dart';
 import '../theme/shop_icons.dart';
 
-/// THE SEARCH BOX, ONE FOR THE WHOLE APP (look S3, owner, 30 Dec 2026)
+/// THE SEARCH BOX, ONE FOR THE WHOLE APP (look K1, owner, 30 Dec 2026)
 ///
-/// Black, with a green magnifier, white words, and the green scan button at
-/// its end where the page can scan. Every page's search is this box: a
+/// White with a green line, a green magnifier, black words, and the green
+/// scan button at its end where the page can scan. It was black (S3); black
+/// over a black card looked heavy. Every page's search is this box: a
 /// change here is a change everywhere. It only draws; each page keeps its
 /// own words, clearing and scanning.
 class SearchBox extends StatefulWidget {
@@ -63,20 +64,20 @@ class _SearchBoxState extends State<SearchBox> {
   Widget build(BuildContext context) {
     const words = TextStyle(
       fontSize: 15,
-      color: GreenWhite.onNight,
+      color: GreenWhite.ink,
       fontWeight: FontWeight.w600,
     );
     return ListenableBuilder(
       listenable: _focus,
       builder: (context, child) => Material(
-        color: GreenWhite.night,
+        color: GreenWhite.surface,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          // Green all round while typing.
+          // A thicker line while typing.
           side: BorderSide(
-            color: _focus.hasFocus ? GreenWhite.green : GreenWhite.night,
-            width: 2,
+            color: GreenWhite.green,
+            width: _focus.hasFocus ? 2.5 : 1.5,
           ),
         ),
         child: child,
@@ -91,7 +92,7 @@ class _SearchBoxState extends State<SearchBox> {
               const Icon(
                 SolarIconsOutline.magnifier,
                 size: 21,
-                color: GreenWhite.nightGreen,
+                color: GreenWhite.green,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -102,13 +103,13 @@ class _SearchBoxState extends State<SearchBox> {
                   autofocus: widget.autofocus,
                   onChanged: widget.onChanged,
                   textInputAction: TextInputAction.search,
-                  cursorColor: GreenWhite.nightGreen,
+                  cursorColor: GreenWhite.green,
                   style: words,
                   decoration: InputDecoration(
                     hintText: widget.hint,
                     hintMaxLines: 1,
                     hintStyle: words.copyWith(
-                      color: GreenWhite.onNightMuted,
+                      color: GreenWhite.inkMuted,
                       fontWeight: FontWeight.w400,
                     ),
                     isCollapsed: true,
@@ -128,7 +129,7 @@ class _SearchBoxState extends State<SearchBox> {
                   icon: const Icon(
                     SolarIconsOutline.closeCircle,
                     size: 21,
-                    color: GreenWhite.onNight,
+                    color: GreenWhite.ink,
                   ),
                 ),
               ?widget.inside,
