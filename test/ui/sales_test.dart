@@ -1809,7 +1809,7 @@ void main() {
             .widget<TextField>(find.byKey(const Key('sale-paid')))
             .controller!
             .text,
-        '18500',
+        '18,500',
       );
       expect(find.text('On the card machine: ₹18,962.50'), findsOneWidget);
       // ₹18,500 × 2.5% = ₹462.50 on its own line, then what the card pays.
@@ -2391,7 +2391,7 @@ void main() {
             .widget<TextField>(find.byKey(const Key('sale-paid')))
             .controller!
             .text,
-        '1000',
+        '1,000',
       );
       // Debit: today's rate.
       await reveal(tester, find.byKey(const Key('sale-card-Debit')));
