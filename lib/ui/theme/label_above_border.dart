@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 /// gap before the next field.
 class LabelAboveBorder extends InputBorder {
   const LabelAboveBorder({
-    super.borderSide = const BorderSide(color: Color(0xFFDDE3D8)),
+    super.borderSide = const BorderSide(color: Color(0xFFCDE6C4)),
     this.radius = 14,
     this.fill = Colors.white,
   });

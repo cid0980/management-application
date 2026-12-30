@@ -1,3 +1,4 @@
+import 'search_box.dart';
 import 'big_box.dart';
 import 'rise_in.dart';
 import 'new_option.dart';
@@ -126,42 +127,12 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
     widget.onChanged(v);
   }
 
-  /// The X that wipes the words (only when there are some), then [inside].
-  Widget? _atTheEnd() {
-    final wipe =
-        (widget.memoryKey == null && !widget.clearable) || _text.text.isEmpty
-        ? null
-        : IconButton(
-            key: const Key('search-clear'),
-            icon: const Icon(SolarIconsOutline.closeCircle),
-            onPressed: () {
-              _text.clear();
-              _changed('');
-              setState(() {});
-            },
-          );
-    final inside = widget.inside;
-    if (inside == null) return wipe;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ?wipe,
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          child: inside,
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final onScan = widget.onScan;
     final trailing = widget.trailing;
-    // The search row of Mobiles, Repairs and Sales on every list: a round
-    // white box with a thin line, the scan button a green circle beside it
-    // (owner, 2026-12-19).
+    final wipes =
+        (widget.memoryKey != null || widget.clearable) && _text.text.isNotEmpty;
+
     return ColoredBox(
       color: GreenWhite.page,
       child: Padding(
@@ -169,55 +140,27 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
         child: Row(
           children: [
             Expanded(
-              child: TextField(
-                key: widget.fieldKey,
+              child: SearchBox(
+                fieldKey: widget.fieldKey,
                 controller: _text,
+                hint: widget.hint,
                 onChanged: (v) {
                   _changed(v);
                   setState(() {});
                 },
-                textInputAction: TextInputAction.search,
-                style: theme.textTheme.bodyLarge,
-                decoration: InputDecoration(
-                  hintText: widget.hint,
-                  hintMaxLines: 1,
-                  prefixIcon: const Icon(
-                    SolarIconsOutline.magnifier,
-                    color: GreenWhite.inkMuted,
-                  ),
-                  filled: true,
-                  fillColor: GreenWhite.surface,
-                  // A remembered search needs an easy way to wipe it.
-                  suffixIcon: _atTheEnd(),
-                  border: _line,
-                  enabledBorder: _line,
-                  focusedBorder: _focused,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                ),
+                // A remembered search needs an easy way to wipe it.
+                clearKey: const Key('search-clear'),
+                onClear: wipes
+                    ? () {
+                        _text.clear();
+                        _changed('');
+                        setState(() {});
+                      }
+                    : null,
+                inside: widget.inside,
+                onScan: widget.onScan,
               ),
             ),
-            if (onScan != null) ...[
-              const SizedBox(width: 8),
-              Tooltip(
-                message: context.l10n.tabScan,
-                child: Material(
-                  color: GreenWhite.green,
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: onScan,
-                    child: const SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Icon(
-                        SolarIconsOutline.scanner,
-                        color: GreenWhite.onGreen,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
             if (trailing != null) ...[
               const SizedBox(width: 4),
               IconTheme(
@@ -230,16 +173,6 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
       ),
     );
   }
-
-  static final _line = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(24),
-    borderSide: const BorderSide(color: GreenWhite.line),
-  );
-
-  static final _focused = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(24),
-    borderSide: const BorderSide(color: GreenWhite.green, width: 2),
-  );
 }
 
 /// A small rounded label: a status, a grade, "2 days late". Strong words on a
@@ -354,7 +287,7 @@ class CountChip extends StatelessWidget {
                     fontWeight: greenWhite ? FontWeight.w700 : FontWeight.w600,
                     color: greenWhite
                         ? (selected ? GreenWhite.onGreen : GreenWhite.ink)
-                        : (selected ? const Color(0xFFF4F7F2) : AppTheme.text),
+                        : (selected ? const Color(0xFFF1FAED) : AppTheme.text),
                   ),
                 ),
                 if (count != null) ...[
@@ -367,7 +300,7 @@ class CountChip extends StatelessWidget {
                       color: selected
                           ? (greenWhite
                                 ? GreenWhite.onGreen.withValues(alpha: 0.85)
-                                : const Color(0xFFB8C4BB))
+                                : const Color(0xFFA6DB98))
                           : AppTheme.textSecondary,
                     ),
                   ),
@@ -2291,7 +2224,7 @@ class NewChip extends StatelessWidget {
       onTap: onPressed,
       customBorder: const StadiumBorder(),
       child: CustomPaint(
-        painter: const DashedOutline(Color(0xFF9AA79E)),
+        painter: const DashedOutline(Color(0xFF6FA862)),
         child: Container(
           height: 34,
           padding: const EdgeInsets.symmetric(horizontal: 12),

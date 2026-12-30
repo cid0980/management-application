@@ -80,7 +80,7 @@ class FormLook extends ThemeExtension<FormLook> {
     line: AppTheme.fieldBorder,
     stepOff: AppTheme.borderSubtle,
     track: AppTheme.page,
-    dash: Color(0xFF9AA79E),
+    dash: Color(0xFF6FA862),
     soft: AppTheme.surfaceSubtle,
     canvas: Forest.canvas,
   );
@@ -100,7 +100,7 @@ class FormLook extends ThemeExtension<FormLook> {
     line: GreenWhite.line,
     stepOff: GreenWhite.line,
     track: GreenWhite.surfaceMuted,
-    dash: Color(0xFF8B908D),
+    dash: Color(0xFF6FA862),
     soft: GreenWhite.soft,
     canvas: GreenWhite.surfaceMuted,
   );
@@ -122,7 +122,7 @@ class FormLook extends ThemeExtension<FormLook> {
     line: GreenWhite.line,
     stepOff: GreenWhite.line,
     track: GreenWhite.surfaceMuted,
-    dash: Color(0xFF8B908D),
+    dash: Color(0xFF6FA862),
     soft: GreenWhite.surfaceMuted,
     canvas: GreenWhite.surfaceMuted,
   );
@@ -218,7 +218,7 @@ class GreenWhiteForm extends StatelessWidget {
     child: child,
   );
 
-  static const _edge = Color(0xFFC4C8C5);
+  static const _edge = Color(0xFFA6DB98);
 
   static ThemeData _build({bool quiet = false}) {
     // What is picked, and a box being typed in. The main button is green
@@ -331,15 +331,23 @@ class GreenWhiteForm extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(5),
               ),
-              side: const BorderSide(color: Color(0xFF6B706D), width: 1.5),
+              side: const BorderSide(color: Color(0xFF2F5A28), width: 1.5),
             )
           : null,
       switchTheme: SwitchThemeData(
-        thumbColor: const WidgetStatePropertyAll(Colors.white),
-        trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? g : const Color(0xFFC9CDC9),
+        // Off is white with a black edge: pale green would look on.
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) =>
+              s.contains(WidgetState.selected) ? Colors.white : GreenWhite.ink,
         ),
-        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? g : GreenWhite.surface,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? Colors.transparent
+              : GreenWhite.ink,
+        ),
       ),
       bottomSheetTheme: base.bottomSheetTheme.copyWith(
         backgroundColor: GreenWhite.page,

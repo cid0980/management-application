@@ -6253,7 +6253,7 @@ class _CheckTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: on ? const Color(0xFFF4F7F2) : AppTheme.textSecondary,
+                color: on ? const Color(0xFFF1FAED) : AppTheme.textSecondary,
               ),
             ),
           ),

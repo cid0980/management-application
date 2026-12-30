@@ -369,10 +369,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BackButton), findsOneWidget);
 
-    // The menu has grown past one screen: scroll to the row first (the
-    // list builds only the rows near the screen).
+    // Its group's tile first (look A3, 30 Dec 2026).
+    final tile = find.byKey(const Key('settings-group-lists'));
     await tester.scrollUntilVisible(
-      find.byKey(const Key('settings-brands')),
+      tile,
       200,
       scrollable: find
           .ancestor(
@@ -381,7 +381,11 @@ void main() {
           )
           .first,
     );
+    await tester.ensureVisible(tile);
     await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/settings/group/lists');
     await reveal(tester, find.byKey(const Key('settings-brands')));
     await tester.tap(find.byKey(const Key('settings-brands')));
     await tester.pumpAndSettle();
@@ -402,6 +406,11 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/admin/settings/brands');
+    // Back to the group, then to Settings.
+    await reveal(tester, find.byType(BackButton));
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/settings/group/lists');
     await reveal(tester, find.byType(BackButton));
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -1234,14 +1243,14 @@ void main() {
     });
   });
 
-  testWidgets('More is grouped: Money, Stock, People, Work; every area '
+  testWidgets('More has its tiles and two groups; every area '
       'still listed once', (tester) async {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     final router = await pumpApp(tester, auth, size: const Size(400, 1800));
     router.go('/more');
     await tester.pumpAndSettle();
-    for (final h in ['Money', 'Stock', 'People', 'Work']) {
+    for (final h in ['Money and stock', 'People and work']) {
       expect(find.text(h), findsOneWidget, reason: h);
     }
     // Nothing fell into "Other": every admin area has a heading.
@@ -1257,17 +1266,18 @@ void main() {
       final key = find.byKey(Key('more-${item.path}'), skipOffstage: false);
       expect(key, findsOneWidget, reason: item.path);
     }
-    // Money comes before Stock, and Due Payments is under Money.
+    // The large tiles are over the two groups of small icons.
+    double top(Finder f) => tester.getTopLeft(f).dy;
     expect(
-      tester.getTopLeft(find.text('Money')).dy,
-      lessThan(
-        tester.getTopLeft(find.byKey(const Key('more-/due-payments'))).dy,
-      ),
+      top(find.byKey(const Key('more-/due-payments'))),
+      lessThan(top(find.text('Money and stock'))),
     );
     expect(
-      tester.getTopLeft(find.byKey(const Key('more-/due-payments'))).dy,
-      lessThan(tester.getTopLeft(find.text('Stock')).dy),
+      top(find.text('Money and stock')),
+      lessThan(top(find.text('People and work'))),
     );
+    // The figure under a tile's name.
+    expect(find.textContaining("Today's sales ₹"), findsOneWidget);
   });
 
   // Change F: Owed to sellers has its own row under Money, for the owner.
@@ -1287,7 +1297,7 @@ void main() {
     );
     expect(
       tester.getTopLeft(row).dy,
-      lessThan(tester.getTopLeft(find.text('Stock')).dy),
+      lessThan(tester.getTopLeft(find.text('People and work')).dy),
     );
     await tester.tap(row);
     await tester.pumpAndSettle();
@@ -1341,7 +1351,7 @@ void main() {
     await tester.tap(find.byKey(const Key('search-clear')));
     await tester.pumpAndSettle();
     expect(found('/admin/settings/brands'), findsNothing);
-    expect(find.text('Money'), findsOneWidget);
+    expect(find.text('Money and stock'), findsOneWidget);
   });
 
   testWidgets("the name on More opens My profile, and the shop there opens the "

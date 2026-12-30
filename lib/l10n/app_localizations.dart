@@ -23555,6 +23555,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shop Wi-Fi'**
   String get setTileWifi;
+
+  /// No description provided for @searchTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try \"{a}\" or \"{b}\"'**
+  String searchTry(String a, String b);
+
+  /// No description provided for @searchTrySet1.
+  ///
+  /// In en, this message translates to:
+  /// **'warranty'**
+  String get searchTrySet1;
+
+  /// No description provided for @searchTrySet2.
+  ///
+  /// In en, this message translates to:
+  /// **'printer'**
+  String get searchTrySet2;
+
+  /// No description provided for @searchTryMore1.
+  ///
+  /// In en, this message translates to:
+  /// **'salary'**
+  String get searchTryMore1;
+
+  /// No description provided for @searchTryMore2.
+  ///
+  /// In en, this message translates to:
+  /// **'stock'**
+  String get searchTryMore2;
+
+  /// No description provided for @moreGroupMoneyStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Money and stock'**
+  String get moreGroupMoneyStock;
+
+  /// No description provided for @moreGroupPeopleWork.
+  ///
+  /// In en, this message translates to:
+  /// **'People and work'**
+  String get moreGroupPeopleWork;
+
+  /// No description provided for @moreTileDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to get'**
+  String moreTileDue(String amount);
+
+  /// No description provided for @moreTileDueNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due'**
+  String get moreTileDueNone;
+
+  /// No description provided for @moreTileToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {amount}'**
+  String moreTileToday(String amount);
+
+  /// No description provided for @moreTileSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop, money, printing'**
+  String get moreTileSettings;
 }
 
 class _AppLocalizationsDelegate

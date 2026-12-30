@@ -592,7 +592,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
     final outline = OutlinedButton.styleFrom(
       foregroundColor: GreenWhite.ink,
       backgroundColor: GreenWhite.surface,
-      side: const BorderSide(color: Color(0xFFB9BDBA)),
+      side: const BorderSide(color: Color(0xFFA6DB98)),
       shape: const StadiumBorder(),
       minimumSize: const Size(64, 48),
       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -747,7 +747,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: _busy || !_ready
-                            ? const Color(0xFFB9BDBA)
+                            ? const Color(0xFFA6DB98)
                             : GreenWhite.ink,
                       ),
                     ),
@@ -793,10 +793,10 @@ class _ShotBox extends StatelessWidget {
     child: CustomPaint(
       foregroundPainter: got || now
           ? null
-          : const DashedOutline(Color(0xFFA3A8A4), radius: 10, width: 1.5),
+          : const DashedOutline(Color(0xFF6FA862), radius: 10, width: 1.5),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: got ? const Color(0xFF59646B) : null,
+          color: got ? const Color(0xFF1F7A12) : null,
           borderRadius: BorderRadius.circular(10),
           border: now && !got
               ? Border.all(color: GreenWhite.ink, width: 2)
@@ -966,7 +966,7 @@ class _ShotGuideAnimationState extends State<ShotGuideAnimation>
       child: screen
           ? DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: GreenWhite.nightLine,
                 borderRadius: BorderRadius.circular(8),
               ),
             )
@@ -1004,7 +1004,7 @@ class _ShotGuideAnimationState extends State<ShotGuideAnimation>
       height: 6,
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white54,
+        color: GreenWhite.onNightMuted,
         borderRadius: BorderRadius.circular(3),
       ),
     );

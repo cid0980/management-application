@@ -1,5 +1,6 @@
 import '../../domain/shops/permissions.dart';
 import '../screens/shops/staff_screen.dart' show roleLabel;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -80,7 +81,7 @@ class MyDayCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: Forest.ink900,
+                        color: GreenWhite.onNight,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -88,14 +89,13 @@ class MyDayCard extends StatelessWidget {
                       [
                         if (auth.shopName != null) auth.shopName!,
                         // In the shop's language, not "admin" (#43).
-                        if (user != null)
-                          roleLabel(context, user.shopRole),
+                        if (user != null) roleLabel(context, user.shopRole),
                       ].where((p) => p.isNotEmpty).join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: GreenWhite.inkMuted,
+                        color: GreenWhite.onNightMuted,
                       ),
                     ),
                   ],
@@ -105,34 +105,60 @@ class MyDayCard extends StatelessWidget {
               const Icon(
                 SolarIconsOutline.altArrowRight,
                 size: 20,
-                color: GreenWhite.inkMuted,
+                color: GreenWhite.onNightMuted,
               ),
             ],
           ),
         ),
       ),
     );
+    // Who is signed in, in black, with who is in under it for the owner;
+    // staff's punch and figures are a white card below (look M1, 30 Dec 2026).
     const line = Divider(height: 1, thickness: 1, color: GreenWhite.line);
-    return Card(
+    final staffDay = user != null && !auth.can(Perm.attendanceAll);
+    return Column(
       key: const Key('my-day-card'),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          header,
-          if (user != null && !auth.can(Perm.attendanceAll)) ...[
-            if (attendance != null) ...[line, const PunchCard(inline: true)],
-            line,
-            _StaffFigures(uid: user.uid),
-          ],
-          if (user != null &&
-              auth.can(Perm.attendanceAll) &&
-              attendance != null) ...[
-            line,
-            _WhoIsIn(repo: attendance, myUid: user.uid),
-          ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          color: GreenWhite.night,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              header,
+              if (user != null &&
+                  auth.can(Perm.attendanceAll) &&
+                  attendance != null) ...[
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: GreenWhite.nightLine,
+                ),
+                _WhoIsIn(repo: attendance, myUid: user.uid),
+              ],
+            ],
+          ),
+        ),
+        if (staffDay) ...[
+          const SizedBox(height: 10),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (attendance != null) ...[
+                  const PunchCard(inline: true),
+                  line,
+                ],
+                _StaffFigures(uid: user.uid),
+              ],
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -349,7 +375,7 @@ class _WhoIsIn extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Forest.ink900,
+                      color: GreenWhite.onNight,
                     ),
                   ),
                 ),
@@ -361,7 +387,7 @@ class _WhoIsIn extends StatelessWidget {
                 const Icon(
                   SolarIconsOutline.altArrowRight,
                   size: 20,
-                  color: GreenWhite.inkMuted,
+                  color: GreenWhite.onNightMuted,
                 ),
               ],
             ),
@@ -401,7 +427,7 @@ class _Faces extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         shape: BoxShape.circle,
-        border: Border.all(color: GreenWhite.surface, width: 2),
+        border: Border.all(color: GreenWhite.night, width: 2),
       ),
       child: Text(
         text,
@@ -426,7 +452,7 @@ class _Faces extends StatelessWidget {
                       text: initialsOf(shown[i].$1.label),
                       bg: shown[i].$2
                           ? GreenWhite.green
-                          : GreenWhite.surfaceMuted,
+                          : GreenWhite.nightRaised,
                       ink: shown[i].$2
                           ? GreenWhite.onGreen
                           : GreenWhite.inkMuted,

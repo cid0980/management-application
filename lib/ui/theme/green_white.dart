@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 /// (2026-12-15): a white page, one bright green with white words on it,
 /// black words everywhere else. Mobiles, Repairs and Sales wear it; the
 /// other pages keep [Forest] until the owner says otherwise.
+///
+/// No grey anywhere in the app (owner, 30 Dec 2026): what used to be grey
+/// is black, or a green from here.
 abstract final class GreenWhite {
   /// The green from the picture the owner shared.
   static const Color green = Color(0xFF3CC418);
@@ -15,14 +18,17 @@ abstract final class GreenWhite {
 
   static const Color page = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFF2F3F2);
-  static const Color line = Color(0xFFE6E8E6);
+  static const Color surfaceMuted = Color(0xFFF1FAED);
+  static const Color line = Color(0xFFD3EBCB);
 
   /// A pale green behind a pill or an icon.
   static const Color soft = Color(0xFFE9F9E4);
 
+  /// The lower edge of a raised [soft] key.
+  static const Color softEdge = Color(0xFFCFE9C8);
+
   static const Color ink = Color(0xFF111111);
-  static const Color inkMuted = Color(0xFF5F6461);
+  static const Color inkMuted = Color(0xFF2F5A28);
 
   /// Behind the letters that match what was typed, as in Chrome (owner,
   /// 2026-12-19).
@@ -41,8 +47,8 @@ abstract final class GreenWhite {
   /// words on it, the round button, the line, and green words.
   static const Color night = Color(0xFF111111);
   static const Color onNight = Color(0xFFFFFFFF);
-  static const Color onNightMuted = Color(0xFFC9CDC9);
-  static const Color nightRaised = Color(0xFF2C2C2C);
-  static const Color nightLine = Color(0xFF333333);
+  static const Color onNightMuted = Color(0xFFC5F0B8);
+  static const Color nightRaised = Color(0xFF1E3D18);
+  static const Color nightLine = Color(0xFF2B5522);
   static const Color nightGreen = Color(0xFF6FE34F);
 }

@@ -408,3 +408,9 @@ condition changes an old one, change the old one too.
 - **Attendance: the shop Wi-Fi or the location, either one is enough** to punch
   in and out. All attendance settings stay on one page; hours, late, days off
   and pay are not removed.
+- **No grey anywhere in the app:** black, or a suitable green. Only the dot of a
+  silver or grey phone's own colour stays. Printed paper is not changed.
+  `test/ui/no_grey_test.dart` holds this.
+- **Settings is eight colour tiles** with a large solid icon (look A3), **More**
+  is look M1, and **every page's search box** is the black one (look S3), from
+  one shared widget: `lib/ui/widgets/search_box.dart`.

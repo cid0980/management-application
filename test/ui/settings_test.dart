@@ -14,8 +14,6 @@ import 'package:fm_shop/domain/settings/option_set.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/settings/settings_screen.dart';
 
-import 'help_tap.dart';
-
 /// One Settings page, or the menu when [screen] is not given.
 Future<InMemorySettingsStore> pumpSettings(
   WidgetTester tester, {
@@ -30,19 +28,22 @@ Future<InMemorySettingsStore> pumpSettings(
   final store =
       custom ??
       InMemorySettingsStore(
-    seed:
-        seed ??
-        ShopSettings(
-          lists: {
-            OptionKind.brands: OptionSet(['Samsung', 'Apple']),
-            OptionKind.colours: OptionSet(['Black']),
-          },
-          modelsByBrand: {
-            'samsung': OptionSet(['Galaxy A54']),
-          },
-          preDeliveryChecklist: OptionSet(['Display OK', 'Charging tested']),
-        ),
-  );
+        seed:
+            seed ??
+            ShopSettings(
+              lists: {
+                OptionKind.brands: OptionSet(['Samsung', 'Apple']),
+                OptionKind.colours: OptionSet(['Black']),
+              },
+              modelsByBrand: {
+                'samsung': OptionSet(['Galaxy A54']),
+              },
+              preDeliveryChecklist: OptionSet([
+                'Display OK',
+                'Charging tested',
+              ]),
+            ),
+      );
   addTearDown(store.dispose);
 
   await tester.pumpWidget(
@@ -202,7 +203,11 @@ void main() {
           .selected,
       'Debit',
     );
-    await pumpSettings(tester, seed: ShopSettings(usualPay: 'Debit'));
+    await pumpSettings(
+      tester,
+      seed: ShopSettings(usualPay: 'Debit'),
+      screen: const SettingsScreen(group: SettingsGroup.money),
+    );
     final row = find.byKey(const Key('settings-usualPay'));
     expect(
       find.descendant(of: row, matching: find.text('Usual way to pay')),
@@ -222,7 +227,10 @@ void main() {
   });
 
   testWidgets('with none set the menu says Pick each time', (tester) async {
-    await pumpSettings(tester);
+    await pumpSettings(
+      tester,
+      screen: const SettingsScreen(group: SettingsGroup.money),
+    );
     expect(
       find.descendant(
         of: find.byKey(const Key('settings-usualPay')),
@@ -379,66 +387,61 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('settings-search-none')), findsOneWidget);
 
-      // Cleared: every group is back.
+      // Cleared: every tile is back.
       await tester.tap(find.byKey(const Key('search-clear')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('settings-brands')), findsOneWidget);
-      expect(find.byKey(const Key('settings-warranty')), findsOneWidget);
+      expect(find.byKey(const Key('settings-group-lists')), findsOneWidget);
+      expect(find.byKey(const Key('settings-group-repairs')), findsOneWidget);
     });
 
-    testWidgets('says the lists grow by themselves', (tester) async {
-      await pumpSettings(tester);
-      // Behind the (i) after the group's name (owner, 2026-12-23).
-      expect(find.textContaining('is added to the list'), findsNothing);
-      await openHelp(tester, 'Phones & stock lists');
-      expect(find.textContaining('is added to the list'), findsOneWidget);
-    });
-
-    testWidgets('the app tour can be started again from Settings, first', (
+    testWidgets('the app tour can be started again from the App tile', (
       tester,
     ) async {
-      await pumpSettings(tester);
+      await pumpSettings(
+        tester,
+        screen: const SettingsScreen(group: SettingsGroup.app),
+      );
       final tour = find.byKey(const Key('settings-tour'));
       expect(tour, findsOneWidget);
       expect(find.text('App tour'), findsOneWidget);
-      // At the top, above the shop's own settings.
-      expect(
-        tester.getTopLeft(tour).dy,
-        lessThan(tester.getTopLeft(find.byKey(const Key('settings-shop'))).dy),
-      );
     });
 
-    testWidgets('groups every setting, each with its own page', (tester) async {
+    testWidgets('a tile for every group, and every setting on one of them', (
+      tester,
+    ) async {
       await pumpSettings(tester);
-      for (final group in [
-        'Shop',
-        'Phones & stock lists',
-        'Repairs',
-        'Printing',
-        'Staff & money',
-        'Online',
-      ]) {
-        expect(find.text(group), findsOneWidget, reason: group);
-      }
-      // Attendance shows only when the shop has it switched on (off here).
-      for (final page in SettingsPage.values.where(
-        (p) => p != SettingsPage.attendance,
-      )) {
+      expect(find.byKey(const Key('settings-shop')), findsOneWidget);
+      for (final g in SettingsGroup.values) {
+        // Attendance shows only when the shop has it switched on (off here).
         expect(
-          find.byKey(Key('settings-${page.name}')),
-          findsOneWidget,
-          reason: page.name,
+          find.byKey(Key('settings-group-${g.name}')),
+          g == SettingsGroup.attendance ? findsNothing : findsOneWidget,
+          reason: g.name,
         );
       }
-      // Every list is reachable: brands, RAM and storage share pages.
-      for (final kind in OptionKind.values) {
-        if (SettingsPage.forKind(kind) == null) continue;
-        expect(find.text(kOptionKindLabels[kind]!), findsOneWidget);
+      final seen = <SettingsPage>{SettingsPage.shop};
+      for (final g in SettingsGroup.values) {
+        await pumpSettings(tester, screen: SettingsScreen(group: g));
+        for (final page in SettingsPage.values.where(
+          (p) => p.group == g && p != SettingsPage.attendance,
+        )) {
+          expect(
+            find.byKey(Key('settings-${page.name}')),
+            findsOneWidget,
+            reason: page.name,
+          );
+          seen.add(page);
+        }
+        if (g == SettingsGroup.lists) {
+          expect(find.text('Brands & models'), findsOneWidget);
+          expect(find.text('RAM & storage'), findsOneWidget);
+          // No form reads a list of lock types any more (2026-12-29).
+          expect(find.text('Lock types'), findsNothing);
+        }
       }
-      expect(find.text('Brands & models'), findsOneWidget);
-      expect(find.text('RAM & storage'), findsOneWidget);
-      // No form reads a list of lock types any more (owner, 2026-12-29).
-      expect(find.text('Lock types'), findsNothing);
+      expect(SettingsPage.values.toSet().difference(seen), {
+        SettingsPage.attendance,
+      });
     });
 
     testWidgets('RAM and storage are one page, each list named', (

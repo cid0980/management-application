@@ -3897,5 +3897,16 @@
   "setTileWarranty": "உத்தரவாதம்: {days}",
   "setTileCustomersSub": "இணைப்பு, அழைப்பு, பதில்",
   "setTileBuild": "பில்ட் {n}",
-  "setTileWifi": "கடை Wi-Fi"
+  "setTileWifi": "கடை Wi-Fi",
+  "searchTry": "\"{a}\" அல்லது \"{b}\" என்று தேடுங்கள்",
+  "searchTrySet1": "உத்தரவாதம்",
+  "searchTrySet2": "அச்சுப்பொறி",
+  "searchTryMore1": "செலவுகள்",
+  "searchTryMore2": "அறிக்கைகள்",
+  "moreGroupMoneyStock": "பணம், ஸ்டாக்",
+  "moreGroupPeopleWork": "நபர்கள், வேலை",
+  "moreTileDue": "{amount} வர வேண்டும்",
+  "moreTileDueNone": "பாக்கி இல்லை",
+  "moreTileToday": "இன்று {amount}",
+  "moreTileSettings": "கடை, பணம், அச்சு"
 }

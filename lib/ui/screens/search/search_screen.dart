@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/search_box.dart';
 import '../../widgets/rise_in.dart';
 import '../../../app/nav.dart';
 import 'page_finder.dart';
@@ -67,36 +68,12 @@ class _SearchScreenState extends State<SearchScreen> {
         automaticallyImplyLeading: false,
         toolbarHeight: 72,
         titleSpacing: 16,
-        title: TextField(
-          key: const Key('global-search'),
+        title: SearchBox(
+          fieldKey: const Key('global-search'),
           controller: _query,
           autofocus: true,
-          textInputAction: TextInputAction.search,
-          style: Theme.of(context).textTheme.bodyLarge,
-          decoration: InputDecoration(
-            hintText: l10n.searchEverythingHint,
-            prefixIcon: const Icon(SolarIconsOutline.magnifier),
-            suffixIcon: q.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: l10n.clear,
-                    icon: const Icon(SolarIconsOutline.closeCircle),
-                    onPressed: () => setState(_query.clear),
-                  ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          ),
+          hint: l10n.searchEverythingHint,
+          onClear: q.isEmpty ? null : () => setState(_query.clear),
           onChanged: (_) => setState(() {}),
         ),
       ),

@@ -188,7 +188,7 @@ class SwipeGrip extends StatelessWidget {
     width: 5,
     height: 22,
     decoration: BoxDecoration(
-      color: const Color(0xFFD5DBD3),
+      color: const Color(0xFFCDE6C4),
       borderRadius: BorderRadius.circular(3),
     ),
   );

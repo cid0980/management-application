@@ -523,7 +523,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: NavySearchBlock(
             fieldKey: const Key('settings-search'),
             clearable: true,
-            hint: l10n.settingsSearchHint,
+            hint: l10n.searchTry(l10n.searchTrySet1, l10n.searchTrySet2),
             onChanged: (v) => setState(() => _query = v),
           ),
         ),
@@ -606,8 +606,8 @@ enum SettingsGroup {
   money(TileTone.green),
   lists(TileTone.soft),
   repairs(TileTone.soft),
-  printing(TileTone.grey),
-  attendance(TileTone.grey),
+  printing(TileTone.black),
+  attendance(TileTone.black),
   reminders(TileTone.soft),
   customers(TileTone.soft),
   app(TileTone.green);

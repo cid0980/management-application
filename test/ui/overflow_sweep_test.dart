@@ -28,7 +28,7 @@ import 'package:fm_shop/domain/devices/tac_registry.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/settings/settings_screen.dart'
-    show SettingsPage;
+    show SettingsGroup, SettingsPage;
 
 typedef Stores = ({
   InMemorySecondHandStore stock,
@@ -183,6 +183,7 @@ void main() {
         '/attendance',
         '/search',
         '/admin/ratings',
+        for (final g in SettingsGroup.values) '/admin/settings/group/${g.name}',
         for (final page in SettingsPage.values) '/admin/settings/${page.name}',
         for (final o in s.service.orders.take(4)) '/service/${o.id}',
         for (final x in s.sales.sales.take(4)) '/sales/${x.id}',

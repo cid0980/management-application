@@ -499,6 +499,9 @@ and dates.
   UPI, Debit card or Credit card, with Save. Every pay box in the app starts
   on it (see "The usual way to pay" below). Owner only.
 - A search box at the top.
+- Eight colour tiles under the shop's name (30 Dec): Money, Lists, Repairs,
+  Printing, Attendance, Reminders, Customers, App. Each opens its own page of
+  settings, and says one thing as it is now.
 
 ### Outside the app's pages
 
@@ -562,7 +565,12 @@ and dates.
 - **Photos** open only when tapped, to save mobile data.
 - **Due Payments:** swipe a person right to call, left to send one WhatsApp
   reminder for everything they owe.
-- **More:** a search box finds any page or setting. The profile card opens
+- **Search:** one black box with a green mark on every page, the scan button
+  inside it where the page scans (30 Dec).
+- **More** (30 Dec): your name in black, with who is in; four large tiles, Due
+  payments, Reports, Expenses (each with its figure, hidden while Home's eye
+  hides amounts) and Settings; then every other page as a small icon; Logout
+  and Delete my account last. A search box finds any page or setting. The profile card opens
   Shop details.
 - **Bottom bar:** Home, Mobiles, Repairs, Sales and More, for the owner and
   staff (2026-12-24). Settings is the first row in More (owner only). A page

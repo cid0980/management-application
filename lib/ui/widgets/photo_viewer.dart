@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../theme/green_white.dart';
 import '../../domain/common/dates.dart';
 
 import 'package:flutter/material.dart';
@@ -138,7 +139,7 @@ class _DetailsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const label = TextStyle(color: Colors.white60, fontSize: 13);
+    const label = TextStyle(color: GreenWhite.onNightMuted, fontSize: 13);
     const value = TextStyle(
       color: Colors.white,
       fontSize: 14,
@@ -199,7 +200,7 @@ class _DetailsPanel extends StatelessWidget {
                         const Icon(
                           SolarIconsOutline.lock,
                           size: 14,
-                          color: Colors.white60,
+                          color: GreenWhite.onNightMuted,
                         ),
                         const SizedBox(width: 6),
                         Expanded(child: Text(l10n.photoPrivate, style: label)),

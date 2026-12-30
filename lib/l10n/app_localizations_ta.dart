@@ -14070,4 +14070,43 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get setTileWifi => 'கடை Wi-Fi';
+
+  @override
+  String searchTry(String a, String b) {
+    return '\"$a\" அல்லது \"$b\" என்று தேடுங்கள்';
+  }
+
+  @override
+  String get searchTrySet1 => 'உத்தரவாதம்';
+
+  @override
+  String get searchTrySet2 => 'அச்சுப்பொறி';
+
+  @override
+  String get searchTryMore1 => 'செலவுகள்';
+
+  @override
+  String get searchTryMore2 => 'அறிக்கைகள்';
+
+  @override
+  String get moreGroupMoneyStock => 'பணம், ஸ்டாக்';
+
+  @override
+  String get moreGroupPeopleWork => 'நபர்கள், வேலை';
+
+  @override
+  String moreTileDue(String amount) {
+    return '$amount வர வேண்டும்';
+  }
+
+  @override
+  String get moreTileDueNone => 'பாக்கி இல்லை';
+
+  @override
+  String moreTileToday(String amount) {
+    return 'இன்று $amount';
+  }
+
+  @override
+  String get moreTileSettings => 'கடை, பணம், அச்சு';
 }

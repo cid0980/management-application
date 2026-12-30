@@ -14104,4 +14104,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setTileWifi => 'Shop Wi-Fi';
+
+  @override
+  String searchTry(String a, String b) {
+    return 'Try \"$a\" or \"$b\"';
+  }
+
+  @override
+  String get searchTrySet1 => 'warranty';
+
+  @override
+  String get searchTrySet2 => 'printer';
+
+  @override
+  String get searchTryMore1 => 'salary';
+
+  @override
+  String get searchTryMore2 => 'stock';
+
+  @override
+  String get moreGroupMoneyStock => 'Money and stock';
+
+  @override
+  String get moreGroupPeopleWork => 'People and work';
+
+  @override
+  String moreTileDue(String amount) {
+    return '$amount to get';
+  }
+
+  @override
+  String get moreTileDueNone => 'Nothing due';
+
+  @override
+  String moreTileToday(String amount) {
+    return 'Today $amount';
+  }
+
+  @override
+  String get moreTileSettings => 'Shop, money, printing';
 }

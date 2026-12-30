@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -57,6 +58,7 @@ const _navWords = {
   '/admin/labels': 'sticker barcode qr print',
   '/scanner': 'barcode qr imei camera',
   '/admin/staff': 'team employee worker invite',
+  '/products': 'stock items accessories spares',
   '/admin/tasks': 'todo jobs chores',
   '/my-wallet': 'reward money earned paid stars rating bonus',
   '/inventory/second-hand': 'phones mobiles stock used',

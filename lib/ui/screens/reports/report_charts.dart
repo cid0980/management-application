@@ -209,7 +209,7 @@ class _StepsPainter extends CustomPainter {
     final slot = size.width / spans.length;
     final w = math.min(24.0, slot * 0.6);
     final thin = Paint()
-      ..color = const Color(0xFFC9D1CB)
+      ..color = const Color(0xFFA6DB98)
       ..strokeWidth = 1;
     canvas.drawLine(Offset(0, y(0)), Offset(size.width, y(0)), thin);
     for (final (i, (a, b)) in spans.indexed) {
@@ -340,7 +340,7 @@ class _InOutPainter extends CustomPainter {
       Offset(0, zero),
       Offset(size.width, zero),
       Paint()
-        ..color = const Color(0xFFC9D1CB)
+        ..color = const Color(0xFFA6DB98)
         ..strokeWidth = 1,
     );
   }

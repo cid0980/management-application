@@ -284,7 +284,7 @@ class _PaperKindsPageState extends State<PaperKindsPage> {
               const Icon(
                 SolarIconsOutline.altArrowRight,
                 size: 18,
-                color: Color(0xFF9AA39C),
+                color: Color(0xFF6FA862),
               ),
             ],
           ),
@@ -308,7 +308,7 @@ class _PageThumb extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFDDE3D8)),
+        border: Border.all(color: const Color(0xFFCDE6C4)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(6),
@@ -344,7 +344,7 @@ class _MiniPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget bar(double w, {double h = 3, Color c = const Color(0xFFE3E6E3)}) =>
+    Widget bar(double w, {double h = 3, Color c = const Color(0xFFDFF2D9)}) =>
         Container(
           width: w,
           height: h,
@@ -380,7 +380,7 @@ class _SharedThumb extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFDDE3D8)),
+        border: Border.all(color: const Color(0xFFCDE6C4)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(6),
@@ -412,14 +412,14 @@ class _SharedThumb extends StatelessWidget {
                         width: 22,
                         height: 22,
                         decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFDDE3D8)),
+                          border: Border.all(color: const Color(0xFFCDE6C4)),
                           borderRadius: BorderRadius.circular(3),
                         ),
                         child: logo == null
                             ? const Icon(
                                 SolarIconsOutline.gallery,
                                 size: 12,
-                                color: Color(0xFF9AA39C),
+                                color: Color(0xFF6FA862),
                               )
                             : Image.memory(
                                 logo!,
@@ -438,7 +438,7 @@ class _SharedThumb extends StatelessWidget {
                             Container(
                               height: 2.5,
                               width: 30,
-                              color: const Color(0xFFE3E6E3),
+                              color: const Color(0xFFDFF2D9),
                             ),
                           ],
                         ),

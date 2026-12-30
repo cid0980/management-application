@@ -276,8 +276,8 @@ class BillTop extends StatelessWidget {
   );
 }
 
-/// The colours of a tile: the app's green, its soft green, or grey.
-enum TileTone { green, soft, grey }
+/// The colours of a tile: the app's green, its soft green, or black.
+enum TileTone { green, soft, black }
 
 /// Settings' tiles, two in a row, each pair as tall as its taller one.
 class SettingsTiles extends StatelessWidget {
@@ -339,11 +339,11 @@ class SettingsTile extends StatelessWidget {
         GreenWhite.greenInk,
         GreenWhite.green,
       ),
-      TileTone.grey => (
-        GreenWhite.surfaceMuted,
-        GreenWhite.ink,
-        GreenWhite.inkMuted,
-        GreenWhite.ink,
+      TileTone.black => (
+        GreenWhite.night,
+        GreenWhite.onNight,
+        GreenWhite.onNightMuted,
+        GreenWhite.green,
       ),
     };
     return PressDip(

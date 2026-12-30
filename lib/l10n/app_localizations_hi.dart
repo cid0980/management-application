@@ -13843,4 +13843,43 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get setTileWifi => 'दुकान का Wi-Fi';
+
+  @override
+  String searchTry(String a, String b) {
+    return '\"$a\" या \"$b\" खोजें';
+  }
+
+  @override
+  String get searchTrySet1 => 'वारंटी';
+
+  @override
+  String get searchTrySet2 => 'प्रिंटर';
+
+  @override
+  String get searchTryMore1 => 'खर्च';
+
+  @override
+  String get searchTryMore2 => 'रिपोर्ट';
+
+  @override
+  String get moreGroupMoneyStock => 'पैसा और स्टॉक';
+
+  @override
+  String get moreGroupPeopleWork => 'लोग और काम';
+
+  @override
+  String moreTileDue(String amount) {
+    return '$amount आना बाकी';
+  }
+
+  @override
+  String get moreTileDueNone => 'कुछ बाकी नहीं';
+
+  @override
+  String moreTileToday(String amount) {
+    return 'आज $amount';
+  }
+
+  @override
+  String get moreTileSettings => 'दुकान, पैसा, प्रिंट';
 }

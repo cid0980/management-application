@@ -444,7 +444,7 @@ class _StockCard extends StatelessWidget {
                                 child: Icon(
                                   SolarIconsOutline.smartphone,
                                   size: 24,
-                                  color: Color(0xFF8A968D),
+                                  color: Color(0xFF6FA862),
                                 ),
                               ),
                       ),
@@ -589,10 +589,10 @@ class _StockCard extends StatelessWidget {
                                   // Board: slate while fresh, amber once stale.
                                   color: stale
                                       ? colours.wait
-                                      : const Color(0xFF475569),
+                                      : const Color(0xFF1F7A12),
                                   soft: stale
                                       ? colours.waitSoft
-                                      : const Color(0xFFE2E8F0),
+                                      : const Color(0xFFE9F9E4),
                                   icon: SolarIconsOutline.clockCircle,
                                 ),
                             ],

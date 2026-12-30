@@ -49,8 +49,8 @@ import '../../widgets/label_print_sheet.dart' show StickerDesignStrip;
 
 const _sel = Color(0xFF3D9A1F);
 const _guide = Color(0xFFE0457B);
-const _stage = Color(0xFFDFE4DA);
-const _line = Color(0xFFDDE3D8);
+const _stage = Color(0xFFCDE6C4);
+const _line = Color(0xFFCDE6C4);
 
 /// How close (mm) a part must come to a line-up point to snap to it.
 const double _snapMm = 0.8;
@@ -1703,7 +1703,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     width: 1,
     height: 22,
     margin: const EdgeInsets.symmetric(horizontal: 1),
-    color: Colors.white24,
+    color: GreenWhite.nightLine,
   );
 
   /// The settings for the picked part, under the sticker.
@@ -2116,7 +2116,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                   border: n == rows.length - 1
                       ? null
                       : const Border(
-                          bottom: BorderSide(color: Color(0xFFEEF1EA)),
+                          bottom: BorderSide(color: Color(0xFFDFF2D9)),
                         ),
                 ),
                 child: Row(
@@ -2128,7 +2128,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                         child: Icon(
                           SolarIconsOutline.hamburgerMenu,
                           size: 16,
-                          color: Color(0xFF9AA39C),
+                          color: Color(0xFF6FA862),
                         ),
                       ),
                     ),
@@ -2145,7 +2145,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: i.visible ? null : const Color(0xFFA5AEA7),
+                              color: i.visible ? null : const Color(0xFF6FA862),
                             ),
                           ),
                           Text(
@@ -2300,7 +2300,7 @@ class _StickerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Dots every 2 mm, to place things by.
-    final dot = Paint()..color = const Color(0xFFD6DCD2);
+    final dot = Paint()..color = const Color(0xFFCDE6C4);
     for (var x = 2.0; dots && x < layout.widthMm; x += 2) {
       for (var y = 2.0; y < layout.heightMm; y += 2) {
         canvas.drawCircle(Offset(x * pxPerMm, y * pxPerMm), 0.8, dot);
@@ -2388,7 +2388,7 @@ class _KindIcon extends StatelessWidget {
       height: 28,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF1EA),
+        color: const Color(0xFFDFF2D9),
         borderRadius: BorderRadius.circular(8),
       ),
       child: glyph,
@@ -2532,7 +2532,7 @@ class _AddSheet extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFC5CCC1),
+                    color: const Color(0xFFA6DB98),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -2632,7 +2632,7 @@ class _AddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: const Color(0xFFF7FAF4),
+    color: const Color(0xFFF1FAED),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
       side: const BorderSide(color: Color(0xFF9FB39A), width: 1.5),

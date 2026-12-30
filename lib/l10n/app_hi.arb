@@ -3897,5 +3897,16 @@
   "setTileWarranty": "वारंटी: {days}",
   "setTileCustomersSub": "लिंक, कॉल, जवाब",
   "setTileBuild": "बिल्ड {n}",
-  "setTileWifi": "दुकान का Wi-Fi"
+  "setTileWifi": "दुकान का Wi-Fi",
+  "searchTry": "\"{a}\" या \"{b}\" खोजें",
+  "searchTrySet1": "वारंटी",
+  "searchTrySet2": "प्रिंटर",
+  "searchTryMore1": "खर्च",
+  "searchTryMore2": "रिपोर्ट",
+  "moreGroupMoneyStock": "पैसा और स्टॉक",
+  "moreGroupPeopleWork": "लोग और काम",
+  "moreTileDue": "{amount} आना बाकी",
+  "moreTileDueNone": "कुछ बाकी नहीं",
+  "moreTileToday": "आज {amount}",
+  "moreTileSettings": "दुकान, पैसा, प्रिंट"
 }

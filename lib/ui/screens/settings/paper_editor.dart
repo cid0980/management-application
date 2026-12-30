@@ -646,7 +646,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: const Color(0xFFDDE3D8)),
+        border: Border.all(color: const Color(0xFFCDE6C4)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x14000000),
@@ -693,7 +693,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
                   child: DefaultTextStyle(
                     style: const TextStyle(
                       fontSize: 7.5,
-                      color: Color(0xFF333333),
+                      color: Color(0xFF1E3D18),
                       height: 1.3,
                     ),
                     child: Column(
@@ -712,7 +712,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
                                 : l10n.pprNoWatermark,
                             style: const TextStyle(
                               fontSize: 7,
-                              color: Color(0xFF8A918C),
+                              color: Color(0xFF6FA862),
                             ),
                           ),
                         ),
@@ -771,7 +771,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
                           style: TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF9AA39C),
+                            color: Color(0xFF6FA862),
                           ),
                         ),
                       )
@@ -800,7 +800,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
                       header!.address,
                       style: const TextStyle(
                         fontSize: 6.5,
-                        color: Color(0xFF6B716D),
+                        color: Color(0xFF2F5A28),
                       ),
                     ),
                   if (contact.isNotEmpty)
@@ -808,7 +808,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
                       contact,
                       style: const TextStyle(
                         fontSize: 6.5,
-                        color: Color(0xFF6B716D),
+                        color: Color(0xFF2F5A28),
                       ),
                     ),
                   const SizedBox(height: 2),
@@ -822,8 +822,8 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
                       style: TextStyle(
                         fontSize: 6.5,
                         color: hours.isEmpty
-                            ? const Color(0xFF9AA39C)
-                            : const Color(0xFF6B716D),
+                            ? const Color(0xFF6FA862)
+                            : const Color(0xFF2F5A28),
                         fontStyle: hours.isEmpty
                             ? FontStyle.italic
                             : FontStyle.normal,
@@ -992,7 +992,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
                   l10n.pprNothingPrinted,
                   style: const TextStyle(
                     fontStyle: FontStyle.italic,
-                    color: Color(0xFF9AA39C),
+                    color: Color(0xFF6FA862),
                   ),
                 ),
               for (var i = 0; i < lines.length; i++)
@@ -1038,7 +1038,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
   Widget _panel(String title, List<Widget> children) => Container(
     padding: const EdgeInsets.all(6),
     decoration: BoxDecoration(
-      border: Border.all(color: const Color(0xFFD6DAD6), width: 0.7),
+      border: Border.all(color: const Color(0xFFCDE6C4), width: 0.7),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1066,7 +1066,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
           child: Container(
             height: 4,
             margin: const EdgeInsets.only(top: 3),
-            color: const Color(0xFFEDEFED),
+            color: const Color(0xFFDFF2D9),
           ),
         ),
     ],
@@ -1133,7 +1133,7 @@ class _Small extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(fontSize: 6.5, color: Color(0xFF6B716D)),
+    style: const TextStyle(fontSize: 6.5, color: Color(0xFF2F5A28)),
   );
 }
 
@@ -1149,7 +1149,7 @@ class _Filled extends StatelessWidget {
     style: const TextStyle(
       fontSize: 6.5,
       fontStyle: FontStyle.italic,
-      color: Color(0xFF9AA39C),
+      color: Color(0xFF6FA862),
     ),
   );
 }
@@ -1176,14 +1176,14 @@ class _Terms extends StatelessWidget {
       Container(
         height: 0.5,
         margin: const EdgeInsets.only(top: 2, bottom: 3),
-        color: const Color(0xFFD6DAD6),
+        color: const Color(0xFFCDE6C4),
       ),
       if (lines.isEmpty)
         Text(
           empty,
           style: const TextStyle(
             fontStyle: FontStyle.italic,
-            color: Color(0xFF9AA39C),
+            color: Color(0xFF6FA862),
           ),
         ),
       for (final line in lines)
@@ -1191,7 +1191,7 @@ class _Terms extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 1.5),
           child: Text(
             '•  $line',
-            style: const TextStyle(fontSize: 6.5, color: Color(0xFF555B57)),
+            style: const TextStyle(fontSize: 6.5, color: Color(0xFF2F5A28)),
           ),
         ),
     ],
@@ -1219,7 +1219,7 @@ class _Table extends StatelessWidget {
     );
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFD6DAD6), width: 0.7),
+        border: Border.all(color: const Color(0xFFCDE6C4), width: 0.7),
       ),
       child: DefaultTextStyle.merge(
         style: const TextStyle(fontSize: 6.5),

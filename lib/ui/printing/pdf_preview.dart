@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 
+import '../theme/green_white.dart';
 import '../widgets/field_help.dart';
 import '../../l10n/l10n.dart';
 
@@ -105,7 +106,7 @@ class _PdfPreviewPageState extends State<PdfPreviewPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      backgroundColor: const Color(0xFF3A3A3A),
+      backgroundColor: const Color(0xFF1E3D18),
       appBar: AppBar(
         title: Text(widget.title),
         leading: IconButton(
@@ -179,7 +180,7 @@ class _PdfPreviewPageState extends State<PdfPreviewPage> {
                                       child: Text(
                                         l10n.previewPage(i + 1, pages.length),
                                         style: const TextStyle(
-                                          color: Colors.white70,
+                                          color: GreenWhite.onNightMuted,
                                           fontSize: 12,
                                         ),
                                       ),

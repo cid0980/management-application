@@ -15101,5 +15101,19 @@
   "setTileCustomersSub": "Links, calls, answers",
   "setTileBuild": "Build {n}",
   "@setTileBuild": {"placeholders": {"n": {"type": "String"}}},
-  "setTileWifi": "Shop Wi-Fi"
+  "setTileWifi": "Shop Wi-Fi",
+  "searchTry": "Try \"{a}\" or \"{b}\"",
+  "@searchTry": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "searchTrySet1": "warranty",
+  "searchTrySet2": "printer",
+  "searchTryMore1": "salary",
+  "searchTryMore2": "stock",
+  "moreGroupMoneyStock": "Money and stock",
+  "moreGroupPeopleWork": "People and work",
+  "moreTileDue": "{amount} to get",
+  "@moreTileDue": {"placeholders": {"amount": {"type": "String"}}},
+  "moreTileDueNone": "Nothing due",
+  "moreTileToday": "Today {amount}",
+  "@moreTileToday": {"placeholders": {"amount": {"type": "String"}}},
+  "moreTileSettings": "Shop, money, printing"
 }

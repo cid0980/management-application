@@ -38,6 +38,8 @@ import '../../../domain/expenses/expense.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
 import '../../theme/green_white.dart';
+import '../../theme/money_eye.dart';
+import '../../widgets/search_box.dart';
 import '../../widgets/count_up.dart';
 import '../../widgets/shop_ui.dart' show groupsByCount;
 import '../../../domain/sales/due_payments.dart';
@@ -97,6 +99,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    MoneyEye.hidden = false;
     _searchFocus.addListener(() {
       if (_searchFocus.hasFocus && !_searching) {
         setState(() => _searching = true);
@@ -321,7 +324,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     spent: _spentToday(context, now),
                                     hidden: _hideMoney,
                                     onToggleHidden: () => setState(
-                                      () => _hideMoney = !_hideMoney,
+                                      () => MoneyEye.hidden = _hideMoney =
+                                          !_hideMoney,
                                     ),
                                     // The owner's way into today's full figures.
                                     onOpen: auth.can(Perm.reports)
@@ -691,95 +695,16 @@ class _TopBar extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             // The search box, with the scanner at its end, as on Mobiles.
-            Material(
-              color: GreenWhite.surface,
-              shape: const StadiumBorder(
-                side: BorderSide(color: GreenWhite.line),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                key: const Key('home-search'),
-                onTap: searchFocus.requestFocus,
-                child: SizedBox(
-                  height: 43,
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 14),
-                      const Icon(
-                        SolarIconsOutline.magnifier,
-                        size: 18,
-                        color: GreenWhite.inkMuted,
-                      ),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: TextField(
-                          key: const Key('home-search-field'),
-                          controller: search,
-                          focusNode: searchFocus,
-                          textInputAction: TextInputAction.search,
-                          textAlignVertical: TextAlignVertical.center,
-                          cursorHeight: 18,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: GreenWhite.ink,
-                          ),
-                          decoration: InputDecoration(
-                            isCollapsed: true,
-                            // The theme's own room would push the words
-                            // off the middle of this low box.
-                            contentPadding: EdgeInsets.zero,
-                            filled: false,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            hintText: l10n.searchEverythingHint,
-                            hintMaxLines: 1,
-                            hintStyle: const TextStyle(
-                              fontSize: 14,
-                              color: GreenWhite.inkMuted,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (searching)
-                        IconButton(
-                          key: const Key('home-search-close'),
-                          tooltip: l10n.clear,
-                          onPressed: onEndSearch,
-                          icon: const Icon(
-                            SolarIconsOutline.closeCircle,
-                            size: 18,
-                            color: GreenWhite.inkMuted,
-                          ),
-                        ),
-                      Tooltip(
-                        message: l10n.tabScan,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(5, 5.5, 5.5, 5.5),
-                          child: Material(
-                            color: GreenWhite.green,
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              key: const Key('home-scan'),
-                              customBorder: const CircleBorder(),
-                              onTap: onScan,
-                              child: const SizedBox(
-                                width: 32,
-                                height: 32,
-                                child: Icon(
-                                  SolarIconsOutline.qrCode,
-                                  size: 18,
-                                  color: GreenWhite.onGreen,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            SearchBox(
+              key: const Key('home-search'),
+              fieldKey: const Key('home-search-field'),
+              controller: search,
+              focusNode: searchFocus,
+              hint: l10n.searchEverythingHint,
+              clearKey: const Key('home-search-close'),
+              onClear: searching ? onEndSearch : null,
+              scanKey: const Key('home-scan'),
+              onScan: onScan,
             ),
             // 14 under the search box and 4 more above the sales line.
             const SizedBox(height: 18),

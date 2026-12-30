@@ -212,7 +212,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
                               width: 6,
                               height: 24,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFD5DBD3),
+                                color: const Color(0xFFCDE6C4),
                                 borderRadius: BorderRadius.circular(3),
                               ),
                             ),

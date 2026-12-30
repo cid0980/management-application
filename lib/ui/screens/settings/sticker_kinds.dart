@@ -187,7 +187,7 @@ class _StickerKindsPageState extends State<StickerKindsPage> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFDDE3D8)),
+                      border: Border.all(color: const Color(0xFFCDE6C4)),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
@@ -249,7 +249,7 @@ class _StickerKindsPageState extends State<StickerKindsPage> {
               const Icon(
                 SolarIconsOutline.altArrowRight,
                 size: 18,
-                color: Color(0xFF9AA39C),
+                color: Color(0xFF6FA862),
               ),
             ],
           ),

@@ -459,9 +459,8 @@ class StickerDesignStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final primary = store.stickerPrimary(use);
-    final data = StickerData.sampleFor(
-      use,
-    ).forShop(shop: shopName, date: DateTime.now());
+    final data = StickerData.sampleFor(use)
+        .forShop(shop: shopName, date: DateTime.now());
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -540,7 +539,7 @@ class _DesignTile extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: const Color(0xFFDDE3D8)),
+                          border: Border.all(color: const Color(0xFFCDE6C4)),
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(4),

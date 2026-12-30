@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/green_white.dart';
 import '../theme/form_look.dart';
 
 import 'package:solar_icons/solar_icons.dart';
@@ -98,7 +99,7 @@ class _DetailHeroState extends State<DetailHero> {
                           : Icon(
                               widget.icon,
                               size: 64,
-                              color: const Color(0xFF8A968D),
+                              color: const Color(0xFF6FA862),
                             ),
                     )
                   : Stack(
@@ -127,7 +128,7 @@ class _DetailHeroState extends State<DetailHero> {
                                     decoration: BoxDecoration(
                                       color: i == _page
                                           ? context.look.brand
-                                          : Colors.white70,
+                                          : GreenWhite.onNightMuted,
                                       borderRadius: BorderRadius.circular(3),
                                     ),
                                   ),

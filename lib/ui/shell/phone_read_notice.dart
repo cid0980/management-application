@@ -161,7 +161,7 @@ class _PhoneReadNoticeState extends State<PhoneReadNotice> {
                           style: const TextStyle(
                             fontSize: 12.5,
                             height: 1.35,
-                            color: Color(0xFFD9DCD9),
+                            color: Color(0xFFCDE6C4),
                           ),
                         ),
                     ],

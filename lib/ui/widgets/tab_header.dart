@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../theme/forest.dart';
 import '../theme/green_white.dart';
 import '../tour/app_tour.dart';
+import 'search_box.dart';
 import 'barcode_scan.dart';
 import 'shop_ui.dart' show SearchMemory;
 
@@ -25,9 +26,6 @@ class TabHeaderLook {
     required this.title,
     required this.round,
     required this.roundIcon,
-    required this.searchBorder,
-    required this.scan,
-    required this.scanIcon,
     required this.summary,
     required this.figure,
     required this.action,
@@ -39,9 +37,6 @@ class TabHeaderLook {
   final Color title;
   final Color round;
   final Color roundIcon;
-  final Color? searchBorder;
-  final Color scan;
-  final Color scanIcon;
   final Color summary;
   final Color figure;
   final Color action;
@@ -55,9 +50,6 @@ class TabHeaderLook {
     title: Forest.onForest,
     round: Color(0x1AFFFFFF),
     roundIcon: Forest.onForest,
-    searchBorder: null,
-    scan: Forest.forest900,
-    scanIcon: Forest.lime,
     summary: Forest.onForestMuted,
     figure: Forest.onForest,
     action: Forest.lime,
@@ -70,9 +62,6 @@ class TabHeaderLook {
     title: GreenWhite.ink,
     round: GreenWhite.surfaceMuted,
     roundIcon: GreenWhite.ink,
-    searchBorder: GreenWhite.line,
-    scan: GreenWhite.green,
-    scanIcon: GreenWhite.onGreen,
     summary: GreenWhite.inkMuted,
     figure: GreenWhite.ink,
     action: GreenWhite.green,
@@ -199,98 +188,21 @@ class _TabHeaderState extends State<TabHeader> {
               ],
             ),
             const SizedBox(height: 14),
-            Material(
-              color: Forest.surface,
-              shape: StadiumBorder(
-                side: look.searchBorder == null
-                    ? BorderSide.none
-                    : BorderSide(color: look.searchBorder!),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: SizedBox(
-                height: 46,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 14),
-                    const Icon(
-                      SolarIconsOutline.magnifier,
-                      size: 22,
-                      color: Forest.ink600,
-                    ),
-                    Expanded(
-                      child: TextField(
-                        key: widget.fieldKey,
-                        controller: _text,
-                        onChanged: _changed,
-                        textInputAction: TextInputAction.search,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Forest.ink900,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: widget.hint,
-                          hintMaxLines: 1,
-                          hintStyle: const TextStyle(
-                            fontSize: 14,
-                            color: Forest.ink600,
-                          ),
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          isCollapsed: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 13,
-                          ),
-                        ),
-                      ),
-                    ),
-                    // A remembered search needs an easy way to wipe it.
-                    if (widget.memoryKey != null && _text.text.isNotEmpty)
-                      IconButton(
-                        key: const Key('search-clear'),
-                        visualDensity: VisualDensity.compact,
-                        tooltip: MaterialLocalizations.of(context)
-                            .deleteButtonTooltip,
-                        icon: const Icon(
-                          SolarIconsOutline.closeCircle,
-                          size: 20,
-                          color: Forest.ink600,
-                        ),
-                        onPressed: () {
-                          _text.clear();
-                          _changed('');
-                        },
-                      ),
-                    Tooltip(
-                      message: l10n.tabScan,
-                      child: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: Material(
-                          color: look.scan,
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            key: const Key('tab-scan'),
-                            customBorder: const CircleBorder(),
-                            onTap:
-                                widget.onScan ?? () => scanAndLookUp(context),
-                            child: SizedBox(
-                              width: 36,
-                              height: 36,
-                              child: Icon(
-                                SolarIconsOutline.qrCode,
-                                size: 20,
-                                color: look.scanIcon,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            SearchBox(
+              fieldKey: widget.fieldKey,
+              controller: _text,
+              hint: widget.hint,
+              onChanged: _changed,
+              // A remembered search needs an easy way to wipe it.
+              clearKey: const Key('search-clear'),
+              onClear: widget.memoryKey != null && _text.text.isNotEmpty
+                  ? () {
+                      _text.clear();
+                      _changed('');
+                    }
+                  : null,
+              scanKey: const Key('tab-scan'),
+              onScan: widget.onScan ?? () => scanAndLookUp(context),
             ),
             const SizedBox(height: 14),
             Row(

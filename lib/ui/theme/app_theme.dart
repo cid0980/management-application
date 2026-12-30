@@ -92,30 +92,33 @@ abstract final class AppTheme {
   ];
 
   // Surfaces
-  static const Color page = Color(0xFFEFF2EC);
+  static const Color page = Color(0xFFF1FAED);
   static const Color surface = Color(0xFFFFFFFF);
 
   /// Pale green: what is selected, a pale highlight.
   static const Color surfaceSubtle = Color(0xFFDDEDD0);
 
   /// Pale sage: small boxes inside a card (Cash / UPI / Card).
-  static const Color surfaceCalm = Color(0xFFE3E8DE);
+  static const Color surfaceCalm = Color(0xFFDFF2D9);
 
   // Text
   static const Color text = Color(0xFF111713);
-  static const Color textSecondary = Color(0xFF566159);
+  static const Color textSecondary = Color(0xFF2F5A28);
 
   // Borders
   /// Field and outlined-button borders: visible on white (3:1).
-  static const Color border = Color(0xFF8A968D);
+  static const Color border = Color(0xFF6FA862);
 
   /// Card borders and dividers.
-  static const Color borderSubtle = Color(0xFFD8DFD2);
+  static const Color borderSubtle = Color(0xFFD3EBCB);
+
+  /// Words and icons on something that cannot be tapped now.
+  static const Color disabled = Color(0xFF5C9150);
 
   static const Color danger = Color(0xFFC62828);
 
   /// A field's box and a chip's edge on the boards.
-  static const Color fieldBorder = Color(0xFFDDE3D8);
+  static const Color fieldBorder = Color(0xFFCDE6C4);
 
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(seedColor: primary).copyWith(
@@ -130,7 +133,17 @@ abstract final class AppTheme {
       surface: surface,
       onSurface: text,
       onSurfaceVariant: textSecondary,
-      surfaceContainerHighest: const Color(0xFFE3E8DE),
+      // Every shade Material would tint grey is said here.
+      surfaceDim: surfaceCalm,
+      surfaceBright: surface,
+      surfaceContainerLowest: surface,
+      surfaceContainerLow: surface,
+      surfaceContainer: page,
+      surfaceContainerHigh: page,
+      surfaceContainerHighest: surfaceCalm,
+      surfaceTint: Colors.transparent,
+      inverseSurface: text,
+      onInverseSurface: Colors.white,
       outline: border,
       outlineVariant: borderSubtle,
       error: danger,
@@ -147,6 +160,9 @@ abstract final class AppTheme {
       fontFamily: font,
       // Tapped: a green wave in round corners, no grey square (owner,
       // 2026-12-22).
+      disabledColor: disabled,
+      hintColor: textSecondary,
+      unselectedWidgetColor: textSecondary,
       splashFactory: const GreenWave(),
       splashColor: GreenWave.color,
       highlightColor: Colors.transparent,
@@ -292,7 +308,7 @@ abstract final class AppTheme {
           backgroundColor: action,
           foregroundColor: Colors.white,
           disabledBackgroundColor: borderSubtle,
-          disabledForegroundColor: textSecondary,
+          disabledForegroundColor: disabled,
           minimumSize: tall,
           shape: control,
           textStyle: textTheme.labelLarge,
@@ -304,6 +320,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           backgroundColor: surface,
           foregroundColor: action,
+          disabledForegroundColor: disabled,
           side: const BorderSide(color: border),
           minimumSize: tall,
           shape: control,
@@ -316,8 +333,9 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: action,
-          backgroundColor: action.withValues(alpha: 0.08),
-          disabledBackgroundColor: borderSubtle.withValues(alpha: 0.4),
+          disabledForegroundColor: disabled,
+          backgroundColor: surfaceCalm,
+          disabledBackgroundColor: page,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           shape: control,
           textStyle: textTheme.labelLarge?.copyWith(
@@ -342,7 +360,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: surface,
         selectedColor: primary,
-        checkmarkColor: const Color(0xFFF4F7F2),
+        checkmarkColor: const Color(0xFFF1FAED),
         side: const BorderSide(color: fieldBorder),
         labelStyle: textTheme.bodyMedium?.copyWith(
           fontSize: 13,
@@ -351,7 +369,7 @@ abstract final class AppTheme {
         secondaryLabelStyle: textTheme.bodyMedium?.copyWith(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: const Color(0xFFF4F7F2),
+          color: const Color(0xFFF1FAED),
         ),
         // 34 high, as on the boards.
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
@@ -360,10 +378,14 @@ abstract final class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? Colors.white : border,
+          (s) => s.contains(WidgetState.selected) ? Colors.white : text,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? action : borderSubtle,
+          (s) => s.contains(WidgetState.selected) ? action : surface,
+        ),
+        // Off is white with a black edge: pale green would look on.
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? Colors.transparent : text,
         ),
       ),
       bottomAppBarTheme: const BottomAppBarThemeData(color: surface),
@@ -414,7 +436,7 @@ abstract final class AppTheme {
           height: 1.35,
         ),
         actionTextColor: const Color(0xFF7BE05A),
-        closeIconColor: Colors.white70,
+        closeIconColor: const Color(0xFFC5F0B8),
         // A message's button stays on the line of its words, so the bar is
         // not a tall black block; only a very long one drops below.
         actionOverflowThreshold: 0.5,
@@ -472,7 +494,7 @@ class ShopColors extends ThemeExtension<ShopColors> {
     info: Color(0xFF1D4ED8),
     infoSoft: Color(0xFFDBEAFE),
     done: AppTheme.textSecondary,
-    doneSoft: Color(0xFFE3E8DE),
+    doneSoft: Color(0xFFDFF2D9),
   );
 
   @override

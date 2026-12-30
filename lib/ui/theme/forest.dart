@@ -7,22 +7,22 @@ import 'package:flutter/material.dart';
 /// Lime is a background behind dark ink only: as text on white it cannot be
 /// read.
 abstract final class Forest {
-  static const Color canvas = Color(0xFFEFF2EC);
+  static const Color canvas = Color(0xFFF1FAED);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFE3E8DE);
+  static const Color surfaceMuted = Color(0xFFDFF2D9);
   static const Color forest950 = Color(0xFF0C1D13);
   static const Color forest900 = Color(0xFF102418);
   static const Color forest800 = Color(0xFF163300);
   static const Color dock = Color(0xFF111A14);
   static const Color lime = Color(0xFF9FE870);
   static const Color amber = Color(0xFFF59E0B);
-  static const Color onForest = Color(0xFFF4F7F2);
-  static const Color onForestMuted = Color(0xB8F4F7F2);
+  static const Color onForest = Color(0xFFFFFFFF);
+  static const Color onForestMuted = Color(0xFFC5F0B8);
 
   static const Color ink900 = Color(0xFF111713);
-  static const Color ink600 = Color(0xFF566159);
-  static const Color ink400 = Color(0xFF6E7A72);
-  static const Color hairline = Color(0x14111713);
+  static const Color ink600 = Color(0xFF2F5A28);
+  static const Color ink400 = Color(0xFF3F7036);
+  static const Color hairline = Color(0xFFD3EBCB);
 
   static const Color lateBg = Color(0xFFFEE2E2);
   static const Color lateInk = Color(0xFF991B1B);

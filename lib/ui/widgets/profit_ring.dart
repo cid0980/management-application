@@ -47,9 +47,9 @@ class ProfitRing extends StatelessWidget {
   final bool? isLoss;
 
   static const Color paid = Color(0xFF111111);
-  static const Color repairs = Color(0xFF7C827E);
-  static const Color other = Color(0xFFBFC4C0);
-  static const Color empty = Color(0xFFE6E8E6);
+  static const Color repairs = Color(0xFF1F5A16);
+  static const Color other = Color(0xFFA6DB98);
+  static const Color empty = Color(0xFFE4F5DE);
 
   @override
   Widget build(BuildContext context) {
@@ -97,95 +97,107 @@ class ProfitRing extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final ring = (box.maxWidth - 16 - 110).clamp(72.0, 124.0).toDouble();
-          final most = (box.maxWidth - ring - 16 - 6).clamp(24.0, 200.0).toDouble();
+          final most = (box.maxWidth - ring - 16 - 6)
+              .clamp(24.0, 200.0)
+              .toDouble();
           return Row(
-        children: [
-          SizedBox.square(
-            dimension: ring,
-            child: CustomPaint(
-              painter: _RingPainter([
-                if (known) ...[...parts, if (!loss) (profit, GreenWhite.green)],
-              ]),
-              child: Center(
-                child: SizedBox(
-                  width: ring * 0.65,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          !known
-                              ? '—'
-                              : loss
-                              ? l10n.lossWord
-                              : '${(margin * 100).round()}%',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                            height: 1.15,
-                            color: loss ? red : look.ink,
-                          ),
-                        ),
-                        if (!loss)
-                          Text(
-                            l10n.profitWord,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: look.inkMuted,
+            children: [
+              SizedBox.square(
+                dimension: ring,
+                child: CustomPaint(
+                  painter: _RingPainter([
+                    if (known) ...[
+                      ...parts,
+                      if (!loss) (profit, GreenWhite.green),
+                    ],
+                  ]),
+                  child: Center(
+                    child: SizedBox(
+                      width: ring * 0.65,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              !known
+                                  ? '—'
+                                  : loss
+                                  ? l10n.lossWord
+                                  : '${(margin * 100).round()}%',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                height: 1.15,
+                                color: loss ? red : look.ink,
+                              ),
                             ),
-                          ),
-                      ],
+                            if (!loss)
+                              Text(
+                                l10n.profitWord,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: look.inkMuted,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            loss ? l10n.lossWord : l10n.profitTitle,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: look.inkMuted,
+                            ),
+                          ),
+                        ),
+                        HelpButton(
+                          title: l10n.profitTitle,
+                          body: help,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        loss ? l10n.lossWord : l10n.profitTitle,
-                        style: TextStyle(fontSize: 13, color: look.inkMuted),
+                        !known
+                            ? '—'
+                            : '${loss ? '−' : ''}'
+                                  '${rupees(profit.abs())}',
+                        key: amountKey,
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                          color: loss
+                              ? red
+                              : known
+                              ? context.shopColors.good
+                              : look.ink,
+                        ),
                       ),
                     ),
-                    HelpButton(title: l10n.profitTitle, body: help, size: 18),
+                    fact(priceName, price, most),
+                    fact(l10n.totalCost, cost, most),
                   ],
                 ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    !known
-                        ? '—'
-                        : '${loss ? '−' : ''}'
-                              '${rupees(profit.abs())}',
-                    key: amountKey,
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      height: 1.2,
-                      color: loss
-                          ? red
-                          : known
-                          ? context.shopColors.good
-                          : look.ink,
-                    ),
-                  ),
-                ),
-                fact(priceName, price, most),
-                fact(l10n.totalCost, cost, most),
-              ],
-            ),
-          ),
-        ],
-      );
+              ),
+            ],
+          );
         },
       ),
     );
