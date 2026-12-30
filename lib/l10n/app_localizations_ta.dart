@@ -14336,4 +14336,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get dtlNumberCopied => 'எண் நகலெடுக்கப்பட்டது';
+
+  @override
+  String get stkTestPrint => 'சோதனை அச்சு';
+
+  @override
+  String get stkSizeTab => 'அளவு';
 }

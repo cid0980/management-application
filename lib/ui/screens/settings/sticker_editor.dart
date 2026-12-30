@@ -45,12 +45,12 @@ import '../../widgets/busy.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/page_buttons.dart';
+import '../../widgets/segment_bar.dart';
 import '../../widgets/label_print_sheet.dart' show StickerDesignStrip;
 
 const _sel = Color(0xFF3D9A1F);
 const _guide = Color(0xFFE0457B);
-const _stage = Color(0xFFCDE6C4);
-const _line = Color(0xFFCDE6C4);
+const _line = GreenWhite.edge;
 
 /// How close (mm) a part must come to a line-up point to snap to it.
 const double _snapMm = 0.8;
@@ -80,6 +80,9 @@ enum _Drag { none, move, resize }
 /// Height kept free above the sticker for the dark bar.
 const double _barRoom = 42;
 
+/// The keys under the sticker: its parts, its size, the four designs.
+enum _Tab { parts, size, designs }
+
 class _StickerEditorPageState extends State<StickerEditorPage> {
   PrintLookStore? _store;
   late StickerLayout _saved;
@@ -94,6 +97,9 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   /// first.
   int _design = 0;
   bool _designSet = false;
+
+  /// What shows under the sticker (owner, 2026-12-30: look L1).
+  _Tab _tab = _Tab.parts;
 
   // A drag in progress.
   _Drag _drag = _Drag.none;
@@ -334,8 +340,8 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     );
   }
 
-  /// The four designs on top, the open one outlined, and what the open one
-  /// is for: the primary prints every time, the others when picked.
+  /// The four designs, the open one outlined, and "Make this the primary":
+  /// the primary prints every time, the others when picked.
   List<Widget> _designs(AppLocalizations l10n) {
     final store = _store;
     if (store == null) return const [];
@@ -348,42 +354,31 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         onPicked: _openDesign,
         shopName: _shopName(),
         drafts: _dirty ? {_design: _draft} : const {},
-        compact: true,
       ),
-      const SizedBox(height: 8),
+      if (!_isPrimary) ...[
+        const SizedBox(height: 12),
+        WideButton(
+          key: const Key('stk-make-primary'),
+          onPressed: _makePrimary,
+          icon: SolarIconsOutline.checkCircle,
+          label: l10n.stkMakePrimary,
+        ),
+      ],
     ];
   }
 
-  /// What the open design is for, and "Make this the primary": under the
-  /// sticker, at the top of what scrolls.
-  List<Widget> _designNote(AppLocalizations l10n) {
+  /// How the picture is worked and what the open design is for, behind the
+  /// mark (owner: no note on a page).
+  String _help(AppLocalizations l10n) {
     final store = _store;
-    if (store == null) return const [];
-    final primary = store.stickerPrimary(widget.use);
     return [
-      const SizedBox(height: 4),
-      UnderBox(
-        after: 8,
-        action: _isPrimary
-            ? null
-            : BoxAction(
-                key: const Key('stk-make-primary'),
-                icon: SolarIconsOutline.checkCircle,
-                label: l10n.stkMakePrimary,
-                onPressed: _makePrimary,
-              ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Text(
-            _isPrimary
-                ? l10n.stkPrimaryNote
-                : l10n.stkNotPrimaryNote('${primary + 1}'),
-            key: const Key('stk-design-note'),
-            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-          ),
-        ),
-      ),
-    ];
+      l10n.stkCanvasHint,
+      if (store != null)
+        _isPrimary
+            ? l10n.stkPrimaryNote
+            : l10n.stkNotPrimaryNote('${store.stickerPrimary(widget.use) + 1}'),
+      '${_isPrimary ? l10n.stkForEveryone : l10n.stkForEveryoneToPick}.',
+    ].join('\n\n');
   }
 
   Future<void> _printTest() async {
@@ -556,6 +551,8 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     setState(() {
       _stack = under.length > 1 ? [for (final i in under) i.id] : const [];
       _selId = under.isEmpty ? null : under[(now + 1) % under.length].id;
+      // Its settings are with the parts.
+      if (_selId != null) _tab = _Tab.parts;
     });
   }
 
@@ -1167,28 +1164,57 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   ScrollPhysics? get _scrollPhysics =>
       _drag == _Drag.none ? null : const NeverScrollableScrollPhysics();
 
-  /// Everything under the sticker: the picked part's settings, the size,
-  /// the parts list, + Add and the test print.
+  /// What the open key shows, and the test print under all three.
   List<Widget> _controls(AppLocalizations l10n) {
     final picked = _picked;
+    final test = WideButton(
+      key: const Key('stk-test'),
+      onPressed: _printTest,
+      icon: SolarIconsOutline.printer,
+      label: l10n.stkTestPrint,
+    );
     return [
-      if (picked != null) ...[
-        const SizedBox(height: 10),
-        ..._details(l10n, picked),
-      ],
-      _heading(l10n.stkSize),
-      _sizes(l10n),
-      _heading(l10n.stkOnSticker, trailing: l10n.stkTopFirst),
-      _layers(l10n),
       const SizedBox(height: 10),
-      _AddButton(label: l10n.stkAdd, onTap: _add),
-      const SizedBox(height: 10),
-      WideButton(
-        key: const Key('stk-test'),
-        onPressed: _printTest,
-        icon: SolarIconsOutline.printer,
-        label: l10n.stkPrintTest,
+      SegmentBar<_Tab>(
+        key: const Key('stk-tabs'),
+        values: _Tab.values,
+        selected: _tab,
+        labelOf: (t) => switch (t) {
+          _Tab.parts => l10n.stkOnSticker,
+          _Tab.size => l10n.stkSizeTab,
+          _Tab.designs => l10n.stkDesigns,
+        },
+        keyOf: (t) => Key('stk-tab-${t.name}'),
+        onPicked: (t) => setState(() => _tab = t),
       ),
+      const SizedBox(height: 10),
+      ...switch (_tab) {
+        _Tab.parts => [
+          if (picked != null) ...[
+            ..._details(l10n, picked),
+            const SizedBox(height: 10),
+          ],
+          _layers(l10n),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: WideButton(
+                  key: const Key('stk-add'),
+                  onPressed: _add,
+                  icon: SolarIconsOutline.addCircle,
+                  label: l10n.stkAdd,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(flex: 2, child: test),
+            ],
+          ),
+        ],
+        _Tab.size => [_sizes(l10n), const SizedBox(height: 12), test],
+        _Tab.designs => [..._designs(l10n), const SizedBox(height: 10), test],
+      },
     ];
   }
 
@@ -1216,7 +1242,6 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             physics: _scrollPhysics,
             children: [
-              ..._designs(l10n),
               KeyedSubtree(
                 key: _canvasKey,
                 child: _canvas(
@@ -1225,8 +1250,6 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                 ),
               ),
               if (picked != null) ...[_underRow(l10n), _nudgeRow(l10n, picked)],
-              ..._designNote(l10n),
-              _hint(),
               ..._controls(l10n),
             ],
           ),
@@ -1257,7 +1280,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     final scale = math.min(64 / _draft.heightMm, 200 / _draft.widthMm);
     return Material(
       key: const Key('stk-small'),
-      color: _stage,
+      color: Colors.white,
       elevation: 2,
       child: InkWell(
         onTap: () => _scroll.animateTo(
@@ -1271,7 +1294,10 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
             child: Container(
               width: _draft.widthMm * scale,
               height: _draft.heightMm * scale,
-              color: Colors.white,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: _line),
+              ),
               child: ClipRect(
                 child: CustomPaint(
                   painter: _StickerPainter(
@@ -1322,93 +1348,67 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     );
   }
 
-  /// How the picture is worked, behind the (i) (owner, 2026-12-29).
-  Widget _hint() => Align(
-    alignment: AlignmentDirectional.centerEnd,
-    child: HelpButton(
-      title: context.l10n.setLabelDesign,
-      body: context.l10n.stkCanvasHint,
-      size: 20,
-    ),
-  );
-
-  Widget _heading(String text, {String? trailing}) => Padding(
-    padding: const EdgeInsets.fromLTRB(2, 16, 2, 6),
-    child: Row(
+  /// Which design is open and whether it is saved, undo and redo: one line
+  /// over the sticker. The line about the design opens the designs.
+  Widget _topRow(AppLocalizations l10n) {
+    final name = l10n.stkDesignN('${_design + 1}');
+    final tail = _dirty
+        ? l10n.stkNotSaved
+        : _isPrimary
+        ? l10n.stkPrimary
+        : null;
+    return Row(
       children: [
         Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TapPill(
+              key: const Key('stk-design-now'),
+              icon: SolarIconsOutline.layers,
+              label: tail == null ? name : '$name · $tail',
+              onTap: () => setState(() => _tab = _Tab.designs),
+            ),
           ),
         ),
-        if (trailing != null)
-          Text(
-            trailing,
-            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-          ),
+        // Read by the tests and by a screen reader.
+        if (_dirty) const SizedBox(key: Key('stk-unsaved')),
+        HelpButton(title: l10n.setLabelDesign, body: _help(l10n), size: 22),
+        _turn(
+          'stk-undo',
+          l10n.stkUndo,
+          SolarIconsOutline.undoLeft,
+          _undo,
+          _undoOne,
+        ),
+        const SizedBox(width: 8),
+        _turn(
+          'stk-redo',
+          l10n.stkRedo,
+          SolarIconsOutline.undoRight,
+          _redo,
+          _redoOne,
+        ),
       ],
-    ),
-  );
+    );
+  }
 
-  /// Saved or not, the sticker's size, undo and redo: one line over the
-  /// sticker.
-  Widget _topRow(AppLocalizations l10n, String size) => Row(
-    children: [
-      Expanded(
-        child: _dirty
-            ? Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  key: const Key('stk-unsaved'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3DC),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    l10n.stkNotSaved,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF9A5B00),
-                    ),
-                  ),
-                ),
-              )
-            : Text(
-                _isPrimary ? l10n.stkForEveryone : l10n.stkForEveryoneToPick,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-      ),
-      const SizedBox(width: 6),
-      Text(
-        size,
-        style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-      ),
-      IconButton(
-        key: const Key('stk-undo'),
-        tooltip: l10n.stkUndo,
-        onPressed: _undo.isEmpty ? null : _undoOne,
-        icon: const Icon(SolarIconsOutline.undoLeft, size: 20),
-      ),
-      IconButton(
-        key: const Key('stk-redo'),
-        tooltip: l10n.stkRedo,
-        onPressed: _redo.isEmpty ? null : _redoOne,
-        icon: const Icon(SolarIconsOutline.undoRight, size: 20),
-      ),
-    ],
+  Widget _turn(
+    String key,
+    String tip,
+    IconData icon,
+    List<StickerLayout> steps,
+    VoidCallback onTap,
+  ) => IconButton.outlined(
+    key: Key(key),
+    tooltip: tip,
+    onPressed: steps.isEmpty ? null : onTap,
+    style: IconButton.styleFrom(
+      foregroundColor: GreenWhite.ink,
+      disabledForegroundColor: GreenWhite.edge,
+      side: const BorderSide(color: _line),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    icon: Icon(icon, size: 20),
   );
 
   Widget _canvas(AppLocalizations l10n, {double maxStickerH = 320}) {
@@ -1416,13 +1416,14 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       decoration: BoxDecoration(
-        color: _stage,
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _line, width: 1.5),
       ),
       child: Column(
         children: [
-          _topRow(l10n, '${_mm(layout.widthMm)} × ${_mm(layout.heightMm)} mm'),
-          const SizedBox(height: 2),
+          _topRow(l10n),
+          const SizedBox(height: 6),
           LayoutBuilder(
             builder: (context, box) {
               // Room for the handles around the sticker.
@@ -1469,13 +1470,10 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(8),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x26000000),
-                blurRadius: 3,
-                offset: Offset(0, 1),
-              ),
-            ],
+            border: Border.all(
+              color: _line,
+              strokeAlign: BorderSide.strokeAlignOutside,
+            ),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -1573,7 +1571,26 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           ),
         ),
         if (picked != null && picked.visible)
-          _floatingBar(l10n, picked, stageW),
+          _floatingBar(l10n, picked, stageW)
+        else
+          // The same band, while no part is picked.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: _barRoom,
+            child: Center(
+              child: Text(
+                '${_mm(layout.widthMm)} × ${_mm(layout.heightMm)} mm',
+                key: const Key('stk-size-now'),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: GreenWhite.inkMuted,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -1714,6 +1731,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2088,6 +2106,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _line),
       ),
       clipBehavior: Clip.antiAlias,
       child: ReorderableListView.builder(
@@ -2149,8 +2168,8 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                               color: i.visible ? null : const Color(0xFF6FA862),
                             ),
                           ),
@@ -2159,8 +2178,8 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.textSecondary,
+                              fontSize: 12.5,
+                              color: GreenWhite.inkMuted,
                             ),
                           ),
                         ],
@@ -2204,6 +2223,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           ),
           const SizedBox(width: 10),
           Expanded(
+            flex: 2,
             child: FilledButton(
               key: const Key('stk-save'),
               style: FilledButton.styleFrom(
@@ -2390,12 +2410,12 @@ class _KindIcon extends StatelessWidget {
       StickerKind.field => Icon(_fieldIcon(item.field), size: 16),
     };
     return Container(
-      width: 28,
-      height: 28,
+      width: 34,
+      height: 34,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: GreenWhite.soft,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
       ),
       child: glyph,
@@ -2629,41 +2649,6 @@ class _AddSheet extends StatelessWidget {
       ),
     );
   }
-}
-
-class _AddButton extends StatelessWidget {
-  const _AddButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: GreenWhite.soft,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: const BorderSide(color: Color(0xFF9FB39A), width: 1.5),
-    ),
-    child: InkWell(
-      key: const Key('stk-add'),
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: SizedBox(
-        height: 44,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(SolarIconsOutline.addCircle, size: 18),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 class _Chip extends StatelessWidget {

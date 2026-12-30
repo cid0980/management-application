@@ -24029,6 +24029,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Number copied'**
   String get dtlNumberCopied;
+
+  /// No description provided for @stkTestPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Test print'**
+  String get stkTestPrint;
+
+  /// No description provided for @stkSizeTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get stkSizeTab;
 }
 
 class _AppLocalizationsDelegate

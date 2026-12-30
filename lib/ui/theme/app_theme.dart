@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'form_look.dart' show BigTyping;
+import 'button_icons.dart';
 import 'one_line.dart';
 import 'green_wave.dart';
 
@@ -41,13 +42,22 @@ abstract final class AppTheme {
   /// too and none is missed. Only how it looks: the button does what it did,
   /// and the place to tap stays the same size. Off when the phone asks for
   /// less motion.
+  /// A main button that cannot be pressed yet: white with a thin line, never
+  /// pale green (owner, 2026-12-30).
+  static final WidgetStateProperty<BorderSide?> waitingLine =
+      WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled)
+            ? const BorderSide(color: Color(0xFFA6DB98))
+            : null,
+      );
+
   static Widget pressDip(
     BuildContext context,
     Set<WidgetState> states,
     Widget? child,
   ) {
-    // One line of words, on every button (owner, 30 Dec 2026).
-    final inside = OneLine(child: child);
+    // An icon and one line of words, on every button (owner, 30 Dec 2026).
+    final inside = OneLine(child: withButtonIcon(context, child));
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return inside;
     return dipped(states.contains(WidgetState.pressed), inside);
   }
@@ -313,13 +323,13 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: action,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: borderSubtle,
+          disabledBackgroundColor: surface,
           disabledForegroundColor: disabled,
           minimumSize: tall,
           shape: control,
           textStyle: textTheme.labelLarge,
           foregroundBuilder: pressDip,
-        ),
+        ).copyWith(side: waitingLine),
       ),
       // Outlined: white, navy text, grey border — secondary and cancel.
       outlinedButtonTheme: OutlinedButtonThemeData(

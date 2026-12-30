@@ -426,6 +426,12 @@ and dates.
 - **Scanning an IMEI in a form fills brand and model:** on Take in a repair and
   in Buy phone's IMEI box, from the shop's own records first, then the model
   table, into empty boxes only.
+- **Sticker page, look L1 (30 Dec):** the sticker on top with the open design,
+  undo and redo; under it three keys: On the sticker (its parts, Add), Size and
+  Designs. Test print is under each. A tap on a part of the sticker opens its
+  settings.
+- **Copy a number (30 Dec):** the customer's or seller's number has a copy
+  button on the repair, phone, bill, enquiry, supplier and customer pages.
 - **Sticker editor:** four designs each for products, used phones and repairs. Add
   text, barcode, QR code, lines, boxes and the shop's logo. A part is tapped
   to pick it, then dragged. The sticker stays on top while its settings

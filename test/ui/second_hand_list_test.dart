@@ -207,7 +207,9 @@ void main() {
 
     await tapTab(tester, 'Sold 1');
     // Seed sh-3: bought 19000, sold 24000.
-    expect(find.textContaining('made ₹5,000'), findsOneWidget);
+    expect(find.text('₹24,000'), findsOneWidget);
+    expect(find.text('+₹5,000'), findsOneWidget);
+    expect(find.text('Sold'), findsWidgets);
   });
 
   testWidgets('a device on the bench is labelled as such, not as stock', (
@@ -222,7 +224,7 @@ void main() {
     expect(find.text('Xiaomi Redmi Note 12'), findsOneWidget);
   });
 
-  // Owner's look Q1, 2026-12-30.
+  // Owner's look U2, 2026-12-30.
   testWidgets('RAM and storage stand in boxes, low battery and long waits say '
       'so, and Kept long lists only the long ones', (tester) async {
     final now = DateTime.now();
@@ -258,9 +260,11 @@ void main() {
     expect(find.text('4GB'), findsOneWidget);
     expect(find.text('Storage'), findsOneWidget);
     expect(find.text('64GB'), findsOneWidget);
-    expect(find.text('Blue · Today · Battery 91%'), findsOneWidget);
+    expect(find.text('Colour'), findsOneWidget);
+    expect(find.text('Blue'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
     expect(find.textContaining('354879104523681'), findsNothing);
-    expect(find.text('55%'), findsOneWidget);
+    expect(find.text('Battery 55%'), findsOneWidget);
     expect(find.text('46 days'), findsOneWidget);
     // The slide to call or write is still there.
     expect(find.byKey(const ValueKey('swipe-new')), findsOneWidget);
@@ -269,6 +273,38 @@ void main() {
     await tapTab(tester, 'Kept long 1');
     expect(find.text('Oppo A78'), findsOneWidget);
     expect(find.text('Vivo Y21'), findsNothing);
+  });
+
+  testWidgets('every card is three rows and the same height, a very long '
+      'price keeps its profit beside it', (tester) async {
+    tester.view.physicalSize = const Size(360, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SecondHandDevice phone(String id, num price, num paid) => SecondHandDevice(
+      id: id,
+      brand: 'Samsung',
+      model: 'Galaxy A54',
+      ram: '4GB',
+      rom: '128GB',
+      colour: 'Awesome Violet',
+      batteryHealth: 60,
+      purchasePrice: paid,
+      askingPrice: price,
+      purchasedAt: DateTime.now(),
+    );
+    final repo = InMemorySecondHandStore(
+      seed: [phone('a', 18500, 14500), phone('b', 50000000, 5000000)],
+    );
+    addTearDown(repo.dispose);
+    await pumpList(tester, repo);
+    expect(tester.takeException(), isNull);
+    double high(String id) =>
+        tester.getSize(find.byKey(ValueKey('swipe-$id'))).height;
+    expect(high('a'), closeTo(high('b'), 1));
+    final price = tester.getRect(find.text('₹5,00,00,000'));
+    final profit = tester.getRect(find.text('+₹4,50,00,000'));
+    expect(profit.left, greaterThan(price.right));
+    expect(profit.center.dy, closeTo(price.center.dy, 4));
   });
 
   // Owner's pick C, 2026-12-21: phones with no selling price wait; a strip
@@ -299,7 +335,6 @@ void main() {
     await tester.tap(find.byKey(const Key('waiting-for-price')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('no-price-w')), findsOneWidget);
-    expect(find.text('Needs price'), findsOneWidget);
     expect(find.textContaining('Vivo'), findsNothing);
     expect(find.text('Show all'), findsOneWidget);
 

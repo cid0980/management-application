@@ -3,7 +3,7 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../l10n/l10n.dart';
 import '../../l10n/value_labels.dart';
-import '../theme/green_white.dart';
+import 'opened_part.dart';
 import 'pattern_lock.dart' show PatternView;
 
 /// The lock: its kind, and the PIN, password or pattern — hidden until
@@ -42,69 +42,47 @@ class _LockCardState extends State<LockCard> {
     final value = widget.value.trim();
     final none = type.isEmpty || type == 'None';
     final isPattern = type == 'Pattern';
-    return Card(
+    return OpenedFact(
       key: const Key('lock-card'),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Icon(SolarIconsOutline.lock, color: GreenWhite.greenInk),
+      icon: SolarIconsOutline.lock,
+      label: l10n.lock,
+      value: none ? l10n.lockNone : shopValue(context, type),
+      more: [
+        if (!none && value.isEmpty)
+          Text(
+            widget.noCodeOnPurpose
+                ? l10n.lockCustomerWontSay
+                : l10n.lockNotGiven,
+            key: const Key('lock-not-given'),
+            style: theme.textTheme.bodySmall,
+          ),
+        if (!none && value.isNotEmpty && _shown) ...[
+          const SizedBox(height: 8),
+          if (isPattern)
+            PatternView(key: const Key('lock-pattern'), value: value)
+          else
+            SelectableText(
+              value,
+              key: const Key('lock-value'),
+              style: theme.textTheme.titleLarge?.copyWith(letterSpacing: 2),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.lock, style: theme.textTheme.titleSmall),
-                  Text(
-                    none ? l10n.lockNone : shopValue(context, type),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  if (!none && value.isEmpty)
-                    Text(
-                      widget.noCodeOnPurpose
-                          ? l10n.lockCustomerWontSay
-                          : l10n.lockNotGiven,
-                      key: const Key('lock-not-given'),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  if (!none && value.isNotEmpty && _shown) ...[
-                    const SizedBox(height: 8),
-                    if (isPattern)
-                      PatternView(key: const Key('lock-pattern'), value: value)
-                    else
-                      SelectableText(
-                        value,
-                        key: const Key('lock-value'),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          letterSpacing: 2,
-                        ),
-                      ),
-                  ] else if (!none && value.isNotEmpty)
-                    Text(
-                      '••••••',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        letterSpacing: 2,
-                      ),
-                    ),
-                ],
+        ] else if (!none && value.isNotEmpty)
+          Text(
+            '••••••',
+            style: theme.textTheme.titleMedium?.copyWith(letterSpacing: 2),
+          ),
+      ],
+      action: none || value.isEmpty
+          ? null
+          : TextButton.icon(
+              key: const Key('lock-show'),
+              onPressed: () => setState(() => _shown = !_shown),
+              icon: Icon(
+                _shown ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
+                size: 18,
               ),
+              label: Text(_shown ? l10n.lockHide : l10n.lockShow),
             ),
-            if (!none && value.isNotEmpty)
-              TextButton.icon(
-                key: const Key('lock-show'),
-                onPressed: () => setState(() => _shown = !_shown),
-                icon: Icon(
-                  _shown ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
-                ),
-                label: Text(_shown ? l10n.lockHide : l10n.lockShow),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

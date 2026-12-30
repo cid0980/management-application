@@ -14367,4 +14367,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dtlNumberCopied => 'Number copied';
+
+  @override
+  String get stkTestPrint => 'Test print';
+
+  @override
+  String get stkSizeTab => 'Size';
 }

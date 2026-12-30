@@ -14107,4 +14107,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dtlNumberCopied => 'नंबर कॉपी हो गया';
+
+  @override
+  String get stkTestPrint => 'टेस्ट प्रिंट';
+
+  @override
+  String get stkSizeTab => 'साइज़';
 }

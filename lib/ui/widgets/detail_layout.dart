@@ -14,6 +14,7 @@ import '../../domain/common/phone.dart';
 import 'contact_buttons.dart';
 import 'photo_viewer.dart';
 import 'shop_photo_image.dart';
+import 'opened_part.dart';
 import 'total_box.dart';
 
 /// THE DETAILS PAGE LAYOUT (owner's pick B, 2026-12-13; every details page
@@ -340,10 +341,7 @@ class _FoldRowState extends State<FoldRow> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _line(open: true),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-            child: widget.child,
-          ),
+          OpenedPart(child: widget.child),
         ],
       );
     }
@@ -752,29 +750,33 @@ class PersonCard extends StatelessWidget {
             LinedCard.line,
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 7, 12, 7),
-            child: Row(
+            // On a narrow phone the buttons go under the number: the number
+            // is never squeezed.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          formatPhone(phone),
-                          style: const TextStyle(
-                            fontSize: 16.5,
-                            fontWeight: FontWeight.w700,
-                            color: GreenWhite.ink,
-                          ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        formatPhone(phone),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w700,
+                          color: GreenWhite.ink,
                         ),
                       ),
-                      CopyButton(
-                        key: const Key('copy-phone'),
-                        text: phone,
-                        tooltip: context.l10n.dtlCopyNumber,
-                        said: context.l10n.dtlNumberCopied,
-                      ),
-                    ],
-                  ),
+                    ),
+                    CopyButton(
+                      key: const Key('copy-phone'),
+                      text: phone,
+                      tooltip: context.l10n.dtlCopyNumber,
+                      said: context.l10n.dtlNumberCopied,
+                    ),
+                  ],
                 ),
                 ContactButtons.beside(phone: phone, message: message),
               ],
@@ -864,8 +866,10 @@ class _FactGridState extends State<FactGrid> {
     final name = c.keyName;
     final open = _open.contains(name);
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
       child: Row(
+        // The two names of a line stand level, however long a value is.
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: _LabelValue(
@@ -875,12 +879,15 @@ class _FactGridState extends State<FactGrid> {
             ),
           ),
           if (c.child != null)
-            Icon(
-              open
-                  ? SolarIconsOutline.altArrowUp
-                  : SolarIconsOutline.altArrowDown,
-              size: 16,
-              color: GreenWhite.greenInk,
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Icon(
+                open
+                    ? SolarIconsOutline.altArrowUp
+                    : SolarIconsOutline.altArrowDown,
+                size: 16,
+                color: GreenWhite.greenInk,
+              ),
             ),
         ],
       ),
@@ -935,10 +942,7 @@ class _FactGridState extends State<FactGrid> {
           ),
           for (final c in cells.skip(i).take(2))
             if (c.child != null && _open.contains(c.keyName))
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                child: c.child,
-              ),
+              OpenedPart(child: c.child!),
         ],
       ],
     );

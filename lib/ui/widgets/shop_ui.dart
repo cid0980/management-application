@@ -4,6 +4,10 @@ import 'rise_in.dart';
 import 'new_option.dart';
 
 import 'package:flutter/material.dart';
+
+import 'gap_above.dart';
+import 'opened_part.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../l10n/value_labels.dart';
@@ -385,31 +389,34 @@ class FactsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final shown = rows.where((r) => !r.isEmpty).toList();
+    // Opened under a line, that line is the title.
+    final titled = trailing != null || !OpenedPart.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        padding: EdgeInsets.fromLTRB(14, titled ? 12 : 4, 14, titled ? 8 : 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 20, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
+            if (titled)
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 20, color: theme.colorScheme.primary),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                ?trailing,
-              ],
-            ),
-            const SizedBox(height: 4),
+                  ?trailing,
+                ],
+              ),
+            if (titled) const SizedBox(height: 4),
             ..._rows(context, shown),
             if (footer != null) ...[const SizedBox(height: 6), footer!],
           ],
@@ -775,11 +782,13 @@ class DetailList extends StatelessWidget {
     return ListView(
       padding: padding.copyWith(bottom: bottom),
       children: [
-        for (var i = 0; i < kept.length; i++) ...[
-          if (i > 0) SizedBox(height: gap),
-          // Each card rises in as the page opens (rise_in.dart).
-          rise(kept[i]),
-        ],
+        for (var i = 0; i < kept.length; i++)
+          // Each card rises in as the page opens (rise_in.dart). One that
+          // draws nothing takes no gap either.
+          if (i == 0)
+            rise(kept[i])
+          else
+            GapAbove(gap: gap, child: rise(kept[i])),
       ],
     );
   }

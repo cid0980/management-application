@@ -33,6 +33,7 @@ import '../../widgets/record_label.dart';
 import '../../../domain/service/next_step.dart';
 
 import '../../widgets/lock_card.dart';
+import '../../widgets/opened_part.dart';
 import '../../widgets/no_cost_chip.dart';
 import '../../widgets/detail_layout.dart';
 import '../../widgets/photo_strip.dart';
@@ -3001,57 +3002,35 @@ class _TechnicianCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final name = personLabel(context, order.technician);
-    return Card(
+    return OpenedFact(
       key: const Key('technician-card'),
-      child: ListTile(
-        // The icon says "technician"; the name is what matters.
-        leading: FactIcon(
-          SolarIconsOutline.userHands,
-          meaning: l10n.technician,
-        ),
-        // Named, like every other fact: "nobody yet" alone did not say
-        // what nobody was.
-        title: Text(
-          l10n.technician,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: AppTheme.textSecondary, fontSize: 12.5),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              name.isNotEmpty
-                  ? (order.technicianUid.isEmpty
-                        ? l10n.technicianNotLinked(name)
-                        : name)
-                  : order.outsideOnly
-                  ? l10n.technicianOutside(order.outsideLabourBy.trim())
-                  : l10n.nobodyYet,
-              key: const Key('tech-card-name'),
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                color: AppTheme.text,
-              ),
-            ),
-            // A shop technician on the job who sent part of it outside:
-            // who did the outside work, seen by everyone, not only in Money.
-            if (name.isNotEmpty && order.outsideLabourBy.trim().isNotEmpty)
-              Text(
-                l10n.technicianOutside(order.outsideLabourBy.trim()),
-                key: const Key('tech-card-outside'),
-              ),
-          ],
-        ),
-        trailing: canChange
-            ? TextButton(
-                key: const Key('technician-change'),
-                onPressed: () => _change(context),
-                child: Text(l10n.technicianChange),
-              )
-            : null,
-        onTap: canChange ? () => _change(context) : null,
-      ),
+      icon: SolarIconsOutline.userHands,
+      label: l10n.technician,
+      value: name.isNotEmpty
+          ? (order.technicianUid.isEmpty
+                ? l10n.technicianNotLinked(name)
+                : name)
+          : order.outsideOnly
+          ? l10n.technicianOutside(order.outsideLabourBy.trim())
+          : l10n.nobodyYet,
+      valueKey: const Key('tech-card-name'),
+      more: [
+        // A shop technician on the job who sent part of it outside: who did
+        // the outside work, seen by everyone, not only in Money.
+        if (name.isNotEmpty && order.outsideLabourBy.trim().isNotEmpty)
+          Text(
+            l10n.technicianOutside(order.outsideLabourBy.trim()),
+            key: const Key('tech-card-outside'),
+          ),
+      ],
+      action: canChange
+          ? TextButton(
+              key: const Key('technician-change'),
+              onPressed: () => _change(context),
+              child: Text(l10n.technicianChange),
+            )
+          : null,
+      onTap: canChange ? () => _change(context) : null,
     );
   }
 

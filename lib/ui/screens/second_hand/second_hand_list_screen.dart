@@ -13,12 +13,11 @@ import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/labels/intake_prefill.dart';
 import '../../../domain/inventory/stock_list.dart';
-import '../../../domain/inventory/stock_state.dart' show kAvailable;
+import '../../../domain/inventory/stock_state.dart' show kAvailable, kSold;
 import '../../theme/app_theme.dart';
 import '../../widgets/field_help.dart';
 import 'purchase_drafts.dart';
 import 'second_hand_form_sheet.dart';
-import 'stock_badges.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../domain/common/contact_links.dart';
@@ -322,11 +321,12 @@ class _Segment extends StatelessWidget {
   }
 }
 
-/// One phone (owner's look Q1, 2026-12-30): a big photo down the left side
-/// with the grade on its corner, the name, RAM and storage in their own
-/// boxes, the price with its profit beside it, and one small line. Only what
-/// is wrong gets a colour. The IMEI and the label are found by search and
-/// stand on the phone's own page.
+/// One phone (owner's look U2, 2026-12-30): a photo down the left side with
+/// the grade on its corner, and THREE ROWS, NEVER MORE: the name, with how
+/// long it is here (or Sold) on the card's other corner; RAM, storage and
+/// colour in boxes; the price with its profit at the far end. What is wrong
+/// lies over the foot of the photo, so no card grows. The IMEI and the label
+/// are found by search and stand on the phone's own page.
 class _StockCard extends StatelessWidget {
   const _StockCard({required this.device, required this.now});
 
@@ -365,43 +365,45 @@ class _StockCard extends StatelessWidget {
       device.brand,
       device.model,
     ].where((p) => p.isNotEmpty).join(' ');
-    // The small line: nothing in it is wrong, so none of it has a colour.
-    final quiet = [
-      if (device.colour.isNotEmpty) device.colour,
-      if (days != null && !stale) l10n.stockDays(days),
-      if (battery != null && !batteryLow) l10n.batteryHealthValue(battery),
-    ].join(' · ');
+    // The corner: how long it is here, or that it is gone.
+    final (String, Color)? corner = device.givenBack
+        ? (l10n.exchangeStateBack, GreenWhite.night)
+        : device.isSold
+        ? (stockStateLabel(context, kSold), GreenWhite.lossInk)
+        : days != null
+        ? (l10n.stockDays(days), stale ? GreenWhite.waitInk : GreenWhite.night)
+        : null;
+    // What is wrong, one line each over the foot of the photo.
     final warnings = [
-      if (onHand && device.needsPrice)
-        StatusPill(
-          l10n.needsPrice,
-          color: colours.wait,
-          soft: colours.waitSoft,
-          icon: SolarIconsOutline.tagPrice,
-        ),
-      if (device.givenBack)
-        StateChip(status: device.status, givenBack: true)
       // On the shelf it goes without saying; being repaired is said.
-      else if (onHand && device.stockState != kAvailable)
-        StateChip(status: device.status),
-      if (batteryLow) _BatteryPill(percent: battery),
-      if (stale && days != null)
-        StatusPill(
-          l10n.stockDays(days),
-          color: colours.wait,
-          soft: colours.waitSoft,
-          icon: SolarIconsOutline.clockCircle,
+      if (onHand && device.stockState != kAvailable)
+        _PhotoNote(
+          icon: SolarIconsOutline.sledgehammer,
+          text: stockStateLabel(context, device.stockState),
+        ),
+      if (batteryLow)
+        _PhotoNote(
+          icon: SolarIconsOutline.batteryHalf,
+          text: l10n.batteryHealthValue(battery),
+          bad: battery < 75,
         ),
       // Bought with "Seller has no ID" tapped (owner, 2026-12-24).
       if (onHand && device.sellerHadNoId && !device.hasIdProof)
-        StatusPill(
-          l10n.sellerNoIdBadge,
+        _PhotoNote(
           key: Key('no-id-${device.id}'),
-          color: colours.wait,
-          soft: colours.waitSoft,
           icon: SolarIconsOutline.userCross,
+          text: l10n.sellerNoIdBadge,
         ),
     ];
+    // Realised once sold: what it actually went out at.
+    final num? price = device.isSold
+        ? device.soldPrice ?? 0
+        : onHand && !device.needsPrice
+        ? costing.askingPrice
+        : null;
+    final profit = device.isSold
+        ? costing.realisedProfit ?? 0
+        : costing.expectedProfit;
 
     // Square: the swipe around it gives the card its corners and its line,
     // so the colour slides out of the same card.
@@ -441,98 +443,153 @@ class _StockCard extends StatelessWidget {
                       ),
               ),
             ),
+            if (warnings.isNotEmpty)
+              PositionedDirectional(
+                start: 0,
+                bottom: 0,
+                width: _photoWidth,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: warnings,
+                ),
+              ),
             ConstrainedBox(
               constraints: const BoxConstraints(
-                minHeight: 118,
+                minHeight: 126,
                 minWidth: double.infinity,
               ),
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  _photoWidth + 12,
-                  11,
-                  18,
-                  11,
+                padding: const EdgeInsetsDirectional.only(
+                  start: _photoWidth + 12,
+                  bottom: 10,
                 ),
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: GreenWhite.ink,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (device.memory.isNotEmpty) ...[
-                      const SizedBox(height: 7),
-                      _MemoryBoxes(device),
-                    ],
-                    const SizedBox(height: 8),
-                    if (device.isSold)
-                      // Realised, not expected: what it actually went out at.
-                      Text(
-                        margins
-                            ? l10n.soldMade(
-                                formatIndianNumber(device.soldPrice ?? 0),
-                                formatIndianNumber(costing.realisedProfit ?? 0),
-                              )
-                            : l10n.soldFor(
-                                formatIndianNumber(device.soldPrice ?? 0),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              top: 11,
+                              end: 6,
+                            ),
+                            child: Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: GreenWhite.ink,
                               ),
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: GreenWhite.ink,
-                        ),
-                      )
-                    else if (onHand && device.needsPrice)
-                      Text(
-                        l10n.noPriceYet,
-                        key: Key('no-price-${device.id}'),
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: colours.wait,
-                        ),
-                      )
-                    else if (onHand)
-                      Wrap(
-                        spacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            rupees(costing.askingPrice),
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: GreenWhite.ink,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          // No price yet, no profit to show: it read as a
-                          // loss of the whole cost (R-116).
-                          if (margins)
-                            ProfitPill(profit: costing.expectedProfit),
-                        ],
-                      ),
-                    if (quiet.isNotEmpty) ...[
-                      const SizedBox(height: 5),
-                      Text(
-                        quiet,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: GreenWhite.inkMuted,
                         ),
+                        if (corner != null)
+                          Container(
+                            key: Key('stock-corner-${device.id}'),
+                            padding: const EdgeInsets.fromLTRB(11, 4, 11, 5),
+                            decoration: BoxDecoration(
+                              color: corner.$2,
+                              borderRadius: const BorderRadiusDirectional.only(
+                                bottomStart: Radius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              corner.$1,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (device.memory.isNotEmpty || device.colour.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          top: 6,
+                          end: 18,
+                        ),
+                        child: _MemoryBoxes(device),
                       ),
-                    ],
-                    if (warnings.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Wrap(spacing: 4, runSpacing: 4, children: warnings),
-                    ],
+                    if (onHand && device.needsPrice)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          top: 7,
+                          end: 18,
+                        ),
+                        child: Text(
+                          l10n.noPriceYet,
+                          key: Key('no-price-${device.id}'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: colours.wait,
+                          ),
+                        ),
+                      )
+                    else if (price != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          top: 7,
+                          end: 18,
+                        ),
+                        // One line, however long the amounts: drawn smaller,
+                        // never one under the other.
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              flex: 3,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  rupees(price),
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    color: GreenWhite.ink,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // No price yet, no profit to show: it read as a
+                            // loss of the whole cost (R-116).
+                            if (margins) ...[
+                              const SizedBox(width: 8),
+                              Flexible(
+                                flex: 2,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    '${profit < 0 ? '−' : '+'}'
+                                    '${rupees(profit.abs())}',
+                                    key: Key('stock-profit-${device.id}'),
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: profit < 0
+                                          ? GreenWhite.lossInk
+                                          : GreenWhite.greenInk,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      )
+                    else
+                      const SizedBox.shrink(),
                   ],
                 ),
               ),
@@ -579,7 +636,7 @@ class _StockCard extends StatelessWidget {
   }
 }
 
-/// RAM and storage, each in a box with its name. A record from before the two
+/// RAM, storage and colour, each in a box with its name. A record from before the two
 /// were asked apart has one answer, so one box.
 class _MemoryBoxes extends StatelessWidget {
   const _MemoryBoxes(this.device);
@@ -599,11 +656,12 @@ class _MemoryBoxes extends StatelessWidget {
     final boxes = both != null
         ? [(l10n.optionRam, '${both[1]}GB'), (l10n.stkStorage, '${both[2]}GB')]
         : device.ram.isEmpty && device.rom.isEmpty
-        ? [(l10n.fieldVariant, device.memory)]
+        ? [if (device.memory.isNotEmpty) (l10n.fieldVariant, device.memory)]
         : [
             if (device.ram.isNotEmpty) (l10n.optionRam, device.ram),
             if (device.rom.isNotEmpty) (l10n.stkStorage, device.rom),
           ];
+    if (device.colour.isNotEmpty) boxes.add((l10n.colour, device.colour));
     return Row(
       children: [
         for (final (i, (label, value)) in boxes.indexed) ...[
@@ -631,8 +689,10 @@ class _MemoryBoxes extends StatelessWidget {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14.5,
+                    style: TextStyle(
+                      // A long colour name gets smaller letters first.
+                      fontSize: value.length > 7 ? 12 : 14.5,
+                      height: value.length > 7 ? 1.46 : null,
                       fontWeight: FontWeight.w700,
                       color: GreenWhite.ink,
                     ),
@@ -647,28 +707,45 @@ class _MemoryBoxes extends StatelessWidget {
   }
 }
 
-/// Battery health, green when good, amber when it wants a mention, red when
-/// the battery will need replacing soon.
-class _BatteryPill extends StatelessWidget {
-  const _BatteryPill({required this.percent});
+/// Something wrong with the phone, one line over the foot of its photo:
+/// amber, or red when it is bad.
+class _PhotoNote extends StatelessWidget {
+  const _PhotoNote({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.bad = false,
+  });
 
-  final int percent;
+  final IconData icon;
+  final String text;
+  final bool bad;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.shopColors;
-    final (Color fg, Color soft) = percent >= 85
-        ? (c.good, c.goodSoft)
-        : percent >= 75
-        ? (c.wait, c.waitSoft)
-        : (c.stop, c.stopSoft);
-    return StatusPill(
-      '$percent%',
-      color: fg,
-      soft: soft,
-      icon: SolarIconsOutline.batteryHalf,
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    height: 22,
+    padding: const EdgeInsets.symmetric(horizontal: 6),
+    color: bad ? GreenWhite.lossInk : GreenWhite.waitInk,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: Colors.white),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            maxLines: 1,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// "2 phones wait for a price": the same strip as the kept drafts above it,

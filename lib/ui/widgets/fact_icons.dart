@@ -53,7 +53,7 @@ IconData? factIcon(AppLocalizations l, String label) {
 
 /// The icon in its soft square, with what it means on a long press.
 class FactIcon extends StatelessWidget {
-  const FactIcon(this.icon, {super.key, required this.meaning, this.size = 34});
+  const FactIcon(this.icon, {super.key, required this.meaning, this.size = 36});
 
   final IconData icon;
   final String meaning;
@@ -61,7 +61,6 @@ class FactIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: meaning,
       triggerMode: TooltipTriggerMode.longPress,
@@ -71,9 +70,9 @@ class FactIcon extends StatelessWidget {
         decoration: BoxDecoration(
           color: GreenWhite.soft,
           border: Border.all(color: GreenWhite.edge),
-          borderRadius: BorderRadius.circular(size * 0.3),
+          borderRadius: BorderRadius.circular(size * 0.28),
         ),
-        child: Icon(icon, size: size * 0.55, color: scheme.primary),
+        child: Icon(icon, size: size * 0.55, color: GreenWhite.greenInk),
       ),
     );
   }

@@ -270,7 +270,7 @@ class GreenWhiteForm extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: GreenWhite.green,
           foregroundColor: GreenWhite.onGreen,
-          disabledBackgroundColor: line,
+          disabledBackgroundColor: GreenWhite.surface,
           disabledForegroundColor: muted,
           shape: const StadiumBorder(),
         ).merge(base.filledButtonTheme.style),
@@ -279,6 +279,8 @@ class GreenWhiteForm extends StatelessWidget {
         style:
             OutlinedButton.styleFrom(
                   foregroundColor: ink,
+                  // Not Flutter's own grey.
+                  disabledForegroundColor: muted,
                   side: const BorderSide(color: _edge),
                   shape: const StadiumBorder(),
                 )
@@ -289,6 +291,8 @@ class GreenWhiteForm extends StatelessWidget {
         style:
             TextButton.styleFrom(
                   foregroundColor: ink,
+                  // Not Flutter's own grey.
+                  disabledForegroundColor: muted,
                   backgroundColor: GreenWhite.surface,
                   disabledBackgroundColor: calm,
                   side: const BorderSide(color: _edge),

@@ -15192,5 +15192,7 @@
   "voiceGettingReady": "Getting the voice ready…",
   "voicePlaying": "Playing",
   "dtlCopyNumber": "Copy the number",
-  "dtlNumberCopied": "Number copied"
+  "dtlNumberCopied": "Number copied",
+  "stkTestPrint": "Test print",
+  "stkSizeTab": "Size"
 }

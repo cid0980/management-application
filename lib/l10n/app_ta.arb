@@ -3976,5 +3976,7 @@
   "voiceGettingReady": "குரல் தயாராகிறது…",
   "voicePlaying": "ஒலிக்கிறது",
   "dtlCopyNumber": "எண்ணை நகலெடு",
-  "dtlNumberCopied": "எண் நகலெடுக்கப்பட்டது"
+  "dtlNumberCopied": "எண் நகலெடுக்கப்பட்டது",
+  "stkTestPrint": "சோதனை அச்சு",
+  "stkSizeTab": "அளவு"
 }

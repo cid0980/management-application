@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/button_icons.dart';
+
 /// A BUTTON THAT IS WORKING SAYS SO (one rule, for every button)
 ///
 /// A button that goes grey while it works says nothing: people tap it again,
@@ -37,6 +39,7 @@ class BusyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final icon = this.icon ?? buttonIconOf(context, label);
     final Widget leading = busy
         ? const _Spinner()
         : (mark ?? (icon == null ? const SizedBox.shrink() : Icon(icon)));
@@ -49,7 +52,7 @@ class BusyButton extends StatelessWidget {
           leading,
           const SizedBox(width: 10),
         ],
-        Flexible(child: Text(text, maxLines: 2, textAlign: TextAlign.center)),
+        Flexible(child: Text(text, maxLines: 1, textAlign: TextAlign.center)),
       ],
     );
     // Busy keeps its tap handler (a do-nothing one) so it is not drawn grey.

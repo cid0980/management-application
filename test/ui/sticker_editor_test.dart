@@ -5,6 +5,7 @@ import 'package:fm_shop/domain/printing/sticker_layout.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/settings/sticker_editor.dart';
 import 'package:fm_shop/ui/screens/settings/sticker_kinds.dart';
+import 'package:fm_shop/ui/widgets/field_help.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -214,6 +215,7 @@ void main() {
     tester,
   ) async {
     final store = await _pump(tester);
+    await _tap(tester, const Key('stk-tab-size'));
     await _tap(tester, const Key('stk-size-50x25'));
     await _tap(tester, const Key('stk-save'));
     expect(store.sticker().widthMm, 50);
@@ -551,6 +553,7 @@ void main() {
       tester,
       page: const StickerEditorPage(use: StickerUse.repair),
     );
+    await _tap(tester, const Key('stk-tab-designs'));
     for (var i = 0; i < kStickerDesigns; i++) {
       expect(find.byKey(Key('stk-design-$i')), findsOneWidget);
     }
@@ -558,14 +561,20 @@ void main() {
     expect(find.byKey(const Key('stk-make-primary')), findsNothing);
     final first = store.sticker(StickerUse.repair).encode();
 
+    await _tap(tester, const Key('stk-tab-designs'));
     await _tap(tester, const Key('stk-design-2'));
     expect(find.byKey(const Key('stk-make-primary')), findsOneWidget);
-    expect(
-      find.text(
-        'This one prints only when you pick it. Design 1 is the primary.',
-      ),
-      findsOneWidget,
+    // What that means is behind the mark, not on the page.
+    final note = find.textContaining(
+      'This one prints only when you pick it. Design 1 is the primary.',
     );
+    expect(note, findsNothing);
+    await tester.tap(find.byType(HelpButton).first);
+    await tester.pumpAndSettle();
+    expect(note, findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await _tap(tester, const Key('stk-tab-parts'));
     await _tap(tester, const Key('stk-add'));
     await _tap(tester, const Key('stk-add-customerPhone'));
     await _tap(tester, const Key('stk-save'));
@@ -574,6 +583,7 @@ void main() {
     // Design 1 still prints.
     expect(store.sticker(StickerUse.repair).encode(), first);
 
+    await _tap(tester, const Key('stk-tab-designs'));
     await _tap(tester, const Key('stk-make-primary'));
     expect(store.stickerPrimary(StickerUse.repair), 2);
     expect(
@@ -587,17 +597,38 @@ void main() {
     final store = await _pump(tester);
     await _tap(tester, const Key('stk-add'));
     await _tap(tester, const Key('stk-add-qr'));
+    await _tap(tester, const Key('stk-tab-designs'));
     await _tap(tester, const Key('stk-design-1'));
     expect(find.text('Open another design without saving?'), findsOneWidget);
     await tester.tap(find.text('Keep editing'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('stk-unsaved')), findsOneWidget);
+    await _tap(tester, const Key('stk-tab-designs'));
     await _tap(tester, const Key('stk-design-1'));
     await tester.tap(find.text('Throw away changes'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('stk-unsaved')), findsNothing);
     expect(find.byKey(const Key('stk-make-primary')), findsOneWidget);
     expect(store.stickerSaved, isFalse);
+  });
+
+  // Owner, 2026-12-30: look L1, and the test print must not get lost.
+  testWidgets('the test print is under every key, and a tap on a part of the '
+      'sticker opens the parts', (tester) async {
+    await _pump(tester);
+    for (final tab in ['size', 'designs', 'parts']) {
+      await _tap(tester, Key('stk-tab-$tab'));
+      expect(find.byKey(const Key('stk-test')), findsOneWidget, reason: tab);
+      expect(find.text('Test print'), findsOneWidget, reason: tab);
+    }
+    await _tap(tester, const Key('stk-tab-size'));
+    expect(find.byKey(const Key('stk-layers')), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('stk-canvas')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getCenter(find.byKey(const Key('stk-canvas'))));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('stk-details')), findsOneWidget);
+    expect(find.byKey(const Key('stk-layers')), findsOneWidget);
   });
 
   testWidgets('the sticker list says which design prints', (tester) async {
@@ -616,10 +647,12 @@ void main() {
   ) async {
     await _pump(
       tester,
-      screen: const Size(420, 900),
+      screen: const Size(420, 700),
       page: const StickerEditorPage(use: StickerUse.repair),
     );
+    await _tap(tester, const Key('stk-tab-designs'));
     await _tap(tester, const Key('stk-design-2'));
+    await _tap(tester, const Key('stk-tab-parts'));
     final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
     expect(state.pickedForTest, isNull);
     final before = (state.draftForTest as StickerLayout).encode();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/ui/theme/app_theme.dart';
 import 'package:fm_shop/ui/theme/form_look.dart';
 import 'package:fm_shop/ui/widgets/big_box.dart';
 import 'package:fm_shop/ui/widgets/easy_numbers.dart';
@@ -112,26 +113,29 @@ void main() {
     expect(size(), still);
   });
 
-  testWidgets('a box in any other form stays as it was', (tester) async {
+  // Owner, 2026-12-30: "for all fields in forms".
+  testWidgets('the box typed in is bigger in every form, on the app\'s own '
+      'theme too', (tester) async {
     final box = TextEditingController();
     addTearDown(box.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        home: GreenWhiteForm(
-          calm: true,
-          child: Scaffold(
-            body: BigBox(
-              controller: box,
-              child: TextField(controller: box),
-            ),
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: BigBox(
+            controller: box,
+            child: TextField(controller: box),
           ),
         ),
       ),
     );
-    final before = tester.getSize(find.byType(TextField));
+    final before = tester.getSize(find.byType(TextField)).height;
     await tester.showKeyboard(find.byType(TextField));
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(TextField)), before);
+    expect(
+      tester.getSize(find.byType(TextField)).height,
+      greaterThan(before + 10),
+    );
   });
 
   testWidgets('a wrong amount shakes at every refused try, not while it is '

@@ -3976,5 +3976,7 @@
   "voiceGettingReady": "आवाज़ तैयार हो रही है…",
   "voicePlaying": "बज रहा है",
   "dtlCopyNumber": "नंबर कॉपी करें",
-  "dtlNumberCopied": "नंबर कॉपी हो गया"
+  "dtlNumberCopied": "नंबर कॉपी हो गया",
+  "stkTestPrint": "टेस्ट प्रिंट",
+  "stkSizeTab": "साइज़"
 }

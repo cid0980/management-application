@@ -262,11 +262,11 @@ condition changes an old one, change the old one too.
 - Show errors in plain words, never in code words.
 - Password boxes have a show / hide button.
 - Show time as 12-hour, like 5:30 PM.
-- **The box being typed in looks bigger than the others** (owner, 30
-  December: "so our eyes can get the things correctly"). On Buy phone, Repair
-  and Sales; the other forms wait for the owner's word. A new text box in
-  these three goes inside `BigBox`; its money boxes use `MoneyBoxController` and
-  `commaMoneyInput()`.
+- **The box being typed in looks bigger than the others, in every form**
+  (owner, 30 December: "for all fields in forms"). Put `BigBox` round every
+  new text box; money boxes use `MoneyBoxController` and
+  `commaMoneyInput()`. A small form whose first thing is a text box opens with the
+  keyboard up; `InputSheet` does it by itself.
 - **Nothing about money is picked or typed for them** (owner, 24 December):
   a pay or collect box starts empty with an "All ₹X" button, the way it was
   paid is tapped, a cost is typed or "No cost" tapped, and anything that
@@ -454,3 +454,16 @@ condition changes an old one, change the old one too.
 - **Two actions on one card are two buttons the same size, side by side**
   (Drafts: Throw away, Finish). Bare words are not a button, and a red button
   has a red line, not a green one (owner, 30 Dec).
+- **The words on a button are one line, always, on every button** (owner, 30
+  Dec). `OneLine`, in the theme, draws them smaller when there is no room.
+- **No space for nothing** (owner, 30 Dec): the name line over a box
+  (`HelpAbove`) already brings its room, so no gap is added before it.
+- **No box in a box, and no pill round a sentence or a name** (owner, 30 Dec).
+- **"How it is worked out" sits behind the mark**, in Reports too. Only a
+  warning that a figure is an estimate stays in view (owner, 30 Dec).
+- **A person's number on a details page has a copy button** beside it (owner,
+  30 Dec).
+- **A main button that cannot be pressed yet is white with a thin line**, not
+  pale green (owner's rule against pale green, 30 Dec).
+- **The sticker page is look L1** (owner, 30 Dec): the sticker, then On the
+  sticker / Size / Designs, with Test print under all three.
