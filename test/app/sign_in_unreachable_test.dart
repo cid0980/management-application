@@ -107,6 +107,11 @@ class _User implements User {
   String? get email => 'owner@shop.com';
   @override
   String? get displayName => 'Owner';
+  // Signed in with a password: no Google picture.
+  @override
+  List<UserInfo> get providerData => const [];
+  @override
+  String? get photoURL => null;
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
