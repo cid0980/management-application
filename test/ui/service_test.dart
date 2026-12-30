@@ -4168,6 +4168,9 @@ void main() {
       ShopOnline.offline.value = false;
       expect(paid('old'), isEmpty);
       expect(paid('new'), isEmpty);
+      expect(find.textContaining('needs internet'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
 
       await press('outside-pay-all-Raju');
       await press('outside-all-method-Split');
