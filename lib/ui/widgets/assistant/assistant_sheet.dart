@@ -468,6 +468,28 @@ bool _isAlert(Need need) =>
     need == Need.lateRepairs ||
     need == Need.lossToday;
 
+/// [text] with its amounts ("₹25,000") in bold.
+List<TextSpan> _boldMoney(String text) {
+  final out = <TextSpan>[];
+  text.splitMapJoin(
+    RegExp(r'₹\d[\d,]*(\.\d+)?'),
+    onMatch: (m) {
+      out.add(
+        TextSpan(
+          text: m[0],
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      );
+      return '';
+    },
+    onNonMatch: (t) {
+      if (t.isNotEmpty) out.add(TextSpan(text: t));
+      return '';
+    },
+  );
+  return out;
+}
+
 /// The sentence, with its names and records as links.
 Widget _sentence(
   BuildContext context,
@@ -476,7 +498,6 @@ Widget _sentence(
   required void Function(Mention m) onTap,
   TextStyle? style,
   Color link = GreenWhite.greenInk,
-  Widget? lead,
 }) {
   final base =
       style ??
@@ -487,11 +508,9 @@ Widget _sentence(
     TextSpan(
       style: base,
       children: [
-        if (lead != null)
-          WidgetSpan(alignment: PlaceholderAlignment.middle, child: lead),
         for (final p in parts)
           switch (p) {
-            Words(:final text) => TextSpan(text: text),
+            Words(:final text) => TextSpan(children: _boldMoney(text)),
             Tap(:final mention) => WidgetSpan(
               alignment: PlaceholderAlignment.baseline,
               baseline: TextBaseline.alphabetic,
@@ -511,8 +530,8 @@ Widget _sentence(
   );
 }
 
-/// One message as a chat bubble from the assistant: its sentence, a small
-/// line with the record's number and date, and its button in the card.
+/// One message on a white card: a round picture of what it is about, its
+/// sentence, a small line with the record's number and date, and its button.
 class _MessageCard extends StatelessWidget {
   const _MessageCard({
     super.key,
@@ -551,75 +570,76 @@ class _MessageCard extends StatelessWidget {
       parts,
       tapKey: 'assistant-tap-${m.key}',
       onTap: (mention) => _openMention(context, mention, host, onPerson),
-      lead: alert
-          ? Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: Container(
-                key: Key('assistant-alert-${m.key}'),
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: GreenWhite.lossInk,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            )
-          : null,
     );
+    final red = alert || notice;
+    // White cards, what it is about in a round picture, and full-width
+    // buttons (look A, owner, 2026-12-30).
     final bubble = Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: notice
             ? GreenWhite.lossInk.withValues(alpha: 0.06)
-            : GreenWhite.surfaceMuted,
-        // A speech bubble from the assistant: its corner at the top left.
-        borderRadius: const BorderRadiusDirectional.only(
-          topStart: Radius.circular(6),
-          topEnd: Radius.circular(18),
-          bottomStart: Radius.circular(18),
-          bottomEnd: Radius.circular(18),
-        ),
+            : GreenWhite.surface,
+        border: notice ? null : Border.all(color: GreenWhite.line),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          sentence,
-          if (!notice) ...[
-            const SizedBox(height: 10),
-            // A phone they asked for came in: ring them, or write to them
-            // (owner, 2026-12-30). Two buttons, so the line goes above.
-            if (m.match != null) ...[
-              if (meta.isNotEmpty)
-                Text(
-                  meta,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: GreenWhite.inkMuted,
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                key: alert ? Key('assistant-alert-${m.key}') : null,
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: red
+                      ? GreenWhite.lossInk.withValues(alpha: 0.08)
+                      : GreenWhite.soft,
+                  shape: BoxShape.circle,
                 ),
-              const SizedBox(height: 10),
-              _CameInButtons(message: m, host: host),
-            ] else
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      meta,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: GreenWhite.inkMuted,
+                child: Icon(
+                  iconFor(m.need),
+                  size: 21,
+                  color: red ? GreenWhite.lossInk : GreenWhite.greenInk,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    sentence,
+                    if (!notice && meta.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        meta,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: GreenWhite.inkMuted,
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _ActButton(
-                    key: Key('assistant-act-${m.key}'),
-                    label: actLabel(l10n, m.act),
-                    main: m.act == NextAct.handOver,
-                    onPressed: () => _run(context, m, host),
-                  ),
-                ],
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (!notice) ...[
+            const SizedBox(height: 12),
+            // A phone they asked for came in: ring them, or write to them
+            // (owner, 2026-12-30).
+            if (m.match != null)
+              _CameInButtons(message: m, host: host)
+            else
+              _ActButton(
+                key: Key('assistant-act-${m.key}'),
+                label: actLabel(l10n, m.act),
+                icon: _actIcon(m.act),
+                main: m.act == NextAct.handOver,
+                onPressed: () => _run(context, m, host),
               ),
           ],
         ],
@@ -686,7 +706,7 @@ class _ActButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: main ? GreenWhite.green : GreenWhite.soft,
         foregroundColor: main ? GreenWhite.onGreen : GreenWhite.greenInk,
-        minimumSize: const Size(64, 40),
+        minimumSize: Size(64, icon == null ? 40 : 44),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         shape: const StadiumBorder(),
         textStyle: words,
@@ -709,6 +729,16 @@ class _ActButton extends StatelessWidget {
   }
 }
 
+/// The picture on a message's button.
+IconData _actIcon(NextAct act) => switch (act) {
+  NextAct.handOver => SolarIconsOutline.checkCircle,
+  NextAct.collect => SolarIconsOutline.walletMoney,
+  NextAct.pay => SolarIconsOutline.banknote,
+  NextAct.call => SolarIconsOutline.phone,
+  NextAct.setPrice => SolarIconsOutline.tagPrice,
+  NextAct.open => SolarIconsOutline.squareArrowRightUp,
+};
+
 /// WhatsApp and Call for a customer whose phone came in. WhatsApp opens with
 /// the message already written.
 class _CameInButtons extends StatelessWidget {
@@ -725,6 +755,7 @@ class _CameInButtons extends StatelessWidget {
           key: Key('assistant-whatsapp-${message.key}'),
           label: context.l10n.contactWhatsApp,
           icon: SolarIconsOutline.chatRoundDots,
+          main: true,
           onPressed: () {
             final text = _cameInText(context, message);
             Navigator.of(context).pop();
@@ -739,7 +770,7 @@ class _CameInButtons extends StatelessWidget {
         child: _ActButton(
           key: Key('assistant-act-${message.key}'),
           label: actLabel(context.l10n, message.act),
-          icon: SolarIconsOutline.phone,
+          icon: _actIcon(message.act),
           onPressed: () => _run(context, message, host),
         ),
       ),
@@ -793,16 +824,31 @@ class _ProfitCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                // A loss is kept as the amount down, so it reads "₹500"
-                // under "Down today so far".
-                rupees(m.amount),
-                key: const Key('assistant-profit'),
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  color: loss ? const Color(0xFFFF8A80) : GreenWhite.onNight,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 28,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      // A loss is kept as the amount down, so it reads
+                      // "₹500" under "Down today so far".
+                      rupees(m.amount),
+                      key: const Key('assistant-profit'),
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: loss
+                            ? const Color(0xFFFF8A80)
+                            : GreenWhite.onNight,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 28,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    iconFor(m.need),
+                    size: 32,
+                    color: loss
+                        ? const Color(0xFFFF8A80)
+                        : GreenWhite.nightGreen,
+                  ),
+                ],
               ),
               if (mostly.isNotEmpty) ...[
                 const SizedBox(height: 6),

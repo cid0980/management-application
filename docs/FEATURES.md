@@ -606,8 +606,9 @@ and dates.
   starts with the assistant's mark, a greeting, how many things need you
   and small chips (late, ready, to collect, to pay), then the messages in
   groups: Needs you now, Money, Staff, Stock and bills, and Today so far
-  (the profit on a black card). Each message is a chat bubble with the
-  record's number and date and its button inside. A name opens that person
+  (the profit on a black card). Each message is a white card with a round
+  picture of what it is about (red when late), the record's number and
+  date, and full-width buttons with their icons (look A, 30 December). A name opens that person
   inside the same sheet (back arrow to return): what they owe or are owed,
   Call, WhatsApp, their page and their other open things. Swipe a message
   left to hide it on this phone until tomorrow, with Undo.
