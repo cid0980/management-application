@@ -3,8 +3,8 @@
 //
 // A repair with a statusToken has a public copy at repairStatus/{token}. The
 // customer has no account, so that copy is all they can read: it is written
-// here, by the server, and holds only what is listed in statusDoc(). Never a
-// price, a cost, an IMEI, a lock code, the customer's number, a staff name,
+// here, by the server, and holds only what is listed in statusDoc(). A price only
+// when the shop typed why it is not the estimate (owner, 30 Dec 2026). Never a cost, an IMEI, a lock code, the customer's number, a staff name,
 // or that somebody outside the shop does the work.
 
 const STATUSES = ['Received', 'In Progress', 'Parts Awaiting',
@@ -59,7 +59,21 @@ function statusDoc(order, shop, options) {
     promisedAt: when(order.expectedCompletionAt),
     call: callNumber(order, shop, options),
     language: ['en', 'ta', 'hi'].includes(language) ? language : '',
+    ...priceChange(order),
   };
+}
+
+/**
+ * The price told first, the price now and why, as words, once the shop typed
+ * why. The same rule as ServiceOrder.priceChangeToTell in the app.
+ */
+function priceChange(order) {
+  const why = text(order.priceNote);
+  const was = Number(order.estimatedPrice) || 0;
+  if (!why || was <= 0 || order.finalPrice == null || order.status === 'Returned') return {};
+  const now = Math.round((Number(order.finalPrice) + (Number(order.discount) || 0)) * 100) / 100;
+  if (!Number.isFinite(now) || now === was) return {};
+  return { priceWas: String(was), priceNow: String(now), priceWhy: why };
 }
 
 function validToken(token) {

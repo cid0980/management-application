@@ -387,3 +387,15 @@ condition changes an old one, change the old one too.
 - When a feature is added or changed, update [FEATURES.md](FEATURES.md) too.
 - When a bug is found, update [RUNTIME_BUGS.md](RUNTIME_BUGS.md).
 - When the owner gives a condition, update this file.
+
+## 30 December 2026
+
+- **A price that is not the estimate has room for why.** "What is being
+  charged?" shows the box only then; it may stay empty. The reason goes in the
+  WhatsApp message and on the customer's repair page, with the old and new price.
+- **Tick all ticks all at once,** in one save.
+- **Sticker page:** the bar of the picked part sits above the sticker, never on
+  it. A second tap on the same place reaches the part below, and the names of
+  the parts there show under the sticker. The frame of one-line writing is as
+  wide as its letters. The page scrolls as a whole; a small sticker shows once
+  the big one is off the top (in place of the pinned sticker of 28 December).

@@ -330,7 +330,7 @@ String serviceCustomerMessage(BuildContext context, ServiceOrder order) {
   final name = order.customerName;
   final device = order.device;
   final no = order.orderNumber;
-  return switch (order.status) {
+  final words = switch (order.status) {
     'In Progress' => l10n.waServiceInProgress(name, device, no, shop),
     'Parts Awaiting' => l10n.waServiceParts(name, device, no, shop),
     'Awaiting Customer Approval' => l10n.waServiceApproval(
@@ -355,6 +355,10 @@ String serviceCustomerMessage(BuildContext context, ServiceOrder order) {
     'Returned' => l10n.waServiceReturned(name, device, no, shop),
     _ => l10n.waServiceReceived(name, device, no, shop),
   };
+  // Why it is not the price they were told (owner, 2026-12-30).
+  return order.priceChangeToTell && order.status != 'Completed'
+      ? '$words\n\n${l10n.waPriceChanged(formatIndianNumber(order.estimatedPrice), formatIndianNumber(order.chargeBeforeDiscount), order.priceNote)}'
+      : words;
 }
 
 /// The statuses the job can go to, with the one it has now ticked (18 Dec
@@ -473,16 +477,19 @@ Future<void> _setRepairStatus(
     // please pay" message used the estimate when nobody set the price, so
     // the customer heard a lower figure than the bill.
     if (order.finalPrice == null && !order.isShopStock) {
-      final price = await showInputSheet<num>(
+      final charge = await showInputSheet<_Charge>(
         context: context,
         builder: (_) => _ChargeDialog(estimate: order.estimatedPrice),
       );
-      if (price == null || !context.mounted) return;
-      if (!await guardRun(context, () => repo.setFinalPrice(order.id, price))) {
+      if (charge == null || !context.mounted) return;
+      if (!await guardRun(
+        context,
+        () => repo.setFinalPrice(order.id, charge.price, note: charge.note),
+      )) {
         return;
       }
       if (!context.mounted) return;
-      order = order.copyWith(finalPrice: price);
+      order = order.copyWith(finalPrice: charge.price, priceNote: charge.note);
     }
   }
   try {
@@ -1291,26 +1298,46 @@ class _Actions extends StatelessWidget {
   Future<void> _charge(BuildContext context) async {
     final repo = context.read<ServiceRepository>();
     final messenger = ScaffoldMessenger.of(context);
-    final price = await showInputSheet<num>(
+    final charge = await showInputSheet<_Charge>(
       context: context,
       builder: (_) => _ChargeDialog(
         // What was already set fills the box; the estimate is one tap under
         // it, never typed in for them (owner, 2026-12-24).
         estimate: order.estimatedPrice,
         current: order.finalPrice,
+        note: order.priceNote,
       ),
     );
-    if (price == null) {
+    if (charge == null) {
       return;
     }
     if (!context.mounted) return;
-    if (!await guardRun(context, () => repo.setFinalPrice(order.id, price))) {
+    if (!await guardRun(
+      context,
+      () => repo.setFinalPrice(order.id, charge.price, note: charge.note),
+    )) {
       return;
     }
     if (!context.mounted) return;
+    // With a reason, the customer can be told at once, with their link.
+    final now = order.copyWith(
+      finalPrice: charge.price,
+      priceNote: charge.note,
+    );
     messenger.showSnackBar(
       SnackBar(
-        content: Text(context.l10n.chargingAmount(formatIndianNumber(price))),
+        persist: false,
+        content: Text(
+          context.l10n.chargingAmount(formatIndianNumber(charge.price)),
+        ),
+        action:
+            now.priceChangeToTell &&
+                whatsAppUri(order.customerPhone, '') != null
+            ? SnackBarAction(
+                label: context.l10n.tellTheCustomer,
+                onPressed: tellCustomerLater(context, now),
+              )
+            : null,
       ),
     );
   }
@@ -1356,12 +1383,17 @@ class _Actions extends StatelessWidget {
   }
 }
 
+/// What is charged, and why it is not the estimate ('' when it is, or when no
+/// reason was typed).
+typedef _Charge = ({num price, String note});
+
 /// Owns its controller, because the dialog's widgets keep rebuilding while the
 /// route animates out.
 class _ChargeDialog extends StatefulWidget {
-  const _ChargeDialog({required this.estimate, this.current});
+  const _ChargeDialog({required this.estimate, this.current, this.note = ''});
 
   final num estimate;
+  final String note;
 
   /// What is already set, if anything: it fills the box.
   final num? current;
@@ -1376,6 +1408,13 @@ class _ChargeDialogState extends State<_ChargeDialog> {
   late final _controller = TextEditingController(
     text: widget.current == null ? '' : formatIndianNumber(widget.current!),
   );
+  late final _note = TextEditingController(text: widget.note);
+
+  /// The price typed is not the one the customer was told.
+  bool get _changed =>
+      widget.estimate > 0 &&
+      _controller.text.trim().isNotEmpty &&
+      asAmount(_controller.text) != widget.estimate;
 
   /// Shown under the box when Set is pressed with nothing in it. The sheet
   /// stays open with what was typed.
@@ -1384,69 +1423,98 @@ class _ChargeDialogState extends State<_ChargeDialog> {
   @override
   void dispose() {
     _controller.dispose();
+    _note.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => InputSheet(
     title: Text(context.l10n.whatIsBeingCharged),
-    content: UnderBox(
-      after: 0,
-      action: widget.estimate > 0
-          ? BoxAction(
-              key: const Key('charge-use-estimate'),
-              label: context.l10n.useEstimateAmount(rupees(widget.estimate)),
-              onPressed: () => setState(() {
-                final text = formatIndianNumber(widget.estimate);
-                _controller.value = TextEditingValue(
-                  text: text,
-                  selection: TextSelection.collapsed(offset: text.length),
-                );
-                _error = null;
-              }),
-            )
-          : null,
-      child: HelpAbove(
-        title: context.l10n.finalPrice,
-        body: context.l10n.zeroIsAllowed,
-        child: TextField(
-          textInputAction: TextInputAction.next,
-          key: const Key('charge-amount'),
-          inputFormatters: moneyInput(),
-          controller: _controller,
-          keyboardType: moneyKeyboard,
-          decoration: InputDecoration(
-            label: FieldLabel(context.l10n.finalPrice),
-            // Zero is allowed and has to be said: a completed order with no
-            // price is a phone handed back for free, which is sometimes true
-            // and never implicit.
-            errorText: _error,
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _price(context),
+        if (_changed) ...[
+          const SizedBox(height: 14),
+          HelpAbove(
+            title: context.l10n.priceWhy,
+            body: context.l10n.priceWhyHelp,
+            child: TextField(
+              key: const Key('charge-note'),
+              controller: _note,
+              maxLength: 120,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.priceWhy),
+                counterText: '',
+              ),
+            ),
           ),
-          onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
-          },
+        ],
+      ],
+    ),
+    actions: _buttons(context),
+  );
+
+  Widget _price(BuildContext context) => UnderBox(
+    after: 0,
+    action: widget.estimate > 0
+        ? BoxAction(
+            key: const Key('charge-use-estimate'),
+            label: context.l10n.useEstimateAmount(rupees(widget.estimate)),
+            onPressed: () => setState(() {
+              final text = formatIndianNumber(widget.estimate);
+              _controller.value = TextEditingValue(
+                text: text,
+                selection: TextSelection.collapsed(offset: text.length),
+              );
+              _error = null;
+            }),
+          )
+        : null,
+    child: HelpAbove(
+      title: context.l10n.finalPrice,
+      body: context.l10n.zeroIsAllowed,
+      child: TextField(
+        textInputAction: TextInputAction.next,
+        key: const Key('charge-amount'),
+        inputFormatters: moneyInput(),
+        controller: _controller,
+        keyboardType: moneyKeyboard,
+        decoration: InputDecoration(
+          label: FieldLabel(context.l10n.finalPrice),
+          // Zero is allowed and has to be said: a completed order with no
+          // price is a phone handed back for free, which is sometimes true
+          // and never implicit.
+          errorText: _error,
         ),
+        onChanged: (_) => setState(() => _error = null),
       ),
     ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: Text(context.l10n.cancel),
-      ),
-      FilledButton(
-        key: const Key('charge-set'),
-        onPressed: () {
-          // Empty is not zero: say "0" for a free repair.
-          if (_controller.text.trim().isEmpty) {
-            setState(() => _error = context.l10n.handOverNeedPrice);
-            return;
-          }
-          Navigator.of(context).pop(asAmount(_controller.text));
-        },
-        child: Text(context.l10n.setButton),
-      ),
-    ],
   );
+
+  List<Widget> _buttons(BuildContext context) => [
+    TextButton(
+      onPressed: () => Navigator.of(context).pop(),
+      child: Text(context.l10n.cancel),
+    ),
+    FilledButton(
+      key: const Key('charge-set'),
+      onPressed: () {
+        // Empty is not zero: say "0" for a free repair.
+        if (_controller.text.trim().isEmpty) {
+          setState(() => _error = context.l10n.handOverNeedPrice);
+          return;
+        }
+        Navigator.of(context).pop((
+          price: asAmount(_controller.text),
+          note: _changed ? _note.text.trim() : '',
+        ));
+      },
+      child: Text(context.l10n.setButton),
+    ),
+  ];
 }
 
 class _ReturnDialog extends StatefulWidget {
@@ -1834,6 +1902,7 @@ class _RepairMoney extends StatelessWidget {
                     : rupees(order.finalPrice),
                 bold: order.finalPrice != null,
               ),
+              if (order.priceChangeToTell) line(l10n.priceWhy, order.priceNote),
               // A discount at hand-over: the charge above is after it.
               if (order.discount > 0)
                 line(

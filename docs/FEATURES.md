@@ -1076,3 +1076,14 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
 - Settings > Suppliers and Outside labour add a person with the same form as
   everywhere else (name and mobile number).
 - Paying outside labour uses the one shared money form, with the person on top.
+
+## Price reason, Tick all and the sticker page (30 December 2026)
+
+- **Why the price changed:** `priceNote` on the repair, typed in "What is being
+  charged?" when the price is not the estimate. `ServiceOrder.priceChangeToTell`
+  says when the customer hears it; `functions/status.js` has the same rule.
+  After Set, "Tell the customer" opens WhatsApp with the reason and their link.
+- **Tick all:** `ServiceRepository.setChecks` writes every tick in one save.
+- **Sticker page** (`sticker_editor.dart`): `_rectOf` is the frame as it is
+  seen, `_under` the parts under a finger, `_small` the small sticker.
+- **Finding code:** `python3 tools/where.py <words>` (see CLAUDE.md).

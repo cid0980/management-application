@@ -15039,5 +15039,9 @@
   "partUndoFailed": "Could not undo. Take it off from More > Take a part off.",
   "repairOnKeptBill": "On a kept bill, not finished",
   "searchTitle": "Search",
-  "pickHowBack": "Pick how the money went back"
+  "pickHowBack": "Pick how the money went back",
+  "priceWhy": "Why the price changed",
+  "priceWhyHelp": "The price is not the estimate you gave. What you write here goes to the customer: in the WhatsApp message and on their repair page. Leave it empty and nothing is said.",
+  "waPriceChanged": "The price changed from ₹{was} to ₹{now}: {why}",
+  "@waPriceChanged": {"placeholders": {"was": {"type": "String"}, "now": {"type": "String"}, "why": {"type": "String"}}}
 }

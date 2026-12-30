@@ -13873,4 +13873,16 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get pickHowBack =>
       'பணம் எப்படித் திருப்பித் தரப்பட்டது என்பதைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get priceWhy => 'விலை ஏன் மாறியது';
+
+  @override
+  String get priceWhyHelp =>
+      'இந்த விலை நீங்கள் சொன்ன மதிப்பீடு அல்ல. இங்கே எழுதுவது வாடிக்கையாளருக்குச் செல்லும்: வாட்ஸ்அப் செய்தியிலும் அவர்களின் பழுது பக்கத்திலும். காலியாக விட்டால் எதுவும் சொல்லப்படாது.';
+
+  @override
+  String waPriceChanged(String was, String now, String why) {
+    return 'விலை ₹$was இலிருந்து ₹$now ஆக மாறியுள்ளது: $why';
+  }
 }

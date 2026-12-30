@@ -68,6 +68,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     shopName: 'Sri Mobiles', orderNumber: 'SRV-1042', device: 'Redmi Note 12',
     status: 'In Progress', times: { Received: '2026-12-29T10:15:00.000' },
     promisedAt: '', call: '9000000001', language: 'ta',
+    priceWas: '800', priceNow: '950', priceWhy: 'Battery too',
   });
   await setDoc(doc(db, 'shops', 'shop-a'), { name: 'Sri Mobiles', ownerUid: 'boss' });
   await setDoc(doc(db, 'shops', 'shop-a', 'members', 'boss'), { role: 'admin' });
@@ -79,6 +80,8 @@ await check('the page reads the repair by its code, with no account', async () =
   expect(r.repair.device, 'Redmi Note 12', 'device');
   expect(r.repair.times.Received, '2026-12-29T10:15:00.000', 'time');
   expect(r.repair.language, 'ta', 'language');
+  expect(r.repair.priceNow, '950', 'price now');
+  expect(r.repair.priceWhy, 'Battery too', 'why');
 });
 await check('a code nobody has is said to be missing', async () => {
   expect((await S.fetchRepair('tokStatus99999999999999', o)).status, 'missing', 'status');

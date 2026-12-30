@@ -63,6 +63,7 @@ class ServiceOrder {
     this.outsideCostNone = false,
     this.outsideLabourPayments = const [],
     this.finalPrice,
+    this.priceNote = '',
     this.advancePaid = 0,
     this.advanceMethod = 'Cash',
     this.pickupPayment,
@@ -280,6 +281,19 @@ class ServiceOrder {
   /// not zero, the same reason a handset still in stock has no realised
   /// profit.
   final num? finalPrice;
+
+  /// Why what is charged is not the estimate (owner, 2026-12-30). Told to
+  /// the customer in WhatsApp and on their repair page. '' when not given.
+  final String priceNote;
+
+  /// The charge is not what was quoted and the shop said why: from, to and
+  /// [priceNote] are shown to the customer.
+  bool get priceChangeToTell =>
+      priceNote.isNotEmpty &&
+      status != 'Returned' &&
+      finalPrice != null &&
+      estimatedPrice > 0 &&
+      chargeBeforeDiscount != estimatedPrice;
 
   /// Paid at the counter when the phone was taken in. Indian repair shops
   /// commonly take one for parts; without a place for it the advance lived in
@@ -513,6 +527,7 @@ class ServiceOrder {
     String? outsideLabourBy,
     List<Collection>? outsideLabourPayments,
     num? finalPrice,
+    String? priceNote,
 
     /// Takes the charge off (null [finalPrice] keeps it): a phone going back
     /// unrepaired was charged nothing, whatever was set before.
@@ -598,6 +613,7 @@ class ServiceOrder {
     outsideLabourBy: outsideLabourBy ?? this.outsideLabourBy,
     outsideLabourPayments: outsideLabourPayments ?? this.outsideLabourPayments,
     finalPrice: clearFinalPrice ? null : finalPrice ?? this.finalPrice,
+    priceNote: priceNote ?? this.priceNote,
     advancePaid: advancePaid ?? this.advancePaid,
     advanceMethod: advanceMethod ?? this.advanceMethod,
     pickupPayment: pickupPayment ?? this.pickupPayment,
@@ -667,6 +683,7 @@ class ServiceOrder {
           ]
         : const [],
     finalPrice: map['finalPrice'] == null ? null : asAmount(map['finalPrice']),
+    priceNote: _str(map['priceNote']),
     advancePaid: asAmount(map['advancePaid']),
     advanceMethod: canonicalMethod(map['advanceMethod']),
     pickupPayment: map['pickupPayment'] is Map
@@ -795,6 +812,7 @@ class ServiceOrder {
         for (final p in outsideLabourPayments) p.toMap(),
       ],
     'finalPrice': finalPrice,
+    if (priceNote.isNotEmpty) 'priceNote': priceNote,
     'advancePaid': advancePaid,
     'advanceMethod': advanceMethod,
     'pickupPayment': pickupPayment?.toMap(),

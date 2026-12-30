@@ -439,26 +439,34 @@ class FirestoreServiceStore extends ChangeNotifier
   }
 
   @override
-  Future<ServiceOrder> setCheck(String id, String key, {required bool ticked}) {
+  Future<ServiceOrder> setCheck(
+    String id,
+    String key, {
+    required bool ticked,
+  }) => setChecks(id, {key: ticked});
+
+  @override
+  Future<ServiceOrder> setChecks(String id, Map<String, bool> ticks) {
     return _transact(
       id,
       (order) => {
-        // One key at a time, so two staff ticking two different items do
-        // not overwrite each other's tick.
-        'checklist.$key': ticked,
+        // Each key by its own path, so two staff ticking two different items
+        // do not overwrite each other's tick.
+        for (final t in ticks.entries) 'checklist.${t.key}': t.value,
         'updatedAt': DateTime.now().toIso8601String(),
       },
     );
   }
 
   @override
-  Future<ServiceOrder> setFinalPrice(String id, num price) {
+  Future<ServiceOrder> setFinalPrice(String id, num price, {String note = ''}) {
     checkChargeable(price);
     return _transact(id, (order) {
       // A closed job's charge is settled (R-105).
       refuseIfClosed(order);
       return {
         'finalPrice': price,
+        'priceNote': price == order.estimatedPrice ? '' : note.trim(),
         'updatedAt': DateTime.now().toIso8601String(),
       };
     });

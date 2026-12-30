@@ -47,6 +47,20 @@ test('nothing private is in it, whatever the repair holds', () => {
   }
 });
 
+test('a price is told only when the shop said why it changed', () => {
+  const doc = (o) => statusDoc({ ...order, ...o }, shop, options);
+  const told = doc({ finalPrice: 1650, priceNote: ' Battery too ' });
+  assert.deepStrictEqual([told.priceWas, told.priceNow, told.priceWhy], ['1500', '1650', 'Battery too']);
+  // A discount at hand-over is not the change that was explained.
+  assert.equal(doc({ finalPrice: 1600, discount: 50, priceNote: 'x' }).priceNow, '1650');
+  for (const o of [{ finalPrice: 1650 }, { finalPrice: 1500, priceNote: 'x' }, { priceNote: 'x' },
+    { finalPrice: 900, estimatedPrice: 0, priceNote: 'x' },
+    { finalPrice: 1650, priceNote: 'x', status: 'Returned' }]) {
+    assert.ok(!('priceWhy' in doc(o)), JSON.stringify(o));
+  }
+  assert.ok(changed(order, { ...order, finalPrice: 1650, priceNote: 'x' }));
+});
+
 test('who is called: the technician, else the owner, else the shop', () => {
   const call = (o, opt) => statusDoc({ ...order, ...o }, shop, opt).call;
   assert.equal(call({}, options), '9000000003');

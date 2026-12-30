@@ -1076,6 +1076,67 @@ void main() {
       expect(find.text('2 checks left'), findsWidgets);
     });
 
+    testWidgets('a price that is not the estimate asks why, and the customer '
+        'is told', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      final estimate = store.byId('a')!.estimatedPrice;
+      final box = find.byKey(const Key('charge-amount'));
+      final why = find.byKey(const Key('charge-note'));
+      Future<void> open() async {
+        await tester.tap(find.byKey(const Key('repair-more')));
+        await tester.pumpAndSettle();
+        final charge = find.byKey(const Key('more-charge'));
+        await tester.ensureVisible(charge);
+        await tester.pumpAndSettle();
+        await tester.tap(charge);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> set(String price) async {
+        await tester.enterText(box, price);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> press() async {
+        await tester.tap(find.byKey(const Key('charge-set')));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      // The estimate itself needs no reason.
+      await set('$estimate');
+      expect(why, findsNothing);
+      await set('${estimate + 150}');
+      expect(why, findsOneWidget);
+      await tester.enterText(why, 'Battery changed too');
+      await press();
+      var order = store.byId('a')!;
+      expect(order.finalPrice, estimate + 150);
+      expect(order.priceNote, 'Battery changed too');
+      expect(find.textContaining('Battery changed too'), findsOneWidget);
+      final said = serviceCustomerMessage(
+        tester.element(find.byType(ServiceDetailScreen)),
+        order,
+      );
+      expect(said, contains(': Battery changed too'));
+
+      // Opened again it is there; back on the estimate it goes.
+      await open();
+      expect(
+        tester.widget<TextField>(why).controller!.text,
+        'Battery changed too',
+      );
+      await set('$estimate');
+      await press();
+      order = store.byId('a')!;
+      expect(order.priceNote, isEmpty);
+      expect(order.priceChangeToTell, isFalse);
+    });
+
     testWidgets('Tick all ticks every check, and Untick all clears them', (
       tester,
     ) async {
@@ -1088,8 +1149,14 @@ void main() {
       final button = find.byKey(const Key('handover-tick-all'));
       await reveal(tester, button);
       expect(find.text('Tick all'), findsOneWidget);
+      // All in one save, not one after another (owner, 2026-12-30).
+      var saves = 0;
+      void count() => saves++;
+      store.addListener(count);
       await tester.tap(button);
       await tester.pumpAndSettle();
+      store.removeListener(count);
+      expect(saves, 1);
       expect(find.text('2 of 2 ticked'), findsOneWidget);
       for (final e in checklistEntries(_checklist)) {
         expect(store.byId('a')!.checklist[e.key], isTrue);

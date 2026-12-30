@@ -13648,4 +13648,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pickHowBack => 'पैसा कैसे वापस दिया गया, यह चुनें';
+
+  @override
+  String get priceWhy => 'कीमत क्यों बदली';
+
+  @override
+  String get priceWhyHelp =>
+      'यह कीमत आपके बताए अनुमान से अलग है। यहाँ लिखी बात ग्राहक को जाएगी: व्हाट्सऐप संदेश में और उनके रिपेयर पेज पर। खाली छोड़ें तो कुछ नहीं कहा जाएगा।';
+
+  @override
+  String waPriceChanged(String was, String now, String why) {
+    return 'कीमत ₹$was से ₹$now हो गई है: $why';
+  }
 }

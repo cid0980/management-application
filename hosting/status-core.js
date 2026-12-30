@@ -38,6 +38,9 @@
       promisedAt: value(f.promisedAt) || '',
       call: value(f.call) || '',
       language: value(f.language) || '',
+      priceWas: value(f.priceWas) || '',
+      priceNow: value(f.priceNow) || '',
+      priceWhy: value(f.priceWhy) || '',
     };
   }
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/rating_page.dart';
 import '../../../data/service_repository.dart';
@@ -63,6 +64,23 @@ String withStatusLink(
   return link == null
       ? message
       : '$message\n\n${l10n.waStatusLink(link.toString())}';
+}
+
+/// For a button on a message at the foot: opens WhatsApp with the message for
+/// [order] as it is, their link under it when the page answers. Everything is
+/// read from [context] now, as the page may be gone when it is pressed.
+VoidCallback tellCustomerLater(BuildContext context, ServiceOrder order) {
+  final l10n = context.l10n;
+  final page = statusPageOf(context);
+  final message = serviceCustomerMessage(context, order);
+  return () async {
+    final up = await statusAddressIfUp(page);
+    final wa = whatsAppUri(
+      order.customerPhone,
+      withStatusLink(l10n, message, up, order.statusToken),
+    );
+    if (wa != null) await launchUrl(wa, mode: LaunchMode.externalApplication);
+  };
 }
 
 /// "Send status link" on a repair's page: the message for where the repair

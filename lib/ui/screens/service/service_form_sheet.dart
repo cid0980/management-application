@@ -1290,6 +1290,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     outsideLabourBy: _outsideBy.trim(),
     outsideLabourPayments: widget.existing?.outsideLabourPayments ?? const [],
     finalPrice: widget.existing?.finalPrice,
+    priceNote: widget.existing?.priceNote ?? '',
     warrantyDays: widget.existing?.warrantyDays ?? 0,
     // Kept through an edit: they were written by the job page, not this form.
     partsUsed: widget.existing?.partsUsed ?? const [],

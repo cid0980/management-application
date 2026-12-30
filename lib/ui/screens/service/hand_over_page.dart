@@ -162,12 +162,12 @@ class _HandOverPageState extends State<HandOverPage>
     setState(() => _checkup = checkup);
     // Only ever ticks: a line a person ticked stays, whatever it found, and
     // the finding is said under it.
-    for (final e in entries) {
-      if (_finding(e)?.passed != true) continue;
-      if (repo.byId(order.id)?.checklist[e.key] == true) continue;
-      await repo.setCheck(order.id, e.key, ticked: true);
-      if (!mounted) return;
-    }
+    final now = repo.byId(order.id)?.checklist ?? const {};
+    final passed = {
+      for (final e in entries)
+        if (_finding(e)?.passed == true && now[e.key] != true) e.key: true,
+    };
+    if (passed.isNotEmpty) await repo.setChecks(order.id, passed);
   }
 
   bool _showMissing = false;
@@ -591,16 +591,11 @@ class _HandOverPageState extends State<HandOverPage>
                   // One press ticks every check that is still open; when all
                   // are ticked, the same press clears them again.
                   onPressed: () async {
-                    for (final e in entries) {
-                      final isTicked = order.checklist[e.key] == true;
-                      if (isTicked == allTicked) {
-                        await repo.setCheck(
-                          order.id,
-                          e.key,
-                          ticked: !allTicked,
-                        );
-                      }
-                    }
+                    await repo.setChecks(order.id, {
+                      for (final e in entries)
+                        if ((order.checklist[e.key] == true) == allTicked)
+                          e.key: !allTicked,
+                    });
                   },
                   label: allTicked ? l10n.importUntickAll : l10n.importTickAll,
                 ),

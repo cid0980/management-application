@@ -23232,6 +23232,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick how the money went back'**
   String get pickHowBack;
+
+  /// No description provided for @priceWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why the price changed'**
+  String get priceWhy;
+
+  /// No description provided for @priceWhyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The price is not the estimate you gave. What you write here goes to the customer: in the WhatsApp message and on their repair page. Leave it empty and nothing is said.'**
+  String get priceWhyHelp;
+
+  /// No description provided for @waPriceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The price changed from ₹{was} to ₹{now}: {why}'**
+  String waPriceChanged(String was, String now, String why);
 }
 
 class _AppLocalizationsDelegate

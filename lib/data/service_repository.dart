@@ -111,9 +111,16 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// Tick or untick one pre-delivery check.
   Future<ServiceOrder> setCheck(String id, String key, {required bool ticked});
 
+  /// Tick or untick several checks in one save (Tick all): one after another
+  /// they showed one by one (owner, 2026-12-30).
+  Future<ServiceOrder> setChecks(String id, Map<String, bool> ticks);
+
   /// Record what is being charged. Asked for before completion, because a
   /// completed order with no price is a phone handed back for free.
-  Future<ServiceOrder> setFinalPrice(String id, num price);
+  ///
+  /// [note]: why it is not the estimate, for the customer. '' (or a price that
+  /// is the estimate) takes an old reason off.
+  Future<ServiceOrder> setFinalPrice(String id, num price, {String note = ''});
 
   /// What the job cost the shop beyond stock parts: raw material and outside
   /// labour. Set from the repair page and the hand-over page, so nobody has
@@ -540,26 +547,37 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String id,
     String key, {
     required bool ticked,
-  }) async {
+  }) => setChecks(id, {key: ticked});
+
+  @override
+  Future<ServiceOrder> setChecks(String id, Map<String, bool> ticks) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
     return _replace(
       order.copyWith(
-        checklist: {...order.checklist, key: ticked},
+        checklist: {...order.checklist, ...ticks},
         updatedAt: DateTime.now(),
       ),
     );
   }
 
   @override
-  Future<ServiceOrder> setFinalPrice(String id, num price) async {
+  Future<ServiceOrder> setFinalPrice(
+    String id,
+    num price, {
+    String note = '',
+  }) async {
     checkChargeable(price);
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
     // A closed job's charge is settled (R-105).
     refuseIfClosed(order);
     return _replace(
-      order.copyWith(finalPrice: price, updatedAt: DateTime.now()),
+      order.copyWith(
+        finalPrice: price,
+        priceNote: price == order.estimatedPrice ? '' : note.trim(),
+        updatedAt: DateTime.now(),
+      ),
     );
   }
 

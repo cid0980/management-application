@@ -34,6 +34,10 @@
   .phone svg { flex: none; width: 26px; height: 26px; }
   .phone b { display: block; font-size: 17px; overflow-wrap: anywhere; }
   .phone span { color: var(--muted); font-size: 15px; }
+  .price { margin: 0 0 26px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; }
+  .price span, .price s { color: var(--muted); font-size: 15px; }
+  .price p { margin: 4px 0 0; overflow-wrap: anywhere; }
+  .price b { font-size: 20px; margin-left: 6px; }
   svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   ol { list-style: none; margin: 0; padding: 0; }
   li { position: relative; display: flex; gap: 16px; min-height: 68px; }
@@ -82,6 +86,11 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M11 18h2"/></svg>
       <div><b id="device"></b><span id="promised"></span></div>
     </div>
+    <div class="price" id="price" hidden>
+      <span id="priceTitle"></span>
+      <p><s id="priceWas"></s> <b id="priceNow"></b></p>
+      <p id="priceWhy"></p>
+    </div>
     <ol id="steps"></ol>
   </div>
 </main>
@@ -101,7 +110,7 @@
       call: 'Call about this repair', loading: 'Loading…', again: 'Try again',
       missing: 'This link is not valid. Check the link the shop sent you.',
       error: 'Could not open your repair. Check your connection and try again.',
-      now: 'now',
+      now: 'now', price: 'The price has changed',
       steps: {
         'Received': 'Received', 'In Progress': 'Being repaired',
         'Parts Awaiting': 'Waiting for a part',
@@ -114,7 +123,7 @@
       call: 'இதைப் பற்றி அழைக்கவும்', loading: 'ஏற்றுகிறது…', again: 'மீண்டும் முயலவும்',
       missing: 'இந்த இணைப்பு செல்லாது. கடை அனுப்பிய இணைப்பைச் சரிபார்க்கவும்.',
       error: 'திறக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.',
-      now: 'இப்போது',
+      now: 'இப்போது', price: 'விலை மாறியுள்ளது',
       steps: {
         'Received': 'பெறப்பட்டது', 'In Progress': 'பழுதுபார்க்கப்படுகிறது',
         'Parts Awaiting': 'உதிரி பாகத்திற்காகக் காத்திருக்கிறோம்',
@@ -127,7 +136,7 @@
       call: 'इस रिपेयर के बारे में कॉल करें', loading: 'लोड हो रहा है…', again: 'फिर कोशिश करें',
       missing: 'यह लिंक मान्य नहीं है। दुकान द्वारा भेजा गया लिंक जांचें।',
       error: 'खोला नहीं जा सका। कनेक्शन जांचें और फिर कोशिश करें।',
-      now: 'अभी',
+      now: 'अभी', price: 'कीमत बदली है',
       steps: {
         'Received': 'मिल गया', 'In Progress': 'रिपेयर हो रहा है',
         'Parts Awaiting': 'पार्ट का इंतज़ार',
@@ -157,6 +166,7 @@
   })();
 
   function t(key) { return T[lang][key]; }
+  function rupees(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
   function say(date, how) {
     return date ? date.toLocaleString(lang + '-IN', how) : '';
   }
@@ -185,6 +195,11 @@
     var day = over ? '' : say(S.dateOf(repair.promisedAt),
       { day: 'numeric', month: 'short', year: 'numeric' });
     $('promised').textContent = day ? t('promised').replace('{day}', day) : '';
+    $('price').hidden = !repair.priceWhy;
+    $('priceTitle').textContent = t('price');
+    $('priceWas').textContent = rupees(repair.priceWas);
+    $('priceNow').textContent = rupees(repair.priceNow);
+    $('priceWhy').textContent = repair.priceWhy;
     var list = $('steps');
     list.innerHTML = '';
     steps.forEach(function (s) {

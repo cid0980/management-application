@@ -13909,4 +13909,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickHowBack => 'Pick how the money went back';
+
+  @override
+  String get priceWhy => 'Why the price changed';
+
+  @override
+  String get priceWhyHelp =>
+      'The price is not the estimate you gave. What you write here goes to the customer: in the WhatsApp message and on their repair page. Leave it empty and nothing is said.';
+
+  @override
+  String waPriceChanged(String was, String now, String why) {
+    return 'The price changed from ₹$was to ₹$now: $why';
+  }
 }
