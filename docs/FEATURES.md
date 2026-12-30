@@ -87,7 +87,9 @@ database cannot hide them yet (flow review F11).
 - Open enquiries, low stock, money customers owe, and for the owner, money
   owed to sellers and suppliers.
 - **Search everything** from Home: customers, phones, repairs, bills. The
-  results show under the box.
+  results show under the box, each on its own card with its price or total
+  and where it stands (in stock, ready, paid, owed). An IMEI, bill or job
+  number typed in full gets a thick green line.
 - A scan button in the search box.
 - The round **+** button: New sale, New repair, Buy phone, New enquiry.
 - "Get your shop ready": a list of first steps for a new owner.

@@ -16,7 +16,6 @@
 ///   screen; each area says how many more it has.
 library;
 
-import '../common/money.dart';
 import '../common/phone.dart';
 import '../customers/customer.dart';
 import '../enquiries/enquiry.dart';
@@ -37,6 +36,7 @@ class SearchHit {
     required this.route,
     this.status = '',
     this.exact = false,
+    this.amount = 0,
   });
 
   final HitKind kind;
@@ -48,12 +48,20 @@ class SearchHit {
   /// says it in the same words as everywhere else in the app.
   final String status;
 
+  /// The money it is known by (selling price, bill total, repair charge); 0
+  /// for none. Never what the shop paid.
+  final num amount;
+
   /// Where tapping it goes: the record itself.
   final String route;
 
   /// The query was this record's own identifier, typed in full.
   final bool exact;
 }
+
+/// A bill hit's [SearchHit.status].
+const kBillDraft = 'draft', kBillCancelled = 'cancelled';
+const kBillOwed = 'owed', kBillDone = 'done', kBillPaid = 'paid';
 
 class SearchGroup {
   const SearchGroup(this.kind, this.hits, this.total);
@@ -150,6 +158,7 @@ SearchHit repairHit(ServiceOrder o, [String query = '']) => SearchHit(
   title: o.device.isEmpty ? o.orderNumber : o.device,
   subtitle: _join([o.orderNumber, o.customerName]),
   status: o.status,
+  amount: billCharge(o),
   route: '/service/${o.id}',
   exact: _same(query, [o.orderNumber, o.imei, o.customerPhone]),
 );
@@ -157,11 +166,14 @@ SearchHit repairHit(ServiceOrder o, [String query = '']) => SearchHit(
 SearchHit phoneHit(SecondHandDevice d, [String query = '']) => SearchHit(
   kind: HitKind.phone,
   id: d.id,
-  title: d.title,
+  title: [d.brand, d.model].where((p) => p.isNotEmpty).join(' '),
   subtitle: _join([
-    if (d.imei.isNotEmpty) 'IMEI ${d.imei}',
+    d.memory,
     if (d.labelNumber != null) '#${d.labelNumber}',
+    // Last, on its own line when it does not fit: which one of two alike.
+    if (d.imei.isNotEmpty) 'IMEI\u00A0${d.imei}',
   ]),
+  amount: d.askingPrice,
   status: d.stockState,
   route: '/inventory/second-hand/${d.id}',
   exact: _same(query, [
@@ -175,8 +187,21 @@ SearchHit phoneHit(SecondHandDevice d, [String query = '']) => SearchHit(
 SearchHit billHit(Sale s, [String query = '']) => SearchHit(
   kind: HitKind.bill,
   id: s.id,
-  title: s.title,
-  subtitle: _join([s.customerName, '₹${formatIndianNumber(s.total)}']),
+  // What was sold; the number once, under it.
+  title: s.headline,
+  subtitle: _join([
+    if (s.headline != s.invoiceNumber) s.invoiceNumber,
+    s.customerName,
+  ]),
+  amount: s.total,
+  // Only a finished bill is paid or owed; a financed one is just done.
+  status: switch (s.status) {
+    SaleStatus.draft => kBillDraft,
+    SaleStatus.cancelled => kBillCancelled,
+    SaleStatus.completed when s.stillOwed > 0 => kBillOwed,
+    SaleStatus.completed when s.isFinanced => kBillDone,
+    SaleStatus.completed => kBillPaid,
+  },
   route: '/sales/${s.id}',
   exact: _same(query, [s.invoiceNumber, s.customerPhone]),
 );
@@ -195,10 +220,8 @@ SearchHit productHit(Product p, [String query = '']) => SearchHit(
   id: p.id,
   title: p.title,
   // The models it fits, when it has them: found by "t12", it says why.
-  subtitle: _join([
-    '₹${formatIndianNumber(p.sellingPrice)}',
-    p.compatibleModels.join(', '),
-  ]),
+  subtitle: p.compatibleModels.join(', '),
+  amount: p.sellingPrice,
   route: '/products/${p.id}',
   exact: _same(query, [p.sku]),
 );

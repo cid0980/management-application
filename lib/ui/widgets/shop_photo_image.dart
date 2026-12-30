@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/photo_queue.dart';
 import '../../data/shop_photos.dart';
-import '../theme/app_theme.dart';
+import '../theme/green_white.dart';
 
 /// A record's photo in the shop's private storage (`fs://`, loaded with the
 /// person's sign-in and kept on the phone — see shop_photos.dart).
@@ -14,10 +14,18 @@ class ShopPhotoImage extends StatelessWidget {
   final BoxFit fit;
 
   static const _broken = Center(
-    child: Icon(SolarIconsOutline.galleryRemove, color: AppTheme.border),
+    child: Icon(
+      SolarIconsOutline.galleryRemove,
+      size: 30,
+      color: GreenWhite.greenInk,
+    ),
   );
   static const _waiting = Center(
-    child: Icon(SolarIconsOutline.hourglass, color: AppTheme.border),
+    child: Icon(
+      SolarIconsOutline.hourglass,
+      size: 30,
+      color: GreenWhite.greenInk,
+    ),
   );
   static const _spinner = Center(
     child: SizedBox(

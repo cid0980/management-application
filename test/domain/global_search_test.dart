@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/search/global_search.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
@@ -42,6 +43,39 @@ void main() {
       HitKind.customer,
     ]);
     expect(groups.first.hits.single.route, '/service/o1');
+  });
+
+  test('a result says its money and where a bill stands, never the cost', () {
+    const phone = SecondHandDevice(
+      id: 'p1',
+      brand: 'Samsung',
+      model: 'S24 Ultra',
+      ram: '12GB',
+      rom: '256GB',
+      imei: '356789012345678',
+      askingPrice: 62000,
+      purchasePrice: 50000,
+    );
+    final p = phoneHit(phone);
+    expect(p.title, 'Samsung S24 Ultra');
+    expect(p.subtitle, startsWith(phone.memory));
+    expect(p.subtitle, contains('356789012345678'));
+    expect(p.amount, 62000);
+
+    expect(
+      billHit(const Sale(id: 's1', status: SaleStatus.completed)).status,
+      kBillPaid,
+    );
+    expect(billHit(bill).title, 'INV-20261122-004');
+    expect(billHit(bill).subtitle, 'Ravi Kumar');
+    expect(
+      billHit(const Sale(id: 's2', status: SaleStatus.draft)).status,
+      kBillDraft,
+    );
+    expect(
+      billHit(const Sale(id: 's3', status: SaleStatus.cancelled)).status,
+      kBillCancelled,
+    );
   });
 
   test('an IMEI typed in full is an exact hit', () {

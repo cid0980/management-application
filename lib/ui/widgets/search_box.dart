@@ -84,6 +84,9 @@ class _SearchBoxState extends State<SearchBox> {
       ),
       child: InkWell(
         onTap: _focus.requestFocus,
+        // The theme's tint is grey, and showed while typing.
+        focusColor: Colors.transparent,
+        hoverColor: Colors.transparent,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 50),
           child: Row(

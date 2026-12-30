@@ -440,3 +440,8 @@ condition changes an old one, change the old one too.
   sits beside Done.
 - **Never a black block right over another black block** (owner, 30 Dec): the
   search box over the sales card did that when it was black.
+- **Search results are white cards** (look R1, owner, 30 Dec): what it is on
+  the left, its money and state on the right; the one whose number was typed
+  in full has a thick green line. Never the shop's cost.
+- **No stock total on the Mobiles page** (owner, 30 Dec, asked twice): no "on
+  hand", selling, paid or profit line over the list.

@@ -10,6 +10,7 @@ import '../../../data/live_window.dart' show mergedById;
 import '../../../data/recent_records.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
+import '../../../domain/service/order_state.dart' show isClosed;
 import '../../../domain/enquiries/enquiry.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 
@@ -26,7 +27,12 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading.dart';
-import '../../widgets/shop_ui.dart' show SearchMemory;
+import '../../widgets/shop_ui.dart' show SearchMemory, StatusPill;
+import '../../widgets/total_box.dart' show SoftIcon;
+import '../../theme/app_theme.dart';
+import '../../theme/green_white.dart';
+import '../../../domain/common/money.dart' show rupees;
+import '../../../domain/inventory/stock_state.dart';
 import '../../shell/plus_room.dart';
 
 /// SEARCH EVERYTHING — `/search`
@@ -234,34 +240,29 @@ class _SearchResultsState extends State<SearchResults> {
             padding: widget.padding,
             children: riseEach([
               if (pages.isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Text(
-                    l10n.searchPages,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
+                _Heading(l10n.searchPages),
                 for (final (title, icon, route) in pages)
-                  ListTile(
-                    key: Key('page-$route'),
-                    leading: Icon(icon),
-                    title: Text(title),
-                    trailing: const Icon(SolarIconsOutline.altArrowRight),
-                    onTap: () => openPage(context, route),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 9),
+                    child: _Card(
+                      key: Key('page-$route'),
+                      icon: icon,
+                      title: title,
+                      end: const Icon(
+                        SolarIconsOutline.altArrowRight,
+                        size: 18,
+                        color: GreenWhite.greenInk,
+                      ),
+                      onTap: () => openPage(context, route),
+                    ),
                   ),
               ],
               for (final g in groups) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Text(
-                    '${kindLabel(l10n, g.kind)} · ${g.total}',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
+                _Heading(kindLabel(l10n, g.kind), g.total),
                 for (final h in g.hits) _HitTile(h),
                 if (g.more > 0)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
                     child: Text(
                       l10n.searchMore(g.more),
                       style: Theme.of(context).textTheme.bodySmall,
@@ -291,36 +292,202 @@ class _SearchResultsState extends State<SearchResults> {
   };
 }
 
+/// ONE RESULT, A WHITE CARD (look R1, owner, 30 Dec 2026)
+///
+/// What it is on the left, its money and where it stands on the right. The
+/// one whose number was typed in full has a thick green line.
 class _HitTile extends StatelessWidget {
   const _HitTile(this.hit, {this.prefix = 'hit'});
 
   final SearchHit hit;
   final String prefix;
 
-  /// The same words as on the record's own list.
-  String _statusWords(BuildContext context) => switch (hit.kind) {
-    _ when hit.status.isEmpty => '',
-    HitKind.repair => serviceStatusLabel(context, hit.status),
-    HitKind.phone => stockStateLabel(context, hit.status),
-    _ => shopValue(context, hit.status),
-  };
+  /// The same words and colours as on the record's own list.
+  (String, Color, Color)? _state(BuildContext context) {
+    final c = context.shopColors;
+    final l10n = context.l10n;
+    final done = (c.done, c.doneSoft), good = (c.good, c.goodSoft);
+    final wait = (c.wait, c.waitSoft), stop = (c.stop, c.stopSoft);
+    if (hit.status.isEmpty) return null;
+    final (String words, (Color, Color) look) = switch (hit.kind) {
+      HitKind.repair => (
+        serviceStatusLabel(context, hit.status),
+        switch (hit.status) {
+          'Parts Awaiting' || 'Awaiting Customer Approval' => wait,
+          final s when isClosed(s) => done,
+          _ => good,
+        },
+      ),
+      HitKind.phone => (
+        stockStateLabel(context, hit.status),
+        switch (hit.status) {
+          kRepairing => wait,
+          kSold => done,
+          _ => good,
+        },
+      ),
+      HitKind.bill => switch (hit.status) {
+        kBillDraft => (l10n.draftStatus, wait),
+        kBillCancelled => (l10n.cancelledStatus, done),
+        kBillOwed => (l10n.reportTabOwed, stop),
+        kBillDone => (l10n.doneStatus, good),
+        _ => (l10n.paid, good),
+      },
+      _ => (shopValue(context, hit.status), good),
+    };
+    return (words, look.$1, look.$2);
+  }
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    key: Key('$prefix-${hit.kind.name}-${hit.id}'),
-    leading: Icon(_SearchResultsState.kindIcon(hit.kind)),
-    title: Text(hit.title),
-    subtitle: Text(
-      [
-        hit.subtitle,
-        _statusWords(context),
-      ].where((s) => s.isNotEmpty).join(' · '),
+  Widget build(BuildContext context) {
+    final state = _state(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 9),
+      child: _Card(
+        key: Key('$prefix-${hit.kind.name}-${hit.id}'),
+        strong: hit.exact,
+        icon: _SearchResultsState.kindIcon(hit.kind),
+        title: hit.title,
+        subtitle: hit.subtitle,
+        end: hit.amount <= 0 && state == null
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (hit.amount > 0)
+                    Text(
+                      rupees(hit.amount),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: GreenWhite.ink,
+                      ),
+                    ),
+                  if (hit.amount > 0 && state != null)
+                    const SizedBox(height: 4),
+                  if (state case (final words, final ink, final soft))
+                    // In Tamil a state can be long: it wraps, never cuts.
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 130),
+                      child: StatusPill(words, color: ink, soft: soft),
+                    ),
+                ],
+              ),
+        // Opened over Search, so Back comes back to the list.
+        onTap: () => openPage(context, hit.route),
+      ),
+    );
+  }
+}
+
+/// The white box of a result: an icon, two lines, and what is at the end.
+class _Card extends StatelessWidget {
+  const _Card({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle = '',
+    this.end,
+    this.strong = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Widget? end;
+  final bool strong;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: GreenWhite.surface,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: strong
+          ? const BorderSide(color: GreenWhite.green, width: 2)
+          : const BorderSide(color: GreenWhite.edge),
     ),
-    trailing: hit.exact
-        ? const Icon(SolarIconsBold.checkCircle, size: 18)
-        : null,
-    // Opened over Search, so Back comes back to the list.
-    onTap: () => openPage(context, hit.route),
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            SoftIcon(icon),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                      color: GreenWhite.ink,
+                    ),
+                  ),
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: GreenWhite.inkMuted,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (end case final end?) ...[const SizedBox(width: 10), end],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// A group's name with how many were found at its end.
+class _Heading extends StatelessWidget {
+  const _Heading(this.name, [this.count]);
+
+  final String name;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            name,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: GreenWhite.ink,
+            ),
+          ),
+        ),
+        if (count case final n?)
+          Text(
+            '$n',
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: GreenWhite.inkMuted,
+            ),
+          ),
+      ],
+    ),
   );
 }
 
