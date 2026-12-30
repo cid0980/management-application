@@ -107,7 +107,7 @@ owner already asked for the fix.
 - **R-152, the bill's bottom bar said Cash with nothing picked:** on New sale's payment step the line over Complete said "1 item · Cash" before any way to pay was tapped (Complete itself did ask). **Fixed 30 Dec 2026:** the way is said only once it is picked.
 - **R-144, split with no internet:** a split that cleared a balance with no internet kept the first part and refused the second. **Fixed 30 Dec 2026:** the whole split is refused before anything is saved, on a bill, a repair, Collect all, a seller, a supplier and outside labour (`refuseHalfSplitOffline`). A split that leaves some owed is still taken offline. Test: `sales_test.dart`.
 - **R-145, Outside labour Pay all:** still asks the way in its own pick list and pays every job in full; it has no Split. Harm: looks only.
-- **R-146, enquiry push:** `functions/matches.js` now opens the enquiry with the phone that came in. Closed-app pushes need `firebase deploy --only functions --project fm-shop-dev-71842` (already waiting for flow review 25).
+- **R-146, enquiry push:** `functions/matches.js` now opens the enquiry with the phone that came in. The function is live since 30 Dec 2026.
 - **R-147, a repair on a kept bill:** a repair on a bill that was only kept was not said anywhere before Complete, so a second bill could be built for it and then refused. **Fixed 30 December 2026:** Make the bill on the repair opens the kept bill, and New sale's repair list says "On a kept bill, not finished" (it can still be picked). Tested in `test/ui/service_test.dart`.
 
 ## Open

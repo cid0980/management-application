@@ -88,8 +88,12 @@ functions, the `repairStatus` rule in `firestore.rules`, and hosting. Until
 then the app sends its messages without a link.
 
 **Live since 30 December 2026**, on the owner's yes, and only this part: the
-live Firestore rules are the ones of 23 December plus the `repairStatus` block
-and `callPhones` in the owner-only settings. Newer rules in the repo are NOT
-live and wait for the owner's word: the role switches (28 December), who may
-change an invite (R-128), who may ask for a rating on a bill, who may change the
-usual way to pay. The `pushEnquiryMatches` function waits too.
+live rules were first the ones of 23 December plus `repairStatus` and
+`callPhones`.
+
+On 30 December, later the same day (owner: "Yes push new rule", "Deploy all the
+rules necessary"), `firestore.rules` as in the repo went live: the role
+switches, who may change an invite (R-128), asking for a rating on a bill and
+the usual way to pay; and the `pushEnquiryMatches` function. Read back
+afterwards: the live Firestore rules, storage rules and index are the same as
+the repo's. Nothing in the rules or functions is waiting.
