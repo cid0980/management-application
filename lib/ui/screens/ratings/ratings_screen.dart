@@ -352,8 +352,12 @@ class _RatingsScreenState extends State<RatingsScreen> {
                           horizontal: 14,
                         ),
                         leading: const SoftIcon(SolarIconsOutline.wallet),
-                        title: Text(l10n.ratingRewardsTitle),
-                        subtitle: Text(l10n.ratingRewardsOffHint),
+                        title: HelpTitle(
+                          text: l10n.ratingRewardsTitle,
+                          help: l10n.ratingRewardsOffHint,
+                          size: 18,
+                          beside: true,
+                        ),
                         trailing: TextButton(
                           key: const Key('rewards-set-up'),
                           onPressed: () =>

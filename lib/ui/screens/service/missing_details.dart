@@ -20,7 +20,6 @@ import '../../../domain/service/service_order.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/imei_scan.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
@@ -424,15 +423,13 @@ class FoundAfterCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.repFoundAfter,
+            HelpTitle(
+              text: l10n.repFoundAfter,
+              help: l10n.repFoundAfterNote,
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.repFoundAfterNote,
-              style: const TextStyle(color: AppTheme.textSecondary),
+              size: 18,
+              beside: true,
             ),
             const SizedBox(height: 10),
             OutlinedButton(

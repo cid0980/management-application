@@ -68,7 +68,7 @@ class ReportSummaryCard extends StatelessWidget {
       key: const Key('report-summary'),
       icon: SolarIconsOutline.shop,
       title: l10n.summaryTitle,
-      help: l10n.summaryHelp,
+      help: '${l10n.summaryHelp}\n\n${l10n.summaryTapHint}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -173,13 +173,6 @@ class ReportSummaryCard extends StatelessWidget {
                 route: '/suppliers',
               ),
             ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.summaryTapHint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
-          ),
         ],
       ),
     );

@@ -346,15 +346,11 @@ Future<PayRate?> showPayTermsSheet(
     builder: (sheet) => StatefulBuilder(
       builder: (sheet, set) => InputSheet(
         title: Text(title ?? sheet.l10n.salSetRate),
+        help: sheet.l10n.salBasisHint,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              sheet.l10n.salBasisHint,
-              style: Theme.of(sheet).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
             PayTermsFields(
               draft: draft,
               shop: shop,

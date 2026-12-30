@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 
+import '../widgets/field_help.dart';
 import '../../l10n/l10n.dart';
 
 /// A PAPER ON THE WHOLE SCREEN, TO LOOK AT BEFORE PRINTING
@@ -112,6 +113,10 @@ class _PdfPreviewPageState extends State<PdfPreviewPage> {
           icon: const Icon(SolarIconsOutline.closeCircle),
           onPressed: () => Navigator.of(context).pop(),
         ),
+        actions: [
+          HelpButton(title: widget.title, body: l10n.previewHint),
+          const SizedBox(width: 8),
+        ],
       ),
       body: FutureBuilder<List<Uint8List>?>(
         future: _pages,
@@ -205,13 +210,6 @@ class _PdfPreviewPageState extends State<PdfPreviewPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        l10n.previewHint,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                        ),
-                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

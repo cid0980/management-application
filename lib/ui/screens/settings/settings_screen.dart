@@ -2819,7 +2819,6 @@ class _LanguageSection extends StatelessWidget {
               child: LanguagePicker(
                 selected: selected,
                 // The section heading above already explains what this is.
-                showHint: false,
                 onChanged: (language) async {
                   final repo = context.read<SettingsRepository>();
                   final messenger = ScaffoldMessenger.of(context);

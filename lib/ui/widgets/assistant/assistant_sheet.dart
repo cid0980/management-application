@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../field_help.dart';
 import '../../../app/auth_state.dart';
 import '../../../app/nav.dart';
 import '../../../data/service_repository.dart';
@@ -49,7 +50,11 @@ Future<void> openAssistantSheet(
 /// second sheet on top (NN/g's and eBay's bottom sheet guides: one sheet at
 /// a time).
 class AssistantSheet extends StatefulWidget {
-  const AssistantSheet({super.key, required this.host, this.members = const []});
+  const AssistantSheet({
+    super.key,
+    required this.host,
+    this.members = const [],
+  });
 
   final BuildContext host;
   final List<ShopMember> members;
@@ -272,6 +277,13 @@ class _TodayView extends StatelessWidget {
               ],
             ),
           ),
+          // How it is used, behind the mark (owner, 2026-12-30).
+          HelpButton(
+            title: l10n.asstButton,
+            body: swipeable
+                ? '${l10n.asstHideHint} ${l10n.asstMoveHint}'
+                : l10n.asstMoveHint,
+          ),
           const _CloseButton(),
         ],
       ),
@@ -362,12 +374,6 @@ class _TodayView extends StatelessWidget {
         _GroupTitle(text: l10n.asstGroupToday),
         for (final m in today) _ProfitCard(message: m, host: host),
       ],
-      const SizedBox(height: 12),
-      Text(
-        swipeable ? l10n.asstHideHint : l10n.asstMoveHint,
-        textAlign: TextAlign.center,
-        style: theme.textTheme.bodySmall?.copyWith(color: GreenWhite.inkMuted),
-      ),
     ]);
   }
 }
@@ -473,9 +479,8 @@ Widget _sentence(
 }) {
   final base =
       style ??
-      Theme.of(
-        context,
-      ).textTheme.bodyLarge?.copyWith(color: GreenWhite.ink, height: 1.35);
+      Theme.of(context).textTheme.bodyLarge
+          ?.copyWith(color: GreenWhite.ink, height: 1.35);
   final linkStyle = base?.copyWith(color: link, fontWeight: FontWeight.w700);
   return Text.rich(
     TextSpan(
@@ -658,9 +663,8 @@ class _ActButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = Theme.of(
-      context,
-    ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700, fontSize: 14);
+    final words = Theme.of(context).textTheme.labelLarge
+        ?.copyWith(fontWeight: FontWeight.w700, fontSize: 14);
     return FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
@@ -815,9 +819,7 @@ String _kindName(AppLocalizations l10n, MentionKind k) => switch (k) {
   MentionKind.labour => l10n.asstKindLabour,
   MentionKind.supplier => l10n.asstKindSupplier,
   MentionKind.staff => l10n.asstKindStaff,
-  MentionKind.repair ||
-  MentionKind.phone ||
-  MentionKind.enquiry => '',
+  MentionKind.repair || MentionKind.phone || MentionKind.enquiry => '',
 };
 
 /// ONE PERSON, INSIDE THE SHEET
@@ -1103,7 +1105,10 @@ class _MoneyCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: ink)),
+                Text(
+                  label,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: ink),
+                ),
                 Text(
                   rupees(amount),
                   style: theme.textTheme.headlineSmall?.copyWith(
