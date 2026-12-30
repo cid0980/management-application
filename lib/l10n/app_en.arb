@@ -15041,5 +15041,9 @@
   "priceWhy": "Why the price changed",
   "priceWhyHelp": "The price is not the estimate you gave. What you write here goes to the customer: in the WhatsApp message and on their repair page. Leave it empty and nothing is said.",
   "waPriceChanged": "The price changed from ₹{was} to ₹{now}: {why}",
-  "@waPriceChanged": {"placeholders": {"was": {"type": "String"}, "now": {"type": "String"}, "why": {"type": "String"}}}
+  "@waPriceChanged": {"placeholders": {"was": {"type": "String"}, "now": {"type": "String"}, "why": {"type": "String"}}},
+  "waPhoneCameIn": "Hello {name}, this is {shop}. You asked for a {asked}. A {phone} has come in, price {price}. Would you like to see it?",
+  "@waPhoneCameIn": {"placeholders": {"name": {"type": "String"}, "shop": {"type": "String"}, "asked": {"type": "String"}, "phone": {"type": "String"}, "price": {"type": "String"}}},
+  "waPhoneCameInNoPrice": "Hello {name}, this is {shop}. You asked for a {asked}. A {phone} has come in. Would you like to see it?",
+  "@waPhoneCameInNoPrice": {"placeholders": {"name": {"type": "String"}, "shop": {"type": "String"}, "asked": {"type": "String"}, "phone": {"type": "String"}}}
 }

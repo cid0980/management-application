@@ -201,7 +201,12 @@ List<(String, String, String)> _askedPhones(Enquiry e) => [
 /// Whether [device] is a phone [e] asked for: the very model, or the same
 /// brand and series, whatever its price. Used once the phone is sold to
 /// the person who asked: their enquiry is answered (flow review #4).
-bool askedForPhone(Enquiry e, SecondHandDevice device) {
+bool askedForPhone(Enquiry e, SecondHandDevice device) =>
+    askedPhoneFor(e, device) != null;
+
+/// The phone [e] asked for that [device] answers, as written ("Samsung
+/// M30"), or null when it answers none.
+String? askedPhoneFor(Enquiry e, SecondHandDevice device) {
   for (final (label, brand, model) in _askedPhones(e)) {
     final m = matchOne(
       enquiry: e,
@@ -210,9 +215,9 @@ bool askedForPhone(Enquiry e, SecondHandDevice device) {
       device: device,
       stock: const [],
     );
-    if (m != null) return true;
+    if (m != null) return label;
   }
-  return false;
+  return null;
 }
 
 /// Whether [e] is somebody wanting a phone that is still waiting.

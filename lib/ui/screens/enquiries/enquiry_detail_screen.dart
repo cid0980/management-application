@@ -31,6 +31,7 @@ import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
 import 'enquiry_form_sheet.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/came_in_message.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
 import '../../../l10n/display_labels.dart';
@@ -132,11 +133,22 @@ class EnquiryDetailScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 ContactButtons(
                   phone: enquiry.customerPhone,
-                  message: context.l10n.waEnquiry(
-                    enquiry.customerName,
-                    shopNameOf(context),
-                    enquiry.headline,
-                  ),
+                  // Their phone came in: the message says so.
+                  message: switch (enquiry.closed
+                      ? null
+                      : _cameIn(context, enquiry, listen: true)) {
+                    final phone? => cameInMessage(
+                      context.l10n,
+                      enquiry: enquiry,
+                      device: phone,
+                      shop: shopNameOf(context),
+                    ),
+                    null => context.l10n.waEnquiry(
+                      enquiry.customerName,
+                      shopNameOf(context),
+                      enquiry.headline,
+                    ),
+                  },
                 ),
               ],
             ),

@@ -7,6 +7,7 @@
 // look, 2026-12-23) groups the messages, opens a name inside the same sheet
 // and hides a message swiped left until tomorrow.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/customer_repository.dart';
@@ -16,6 +17,9 @@ import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/domain/assistant/shop_messages.dart';
+import 'package:fm_shop/domain/enquiries/enquiry.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
+import 'package:fm_shop/domain/inventory/stock_state.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/l10n/app_localizations_en.dart';
@@ -60,6 +64,8 @@ Future<void> _pump(
   WidgetTester tester, {
   bool isAdmin = true,
   List<ServiceOrder> orders = const [],
+  List<Enquiry> asked = const [],
+  List<SecondHandDevice> phones = const [],
 }) async {
   tester.view.physicalSize = _size;
   tester.view.devicePixelRatio = 1.0;
@@ -71,7 +77,7 @@ Future<void> _pump(
   );
   final customers = InMemoryCustomerStore(seed: const []);
   final products = InMemoryProductStore(seed: const []);
-  final stock = InMemorySecondHandStore(seed: const []);
+  final stock = InMemorySecondHandStore(seed: phones);
   final service = InMemoryServiceStore(seed: orders);
   final sales = InMemorySalesStore(
     seed: const [],
@@ -79,8 +85,16 @@ Future<void> _pump(
     products: products,
     customers: customers,
   );
-  final enquiries = InMemoryEnquiryStore(seed: const []);
-  for (final d in [auth, customers, products, stock, service, sales, enquiries]) {
+  final enquiries = InMemoryEnquiryStore(seed: asked);
+  for (final d in [
+    auth,
+    customers,
+    products,
+    stock,
+    service,
+    sales,
+    enquiries,
+  ]) {
     addTearDown(d.dispose);
   }
   await tester.pumpWidget(
@@ -104,9 +118,7 @@ Future<void> _pump(
           fit: StackFit.expand,
           children: [
             Scaffold(body: Center(child: Text('Page'))),
-            Positioned.fill(
-              child: AssistantBubble(barRoom: 55, plusRoom: 68),
-            ),
+            Positioned.fill(child: AssistantBubble(barRoom: 55, plusRoom: 68)),
           ],
         ),
       ),
@@ -174,9 +186,7 @@ void main() {
     await _pump(tester, orders: [_ready(), _owing()]);
     await tester.tap(_bubble);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('assistant-tap-ready-r1-customer')),
-    );
+    await tester.tap(find.byKey(const Key('assistant-tap-ready-r1-customer')));
     await tester.pumpAndSettle();
     // One sheet: the person replaced the list, nothing stacked on top.
     expect(find.byKey(const Key('assistant-person')), findsOneWidget);
@@ -208,14 +218,76 @@ void main() {
     expect(find.byKey(const Key('assistant-person')), findsNothing);
 
     // The phone's own Back does the same from a person.
-    await tester.tap(
-      find.byKey(const Key('assistant-tap-ready-r1-customer')),
-    );
+    await tester.tap(find.byKey(const Key('assistant-tap-ready-r1-customer')));
     await tester.pumpAndSettle();
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     await nav.maybePop();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('assistant-sheet')), findsOneWidget);
+  });
+
+  // Owner, 2026-12-30.
+  testWidgets('a phone they asked for came in: WhatsApp beside Call, with '
+      'the message written', (tester) async {
+    final sent = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async {
+        if (call.method == 'launch') {
+          sent.add((call.arguments as Map)['url'] as String);
+        }
+        return true;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        null,
+      ),
+    );
+    final now = DateTime.now();
+    await _pump(
+      tester,
+      asked: [
+        Enquiry(
+          id: 'w',
+          customerName: 'Ravi',
+          customerPhone: '9876543210',
+          about: 'Second-hand handset',
+          brand: 'Samsung',
+          model: 'M30',
+          budget: 10000,
+          askedAt: now.subtract(const Duration(days: 3)),
+        ),
+      ],
+      phones: [
+        SecondHandDevice(
+          id: 'p1',
+          brand: 'Samsung',
+          model: 'M31',
+          askingPrice: 10500,
+          status: kAvailable,
+          createdAt: now.subtract(const Duration(hours: 2)),
+        ),
+      ],
+    );
+    await tester.tap(_bubble);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('assistant-act-match:w:p1')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('assistant-whatsapp-match:w:p1')));
+    await tester.pumpAndSettle();
+    final link = Uri.parse(sent.single);
+    expect(link.host, 'wa.me');
+    expect(
+      link.queryParameters['text'],
+      allOf(
+        startsWith('Hello Ravi,'),
+        contains(
+          'You asked for a Samsung M30. A Samsung M31 has come in, '
+          'price ₹10,500.',
+        ),
+      ),
+    );
   });
 
   testWidgets('swiped left, a message hides until tomorrow; Undo brings it '
@@ -232,10 +304,9 @@ void main() {
     expect(AssistantHidden.instance.hides('ready-r1'), isTrue);
     // Kept on this phone for today.
     final prefs = await SharedPreferences.getInstance();
-    expect(
-      prefs.getStringList(AssistantHidden.prefsKey),
-      ['${AssistantHidden.dayOf(DateTime.now())}|ready-r1'],
-    );
+    expect(prefs.getStringList(AssistantHidden.prefsKey), [
+      '${AssistantHidden.dayOf(DateTime.now())}|ready-r1',
+    ]);
 
     await tester.tap(find.byKey(const Key('assistant-undo')));
     await tester.pumpAndSettle();
@@ -306,10 +377,7 @@ void main() {
     await tester.drag(_bubble, const Offset(300, -40));
     await tester.pumpAndSettle();
     final at = tester.getTopLeft(_bubble);
-    expect(
-      at.dx,
-      _size.width - AssistantBubble.margin - AssistantBubble.size,
-    );
+    expect(at.dx, _size.width - AssistantBubble.margin - AssistantBubble.size);
     // Never over the + on the right.
     expect(
       at.dy,
@@ -347,7 +415,10 @@ void main() {
       AppLocalizationsHi(),
     ]) {
       final parts = sentenceOf(l10n, m);
-      final taps = [for (final p in parts) if (p is Tap) p.mention.label];
+      final taps = [
+        for (final p in parts)
+          if (p is Tap) p.mention.label,
+      ];
       expect(taps, containsAll(['Ravi', 'Redmi Note 12']));
       expect(plainSentence(parts), isNot(contains('\u0001')));
     }
@@ -373,15 +444,9 @@ void main() {
       ),
     );
     expect(say(Need.moreCustomersOwe, 1), '1 more customer owes ₹500.');
-    expect(
-      say(Need.moreCustomersOwe, 2),
-      '2 more customers owe ₹500 in all.',
-    );
+    expect(say(Need.moreCustomersOwe, 2), '2 more customers owe ₹500 in all.');
     expect(say(Need.moreSellersOwed, 1), 'You owe 1 more seller ₹500.');
-    expect(
-      say(Need.moreSellersOwed, 2),
-      'You owe 2 more sellers ₹500 in all.',
-    );
+    expect(say(Need.moreSellersOwed, 2), 'You owe 2 more sellers ₹500 in all.');
     for (final l10n in <AppLocalizations>[
       AppLocalizationsTa(),
       AppLocalizationsHi(),

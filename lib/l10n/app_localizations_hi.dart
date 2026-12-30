@@ -13662,4 +13662,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String waPriceChanged(String was, String now, String why) {
     return 'कीमत ₹$was से ₹$now हो गई है: $why';
   }
+
+  @override
+  String waPhoneCameIn(
+    String name,
+    String shop,
+    String asked,
+    String phone,
+    String price,
+  ) {
+    return 'नमस्ते $name, $shop से। आपने $asked के लिए पूछा था। $phone आ गया है, कीमत $price। क्या आप देखना चाहेंगे?';
+  }
+
+  @override
+  String waPhoneCameInNoPrice(
+    String name,
+    String shop,
+    String asked,
+    String phone,
+  ) {
+    return 'नमस्ते $name, $shop से। आपने $asked के लिए पूछा था। $phone आ गया है। क्या आप देखना चाहेंगे?';
+  }
 }

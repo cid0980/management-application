@@ -19,6 +19,7 @@ import '../../screens/sales/collect_dues.dart' show collectOldestFirst;
 import '../../screens/service/service_detail_screen.dart'
     show handOverFromAssistant;
 import '../../theme/green_white.dart';
+import '../came_in_message.dart';
 import '../contact_buttons.dart';
 import '../input_sheet.dart';
 import 'assistant_data.dart';
@@ -586,27 +587,40 @@ class _MessageCard extends StatelessWidget {
           sentence,
           if (!notice) ...[
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    meta,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: GreenWhite.inkMuted,
-                    ),
+            // A phone they asked for came in: ring them, or write to them
+            // (owner, 2026-12-30). Two buttons, so the line goes above.
+            if (m.match != null) ...[
+              if (meta.isNotEmpty)
+                Text(
+                  meta,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: GreenWhite.inkMuted,
                   ),
                 ),
-                const SizedBox(width: 8),
-                _ActButton(
-                  key: Key('assistant-act-${m.key}'),
-                  label: actLabel(l10n, m.act),
-                  main: m.act == NextAct.handOver,
-                  onPressed: () => _run(context, m, host),
-                ),
-              ],
-            ),
+              const SizedBox(height: 10),
+              _CameInButtons(message: m, host: host),
+            ] else
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      meta,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: GreenWhite.inkMuted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _ActButton(
+                    key: Key('assistant-act-${m.key}'),
+                    label: actLabel(l10n, m.act),
+                    main: m.act == NextAct.handOver,
+                    onPressed: () => _run(context, m, host),
+                  ),
+                ],
+              ),
           ],
         ],
       ),
@@ -655,8 +669,10 @@ class _ActButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.main = false,
+    this.icon,
   });
 
+  final IconData? icon;
   final String label;
   final VoidCallback onPressed;
   final bool main;
@@ -676,10 +692,72 @@ class _ActButton extends StatelessWidget {
         textStyle: words,
         elevation: 0,
       ),
-      child: Text(label, maxLines: 1),
+      child: icon == null
+          ? Text(label, maxLines: 1)
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18),
+                  const SizedBox(width: 8),
+                  Text(label, maxLines: 1),
+                ],
+              ),
+            ),
     );
   }
 }
+
+/// WhatsApp and Call for a customer whose phone came in. WhatsApp opens with
+/// the message already written.
+class _CameInButtons extends StatelessWidget {
+  const _CameInButtons({required this.message, required this.host});
+
+  final ShopMessage message;
+  final BuildContext host;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: _ActButton(
+          key: Key('assistant-whatsapp-${message.key}'),
+          label: context.l10n.contactWhatsApp,
+          icon: SolarIconsOutline.chatRoundDots,
+          onPressed: () {
+            final text = _cameInText(context, message);
+            Navigator.of(context).pop();
+            if (host.mounted) {
+              openContactLink(host, whatsAppUri(message.who?.phone, text));
+            }
+          },
+        ),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: _ActButton(
+          key: Key('assistant-act-${message.key}'),
+          label: actLabel(context.l10n, message.act),
+          icon: SolarIconsOutline.phone,
+          onPressed: () => _run(context, message, host),
+        ),
+      ),
+    ],
+  );
+}
+
+/// The message about the phone that came in, or '' when [m] is about
+/// something else.
+String _cameInText(BuildContext context, ShopMessage m) => switch (m.match) {
+  final x? => cameInMessage(
+    context.l10n,
+    enquiry: x.enquiry,
+    device: x.device,
+    shop: shopNameOf(context),
+  ),
+  null => '',
+};
 
 /// Today's profit (or loss) on black, like Home's sales box.
 class _ProfitCard extends StatelessWidget {
@@ -1003,7 +1081,16 @@ class _PersonView extends StatelessWidget {
                 icon: SolarIconsOutline.chatRoundDots,
                 label: l10n.contactWhatsApp,
                 color: const Color(0xFF128C4A),
-                onTap: () => openContactLink(context, whatsAppUri(phone, '')),
+                // A phone they asked for came in: the message says so.
+                onTap: () => openContactLink(
+                  context,
+                  whatsAppUri(
+                    phone,
+                    others
+                        .map((m) => _cameInText(context, m))
+                        .firstWhere((t) => t.isNotEmpty, orElse: () => ''),
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 10),

@@ -23250,6 +23250,29 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The price changed from ₹{was} to ₹{now}: {why}'**
   String waPriceChanged(String was, String now, String why);
+
+  /// No description provided for @waPhoneCameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}, this is {shop}. You asked for a {asked}. A {phone} has come in, price {price}. Would you like to see it?'**
+  String waPhoneCameIn(
+    String name,
+    String shop,
+    String asked,
+    String phone,
+    String price,
+  );
+
+  /// No description provided for @waPhoneCameInNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}, this is {shop}. You asked for a {asked}. A {phone} has come in. Would you like to see it?'**
+  String waPhoneCameInNoPrice(
+    String name,
+    String shop,
+    String asked,
+    String phone,
+  );
 }
 
 class _AppLocalizationsDelegate
