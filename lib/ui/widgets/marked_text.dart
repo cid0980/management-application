@@ -52,7 +52,7 @@ class MarkedText extends StatelessWidget {
 
 /// WHICH PHONES A PRODUCT FITS, ON ITS CARD (owner, 30 December 2026)
 ///
-/// "Fits iPhone 13 · iPhone 13 pro +3". In a search, only the phones the
+/// "Fits iPhone 13 · 13 pro +3". In a search, only the phones the
 /// words found. The same line on the Products page, the main search, the
 /// bill's picker and the parts of a repair.
 class FitsLine extends StatelessWidget {
@@ -68,13 +68,13 @@ class FitsLine extends StatelessWidget {
   final String query;
 
   /// More than this and the row is a list of its own.
-  static const int most = 4;
+  static const int most = 5;
 
   @override
   Widget build(BuildContext context) => MarkedText(
     context.l10n.fitsModels(
       [
-        ...models.take(most),
+        ...makesOnce(models.take(most)),
         if (models.length > most) '+${models.length - most}',
       ].join(' · '),
     ),
@@ -82,7 +82,7 @@ class FitsLine extends StatelessWidget {
     query: fullMakeNames(query),
     maxLines: 2,
     style: const TextStyle(
-      fontSize: 12.5,
+      fontSize: 12,
       height: 1.35,
       fontWeight: FontWeight.w600,
       color: GreenWhite.greenInk,

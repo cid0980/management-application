@@ -285,14 +285,7 @@ class _ExpenseRow extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              rupees(e.amount),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: GreenWhite.ink,
-              ),
-            ),
+            Text(rupees(e.amount), style: kRowPrice),
             const SizedBox(width: 6),
             const Icon(
               SolarIconsOutline.altArrowRight,

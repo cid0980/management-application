@@ -405,7 +405,7 @@ class _SupplierRow extends StatelessWidget {
                             Text(
                               rupees(balance.allDue),
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: owes
                                     ? GreenWhite.ink

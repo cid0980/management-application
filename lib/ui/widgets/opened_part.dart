@@ -108,7 +108,7 @@ class OpenedFact extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 14,
                       height: 1.25,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: GreenWhite.ink,
                     ),
                   ),

@@ -159,7 +159,7 @@ class _RightPhoneSheet extends StatelessWidget {
                   name.isEmpty ? '-' : name,
                   style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (under != null)
@@ -267,7 +267,7 @@ class CheckupCard extends StatelessWidget {
                     l10n.ckScan,
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: ink,
                     ),
                   ),
@@ -300,7 +300,7 @@ class CheckupCard extends StatelessWidget {
                       done.name,
                       style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: GreenWhite.onNight,
                       ),
                     ),

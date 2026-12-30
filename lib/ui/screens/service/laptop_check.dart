@@ -530,7 +530,7 @@ class WhoLine extends StatelessWidget {
                 who,
                 style: const TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 2),
@@ -591,7 +591,7 @@ class MeasuredMark extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.2,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: look.calm ? look.ink : GreenWhite.greenInk,
                 ),
               ),

@@ -178,7 +178,7 @@ class _SellerRow extends StatelessWidget {
                     Text(
                       rupees(due.owed),
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: GreenWhite.ink,
                       ),

@@ -302,7 +302,7 @@ and dates.
 ### Products (parts and accessories)
 
 - **Fits line** (30 December 2026): each card says which phones it fits, for
-  example "Fits iPhone 13 · iPhone 13 pro". A search shows only the phones it
+  example "Fits iPhone 13 · 13 pro". A search shows only the phones it
   found, the very phone first. "rlm", "sam", "1+" and small spelling mistakes
   are understood. Also in the main search, on the bill and in a repair's parts.
 

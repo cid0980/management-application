@@ -1595,7 +1595,7 @@ class _TeamRowTile extends StatelessWidget {
                       children: [
                         Text(
                           row.paid ? l10n.attRowPaid : rupees(row.due),
-                          style: kRowName.copyWith(
+                          style: kRowPrice.copyWith(
                             color: row.paid ? GreenWhite.greenInk : null,
                           ),
                         ),
@@ -2364,7 +2364,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                     MaterialLocalizations.of(context).formatFullDate(day),
                     key: const Key('att-day-date'),
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: look.ink,
                     ),
                   ),
@@ -3000,7 +3000,7 @@ class _MonthSummaryCard extends StatelessWidget {
             Text(
               title,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             // The month in one sentence, from the same numbers.

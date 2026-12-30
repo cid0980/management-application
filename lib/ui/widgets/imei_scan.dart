@@ -326,7 +326,7 @@ class _ReadRow extends StatelessWidget {
                 maxLines: 1,
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: context.look.ink,
                 ),
               ),

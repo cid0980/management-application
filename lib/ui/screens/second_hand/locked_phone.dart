@@ -305,7 +305,7 @@ class LockedCard extends StatelessWidget {
                         l10n.buyLockedT,
                         style: const TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: _red,
                         ),
                       ),

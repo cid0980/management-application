@@ -566,3 +566,6 @@ condition changes an old one, change the old one too.
   25, or 19 where there are two. Nothing in between.
 - Not counted: the sticker and print editors (sizes on paper) and the
   full-screen alarm.
+- The Repairs page is the measure for every list, not only for its words:
+  amounts on a card 13 (`kRowPrice`), filter buttons 34 high, a phone's card
+  as high as a repair's (owner, 31 Dec: "the card is still same old size").

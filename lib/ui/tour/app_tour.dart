@@ -1525,7 +1525,7 @@ class _TourCard extends StatelessWidget {
                 Text(
                   view.step.title,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 6),

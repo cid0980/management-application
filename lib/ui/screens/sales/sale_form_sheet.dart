@@ -4569,7 +4569,7 @@ class _CutPrice extends StatelessWidget {
         ),
       Text(
         rupees(now),
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
       ),
     ],
   );
@@ -5182,7 +5182,7 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = bold
-        ? const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)
+        ? const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)
         : const TextStyle(fontSize: 12, color: AppTheme.textSecondary);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),

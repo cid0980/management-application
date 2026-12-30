@@ -77,7 +77,7 @@ class ReportCard extends StatelessWidget {
                   child: Text(
                     title,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -247,7 +247,7 @@ class NightFigure extends StatelessWidget {
             rupees(amount),
             style: const TextStyle(
               color: GreenWhite.onNight,
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -806,7 +806,7 @@ class HowPaidCard extends StatelessWidget {
                                   Text(
                                     rupees(total),
                                     style: const TextStyle(
-                                      fontSize: 14,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -1269,7 +1269,7 @@ class MoneyOutCard extends StatelessWidget {
       trailing: Text(
         rupees(out),
         style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
         ),
       ),
       child: Column(

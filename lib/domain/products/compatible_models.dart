@@ -280,6 +280,20 @@ List<String> _phonesIn(List<String> models) {
   return phones;
 }
 
+/// [phones] with a make said only where it changes, to leave room on a card:
+/// "Redmi 8 · 8A · NOTE 8 · Samsung A05".
+List<String> makesOnce(Iterable<String> phones) {
+  final said = <String>[];
+  var make = '';
+  for (final phone in phones) {
+    final first = phone.split(' ').first;
+    final same = first == make && phone.length > first.length;
+    said.add(same ? phone.substring(first.length + 1) : phone);
+    make = kMakeNames.containsValue(first) ? first : '';
+  }
+  return said;
+}
+
 /// WHY A PRODUCT WAS FOUND (owner, 30 December 2026)
 ///
 /// Searching "13" found eighteen glasses and said of none of them which

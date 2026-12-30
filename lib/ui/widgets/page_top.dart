@@ -118,7 +118,7 @@ class DoneRing extends StatelessWidget {
               '$done/$of',
               style: const TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: GreenWhite.ink,
               ),
             ),
@@ -201,7 +201,7 @@ class OwedFigure extends StatelessWidget {
             Expanded(child: Text(words, style: kRowSmall)),
             if (owed > 0) ...[
               const SizedBox(width: 10),
-              Text(rupees(owed), style: kRowName),
+              Text(rupees(owed), style: kRowPrice),
             ],
           ],
         ),
@@ -362,7 +362,7 @@ class ListPartHead extends StatelessWidget {
             words,
             style: TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: color,
             ),
           ),
@@ -392,6 +392,14 @@ const kRowSmall = TextStyle(
 const kRowName = TextStyle(
   fontSize: 14,
   fontWeight: FontWeight.w600,
+  color: GreenWhite.ink,
+);
+
+/// The amount on a card or a row: the Repairs page's size on every list
+/// (owner, 2026-12-31).
+const kRowPrice = TextStyle(
+  fontSize: 13,
+  fontWeight: FontWeight.w700,
   color: GreenWhite.ink,
 );
 

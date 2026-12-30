@@ -249,7 +249,7 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                       child: Text(
                         l10n.supplierPhonesTitle,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -269,7 +269,7 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                     Text(
                       l10n.supplierProductsTitle,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     for (final p in products)
@@ -296,7 +296,7 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                   Text(
                     l10n.supplierPurchasesTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -443,7 +443,7 @@ class _RawForRepairsState extends State<_RawForRepairs> {
             Text(
               l10n.supplierRawTitle,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             if (jobs.isNotEmpty)

@@ -88,7 +88,7 @@ class PartName extends StatelessWidget {
       beside: true,
       style: const TextStyle(
         fontSize: 14,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: GreenWhite.ink,
       ),
     ),

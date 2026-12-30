@@ -5980,7 +5980,7 @@ class _PhoneCard extends StatelessWidget {
                       name,
                       style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const MeasuredMark(narrow: true),
@@ -6901,7 +6901,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
                       labels[i],
                       style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
@@ -8364,7 +8364,7 @@ class _TotalCost extends StatelessWidget {
           ),
           Text(
             rupees(device.costing.totalCost),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 8),
           const Icon(SolarIconsOutline.altArrowUp, size: 20),

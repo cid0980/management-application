@@ -203,7 +203,7 @@ class _FormStepBarState extends State<FormStepBar> {
                           labels[i],
                           maxLines: 1,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 10.5,
                             fontWeight: i == step
                                 ? FontWeight.w700
                                 : FontWeight.w500,

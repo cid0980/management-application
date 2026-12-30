@@ -178,7 +178,7 @@ class BoxAction extends StatelessWidget {
               TextStyle(
                 fontFamily: AppTheme.font,
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           )

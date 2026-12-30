@@ -286,7 +286,12 @@ class _ProductRow extends StatelessWidget {
                   children: [
                     Text(product.title, style: kRowName),
                     if (about.isNotEmpty)
-                      Text(about.join(' · '), style: kRowSmall),
+                      Text(
+                        about.join(' · '),
+                        maxLines: fits == null ? null : 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: kRowSmall,
+                      ),
                     // With phones to say, the reorder level moves up a line:
                     // the row stays three lines.
                     fits ?? Text(reorder, style: kRowSmall),
@@ -297,7 +302,7 @@ class _ProductRow extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(rupees(product.sellingPrice), style: kRowName),
+                  Text(rupees(product.sellingPrice), style: kRowPrice),
                   Text(
                     stockLevelLabel(context, product.level),
                     style: kRowSmall.copyWith(

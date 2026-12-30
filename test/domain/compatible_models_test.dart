@@ -176,6 +176,12 @@ void main() {
         'Realme 5i',
       ]);
     });
+    test('on a card a make is said once, until it changes', () {
+      expect(
+        makesOnce(['Redmi 8', 'Redmi 8A', 'Samsung A05', 'Redmi 9', '13pro']),
+        ['Redmi 8', '8A', 'Samsung A05', 'Redmi 9', '13pro'],
+      );
+    });
     test('a word that is no phone is left as typed', () {
       expect(fullMakeNames('charger cable'), 'charger cable');
       expect(fullMakeNames('sams'), 'sams');

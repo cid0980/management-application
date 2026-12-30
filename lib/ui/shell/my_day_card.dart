@@ -69,7 +69,7 @@ class MyDayCard extends StatelessWidget {
                     user?.initials ?? '?',
                     style: const TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -85,7 +85,7 @@ class MyDayCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: GreenWhite.onNight,
                       ),
                     ),

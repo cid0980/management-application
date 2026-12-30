@@ -56,13 +56,15 @@ Inter everywhere, set once in `app_theme.dart`. Never set another font.
 
 | Use | Size |
 |---|---|
-| Page title | 20, semi-bold |
-| Card title | 15, semi-bold |
-| Name over a box, chips | 13 |
-| Normal words | 14 (15 for the larger ones) |
-| Button words | 14, semi-bold |
-| Small quiet words | 12, pills 11 |
-| Number in the black box | 34, or 26 when there are two |
+| Page name | 19 |
+| A name on a card or row, a card's title | 14, semi-bold (`kRowName`) |
+| An amount on a card or row | 13, bold (`kRowPrice`) |
+| Lines under a name | 12 (`kRowSmall`) |
+| Filter and other buttons | 13, filters 34 high |
+| Small words | 11, never under 10.5 |
+| Big figures | 25, or 19 where there are two |
+
+The Repairs page is the measure (owner, 30 and 31 Dec 2026).
 
 ## Shapes and space
 

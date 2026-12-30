@@ -1,3 +1,4 @@
+import '../../widgets/page_top.dart';
 import '../../widgets/rise_in.dart';
 import '../../../domain/common/dates.dart';
 
@@ -415,13 +416,7 @@ class _SaleRow extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      rupees(sale.total),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text(rupees(sale.total), style: kRowPrice),
                     if (note == null)
                       sale.stillOwed > 0
                           ? StatusPill(

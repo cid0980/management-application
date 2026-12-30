@@ -652,7 +652,7 @@ class _VisitCard extends StatelessWidget {
             Text(
               l10n.visitPhones,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             Text(
@@ -747,7 +747,7 @@ class _ChecklistCard extends StatelessWidget {
                     Text(
                       l10n.handOverCard,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1857,7 +1857,7 @@ class _StockPhoneCard extends StatelessWidget {
                       HelpTitle(
                         text: l10n.stockPhoneCardTitle,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                         help: l10n.stockPhoneCardHint,
                         size: 18,
@@ -1999,7 +1999,7 @@ class _RepairMoney extends StatelessWidget {
                   Text(
                     l10n.money,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

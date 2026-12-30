@@ -390,7 +390,7 @@ class _FoldRowState extends State<FoldRow> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -706,7 +706,7 @@ class PersonCard extends StatelessWidget {
             name,
             style: const TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: GreenWhite.ink,
             ),
           ),
@@ -765,7 +765,7 @@ class PersonCard extends StatelessWidget {
                         maxLines: 1,
                         style: const TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: GreenWhite.ink,
                         ),
                       ),

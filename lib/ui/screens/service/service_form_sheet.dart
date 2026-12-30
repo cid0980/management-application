@@ -2582,7 +2582,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   rupees(order.toCollect),
                   key: const Key('service-leftToPay'),
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

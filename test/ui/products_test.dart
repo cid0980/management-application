@@ -285,14 +285,11 @@ void main() {
     );
     // On the card without a search too: the first phones it fits.
     expect(find.byType(FitsLine), findsNWidgets(3));
-    expect(
-      find.text('Fits iPhone 13 · iPhone 13 pro · iPhone 14'),
-      findsOneWidget,
-    );
+    expect(find.text('Fits iPhone 13 · 13 pro · 14'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('product-search')), '13');
     await tester.pumpAndSettle();
-    final iphone = find.text('Fits iPhone 13 · iPhone 13 pro');
-    final samsung = find.text('Fits Samsung A13 · Samsung F13');
+    final iphone = find.text('Fits iPhone 13 · 13 pro');
+    final samsung = find.text('Fits Samsung A13 · F13');
     expect(iphone, findsOneWidget);
     expect(samsung, findsOneWidget);
     expect(

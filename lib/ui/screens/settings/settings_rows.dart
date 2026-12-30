@@ -173,7 +173,7 @@ class ShopNameBox extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: GreenWhite.onNight,
                       ),
                     ),
@@ -377,7 +377,7 @@ class SettingsTile extends StatelessWidget {
                           title,
                           style: TextStyle(
                             fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: words,
                           ),
                         ),

@@ -1149,7 +1149,7 @@ class _BenchCard extends StatelessWidget {
                       Text(
                         l10n.benchTitle,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1226,7 +1226,7 @@ class _BatchCard extends StatelessWidget {
             Text(
               l10n.boughtTogether,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             Text(
@@ -1906,7 +1906,7 @@ class _RepairLines extends StatelessWidget {
                     context.l10n.repairs,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

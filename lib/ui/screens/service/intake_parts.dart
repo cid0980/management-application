@@ -84,7 +84,7 @@ class ConditionPicker extends StatelessWidget {
                   conditionLabel(context, c),
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: look.ink,
                   ),
                 ),
@@ -287,7 +287,7 @@ class EarlierRepairsLine extends StatelessWidget {
                       l10n.repEarlierOnName(repairs.length),
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: scheme.onSecondaryContainer,
                       ),
                     ),
@@ -363,7 +363,7 @@ class _EarlierJob extends StatelessWidget {
             if (o.orderNumber.isNotEmpty) o.orderNumber,
             if (o.device.isNotEmpty) o.device,
           ].join(' · '),
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 2),
         Text(
@@ -459,7 +459,7 @@ class IntakeFold extends StatelessWidget {
                             title,
                             style: const TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           if (!open && summary.isNotEmpty)

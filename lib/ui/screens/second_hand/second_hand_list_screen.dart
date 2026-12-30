@@ -1,3 +1,4 @@
+import '../../widgets/page_top.dart';
 import '../../widgets/rise_in.dart';
 import '../../../data/shop_photos.dart';
 
@@ -287,31 +288,35 @@ class _Segment extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: label,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    TextSpan(
-                      text: '  $count',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: selected
-                            ? GreenWhite.onGreen.withValues(alpha: 0.85)
-                            : warn
-                            ? GreenWhite.lossInk
-                            : GreenWhite.inkMuted,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: SizedBox(
+              // As high as the filter buttons of Repairs and Sales.
+              height: 34,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: label,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                    ),
-                  ],
+                      TextSpan(
+                        text: '  $count',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: selected
+                              ? GreenWhite.onGreen.withValues(alpha: 0.85)
+                              : warn
+                              ? GreenWhite.lossInk
+                              : GreenWhite.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 13, color: ink),
                 ),
-                maxLines: 1,
-                style: TextStyle(fontSize: 13, color: ink),
               ),
             ),
           ),
@@ -333,7 +338,7 @@ class _StockCard extends StatelessWidget {
   final SecondHandDevice device;
   final DateTime now;
 
-  static const double _photoWidth = 116;
+  static const double _photoWidth = 104;
 
   @override
   Widget build(BuildContext context) {
@@ -456,13 +461,14 @@ class _StockCard extends StatelessWidget {
               ),
             ConstrainedBox(
               constraints: const BoxConstraints(
-                minHeight: 126,
+                // The height of a repair's card (owner, 2026-12-31).
+                minHeight: 97,
                 minWidth: double.infinity,
               ),
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(
                   start: _photoWidth + 12,
-                  bottom: 10,
+                  bottom: 9,
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -474,16 +480,12 @@ class _StockCard extends StatelessWidget {
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsetsDirectional.only(
-                              top: 11,
+                              top: 9,
                               end: 6,
                             ),
                             child: Text(
                               name,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: GreenWhite.ink,
-                              ),
+                              style: kRowName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -514,7 +516,7 @@ class _StockCard extends StatelessWidget {
                     if (device.memory.isNotEmpty || device.colour.isNotEmpty)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(
-                          top: 6,
+                          top: 5,
                           end: 18,
                         ),
                         child: _MemoryBoxes(device),
@@ -522,7 +524,7 @@ class _StockCard extends StatelessWidget {
                     if (onHand && device.needsPrice)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(
-                          top: 7,
+                          top: 5,
                           end: 18,
                         ),
                         child: Text(
@@ -530,17 +532,13 @@ class _StockCard extends StatelessWidget {
                           key: Key('no-price-${device.id}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: colours.wait,
-                          ),
+                          style: kRowPrice.copyWith(color: colours.wait),
                         ),
                       )
                     else if (price != null)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(
-                          top: 7,
+                          top: 5,
                           end: 18,
                         ),
                         // One line, however long the amounts: drawn smaller,
@@ -552,14 +550,7 @@ class _StockCard extends StatelessWidget {
                               flex: 3,
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(
-                                  rupees(price),
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: GreenWhite.ink,
-                                  ),
-                                ),
+                                child: Text(rupees(price), style: kRowPrice),
                               ),
                             ),
                             // No price yet, no profit to show: it read as a
@@ -574,9 +565,7 @@ class _StockCard extends StatelessWidget {
                                     '${profit < 0 ? '−' : '+'}'
                                     '${rupees(profit.abs())}',
                                     key: Key('stock-profit-${device.id}'),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
+                                    style: kRowPrice.copyWith(
                                       color: profit < 0
                                           ? GreenWhite.lossInk
                                           : GreenWhite.greenInk,
@@ -668,7 +657,7 @@ class _MemoryBoxes extends StatelessWidget {
           if (i > 0) const SizedBox(width: 6),
           Expanded(
             child: Container(
-              padding: const EdgeInsets.fromLTRB(9, 4, 6, 5),
+              padding: const EdgeInsets.fromLTRB(9, 3, 6, 3),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(11),
                 border: Border.all(color: GreenWhite.edge),
@@ -691,8 +680,8 @@ class _MemoryBoxes extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       // A long colour name gets smaller letters first.
-                      fontSize: value.length > 7 ? 11 : 13,
-                      height: value.length > 7 ? 1.46 : null,
+                      fontSize: value.length > 7 ? 11 : 12,
+                      height: value.length > 7 ? 1.32 : null,
                       fontWeight: FontWeight.w700,
                       color: GreenWhite.ink,
                     ),

@@ -165,7 +165,7 @@ class _ContactSheetState extends State<_ContactSheet> {
               widget.name!,
               key: const Key('contact-name-fixed'),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
