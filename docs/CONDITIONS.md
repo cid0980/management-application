@@ -492,4 +492,7 @@ condition changes an old one, change the old one too.
   Customers, Expenses and Due payments were the next three ("Yep", the same
   day). Customers goes A to Z. Then Outside labour, Owed to sellers and
   Products ("Sure"): one Edit for an outside person's number and note, and
-  their usual prices behind a button.
+  their usual prices behind a button. Then Enquiries, Staff and Ratings
+  ("Good go head"): the ring-back day as a calendar leaf, red when late;
+  people first and Invite at the top on Staff; stars are green, red for
+  what customers marked low.

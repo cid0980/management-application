@@ -1,7 +1,5 @@
 import 'package:solar_icons/solar_icons.dart';
 
-import '../../widgets/field_help.dart' show HelpTitle;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -24,7 +22,8 @@ import 'reward_wallets.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
-import '../../widgets/total_box.dart';
+import '../../widgets/page_top.dart';
+import '../../widgets/page_buttons.dart';
 import '../../theme/green_white.dart';
 import 'rating_words.dart';
 
@@ -125,24 +124,32 @@ class _RatingsScreenState extends State<RatingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final repo = context.watch<RatingRepository>();
     final jobs = _jobs(context);
     final bills = _bills(context);
     if (repo.loading && repo.ratings.isEmpty) {
-      return LoadingWords(first: context.l10n.loadingRatings);
+      return UnderPageTop(
+        child: LoadingWords(first: context.l10n.loadingRatings),
+      );
     }
     if (repo.error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(repo.error!, textAlign: TextAlign.center),
+      return UnderPageTop(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(repo.error!, textAlign: TextAlign.center),
+          ),
         ),
       );
     }
     final everyone = sortedForAdmin(repo.ratings);
     if (everyone.isEmpty) {
-      return EmptyState(icon: SolarIconsOutline.star, title: l10n.ratingsEmpty);
+      return UnderPageTop(
+        child: EmptyState(
+          icon: SolarIconsOutline.star,
+          title: l10n.ratingsEmpty,
+        ),
+      );
     }
     if (jobs != null) _fetchMissing(jobs, everyone);
     if (bills != null) _fetchMissingBills(bills, everyone);
@@ -186,82 +193,74 @@ class _RatingsScreenState extends State<RatingsScreen> {
           ]),
         )
         .toList();
-    return Column(
-      children: [
-        // Stays put while the list scrolls, as on every page.
-        NavySearchBlock(
-          fieldKey: const Key('rating-search'),
-          memoryKey: 'ratings',
-          hint: l10n.searchEverythingHint,
-          onChanged: (v) => setState(() => _query = v),
-        ),
-        Expanded(
-          child: ListView(
-            padding: PlusRoom.under(
-              context,
-              const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            ),
-            children: riseEach([
+    final average = s.average;
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageTop(
+                line: s.answered == 0
+                    ? l10n.ratingsNoAnswerYet
+                    : l10n.ratingsSummary(s.answered, s.sent),
+              ),
               if (chosen != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Row(
                     children: [
                       Expanded(
                         child: Text(
                           l10n.ratingsShowingFor(nameOf(chosen)),
                           key: const Key('ratings-showing-for'),
-                          style: theme.textTheme.titleMedium,
+                          style: kRowName,
                         ),
                       ),
-                      TextButton.icon(
+                      BoxAction(
                         key: const Key('tech-all'),
                         onPressed: () => setState(() => _only = null),
-                        icon: const Icon(
-                          SolarIconsOutline.closeCircle,
-                          size: 18,
-                        ),
-                        label: Text(l10n.all),
+                        icon: SolarIconsOutline.closeCircle,
+                        label: l10n.all,
                       ),
                     ],
                   ),
                 ),
-              TotalBox(
+              Padding(
                 key: const Key('ratings-total'),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                 child: Row(
                   children: [
-                    // Shares the width with the bars: a long line in Tamil wraps
-                    // here instead of squeezing the bars to nothing.
                     Flexible(
                       flex: 2,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l10n.ratingsAverage, style: TotalBox.small),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                s.average == null
-                                    ? '–'
-                                    : s.average!.toStringAsFixed(1),
-                                key: const Key('ratings-average'),
-                                style: TotalBox.big(),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              average == null
+                                  ? '–'
+                                  : average.toStringAsFixed(1),
+                              key: const Key('ratings-average'),
+                              semanticsLabel: average == null
+                                  ? null
+                                  : '${l10n.ratingsAverage} '
+                                        '${average.toStringAsFixed(1)}',
+                              style: const TextStyle(
+                                fontSize: 60,
+                                height: 1.1,
+                                letterSpacing: -2,
+                                fontWeight: FontWeight.w700,
+                                color: GreenWhite.ink,
                               ),
-                              if (s.average != null)
-                                Icon(
-                                  SolarIconsBold.star,
-                                  size: 24,
-                                  color: const Color(0xFFFFD84D),
-                                ),
-                            ],
+                            ),
                           ),
-                          Text(
-                            s.answered == 0
-                                ? l10n.ratingsNoAnswerYet
-                                : l10n.ratingsSummary(s.answered, s.sent),
-                            style: TotalBox.small,
-                          ),
+                          if (average != null)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: FiveStars(average, size: 20),
+                            ),
                         ],
                       ),
                     ),
@@ -282,57 +281,57 @@ class _RatingsScreenState extends State<RatingsScreen> {
                   ],
                 ),
               ),
-              if (parts.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _WeakParts(parts: parts),
-              ],
-              if (named) ...[
-                const SizedBox(height: 12),
-                KeyedSubtree(
+            ],
+          ),
+        ),
+        PinnedHeaderSliver(
+          child: Material(
+            color: GreenWhite.surface,
+            child: NavySearchBlock(
+              fieldKey: const Key('rating-search'),
+              memoryKey: 'ratings',
+              hint: l10n.searchEverythingHint,
+              onChanged: (v) => setState(() => _query = v),
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverList.list(
+            children: riseEach([
+              if (parts.isNotEmpty) _WeakParts(parts: parts),
+              // Everyone who fixed or sold, as soon as one of them is
+              // known: a tap shows their ratings and what they are due.
+              if (named)
+                Column(
                   key: const Key('ratings-by-technician'),
-                  child: LinedCard(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-                        child: Text(
-                          l10n.ratingsByPerson,
-                          style: theme.textTheme.titleMedium,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ListPartHead(
+                      l10n.ratingsByPerson,
+                      help: l10n.ratingsTapToFilter,
+                    ),
+                    for (final (i, g) in groups.indexed)
+                      _TechnicianRow(
+                        key: Key(g.key.isEmpty ? 'tech-none' : 'tech-${g.key}'),
+                        name: nameOf(g),
+                        green: i.isOdd,
+                        summary: g.summary,
+                        role: g.key.isEmpty
+                            ? ''
+                            : g.sells
+                            ? l10n.ratingsSells
+                            : l10n.technician,
+                        selected: g.key == chosen?.key && chosen != null,
+                        onTap: () => setState(
+                          () => _only = _only == g.key ? null : g.key,
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
-                        child: Text(
-                          l10n.ratingsTapToFilter,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ),
-                      for (final g in groups) ...[
-                        LinedCard.line,
-                        _TechnicianRow(
-                          key: Key(
-                            g.key.isEmpty ? 'tech-none' : 'tech-${g.key}',
-                          ),
-                          name: nameOf(g),
-                          summary: g.summary,
-                          role: g.key.isEmpty
-                              ? ''
-                              : g.sells
-                              ? l10n.ratingsSells
-                              : l10n.technician,
-                          selected: g.key == chosen?.key && chosen != null,
-                          onTap: () => setState(
-                            () => _only = _only == g.key ? null : g.key,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                  ],
                 ),
-              ],
               // With nobody named on any repair or bill there is nobody to
               // reward, and nothing is said.
-              if (rewardsOn) ...[
-                const SizedBox(height: 12),
+              if (rewardsOn)
                 _RewardsCard(
                   wallets: [
                     for (final w in wallets)
@@ -340,36 +339,28 @@ class _RatingsScreenState extends State<RatingsScreen> {
                   ],
                   nameOf: (w) => w.name.isEmpty ? l10n.technician : w.name,
                   known: rewards?.payoutsKnown ?? true,
-                ),
-              ] else if (named) ...[
-                const SizedBox(height: 12),
-                KeyedSubtree(
+                )
+              else if (named)
+                // Rewards are off: say what they are and where they are set
+                // up, instead of showing nothing (owner asked, 2026-12-22).
+                Column(
                   key: const Key('rewards-off'),
-                  child: LinedCard(
-                    children: [
-                      ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                        ),
-                        leading: const SoftIcon(SolarIconsOutline.wallet),
-                        title: HelpTitle(
-                          text: l10n.ratingRewardsTitle,
-                          help: l10n.ratingRewardsOffHint,
-                          size: 18,
-                          beside: true,
-                        ),
-                        trailing: TextButton(
-                          key: const Key('rewards-set-up'),
-                          onPressed: () =>
-                              context.go('/admin/settings/ratingRewards'),
-                          child: Text(l10n.ratingRewardsSetUp),
-                        ),
-                      ),
-                    ],
-                  ),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ListPartHead(
+                      l10n.ratingRewardsTitle,
+                      help: l10n.ratingRewardsOffHint,
+                    ),
+                    const SizedBox(height: 6),
+                    WideButton(
+                      key: const Key('rewards-set-up'),
+                      icon: SolarIconsOutline.settings,
+                      onPressed: () =>
+                          context.go('/admin/settings/ratingRewards'),
+                      label: l10n.ratingRewardsSetUp,
+                    ),
+                  ],
                 ),
-              ],
-              const SizedBox(height: 12),
               if (listed.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(24),
@@ -378,21 +369,31 @@ class _RatingsScreenState extends State<RatingsScreen> {
                     key: const Key('rating-no-match'),
                     textAlign: TextAlign.center,
                   ),
-                ),
-              if (listed.isNotEmpty)
-                LinedCard(
-                  children: [
-                    for (final (i, r) in listed.indexed) ...[
-                      if (i > 0) LinedCard.line,
-                      _RatingTile(
-                        rating: r,
-                        technician: chosen != null ? '' : personOf(r),
-                        reward: rewards?.amountOf(r) ?? 0,
-                      ),
-                    ],
-                  ],
-                ),
+                )
+              else
+                ListPartHead(l10n.ratingsSaidTitle),
             ]),
+          ),
+        ),
+        SliverPadding(
+          padding: PlusRoom.under(
+            context,
+            const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          ),
+          sliver: SliverList.builder(
+            itemCount: listed.length,
+            itemBuilder: (_, i) {
+              final r = listed[i];
+              return rise(
+                _RatingTile(
+                  rating: r,
+                  // Already the page's title when one person is chosen.
+                  technician: chosen != null ? '' : personOf(r),
+                  // What this rating earned them, while rewards are on.
+                  reward: rewards?.amountOf(r) ?? 0,
+                ),
+              );
+            },
           ),
         ),
       ],
@@ -412,22 +413,18 @@ class _Bar extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: Row(
       children: [
-        SizedBox(width: 18, child: Text('$star', style: TotalBox.small)),
-        Expanded(
-          child: LinearProgressIndicator(
-            value: of == 0 ? 0 : count / of,
-            minHeight: 8,
-            color: GreenWhite.green,
-            backgroundColor: GreenWhite.nightLine,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-        SizedBox(
-          width: 28,
+        SizedBox(width: 18, child: Text('$star', style: kRowSmall)),
+        Expanded(child: FillBar(of == 0 ? 0 : count / of)),
+        const SizedBox(width: 8),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 18),
           child: Text(
             '$count',
             textAlign: TextAlign.end,
-            style: TotalBox.small,
+            style: kRowSmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: GreenWhite.ink,
+            ),
           ),
         ),
       ],
@@ -435,10 +432,13 @@ class _Bar extends StatelessWidget {
   );
 }
 
+/// One person: their average, large, and how many answered. A tap shows only
+/// their ratings; a second tap shows everyone again.
 class _TechnicianRow extends StatelessWidget {
   const _TechnicianRow({
     super.key,
     required this.name,
+    required this.green,
     required this.summary,
     required this.role,
     required this.selected,
@@ -446,9 +446,10 @@ class _TechnicianRow extends StatelessWidget {
   });
 
   final String name;
+  final bool green;
   final RatingSummary summary;
 
-  /// Technician or sales; empty for nobody named.
+  /// Technician, or who sells: said under the name.
   final String role;
   final bool selected;
   final VoidCallback onTap;
@@ -456,45 +457,91 @@ class _TechnicianRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return ListTile(
+    return Semantics(
+      button: true,
       selected: selected,
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-      leading: const SoftIcon(SolarIconsOutline.userHandUp),
-      title: Text(
-        name,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        [
-          role,
-          summary.answered == 0
-              ? l10n.ratingsNoAnswerYet
-              : l10n.ratingsSummary(summary.answered, summary.sent),
-        ].where((s) => s.isNotEmpty).join(' · '),
-      ),
-      trailing: summary.average == null
-          ? null
-          : Row(
-              mainAxisSize: MainAxisSize.min,
+      child: DecoratedBox(
+        decoration: selected
+            ? const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: GreenWhite.green, width: 3),
+                ),
+              )
+            : kRowLine,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 11),
+            child: Row(
               children: [
-                Text(
-                  summary.average!.toStringAsFixed(1),
-                  style: theme.textTheme.titleMedium,
+                LetterDot(name, green: green),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: kRowName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        [
+                          role,
+                          summary.answered == 0
+                              ? l10n.ratingsNoAnswerYet
+                              : l10n.ratingsSummary(
+                                  summary.answered,
+                                  summary.sent,
+                                ),
+                        ].where((s) => s.isNotEmpty).join(' · '),
+                        style: kRowSmall,
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(width: 2),
-                Icon(
-                  SolarIconsBold.star,
-                  size: 20,
-                  color: Colors.amber.shade700,
-                ),
+                if (summary.average case final a?) ...[
+                  const SizedBox(width: 10),
+                  _Mark(a, size: 22),
+                ],
               ],
             ),
+          ),
+        ),
+      ),
     );
   }
+}
+
+/// "4.6" and a star; red when it is weak.
+class _Mark extends StatelessWidget {
+  const _Mark(this.average, {this.size = 16.5, this.weak = false});
+
+  final double average;
+  final double size;
+  final bool weak;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        average.toStringAsFixed(1),
+        style: TextStyle(
+          fontSize: size,
+          fontWeight: FontWeight.w700,
+          color: weak ? GreenWhite.lossInk : GreenWhite.ink,
+        ),
+      ),
+      const SizedBox(width: 3),
+      Icon(
+        SolarIconsBold.star,
+        size: 18,
+        color: weak ? GreenWhite.lossInk : GreenWhite.green,
+      ),
+    ],
+  );
 }
 
 /// Each staff member's rating rewards: earned, paid, due, and Pay.
@@ -516,59 +563,73 @@ class _RewardsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return KeyedSubtree(
+    return Column(
       key: const Key('ratings-rewards'),
-      child: LinedCard(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-            child: HelpTitle(
-              text: l10n.ratingRewardsTitle,
-              help: l10n.ratingRewardsCardHint,
-              beside: true,
-            ),
-          ),
-          const SizedBox(height: 6),
-          if (wallets.isEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-              child: Text(l10n.ratingRewardsNoneYet),
-            ),
-          for (final w in wallets) ...[
-            LinedCard.line,
-            ListTile(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListPartHead(l10n.ratingRewardsTitle, help: l10n.ratingRewardsCardHint),
+        if (wallets.isEmpty) Text(l10n.ratingRewardsNoneYet, style: kRowSmall),
+        for (final w in wallets)
+          DecoratedBox(
+            decoration: kRowLine,
+            child: InkWell(
               key: Key('reward-${w.key}'),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-              leading: const SoftIcon(SolarIconsOutline.wallet),
-              title: Text(
-                nameOf(w),
-                style: const TextStyle(fontWeight: FontWeight.w600),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                rewardSentence(l10n, w, known: known),
-                key: Key('reward-sums-${w.key}'),
-              ),
               onTap: () => openPage(
                 context,
                 '/admin/ratings/${Uri.encodeComponent(w.key)}',
               ),
-              trailing: FilledButton(
-                key: Key('reward-pay-${w.key}'),
-                onPressed: known
-                    ? () => showRewardPaySheet(
-                        context,
-                        wallet: w,
-                        name: nameOf(w),
-                      )
-                    : null,
-                child: Text(l10n.rewardPay),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                child: Row(
+                  children: [
+                    const Icon(
+                      SolarIconsOutline.wallet,
+                      size: 24,
+                      color: GreenWhite.greenInk,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            nameOf(w),
+                            style: kRowName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            [
+                              '${l10n.walletToPay} '
+                                  '${known ? rupees(w.due) : '–'}',
+                              '${l10n.walletPaid} '
+                                  '${known ? rupees(w.paid) : '–'}',
+                              '${l10n.rewardWalletEarned} ${rupees(w.earned)}',
+                            ].join(' · '),
+                            key: Key('reward-sums-${w.key}'),
+                            style: kRowSmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    PayButton(
+                      key: Key('reward-pay-${w.key}'),
+                      onPressed: known
+                          ? () => showRewardPaySheet(
+                              context,
+                              wallet: w,
+                              name: nameOf(w),
+                            )
+                          : null,
+                      words: l10n.rewardPay,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -599,45 +660,59 @@ class _RatingTile extends StatelessWidget {
       rating.customerFirstName,
       rating.device,
     ].where((s) => s.isNotEmpty).join(', ');
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-      title: Text(
-        title.isEmpty ? record : title,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(
-        [
-          rating.answered
-              ? (rating.comment.isEmpty ? record : rating.comment)
-              : l10n.ratingWaiting,
-          if (technician.isNotEmpty)
-            rating.isSale
-                ? '${l10n.ratingsSells}: $technician'
-                : '${l10n.technician}: $technician',
-          for (final e in rating.partStars.entries)
-            '${ratingPartName(l10n, e.key)}: ${e.value}/5',
-          if (rating.picked.isNotEmpty)
-            [for (final c in rating.picked) ratingChoiceText(l10n, c)]
-                .join(', '),
-          if (reward > 0) l10n.ratingRewardOne(rupees(reward)),
-        ].join('\n'),
-      ),
-      trailing: rating.answered
-          ? Row(
-              key: Key('rating-stars-${rating.stars}'),
-              mainAxisSize: MainAxisSize.min,
+    final small = [
+      if (technician.isNotEmpty)
+        rating.isSale
+            ? '${l10n.ratingsSells}: $technician'
+            : '${l10n.technician}: $technician',
+      for (final e in rating.partStars.entries)
+        '${ratingPartName(l10n, e.key)}: ${e.value}/5',
+      // What was tapped under the parts, in the shop's own language.
+      if (rating.picked.isNotEmpty)
+        [for (final c in rating.picked) ratingChoiceText(l10n, c)].join(', '),
+      if (reward > 0) l10n.ratingRewardOne(rupees(reward)),
+    ];
+    return DecoratedBox(
+      decoration: kRowLine,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                for (var i = 0; i < 5; i++)
-                  Icon(
-                    i < rating.stars!
-                        ? SolarIconsBold.star
-                        : SolarIconsOutline.star,
-                    size: 18,
-                    color: Colors.amber.shade800,
+                Expanded(
+                  child: Text(title.isEmpty ? record : title, style: kRowName),
+                ),
+                const SizedBox(width: 10),
+                if (rating.answered)
+                  FiveStars(
+                    rating.stars!,
+                    key: Key('rating-stars-${rating.stars}'),
+                  )
+                else
+                  const Icon(
+                    SolarIconsOutline.hourglass,
+                    size: 20,
+                    color: GreenWhite.waitInk,
                   ),
               ],
-            )
-          : const Icon(SolarIconsOutline.hourglass, size: 20),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              rating.answered
+                  ? (rating.comment.isEmpty ? record : rating.comment)
+                  : l10n.ratingWaiting,
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.35,
+                color: GreenWhite.ink,
+              ),
+            ),
+            if (small.isNotEmpty) Text(small.join(' · '), style: kRowSmall),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -651,95 +726,57 @@ class _WeakParts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return KeyedSubtree(
+    return Column(
       key: const Key('ratings-parts'),
-      child: LinedCard(
-        children: [
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListPartHead(l10n.ratingsWeakTitle),
+        for (final p in parts)
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-            child: Text(
-              l10n.ratingsWeakTitle,
-              style: theme.textTheme.titleMedium,
-            ),
-          ),
-          for (final p in parts) ...[
-            LinedCard.line,
-            Padding(
-              key: Key('rating-part-${p.part.name}'),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            key: Key('rating-part-${p.part.name}'),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        ratingPartName(l10n, p.part),
+                        style: kRowName,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    _Mark(p.average, weak: p.weak),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                FillBar(
+                  p.average / 5,
+                  color: p.weak ? GreenWhite.lossInk : GreenWhite.green,
+                ),
+                if (p.complaints.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: Wrap(
+                      spacing: 14,
+                      runSpacing: 2,
                       children: [
-                        Text(
-                          ratingPartName(l10n, p.part),
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        if (p.complaints.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: [
-                                for (final (c, n) in p.complaints.take(4))
-                                  _Complaint(
-                                    '${ratingChoiceText(l10n, c)} · $n',
-                                  ),
-                              ],
+                        for (final (c, n) in p.complaints.take(4))
+                          Text(
+                            '${ratingChoiceText(l10n, c)} · $n',
+                            style: kRowSmall.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: GreenWhite.lossInk,
                             ),
                           ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Text(
-                    p.average.toStringAsFixed(1),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: p.weak ? theme.colorScheme.error : null,
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  Icon(
-                    SolarIconsBold.star,
-                    size: 20,
-                    color: p.weak
-                        ? theme.colorScheme.error
-                        : Colors.amber.shade700,
-                  ),
-                ],
-              ),
+              ],
             ),
-          ],
-        ],
-      ),
+          ),
+      ],
     );
   }
-}
-
-class _Complaint extends StatelessWidget {
-  const _Complaint(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-    decoration: BoxDecoration(
-      color: GreenWhite.lossInk.withValues(alpha: 0.09),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 12.5,
-        fontWeight: FontWeight.w600,
-        color: GreenWhite.lossInk,
-      ),
-    ),
-  );
 }

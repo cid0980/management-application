@@ -14,6 +14,7 @@ import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/expense_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
+import 'package:fm_shop/ui/widgets/page_buttons.dart';
 import 'package:fm_shop/ui/screens/ratings/rating_button.dart';
 import 'package:fm_shop/domain/ratings/rating.dart';
 import 'package:fm_shop/domain/ratings/rating_parts.dart';
@@ -843,10 +844,7 @@ void main() {
       String sums() => tester
           .widget<Text>(find.byKey(const Key('reward-sums-uid:u1')))
           .data!;
-      expect(
-        sums(),
-        'Earned ₹50 from ratings. ₹0 paid, so ₹50 is still to give.',
-      );
+      expect(sums(), 'To pay ₹50 · Paid ₹0 · Earned ₹50');
 
       await tester.tap(find.byKey(const Key('reward-pay-uid:u1')));
       await tester.pumpAndSettle();
@@ -868,7 +866,7 @@ void main() {
       expect(store.payouts.single.staffKey, 'uid:u1');
       expect(expenses.expenses.single.kind, 'Staff reward');
       expect(expenses.expenses.single.amount, 50);
-      expect(sums(), 'Earned ₹50 from ratings. All of it is paid.');
+      expect(sums(), 'To pay ₹0 · Paid ₹50 · Earned ₹50');
 
       // Undo takes back the payment and its expense.
       await tester.tap(find.byKey(const Key('reward-pay-uid:u1')));
@@ -880,10 +878,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.payouts, isEmpty);
       expect(expenses.expenses, isEmpty);
-      expect(
-        sums(),
-        'Earned ₹50 from ratings. ₹0 paid, so ₹50 is still to give.',
-      );
+      expect(sums(), 'To pay ₹50 · Paid ₹0 · Earned ₹50');
     });
 
     testWidgets('until the payments made are read, paid and due are "–" and '
@@ -914,14 +909,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        tester
-            .widget<Text>(find.byKey(const Key('reward-sums-uid:u1')))
-            .data,
-        'Earned ₹50 from ratings. Paid and still to give: –',
+        tester.widget<Text>(find.byKey(const Key('reward-sums-uid:u1'))).data,
+        'To pay – · Paid – · Earned ₹50',
       );
       expect(
         tester
-            .widget<FilledButton>(find.byKey(const Key('reward-pay-uid:u1')))
+            .widget<PayButton>(find.byKey(const Key('reward-pay-uid:u1')))
             .onPressed,
         isNull,
       );

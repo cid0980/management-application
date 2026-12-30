@@ -14146,4 +14146,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String outsidePeopleCount(int n) {
     return '$n लोग';
   }
+
+  @override
+  String enquiriesNotWon(String count) {
+    return 'नहीं मिला $count';
+  }
+
+  @override
+  String get enquiryNoDate => 'तारीख नहीं';
+
+  @override
+  String get staffJobsWord => 'खुली रिपेयर';
+
+  @override
+  String get staffRewardWord => 'देना बाकी इनाम';
+
+  @override
+  String get ratingsSaidTitle => 'उन्होंने क्या कहा';
 }

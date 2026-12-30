@@ -3987,5 +3987,10 @@
   "due8to30": "8 முதல் 30 நாட்கள்",
   "dueUpTo7": "7 நாட்கள் வரை",
   "customersNoName": "பெயர் இல்லை",
-  "outsidePeopleCount": "{n} பேர்"
+  "outsidePeopleCount": "{n} பேர்",
+  "enquiriesNotWon": "வெற்றி இல்லை {count}",
+  "enquiryNoDate": "தேதி இல்லை",
+  "staffJobsWord": "முடியாத ரிப்பேர்கள்",
+  "staffRewardWord": "தர வேண்டிய பரிசு",
+  "ratingsSaidTitle": "அவர்கள் சொன்னது"
 }

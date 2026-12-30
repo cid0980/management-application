@@ -14375,4 +14375,21 @@ class AppLocalizationsTa extends AppLocalizations {
   String outsidePeopleCount(int n) {
     return '$n பேர்';
   }
+
+  @override
+  String enquiriesNotWon(String count) {
+    return 'வெற்றி இல்லை $count';
+  }
+
+  @override
+  String get enquiryNoDate => 'தேதி இல்லை';
+
+  @override
+  String get staffJobsWord => 'முடியாத ரிப்பேர்கள்';
+
+  @override
+  String get staffRewardWord => 'தர வேண்டிய பரிசு';
+
+  @override
+  String get ratingsSaidTitle => 'அவர்கள் சொன்னது';
 }

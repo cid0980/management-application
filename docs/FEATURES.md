@@ -374,7 +374,9 @@ and dates.
 
 ### Staff
 
-- **Staff page:** invite people, set their role, pay and work hours.
+- **Staff page:** invite people, set their role, pay and work hours. Each
+  person shows their pay, open repairs and reward due; "Who can do what" has
+  a bar of how much each role is allowed.
 - **Attendance:** punch in and out at the shop, on the shop's Wi-Fi or within
   the distance set (either one is enough). One settings page: Wi-Fi, location,
   then opening hours, late, days off and pay as small forms. Staff can

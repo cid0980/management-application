@@ -42,6 +42,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/page_top.dart';
 import '../attendance/pay_terms_fields.dart';
 import '../../shell/plus_room.dart';
 
@@ -87,10 +88,12 @@ class StaffScreen extends StatelessWidget {
     final pay = StaffPay.of(context);
 
     if (shops == null || shopId == null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Text(context.l10n.staffOffline, textAlign: TextAlign.center),
+      return UnderPageTop(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Text(context.l10n.staffOffline, textAlign: TextAlign.center),
+          ),
         ),
       );
     }
@@ -101,15 +104,19 @@ class StaffScreen extends StatelessWidget {
         final members = memberSnapshot.data ?? const <ShopMember>[];
 
         if (memberSnapshot.hasError) {
-          return _Problem(
-            message: describeFirestoreError(
-              memberSnapshot.error!,
-              'staff list',
+          return UnderPageTop(
+            child: _Problem(
+              message: describeFirestoreError(
+                memberSnapshot.error!,
+                'staff list',
+              ),
             ),
           );
         }
         if (!memberSnapshot.hasData) {
-          return LoadingWords(first: context.l10n.loadingStaff);
+          return UnderPageTop(
+            child: LoadingWords(first: context.l10n.loadingStaff),
+          );
         }
 
         return StreamBuilder<List<ShopInvite>>(
@@ -123,20 +130,41 @@ class StaffScreen extends StatelessWidget {
                 .cast<ShopMember?>()
                 .firstWhere((_) => true, orElse: () => null);
 
+            Widget inset(Widget child) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: child,
+            );
             return ListView(
-              padding: PlusRoom.under(context, const EdgeInsets.all(16)),
+              padding: PlusRoom.under(
+                context,
+                const EdgeInsets.only(bottom: 24),
+              ),
               children: riseEach([
-                const _RolesCard(),
-                const SizedBox(height: 20),
-                Text(
-                  context.l10n.workingHere('${members.length}'),
-                  style: Theme.of(context).textTheme.titleMedium,
+                PageTop(
+                  line: context.l10n.workingHere('${members.length}'),
+                  end: FilledButton.icon(
+                    key: const Key('staff-invite'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: () => _invite(
+                      context,
+                      shops: shops,
+                      shopId: shopId,
+                      shopName: auth.shopName ?? '',
+                      me: me,
+                      members: members,
+                      pay: pay,
+                    ),
+                    icon: const Icon(SolarIconsOutline.userPlus),
+                    label: Text(context.l10n.invite),
+                  ),
                 ),
-                const SizedBox(height: 12),
                 _MemberList(
                   members: members,
-                  card: (member) => _MemberCard(
+                  card: (member, green) => _MemberCard(
                     member: member,
+                    green: green,
                     me: me,
                     members: members,
                     shopId: shopId,
@@ -144,32 +172,8 @@ class StaffScreen extends StatelessWidget {
                     pay: pay,
                   ),
                 ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      context.l10n.invited,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    FilledButton.icon(
-                      key: const Key('staff-invite'),
-                      onPressed: () => _invite(
-                        context,
-                        shops: shops,
-                        shopId: shopId,
-                        // Carried on the invite (it was always sent empty).
-                        shopName: auth.shopName ?? '',
-                        me: me,
-                        members: members,
-                        pay: pay,
-                      ),
-                      icon: const Icon(SolarIconsOutline.userPlus),
-                      label: Text(context.l10n.invite),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 8),
+                inset(ListPartHead(context.l10n.invited)),
                 if (inviteSnapshot.hasError)
                   _Problem(
                     message: describeFirestoreError(
@@ -178,30 +182,37 @@ class StaffScreen extends StatelessWidget {
                     ),
                   )
                 else if (invites.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(context.l10n.nobodyWaitingToJoin),
+                  inset(
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        context.l10n.nobodyWaitingToJoin,
+                        style: kRowSmall,
+                      ),
+                    ),
                   )
                 else
                   for (final invite in invites)
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: const Icon(SolarIconsOutline.letter),
-                        // One line, smaller if need be: it broke inside
-                        // ".com" (report 3 #6).
+                    inset(
+                      _PlainRow(
+                        start: const Icon(
+                          SolarIconsOutline.letter,
+                          color: GreenWhite.greenInk,
+                        ),
                         title: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerStart,
-                          child: Text(invite.email, maxLines: 1),
+                          child: Text(
+                            invite.email,
+                            maxLines: 1,
+                            style: kRowName,
+                          ),
                         ),
-                        subtitle: Text(
+                        line: Text(
                           [
                             context.l10n.claimedOnFirstSignIn(
                               roleLabel(context, invite.role),
                             ),
-                            // The pay set while inviting, so the owner can
-                            // see it was kept.
                             if (pay?.salary.invitePay[invite.email] != null)
                               context.l10n.payInviteKept(
                                 payTermsLine(
@@ -212,8 +223,9 @@ class StaffScreen extends StatelessWidget {
                               ),
                           ].join('\n'),
                           key: Key('invite-sub-${invite.email}'),
+                          style: kRowSmall,
                         ),
-                        trailing: IconButton(
+                        end: IconButton(
                           tooltip: context.l10n.withdraw,
                           style: softIconLook(context, danger: true),
                           icon: const Icon(SolarIconsOutline.closeCircle),
@@ -243,8 +255,16 @@ class StaffScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                const SizedBox(height: 8),
+                inset(const _RolesCard()),
                 if (auth.can(Perm.staffManage))
-                  _FormerStaff(shopId: shopId, shops: shops, members: members),
+                  inset(
+                    _FormerStaff(
+                      shopId: shopId,
+                      shops: shops,
+                      members: members,
+                    ),
+                  ),
               ]),
             );
           },
@@ -501,113 +521,150 @@ class _RolesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     final auth = context.watch<AuthState>();
     final old = oldStaffSeeCosts(context);
     final total = Perm.values.length;
-    Widget row(IconData icon, String title, String body, {ShopRole? opens}) {
+    Widget row(IconData icon, String title, int on, {ShopRole? opens}) {
+      // The owner opens a role to change it; everybody else only reads.
       final tappable = opens != null && auth.isOwner;
-      return InkWell(
-        key: opens == null ? null : Key('roles-open-${opens.name}'),
-        borderRadius: BorderRadius.circular(10),
-        onTap: tappable ? () => openPage(context, rolePagePath(opens)) : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            children: [
-              Icon(icon, size: 22, color: theme.colorScheme.primary),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: theme.textTheme.titleSmall),
-                    Text(
-                      body,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: GreenWhite.inkMuted,
+      return DecoratedBox(
+        decoration: kRowLine,
+        child: InkWell(
+          key: opens == null ? null : Key('roles-open-${opens.name}'),
+          onTap: tappable ? () => openPage(context, rolePagePath(opens)) : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            child: Row(
+              children: [
+                Icon(icon, size: 23, color: GreenWhite.greenInk),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
+                        children: [
+                          Text(title, style: kRowName),
+                          Text(
+                            l10n.rolesCountOn('$on', '$total'),
+                            style: kRowSmall,
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 7),
+                      SplitBar([
+                        (on, GreenWhite.green),
+                        (total - on, GreenWhite.night),
+                      ], height: 7),
+                    ],
+                  ),
                 ),
-              ),
-              if (opens == null)
-                const Icon(SolarIconsOutline.lock, size: 18)
-              else if (tappable)
-                const Icon(SolarIconsOutline.altArrowRight),
-            ],
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 20,
+                  child: opens == null
+                      ? const Icon(
+                          SolarIconsOutline.lock,
+                          size: 18,
+                          color: GreenWhite.greenInk,
+                        )
+                      : tappable
+                      ? const Icon(SolarIconsOutline.altArrowRight, size: 18)
+                      : null,
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
-    String count(ShopRole r) => l10n.rolesCountOn(
-      '${auth.roles.countOn(r, staffSeeCosts: old)}',
-      '$total',
-    );
-    return Container(
+    int count(ShopRole r) => auth.roles.countOn(r, staffSeeCosts: old);
+    return Column(
       key: const Key('staff-roles-card'),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: GreenWhite.soft,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                SolarIconsOutline.lightbulb,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: HelpTitle(
-                  text: l10n.staffRolesTitle,
-                  help: l10n.staffRolesHowTo,
-                  beside: true,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          row(SolarIconsOutline.shop, l10n.owner, l10n.rolesOwnerLine),
-          row(
-            SolarIconsOutline.shieldUser,
-            l10n.roleAdmin,
-            count(ShopRole.admin),
-            opens: ShopRole.admin,
-          ),
-          row(
-            SolarIconsOutline.userId,
-            l10n.roleStaff,
-            count(ShopRole.staff),
-            opens: ShopRole.staff,
-          ),
-          row(
-            SolarIconsOutline.sledgehammer,
-            l10n.roleTechnician,
-            count(ShopRole.technician),
-            opens: ShopRole.technician,
-          ),
-        ],
-      ),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListPartHead(
+          l10n.staffRolesTitle,
+          help:
+              '${l10n.staffRolesHowTo}\n\n${l10n.owner}: ${l10n.rolesOwnerLine}',
+        ),
+        row(SolarIconsOutline.shop, l10n.owner, total),
+        row(
+          SolarIconsOutline.shieldUser,
+          l10n.roleAdmin,
+          count(ShopRole.admin),
+          opens: ShopRole.admin,
+        ),
+        row(
+          SolarIconsOutline.userId,
+          l10n.roleStaff,
+          count(ShopRole.staff),
+          opens: ShopRole.staff,
+        ),
+        row(
+          SolarIconsOutline.sledgehammer,
+          l10n.roleTechnician,
+          count(ShopRole.technician),
+          opens: ShopRole.technician,
+        ),
+      ],
     );
   }
 }
 
-/// The people working here, with a search box once the list is long enough
-/// to need one. Holds only what is typed, so the streams above it are not
-/// opened again on every letter.
+/// One line of the page: a mark, a name, what is known, and its button.
+class _PlainRow extends StatelessWidget {
+  const _PlainRow({
+    super.key,
+    required this.start,
+    required this.title,
+    required this.line,
+    required this.end,
+    this.onTap,
+  });
+
+  final Widget start;
+  final Widget title;
+  final Widget line;
+  final Widget end;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: kRowLine,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            start,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [title, line],
+              ),
+            ),
+            const SizedBox(width: 10),
+            end,
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _MemberList extends StatefulWidget {
   const _MemberList({required this.members, required this.card});
 
   final List<ShopMember> members;
-  final Widget Function(ShopMember member) card;
+  final Widget Function(ShopMember member, bool green) card;
 
   @override
   State<_MemberList> createState() => _MemberListState();
@@ -649,7 +706,7 @@ class _MemberListState extends State<_MemberList> {
               textAlign: TextAlign.center,
             ),
           ),
-        for (final m in shown) widget.card(m),
+        for (final (i, m) in shown.indexed) widget.card(m, i.isOdd),
       ],
     );
   }
@@ -658,6 +715,7 @@ class _MemberListState extends State<_MemberList> {
 class _MemberCard extends StatelessWidget {
   const _MemberCard({
     required this.member,
+    required this.green,
     required this.me,
     required this.members,
     required this.shopId,
@@ -666,6 +724,7 @@ class _MemberCard extends StatelessWidget {
   });
 
   final ShopMember member;
+  final bool green;
   final ShopMember? me;
   final List<ShopMember> members;
   final String shopId;
@@ -683,172 +742,244 @@ class _MemberCard extends StatelessWidget {
     // is not said and Pay waits (flow review 34).
     final rewardKnown = _payoutsKnown(context);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: CircleAvatar(child: Text(_initials(member))),
-        // The email once, on one line. With no name the email IS the title,
-        // so the subtitle does not repeat it — the card used to show it twice
-        // and break it mid-word ("…gmail.co / m") on a narrow phone.
-        // The name; the email only as a small second line (report 2 #6).
-        title: Text(member.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Smaller rather than cut ("…@gmail…", report 2 #16).
-            if (member.email.isNotEmpty)
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(member.email, maxLines: 1),
-              ),
-            Text(
-              [
-                roleLabel(context, member.role),
-                if (member.isOwner) context.l10n.owner,
-                if (isMe) context.l10n.you,
-              ].join(' · '),
-            ),
-            // Their pay and hours (staff: "No pay set yet" until it is,
-            // since they cannot punch without it).
-            if (pay != null && (rate != null || !member.isAdmin))
-              Text(
-                rate == null
-                    ? context.l10n.salNoRate
-                    : payTermsLine(context.l10n, rate, pay!.rules),
-                key: Key('member-pay-${member.uid}'),
-                style: rate == null
-                    ? TextStyle(color: Theme.of(context).colorScheme.error)
-                    : null,
-              ),
-            if (openJobs > 0)
-              Text(
-                context.l10n.staffOpenRepairs('$openJobs'),
-                key: Key('member-jobs-${member.uid}'),
-              ),
-            // Rating rewards still to give them (owner, 2026-12-22).
-            if (reward != null && !reward.isEmpty && rewardKnown)
-              Text(
-                context.l10n.staffRewardDue(rupees(reward.due)),
-                key: Key('member-reward-${member.uid}'),
-              ),
-          ],
+    // What is known about them, each under its own small name.
+    Widget fact(String words, String value, Key key, {Color? color}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(words, style: kRowSmall),
+        Text(
+          value,
+          key: key,
+          style: TextStyle(
+            fontSize: 15,
+            height: 1.3,
+            fontWeight: FontWeight.w600,
+            color: color ?? GreenWhite.ink,
+          ),
         ),
-        isThreeLine: member.email.isNotEmpty || pay != null,
-        trailing: IconButton(
-          key: Key('member-actions-${member.uid}'),
-          style: softIconLook(context),
-          tooltip: context.l10n.memberActionsFor(member.label),
-          icon: const Icon(SolarIconsOutline.menuDots),
-          // A sheet from the bottom, like the rest of the app, not a pop-up
-          // menu.
-          onPressed: () async {
-            final choice = await showInputSheet<String>(
-              context: context,
-              builder: (sheet) => PickSheet(
-                title: Text(member.label),
+      ],
+    );
+    final facts = [
+      if (pay != null && (rate != null || !member.isAdmin))
+        fact(
+          context.l10n.payHoursTitle,
+          rate == null
+              ? context.l10n.salNoRate
+              : payTermsLine(context.l10n, rate, pay!.rules),
+          Key('member-pay-${member.uid}'),
+          color: rate == null ? GreenWhite.lossInk : null,
+        ),
+      if (openJobs > 0)
+        fact(
+          context.l10n.staffJobsWord,
+          '$openJobs',
+          Key('member-jobs-${member.uid}'),
+        ),
+      if (reward != null && !reward.isEmpty && rewardKnown)
+        fact(
+          context.l10n.staffRewardWord,
+          rupees(reward.due),
+          Key('member-reward-${member.uid}'),
+          color: GreenWhite.greenInk,
+        ),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: DecoratedBox(
+        decoration: kRowLine,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  if (reward != null && !reward.isEmpty)
-                    ListTile(
-                      key: const Key('member-reward'),
-                      leading: const Icon(SolarIconsOutline.star),
-                      title: Text(context.l10n.staffPayReward),
-                      subtitle: Text(
-                        rewardSentence(
-                          context.l10n,
-                          reward,
-                          known: rewardKnown,
+                  LetterDot(
+                    member.label,
+                    letters: _initials(member),
+                    size: 48,
+                    green: green,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          member.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: kRowName,
                         ),
-                      ),
-                      enabled: rewardKnown,
-                      onTap: () => Navigator.of(sheet).pop('reward'),
-                    ),
-                  if (pay != null)
-                    ListTile(
-                      key: const Key('member-pay'),
-                      leading: const Icon(SolarIconsOutline.banknote),
-                      title: Text(context.l10n.payHoursTitle),
-                      subtitle: Text(
-                        rate == null
-                            ? context.l10n.salNoRate
-                            : payTermsLine(context.l10n, rate, pay!.rules),
-                      ),
-                      onTap: () => Navigator.of(sheet).pop('pay'),
-                    ),
-                  // A blocked choice stays visible, greyed, with the reason
-                  // under it — the only admin cannot demote or remove
-                  // themselves (report 2, "for you to check").
-                  for (final role in ShopRole.values)
-                    if (role != member.role)
-                      Builder(
-                        builder: (_) {
-                          final block = roleChangeBlockFor(
-                            actor: me,
-                            canManage: context.read<AuthState>().can(
-                              Perm.staffManage,
+                        Text(
+                          [
+                            roleLabel(context, member.role),
+                            if (member.isOwner) context.l10n.owner,
+                            if (isMe) context.l10n.you,
+                          ].join(' · '),
+                          style: kRowSmall.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: GreenWhite.greenInk,
+                          ),
+                        ),
+                        if (member.email.isNotEmpty)
+                          // The whole address on one line, smaller if it has
+                          // to be, never cut mid-word.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              member.email,
+                              maxLines: 1,
+                              style: kRowSmall,
                             ),
-                            target: member,
-                            role: role,
-                            allMembers: members,
-                          );
-                          return ListTile(
-                            key: Key('member-role-${role.name}'),
-                            enabled: block == null,
-                            leading: const Icon(SolarIconsOutline.userId),
-                            title: Text(
-                              context.l10n.makeRole(
-                                roleLabel(context, role).toLowerCase(),
-                              ),
-                            ),
-                            subtitle: block == null
-                                ? null
-                                : Text(
-                                    ruleText(
-                                      context,
-                                      kMembershipMessages[block]!,
-                                    ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  IconButton(
+                    key: Key('member-actions-${member.uid}'),
+                    style: softIconLook(context),
+                    tooltip: context.l10n.memberActionsFor(member.label),
+                    icon: const Icon(SolarIconsOutline.menuDots),
+                    // A sheet from the bottom, like the rest of the app, not a pop-up
+                    // menu.
+                    onPressed: () async {
+                      final choice = await showInputSheet<String>(
+                        context: context,
+                        builder: (sheet) => PickSheet(
+                          title: Text(member.label),
+                          children: [
+                            if (reward != null && !reward.isEmpty)
+                              ListTile(
+                                key: const Key('member-reward'),
+                                leading: const Icon(SolarIconsOutline.star),
+                                title: Text(context.l10n.staffPayReward),
+                                subtitle: Text(
+                                  rewardSentence(
+                                    context.l10n,
+                                    reward,
+                                    known: rewardKnown,
                                   ),
-                            onTap: () =>
-                                Navigator.of(sheet).pop('role:${role.name}'),
-                          );
-                        },
-                      ),
-                  Builder(
-                    builder: (_) {
-                      final block = removeBlockFor(
-                        actor: me,
-                        canManage: context.read<AuthState>().can(
-                          Perm.staffManage,
-                        ),
-                        target: member,
-                        allMembers: members,
-                      );
-                      final red = Theme.of(sheet).colorScheme.error;
-                      return ListTile(
-                        key: const Key('member-remove'),
-                        enabled: block == null,
-                        leading: Icon(
-                          SolarIconsOutline.userMinus,
-                          color: block == null ? red : null,
-                        ),
-                        title: Text(
-                          context.l10n.removeFromShop,
-                          style: block == null ? TextStyle(color: red) : null,
-                        ),
-                        subtitle: block == null
-                            ? null
-                            : Text(
-                                ruleText(context, kMembershipMessages[block]!),
+                                ),
+                                enabled: rewardKnown,
+                                onTap: () => Navigator.of(sheet).pop('reward'),
                               ),
-                        onTap: () => Navigator.of(sheet).pop('remove'),
+                            if (pay != null)
+                              ListTile(
+                                key: const Key('member-pay'),
+                                leading: const Icon(SolarIconsOutline.banknote),
+                                title: Text(context.l10n.payHoursTitle),
+                                subtitle: Text(
+                                  rate == null
+                                      ? context.l10n.salNoRate
+                                      : payTermsLine(
+                                          context.l10n,
+                                          rate,
+                                          pay!.rules,
+                                        ),
+                                ),
+                                onTap: () => Navigator.of(sheet).pop('pay'),
+                              ),
+                            // A blocked choice stays visible, greyed, with the reason
+                            // under it — the only admin cannot demote or remove
+                            // themselves (report 2, "for you to check").
+                            for (final role in ShopRole.values)
+                              if (role != member.role)
+                                Builder(
+                                  builder: (_) {
+                                    final block = roleChangeBlockFor(
+                                      actor: me,
+                                      canManage: context.read<AuthState>().can(
+                                        Perm.staffManage,
+                                      ),
+                                      target: member,
+                                      role: role,
+                                      allMembers: members,
+                                    );
+                                    return ListTile(
+                                      key: Key('member-role-${role.name}'),
+                                      enabled: block == null,
+                                      leading: const Icon(
+                                        SolarIconsOutline.userId,
+                                      ),
+                                      title: Text(
+                                        context.l10n.makeRole(
+                                          roleLabel(
+                                            context,
+                                            role,
+                                          ).toLowerCase(),
+                                        ),
+                                      ),
+                                      subtitle: block == null
+                                          ? null
+                                          : Text(
+                                              ruleText(
+                                                context,
+                                                kMembershipMessages[block]!,
+                                              ),
+                                            ),
+                                      onTap: () =>
+                                          Navigator.of(sheet)
+                                              .pop('role:${role.name}'),
+                                    );
+                                  },
+                                ),
+                            Builder(
+                              builder: (_) {
+                                final block = removeBlockFor(
+                                  actor: me,
+                                  canManage: context.read<AuthState>().can(
+                                    Perm.staffManage,
+                                  ),
+                                  target: member,
+                                  allMembers: members,
+                                );
+                                final red = Theme.of(sheet).colorScheme.error;
+                                return ListTile(
+                                  key: const Key('member-remove'),
+                                  enabled: block == null,
+                                  leading: Icon(
+                                    SolarIconsOutline.userMinus,
+                                    color: block == null ? red : null,
+                                  ),
+                                  title: Text(
+                                    context.l10n.removeFromShop,
+                                    style: block == null
+                                        ? TextStyle(color: red)
+                                        : null,
+                                  ),
+                                  subtitle: block == null
+                                      ? null
+                                      : Text(
+                                          ruleText(
+                                            context,
+                                            kMembershipMessages[block]!,
+                                          ),
+                                        ),
+                                  onTap: () =>
+                                      Navigator.of(sheet).pop('remove'),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       );
+                      if (choice != null && context.mounted) {
+                        _choose(context, choice);
+                      }
                     },
                   ),
                 ],
               ),
-            );
-            if (choice != null && context.mounted) _choose(context, choice);
-          },
+              if (facts.isNotEmpty) ...[
+                const SizedBox(height: 9),
+                Wrap(spacing: 26, runSpacing: 6, children: facts),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -1072,40 +1203,36 @@ class _FormerStaff extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 24),
-            HelpTitle(
-              text: l10n.formerStaff,
-              key: const Key('former-staff-title'),
-              style: Theme.of(context).textTheme.titleMedium,
-              help: l10n.formerStaffHint,
-              size: 18,
-              beside: true,
-            ),
-            const SizedBox(height: 4),
             const SizedBox(height: 8),
+            ListPartHead(
+              l10n.formerStaff,
+              key: const Key('former-staff-title'),
+              help: l10n.formerStaffHint,
+            ),
             for (final f in all)
-              Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  key: Key('former-${f.uid}'),
-                  leading: CircleAvatar(
-                    child: Text(f.label.isEmpty ? '?' : initialsOf(f.label)),
-                  ),
-                  title: Text(
-                    f.label.isEmpty ? l10n.formerUnnamed : f.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    f.leftAt == null
-                        ? l10n.formerLeftUnknown
-                        : l10n.formerLeftOn(formatDay(f.leftAt!)),
-                  ),
-                  trailing: const Icon(SolarIconsOutline.altArrowRight),
-                  onTap: () => context.push(
-                    '/attendance/${f.uid}'
-                    '?name=${Uri.encodeQueryComponent(f.label)}',
-                  ),
+              _PlainRow(
+                key: Key('former-${f.uid}'),
+                start: LetterDot(
+                  f.label,
+                  letters: f.label.isEmpty ? null : initialsOf(f.label),
+                  size: 40,
+                ),
+                title: Text(
+                  f.label.isEmpty ? l10n.formerUnnamed : f.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: kRowName,
+                ),
+                line: Text(
+                  f.leftAt == null
+                      ? l10n.formerLeftUnknown
+                      : l10n.formerLeftOn(formatDay(f.leftAt!)),
+                  style: kRowSmall,
+                ),
+                end: const Icon(SolarIconsOutline.altArrowRight, size: 18),
+                onTap: () => context.push(
+                  '/attendance/${f.uid}'
+                  '?name=${Uri.encodeQueryComponent(f.label)}',
                 ),
               ),
           ],

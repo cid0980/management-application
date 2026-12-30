@@ -15206,5 +15206,11 @@
   "dueUpTo7": "Up to 7 days",
   "customersNoName": "No name",
   "outsidePeopleCount": "{n, plural, =1{1 person} other{{n} people}}",
-  "@outsidePeopleCount": {"placeholders": {"n": {"type": "int"}}}
+  "@outsidePeopleCount": {"placeholders": {"n": {"type": "int"}}},
+  "enquiriesNotWon": "Not won {count}",
+  "@enquiriesNotWon": {"placeholders": {"count": {"type": "String"}}},
+  "enquiryNoDate": "No date",
+  "staffJobsWord": "Open repairs",
+  "staffRewardWord": "Reward due",
+  "ratingsSaidTitle": "What they said"
 }

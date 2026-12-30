@@ -24095,6 +24095,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, =1{1 person} other{{n} people}}'**
   String outsidePeopleCount(int n);
+
+  /// No description provided for @enquiriesNotWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Not won {count}'**
+  String enquiriesNotWon(String count);
+
+  /// No description provided for @enquiryNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get enquiryNoDate;
+
+  /// No description provided for @staffJobsWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Open repairs'**
+  String get staffJobsWord;
+
+  /// No description provided for @staffRewardWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward due'**
+  String get staffRewardWord;
+
+  /// No description provided for @ratingsSaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What they said'**
+  String get ratingsSaidTitle;
 }
 
 class _AppLocalizationsDelegate

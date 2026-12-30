@@ -97,7 +97,7 @@ Future<Harness> pumpEnquiries(
 }
 
 Future<void> tapTab(WidgetTester tester, String label) =>
-    tapChip(tester, label);
+    tapWordTab(tester, label);
 
 void main() {
   testWidgets('the enquiry page starts folded, like the handset page', (
@@ -185,11 +185,11 @@ void main() {
         const EnquiryListScreen(),
         seed: [_e('late', followUp: _today.subtract(const Duration(days: 2)))],
       );
-      expect(chipLabelled('Overdue 1'), findsOneWidget);
+      expect(tabLabelled('Overdue 1'), findsOneWidget);
       // The row's tag says it too, as short as the chip (report 3 #6).
       expect(
         find.descendant(
-          of: find.byType(ListTile),
+          of: find.byKey(const Key('enquiry-row-late')),
           matching: find.text('Overdue'),
         ),
         findsOneWidget,
@@ -211,15 +211,15 @@ void main() {
           ),
         ],
       );
-      expect(chipLabelled('Overdue 0'), findsOneWidget);
-      expect(chipLabelled('Won 1'), findsOneWidget);
+      expect(tabLabelled('Overdue 0'), findsOneWidget);
+      expect(tabLabelled('Won 1'), findsOneWidget);
     });
 
     testWidgets('one with no follow-up says so rather than looking urgent', (
       tester,
     ) async {
       await pumpEnquiries(tester, const EnquiryListScreen(), seed: [_e('a')]);
-      expect(find.text('No follow-up set'), findsOneWidget);
+      expect(find.text('No date'), findsOneWidget);
       expect(find.text('Open'), findsWidgets);
     });
 
@@ -232,7 +232,7 @@ void main() {
         seed: [_e('a', status: 'Call Back Later')],
       );
       expect(find.text('Call Back Later'), findsOneWidget);
-      expect(chipLabelled('Open 1'), findsOneWidget);
+      expect(tabLabelled('Open 1'), findsOneWidget);
     });
 
     testWidgets('nothing closed yet reads as that, not as a zero rate', (

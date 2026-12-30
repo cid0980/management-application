@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../domain/settings/option_set.dart' show normalizeOption;
 import '../../domain/common/money.dart';
 import '../theme/green_white.dart';
+import 'field_help.dart' show HelpButton;
+
+import 'package:solar_icons/solar_icons.dart';
 
 /// THE BIG TOP OF A PAGE UNDER MORE OR SETTINGS
 ///
@@ -339,7 +342,11 @@ class ListPartHead extends StatelessWidget {
     super.key,
     this.figure = '',
     this.color = GreenWhite.ink,
+    this.help = '',
   });
+
+  /// What the part is for, behind its "?" at the end of the line.
+  final String help;
 
   final String words;
   final String figure;
@@ -368,6 +375,7 @@ class ListPartHead extends StatelessWidget {
             color: color,
           ),
         ),
+        if (help.isNotEmpty) HelpButton(title: words, body: help),
       ],
     ),
   );
@@ -555,6 +563,54 @@ class ColourBlock extends StatelessWidget {
         color: colourOfName(name),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: GreenWhite.edge),
+      ),
+    ),
+  );
+}
+
+/// Five stars in the app's green; red when the customer gave one or two.
+class FiveStars extends StatelessWidget {
+  const FiveStars(this.stars, {super.key, this.size = 17});
+
+  final num stars;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < 5; i++)
+        Icon(
+          i < stars.round() ? SolarIconsBold.star : SolarIconsOutline.star,
+          size: size,
+          color: stars < 2.5 ? GreenWhite.lossInk : GreenWhite.green,
+        ),
+    ],
+  );
+}
+
+/// How much of a whole, on a white track with a green line.
+class FillBar extends StatelessWidget {
+  const FillBar(this.part, {super.key, this.color = GreenWhite.green});
+
+  /// 0 to 1.
+  final double part;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      height: 9,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: GreenWhite.edge),
+      ),
+      alignment: AlignmentDirectional.centerStart,
+      child: FractionallySizedBox(
+        widthFactor: part.clamp(0, 1),
+        heightFactor: 1,
+        child: ColoredBox(color: color),
       ),
     ),
   );

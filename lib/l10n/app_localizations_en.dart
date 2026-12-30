@@ -14412,4 +14412,21 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String enquiriesNotWon(String count) {
+    return 'Not won $count';
+  }
+
+  @override
+  String get enquiryNoDate => 'No date';
+
+  @override
+  String get staffJobsWord => 'Open repairs';
+
+  @override
+  String get staffRewardWord => 'Reward due';
+
+  @override
+  String get ratingsSaidTitle => 'What they said';
 }

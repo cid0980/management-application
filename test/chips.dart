@@ -36,3 +36,15 @@ String selectedChipLabel(WidgetTester tester) {
       .firstWhere((c) => c.selected);
   return '${chip.label} ${chip.count}';
 }
+
+/// The tab in a row of words ([LineTabs]) that reads [label], "Overdue 1".
+Finder tabLabelled(String label) =>
+    find.descendant(of: find.byType(LineTabs), matching: find.text(label));
+
+Future<void> tapWordTab(WidgetTester tester, String label) async {
+  final tab = tabLabelled(label);
+  await tester.ensureVisible(tab);
+  await tester.pumpAndSettle();
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
+}
