@@ -29,6 +29,7 @@ import '../../widgets/empty_state.dart';
 import '../../../data/bill_exchange.dart';
 import '../../../data/bill_repairs.dart';
 import '../../../data/customer_repository.dart';
+import '../../../data/offline_write.dart' show refuseHalfSplitOffline;
 import '../../../data/second_hand_repository.dart';
 import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
@@ -170,11 +171,9 @@ class SaleDetailScreen extends StatelessWidget {
                   sale.cardKind,
                   sale.cardChargePct,
                 ): '+ ${rupees(sale.cardCharge)}',
-                context.l10n.toPayWithCard: rupees(
-                  // Financed: only the down payment is the customer's.
-                  (sale.isFinanced ? sale.amountPaid : totals.total) +
-                      sale.cardCharge,
-                ),
+                // The card's part only, on a split or part-paid bill too
+                // (R-98).
+                context.l10n.onCardMachine: rupees(sale.onCardMachine),
               },
               if (sale.soldBy.isNotEmpty) context.l10n.takenBy: sale.soldBy,
               // Who gave a discount on the whole bill, and why (B8).
@@ -394,6 +393,7 @@ class _Actions extends StatelessWidget {
     num? remaining;
     String? refused;
     await guardSave<bool>(context, () async {
+      refuseHalfSplitOffline([for (final p in picked) p.amount], owed);
       for (final part in picked) {
         final check = await repo.collect(
           sale.id,
@@ -402,6 +402,7 @@ class _Actions extends StatelessWidget {
           method: part.method,
           cardKind: part.cardKind,
           cardChargePct: part.cardChargePct,
+          note: part.note,
         );
         if (!check.isAllowed) {
           refused = check.message;
@@ -598,11 +599,12 @@ class _CancelDialogState extends State<_CancelDialog> {
   final _amount = TextEditingController();
 
   /// How the bill was paid, else the shop's usual way to pay (owner,
-  /// 2026-12-29), else Cash as before.
-  late String _method =
+  /// 2026-12-29), else nothing: tapped (owner, 2026-12-30).
+  late String? _method =
       const ['Cash', 'UPI', 'Card', 'Split'].contains(widget.paidBy)
       ? widget.paidBy
-      : usualPayHere(context)?.method ?? 'Cash';
+      : usualPayHere(context)?.method;
+  String? _methodError;
   String? _error;
   String? _amountError;
 
@@ -748,8 +750,12 @@ class _CancelDialogState extends State<_CancelDialog> {
               _ => m,
             },
             keyOf: (m) => Key('refund-$m'),
-            onPicked: (m) => setState(() => _method = m),
+            onPicked: (m) => setState(() {
+              _method = m;
+              _methodError = null;
+            }),
           ),
+          PickError(_methodError),
         ],
       ],
     ),
@@ -784,10 +790,16 @@ class _CancelDialogState extends State<_CancelDialog> {
               );
               return;
             }
+            // Nothing given back needs no way.
+            if (_method == null && _back > 0) {
+              setState(() => _methodError = context.l10n.pickHowBack);
+              return;
+            }
           }
           Navigator.of(context).pop((
             _controller.text.trim(),
-            _method,
+            // None picked only when nothing is given back.
+            _method ?? 'Cash',
             widget.toRefund > 0 ? _back : null,
             _oldPhone ?? kExchangeKept,
           ));
@@ -826,6 +838,7 @@ class _BillPayments extends StatelessWidget {
             amount: e.value,
             method: e.key,
             at: sale.completedAt,
+            note: sale.paymentNote,
           )
       else if (atCounterTotal > 0)
         LedgerEntry(
@@ -833,6 +846,7 @@ class _BillPayments extends StatelessWidget {
           amount: atCounterTotal,
           method: sale.paymentLabel,
           at: sale.completedAt,
+          note: sale.paymentNote,
         ),
       // The card charge the customer paid on top: real money taken, so the
       // list adds up to what the card machine took.
@@ -866,6 +880,7 @@ class _BillPayments extends StatelessWidget {
           amount: c.amount,
           method: c.method,
           at: c.at,
+          note: c.note,
         ),
         if (c.charge != 0)
           LedgerEntry(
@@ -891,13 +906,42 @@ class _BillPayments extends StatelessWidget {
         key: const Key('bill-payments'),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: MoneyLedger(
-            title: l10n.ledgerPaid,
-            entries: entries,
-            totalLabel: l10n.ledgerPaidTotal,
-            remainingLabel: l10n.ledgerStillToCollect,
-            // A financed bill leaves nothing owed by the customer.
-            remaining: sale.isFinanced || sale.cancelled ? 0 : sale.balanceDue,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MoneyLedger(
+                title: l10n.ledgerPaid,
+                entries: entries,
+                totalLabel: l10n.ledgerPaidTotal,
+                remainingLabel: l10n.ledgerStillToCollect,
+                // A financed bill leaves nothing owed by the customer.
+                remaining: sale.isFinanced || sale.cancelled
+                    ? 0
+                    : sale.balanceDue,
+              ),
+              // Nothing was taken at the counter (all by finance, all left
+              // due): the payment note has no line of its own above.
+              if (sale.paymentNote.isNotEmpty &&
+                  !entries.any((e) => e.note == sale.paymentNote))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    '${l10n.payNote}: ${sale.paymentNote}',
+                    key: const Key('bill-pay-note'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              if (sale.financeReceivedNote.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    '${sale.paymentMethod} · ${l10n.financeReceived}: '
+                    '${sale.financeReceivedNote}',
+                    key: const Key('bill-finance-note'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -998,21 +1042,19 @@ class _SaleHeader extends StatelessWidget {
           const Divider(height: 1),
           const SizedBox(height: 12),
           // To the customer's page when the bill is linked to one (S8).
-          InkWell(
+          TapPill(
             key: const Key('sale-customer-open'),
             onTap: (sale.customerId ?? '').isEmpty
                 ? null
                 : () => openPage(context, '/customers/${sale.customerId}'),
-            child: Text(
-              // A walk-in sale has nobody on it (no name, no number).
-              sale.noCustomer
-                  ? l10n.billsWalkIn
-                  : sale.customerName.isEmpty
-                  ? l10n.noNameGiven
-                  : sale.customerName,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            // A walk-in sale has nobody on it (no name, no number).
+            label: sale.noCustomer
+                ? l10n.billsWalkIn
+                : sale.customerName.isEmpty
+                ? l10n.noNameGiven
+                : sale.customerName,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
           ),
           if (sale.customerPhone.isNotEmpty) ...[

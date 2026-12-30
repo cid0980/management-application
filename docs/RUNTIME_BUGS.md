@@ -28,15 +28,54 @@ owner already asked for the fix.
 
 ---
 
-### R-150: a new bill says "Cash" before a way to pay is picked
-- **Found:** 30 December 2026, checking Sales on the phone
-- **Where:** Sales, step 2, the small line over "Complete sale",
-  `lib/ui/screens/sales/sale_form_sheet.dart`
-- **Steps:** add an item, tap Next: Payment, pick nothing
-- **Seen:** the line says "1 item · Cash", though no tile is picked
-- **Should be:** only "1 item" until a way is picked
-- **Cause:** it shows the form's starting value, not what was tapped
-- **Harm:** confusing (Complete still asks how it was paid)
+### R-98 to R-104 and R-107: the money bugs left from the hunt of 24 December 2026
+- **Found:** 24 Dec 2026, by reading the code. **Fixed 30 December 2026.** Tested
+  in memory and on the pages; not tried on two real phones at once.
+- **R-98, card on a split bill:** "To pay" beside a card showed the whole bill.
+  Now "On the card machine", with the card's part and its charge only, on the
+  form and on the bill's page. Tested in `test/ui/sales_test.dart`.
+- **R-99, two tills selling one phone:** nothing refused it inside the save. The
+  save now refuses a phone sold on another bill meanwhile, says "already sold",
+  and the second bill gives back what it had taken (products, wallet money).
+  Tested in `test/data/bill_once_test.dart`.
+- **R-100, a Complete that stopped half way, then cancelled:** the phone,
+  products and wallet money it took stayed taken. Cancelling the draft now gives
+  them back, after the app was closed too (`half_done_bill.dart`). Same test.
+- **R-101, Keep as draft on a bill waiting for internet:** wrote paid 0, so money
+  from the wallet, an advance or an old phone was owed again. Kept now. Tested in
+  `test/ui/sales_test.dart`.
+- **R-102, collecting on a bill cancelled a moment ago:** refused now.
+- **R-103, cancelling a bill older than about 90 days:** its phone stayed Sold,
+  as it was not loaded on this phone. It is fetched first now.
+- **R-104, an advance paid in cash and UPI:** returned unrepaired, it went back
+  one way only, so the cash book was off. The sheet now starts at "Same way" and
+  shows the parts (Cash ₹300 · UPI ₹200); one way can still be picked. Tested in
+  `test/ui/service_test.dart` and `test/domain/card_charge_later_test.dart`.
+  An advance made smaller in the repair's edit form still asks for one way.
+- **R-107, a closed job's bill refused for printing:** a Rs 0 job or an old one
+  with gaps always prints now. Tested in `test/domain/order_validation_test.dart`.
+
+### R-151: a kept draft bill opened on Cash though no way was tapped
+- **Found:** 30 December 2026, checking the usual way to pay
+- **Where:** New sale, a draft bill opened again, `sale_form_sheet.dart`
+- **Steps:** make a bill, tap nothing under Paid by, Keep as draft, open it
+- **Seen:** Cash is picked
+- **Should be:** the shop's usual way, or nothing picked when none is set
+- **Cause:** a bill with no way picked is stored as Cash, and the form took it
+  as picked
+- **Harm:** money (a UPI payment could be counted as cash)
+- **Fixed:** 30 December 2026: a draft on Cash with nothing paid is asked again.
+  Tested in `test/ui/sales_test.dart`
+
+### R-150: the first advance added to a saved repair went in as Cash
+- **Found:** 30 December 2026, checking the usual way to pay
+- **Where:** Repair, Edit, Advance, `service_form_sheet.dart`
+- **Steps:** save a repair with no advance, edit it, type an advance
+- **Seen:** Cash is already picked, whatever the usual way is
+- **Should be:** the shop's usual way, or it asks
+- **Cause:** a repair with no advance stores Cash as its way
+- **Harm:** money (a UPI advance could be counted as cash)
+- **Fixed:** 30 December 2026. Tested in `test/ui/service_test.dart`
 
 ### R-149: the unlock pattern's pad jumped away under the finger
 - **Found:** 29 December 2026, by the owner, drawing a pattern on the phone
@@ -60,34 +99,19 @@ owner already asked for the fix.
 - **Fixed:** 29 December 2026: the tour taps Done. The same test on GitHub
   checks it (not run on the Mac)
 
-### R-141 to R-147: found while fixing the flow review, 28 December 2026 (not fixed)
+### R-141 to R-147: found while fixing the flow review, 28 December 2026
 - **Found:** 28 Dec 2026, reading the code while fixing the 50 flow review problems. Nothing tried on a phone.
-- **R-141, Suppliers list:** it totals only supplier bills. Phones owed to a supplier now show on that supplier's page, but not in the list's totals. Not checked: whether a supplier who only ever sold the shop phones shows on the list at all. Harm: confusing.
-- **R-142, bill scan and old repair stickers:** the bill's scan finds a repair sticker only when this phone keeps that sticker (the newest ones). An older one says "Nothing in the shop has the code"; the Repair button's own scan asks the server and finds it. Harm: blocks work (use the Repair button).
-- **R-143, Due Payments Collect for staff:** each person's card still shows Collect to staff, and it is refused only after the tap (`due-collect-*`). The flow review fix 46 covered the bill and customer pages only. Harm: confusing. Waits on the owner, because it changes that card for staff.
-- **R-144, split with no internet:** a split that clears a balance with no internet keeps the first part (on the phone) and refuses the second with the usual "needs internet" message. Same rule as one payment. Harm: confusing.
+- **R-141, Suppliers list:** it totalled only supplier bills, so a phone still to be paid for was on the supplier's page but not in the list, and a supplier who only ever sold the shop phones was not listed. **Fixed 30 December 2026:** the list adds the phones as the supplier's page does, says how much of it is for phones, and lists those suppliers. Home and Reports are unchanged (phones are under Owed to sellers there, so nothing counts twice). Tested in `test/ui/suppliers_test.dart`.
+- **R-142, bill scan and old repair stickers:** the bill's scan found a repair sticker only when this phone kept that sticker (the newest ones); an older one said "Nothing in the shop has the code". **Fixed 30 December 2026:** the camera says "Looking it up" and asks the server, as the Repair button's own scan does. With no internet the job number and IMEI still work. Tested in `test/ui/sales_test.dart`.
+- **R-143, Due Payments Collect for staff:** each person's card showed Collect to staff who may not collect, and refused only after the tap. **Fixed 30 December 2026:** the button shows only to people with the Collect switch. Tested in `test/ui/sales_test.dart`.
+- **R-153, the exchange line ran off the printed bill:** a long phone name with its IMEI did not wrap and pushed the amount off the paper. **Fixed 30 Dec 2026** in the one total line every paper shares; the IMEI is on its own line.
+- **R-152, the bill's bottom bar said Cash with nothing picked:** on New sale's payment step the line over Complete said "1 item · Cash" before any way to pay was tapped (Complete itself did ask). **Fixed 30 Dec 2026:** the way is said only once it is picked.
+- **R-144, split with no internet:** a split that cleared a balance with no internet kept the first part and refused the second. **Fixed 30 Dec 2026:** the whole split is refused before anything is saved, on a bill, a repair, Collect all, a seller, a supplier and outside labour (`refuseHalfSplitOffline`). A split that leaves some owed is still taken offline. Test: `sales_test.dart`.
 - **R-145, Outside labour Pay all:** still asks the way in its own pick list and pays every job in full; it has no Split. Harm: looks only.
-- **R-146, enquiry push:** `functions/matches.js` now opens the enquiry with the phone that came in. Closed-app pushes need `firebase deploy --only functions --project fm-shop-dev-71842` (already waiting for flow review 25).
-- **R-147, a repair on a kept bill:** a repair on a bill that was only kept (Save draft) is not said anywhere before Complete: Make the bill on the repair page and the New sale Repair picker check only finished bills and bills waiting for internet. A second bill can be built for it; its Complete is refused, so nobody is charged twice, but staff learn it only at Complete. Harm: lost work.
+- **R-146, enquiry push:** `functions/matches.js` now opens the enquiry with the phone that came in. The function is live since 30 Dec 2026.
+- **R-147, a repair on a kept bill:** a repair on a bill that was only kept was not said anywhere before Complete, so a second bill could be built for it and then refused. **Fixed 30 December 2026:** Make the bill on the repair opens the kept bill, and New sale's repair list says "On a kept bill, not finished" (it can still be picked). Tested in `test/ui/service_test.dart`.
 
 ## Open
-
-### R-98 to R-104 and R-107: left from the bug hunt of 24 December 2026, not fixed yet
-- **Found:** 24 Dec 2026, by reading the code. Checked again on 28 Dec: still there.
-- **Why not fixed yet:** they sit in the bill, payment and repair-print code that
-  the flow review and payment work was changing at the same time (29 Dec).
-- **Bills:** R-98 "To pay with card" shows the whole bill on a split, wallet or
-  part-credit card bill; R-99 two tills (or a bill waiting for internet) can
-  sell the same phone, nothing refuses it inside the save; R-100 cancelling a
-  draft left by a Complete that stopped half way does not give back the phone,
-  products or wallet money it took; R-101 Keep as draft on a waiting bill paid
-  from the wallet writes paid 0, so the customer owes it again; R-102 money can
-  be collected on a bill cancelled a moment ago on another phone; R-103
-  cancelling a bill older than about 90 days leaves its phone Sold.
-- **Repairs:** R-104 a Cash+UPI advance goes back one way only, so the cash book
-  is off; R-107 a closed job's bill can be refused for printing (Rs 0 warranty
-  job, old job).
-- **Harm:** money.
 
 ### R-25: the address read off an ID card stays out of the customer's address
 - **Found:** 22 Dec 2026, by the owner
@@ -317,10 +341,11 @@ The bugs found on 18 December by using the app like a shop worker are in
 - **Where:** a record page's Print sticker on a phone with no printer chosen says "Pick one in Settings"; since 25 Dec Settings is for the owner only, so a staff phone cannot pick one.
 - **Fixed:** 28 Dec 2026 (owner saw the Before/After and said "All of them"): a printer row on top of the Print sticker sheet opens the same paired-printer list as Settings, or asks the phone to turn Bluetooth on. Test: `print_sheet_printer_test.dart`. Not tried on a phone.
 
-### R-140: a phone's first kept numbers may start below labels already filed (found, not fixed)
+### R-140: a phone's first kept numbers may start below labels already filed
 - **Found:** 28 Dec 2026, reading the code
 - **Where:** `firestore_label_repository.dart`, the first fetch of kept numbers when the app opens
 - **Cause:** it runs before the label list has loaded, so the lowest allowed number is 26001 and not "above every filed label". Harmless while the shop's counter is above every filed label (the usual case); a shop whose registry was imported with no counter could be given numbers already used.
+- **Fixed:** 30 Dec 2026: before a phone takes its numbers it asks the server for the highest label filed and starts above it. No test of its own (the step needs the real server); the tests of the kept numbers pass.
 
 ### R-42 to R-97: the form-by-form bug review of 23 December 2026 (owner: "Fix all 56")
 - **Found:** 23 Dec 2026, a review of every form, the owner asked for the fixes

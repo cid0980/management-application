@@ -1394,7 +1394,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get cancelledHandsetsBack => 'रद्द — मोबाइल वापस शेल्फ़ पर';
+  String get cancelledHandsetsBack => 'रद्द। मोबाइल और सामान वापस शेल्फ़ पर';
 
   @override
   String get draftCancelled => 'ड्राफ़्ट रद्द';
@@ -1412,7 +1412,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get handsetsGoBack =>
-      'इस बिल के मोबाइल वापस शेल्फ़ पर जाएँगे। बिल रद्द चिह्नित करके रखा जाएगा।';
+      'इस बिल के मोबाइल और सामान वापस शेल्फ़ पर जाएँगे। बिल रद्द चिह्नित करके रखा जाएगा।';
 
   @override
   String get nothingToPutBack =>
@@ -2397,7 +2397,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpBench =>
-      'अगर बेचने से पहले फ़ोन की मरम्मत करनी है तो इसे चालू करें। सेव के बाद आप ख़राबी, टेक्नीशियन और दिन चुनते हैं; फ़ोन रिपेयर में दिखता है और मरम्मत पूरी होने पर वापस शेल्फ़ पर आ जाता है।';
+      'अगर बेचने से पहले फ़ोन की मरम्मत करनी है तो इसे चालू करें। ख़राबी, टेक्नीशियन और दिन आप तुरंत चुनते हैं; फ़ोन सेव होने पर रिपेयर में दिखता है और मरम्मत पूरी होने पर वापस शेल्फ़ पर आ जाता है।';
 
   @override
   String get helpGrade =>
@@ -3485,7 +3485,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourBill6B =>
-      'बिल नंबर मिलता है और फ़ोन स्टॉक से निकलता है। बाद के लिए ड्राफ़्ट रखें।';
+      'बिल नंबर मिलता है और फ़ोन स्टॉक से निकलता है। बाद में पूरा करना हो तो तीन बिंदु दबाएँ और ड्राफ़्ट रखें।';
 
   @override
   String get tourBill7T => 'एक बिल का पेज';
@@ -4192,7 +4192,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ratingsEmpty =>
-      'अभी कोई रेटिंग नहीं। पूरे हुए सर्विस ऑर्डर से रेटिंग माँगें।';
+      'अभी कोई रेटिंग नहीं। पूरी हुई रिपेयर से रेटिंग माँगें।';
 
   @override
   String get ratingWaiting => 'ग्राहक का इंतज़ार है';
@@ -4929,14 +4929,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourRepairAnotherB =>
-      'ग्राहक एक से ज़्यादा फ़ोन लाए? \"सेव करें और एक और फ़ोन जोड़ें\": अगला काम उनकी जानकारी के साथ शुरू होगा, दोनों काम जुड़े रहेंगे, और एक ही फ़ाइनल बिल में सब आएगा।';
+      'ग्राहक एक से ज़्यादा फ़ोन लाए? तीन बिंदु दबाएँ, फिर \"सेव करें और एक और फ़ोन जोड़ें\": अगला काम उनकी जानकारी के साथ शुरू होगा, दोनों काम जुड़े रहेंगे, और एक ही फ़ाइनल बिल में सब आएगा।';
 
   @override
   String get tourBuyAnotherT => 'उसी विक्रेता से और फ़ोन';
 
   @override
   String get tourBuyAnotherB =>
-      'एक ही व्यक्ति से कई फ़ोन ख़रीद रहे हैं? \"सेव करें और एक और ख़रीदें\": विक्रेता, ID और हस्ताक्षर साथ चलते हैं, और एक ही घोषणा-पत्र में हर फ़ोन कुल रक़म के साथ आता है।';
+      'एक ही व्यक्ति से कई फ़ोन ख़रीद रहे हैं? तीन बिंदु दबाएँ, फिर \"सेव करें और एक और ख़रीदें\": विक्रेता, ID और हस्ताक्षर साथ चलते हैं, और एक ही घोषणा-पत्र में हर फ़ोन कुल रक़म के साथ आता है।';
 
   @override
   String get tourBillStockT => 'स्टॉक से फ़ोन चुनें';
@@ -11082,9 +11082,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get toPayWithCard => 'देना है';
-
-  @override
   String get onCardMachine => 'कार्ड मशीन पर';
 
   @override
@@ -13523,4 +13520,134 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get exchangeReport => 'पुराने फ़ोन से चुकाया';
+
+  @override
+  String get payNote => 'भुगतान का नोट';
+
+  @override
+  String get settingsBuzz => 'हर टैप पर कंपन';
+
+  @override
+  String get settingsBuzzHelp =>
+      'बटन दबाने पर हल्का कंपन और अगला पेज खुलने पर थोड़ा तेज़ कंपन। कुछ महसूस न हो तो इस फ़ोन की सेटिंग में टच वाइब्रेशन चालू करें।';
+
+  @override
+  String get formMoreSaves => 'सेव करने के और तरीके';
+
+  @override
+  String get formSaveNoPrint => 'बिना प्रिंट किए सेव करें';
+
+  @override
+  String get rawBoughtFrom => 'किस सप्लायर से खरीदा?';
+
+  @override
+  String get rawAddAnother => 'एक और सप्लायर जोड़ें';
+
+  @override
+  String get rawDoneAnother => 'हो गया, एक और जोड़ें';
+
+  @override
+  String get rawPickSupplier => 'सप्लायर चुनें';
+
+  @override
+  String get rawFromHelp =>
+      'यह केवल याद रखता है कि कच्चा माल कहाँ से आया और कितने का था। दुकान पर उनका बकाया इससे नहीं बढ़ता।';
+
+  @override
+  String get supplierRawTitle => 'रिपेयर का कच्चा माल';
+
+  @override
+  String supplierRawTotal(String amount) {
+    return 'कुल: $amount';
+  }
+
+  @override
+  String get supplierRawFailed =>
+      'पुरानी रिपेयर नहीं पढ़ी जा सकीं। केवल इस फ़ोन पर मौजूद दिखाई गई हैं।';
+
+  @override
+  String waStatusLink(String link) {
+    return 'कभी भी स्थिति देखें: $link';
+  }
+
+  @override
+  String get afterSaveWhatsAppLink => 'स्थिति लिंक के साथ WhatsApp';
+
+  @override
+  String get sendStatusLink => 'स्थिति लिंक भेजें';
+
+  @override
+  String get statusPageNotUp =>
+      'स्थिति पेज अभी तैयार नहीं है, इसलिए कुछ नहीं भेजा गया।';
+
+  @override
+  String get statusPageOffline =>
+      'इंटरनेट नहीं है, इसलिए लिंक नहीं भेजा गया। फिर कोशिश करें।';
+
+  @override
+  String get statusNoWhatsApp =>
+      'इस रिपेयर पर WhatsApp नंबर नहीं है, इसलिए संदेश कॉपी कर दिया गया।';
+
+  @override
+  String get callNumbers => 'कॉल नंबर';
+
+  @override
+  String get lineSetCallNumbers => 'स्थिति पेज से ग्राहक किसे कॉल करे';
+
+  @override
+  String get callNumbersHelp =>
+      'ग्राहक के स्थिति पेज पर कॉल बटन है। यह रिपेयर वाले टेक्नीशियन को कॉल करता है। बाहर का काम हो, कोई न चुना हो, या टेक्नीशियन का नंबर यहाँ न हो, तो मालिक को कॉल जाती है।';
+
+  @override
+  String get callOwner => 'मालिक';
+
+  @override
+  String get callOwnerNone => 'नंबर नहीं: दुकान के नंबर पर कॉल जाएगी';
+
+  @override
+  String get callStaffNone => 'नंबर नहीं: मालिक को कॉल जाएगी';
+
+  @override
+  String get callStaffTitle => 'टेक्नीशियन';
+
+  @override
+  String callNumberOf(String name) {
+    return '$name का नंबर';
+  }
+
+  @override
+  String get callNumberSaved => 'नंबर सेव हो गया';
+
+  @override
+  String get scanLookingUp => 'खोज रहे हैं…';
+
+  @override
+  String payMoreThanBill(String amount) {
+    return 'बिल से $amount ज़्यादा। क्या रकम सही है?';
+  }
+
+  @override
+  String thankYouSaleOwed(
+    String shop,
+    String invoice,
+    String amount,
+    String owed,
+  ) {
+    return '$shop पर खरीदारी के लिए धन्यवाद! बिल $invoice: $amount। अभी बाकी: $owed। हम हमेशा मदद के लिए तैयार हैं।';
+  }
+
+  @override
+  String get goToHome => 'होम पर जाएँ';
+
+  @override
+  String get partUndoFailed => 'वापस नहीं हो सका। और > पुर्ज़ा हटाएँ से हटाएँ।';
+
+  @override
+  String get repairOnKeptBill => 'रखे हुए बिल पर है, अभी पूरा नहीं';
+
+  @override
+  String get searchTitle => 'खोज';
+
+  @override
+  String get pickHowBack => 'पैसा कैसे वापस दिया गया, यह चुनें';
 }

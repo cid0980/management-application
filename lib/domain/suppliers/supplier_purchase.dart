@@ -25,6 +25,7 @@ class SupplierPayment {
     required this.method,
     required this.at,
     this.byName = '',
+    this.note = '',
   });
 
   final num amount;
@@ -32,11 +33,15 @@ class SupplierPayment {
   final DateTime at;
   final String byName;
 
+  /// What to remember about this payment (owner, 2026-12-29).
+  final String note;
+
   factory SupplierPayment.fromMap(Map<String, Object?> m) => SupplierPayment(
     amount: asAmount(m['amount']),
     method: canonicalMethod(m['method']),
     at: normalizeDate(m['at']) ?? DateTime.now(),
     byName: (m['byName'] ?? '').toString(),
+    note: (m['note'] ?? '').toString(),
   );
 
   Map<String, Object?> toMap() => {
@@ -44,6 +49,7 @@ class SupplierPayment {
     'method': method,
     'at': at.toIso8601String(),
     if (byName.isNotEmpty) 'byName': byName,
+    if (note.isNotEmpty) 'note': note,
   };
 }
 
@@ -157,10 +163,7 @@ String? supplierPurchaseProblem(SupplierPurchase p) {
 /// the shop's language (bug review 41); null when it can.
 enum SupplierPaymentRefusal { noAmount, moreThanDue }
 
-SupplierPaymentRefusal? supplierPaymentRefusal(
-  SupplierPurchase p,
-  num amount,
-) {
+SupplierPaymentRefusal? supplierPaymentRefusal(SupplierPurchase p, num amount) {
   if (amount <= 0) return SupplierPaymentRefusal.noAmount;
   if (amount > p.due) return SupplierPaymentRefusal.moreThanDue;
   return null;
@@ -183,12 +186,24 @@ final kSupplierPayTooMuch = RegExp(r'^That is more than the (.+) still owed$');
 
 /// One supplier, and what the shop has bought from and owes them.
 class SupplierBalance {
-  const SupplierBalance({required this.name, required this.purchases});
+  const SupplierBalance({
+    required this.name,
+    required this.purchases,
+    this.phonesDue = 0,
+  });
 
   final String name;
 
   /// Newest first.
   final List<SupplierPurchase> purchases;
+
+  /// Still to pay them for phones bought in Buy phone. Those are owed on the
+  /// phone (Owed to sellers), so only the Suppliers pages add them in
+  /// ([withPhonesOwed]); everywhere else this is 0 and nothing counts twice.
+  final num phonesDue;
+
+  /// All the shop owes them: their bills, and the phones.
+  num get allDue => roundMoney(due + phonesDue);
 
   num get bought => roundMoney(purchases.fold<num>(0, (t, p) => t + p.amount));
   num get paid => roundMoney(purchases.fold<num>(0, (t, p) => t + p.paid));
@@ -261,6 +276,43 @@ List<SupplierBalance> withListedSuppliers(
   }
   more.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   return [...balances, ...more];
+}
+
+/// [balances] with what is still to pay each supplier for phones ([owed]: the
+/// supplier on each phone and what is owed on it, 0 once paid), as their own
+/// page adds it. A supplier who only ever sold the shop phones joins the list.
+/// The most owed first, the rest in the order they were in.
+List<SupplierBalance> withPhonesOwed(
+  List<SupplierBalance> balances,
+  Iterable<(String supplier, num owed)> phones,
+) {
+  final owed = <String, num>{};
+  final names = <String>[];
+  for (final (supplier, amount) in phones) {
+    final k = _norm(supplier);
+    if (k.isEmpty) continue;
+    names.add(supplier);
+    owed[k] = (owed[k] ?? 0) + amount;
+  }
+  final out = [
+    for (final b in withListedSuppliers(balances, names))
+      SupplierBalance(
+        name: b.name,
+        purchases: b.purchases,
+        phonesDue: roundMoney(owed[_norm(b.name)] ?? 0),
+      ),
+  ];
+  return [
+    ...[
+      for (final b in out)
+        if (b.allDue > 0) b,
+    ]..sort((a, b) {
+      final c = b.allDue.compareTo(a.allDue);
+      return c != 0 ? c : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    }),
+    for (final b in out)
+      if (b.allDue <= 0) b,
+  ];
 }
 
 /// What the shop owes all its suppliers together.

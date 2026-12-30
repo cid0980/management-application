@@ -18,6 +18,7 @@ import 'assistant_data.dart';
 import 'assistant_hidden.dart';
 import 'assistant_sheet.dart';
 import 'assistant_words.dart';
+import '../shop_sound.dart';
 
 /// THE ASSISTANT BUTTON
 ///
@@ -305,7 +306,10 @@ class _AssistantBubbleState extends State<AssistantBubble> {
                 height: s,
                 child: GestureDetector(
                   key: const Key('assistant-bubble'),
-                  onTap: () => _open(members),
+                  onTap: () {
+                    ShopBuzz.tap();
+                    _open(members);
+                  },
                   onPanStart: (_) {
                     _endPeek();
                     setState(() => _drag = Offset(left, y));

@@ -72,8 +72,7 @@ bool paperHasOwnWording(PaperKind kind, PrintDetails d) => switch (kind) {
     d.hours.trim().isNotEmpty ||
         d.watermark.trim().isNotEmpty ||
         !d.showWatermark,
-  PaperKind.bill =>
-    d.invoiceTerms != null || d.footer.trim().isNotEmpty,
+  PaperKind.bill => d.invoiceTerms != null || d.footer.trim().isNotEmpty,
   PaperKind.jobCard =>
     d.serviceTerms != null || d.technicianLabel.trim().isNotEmpty,
   PaperKind.finalBill =>
@@ -165,11 +164,16 @@ class _PaperKindsPageState extends State<PaperKindsPage> {
     }
   }
 
-  Future<Uint8List?> _picture(PrintDoc doc, PrintDetails details, PrintLook look) {
+  Future<Uint8List?> _picture(
+    PrintDoc doc,
+    PrintDetails details,
+    PrintLook look,
+  ) {
     final header = _header;
     // Still loading the shop's name: the card shows its spinner.
     if (header == null) return Completer<Uint8List?>().future;
-    final key = '${doc.name}-${details.toMap()}-${look.hashCode}-${_logo?.length}';
+    final key =
+        '${doc.name}-${details.toMap()}-${look.hashCode}-${_logo?.length}';
     return _pictures.putIfAbsent(
       key,
       () => paperPagePicture(
@@ -202,13 +206,6 @@ class _PaperKindsPageState extends State<PaperKindsPage> {
           _card(context, l10n, kind, details, store),
           const SizedBox(height: 10),
         ],
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
-          child: Text(
-            '${l10n.pprListHint} ${l10n.printEnglishNote}',
-            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-          ),
-        ),
       ],
     );
   }
@@ -221,12 +218,7 @@ class _PaperKindsPageState extends State<PaperKindsPage> {
     PrintLookStore? store,
   ) {
     final doc = kind.doc;
-    final status = paperSays(
-      l10n,
-      kind,
-      details,
-      hasLogo: _logo != null,
-    );
+    final status = paperSays(l10n, kind, details, hasLogo: _logo != null);
     final sub = doc == null
         ? paperKindSub(l10n, kind)
         : '${paperKindSub(l10n, kind)} · ${kind.size}';
@@ -441,10 +433,7 @@ class _SharedThumb extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              height: 4,
-                              color: GreenWhite.greenInk,
-                            ),
+                            Container(height: 4, color: GreenWhite.greenInk),
                             const SizedBox(height: 3),
                             Container(
                               height: 2.5,

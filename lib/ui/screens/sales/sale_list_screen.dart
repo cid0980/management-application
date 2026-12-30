@@ -398,7 +398,7 @@ class _SaleRow extends StatelessWidget {
                             context.l10n.billsWalkIn
                           else if (sale.customerName.isNotEmpty)
                             sale.customerName,
-                          context.l10n.itemsCount(sale.totals.lineCount),
+                          context.l10n.itemsCount(sale.pieces),
                           shopValue(context, sale.paymentLabel),
                           if (when != null)
                             isToday ? formatTime12(when) : formatDay(when),

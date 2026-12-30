@@ -4,6 +4,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'big_box.dart';
 import '../../l10n/l10n.dart';
 import 'field_help.dart';
+import 'page_buttons.dart';
 
 /// THE DETAILS FROM AN ID CARD, AS BOXES TO CORRECT
 ///
@@ -144,6 +145,7 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
                 if (widget.onRemove != null)
                   IconButton(
                     key: Key('$k-id-details-remove'),
+                    style: softIconLook(context, danger: true),
                     tooltip: l10n.idDetailsRemove,
                     icon: const Icon(SolarIconsOutline.closeCircle),
                     onPressed: widget.onRemove,

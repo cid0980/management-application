@@ -5,11 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
+import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/supplier_repository.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/products/product.dart';
 import 'package:fm_shop/domain/products/stock_movement.dart';
+import 'package:fm_shop/domain/service/raw_buy.dart';
+import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/option_learning.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/domain/suppliers/supplier_purchase.dart';
@@ -40,6 +43,7 @@ Future<InMemorySupplierStore> _pump(
   WidgetTester tester, {
   List<SupplierPurchase> seed = const [],
   InMemoryProductStore? products,
+  InMemoryServiceStore? repairs,
   Map<String, String> phones = const {},
 }) async {
   tester.view.physicalSize = const Size(600, 2400);
@@ -68,6 +72,8 @@ Future<InMemorySupplierStore> _pump(
         ChangeNotifierProvider<AuthState>.value(value: auth),
         ChangeNotifierProvider<SupplierRepository>.value(value: store),
         ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+        if (repairs != null)
+          ChangeNotifierProvider<ServiceRepository>.value(value: repairs),
         if (products != null)
           ChangeNotifierProvider<ProductRepository>.value(value: products),
       ],
@@ -112,6 +118,48 @@ void main() {
       ta.amountNeeded,
     );
     expect(supplierPaymentRefusal(p, 600), isNull);
+  });
+
+  testWidgets('a supplier shows the repairs whose raw material came from them, '
+      'and nothing more is owed (owner, 2026-12-29)', (t) async {
+    final repairs = InMemoryServiceStore(
+      seed: [
+        ServiceOrder(
+          id: 'r1',
+          orderNumber: 'SO-1',
+          customerName: 'Ramesh K',
+          customerPhone: '9876543210',
+          brand: 'Samsung',
+          model: 'Galaxy M14',
+          rawMaterialCost: 450,
+          rawMaterialFrom: const [
+            RawBuy(supplier: 'Kumar Traders', amount: 300),
+            RawBuy(supplier: 'Raj', amount: 150),
+          ],
+          receivedAt: DateTime(2026, 12, 2),
+        ),
+      ],
+    );
+    addTearDown(repairs.dispose);
+    await _pump(t, repairs: repairs);
+    await t.tap(find.byKey(const Key('supplier-open-Kumar Traders')));
+    await t.pumpAndSettle();
+    final card = find.byKey(const Key('supplier-raw'));
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text('SO-1 · Samsung Galaxy M14'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Total: ₹300'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('supplier-summary')),
+        matching: find.text('₹0'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('says nothing is owed when there are no purchases', (t) async {
@@ -160,7 +208,11 @@ void main() {
       expect(
         t.getTopLeft(add).dy,
         greaterThan(
-          t.getTopLeft(find.byKey(Key('supplier-$name'), skipOffstage: false)).dy,
+          t
+              .getTopLeft(
+                find.byKey(Key('supplier-$name'), skipOffstage: false),
+              )
+              .dy,
         ),
         reason: name,
       );
@@ -313,11 +365,10 @@ void main() {
     await t.pumpAndSettle();
     final p = store.byId('1')!;
     expect(p.due, 300);
-    expect([for (final x in p.payments) '${x.method} ${x.amount}'], [
-      'Cash 400',
-      'Cash 200',
-      'UPI 100',
-    ]);
+    expect(
+      [for (final x in p.payments) '${x.method} ${x.amount}'],
+      ['Cash 400', 'Cash 200', 'UPI 100'],
+    );
   });
 
   testWidgets('a payment bigger than what is owed is refused', (t) async {
@@ -604,5 +655,31 @@ void main() {
     expect(find.byKey(const Key('owed-pay-from-them')), findsOneWidget);
     expect(find.byKey(const Key('owed-phone-someone-else')), findsNothing);
     expect(find.byKey(const Key('supplier-phones-part')), findsOneWidget);
+
+    // The Suppliers list says the same (R-141): both what is owed on the
+    // bill and on the phone, and the one who only ever sold a phone.
+    await t.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SupplierRepository>.value(value: store),
+          ChangeNotifierProvider<SecondHandRepository>.value(value: phones),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const SuppliersScreen(),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final total = find.byKey(const Key('suppliers-total'));
+    Finder within(Finder box, String words) =>
+        find.descendant(of: box, matching: find.text(words));
+    expect(within(total, '₹10,000'), findsOneWidget);
+    expect(within(total, 'You owe suppliers · 2 to pay'), findsOneWidget);
+    expect(within(total, '₹9,000 of it is for phones'), findsOneWidget);
+    final kumar = find.byKey(const Key('supplier-Kumar Traders'));
+    expect(within(kumar, '₹5,000'), findsOneWidget);
+    expect(within(kumar, '₹4,000 of it is for phones'), findsOneWidget);
+    expect(find.byKey(const Key('supplier-Other Traders')), findsOneWidget);
   });
 }

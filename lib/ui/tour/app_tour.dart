@@ -19,6 +19,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
 import '../shell/keyboard_release.dart';
 import '../widgets/input_sheet.dart';
+import '../theme/green_white.dart';
 
 /// THE APP TOURS
 ///
@@ -244,11 +245,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         },
       ),
       TourStep('service-expectedAt', l.tourRepair11T, l.tourRepair11B),
-      TourStep(
-        'service-save-another',
-        l.tourRepairAnotherT,
-        l.tourRepairAnotherB,
-      ),
+      TourStep('form-more', l.tourRepairAnotherT, l.tourRepairAnotherB),
       TourStep('service-save', l.tourRepair12T, l.tourRepair12B),
       TourStep(
         'repair-status',
@@ -366,7 +363,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
           await d.tap('step-5');
         },
       ),
-      TourStep('purchase-save-another', l.tourBuyAnotherT, l.tourBuyAnotherB),
+      TourStep('form-more', l.tourBuyAnotherT, l.tourBuyAnotherB),
       TourStep(
         'sell-make-bill',
         l.tourBuy9T,
@@ -1471,11 +1468,11 @@ class _TourCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final last = view.index == view.total - 1;
-    // Skip and Back are plain words: only Next is a filled button
-    // (owner, 2026-12-19).
+    // Skip and Back are quiet grey buttons: only Next is green
+    // (owner, 2026-12-29: every button looks like one).
     final plain = TextButton.styleFrom(
       side: BorderSide.none,
-      backgroundColor: Colors.transparent,
+      backgroundColor: GreenWhite.surfaceMuted,
     );
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

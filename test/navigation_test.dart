@@ -40,7 +40,8 @@ import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/rating_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
-import 'package:fm_shop/domain/inventory/second_hand_device.dart' show SellerPayment;
+import 'package:fm_shop/domain/inventory/second_hand_device.dart'
+    show SellerPayment;
 import 'package:fm_shop/domain/common/dates.dart';
 import 'package:fm_shop/domain/reports/cash_book.dart';
 import 'package:fm_shop/data/settings_repository.dart';
@@ -493,6 +494,12 @@ void main() {
       expect(locationOf(router), path);
       expect(find.text('No screen for $path'), findsNothing, reason: path);
     }
+    // A wrong address has a way out.
+    router.go('/nowhere');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('not-found-home')));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/dashboard');
   });
 
   group('an account with no shop', () {
@@ -875,6 +882,15 @@ void main() {
       ]) {
         router.go(path);
         await tester.pumpAndSettle();
+        // Every page says its own name, never the app's (18 Dec no. 28).
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text('Shop Manager'),
+          ),
+          findsNothing,
+          reason: path,
+        );
         final room = find.byType(PlusRoom);
         expect(room, findsOneWidget, reason: path);
         expect(
@@ -2606,6 +2622,12 @@ void main() {
     expect(job.partsUsed.single.productId, 'p-2');
     expect(job.partsUsed.single.unitCost, 420);
     expect(job.costs, greaterThanOrEqualTo(420));
+
+    // A wrong tap is one tap to put right.
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+    await tester.pumpAndSettle();
+    expect(products.byId('p-2')!.stockCount, before);
+    expect(service.byId('so-1')!.partsUsed, isEmpty);
   });
 
   testWidgets('an enquiry becomes a repair, and is marked Won with its job', (

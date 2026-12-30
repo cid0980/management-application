@@ -19,6 +19,7 @@ import '../../theme/green_white.dart';
 import '../../widgets/input_sheet.dart';
 import 'cash_book_cards.dart';
 import 'report_parts.dart';
+import '../../widgets/page_buttons.dart';
 
 /// THE REPORTS PAGE'S TOP CARD: THE SHOP AT A GLANCE
 ///
@@ -67,7 +68,7 @@ class ReportSummaryCard extends StatelessWidget {
       key: const Key('report-summary'),
       icon: SolarIconsOutline.shop,
       title: l10n.summaryTitle,
-      help: l10n.summaryHelp,
+      help: '${l10n.summaryHelp}\n\n${l10n.summaryTapHint}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -172,13 +173,6 @@ class ReportSummaryCard extends StatelessWidget {
                 route: '/suppliers',
               ),
             ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.summaryTapHint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
-          ),
         ],
       ),
     );
@@ -819,18 +813,16 @@ class _TalkLines extends StatelessWidget {
         final phoneId = from.phoneId;
         final canOpen = phoneId != null && GoRouter.maybeOf(context) != null;
         lines.add(
-          InkWell(
-            key: const Key('talk-mostly'),
-            onTap: canOpen
-                ? () => openPage(context, '/inventory/second-hand/$phoneId')
-                : onProfit,
-            child: Text(
-              l10n.talkMostlyFrom(from.thing),
-              style: style?.copyWith(
-                color: GreenWhite.greenInk,
-                fontWeight: FontWeight.w600,
-                decoration: TextDecoration.underline,
-                decorationColor: GreenWhite.greenInk,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: TapPill(
+                key: const Key('talk-mostly'),
+                onTap: canOpen
+                    ? () => openPage(context, '/inventory/second-hand/$phoneId')
+                    : onProfit,
+                label: l10n.talkMostlyFrom(from.thing),
               ),
             ),
           ),

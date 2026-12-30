@@ -1,3 +1,4 @@
+import '../../widgets/raw_suppliers.dart';
 import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
 
@@ -7,6 +8,7 @@ import '../../widgets/contact_person_form.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/money_sheet.dart';
 import '../../widgets/pay_row.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/card_charge_picker.dart';
 import '../../widgets/card_charge_text.dart';
@@ -15,6 +17,7 @@ import '../../widgets/person_label.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -39,6 +42,7 @@ import '../../../app/nav.dart';
 
 import 'package:go_router/go_router.dart';
 
+import '../../../data/offline_write.dart' show refuseHalfSplitOffline;
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/imei.dart';
 import '../../../domain/inventory/second_hand_device.dart';
@@ -68,8 +72,10 @@ import '../../../domain/service/order_state.dart';
 import '../../../domain/service/order_validation.dart';
 import '../../../domain/service/repair_history.dart';
 import '../../../domain/settings/shop_settings.dart';
+import '../../../domain/service/raw_buy.dart';
 import '../../../domain/service/service_order.dart';
 import 'repair_for_bill_page.dart' show RepairForBill;
+import 'send_status_link.dart';
 import 'hand_over_page.dart';
 import 'intake_parts.dart';
 import 'missing_details.dart';
@@ -160,7 +166,7 @@ class ServiceDetailScreen extends StatelessWidget {
           // It came in dead: what is still not known about it.
           if (!order.closed && missingDetails(order).isNotEmpty)
             MissingDetailsLine(order: order),
-          _WhereCard(order: order),
+          _WhereCard(order: order, isAdmin: isAdmin),
           if (!order.closed && isUntestable(order.condition))
             FoundAfterCard(order: order, messageOf: serviceCustomerMessage),
           // Near the top, where it is seen: how far the checks are, and the
@@ -351,46 +357,98 @@ String serviceCustomerMessage(BuildContext context, ServiceOrder order) {
   };
 }
 
+/// The statuses the job can go to, with the one it has now ticked (18 Dec
+/// no. 31). Opened from More and from the "Where is it now?" card.
+void _changeRepairStatus(
+  BuildContext context,
+  ServiceOrder order, {
+  required bool isAdmin,
+}) {
+  final options = statusOptionsFor(
+    order.status,
+    isAdmin: isAdmin,
+  ).where((s) => s != 'Returned' && s != order.status).toList();
+  showMoreSheet(
+    context,
+    title: context.l10n.whereIsItNow,
+    actions: [
+      MoreAction(
+        key: 'status-now',
+        icon: SolarIconsOutline.record,
+        label: serviceStatusLabel(context, order.status),
+        current: true,
+        onTap: () {},
+      ),
+      for (final s in options)
+        MoreAction(
+          key: 'status-$s',
+          icon: SolarIconsOutline.record,
+          label: serviceStatusLabel(context, s),
+          onTap: () => _setRepairStatus(context, order, s, isAdmin: isAdmin),
+        ),
+    ],
+  );
+}
+
 /// WHERE IS IT NOW: the four steps, with the current one marked. The one
 /// button that moves the repair on is at the bottom of the page (the next
-/// step), and "More" has the rest.
+/// step), and "More" has the rest. While the job is open, tapping the card
+/// opens the statuses: the steps look like something to tap (18 Dec no. 12).
 class _WhereCard extends StatelessWidget {
-  const _WhereCard({required this.order});
+  const _WhereCard({required this.order, required this.isAdmin});
 
   final ServiceOrder order;
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       key: const Key('repair-status'),
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!order.closed) ...[
-              Text(
-                context.l10n.whereIsItNow,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-            ],
-            _Track(
-              step: order.closed ? 3 : trackStepOf(order.status),
-              status: order.status,
-            ),
-            if (order.closed) ...[
-              const SizedBox(height: 10),
-              Text(
-                context.l10n.handedBackOn(
-                  ServiceDetailScreen._date(order.completedAt),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: order.closed
+            ? null
+            : () => _changeRepairStatus(context, order, isAdmin: isAdmin),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!order.closed) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.l10n.whereIsItNow,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Icon(
+                      SolarIconsOutline.altArrowRight,
+                      size: 18,
+                      color: GreenWhite.greenInk,
+                    ),
+                  ],
                 ),
-                style: Theme.of(context).textTheme.bodySmall,
+                const SizedBox(height: 12),
+              ],
+              _Track(
+                step: order.closed ? 3 : trackStepOf(order.status),
+                status: order.status,
               ),
+              if (order.closed) ...[
+                const SizedBox(height: 10),
+                Text(
+                  context.l10n.handedBackOn(
+                    ServiceDetailScreen._date(order.completedAt),
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -832,7 +890,16 @@ class _Actions extends StatelessWidget {
           key: 'more-status',
           icon: SolarIconsOutline.transferHorizontal,
           label: l10n.moreChangeStatus,
-          onTap: () => _changeStatus(context),
+          onTap: () => _changeRepairStatus(context, order, isAdmin: isAdmin),
+        ),
+      // The page where the customer sees where their phone is (owner,
+      // 2026-12-29); sent with the first message, again from here.
+      if (open && !order.isShopStock)
+        MoreAction(
+          key: 'more-status-link',
+          icon: SolarIconsOutline.linkRound,
+          label: l10n.sendStatusLink,
+          onTap: () => sendStatusLink(context, order),
         ),
       if (open && !order.isShopStock)
         MoreAction(
@@ -970,26 +1037,6 @@ class _Actions extends StatelessWidget {
   /// Any status, by name: waiting for parts, waiting for the customer's yes,
   /// or back a step. (Handed back is the hand-over page; returned has its own
   /// row, which asks why.)
-  void _changeStatus(BuildContext context) {
-    final options = statusOptionsFor(
-      order.status,
-      isAdmin: isAdmin,
-    ).where((s) => s != 'Returned' && s != order.status).toList();
-    showMoreSheet(
-      context,
-      title: context.l10n.whereIsItNow,
-      actions: [
-        for (final s in options)
-          MoreAction(
-            key: 'status-$s',
-            icon: SolarIconsOutline.record,
-            label: serviceStatusLabel(context, s),
-            onTap: () => _setRepairStatus(context, order, s, isAdmin: isAdmin),
-          ),
-      ],
-    );
-  }
-
   /// The repair sticker: the job keeps one label number, so printing again
   /// reprints the same sticker rather than taking a new number.
   /// Which design and how many copies are asked first; closing that sheet
@@ -1090,9 +1137,55 @@ class _Actions extends StatelessWidget {
       );
       return;
     }
+    // One tap took it off the shelf, so one tap puts it back (18 Dec list,
+    // 33). The part just added is the last of its kind on the job.
+    final part = repo
+        .byId(order.id)
+        ?.partsUsed
+        .where((p) => p.productId == picked.id)
+        .lastOrNull;
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.partUsedSaved(picked.title))),
+      SnackBar(
+        persist: false,
+        content: Text(l10n.partUsedSaved(picked.title)),
+        action: part == null
+            ? null
+            : SnackBarAction(
+                label: l10n.taskUndo,
+                onPressed: () async {
+                  try {
+                    await _partBack(repo, products, part);
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.partRemovedSaved(part.name))),
+                    );
+                  } catch (_) {
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.partUndoFailed)),
+                    );
+                  }
+                },
+              ),
+      ),
     );
+  }
+
+  /// [part] off the job and back on the shelf.
+  Future<void> _partBack(
+    ServiceRepository repo,
+    ProductRepository? products,
+    PartUse part,
+  ) async {
+    // The part itself, not its place: the list may have changed on another
+    // phone since this page drew it (R-110).
+    await repo.removePart(order.id, part);
+    if (products != null && part.productId.isNotEmpty) {
+      await products.returnStock(
+        part.productId,
+        quantity: part.quantity,
+        reason: 'Taken off ${order.orderNumber}',
+        reference: order.id,
+      );
+    }
   }
 
   /// A part fitted by mistake comes off the job and goes back on the shelf
@@ -1128,18 +1221,8 @@ class _Actions extends StatelessWidget {
       yesKey: const Key('remove-part-confirm'),
     );
     if (!sure || !context.mounted) return;
-    // The part itself, not its place: the list may have changed on another
-    // phone since this page drew it (R-110).
-    if (!await guardRun(context, () => repo.removePart(order.id, part))) {
+    if (!await guardRun(context, () => _partBack(repo, products, part))) {
       return;
-    }
-    if (products != null && part.productId.isNotEmpty) {
-      await products.returnStock(
-        part.productId,
-        quantity: part.quantity,
-        reason: 'Taken off ${order.orderNumber}',
-        reference: order.id,
-      );
     }
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.partRemovedSaved(part.name))),
@@ -1188,6 +1271,7 @@ class _Actions extends StatelessWidget {
     // One payment, or the cash part and the UPI part of a split, each its
     // own entry against what was left due (change A).
     if (!await guardRun(context, () async {
+      refuseHalfSplitOffline([for (final p in picked) p.amount], owed);
       for (final part in picked) {
         await repo.collectDue(
           order.id,
@@ -1195,6 +1279,7 @@ class _Actions extends StatelessWidget {
           method: part.method,
           cardKind: part.cardKind,
           cardChargePct: part.cardChargePct,
+          note: part.note,
         );
       }
     })) {
@@ -1242,6 +1327,7 @@ class _Actions extends StatelessWidget {
         advance: order.advancePaid,
         cardCharge: chargeBack ? advanceCardCharge(order) : 0,
         advanceMethod: order.advanceMethod,
+        parts: advanceParts(order),
       ),
     );
     if (picked == null) {
@@ -1368,6 +1454,7 @@ class _ReturnDialog extends StatefulWidget {
     this.advance = 0,
     this.cardCharge = 0,
     this.advanceMethod = 'Cash',
+    this.parts = const {},
   });
 
   /// The card charge that goes back with the advance.
@@ -1378,6 +1465,10 @@ class _ReturnDialog extends StatefulWidget {
 
   /// How the advance came in: where "how did it go back" starts.
   final String advanceMethod;
+
+  /// What was paid in each way: more than one can go back the same ways
+  /// (R-104).
+  final Map<String, num> parts;
 
   @override
   State<_ReturnDialog> createState() => _ReturnDialogState();
@@ -1391,12 +1482,16 @@ class _ReturnDialogState extends State<_ReturnDialog> {
   bool? _refund;
   String? _refundError;
 
+  bool get _twoWays => widget.parts.length > 1;
+
   /// How the advance was paid, else the shop's usual way to pay (owner,
-  /// 2026-12-29), else Cash as before.
-  late String _method =
-      const ['Cash', 'UPI', 'Card'].contains(widget.advanceMethod)
+  /// 2026-12-29), else nothing: tapped (owner, 2026-12-30).
+  late String? _method = _twoWays
+      ? kSameWay
+      : const ['Cash', 'UPI', 'Card'].contains(widget.advanceMethod)
       ? widget.advanceMethod
-      : usualPayHere(context)?.method ?? 'Cash';
+      : usualPayHere(context)?.method;
+  String? _methodError;
   String? _error;
 
   @override
@@ -1478,12 +1573,27 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             const SizedBox(height: 6),
             PayTiles(
               key: const Key('return-refund-method'),
-              ways: const ['Cash', 'UPI', 'Card'],
+              ways: [if (_twoWays) kSameWay, 'Cash', 'UPI', 'Card'],
               picked: _method,
 
               keyOf: (m) => Key('return-refund-$m'),
-              onPicked: (m) => setState(() => _method = m),
+              onPicked: (m) => setState(() {
+                _method = m;
+                _methodError = null;
+              }),
             ),
+            PickError(_methodError),
+            if (_method == kSameWay) ...[
+              const SizedBox(height: 8),
+              Text(
+                [
+                  for (final e in widget.parts.entries)
+                    '${shopValue(context, e.key)} ${rupees(e.value)}',
+                ].join(' · '),
+                key: const Key('return-back-parts'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
             if (widget.cardCharge > 0) ...[
               const SizedBox(height: 8),
               Text(
@@ -1514,8 +1624,12 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             setState(() => _refundError = context.l10n.pickAdvanceBackOrKept);
             return;
           }
+          if (_refund == true && _method == null) {
+            setState(() => _methodError = context.l10n.pickHowBack);
+            return;
+          }
           Navigator.of(context)
-              .pop((_controller.text.trim(), _refund ?? false, _method));
+              .pop((_controller.text.trim(), _refund ?? false, _method ?? ''));
         },
         child: Text(context.l10n.returnIt),
       ),
@@ -1609,6 +1723,7 @@ class _RepairMoney extends StatelessWidget {
           amount: p.amount,
           method: p.method,
           at: p.at,
+          note: p.note,
         ),
         // Paid by card: the charge on top (owner, 2026-12-22).
         if (p.charge != 0)
@@ -1656,6 +1771,7 @@ class _RepairMoney extends StatelessWidget {
           amount: p.amount,
           method: p.method,
           at: p.at,
+          note: p.note,
         ),
         if (p.charge != 0)
           LedgerEntry(
@@ -1731,23 +1847,15 @@ class _RepairMoney extends StatelessWidget {
               // Handed back on a bill, which holds its money: one tap opens
               // it (owner, 2026-12-24).
               if (order.onBill)
-                InkWell(
-                  key: const Key('repair-on-bill'),
-                  onTap: () => openPage(context, '/sales/${order.saleId}'),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.receipt_long_outlined, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.repairOnBill(order.saleNumber),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right, size: 20),
-                      ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TapPill(
+                      key: const Key('repair-on-bill'),
+                      onTap: () => openPage(context, '/sales/${order.saleId}'),
+                      icon: SolarIconsOutline.bill,
+                      label: l10n.repairOnBill(order.saleNumber),
                     ),
                   ),
                 ),
@@ -1809,6 +1917,9 @@ class _RepairMoney extends StatelessWidget {
                   ),
                 ),
                 line(l10n.rawMaterial, rupees(order.rawMaterialCost)),
+                // Which suppliers it came from, a part of the line above.
+                for (final b in order.rawMaterialFrom)
+                  line('· ${b.supplier}', rupees(b.amount)),
                 line(l10n.outsideLabour, rupees(order.outsideLabourCost)),
                 if (order.outsideLabourBy.isNotEmpty)
                   line(l10n.outsideLabourPerson, order.outsideLabourBy),
@@ -1816,9 +1927,12 @@ class _RepairMoney extends StatelessWidget {
                 for (final p in order.outsideLabourPayments)
                   line(
                     [
-                      if (p.at != null) formatDay(p.at!),
-                      shopValue(context, p.method),
-                    ].join(' · '),
+                      [
+                        if (p.at != null) formatDay(p.at!),
+                        shopValue(context, p.method),
+                      ].join(' · '),
+                      if (p.note.isNotEmpty) p.note,
+                    ].join('\n'),
                     '− ${rupees(p.amount)}',
                   ),
                 if (order.outsideLabourCost > 0) ...[
@@ -1954,6 +2068,7 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
         method: part.method,
         cardKind: part.cardKind,
         cardChargePct: part.cardChargePct,
+        note: part.note,
       );
     }
   })) {
@@ -1971,11 +2086,12 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
 Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
   final repo = context.read<ServiceRepository>();
   // An empty box comes back null: not known yet (flow review 16).
-  final picked = await showInputSheet<(num?, num?, String, bool?)>(
-    context: context,
-    askBeforeClose: true,
-    builder: (_) => _CostsSheet(order: order),
-  );
+  final picked =
+      await showInputSheet<(num?, num?, String, bool?, List<RawBuy>)>(
+        context: context,
+        askBeforeClose: true,
+        builder: (_) => _CostsSheet(order: order),
+      );
   if (picked == null || !context.mounted) return;
   final settings = settingsOrNull(context);
   // The shop's own phone: a job cost as big as what the phone was bought
@@ -2004,6 +2120,7 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
       // Both written, as before; a 0 from "No cost" is kept apart from a
       // box left empty, which is not known yet (flow review 16).
       rawMaterial: picked.$1 ?? 0,
+      rawFrom: picked.$5,
       outsideLabour: picked.$2 ?? 0,
       outsideBy: picked.$3,
       rawNone: picked.$1 == 0,
@@ -2140,6 +2257,7 @@ class _CostsSheetState extends State<_CostsSheet> {
     ),
   );
   late String _by = widget.order.outsideLabourBy;
+  late List<RawBuy> _rawFrom = widget.order.rawMaterialFrom;
   String? _outsideError;
   bool? _keepUsual;
 
@@ -2160,7 +2278,8 @@ class _CostsSheetState extends State<_CostsSheet> {
           (widget.order.outsideLabourCost > 0
               ? '${widget.order.outsideLabourCost}'
               : '') ||
-      _by != widget.order.outsideLabourBy;
+      _by != widget.order.outsideLabourBy ||
+      !listEquals(_rawFrom, widget.order.rawMaterialFrom);
 
   @override
   Widget build(BuildContext context) =>
@@ -2177,7 +2296,9 @@ class _CostsSheetState extends State<_CostsSheet> {
           TextField(
             key: const Key('costs-raw'),
             controller: _raw,
-            autofocus: true,
+            autofocus: _rawFrom.isEmpty,
+            // Their sum once a supplier is picked.
+            readOnly: _rawFrom.isNotEmpty,
             keyboardType: moneyKeyboard,
             inputFormatters: moneyInput(),
             textInputAction: TextInputAction.next,
@@ -2192,9 +2313,14 @@ class _CostsSheetState extends State<_CostsSheet> {
             picked: _raw.text.trim() == '0',
             onTap: () => setState(() {
               _raw.text = _raw.text.trim() == '0' ? '' : '0';
+              _rawFrom = const [];
             }),
           ),
-          const SizedBox(height: 10),
+          RawSuppliers(
+            value: _rawFrom,
+            cost: _raw,
+            onChanged: (v) => setState(() => _rawFrom = v),
+          ),
           TextField(
             key: const Key('costs-outside'),
             controller: _outside,
@@ -2263,7 +2389,7 @@ class _CostsSheetState extends State<_CostsSheet> {
             num? typed(TextEditingController c) =>
                 c.text.trim().isEmpty ? null : asAmount(c.text);
             Navigator.of(context)
-                .pop((typed(_raw), typed(_outside), _by, _keepUsual));
+                .pop((typed(_raw), typed(_outside), _by, _keepUsual, _rawFrom));
           },
           child: Text(l10n.save),
         ),
@@ -2291,6 +2417,9 @@ Future<void> payOutsideLabourSheet(
   by = by.trim();
   final messenger = ScaffoldMessenger.of(context);
   final done = await guardRun(context, () async {
+    refuseHalfSplitOffline([
+      for (final p in paid) p.amount,
+    ], order.outsideLabourOwed);
     // The name goes on the job only when it had none. Paying someone else
     // never moves the job (and what was paid on it) to them; the sheet
     // refuses that. Only the name: the costs stay as the job has them now.
@@ -2300,7 +2429,12 @@ Future<void> payOutsideLabourSheet(
     // One payment, or the cash part and the UPI part of a split, each its
     // own entry; the rest stays owed to them (change A).
     for (final p in paid) {
-      await repo.payOutsideLabour(order.id, amount: p.amount, method: p.method);
+      await repo.payOutsideLabour(
+        order.id,
+        amount: p.amount,
+        method: p.method,
+        note: p.note,
+      );
     }
   });
   if (done) {
@@ -2392,24 +2526,35 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
 
 /// "₹1300 to collect — how did they pay?" Cash, UPI or card, recorded with
 /// the day so Reports can count it against the drawer or the bank. Null when
-/// dismissed: nothing is handed back without saying how it was paid.
-Future<String?> askPaymentMethod(BuildContext context, num amount) =>
-    showInputSheet<String>(
-      context: context,
-      builder: (context) => PickSheet(
-        title: Text(context.l10n.howPaidAmount(formatIndianNumber(amount))),
-        children: [
-          for (final m in const ['Cash', 'UPI', 'Card'])
-            ListTile(
-              key: Key('pay-$m'),
-              leading: Icon(kPayIcons[m]),
-              title: Text(m, style: Theme.of(context).textTheme.titleMedium),
-              trailing: const Icon(SolarIconsOutline.altArrowRight),
-              onTap: () => Navigator.of(context).pop(m),
-            ),
-        ],
-      ),
-    );
+/// dismissed: nothing is handed back without saying how it was paid. One
+/// tap on a way pays, so the payment note stands over the ways.
+Future<({String method, String note})?> askPaymentMethod(
+  BuildContext context,
+  num amount,
+) {
+  final note = TextEditingController();
+  return showInputSheet<({String method, String note})>(
+    context: context,
+    builder: (context) => PickSheet(
+      title: Text(context.l10n.howPaidAmount(formatIndianNumber(amount))),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: PayNoteBox(name: 'ask', controller: note),
+        ),
+        for (final m in const ['Cash', 'UPI', 'Card'])
+          ListTile(
+            key: Key('pay-$m'),
+            leading: Icon(kPayIcons[m]),
+            title: Text(m, style: Theme.of(context).textTheme.titleMedium),
+            trailing: const Icon(SolarIconsOutline.altArrowRight),
+            onTap: () =>
+                Navigator.of(context).pop((method: m, note: note.text.trim())),
+          ),
+      ],
+    ),
+  );
+}
 
 /// Products with something on the shelf, searchable, one tap to pick.
 class _PartPicker extends StatefulWidget {
@@ -2583,18 +2728,16 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 12),
           // To the customer's page when the job is linked to one, as on a
           // bill (S8).
-          InkWell(
+          TapPill(
             key: const Key('repair-customer-open'),
             onTap: (order.customerId ?? '').isEmpty
                 ? null
                 : () => openPage(context, '/customers/${order.customerId}'),
-            child: Text(
-              order.customerName.isEmpty
-                  ? l10n.noNameGiven
-                  : order.customerName,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            label: order.customerName.isEmpty
+                ? l10n.noNameGiven
+                : order.customerName,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
           ),
           if (order.customerPhone.isNotEmpty)

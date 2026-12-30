@@ -222,7 +222,13 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
               ),
 
               const SizedBox(height: 24),
-              Text(context.l10n.language, style: theme.textTheme.titleSmall),
+              HelpTitle(
+                text: context.l10n.language,
+                help: context.l10n.languageHint,
+                style: theme.textTheme.titleSmall,
+                size: 18,
+                beside: true,
+              ),
               const SizedBox(height: 4),
               LanguagePicker(
                 selected: _language,

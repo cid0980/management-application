@@ -632,7 +632,8 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
                       Navigator.of(context).pop((who: _known!, known: true)),
                 ),
               ),
-            const SizedBox(height: 12),
+            // Clear of the red words under the number, when there are any.
+            SizedBox(height: _errors.containsKey('phone') ? 20 : 12),
             AddressFields(
               roomy: true,
               controller: _address,
@@ -780,9 +781,10 @@ class KeysSwitch extends StatelessWidget {
     child: TextButton(
       style: TextButton.styleFrom(
         side: BorderSide.none,
-        backgroundColor: Colors.transparent,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        minimumSize: const Size(48, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        minimumSize: const Size(48, 36),
+        backgroundColor: context.look.soft,
+        foregroundColor: context.look.accentInk,
       ),
       onPressed: () => _switch(context),
       child: Text(

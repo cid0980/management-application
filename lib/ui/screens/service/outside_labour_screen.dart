@@ -142,7 +142,10 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
                   child: RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(
-                      padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 32)),
+                      padding: PlusRoom.under(
+                        context,
+                        const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                      ),
                       children: riseEach([
                         TotalBox(
                           key: const Key('outside-total'),
@@ -251,8 +254,8 @@ class _PersonCard extends StatelessWidget {
     final repo = context.read<ServiceRepository>();
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final method = await askPaymentMethod(context, balance.owed);
-    if (method == null || !context.mounted) return;
+    final how = await askPaymentMethod(context, balance.owed);
+    if (how == null || !context.mounted) return;
     // One payment on each job, for what that job still owes, so every job
     // and Reports read the same as paying them one by one.
     final done = await guardRun(context, () async {
@@ -260,7 +263,8 @@ class _PersonCard extends StatelessWidget {
         await repo.payOutsideLabour(
           o.id,
           amount: o.outsideLabourOwed,
-          method: method,
+          method: how.method,
+          note: how.note,
         );
       }
     });
@@ -393,11 +397,8 @@ class _PersonCard extends StatelessWidget {
                   Expanded(
                     child: TextButton(
                       key: Key('outside-edit-phone-${balance.name}'),
-                      style: TextButton.styleFrom(
-                        side: BorderSide.none,
-                        backgroundColor: Colors.transparent,
-                        foregroundColor: GreenWhite.greenInk,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      style: BoxAction.look(context).copyWith(
+                        minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
                       ),
                       onPressed: () => _editPhone(context),
                       child: Text(

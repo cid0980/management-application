@@ -11,6 +11,7 @@ import '../../widgets/new_option.dart';
 import '../../widgets/profit_ring.dart';
 import '../../widgets/supplier_form.dart';
 import '../../widgets/pay_fields.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_row.dart' show kSplitWay, usualPayHere;
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/person_card.dart';
@@ -101,6 +102,7 @@ import '../../widgets/print_errors.dart';
 import '../../widgets/imei_scan.dart';
 import '../../widgets/imei_scan_card.dart';
 import 'send_stock_to_repair.dart';
+import 'send_to_repair_sheet.dart';
 import 'print_declaration.dart';
 import 'locked_phone.dart';
 import '../service/intake_parts.dart';
@@ -131,6 +133,7 @@ import '../../theme/label_above_border.dart' show boxIcon;
 import '../../theme/form_look.dart';
 import '../../widgets/page_buttons.dart';
 import '../../widgets/pattern_lock.dart';
+import '../../widgets/more_sheet.dart';
 
 /// THE PURCHASE FORM
 ///
@@ -800,6 +803,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// "Send to repair after saving": the phone is saved in stock, then the
   /// same Send-to-repair step as on its page makes a real job in Repairs.
   bool _sendToBench = false;
+
+  /// What is wrong, who fixes it and by when: asked when the switch is turned
+  /// on, not after Save (owner, 2026-12-30). Null with the switch on only on
+  /// a draft kept before that, or whose day has gone by: Save asks then.
+  StockRepairRequest? _benchRequest;
   String? _signature;
 
   /// Somebody looked at the seller's government photo ID.
@@ -1398,6 +1406,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         _ => widget.existing == null ? _answers.keys : const <String>[],
       });
       _sendToBench = draft.values['sendToBench'] == true;
+      _benchRequest = StockRepairRequest.from(draft.values['benchRequest']);
       final costs = draft.values['otherCosts'];
       _otherCosts
         ..clear()
@@ -1529,6 +1538,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     'checkupChecks': _fromCheckup.toList(),
     'handChecks': _byHand.toList(),
     'sendToBench': _sendToBench,
+    'benchRequest': _benchRequest?.toMap(),
     'otherCosts': [for (final c in _otherCosts) c.toMap()],
     'photos': _photos,
     'idCardPhotos': _idCards,
@@ -1735,9 +1745,15 @@ class _PurchaseFormState extends State<PurchaseForm>
               amount: asAmount(_c[field]!.text),
               method: method,
               at: _purchasedAt,
+              note: _c['payNote']!.text.trim(),
             ),
       if (!_split && _paidNow > 0 && _payMethod != null)
-        SellerPayment(amount: _paidNow, method: _payMethod!, at: _purchasedAt),
+        SellerPayment(
+          amount: _paidNow,
+          method: _payMethod!,
+          at: _purchasedAt,
+          note: _c['payNote']!.text.trim(),
+        ),
     ],
   ];
 
@@ -1909,12 +1925,14 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// "Was the extra ₹X paid to the seller?" The method it was paid by, ''
   /// for still owed, null when closed.
-  Future<String?> _askExtraPaid(num extra) {
+  Future<(String, String)?> _askExtraPaid(num extra) {
     String? choice;
+    // Its payment note; empty for still owed.
+    final note = TextEditingController();
     // Paid: by the shop's usual way to pay to start with, else tapped.
     String? method = usualPayHere(context, ways: _payWays)?.method;
     String? error;
-    return showInputSheet<String>(
+    return showInputSheet<(String, String)>(
       context: context,
       builder: (sheet) => StatefulBuilder(
         builder: (sheet, set) {
@@ -1951,6 +1969,8 @@ class _PurchaseFormState extends State<PurchaseForm>
                       error = null;
                     }),
                   ),
+                  if (method != null)
+                    PayNoteBox(name: 'extra', controller: note),
                 ],
                 PickError(error),
               ],
@@ -1967,7 +1987,9 @@ class _PurchaseFormState extends State<PurchaseForm>
                     set(() => error = l10n.pickHowPaid);
                     return;
                   }
-                  Navigator.of(sheet).pop(choice == 'paid' ? method : '');
+                  Navigator.of(sheet).pop(
+                    choice == 'paid' ? (method!, note.text.trim()) : ('', ''),
+                  );
                 },
                 child: Text(l10n.save),
               ),
@@ -2060,11 +2082,16 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (extra > 0) {
         final paid = await _askExtraPaid(extra);
         if (paid == null || !mounted) return;
-        if (paid.isNotEmpty) {
+        if (paid.$1.isNotEmpty) {
           device = device.copyWith(
             sellerPayments: [
               ...?before.sellerPayments,
-              SellerPayment(amount: extra, method: paid, at: DateTime.now()),
+              SellerPayment(
+                amount: extra,
+                method: paid.$1,
+                at: DateTime.now(),
+                note: paid.$2,
+              ),
             ],
           );
         }
@@ -2223,12 +2250,11 @@ class _PurchaseFormState extends State<PurchaseForm>
       );
     }
     if (!mounted) return;
-    // To the bench: the same step as the phone page's Repair, over this form
-    // (asking what is wrong, who fixes it, by when), then a real job in
-    // Repairs. Cancelled, the phone stays saved in stock.
+    // To the bench: a real job in Repairs, from what was asked when the
+    // switch was turned on. Not saved, the phone stays in stock.
     ServiceOrder? job;
     if (_sendToBench && !stored.isSold && !stored.isBeingRepaired) {
-      job = await sendStockToRepair(context, stored);
+      job = await sendStockToRepair(context, stored, request: _benchRequest);
       if (!mounted) return;
       if (job == null) said = '$said · ${l10n.notSentToRepair}';
     }
@@ -2372,6 +2398,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _idVerified = false;
       _agreedAt = null;
       _sendToBench = false;
+      _benchRequest = null;
       _startedOver++;
       _suggestedAsking = null;
       _askingCleared = false;
@@ -2582,74 +2609,33 @@ class _PurchaseFormState extends State<PurchaseForm>
                   ],
                 ),
               )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Option B on the design canvas (owner, 2026-12-14):
-                  // the main one across the width, the rest in one
-                  // even row under it. Every button kept.
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      style: _wide,
-                      onPressed: () => _save(printLabel: true),
-                      icon: const Icon(SolarIconsOutline.printer, size: 20),
-                      label: Text(context.l10n.saveAndPrintLabel),
+            : FormSaveRow(
+                onBack: () => _goTo(_step - 1),
+                more: [
+                  MoreAction(
+                    key: 'purchase-save-only',
+                    icon: SolarIconsOutline.checkCircle,
+                    label: context.l10n.formSaveNoPrint,
+                    onTap: () => _save(printLabel: false),
+                  ),
+                  // The same person is selling more than one phone.
+                  if (widget.existing == null && widget.exchange == null)
+                    MoreAction(
+                      key: 'purchase-save-another',
+                      icon: SolarIconsOutline.addCircle,
+                      label: context.l10n.wizSaveBuyAnother,
+                      onTap: () => _save(printLabel: true, another: true),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      FormBackCircle(onPressed: () => _goTo(_step - 1)),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton(
-                          style: _outlinePill,
-                          onPressed: () => _save(printLabel: false),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(context.l10n.save),
-                          ),
-                        ),
-                      ),
-                      // The same person is selling more than one phone.
-                      if (widget.existing == null &&
-                          widget.exchange == null) ...[
-                        const SizedBox(width: 10),
-                        Expanded(
-                          flex: 2,
-                          child: Tooltip(
-                            message: context.l10n.wizSaveBuyAnother,
-                            child: OutlinedButton(
-                              key: const Key('purchase-save-another'),
-                              style: _outlinePill.copyWith(
-                                padding: const WidgetStatePropertyAll(
-                                  EdgeInsets.symmetric(horizontal: 8),
-                                ),
-                              ),
-                              onPressed: () =>
-                                  _save(printLabel: true, another: true),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      SolarIconsOutline.addCircle,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(context.l10n.wizBuyAnother),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
                 ],
+                main: FilledButton.icon(
+                  style: _wide,
+                  onPressed: () => _save(printLabel: true),
+                  icon: const Icon(SolarIconsOutline.printer, size: 20),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(context.l10n.saveAndPrintLabel, maxLines: 1),
+                  ),
+                ),
               ),
       ),
     );
@@ -2714,12 +2700,6 @@ class _PurchaseFormState extends State<PurchaseForm>
             buttons,
           ],
         );
-
-  static final ButtonStyle _outlinePill = OutlinedButton.styleFrom(
-    minimumSize: const Size.fromHeight(52),
-    shape: const StadiumBorder(),
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-  );
 
   static final ButtonStyle _wide = FilledButton.styleFrom(
     minimumSize: const Size.fromHeight(56),
@@ -4131,6 +4111,8 @@ class _PurchaseFormState extends State<PurchaseForm>
               _recompute();
             },
           ),
+          if (_payMethod != null)
+            PayNoteBox(name: 'purchase', controller: _c['payNote']!),
           if (errors['payMethod'] case final e?)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -4259,13 +4241,62 @@ class _PurchaseFormState extends State<PurchaseForm>
           title: context.l10n.stillOnTheBench,
           help: context.l10n.helpBench,
           onChanged: (v) {
-            setState(() => _sendToBench = v);
+            if (v) {
+              unawaited(_askBench());
+              return;
+            }
+            setState(() {
+              _sendToBench = false;
+              _benchRequest = null;
+            });
             _recompute();
           },
         ),
+        if (_sendToBench) ...[
+          const SizedBox(height: 8),
+          SmallFormLine(
+            key: const Key('purchase-bench-line'),
+            title: context.l10n.sendToRepairWhat,
+            value: switch (_benchRequest) {
+              final r? => [
+                r.complaints.map((c) => shopValue(context, c)).join(', '),
+                if (r.technician.isNotEmpty)
+                  r.technician
+                else if (r.outsideBy.isNotEmpty)
+                  context.l10n.technicianOutside(r.outsideBy),
+                formatDayTime(r.promisedAt),
+              ].join(' · '),
+              null => '',
+            },
+            lines: 3,
+            action: _benchRequest == null
+                ? context.l10n.add
+                : context.l10n.edit,
+            onTap: _askBench,
+          ),
+        ],
       ],
       if (_result.hasWarnings) PlainNotes(_result.warnings.values),
     ];
+  }
+
+  /// The Send to repair step, over this form: opened by the switch, and by its
+  /// line to change it. Closed without Done, nothing changes.
+  Future<void> _askBench() async {
+    final picked = await showInputSheet<StockRepairRequest>(
+      context: context,
+      builder: (_) => SendToRepairSheet(
+        device: _asDevice(),
+        start: _benchRequest,
+        sendsNow: false,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _sendToBench = true;
+      _benchRequest = picked;
+    });
+    _recompute();
   }
 
   Future<void> _pickPurchaseDate() async {
@@ -4518,6 +4549,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
           IconButton(
             key: Key('extra-id-remove-$i'),
+            style: softIconLook(context, danger: true),
             tooltip: context.l10n.remove,
             color: context.shopColors.stop,
             icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 20),
@@ -5104,6 +5136,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         IconButton(
           tooltip: context.l10n.remove,
+          style: softIconLook(context, danger: true),
           color: context.shopColors.stop,
           icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 20),
           onPressed: () => _removeCost(from, cost, name),
@@ -5394,6 +5427,7 @@ const List<String> _fields = [
   // Paid now in two ways at once (owner, 2026-12-21): cash and UPI.
   'splitCash',
   'splitUpi',
+  'payNote',
   'brand',
   'model',
   'ram',

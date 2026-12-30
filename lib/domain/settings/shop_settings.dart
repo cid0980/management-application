@@ -116,6 +116,7 @@ class ShopSettings {
     this.ratingChoices = kUsualRatingChoices,
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
+    Map<String, String>? callPhones,
     Map<String, String>? supplierNotes,
     Map<String, String>? labourNotes,
     Map<String, Map<String, UsualPrice>>? labourPrices,
@@ -124,6 +125,7 @@ class ShopSettings {
     this.updatedAt,
   }) : supplierPhones = {...?supplierPhones},
        labourPhones = {...?labourPhones},
+       callPhones = {...?callPhones},
        supplierNotes = {...?supplierNotes},
        labourNotes = {...?labourNotes},
        labourPrices = {
@@ -270,6 +272,13 @@ class ShopSettings {
   /// spells it (case and spacing ignored), like [supplierPhones].
   final Map<String, String> labourPhones;
 
+  /// Who the Call button on a customer's repair status page rings
+  /// (owner, 2026-12-29): the owner's number under `owner`
+  /// (`kOwnerCallKey`), and each staff member's under their uid. Read by the
+  /// server (functions/status.js). No number for the one on a repair: the
+  /// owner is called; none for the owner: the shop's own number.
+  final Map<String, String> callPhones;
+
   /// A note kept with each supplier ("Sends on Mondays"), by the name as
   /// [supplierPhones] keys it. Empty when none.
   final Map<String, String> supplierNotes;
@@ -367,6 +376,7 @@ class ShopSettings {
     List<String>? ratingChoices,
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
+    Map<String, String>? callPhones,
     Map<String, String>? supplierNotes,
     Map<String, String>? labourNotes,
     Map<String, Map<String, UsualPrice>>? labourPrices,
@@ -394,6 +404,7 @@ class ShopSettings {
     ratingChoices: ratingChoices ?? this.ratingChoices,
     supplierPhones: supplierPhones ?? this.supplierPhones,
     labourPhones: labourPhones ?? this.labourPhones,
+    callPhones: callPhones ?? this.callPhones,
     supplierNotes: supplierNotes ?? this.supplierNotes,
     labourNotes: labourNotes ?? this.labourNotes,
     labourPrices: labourPrices ?? this.labourPrices,
@@ -502,6 +513,7 @@ class ShopSettings {
             if (e.value != null && e.value.toString().trim().isNotEmpty)
               normalizeOption(e.key?.toString()): e.value.toString().trim(),
       },
+      callPhones: _notes(map['callPhones'], asTyped: true),
       supplierNotes: _notes(map['supplierNotes']),
       labourNotes: _notes(map['labourNotes']),
       labourPrices: {
@@ -547,6 +559,7 @@ class ShopSettings {
     'ratingChoices': ratingChoices,
     'supplierPhones': supplierPhones,
     'labourPhones': labourPhones,
+    'callPhones': callPhones,
     'supplierNotes': supplierNotes,
     'labourNotes': labourNotes,
     'labourPrices': {
@@ -559,13 +572,17 @@ class ShopSettings {
   };
 
   /// A name-to-note map as stored; empty notes are left out.
-  static Map<String, String> _notes(Object? v) => {
+  /// [asTyped] keeps the keys as they are: a uid is not a name.
+  static Map<String, String> _notes(Object? v, {bool asTyped = false}) => {
     if (v is Map)
       for (final e in v.entries)
         if (e.value != null &&
             e.value.toString().trim().isNotEmpty &&
             normalizeOption(e.key?.toString()).isNotEmpty)
-          normalizeOption(e.key?.toString()): e.value.toString().trim(),
+          asTyped ? e.key.toString() : normalizeOption(e.key?.toString()): e
+              .value
+              .toString()
+              .trim(),
   };
 
   static List<String> _strings(Object? v) => v is Iterable

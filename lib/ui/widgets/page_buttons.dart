@@ -36,6 +36,10 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
 
+import 'package:solar_icons/solar_icons.dart';
+
+import 'press_dip.dart';
+
 /// The space between buttons and boxes (rule 2 and 3).
 abstract final class ButtonGap {
   /// Between two buttons of one group.
@@ -140,13 +144,12 @@ class BoxAction extends StatelessWidget {
   final IconData? icon;
   final bool danger;
 
-  @override
-  Widget build(BuildContext context) {
+  /// The look on its own, for a [TextButton] that needs its own child.
+  static ButtonStyle look(BuildContext context, {bool danger = false}) {
     final look = context.look;
     final red = Theme.of(context).colorScheme.error;
-    final ink = danger ? red : look.accentInk;
-    final style = TextButton.styleFrom(
-      foregroundColor: ink,
+    return TextButton.styleFrom(
+      foregroundColor: danger ? red : look.accentInk,
       backgroundColor: danger ? red.withValues(alpha: 0.08) : look.soft,
       side: BorderSide.none,
       shape: const StadiumBorder(),
@@ -158,6 +161,11 @@ class BoxAction extends StatelessWidget {
         fontWeight: FontWeight.w700,
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = look(context, danger: danger);
     final words = Text(label, maxLines: 2, overflow: TextOverflow.ellipsis);
     return icon == null
         ? TextButton(onPressed: onPressed, style: style, child: words)
@@ -168,6 +176,49 @@ class BoxAction extends StatelessWidget {
             label: words,
           );
   }
+}
+
+/// The word at the end of a line that opens something (Add, Edit), on a soft
+/// pill so it reads as the button it is (owner, 2026-12-30). It takes no tap
+/// of its own: the whole line does.
+class WordPill extends StatelessWidget {
+  const WordPill(this.word, {super.key});
+
+  final String word;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      color: context.look.soft,
+      shape: const StadiumBorder(),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Text(
+        word,
+        style: TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          color: context.look.accentInk,
+        ),
+      ),
+    ),
+  );
+}
+
+/// AN ICON THAT ACTS ON A ROW (edit, take off, move, message), on a soft round
+/// ground so it reads as a button (owner, 2026-12-30: "some buttons don't
+/// have a padded container"). `danger` is pale red, for taking something off.
+/// Give it to an [IconButton] as its style. Not for a page's own X or back
+/// arrow, nor for an icon inside a text box.
+ButtonStyle softIconLook(BuildContext context, {bool danger = false}) {
+  final look = context.look;
+  final red = Theme.of(context).colorScheme.error;
+  return IconButton.styleFrom(
+    foregroundColor: danger ? red : look.accentInk,
+    backgroundColor: danger ? red.withValues(alpha: 0.08) : look.soft,
+    shape: const CircleBorder(),
+  );
 }
 
 /// A box with its own small action at its right end, just under it, and
@@ -200,4 +251,97 @@ class UnderBox extends StatelessWidget {
       SizedBox(height: after),
     ],
   );
+}
+
+/// WORDS THAT OPEN SOMETHING (owner, 2026-12-29: "some buttons don't have a
+/// padded container so no one knows there is buttons there")
+///
+/// A customer's name that opens their page, "See all", "Every entry": they
+/// were bare words. Now a soft padded pill with an arrow, pressing in like
+/// every other button. With no [onTap] it is only the words, no pill.
+class TapPill extends StatelessWidget {
+  const TapPill({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.arrow = SolarIconsOutline.altArrowRight,
+    this.style,
+    this.ink,
+    this.ground,
+    this.child,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+
+  /// Before the words.
+  final IconData? icon;
+
+  /// After them; null for none.
+  final IconData? arrow;
+
+  final TextStyle? style;
+
+  /// The words' and the pill's colour, where not on white.
+  final Color? ink;
+  final Color? ground;
+
+  /// In place of [label] as plain words (a figure that counts up).
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = context.look;
+    final color = ink ?? look.accentInk;
+    final words = child ?? Text(label, style: style);
+    if (onTap == null) return words;
+    return Semantics(
+      button: true,
+      child: PressDip(
+        scale: 0.95,
+        child: Material(
+          color: ground ?? look.soft,
+          shape: const StadiumBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 17, color: color),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child:
+                          child ??
+                          Text(
+                            label,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ).merge(style).copyWith(color: color),
+                          ),
+                    ),
+                    if (arrow != null) ...[
+                      const SizedBox(width: 4),
+                      Icon(arrow, size: 16, color: color),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

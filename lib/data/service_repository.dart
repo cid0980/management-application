@@ -27,8 +27,10 @@ import '../domain/common/money.dart';
 import '../domain/service/checklist.dart';
 import '../domain/service/order_state.dart';
 import '../domain/service/order_validation.dart';
+import '../domain/service/raw_buy.dart';
 import '../domain/service/repair_history.dart';
 import '../domain/service/service_order.dart';
+import '../domain/service/status_link.dart';
 import '../domain/sales/sale.dart' show Collection;
 
 abstract class ServiceRepository extends ChangeNotifier {
@@ -71,6 +73,14 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// above zero): the Outside labour page adds them up per person. Reads
   /// only; already-loaded jobs may come back too.
   Future<List<ServiceOrder>> fetchOutsideLabourJobs();
+
+  /// The job with the code for its customer's status link, given now to one
+  /// from before the link (or left as it is).
+  Future<ServiceOrder> ensureStatusToken(String id);
+
+  /// Every job with raw material bought from [supplier], closed ones too:
+  /// for the supplier's page, once when it opens.
+  Future<List<ServiceOrder>> fetchRawMaterialJobs(String supplier);
 
   /// Jobs that moved money in the months from [from] to [to]: an advance
   /// taken on a job handed back later, a balance paid later, outside work
@@ -116,9 +126,14 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// [rawNone] and [outsideNone]: with that cost 0, the job had none on
   /// purpose ("No cost" tapped); a 0 without it is not known yet (flow
   /// review 16). Written with the cost, never on their own.
+  ///
+  /// [rawFrom]: the suppliers the raw material was bought from. Their sum is
+  /// its cost; an empty list takes them off, null leaves them (unless a cost
+  /// given on its own no longer matches them, [rawCostWrite]).
   Future<ServiceOrder> setCosts(
     String id, {
     num? rawMaterial,
+    List<RawBuy>? rawFrom,
     num? outsideLabour,
     String? outsideBy,
     bool rawNone = false,
@@ -131,6 +146,7 @@ abstract class ServiceRepository extends ChangeNotifier {
     String id, {
     required num amount,
     String method = 'Cash',
+    String note = '',
   });
 
   /// Records a part taken from stock for this job. The stock itself is moved
@@ -205,6 +221,7 @@ abstract class ServiceRepository extends ChangeNotifier {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   });
 
   /// One more advance taken on a job that is still open: [amount] by
@@ -218,6 +235,7 @@ abstract class ServiceRepository extends ChangeNotifier {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   });
 
   /// The pre-delivery checks [complete] holds an order to, in order.
@@ -229,7 +247,8 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// [reason] is required. [refundAdvance]: the advance went back to the
   /// customer (recorded as money out today), or was kept as the fee
   /// (recorded as what was charged). [refundCardCharge]: the card charge on
-  /// it goes back with it (Settings).
+  /// it goes back with it (Settings). [refundMethod]: how it went back, each
+  /// part the way it was paid when null ([kSameWay]).
   Future<ServiceOrder> markReturned(
     String id, {
     required String reason,
@@ -388,6 +407,20 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   ];
 
   @override
+  Future<ServiceOrder> ensureStatusToken(String id) async {
+    final order = byId(id);
+    if (order == null) throw NoSuchOrder(id);
+    if (order.statusToken.isNotEmpty) return order;
+    return _replace(order.copyWith(statusToken: statusTokenFor(order, order)));
+  }
+
+  @override
+  Future<List<ServiceOrder>> fetchRawMaterialJobs(String supplier) async => [
+    for (final o in _orders)
+      if (o.boughtRawFrom(supplier)) o,
+  ];
+
+  @override
   Future<List<ServiceOrder>> fetchMoneyBetween(
     DateTime from,
     DateTime to,
@@ -464,6 +497,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       // Carry the ticks that still have an item, and drop the ones that do not.
       checklist: carryOver(_checklist, order.checklist),
       updatedAt: now,
+      statusToken: statusTokenFor(existing, order),
     );
     stored = withHistory(existing, stored, now);
     if (existing != null) _pointsCheck(existing, stored);
@@ -533,6 +567,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   Future<ServiceOrder> setCosts(
     String id, {
     num? rawMaterial,
+    List<RawBuy>? rawFrom,
     num? outsideLabour,
     String? outsideBy,
     bool rawNone = false,
@@ -548,11 +583,17 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     // What was paid stays with the person it was paid to (R-106).
     final moved = outsidePersonChangeProblem(order, outsideBy);
     if (moved != null) throw moved;
+    final raw = rawCostWrite(
+      cost: rawMaterial,
+      from: rawFrom,
+      now: order.rawMaterialFrom,
+    );
     return _replace(
       order.copyWith(
-        rawMaterialCost: rawMaterial,
+        rawMaterialCost: raw.cost,
+        rawMaterialFrom: raw.from,
         outsideLabourCost: outsideLabour,
-        rawCostNone: rawMaterial == null ? null : rawMaterial == 0 && rawNone,
+        rawCostNone: raw.cost == null ? null : raw.cost == 0 && rawNone,
         outsideCostNone: outsideLabour == null
             ? null
             : outsideLabour == 0 && outsideNone,
@@ -567,6 +608,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String id, {
     required num amount,
     String method = 'Cash',
+    String note = '',
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -576,7 +618,12 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       order.copyWith(
         outsideLabourPayments: [
           ...order.outsideLabourPayments,
-          Collection(amount: amount, method: method, at: DateTime.now()),
+          Collection(
+            amount: amount,
+            method: method,
+            at: DateTime.now(),
+            note: note,
+          ),
         ],
         updatedAt: DateTime.now(),
       ),
@@ -716,6 +763,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -731,6 +779,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
             at: DateTime.now(),
             cardKind: cardKind,
             cardChargePct: cardChargePct,
+            note: note,
           ),
         ],
         updatedAt: DateTime.now(),
@@ -747,6 +796,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String method = 'Cash',
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -760,6 +810,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       now,
       cardKind: cardKind,
       cardChargePct: cardChargePct,
+      note: note,
     );
     final done = _replace(
       order.copyWith(
@@ -804,15 +855,15 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       completedAt: order.completedAt ?? now,
       // The advance: given back today, or kept as what was charged.
       payments: advance > 0 && refundAdvance
-          ? withPayment(
-              order,
-              advanceBack(
+          ? [
+              ...advanceLedger(order),
+              ...advanceGoesBack(
                 order,
-                refundMethod ?? order.advanceMethod,
+                refundMethod ?? kSameWay,
                 now,
                 withCardCharge: refundCardCharge,
               ),
-            )
+            ]
           : null,
       // What it earned: the advance kept as the fee, or nothing. A charge
       // set before it went back is not what was charged.

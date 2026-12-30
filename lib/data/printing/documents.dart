@@ -697,8 +697,12 @@ pw.Widget _totalRow(String label, String value, {bool bold = false}) {
     padding: const pw.EdgeInsets.only(bottom: 2),
     child: pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Text(label, style: style),
+        // A long name takes a second line; it ran off the paper and took
+        // the amount with it (R-153).
+        pw.Expanded(child: pw.Text(label, style: style)),
+        pw.SizedBox(width: 8),
         pw.Text(value, style: style),
       ],
     ),
@@ -1325,7 +1329,7 @@ Future<Uint8List> buildInvoicePdf({
                 if (sale.exchange case final old?) ...[
                   _totalRow(
                     'Exchange: ${old.title}'
-                        '${old.imei.isEmpty ? '' : ' (IMEI ${old.imei})'}',
+                        '${old.imei.isEmpty ? '' : '\nIMEI ${old.imei}'}',
                     '- ${rupees(old.value)}',
                   ),
                   sale.exchangeExtra > 0

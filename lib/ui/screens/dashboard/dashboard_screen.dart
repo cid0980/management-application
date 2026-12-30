@@ -58,6 +58,7 @@ import '../../../app/nav.dart';
 import '../../tour/app_tour.dart';
 import '../../widgets/contact_person_form.dart'
     show addOrEditOutsidePerson, addOrEditSupplier;
+import '../../widgets/page_buttons.dart';
 
 /// HOME
 ///
@@ -1064,31 +1065,15 @@ class _TillCard extends StatelessWidget {
               ),
               if (onOpen != null) ...[
                 const SizedBox(width: 12),
-                InkWell(
+                TapPill(
                   key: const Key('home-today-daybook'),
                   onTap: onOpen,
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    height: 36,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l10n.homeDaybook,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: GreenWhite.nightGreen,
-                          ),
-                        ),
-                        const Icon(
-                          SolarIconsOutline.altArrowRight,
-                          size: 16,
-                          color: GreenWhite.nightGreen,
-                        ),
-                      ],
-                    ),
-                  ),
+                  label: l10n.homeDaybook,
+                  // No arrow: the pill says it is a button, and in Tamil on a
+                  // narrow phone the row has no room for both.
+                  arrow: null,
+                  ink: GreenWhite.nightGreen,
+                  ground: GreenWhite.nightRaised,
                 ),
               ],
             ],
@@ -1220,37 +1205,24 @@ class _TillCard extends StatelessWidget {
                 Flexible(
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: InkWell(
+                    child: TapPill(
                       key: const Key('today-spent'),
                       onTap: () => openPage(context, '/expenses'),
-                      borderRadius: BorderRadius.circular(8),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: CountUp(
-                                memory: memory,
-                                id: '$shop.spent',
-                                value: spent,
-                                builder: (n) => Text(
-                                  l10n.homeSpentShort(_money(n)),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: GreenWhite.onNight,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const Icon(
-                              SolarIconsOutline.altArrowRight,
-                              size: 14,
-                              color: GreenWhite.onNight,
-                            ),
-                          ],
+                      label: '',
+                      ink: GreenWhite.onNight,
+                      ground: GreenWhite.nightRaised,
+                      child: CountUp(
+                        memory: memory,
+                        id: '$shop.spent',
+                        value: spent,
+                        builder: (n) => Text(
+                          l10n.homeSpentShort(_money(n)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: GreenWhite.onNight,
+                          ),
                         ),
                       ),
                     ),
@@ -1354,32 +1326,7 @@ class _AllLink extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(8),
-    // 36 to tap, not 29 (one hand, owner 2026-12-24).
-    child: SizedBox(
-      height: 36,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: GreenWhite.greenInk,
-            ),
-          ),
-          const Icon(
-            SolarIconsOutline.altArrowRight,
-            size: 14,
-            color: GreenWhite.greenInk,
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => TapPill(label: label, onTap: onTap);
 }
 
 /// The white rounded card every Home list sits in.

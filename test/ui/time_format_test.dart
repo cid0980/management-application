@@ -11,5 +11,11 @@ void main() {
       formatDayTime(DateTime(2026, 11, 5, 18)),
       '05/11/2026, 6:00\u00A0PM',
     );
+    // No time was picked: the day alone, never "12:00 AM".
+    expect(formatDayAndTimeIfSet(DateTime(2026, 11, 5)), '05/11/2026');
+    expect(
+      formatDayAndTimeIfSet(DateTime(2026, 11, 5, 18)),
+      '05/11/2026, 6:00\u00A0PM',
+    );
   });
 }

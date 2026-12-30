@@ -1,6 +1,7 @@
 import '../domain/shops/membership.dart' show roleFrom;
 import '../ui/screens/shops/role_switches_screen.dart';
 import '../domain/shops/permissions.dart';
+
 import 'package:flutter/material.dart';
 
 import '../domain/common/dates.dart' show monthFromParam;
@@ -55,7 +56,9 @@ import '../ui/screens/search/search_screen.dart';
 import 'nav.dart';
 import 'auth_state.dart';
 import '../l10n/l10n.dart';
+import 'package:solar_icons/solar_icons.dart';
 import '../ui/theme/page_slide.dart';
+import '../ui/widgets/shop_sound.dart';
 
 /// THE ROUTE TABLE
 ///
@@ -98,6 +101,7 @@ bool routeAllowed(String location, bool Function(Perm) can) {
 
 GoRouter buildRouter(AuthState auth) {
   return GoRouter(
+    observers: [PageBuzz()],
     initialLocation: '/dashboard',
     refreshListenable: auth,
     redirect: (context, state) {
@@ -184,6 +188,7 @@ GoRouter buildRouter(AuthState auth) {
         ),
       ),
       ShellRoute(
+        observers: [PageBuzz()],
         builder: (_, _, child) => AppShell(child: child),
         routes: [
           GoRoute(
@@ -324,9 +329,7 @@ GoRouter buildRouter(AuthState auth) {
                 path: 'roles/:role',
                 pageBuilder: (_, s) => _page(
                   s,
-                  RoleSwitchesScreen(
-                    role: roleFrom(s.pathParameters['role']),
-                  ),
+                  RoleSwitchesScreen(role: roleFrom(s.pathParameters['role'])),
                 ),
               ),
             ],
@@ -462,7 +465,28 @@ GoRouter buildRouter(AuthState auth) {
     ],
     errorBuilder: (context, s) => Scaffold(
       appBar: AppBar(title: Text(context.l10n.notFound)),
-      body: Center(child: Text(context.l10n.noScreenFor('${s.uri}'))),
+      // With a way out (18 Dec list, 34): there is no bar and no back here.
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                context.l10n.noScreenFor('${s.uri}'),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                key: const Key('not-found-home'),
+                onPressed: () => context.go('/dashboard'),
+                icon: const Icon(SolarIconsOutline.home),
+                label: Text(context.l10n.goToHome),
+              ),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }

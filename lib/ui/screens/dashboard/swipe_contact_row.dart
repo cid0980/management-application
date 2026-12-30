@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,6 +7,7 @@ import '../../../domain/common/contact_links.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
 import '../../theme/green_white.dart';
+import '../../widgets/shop_sound.dart';
 
 /// A customer row you swipe: right to call, left to open their WhatsApp chat
 /// (the owner's pick on 2026-12-07, "like Samsung Contacts").
@@ -71,7 +71,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
     setState(() => _dx = (_dx + d.delta.dx).clamp(-_max, _max));
     // One tick as the line is crossed, either way: the hand knows it is set.
     if ((before.abs() < _trigger) != (_dx.abs() < _trigger)) {
-      HapticFeedback.selectionClick();
+      ShopBuzz.pass();
     }
   }
 

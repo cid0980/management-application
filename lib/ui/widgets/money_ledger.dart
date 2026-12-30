@@ -13,12 +13,16 @@ class LedgerEntry {
     required this.amount,
     this.method = '',
     this.at,
+    this.note = '',
   });
 
   final String what;
   final num amount;
   final String method;
   final DateTime? at;
+
+  /// The payment note typed with it.
+  final String note;
 }
 
 /// THE MONEY, ENTRY BY ENTRY
@@ -92,6 +96,7 @@ class MoneyLedger extends StatelessWidget {
                         ].join(' · '),
                         style: muted,
                       ),
+                      if (e.note.isNotEmpty) Text(e.note, style: muted),
                     ],
                   ),
                 ),

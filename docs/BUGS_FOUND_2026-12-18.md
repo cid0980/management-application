@@ -2,6 +2,22 @@
 
 Checked in the web preview with the practice data, phone size.
 
+**Read again against the code on 30 December 2026.** Fixed before that day: 1,
+2, 6, 7, 8 (and 9, 30, 32 with it), 15, 21, 26. Fixed on that day, with tests:
+10 (UPI or card over the bill asks "Is the amount right?"), 17 (no "12:00
+AM"), 22 (phones and products), 23 (the thank-you says what is still owed), 33
+(Undo on the message), 34 (Go to Home), 24 (one count of items, by pieces, on
+the form and the list). Gone with later changes: 3, 27 (Attendance is not in More
+while it is off).
+
+All looked at again on 30 December. Gone with later changes: 4, 11, 13, 18, 19,
+25. Fixed: 12 (tapping "Where is it now?" opens the statuses), 20 (Search says
+Repairs and Mobiles, and a status in the same words as its list), 28 (Search
+and Label printer have their own names; a test checks every page), 29, 31 (the
+status it has now is on top, ticked). Left as they are: 5 ("Waiting For Spare"
+is only in the practice data, an old status word from another build), 14
+(practice data), 16 (a call-back due today that is late is both).
+
 ## 1. Home lists the same repair twice
 - **Where:** Home, Repairs card. Also the Repairs header ("2 late · 1 due today").
 - **Steps:** have a repair promised for earlier today, now past.

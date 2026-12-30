@@ -145,15 +145,14 @@ String updateRowLine(AppLocalizations l10n, AppUpdater u) {
   };
 }
 
-String _problemText(AppLocalizations l10n, AppUpdater u) =>
-    switch (u.problem) {
-      UpdateProblem.offline => l10n.updNoInternet,
-      UpdateProblem.downloadFailed => l10n.updDownloadFailed,
-      UpdateProblem.badFile => l10n.updBadFile,
-      UpdateProblem.noSpace => l10n.updNoSpace(_mb(u.need)),
-      UpdateProblem.installFailed => l10n.updInstallFailed,
-      _ => l10n.updCheckFailed,
-    };
+String _problemText(AppLocalizations l10n, AppUpdater u) => switch (u.problem) {
+  UpdateProblem.offline => l10n.updNoInternet,
+  UpdateProblem.downloadFailed => l10n.updDownloadFailed,
+  UpdateProblem.badFile => l10n.updBadFile,
+  UpdateProblem.noSpace => l10n.updNoSpace(_mb(u.need)),
+  UpdateProblem.installFailed => l10n.updInstallFailed,
+  _ => l10n.updCheckFailed,
+};
 
 class _UpdateSheet extends StatelessWidget {
   const _UpdateSheet({required this.updater});
@@ -165,16 +164,16 @@ class _UpdateSheet extends StatelessWidget {
     final l10n = context.l10n;
     final u = updater;
     final theme = Theme.of(context);
-    final quiet = theme.textTheme.bodyMedium?.copyWith(
-      color: GreenWhite.inkMuted,
-    );
     final info = u.latest;
     final newer = info != null && info.build > u.installed;
     final title = newer ? l10n.updNewTitle('${info.build}') : l10n.updTitle;
 
     Widget close(String label, {bool later = false}) => TextButton(
       key: Key(later ? 'update-later' : 'update-close'),
-      style: TextButton.styleFrom(side: BorderSide.none),
+      style: TextButton.styleFrom(
+        side: BorderSide.none,
+        backgroundColor: GreenWhite.surfaceMuted,
+      ),
       onPressed: () => Navigator.of(context).pop(later),
       child: Text(label),
     );
@@ -219,8 +218,6 @@ class _UpdateSheet extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(l10n.updGettingMb(_mb(u.got), _mb(total))),
-              const SizedBox(height: 4),
-              Text(l10n.updGettingNote, style: quiet),
             ],
           );
         case UpdateStage.ready:
@@ -272,6 +269,9 @@ class _UpdateSheet extends StatelessWidget {
           Expanded(child: Text(title)),
         ],
       ),
+      help: u.enabled && u.stage == UpdateStage.downloading
+          ? l10n.updGettingNote
+          : null,
       content: content,
       actions: actions,
     );

@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+import '../../widgets/raw_suppliers.dart';
 import '../../widgets/profit_ring.dart';
 import '../../widgets/typed_count.dart';
 import '../../../l10n/value_labels.dart';
@@ -35,6 +36,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/pay_row.dart' show kSplitWay, usualPayHere;
 import '../../widgets/small_form.dart';
 import '../../widgets/imei_scan.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/step_title.dart';
 import '../../../app/checkup_watch.dart';
@@ -73,6 +75,7 @@ import '../../../domain/sales/card_charge.dart';
 import '../../widgets/card_charge_picker.dart';
 import '../../../domain/service/order_validation.dart';
 import '../../../domain/sales/sale.dart' show Collection;
+import '../../../domain/service/raw_buy.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pattern_lock.dart';
@@ -87,6 +90,7 @@ import '../../../data/photo_uploader.dart';
 import '../../../data/shop_photos.dart' show isShopPhoto;
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../widgets/page_buttons.dart';
+import '../../widgets/more_sheet.dart';
 
 /// SERVICE INTAKE
 ///
@@ -655,8 +659,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   bool _outsideCostUnknown = false;
 
   /// How the money went back when an edit brings the advance down: asked
-  /// on the form, the advance's own way to start with.
-  String _refundMethod = 'Cash';
+  /// on the form, the advance's own way to start with, else the shop's
+  /// usual one, else nothing until tapped (owner, 2026-12-30).
+  String? _refundMethod;
 
   /// What an edit gives back: the advance as it was less what it is now.
   num get _advanceBack {
@@ -790,6 +795,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 amount: asAmount(_c[field]!.text),
                 method: method,
                 at: now,
+                note: _c['payNote']!.text.trim(),
               ),
         ]
       : advanceAfterEdit(
@@ -801,7 +807,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           cardChargePct: _cardKind == null
               ? 0
               : shopSettingsOf(context)?.cardPct(_cardKind!) ?? 0,
-          refundMethod: _advanceBack > 0 ? _refundMethod : '',
+          refundMethod: _advanceBack > 0 ? _refundMethod ?? '' : '',
+          note: _c['payNote']!.text.trim(),
         );
 
   Widget _pair(Widget a, Widget b) => Row(
@@ -834,6 +841,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// Who does the outside work on a new job, picked beside its cost. An
   /// existing job's person is changed on its own page (Costs), not here.
   String _outsideBy = '';
+
+  /// The suppliers the raw material was bought from; the cost box is their
+  /// sum.
+  List<RawBuy> _rawFrom = const [];
 
   /// The "Keep as usual price" tick under the outside labour cost: null
   /// until it is touched (usual_price.dart).
@@ -885,7 +896,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _c['rawMaterialCost']!.text = _money(e.rawMaterialCost);
       _c['outsideLabourCost']!.text = _money(e.outsideLabourCost);
       _outsideBy = e.outsideLabourBy;
+      _rawFrom = e.rawMaterialFrom;
       _c['advancePaid']!.text = _money(e.advancePaid);
+      _c['payNote']!.text = lastAdvanceNote(e);
       _c['technician']!.text = e.technician;
       _technicianUid = e.technicianUid;
       _complaints.addAll(e.complaints);
@@ -901,6 +914,18 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _imeiUnreadable = e.imeiNotRead;
       _advanceMethod = e.advanceMethod;
       _advanceMethodPicked = true;
+      if (e.advancePaid <= 0 && advanceLedger(e).isEmpty) {
+        // Nothing was ever paid on it, so its stored way is only the empty
+        // one (Cash): a first advance added now is asked as on a new job.
+        final usual = usualPayHere(context);
+        _advanceMethodPicked = usual != null;
+        if (usual != null) {
+          _advanceMethod = usual.method;
+          if (shopSettingsOf(context)?.chargesForCards ?? false) {
+            _cardKind = usual.cardKind;
+          }
+        }
+      }
       if (_refundWays.contains(e.advanceMethod)) {
         _refundMethod = e.advanceMethod;
       } else if (usualPayHere(context, ways: _refundWays) case final usual?) {
@@ -1108,6 +1133,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       }
       _technicianUid = (draft.values['technicianUid'] ?? '').toString();
       _outsideBy = (draft.values['outsideLabourBy'] ?? '').toString();
+      _rawFrom = readRawBuys(
+        draft.values['rawMaterialFrom'],
+        asAmount(draft.values['rawMaterialCost']),
+      );
       _enquiryId = (draft.values['enquiryId'] ?? '').toString();
       _previousId = (draft.values['previousOrderId'] ?? '').toString();
       _previousNumber = (draft.values['previousNumber'] ?? '').toString();
@@ -1179,6 +1208,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'cardKind': _cardKind ?? '',
     'technicianUid': _technicianUid,
     'outsideLabourBy': _outsideBy,
+    'rawMaterialFrom': [for (final b in _rawFrom) b.toMap()],
     'receivedAt': _receivedAt?.toIso8601String() ?? '',
     'expectedAt': _expectedAt?.toIso8601String() ?? '',
     'step': _step,
@@ -1264,6 +1294,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     photos: List.of(_photos),
     estimatedPrice: asAmount(_c['estimatedPrice']!.text),
     rawMaterialCost: asAmount(_c['rawMaterialCost']!.text),
+    rawMaterialFrom: _rawFrom,
     outsideLabourCost: asAmount(_c['outsideLabourCost']!.text),
     // A 0 typed is no cost on purpose; an empty box keeps what the job had
     // (an edit shows a 0 as empty), so "No cost" from the hand-over or the
@@ -1520,14 +1551,18 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     if (_photoRequired && !order.photos.any(isShopPhoto)) {
       errors.putIfAbsent('photos', () => _kPhotoNeeded);
     }
-    if (fresh && _advanceAdded > 0) {
+    if (_advanceAdded > 0) {
       if (!_advanceMethodPicked) {
         errors.putIfAbsent('advanceMethod', () => _kAdvanceHow);
-      } else if (_advanceMethod == 'Card' &&
+      } else if (fresh &&
+          _advanceMethod == 'Card' &&
           (shopSettingsOf(context)?.chargesForCards ?? false) &&
           _cardKind == null) {
         errors.putIfAbsent('advanceMethod', () => _kAdvanceCard);
       }
+    }
+    if (_advanceBack > 0 && _refundMethod == null) {
+      errors.putIfAbsent('advanceMethod', () => _kAdvanceBackHow);
     }
     final costsShown = canSeeMargins(context, listen: false) || fresh;
     if (costsShown &&
@@ -1545,6 +1580,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   static const _kImeiOrTick = "Type the IMEI, or tick that it can't be read";
   static const _kPhotoNeeded = 'Add at least one photo of the phone';
   static const _kAdvanceHow = 'Pick how the advance was paid';
+  static const _kAdvanceBackHow = 'Pick how the money went back';
   static const _kAdvanceCard = 'Pick which card the advance was paid by';
   static const _kOutsideCostOrTick =
       'Type what the outside person charges, or tick Not known yet';
@@ -2280,7 +2316,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             action: _accessories.isEmpty ? context.l10n.add : context.l10n.edit,
             onTap: _editAccessories,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 18),
           _field(
             'complaintNotes',
             context.l10n.whatTheCustomerSaid,
@@ -2477,6 +2513,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ),
               const SizedBox(height: 10),
             ],
+            if (_advanceMethodPicked || _split) ...[
+              PayNoteBox(name: 'service', controller: _c['payNote']!),
+              const SizedBox(height: 12),
+            ],
           ],
           // An edit that brings the advance down asks how the money went
           // back, also when none is left (the row above is gone then).
@@ -2499,6 +2539,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 },
               ),
             ),
+            if (errors['advanceMethod'] case final e? when _advanceNow <= 0)
+              KeyedSubtree(
+                key: const Key('service-advanceMethod'),
+                child: _ErrorText(e),
+              ),
           ],
           // What is left once the advance is off: the same figure the bill
           // and the hand-over use.
@@ -2625,6 +2670,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                         keyboard: TextInputType.number,
                         money: true,
                         about: context.l10n.repHelpRawMaterial,
+                        // Their sum once a supplier is picked.
+                        readOnly: _rawFrom.isNotEmpty,
                       ),
                       _field(
                         'outsideLabourCost',
@@ -2637,11 +2684,21 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                     ),
                     if (errors.containsKey('costs'))
                       _ErrorText(errors['costs']!),
-                    // Several parts on one job, added up.
-                    CalcAction(
-                      _c['rawMaterialCost']!,
-                      key: const Key('service-parts-calc'),
-                      name: context.l10n.rawMaterial,
+                    // Several parts on one job, added up. Once a supplier
+                    // is picked the box is their sum, so not then.
+                    if (_rawFrom.isEmpty)
+                      CalcAction(
+                        _c['rawMaterialCost']!,
+                        key: const Key('service-parts-calc'),
+                        name: context.l10n.rawMaterial,
+                      ),
+                    RawSuppliers(
+                      value: _rawFrom,
+                      cost: _c['rawMaterialCost']!,
+                      onChanged: (v) {
+                        _rawFrom = v;
+                        _recompute();
+                      },
                     ),
                     // Picked here, on a new job or an edit, and already
                     // picked when the phone is handed over.
@@ -2840,56 +2897,32 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   ),
                 ],
               )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      FormBackCircle(
-                        size: 56,
-                        onPressed: () => _goTo(_step - 1),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          key: const Key('service-save-print'),
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            minimumSize: const Size.fromHeight(56),
-                          ),
-                          onPressed: () => _save(print: true),
-                          icon: const Icon(SolarIconsOutline.printer, size: 20),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(context.l10n.saveAndPrint, maxLines: 1),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: FilledButton(
-                          key: const Key('service-save'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(56),
-                          ),
-                          onPressed: () => _save(print: false),
-                          child: Text(context.l10n.save),
-                        ),
-                      ),
-                    ],
+            : FormSaveRow(
+                onBack: () => _goTo(_step - 1),
+                more: [
+                  MoreAction(
+                    key: 'service-save-print',
+                    icon: SolarIconsOutline.printer,
+                    label: context.l10n.saveAndPrint,
+                    onTap: () => _save(print: true),
                   ),
                   // The same customer brought more than one phone.
-                  if (widget.existing == null) ...[
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      key: const Key('service-save-another'),
-                      onPressed: () => _save(print: false, another: true),
-                      icon: const Icon(SolarIconsOutline.addCircle),
-                      label: Text(context.l10n.saveAddAnotherPhone),
+                  if (widget.existing == null)
+                    MoreAction(
+                      key: 'service-save-another',
+                      icon: SolarIconsOutline.addCircle,
+                      label: context.l10n.saveAddAnotherPhone,
+                      onTap: () => _save(print: false, another: true),
                     ),
-                  ],
                 ],
+                main: FilledButton(
+                  key: const Key('service-save'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: () => _save(print: false),
+                  child: Text(context.l10n.save),
+                ),
               ),
       ),
     );
@@ -3058,6 +3091,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     String? search,
     FocusNode? focus,
     bool money = false,
+    bool readOnly = false,
     String? about,
     double before = 0,
     double after = 10,
@@ -3090,6 +3124,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                         : TextInputAction.newline,
                     key: Key('service-$key'),
                     controller: _c[key],
+                    readOnly: readOnly,
                     focusNode: focus,
                     keyboardType: keyboardFor(key) ?? keyboard,
                     textCapitalization: capitalizationFor(key),
@@ -3165,6 +3200,7 @@ const List<String> _fields = [
   // The advance in two ways at once (owner, 2026-12-22): cash and UPI.
   'splitCash',
   'splitUpi',
+  'payNote',
   'customerPhone',
   'customerName',
   'customerAddress',

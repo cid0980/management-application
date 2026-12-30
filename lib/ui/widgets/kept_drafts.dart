@@ -13,6 +13,7 @@ import '../theme/form_look.dart' show GreenWhitePage;
 import '../theme/green_white.dart';
 import 'contact_buttons.dart';
 import 'input_sheet.dart';
+import 'page_buttons.dart';
 import 'shop_ui.dart';
 
 /// FORMS NOT FINISHED YET (the owner's pick 2B, 2026-12-17)
@@ -479,32 +480,14 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  InkWell(
+                  TapPill(
                     key: Key('${kind.name}-draft-throw-$index'),
-                    borderRadius: BorderRadius.circular(10),
+                    label: l10n.discardChangesYes,
+                    arrow: null,
+                    style: const TextStyle(fontSize: 13),
+                    ink: GreenWhite.lossInk,
+                    ground: const Color(0xFFFEF2F2),
                     onTap: onThrow,
-                    child: SizedBox(
-                      height: 44,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            SolarIconsOutline.trashBinMinimalistic,
-                            size: 16,
-                            color: GreenWhite.lossInk,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            l10n.discardChangesYes,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: GreenWhite.lossInk,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ],
               ),

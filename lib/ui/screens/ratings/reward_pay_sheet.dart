@@ -1,4 +1,5 @@
 import '../../../domain/shops/permissions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -17,6 +18,7 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart' show ruleTextIn;
 import '../../../l10n/value_labels.dart';
 import '../../widgets/pay_fields.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/card_charge_picker.dart' show howPaidError;
 import '../../widgets/pay_row.dart' show usualPayHere;
 import '../../widgets/input_rules.dart';
@@ -61,6 +63,7 @@ Future<void> showRewardPaySheet(
   // Empty, with "All ₹X" under it, and nothing picked (owner, 2026-12-24),
   // but the way starts on the shop's usual way to pay (owner, 2026-12-29).
   final amount = TextEditingController();
+  final note = TextEditingController();
   String? method = usualPayHere(context, ways: kExpenseMethods)?.method;
   String? err;
   String? methodErr;
@@ -109,6 +112,7 @@ Future<void> showRewardPaySheet(
                 }),
               ),
               PickError(methodErr),
+              if (method != null) PayNoteBox(name: 'reward', controller: note),
             ] else
               Text(sheet.l10n.rewardNothingDue),
             if (paid.isNotEmpty) ...[
@@ -124,7 +128,8 @@ Future<void> showRewardPaySheet(
                   leading: const Icon(SolarIconsOutline.banknote),
                   title: Text(rupees(p.amount)),
                   subtitle: Text(
-                    '${formatDay(p.at)} · ${shopValue(sheet, p.method)}',
+                    '${formatDay(p.at)} · ${shopValue(sheet, p.method)}'
+                    '${p.note.isEmpty ? '' : '\n${p.note}'}',
                   ),
                   trailing: TextButton(
                     key: Key('reward-undo-${p.id}'),
@@ -197,6 +202,7 @@ Future<void> showRewardPaySheet(
         at: DateTime.now(),
         method: method!,
         by: actor.name,
+        note: note.text.trim(),
       ),
       earned: wallet.earned,
       expenses: expenses,

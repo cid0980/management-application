@@ -42,6 +42,7 @@ class _SlowSalaryStore extends InMemorySalaryStore {
   Future<void> markPaid(
     SalaryMonth month, {
     required String method,
+    String payNote = '',
     required String name,
     required ExpenseRepository expenses,
     required ExpenseActor actor,

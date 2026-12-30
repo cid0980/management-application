@@ -78,3 +78,22 @@ neither.
 Cloud Functions on Blaze has a free monthly allowance (millions of calls);
 a single shop's usage is far below it. Set a budget alert in Google Cloud
 console → Billing as a safety net.
+
+## The repair status page (added 30 December)
+
+`repairStatusPage` and `repairStatusNumbers` (`functions/status.js`) keep one
+small public copy of each repair that has a link, in `repairStatus/{code}`.
+`hosting/status.html` shows it. The page needs all three parts live: the two
+functions, the `repairStatus` rule in `firestore.rules`, and hosting. Until
+then the app sends its messages without a link.
+
+**Live since 30 December 2026**, on the owner's yes, and only this part: the
+live rules were first the ones of 23 December plus `repairStatus` and
+`callPhones`.
+
+On 30 December, later the same day (owner: "Yes push new rule", "Deploy all the
+rules necessary"), `firestore.rules` as in the repo went live: the role
+switches, who may change an invite (R-128), asking for a rating on a bill and
+the usual way to pay; and the `pushEnquiryMatches` function. Read back
+afterwards: the live Firestore rules, storage rules and index are the same as
+the repo's. Nothing in the rules or functions is waiting.

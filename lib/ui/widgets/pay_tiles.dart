@@ -13,6 +13,8 @@ const Map<String, IconData> kPayIcons = {
   'Split': SolarIconsOutline.pieChart2,
   'Finance': SolarIconsOutline.documentText,
   'Wallet': SolarIconsOutline.wallet,
+  // An advance paid two ways, given back the same two ways.
+  'Same way': SolarIconsOutline.restart,
 };
 
 /// HOW IT WAS PAID: square tiles, a picture and a word each, all in sight

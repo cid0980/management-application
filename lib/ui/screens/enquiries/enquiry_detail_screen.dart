@@ -112,7 +112,7 @@ class EnquiryDetailScreen extends StatelessWidget {
                     else if (enquiry.followUpAt != null)
                       StatusPill(
                         context.l10n.ringBackNamed(
-                          formatDayTime(enquiry.followUpAt!),
+                          formatDayAndTimeIfSet(enquiry.followUpAt!),
                         ),
                         color: GreenWhite.greenInk,
                         soft: GreenWhite.soft,
@@ -239,7 +239,7 @@ class EnquiryDetailScreen extends StatelessWidget {
             title: context.l10n.followUp,
             summary: enquiry.followUpAt == null
                 ? context.l10n.notSet
-                : formatDayTime(enquiry.followUpAt!),
+                : formatDayAndTimeIfSet(enquiry.followUpAt!),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -247,7 +247,7 @@ class EnquiryDetailScreen extends StatelessWidget {
                   context.l10n.askedOn: _formatDate(enquiry.askedAt),
                   context.l10n.ringBack: enquiry.followUpAt == null
                       ? context.l10n.notSet
-                      : formatDayTime(enquiry.followUpAt!),
+                      : formatDayAndTimeIfSet(enquiry.followUpAt!),
                   if (enquiry.closedAt != null)
                     context.l10n.dealtWith: _formatDate(enquiry.closedAt),
                   if (enquiry.outcomeRef.isNotEmpty)
@@ -482,24 +482,29 @@ class _StatusPicker extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              context.l10n.whatCameOfIt,
-              style: Theme.of(context).textTheme.titleSmall,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.l10n.whatCameOfIt,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+                // What Won asks for, behind the mark: no explaining note
+                // sits on a page (owner, 2026-12-29).
+                HelpButton(
+                  title: context.l10n.whatCameOfIt,
+                  body: context.l10n.wonAsksWhich,
+                  size: 18,
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
             ChoiceRow<String>(
               values: options,
               selected: enquiry.status,
               labelOf: (s) => shopValue(context, s),
               keyOf: (s) => Key('enquiry-status-$s'),
               onPicked: (s) => _set(context, s),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              // Said plainly, so nobody avoids Won because they do not know
-              // what it will ask for.
-              context.l10n.wonAsksWhich,
-              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
         ),

@@ -22,6 +22,7 @@ const { getMessaging } = require('firebase-admin/messaging');
 const news = require('./news');
 const matches = require('./matches');
 const { makeDeliver } = require('./deliver');
+const { makeStatus } = require('./status');
 
 const REGION = process.env.FM_REGION || 'asia-south1';
 setGlobalOptions({ region: REGION, maxInstances: 5 });
@@ -79,4 +80,18 @@ exports.pushEnquiryMatches = onDocumentWritten(
           .docs.map((d) => ({ id: d.id, ...d.data() }));
     await deliver(shopId, matches.matchNews(device, enquiries, sold));
   },
+);
+
+// The customer's repair status page (hosting/status.html): its public copy
+// follows the repair, and the numbers in Settings > Call numbers (status.js).
+const status = makeStatus({ db });
+exports.repairStatusPage = onDocumentWritten(
+  'shops/{shopId}/service_orders/{docId}',
+  (event) => status.onRepair(event.params.shopId, event.params.docId,
+    dataOf(event.data.before), dataOf(event.data.after)),
+);
+exports.repairStatusNumbers = onDocumentWritten(
+  'shops/{shopId}/settings/options',
+  (event) => status.onSettings(event.params.shopId,
+    dataOf(event.data.before), dataOf(event.data.after)),
 );

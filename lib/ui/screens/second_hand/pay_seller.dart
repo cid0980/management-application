@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/firestore_errors.dart';
-import '../../../data/offline_write.dart' show NeedsInternet;
+import '../../../data/offline_write.dart'
+    show NeedsInternet, refuseHalfSplitOffline;
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/second_hand_device.dart';
@@ -39,6 +40,9 @@ Future<void> paySeller(BuildContext context, SecondHandDevice device) async {
   final lang = Localizations.localeOf(context).languageCode;
   final done = context.l10n.paidSeller;
   try {
+    refuseHalfSplitOffline([
+      for (final p in paid) p.amount,
+    ], device.owedToSeller);
     // One payment, or the cash part and the UPI part of a split, each its
     // own payment to the seller; the rest stays owed (change A).
     for (final part in paid) {
@@ -48,6 +52,7 @@ Future<void> paySeller(BuildContext context, SecondHandDevice device) async {
           amount: part.amount,
           method: part.method,
           at: DateTime.now(),
+          note: part.note,
         ),
       );
     }

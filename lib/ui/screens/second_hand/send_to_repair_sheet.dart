@@ -28,6 +28,31 @@ class StockRepairRequest {
 
   /// The outside labour person doing it, when picked instead of staff.
   final String outsideBy;
+
+  /// Kept in Buy phone's draft until the phone is saved.
+  Map<String, Object?> toMap() => {
+    'complaints': complaints,
+    'technicianUid': technicianUid,
+    'technician': technician,
+    'promisedAt': promisedAt.toIso8601String(),
+    'outsideBy': outsideBy,
+  };
+
+  /// Null when [raw] is no request, or its day has gone by: asked again.
+  static StockRepairRequest? from(Object? raw) {
+    if (raw is! Map) return null;
+    final by = DateTime.tryParse('${raw['promisedAt'] ?? ''}');
+    final what = raw['complaints'];
+    if (by == null || by.isBefore(DateTime.now())) return null;
+    if (what is! Iterable || what.isEmpty) return null;
+    return StockRepairRequest(
+      complaints: [for (final c in what) '$c'],
+      technicianUid: '${raw['technicianUid'] ?? ''}',
+      technician: '${raw['technician'] ?? ''}',
+      promisedAt: by,
+      outsideBy: '${raw['outsideBy'] ?? ''}',
+    );
+  }
 }
 
 /// SEND THE SHOP'S PHONE TO REPAIR
@@ -40,23 +65,38 @@ class StockRepairRequest {
 /// step's faults that are on the shop's complaint list, or bought dead)
 /// starts ticked, so it is not ticked a second time.
 class SendToRepairSheet extends StatefulWidget {
-  const SendToRepairSheet({super.key, this.device});
+  const SendToRepairSheet({
+    super.key,
+    this.device,
+    this.start,
+    this.sendsNow = true,
+  });
 
   final SecondHandDevice? device;
+
+  /// What was picked before, opened again to change it.
+  final StockRepairRequest? start;
+
+  /// False in Buy phone: the phone goes to repair once it is saved, so the
+  /// button says Done.
+  final bool sendsNow;
 
   @override
   State<SendToRepairSheet> createState() => _SendToRepairSheetState();
 }
 
 class _SendToRepairSheetState extends State<SendToRepairSheet> {
-  late var _picked = widget.device == null
-      ? <String>[]
-      : complaintsFromPurchase(widget.device!);
+  late var _picked =
+      widget.start?.complaints ??
+      (widget.device == null
+          ? <String>[]
+          : complaintsFromPurchase(widget.device!));
   // Whoever is signed in, until somebody else is picked.
-  late String _techUid = signedInPerson(context).uid;
-  late String _tech = signedInPerson(context).name;
-  late DateTime _promised = _tomorrowAt6();
-  String _outsideBy = '';
+  late String _techUid =
+      widget.start?.technicianUid ?? signedInPerson(context).uid;
+  late String _tech = widget.start?.technician ?? signedInPerson(context).name;
+  late DateTime _promised = widget.start?.promisedAt ?? _tomorrowAt6();
+  late String _outsideBy = widget.start?.outsideBy ?? '';
   String? _error;
 
   static DateTime _tomorrowAt6() {
@@ -131,8 +171,12 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
               ),
             );
           },
-          icon: const Icon(SolarIconsOutline.sledgehammer),
-          label: Text(l10n.sendToRepairSave),
+          icon: Icon(
+            widget.sendsNow
+                ? SolarIconsOutline.sledgehammer
+                : SolarIconsOutline.checkCircle,
+          ),
+          label: Text(widget.sendsNow ? l10n.sendToRepairSave : l10n.done),
         ),
       ],
     );

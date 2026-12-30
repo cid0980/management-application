@@ -527,6 +527,27 @@ class FirestoreSettingsStore extends ChangeNotifier
   }
 
   @override
+  Future<OptionWriteResult> setCallPhone(String who, String phone) async {
+    if (who.isEmpty) return const OptionWriteResult.written(0);
+    try {
+      // The one key, merged, as for a supplier's number.
+      await localWrite(
+        _ref.set({
+          'callPhones': {
+            who: phone.trim().isEmpty ? FieldValue.delete() : phone.trim(),
+          },
+          'updatedAt': DateTime.now().toIso8601String(),
+        }, SetOptions(merge: true)),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed(
+        'Could not save the number. ${plainError(e)}',
+      );
+    }
+  }
+
+  @override
   Future<OptionWriteResult> setLabourPhone(String name, String phone) async {
     final key = normalizeOption(name);
     if (key.isEmpty) return const OptionWriteResult.written(0);

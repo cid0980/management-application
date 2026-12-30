@@ -77,11 +77,20 @@ import 'settings_screen.dart' show SettingsPage;
     SettingsPage.printer => (line: l10n.lineSetPrinter, more: l10n.lpHint),
     SettingsPage.papers => (
       line: l10n.setPapersSub,
-      more: all([l10n.setPapersSubLong, l10n.designThisPhone]),
+      more: all([
+        l10n.setPapersSubLong,
+        l10n.pprListHint,
+        l10n.printEnglishNote,
+        l10n.designThisPhone,
+      ]),
     ),
     SettingsPage.web => (
       line: l10n.lineSetWeb,
       more: l10n.publicWebAddressHint,
+    ),
+    SettingsPage.callNumbers => (
+      line: l10n.lineSetCallNumbers,
+      more: l10n.callNumbersHelp,
     ),
     SettingsPage.ratingAnswers => (
       line: l10n.lineSetAnswers,

@@ -10,6 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
 import '../../theme/form_look.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/page_buttons.dart';
 
 /// THE PARTS OF "TAKE IN A REPAIR" (boards picked by the owner, 2026-12-17)
 
@@ -98,10 +99,7 @@ class ConditionPicker extends StatelessWidget {
           if (picked)
             TextButton(
               key: const Key('intake-change'),
-              style: TextButton.styleFrom(
-                side: BorderSide.none,
-                backgroundColor: Colors.transparent,
-              ),
+              style: BoxAction.look(context),
               onPressed: onChange,
               child: Text(l10n.change),
             )

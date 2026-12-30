@@ -25,6 +25,7 @@ import '../sales/card_charge.dart';
 import '../sales/sale.dart' show Collection;
 import '../sales/payment_methods.dart';
 import 'order_state.dart';
+import 'raw_buy.dart';
 
 class ServiceOrder {
   const ServiceOrder({
@@ -57,6 +58,7 @@ class ServiceOrder {
     this.rawMaterialCost = 0,
     this.outsideLabourCost = 0,
     this.outsideLabourBy = '',
+    this.rawMaterialFrom = const [],
     this.rawCostNone = false,
     this.outsideCostNone = false,
     this.outsideLabourPayments = const [],
@@ -85,6 +87,7 @@ class ServiceOrder {
     this.visitId = '',
     this.stockDeviceId = '',
     this.previousOrderId = '',
+    this.statusToken = '',
     this.payments = const [],
     this.creditLeft = 0,
     this.duePayments = const [],
@@ -146,6 +149,11 @@ class ServiceOrder {
   /// ("Repair this phone again" on the intake form). A link only: the earlier
   /// job, its bill and its payments are never touched. Empty otherwise.
   final String previousOrderId;
+
+  /// The unguessable code in the link the customer opens to see where their
+  /// repair is (status_link.dart). Given once, when the job is first saved;
+  /// empty on jobs from before until a link is sent.
+  final String statusToken;
 
   /// `SO-20260304-007`, from the atomic counter. Empty until the order is
   /// saved for the first time.
@@ -222,6 +230,10 @@ class ServiceOrder {
 
   final num estimatedPrice;
   final num rawMaterialCost;
+
+  /// Which suppliers the raw material was bought from, and what it cost at
+  /// each: their sum is the cost above. A record only (owner, 2026-12-29).
+  final List<RawBuy> rawMaterialFrom;
   final num outsideLabourCost;
 
   /// "No cost" on purpose (flow review 16): the cost above is 0 because the
@@ -229,6 +241,11 @@ class ServiceOrder {
   /// before, where a 0 still reads as not known yet.
   final bool rawCostNone;
   final bool outsideCostNone;
+
+  /// Raw material for this job was bought from [supplier].
+  bool boughtRawFrom(String supplier) => rawMaterialFrom.any(
+    (b) => rawSupplierKey(b.supplier) == rawSupplierKey(supplier),
+  );
 
   /// The raw material cost is known: typed, or "No cost" tapped.
   bool get rawCostKnown => rawMaterialCost > 0 || rawCostNone;
@@ -458,6 +475,7 @@ class ServiceOrder {
     serial,
     technician,
     outsideLabourBy,
+    for (final b in rawMaterialFrom) b.supplier,
     ...complaints,
   ]);
 
@@ -488,6 +506,7 @@ class ServiceOrder {
     String? complaintNotes,
     num? estimatedPrice,
     num? rawMaterialCost,
+    List<RawBuy>? rawMaterialFrom,
     num? outsideLabourCost,
     bool? rawCostNone,
     bool? outsideCostNone,
@@ -521,6 +540,7 @@ class ServiceOrder {
     String? visitId,
     String? stockDeviceId,
     String? previousOrderId,
+    String? statusToken,
     List<Collection>? payments,
     num? creditLeft,
     List<Collection>? duePayments,
@@ -535,6 +555,7 @@ class ServiceOrder {
     visitId: visitId ?? this.visitId,
     stockDeviceId: stockDeviceId ?? this.stockDeviceId,
     previousOrderId: previousOrderId ?? this.previousOrderId,
+    statusToken: statusToken ?? this.statusToken,
     payments: payments ?? this.payments,
     creditLeft: creditLeft ?? this.creditLeft,
     duePayments: duePayments ?? this.duePayments,
@@ -570,6 +591,7 @@ class ServiceOrder {
     complaintNotes: complaintNotes ?? this.complaintNotes,
     estimatedPrice: estimatedPrice ?? this.estimatedPrice,
     rawMaterialCost: rawMaterialCost ?? this.rawMaterialCost,
+    rawMaterialFrom: rawMaterialFrom ?? this.rawMaterialFrom,
     outsideLabourCost: outsideLabourCost ?? this.outsideLabourCost,
     rawCostNone: rawCostNone ?? this.rawCostNone,
     outsideCostNone: outsideCostNone ?? this.outsideCostNone,
@@ -630,6 +652,10 @@ class ServiceOrder {
     complaintNotes: _str(map['complaintNotes']),
     estimatedPrice: asAmount(map['estimatedPrice']),
     rawMaterialCost: asAmount(map['rawMaterialCost']),
+    rawMaterialFrom: readRawBuys(
+      map['rawMaterialFrom'],
+      asAmount(map['rawMaterialCost']),
+    ),
     outsideLabourCost: asAmount(map['outsideLabourCost']),
     rawCostNone: map['rawCostNone'] == true,
     outsideCostNone: map['outsideCostNone'] == true,
@@ -686,6 +712,7 @@ class ServiceOrder {
     visitId: _str(map['visitId']),
     stockDeviceId: _str(map['stockDeviceId']),
     previousOrderId: _str(map['previousOrderId']),
+    statusToken: _str(map['statusToken']),
     payments: map['payments'] is Iterable
         ? [
             for (final e in map['payments'] as Iterable)
@@ -712,6 +739,7 @@ class ServiceOrder {
     if (visitId.isNotEmpty) 'visitId': visitId,
     if (stockDeviceId.isNotEmpty) 'stockDeviceId': stockDeviceId,
     if (previousOrderId.isNotEmpty) 'previousOrderId': previousOrderId,
+    if (statusToken.isNotEmpty) 'statusToken': statusToken,
     if (payments.isNotEmpty) 'payments': [for (final p in payments) p.toMap()],
     if (creditLeft > 0) 'creditLeft': creditLeft,
     if (discount > 0) 'discount': discount,
@@ -756,6 +784,7 @@ class ServiceOrder {
     'complaintNotes': complaintNotes,
     'estimatedPrice': estimatedPrice,
     'rawMaterialCost': rawMaterialCost,
+    ...rawBuysMap(rawMaterialFrom),
     'outsideLabourCost': outsideLabourCost,
     // Written when false too, so a cost typed later clears it.
     'rawCostNone': rawCostNone,
@@ -974,24 +1003,38 @@ List<Collection> advanceAfterEdit(
   String cardKind = '',
   num cardChargePct = 0,
   String refundMethod = '',
+  String? note,
 }) {
-  Collection taken(num amount) => Collection.taken(
+  Collection taken(num amount, String note) => Collection.taken(
     amount: amount,
     method: method,
     at: now,
     cardKind: cardKind,
     cardChargePct: cardChargePct,
+    note: note,
   );
-  if (before == null) return [if (advance > 0) taken(advance)];
+  if (before == null) return [if (advance > 0) taken(advance, note ?? '')];
+  final had = lastAdvanceNote(before);
   final delta = roundMoney(advance - before.advancePaid);
   // Only how it was paid changed: the money follows the new way.
   if (delta == 0) {
     return before.advancePaid > 0 && method != before.advanceMethod
-        ? [...advanceLedger(before), ...advanceMoved(before, method, now)]
-        : advanceLedger(before);
+        ? [
+            ...advanceLedger(before),
+            for (final p in advanceMoved(before, method, now))
+              p.amount > 0 ? p.withNote(note ?? had) : p,
+          ]
+        : _advanceRenoted(before, note);
   }
   // More was taken: the card charge is on the extra only.
-  if (delta > 0) return withPayment(before, taken(delta));
+  // The note goes with it when it is a new one; the old payment keeps its
+  // own.
+  if (delta > 0) {
+    return withPayment(
+      before,
+      taken(delta, note == null || note == had ? '' : note),
+    );
+  }
   final back = refundMethod.isEmpty ? method : refundMethod;
   // Less than was written: its card charge comes off too, at the rate it
   // was taken at; all of it when no advance is left.
@@ -1017,25 +1060,61 @@ List<Collection> advanceAfterEdit(
   );
 }
 
+/// The payment note on the newest advance of [o] that was taken (not given
+/// back): what the form opens with.
+String lastAdvanceNote(ServiceOrder o) =>
+    advanceLedger(o).where((p) => p.amount > 0).lastOrNull?.note ?? '';
+
+/// [o]'s advance payments with [note] on the newest one taken. Null: as they
+/// are.
+List<Collection> _advanceRenoted(ServiceOrder o, String? note) {
+  final ledger = advanceLedger(o);
+  final at = ledger.lastIndexWhere((p) => p.amount > 0);
+  if (note == null || at < 0 || ledger[at].note == note) return ledger;
+  return [for (final (i, p) in ledger.indexed) i == at ? p.withNote(note) : p];
+}
+
 /// The lines that move [o]'s advance to [method] on [at]: each other way's
 /// part off, the same total on under [method]. A card part takes its card
 /// charge off with it (the card was not used after all). Empty when it is
 /// all [method] already.
 List<Collection> advanceMoved(ServiceOrder o, String method, DateTime at) {
+  final out = _advanceTakenOff(o, at, except: method);
+  if (out.isEmpty) return const [];
+  final moved = roundMoney(out.fold<num>(0, (t, p) => t - p.amount));
+  return [...out, Collection(amount: moved, method: method, at: at)];
+}
+
+/// What [o]'s advance holds in each way it was paid, less what went back.
+Map<String, num> advanceParts(ServiceOrder o) {
   final parts = <String, num>{};
+  for (final p in advanceLedger(o)) {
+    parts[p.method] = roundMoney((parts[p.method] ?? 0) + p.amount);
+  }
+  return {
+    for (final e in parts.entries)
+      if (e.value > 0) e.key: e.value,
+  };
+}
+
+/// Each way's part of [o]'s advance as money going out on [at], but for
+/// [except]; a card part with its card charge when [withCardCharge].
+List<Collection> _advanceTakenOff(
+  ServiceOrder o,
+  DateTime at, {
+  String except = '',
+  bool withCardCharge = true,
+}) {
   final charges = <String, num>{};
   final lastCharged = <String, Collection>{};
   for (final p in advanceLedger(o)) {
-    parts[p.method] = (parts[p.method] ?? 0) + p.amount;
     charges[p.method] = (charges[p.method] ?? 0) + p.charge;
     if (p.charge > 0) lastCharged[p.method] = p;
   }
   final out = <Collection>[];
-  num moved = 0;
-  for (final MapEntry(key: way, value: sum) in parts.entries) {
-    final part = roundMoney(sum);
-    if (way == method || part <= 0) continue;
-    final charge = roundMoney(charges[way] ?? 0);
+  for (final MapEntry(key: way, value: part) in advanceParts(o).entries) {
+    if (way == except) continue;
+    final charge = withCardCharge ? roundMoney(charges[way] ?? 0) : 0;
     final last = lastCharged[way];
     final withIt = charge > 0 && last != null;
     out.add(
@@ -1048,10 +1127,7 @@ List<Collection> advanceMoved(ServiceOrder o, String method, DateTime at) {
         cardChargePct: withIt ? last.cardChargePct : 0,
       ),
     );
-    moved += part;
   }
-  if (out.isEmpty) return const [];
-  out.add(Collection(amount: roundMoney(moved), method: method, at: at));
   return out;
 }
 
@@ -1059,9 +1135,31 @@ List<Collection> advanceMoved(ServiceOrder o, String method, DateTime at) {
 num advanceCardCharge(ServiceOrder o) =>
     roundMoney(advanceLedger(o).fold<num>(0, (t, p) => t + p.charge));
 
-/// The advance of [o] going back to the customer by [method]: with its card
-/// charge when [withCardCharge] (Settings says).
-Collection advanceBack(
+/// The advance goes back each part the way it was paid: ₹300 in cash and
+/// ₹200 by UPI (R-104).
+const String kSameWay = 'Same way';
+
+/// The advance of [o] going back to the customer by [method], or each part
+/// the way it came in ([kSameWay]): with its card charge when
+/// [withCardCharge] (Settings says).
+List<Collection> advanceGoesBack(
+  ServiceOrder o,
+  String method,
+  DateTime at, {
+  bool withCardCharge = true,
+}) {
+  if (method != kSameWay) {
+    return [_advanceBack(o, method, at, withCardCharge: withCardCharge)];
+  }
+  final parts = _advanceTakenOff(o, at, withCardCharge: withCardCharge);
+  // The parts have to come to the advance: an old record's may not.
+  final sum = parts.fold<num>(0, (t, p) => t - p.amount);
+  return roundMoney(sum) == roundMoney(o.advancePaid)
+      ? parts
+      : [_advanceBack(o, o.advanceMethod, at, withCardCharge: withCardCharge)];
+}
+
+Collection _advanceBack(
   ServiceOrder o,
   String method,
   DateTime at, {
@@ -1110,6 +1208,7 @@ withAdvance(
   DateTime at, {
   String cardKind = '',
   num cardChargePct = 0,
+  String note = '',
 }) => (
   advancePaid: roundMoney(o.advancePaid + amount),
   // The first advance says how it was paid; one added to an earlier advance
@@ -1123,6 +1222,7 @@ withAdvance(
       at: at,
       cardKind: cardKind,
       cardChargePct: cardChargePct,
+      note: note,
     ),
   ),
 );
@@ -1371,6 +1471,8 @@ FormEdit repairEdit({
     current: current.toMap(),
     skip: {
       'orderNumber',
+      // Given once and kept: the customer has the link already.
+      'statusToken',
       'history',
       'checklist',
       'payments',
@@ -1383,10 +1485,7 @@ FormEdit repairEdit({
       // Closed on another phone while the form was open: its charge was
       // settled at the hand-over, so the form's old copy does not re-price
       // it (R-105).
-      if (current.closed && !opened.closed) ...{
-        'finalPrice',
-        'estimatedPrice',
-      },
+      if (current.closed && !opened.closed) ...{'finalPrice', 'estimatedPrice'},
     },
   );
   // The outside person changed in the form, on a job that already paid the
@@ -1407,6 +1506,27 @@ FormEdit repairEdit({
   final added = edited.payments.length > had
       ? edited.payments.sublist(had)
       : const <Collection>[];
+  // A payment note changed on a line it opened with: the same line, as it
+  // is on the job now, takes the new note.
+  final renoted = [
+    for (final (i, was) in advanceLedger(opened).indexed)
+      if (i < edited.payments.length && edited.payments[i].note != was.note)
+        edited.payments[i],
+  ];
+  Collection noted(Collection p) {
+    for (final r in renoted) {
+      if (r.at == p.at && r.amount == p.amount && r.method == p.method) {
+        return p.withNote(r.note);
+      }
+    }
+    return p;
+  }
+
+  if (renoted.isNotEmpty) {
+    set['payments'] = [
+      for (final p in advanceLedger(current)) noted(p).toMap(),
+    ];
+  }
   if (delta != 0 || added.isNotEmpty) {
     // Closed on another phone since: its money is settled there.
     final problem = current.closed && !opened.closed && delta != 0
@@ -1435,7 +1555,8 @@ FormEdit repairEdit({
     );
     set['advancePaid'] = roundMoney(current.advancePaid - already + delta);
     set['payments'] = [
-      for (final p in [...ledger.where((p) => !mine(p)), ...added]) p.toMap(),
+      for (final p in ledger.where((p) => !mine(p))) noted(p).toMap(),
+      for (final p in added) p.toMap(),
     ];
   }
   return FormEdit(set, edit.cleared);

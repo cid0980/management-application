@@ -1,3 +1,4 @@
+import '../../widgets/pay_fields.dart';
 import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
 import '../../../data/firestore_errors.dart' show plainError;
@@ -13,6 +14,7 @@ import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../data/settings_repository.dart';
 import '../../widgets/contact_person_form.dart';
 import '../../widgets/pay_row.dart' show usualPayHere;
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/supplier_message.dart';
 
@@ -708,11 +710,13 @@ class _MovementDialogState extends State<_MovementDialog> {
   final _reason = TextEditingController();
   final _cost = TextEditingController();
   final _paid = TextEditingController();
+  final _payNote = TextEditingController();
   late String _supplier = widget.supplier.trim();
 
   /// How the paid-now part went: the shop's usual way to pay (owner,
-  /// 2026-12-29), else Cash as before.
-  late String _method = usualPayHere(context)?.method ?? 'Cash';
+  /// 2026-12-29), else nothing: tapped (owner, 2026-12-30).
+  late String? _method = usualPayHere(context)?.method;
+  String? _methodError;
   String? _costError;
 
   /// Only the owner sees what the supplier is owed.
@@ -770,6 +774,7 @@ class _MovementDialogState extends State<_MovementDialog> {
     _reason.dispose();
     _cost.dispose();
     _paid.dispose();
+    _payNote.dispose();
     super.dispose();
   }
 
@@ -883,8 +888,13 @@ class _MovementDialogState extends State<_MovementDialog> {
                 picked: _method,
 
                 keyOf: (m) => Key('move-method-$m'),
-                onPicked: (m) => setState(() => _method = m),
+                onPicked: (m) => setState(() {
+                  _method = m;
+                  _methodError = null;
+                }),
               ),
+              PickError(_methodError),
+              PayNoteBox(name: 'move', controller: _payNote),
             ],
           ],
         ],
@@ -972,12 +982,17 @@ class _MovementDialogState extends State<_MovementDialog> {
               setState(() => _costError = context.l10n.purchasePaidTooMuch);
               return;
             }
+            if (paid > 0 && _method == null) {
+              setState(() => _methodError = context.l10n.pickHowPaid);
+              return;
+            }
             cost = PurchaseDraft(
               supplier: _supplier,
               amount: amount,
               paidNow: paid,
-              method: _method,
+              method: _method ?? '',
               invoiceNo: '',
+              payNote: paid > 0 ? _payNote.text.trim() : '',
             );
           }
           Navigator.of(context).pop(_MoveResult(move, cost));

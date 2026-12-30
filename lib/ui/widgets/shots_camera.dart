@@ -15,6 +15,7 @@ import '../theme/green_white.dart';
 import 'photo_source.dart';
 import 'scan_camera.dart' show CameraHelp, CameraRound;
 import 'shop_ui.dart' show DashedOutline;
+import 'shop_sound.dart';
 
 /// SEVERAL PHOTOS IN A ROW (owner, 17 Dec 2026)
 ///
@@ -728,7 +729,12 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                 label: l10n.shotsTake,
                 child: GestureDetector(
                   key: const Key('shots-take'),
-                  onTap: _failed ? null : _shoot,
+                  onTap: _failed
+                      ? null
+                      : () {
+                          ShopBuzz.tap();
+                          _shoot();
+                        },
                   child: Container(
                     width: 72,
                     height: 72,

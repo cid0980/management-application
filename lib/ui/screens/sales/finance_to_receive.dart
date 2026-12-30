@@ -58,14 +58,14 @@ class FinanceToReceiveCard extends StatelessWidget {
     final repo = context.read<SalesRepository>();
     // How it came is tapped, nothing picked (owner, 2026-12-24): the cash
     // book counts it that day, by that way (flow review #3).
-    final method = await showInputSheet<String>(
+    final how = await showInputSheet<(String, String)>(
       context: context,
       builder: (_) => _ReceivedSheet(sale: sale),
     );
-    if (method == null || !context.mounted) return;
+    if (how == null || !context.mounted) return;
     await guardRun(
       context,
-      () => repo.markFinanceReceived(sale.id, method: method),
+      () => repo.markFinanceReceived(sale.id, method: how.$1, note: how.$2),
     );
   }
 
@@ -225,7 +225,7 @@ class _ReceivedSheetState extends State<_ReceivedSheet> {
               setState(() => _error = l10n.pickHowPaid);
               return;
             }
-            Navigator.of(context).pop(m);
+            Navigator.of(context).pop((m, _pay.noteText));
           },
           child: Text(l10n.financeReceived),
         ),

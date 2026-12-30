@@ -161,7 +161,8 @@ class _MoneySheetState extends State<MoneySheet> {
   bool get _typed =>
       _amount.text.trim().isNotEmpty ||
       _pay.cash.text.trim().isNotEmpty ||
-      _pay.upi.text.trim().isNotEmpty;
+      _pay.upi.text.trim().isNotEmpty ||
+      _pay.noteText.isNotEmpty;
 
   void _save() {
     final aboveIsRight = widget.alsoCheck?.call() ?? true;

@@ -1435,7 +1435,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get cancelledHandsetsBack =>
-      'ரத்து செய்யப்பட்டது — மொபைல்கள் மீண்டும் இருப்பில்';
+      'ரத்து செய்யப்பட்டது. மொபைல்களும் பொருட்களும் மீண்டும் இருப்பில்';
 
   @override
   String get draftCancelled => 'வரைவு ரத்து செய்யப்பட்டது';
@@ -1453,7 +1453,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get handsetsGoBack =>
-      'இந்தப் பில்லில் உள்ள மொபைல்கள் மீண்டும் இருப்புக்குச் செல்லும். பில் ரத்து எனக் குறிக்கப்பட்டு வைக்கப்படும்.';
+      'இந்தப் பில்லில் உள்ள மொபைல்களும் பொருட்களும் மீண்டும் இருப்புக்குச் செல்லும். பில் ரத்து எனக் குறிக்கப்பட்டு வைக்கப்படும்.';
 
   @override
   String get nothingToPutBack =>
@@ -2453,7 +2453,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get helpBench =>
-      'விற்கும் முன் போனுக்குப் பழுது தேவைப்பட்டால் இதை இயக்குங்கள். சேமித்த பின் பழுது, தொழில்நுட்பர், நாளைத் தேர்வு செய்வீர்கள்; போன் பழுதுகளில் தெரியும், பழுது முடிந்ததும் மீண்டும் கடையில் வரும்.';
+      'விற்கும் முன் போனுக்குப் பழுது தேவைப்பட்டால் இதை இயக்குங்கள். பழுது, தொழில்நுட்பர், நாளை உடனே தேர்வு செய்வீர்கள்; போனைச் சேமித்ததும் பழுதுகளில் தெரியும், பழுது முடிந்ததும் மீண்டும் கடையில் வரும்.';
 
   @override
   String get helpGrade =>
@@ -3554,7 +3554,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourBill6B =>
-      'பில் எண் கிடைக்கும், போன் கையிருப்பிலிருந்து நீங்கும். பிறகு முடிக்க வரைவாக வைக்கலாம்.';
+      'பில் எண் கிடைக்கும், போன் கையிருப்பிலிருந்து நீங்கும். பிறகு முடிக்க, மூன்று புள்ளிகளைத் தட்டி வரைவாக வைக்கலாம்.';
 
   @override
   String get tourBill7T => 'ஒரு பில்லின் பக்கம்';
@@ -4281,7 +4281,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get ratingsEmpty =>
-      'இன்னும் மதிப்பீடுகள் இல்லை. முடிந்த சர்வீஸ் ஆர்டரிலிருந்து ஒன்றைக் கேளுங்கள்.';
+      'இன்னும் மதிப்பீடுகள் இல்லை. முடிந்த ரிப்பேரிலிருந்து ஒன்றைக் கேளுங்கள்.';
 
   @override
   String get ratingWaiting => 'வாடிக்கையாளருக்காகக் காத்திருக்கிறது';
@@ -5035,14 +5035,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourRepairAnotherB =>
-      'வாடிக்கையாளர் ஒன்றுக்கு மேற்பட்ட போன் கொண்டு வந்தாரா? \"சேமித்து இன்னொரு போன் சேர்\": அடுத்த வேலை அவர் விவரங்களுடன் தொடங்கும், இரண்டும் இணைக்கப்படும், ஒரே இறுதி பில்லில் எல்லாம் வரும்.';
+      'வாடிக்கையாளர் ஒன்றுக்கு மேற்பட்ட போன் கொண்டு வந்தாரா? மூன்று புள்ளிகளைத் தட்டி, \"சேமித்து இன்னொரு போன் சேர்\": அடுத்த வேலை அவர் விவரங்களுடன் தொடங்கும், இரண்டும் இணைக்கப்படும், ஒரே இறுதி பில்லில் எல்லாம் வரும்.';
 
   @override
   String get tourBuyAnotherT => 'அதே விற்பவரிடம் இன்னும் போன்கள்';
 
   @override
   String get tourBuyAnotherB =>
-      'ஒருவரிடம் பல போன்கள் வாங்குகிறீர்களா? \"சேமித்து இன்னொன்று வாங்கு\": விற்பவர், ID, கையொப்பம் தொடரும்; ஒரே உறுதிமொழியில் எல்லா போன்களும் மொத்தத் தொகையுடன் வரும்.';
+      'ஒருவரிடம் பல போன்கள் வாங்குகிறீர்களா? மூன்று புள்ளிகளைத் தட்டி, \"சேமித்து இன்னொன்று வாங்கு\": விற்பவர், ID, கையொப்பம் தொடரும்; ஒரே உறுதிமொழியில் எல்லா போன்களும் மொத்தத் தொகையுடன் வரும்.';
 
   @override
   String get tourBillStockT => 'ஸ்டாக்கிலிருந்து போன் தேர்வு';
@@ -11256,9 +11256,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get toPayWithCard => 'செலுத்த வேண்டியது';
-
-  @override
   String get onCardMachine => 'கார்டு மெஷினில்';
 
   @override
@@ -13745,4 +13742,137 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get exchangeReport => 'பழைய போன்களால் செலுத்தியது';
+
+  @override
+  String get payNote => 'பணம் பற்றிய குறிப்பு';
+
+  @override
+  String get settingsBuzz => 'ஒவ்வொரு தட்டலுக்கும் அதிர்வு';
+
+  @override
+  String get settingsBuzzHelp =>
+      'பட்டனைத் தட்டும்போது லேசான அதிர்வும், அடுத்த பக்கம் திறக்கும்போது சற்று அழுத்தமான அதிர்வும் வரும். எதுவும் உணரவில்லை என்றால், இந்த போனின் அமைப்புகளில் தொடு அதிர்வை இயக்கவும்.';
+
+  @override
+  String get formMoreSaves => 'சேமிக்கும் வேறு வழிகள்';
+
+  @override
+  String get formSaveNoPrint => 'அச்சிடாமல் சேமி';
+
+  @override
+  String get rawBoughtFrom => 'எந்த சப்ளையரிடம் வாங்கியது?';
+
+  @override
+  String get rawAddAnother => 'இன்னொரு சப்ளையரைச் சேர்';
+
+  @override
+  String get rawDoneAnother => 'முடிந்தது, இன்னொன்று சேர்';
+
+  @override
+  String get rawPickSupplier => 'சப்ளையரைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get rawFromHelp =>
+      'மூலப்பொருள் எங்கிருந்து வந்தது, விலை என்ன என்பதை மட்டும் நினைவில் வைக்கும். கடை அவர்களுக்குத் தர வேண்டிய தொகையில் எதுவும் சேராது.';
+
+  @override
+  String get supplierRawTitle => 'பழுதுபார்ப்புக்கான மூலப்பொருள்';
+
+  @override
+  String supplierRawTotal(String amount) {
+    return 'மொத்தம்: $amount';
+  }
+
+  @override
+  String get supplierRawFailed =>
+      'பழைய பழுதுபார்ப்புகளைப் படிக்க முடியவில்லை. இந்த போனில் உள்ளவை மட்டும் காட்டப்படுகின்றன.';
+
+  @override
+  String waStatusLink(String link) {
+    return 'எப்போது வேண்டுமானாலும் நிலையைப் பார்க்க: $link';
+  }
+
+  @override
+  String get afterSaveWhatsAppLink => 'நிலை இணைப்புடன் WhatsApp';
+
+  @override
+  String get sendStatusLink => 'நிலை இணைப்பை அனுப்பு';
+
+  @override
+  String get statusPageNotUp =>
+      'நிலைப் பக்கம் இன்னும் அமைக்கப்படவில்லை, அதனால் எதுவும் அனுப்பப்படவில்லை.';
+
+  @override
+  String get statusPageOffline =>
+      'இணையம் இல்லை, அதனால் இணைப்பு அனுப்பப்படவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get statusNoWhatsApp =>
+      'இந்த பழுதுபார்ப்பில் WhatsApp எண் இல்லை, அதனால் செய்தி நகலெடுக்கப்பட்டது.';
+
+  @override
+  String get callNumbers => 'அழைப்பு எண்கள்';
+
+  @override
+  String get lineSetCallNumbers =>
+      'நிலைப் பக்கத்திலிருந்து வாடிக்கையாளர் யாரை அழைப்பார்';
+
+  @override
+  String get callNumbersHelp =>
+      'வாடிக்கையாளரின் நிலைப் பக்கத்தில் அழைப்பு பட்டன் உள்ளது. அது பழுதுபார்ப்பில் உள்ள டெக்னீஷியனை அழைக்கும். வெளி வேலை, யாரும் தேர்ந்தெடுக்கப்படாதபோது, அல்லது டெக்னீஷியனுக்கு இங்கே எண் இல்லாதபோது உரிமையாளரை அழைக்கும்.';
+
+  @override
+  String get callOwner => 'உரிமையாளர்';
+
+  @override
+  String get callOwnerNone => 'எண் இல்லை: கடையின் எண் அழைக்கப்படும்';
+
+  @override
+  String get callStaffNone => 'எண் இல்லை: உரிமையாளர் அழைக்கப்படுவார்';
+
+  @override
+  String get callStaffTitle => 'டெக்னீஷியன்கள்';
+
+  @override
+  String callNumberOf(String name) {
+    return '$name எண்';
+  }
+
+  @override
+  String get callNumberSaved => 'எண் சேமிக்கப்பட்டது';
+
+  @override
+  String get scanLookingUp => 'தேடுகிறது…';
+
+  @override
+  String payMoreThanBill(String amount) {
+    return 'பில்லை விட $amount அதிகம். தொகை சரியா?';
+  }
+
+  @override
+  String thankYouSaleOwed(
+    String shop,
+    String invoice,
+    String amount,
+    String owed,
+  ) {
+    return '$shop-இல் வாங்கியதற்கு நன்றி! பில் $invoice: $amount. இன்னும் செலுத்த வேண்டியது: $owed. எப்போதும் உதவத் தயார்.';
+  }
+
+  @override
+  String get goToHome => 'முகப்புக்குச் செல்';
+
+  @override
+  String get partUndoFailed =>
+      'திரும்பப் பெற முடியவில்லை. மேலும் > பாகத்தை நீக்கு மூலம் எடுக்கவும்.';
+
+  @override
+  String get repairOnKeptBill => 'வைத்த பில்லில் உள்ளது, இன்னும் முடியவில்லை';
+
+  @override
+  String get searchTitle => 'தேடல்';
+
+  @override
+  String get pickHowBack =>
+      'பணம் எப்படித் திருப்பித் தரப்பட்டது என்பதைத் தேர்ந்தெடுக்கவும்';
 }

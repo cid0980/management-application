@@ -95,6 +95,7 @@ class _BrokenStore extends ChangeNotifier implements SecondHandRepository {
     String id, {
     required num soldPrice,
     String method = '',
+    String note = '',
     String saleId = '',
     String buyerName = '',
     String buyerPhone = '',

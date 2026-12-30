@@ -64,6 +64,7 @@ import '../../tour/app_tour.dart';
 import 'print_designs.dart';
 import 'sticker_kinds.dart';
 import 'paper_kinds.dart';
+import 'call_numbers_section.dart';
 import 'rating_answers_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
@@ -438,6 +439,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 : settings.publicWebAddress,
           ),
           item(
+            SettingsPage.callNumbers,
+            SolarIconsOutline.phoneCalling,
+            l10n.callNumbers,
+            sub: l10n.lineSetCallNumbers,
+          ),
+          item(
             SettingsPage.ratingAnswers,
             SolarIconsOutline.star,
             l10n.setRatingAnswers,
@@ -555,6 +562,7 @@ enum SettingsPage {
   papers,
   labelDesign,
   web,
+  callNumbers,
   ratingAnswers;
 
   /// The page for a simple list, or null for lists with their own page. Lock
@@ -611,6 +619,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.labelDesign => l10n.setLabelDesign,
     SettingsPage.reminders => l10n.settingsReminders,
     SettingsPage.web => l10n.publicWebAddressTitle,
+    SettingsPage.callNumbers => l10n.callNumbers,
     SettingsPage.ratingAnswers => l10n.setRatingAnswers,
     SettingsPage.discounts => l10n.setDiscounts,
     SettingsPage.attendance => l10n.navAttendance,
@@ -763,6 +772,9 @@ class SettingsPageScreen extends StatelessWidget {
       SettingsPage.web => [
         _PublicWebAddressSection(url: settings.publicWebAddress),
       ],
+      SettingsPage.callNumbers => [
+        CallNumbersSection(phones: settings.callPhones),
+      ],
       SettingsPage.ratingAnswers => [
         RatingAnswersSection(choices: settings.ratingChoices),
       ],
@@ -873,6 +885,7 @@ class _DiscountsSection extends StatelessWidget {
                 onTap: () => _edit(context, e.key),
                 trailing: IconButton(
                   tooltip: l10n.remove,
+                  style: softIconLook(context, danger: true),
                   icon: Icon(
                     SolarIconsOutline.trashBinMinimalistic,
                     size: 20,
@@ -1898,12 +1911,14 @@ class _ListEditorState extends State<_ListEditor> {
                     children: [
                       IconButton(
                         key: Key('rename-${widget.kindKey}-$v'),
+                        style: softIconLook(context),
                         tooltip: l10n.setRename,
                         icon: const Icon(SolarIconsOutline.pen, size: 20),
                         onPressed: () => _rename(context, v),
                       ),
                       IconButton(
                         key: Key('remove-${widget.kindKey}-$v'),
+                        style: softIconLook(context, danger: true),
                         tooltip: l10n.remove,
                         icon: Icon(
                           SolarIconsOutline.trashBinMinimalistic,
@@ -2287,6 +2302,7 @@ class _ChecklistSection extends StatelessWidget {
                     children: [
                       IconButton(
                         key: Key('checklist-up-${values[i]}'),
+                        style: softIconLook(context),
                         constraints: small,
                         icon: const Icon(SolarIconsOutline.arrowUp, size: 20),
                         tooltip: context.l10n.moveUp,
@@ -2296,6 +2312,7 @@ class _ChecklistSection extends StatelessWidget {
                       ),
                       IconButton(
                         key: Key('checklist-down-${values[i]}'),
+                        style: softIconLook(context),
                         constraints: small,
                         icon: const Icon(SolarIconsOutline.arrowDown, size: 20),
                         tooltip: context.l10n.moveDown,
@@ -2305,6 +2322,7 @@ class _ChecklistSection extends StatelessWidget {
                       ),
                       IconButton(
                         key: Key('checklist-remove-${values[i]}'),
+                        style: softIconLook(context, danger: true),
                         constraints: small,
                         icon: const Icon(
                           SolarIconsOutline.closeCircle,
@@ -2801,7 +2819,6 @@ class _LanguageSection extends StatelessWidget {
               child: LanguagePicker(
                 selected: selected,
                 // The section heading above already explains what this is.
-                showHint: false,
                 onChanged: (language) async {
                   final repo = context.read<SettingsRepository>();
                   final messenger = ScaffoldMessenger.of(context);
@@ -2941,6 +2958,19 @@ class _SoundSwitchState extends State<_SoundSwitch> {
             setState(() {});
             // Hear what it is like, right now.
             ShopSound.done();
+          },
+        ),
+        HelpSwitchRow(
+          switchKey: const Key('buzz-on'),
+          padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+          title: l10n.settingsBuzz,
+          help: l10n.settingsBuzzHelp,
+          value: ShopBuzz.enabled,
+          onChanged: (on) {
+            ShopBuzz.setEnabled(on);
+            setState(() {});
+            // Feel what it is like, right now.
+            ShopBuzz.move();
           },
         ),
       ],

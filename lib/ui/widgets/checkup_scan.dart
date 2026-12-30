@@ -316,7 +316,7 @@ class CheckupCard extends StatelessWidget {
                   foregroundColor: context.look.calm
                       ? GreenWhite.onNight
                       : GreenWhite.nightGreen,
-                  backgroundColor: Colors.transparent,
+                  backgroundColor: GreenWhite.nightRaised,
                   side: BorderSide.none,
                 ),
                 onPressed: onScan,

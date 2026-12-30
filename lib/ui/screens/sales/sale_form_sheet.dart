@@ -3,6 +3,7 @@ import '../../widgets/easy_numbers.dart';
 import '../../widgets/shake.dart';
 import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
+import '../../widgets/page_buttons.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/shop_picture.dart';
 import '../../widgets/margins.dart';
@@ -72,11 +73,13 @@ import '../service/repair_for_bill_page.dart' show openRepairForBill;
 import '../../../domain/sales/exchange.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/pay_fields.dart';
 import '../../widgets/pay_row.dart';
+import '../../widgets/pay_note.dart';
 import '../../widgets/pay_tiles.dart';
 import '../../widgets/small_form.dart';
 import '../../widgets/step_title.dart';
@@ -94,6 +97,7 @@ import '../../../domain/sales/scan_to_bill.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../theme/form_look.dart';
+import '../../widgets/more_sheet.dart';
 
 /// RAISING A BILL
 ///
@@ -193,6 +197,25 @@ Future<Sale?> openSaleSheet(
   return done is Sale ? done : null;
 }
 
+/// The WhatsApp thank-you for a bill, with what is still owed on it (18 Dec
+/// list, 23). A finance company's share is not the customer's to pay.
+String thankYouSaleText(
+  AppLocalizations l10n, {
+  required String shop,
+  required Sale sale,
+}) {
+  // What the customer paid: the card charge is part of it.
+  final amount = rupees(sale.total + sale.cardCharge);
+  return !sale.isFinanced && sale.stillOwed > 0
+      ? l10n.thankYouSaleOwed(
+          shop,
+          sale.invoiceNumber,
+          amount,
+          rupees(sale.stillOwed),
+        )
+      : l10n.thankYouSale(shop, sale.invoiceNumber, amount);
+}
+
 /// "BILL DONE": WHAT THE COUNTER DOES NEXT
 ///
 /// Print the bill, send its PDF, say thank you on WhatsApp (when there is a
@@ -214,12 +237,7 @@ Future<void> showBillDoneSheet(
   }
   final thanks = whatsAppUri(
     sale.customerPhone,
-    l10n.thankYouSale(
-      shop,
-      sale.invoiceNumber,
-      // What the customer paid: the card charge is part of it.
-      rupees(sale.total + sale.cardCharge),
-    ),
+    thankYouSaleText(l10n, shop: shop, sale: sale),
   );
   final router = GoRouter.maybeOf(context);
   final next = await showInputSheet<String>(
@@ -322,6 +340,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 
   /// Anything to remember about the bill (S4). Optional.
   final _notes = TextEditingController();
+  final _payNote = TextEditingController();
 
   /// Starts empty: the counter types what came in, or taps "All ₹X" (owner,
   /// 2026-12-24; flow review 24). Empty reads as nothing paid, which
@@ -621,7 +640,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   ServiceOrder? _scannedRepair;
 
   /// One code from the camera: onto the bill, or why not.
-  ScanStep _takeScan(String code) {
+  FutureOr<ScanStep> _takeScan(String code) {
     final l10n = context.l10n;
     final found = findForBill(
       code,
@@ -697,18 +716,51 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         // Not a phone or a product: perhaps a repair, by the same lookup
         // as the Repair button's scan (flow review #27).
         final repo = _repairsOrNull();
-        if (repo != null) {
-          final r = _repairForCode(repo, code, labelId: _repairLabelOf(code));
-          if (r.why case final why?) return ScanStep(why, problem: true);
-          if (r.job case final job?) {
-            _scannedRepair = job;
-            return ScanStep(
-              l10n.saleScanRepairFound(job.orderNumber),
-              closes: true,
-            );
-          }
+        if (repo == null) {
+          return ScanStep(l10n.saleScanNothing(code), problem: true);
         }
-        return ScanStep(l10n.saleScanNothing(code), problem: true);
+        ScanStep? repair(String? labelId) {
+          final r = _repairForCode(repo, code, labelId: labelId);
+          if (r.why case final why?) return ScanStep(why, problem: true);
+          final job = r.job;
+          if (job == null) return null;
+          _scannedRepair = job;
+          return ScanStep(
+            l10n.saleScanRepairFound(job.orderNumber),
+            closes: true,
+          );
+        }
+
+        final here = repair(_repairLabelOf(code));
+        if (here != null) return here;
+        // Perhaps an older sticker, which this phone no longer keeps: the
+        // server knows them all (R-142).
+        return _askRepairLabel(code).then(
+          (id) =>
+              (id == null || !mounted ? null : repair(id)) ??
+              ScanStep(l10n.saleScanNothing(code), problem: true),
+        );
+    }
+  }
+
+  /// [_repairLabelOf], asking the server for a sticker this phone does not
+  /// keep. Null when it is not a repair's, or the server cannot be reached.
+  Future<String?> _askRepairLabel(String code) async {
+    final here = _repairLabelOf(code);
+    if (here != null) return here;
+    final number = int.tryParse(code.trim());
+    final labels = _readOr<LabelRepository, LabelRepository?>((r) => r, null);
+    if (number == null || labels == null) return null;
+    try {
+      final entry = await labels
+          .fetch(number)
+          .timeout(const Duration(seconds: 6));
+      return entry != null && entry.kind == LabelTargetKind.service
+          ? entry.recordId
+          : null;
+    } catch (_) {
+      // Not reachable: the job number and IMEI still answer.
+      return null;
     }
   }
 
@@ -816,6 +868,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       // The address and notes the draft was kept with (S3, S4).
       _address.text = e.customerAddress;
       _notes.text = e.notes;
+      _payNote.text = e.paymentNote;
       // The discount group it was kept with (S14). Its percent is already
       // on the lines.
       _discountType = e.discountGroup.isEmpty ? null : e.discountGroup;
@@ -848,6 +901,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _wallet.text = e.walletUsed == 0 ? '' : e.walletUsed.toString();
       _method = e.paymentMethod;
       _methodPicked = true;
+      if (e.status == SaleStatus.draft &&
+          e.paymentMethod == 'Cash' &&
+          (counter ?? 0) <= 0) {
+        // Kept before anything was paid. Cash is also what a bill holds when
+        // no way was tapped, so it is asked as on a new bill: the shop's
+        // usual way, else nothing picked.
+        _methodPicked = false;
+        _startOnUsualWay();
+      }
       if (isFinanceMethod(_method)) _company = _method;
       if (kCardKinds.contains(e.cardKind)) _cardKind = e.cardKind;
       if (_changeWays.contains(e.repairChangeMethod)) {
@@ -905,13 +967,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       // starts on the shop's usual way to pay when the owner set one (never
       // Split or Finance); the amount box still starts empty.
       _startOnUsualWay();
-      // The visit's other phones picked on the hand-over page, once the
-      // bill is on screen (flow review 15).
-      if (widget.visitRepairs.isNotEmpty) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _addVisitRepairs();
-        });
-      }
+    }
+    // The visit's other phones picked on the hand-over page, once the bill
+    // is on screen (flow review 15): a bill kept earlier too (R-147).
+    if (widget.visitRepairs.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _addVisitRepairs();
+      });
     }
     // A customer the book already has (opened from their page or an
     // enquiry): their address, when the bill has none (S3).
@@ -1012,6 +1074,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     'name': _name.text,
     'address': _address.text,
     'notes': _notes.text,
+    'payNote': _payNote.text,
     'customerQuery': _customerQuery.text,
     'customerId': _customer?.id ?? '',
     'paid': _paid.plain,
@@ -1049,6 +1112,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     _name.text = text('name');
     _address.text = text('address');
     _notes.text = text('notes');
+    _payNote.text = text('payNote');
     _customerQuery.text = text('customerQuery');
     final id = text('customerId');
     _customer = id.isEmpty
@@ -1212,6 +1276,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     _name.dispose();
     _address.dispose();
     _notes.dispose();
+    _payNote.dispose();
     _paid.dispose();
     _wallet.dispose();
     _financeRef.dispose();
@@ -1306,6 +1371,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     refund: widget.existing?.refund,
     collections: widget.existing?.collections ?? const [],
     notes: _notes.text.trim(),
+    paymentNote: _payNote.text.trim(),
     discountGroup: _discountType ?? '',
     status: widget.existing?.status ?? SaleStatus.draft,
     completedAt: widget.existing?.completedAt,
@@ -1432,6 +1498,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// The card charge on this bill: on the card money kept, after any change.
   num get _cardCharge =>
       _byCard ? cardChargeFor(_payment.paidBy['Card'] ?? 0, _cardPct) : 0;
+
+  /// More typed than the bill, and not in cash.
+  bool get _overByCardOrUpi =>
+      _methodPicked &&
+      (_method == 'UPI' || _method == 'Card') &&
+      _payment.change > 0;
 
   /// What the typed boxes come to: paid, by method, and any change.
   BillPayment get _payment => settleBill(
@@ -1794,9 +1866,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     if (_method != 'Split' && asAmount(_paid.text) == 0) {
       // Written as empty, not left out: left out, a split saved earlier
       // stayed on the stored bill (S1).
-      final map = sale.toMap()
-        ..['paidBy'] = <String, num>{}
-        ..['amountPaid'] = 0;
+      final map = sale.toMap()..['paidBy'] = <String, num>{};
+      // A bill waiting for the internet completes from what is stored: what
+      // the wallet, an advance or an old phone paid stays on it, or the
+      // customer would owe it again (R-101).
+      if (!sale.pendingCompletion) map['amountPaid'] = 0;
       return Sale.fromMap(sale.id, map);
     }
     return sale;
@@ -1918,7 +1992,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               ? context.l10n.billQueuedOffline
               : _completeTried
               ? context.l10n.saleKeptAfterTry
-              : context.l10n.keptAsDraftItems(stored.totals.lineCount),
+              : context.l10n.keptAsDraftItems(stored.pieces),
         ),
       ),
     );
@@ -2507,6 +2581,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               _ => _pickMethod(m),
             },
           ),
+          if (_methodPicked) PayNoteBox(name: 'sale', controller: _payNote),
           // No company yet: said on the Finance line.
           if (errors['paymentMethod'] case final e? when !_onFinance)
             KeyedSubtree(
@@ -2591,9 +2666,18 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                         helperText:
                             sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
                             ? context.l10n.staysOwed(rupees(sale.balanceDue))
+                            // Over by cash is change; by UPI or card it is most
+                            // likely a wrong key (18 Dec list, 10).
+                            : _overByCardOrUpi
+                            ? context.l10n.payMoreThanBill(
+                                rupees(_payment.change),
+                              )
                             : null,
+                        helperMaxLines: 2,
                         helperStyle:
-                            sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
+                            _overByCardOrUpi ||
+                                sale.balanceDue > 0 &&
+                                    _paid.text.trim().isNotEmpty
                             ? const TextStyle(
                                 color: Color(0xFFB45309),
                                 fontWeight: FontWeight.w600,
@@ -2612,7 +2696,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             const SizedBox(height: 8),
             Text(
               '${context.l10n.onCardMachine}: '
-              '${rupees((payment.paidBy['Card'] ?? 0) + sale.cardCharge)}',
+              '${rupees(sale.onCardMachine)}',
               key: const Key('sale-card-machine'),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
@@ -2657,15 +2741,16 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               final earn = rules.rewardFor(
                 _payment.paidBy.values.fold<num>(0, (a, b) => a + b),
               );
+              // Points switched off: nothing to say on a bill (no
+              // explaining note sits on a page; owner, 2026-12-29).
+              if (rules.rewardEvery <= 0) return const SizedBox.shrink();
               // Nothing goes to the wallet: nothing said.
-              if (rules.rewardEvery > 0 && _bookMatch != null && earn <= 0) {
+              if (_bookMatch != null && earn <= 0) {
                 return const SizedBox.shrink();
               }
-              final text = rules.rewardEvery <= 0
-                  ? context.l10n.pointsOffHint
-                  : (_bookMatch == null
-                        ? context.l10n.pointsNeedCustomer
-                        : context.l10n.pointsThisBill(rupees(earn)));
+              final text = _bookMatch == null
+                  ? context.l10n.pointsNeedCustomer
+                  : context.l10n.pointsThisBill(rupees(earn));
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(
@@ -2716,7 +2801,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           ),
           child: Column(
             children: [
-              _SummaryRow(context.l10n.items, '${totals.lineCount}'),
+              _SummaryRow(context.l10n.items, '${sale.pieces}'),
               _SummaryRow(context.l10n.gross, rupees(totals.gross)),
               _SummaryRow(context.l10n.discount, rupees(totals.discount)),
               const Divider(height: 14),
@@ -2759,21 +2844,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   key: const Key('sale-card-charge'),
                 ),
                 _SummaryRow(
-                  context.l10n.toPayWithCard,
-                  // Financed: the customer pays the down payment, the
-                  // company the rest.
-                  rupees(
-                    (sale.isFinanced
-                            ? sale.amountPaid
-                            : totals.total -
-                                  sale.repairAdvance -
-                                  sale.exchangePays) +
-                        sale.cardCharge,
-                  ),
+                  context.l10n.onCardMachine,
+                  // The card's part only, on a split or part-paid bill too
+                  // (R-98).
+                  rupees(sale.onCardMachine),
+                  key: const Key('sale-sum-card'),
                   bold: true,
                 ),
               ],
-              // With the card charge in it, so it matches "To pay" above.
+              // With the card charge in it, so it matches the line above.
               _SummaryRow(
                 context.l10n.paid,
                 // The old phone has its own line above.
@@ -2905,7 +2984,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         ),
       ],
     ];
-    final pieces = _items.fold<int>(0, (a, i) => a + i.quantity);
+    final pieces = _items.fold<int>(0, (a, i) => a + i.effectiveQuantity);
     final wide = FilledButton.styleFrom(
       minimumSize: const Size.fromHeight(56),
       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -3044,8 +3123,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${context.l10n.itemsCount(pieces)} · '
-                            '${shopValue(context, _method)}',
+                            // How it is paid only once it is picked: it said
+                            // "Cash" with no way picked yet (R-152).
+                            [
+                              context.l10n.itemsCount(pieces),
+                              if (_methodPicked) shopValue(context, _method),
+                            ].join(' · '),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ),
@@ -3064,43 +3147,26 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                       ],
                     ),
                   ),
-                  Row(
-                    children: [
-                      FormBackCircle(size: 56, onPressed: () => _goTo(0)),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 5,
-                        child: OutlinedButton(
-                          key: const Key('sale-keep-draft'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(56),
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                          ),
-                          onPressed: _saveDraft,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(context.l10n.keepAsDraft, maxLines: 1),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 6,
-                        child: FilledButton.icon(
-                          key: const Key('sale-complete'),
-                          style: wide,
-                          onPressed: _complete,
-                          icon: const Icon(
-                            SolarIconsOutline.checkCircle,
-                            size: 20,
-                          ),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(context.l10n.completeSale, maxLines: 1),
-                          ),
-                        ),
+                  FormSaveRow(
+                    onBack: () => _goTo(0),
+                    more: [
+                      MoreAction(
+                        key: 'sale-keep-draft',
+                        icon: SolarIconsOutline.document,
+                        label: context.l10n.keepAsDraft,
+                        onTap: _saveDraft,
                       ),
                     ],
+                    main: FilledButton.icon(
+                      key: const Key('sale-complete'),
+                      style: wide,
+                      onPressed: _complete,
+                      icon: const Icon(SolarIconsOutline.checkCircle, size: 20),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(context.l10n.completeSale, maxLines: 1),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -3569,6 +3635,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         child: _RepairPicker(
           onBill: _repairIdsOnBill,
           waiting: _repairsOnWaitingBills(),
+          kept: _readOr<SalesRepository, Set<String>>(
+            (r) => repairsOnOpenBills(r.sales, except: widget.existing?.id),
+            const {},
+          ),
           onScan: () {
             scan = true;
             Navigator.of(sheet).pop();
@@ -3637,21 +3707,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     // A repair's sticker carries its label number: the registry says which
     // job it is on.
-    String? labelId;
-    final number = int.tryParse(code.trim());
-    final labels = _readOr<LabelRepository, LabelRepository?>((r) => r, null);
-    if (number != null && labels != null) {
-      try {
-        final entry =
-            labels.byNumber(number) ??
-            await labels.fetch(number).timeout(const Duration(seconds: 6));
-        if (entry != null && entry.kind == LabelTargetKind.service) {
-          labelId = entry.recordId;
-        }
-      } catch (_) {
-        // Not reachable: the job number and IMEI still answer.
-      }
-    }
+    final labelId = await _askRepairLabel(code);
     if (!mounted) return null;
     final found = _repairForCode(repo, code, labelId: labelId);
     if (found.job case final job?) return job;
@@ -3869,6 +3925,7 @@ class _RepairPicker extends StatefulWidget {
   const _RepairPicker({
     this.onBill = const {},
     this.waiting = const {},
+    this.kept = const {},
     this.onScan,
   });
 
@@ -3877,6 +3934,9 @@ class _RepairPicker extends StatefulWidget {
 
   /// Jobs on bills waiting for the internet.
   final Set<String> waiting;
+
+  /// Jobs on bills kept as a draft: said on their row, still picked.
+  final Set<String> kept;
 
   final VoidCallback? onScan;
 
@@ -3966,7 +4026,10 @@ class _RepairPickerState extends State<_RepairPicker> {
               icon: SolarIconsOutline.sledgehammer,
               title: title(o),
               price: rupees(o.chargeBeforeDiscount),
-              subtitle: about(o),
+              // Said before a second bill is built for it (R-147).
+              subtitle: widget.kept.contains(o.id)
+                  ? '${about(o)}\n${l10n.repairOnKeptBill}'
+                  : about(o),
               actionLabel: isReady(o.status)
                   ? l10n.pickRepairHandOver
                   : l10n.pickRepairMakeReady,
@@ -4325,7 +4388,7 @@ class _LineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cut = item.gross - item.total;
     const small = TextStyle(fontSize: 13, color: AppTheme.textSecondary);
-    const mark = BoxConstraints.tightFor(width: 42, height: 40);
+    const mark = BoxConstraints.tightFor(width: 40, height: 40);
     return InkWell(
       onTap: onEdit,
       child: Padding(
@@ -4383,6 +4446,7 @@ class _LineTile extends StatelessWidget {
                 IconButton(
                   tooltip: context.l10n.changePrice,
                   constraints: mark,
+                  style: softIconLook(context),
                   padding: EdgeInsets.zero,
                   icon: const Icon(SolarIconsOutline.pen, size: 20),
                   onPressed: onEdit,
@@ -4390,6 +4454,7 @@ class _LineTile extends StatelessWidget {
                 IconButton(
                   tooltip: context.l10n.removeLine,
                   constraints: mark,
+                  style: softIconLook(context, danger: true),
                   padding: EdgeInsets.zero,
                   icon: const Icon(
                     SolarIconsOutline.trashBinMinimalistic,
@@ -4487,8 +4552,19 @@ class _DiscountLine extends StatelessWidget {
                   IconButton(
                     key: removeKey,
                     tooltip: context.l10n.discountRemove,
+                    style: softIconLook(context, danger: true),
                     icon: const Icon(SolarIconsOutline.closeCircle, size: 20),
                     onPressed: onRemove,
+                  )
+                else
+                  // It opens the discounts: an arrow says so.
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Icon(
+                      SolarIconsOutline.altArrowRight,
+                      size: 18,
+                      color: look.accentInk,
+                    ),
                   ),
               ],
             ),

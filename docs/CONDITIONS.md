@@ -103,6 +103,8 @@ condition changes an old one, change the old one too.
 - **Buy phone, Money** (owner, 29 December): the profit is a ring, with no minus
   signs; Add a repair and Add a cost are two big buttons under it. The date and
   the supplier are two squares, and "Send to repair" is a card of its own.
+  Turned on, it asks its questions right there, never after Save (owner, 30
+  December).
 - **The seller's address on the form is one line**, cut with dots (owner, 29
   December). An ID number is shown in full, because it is checked by eye.
 - **How it was paid is square tiles, not round buttons**, with nothing picked
@@ -275,6 +277,8 @@ condition changes an old one, change the old one too.
   asked. "Pick each time" keeps nothing picked. The amounts still start
   empty, a record being edited keeps its own way, and Split and Finance are
   never picked for them.
+  Since 30 December no page falls back to Cash when none is set: Expenses,
+  stock received and money going back start empty too (owner).
 
 - Repairs are paid on the bill (owner, 24 December). The hand-over page keeps
   the tick list: every check is ticked before the bill opens. The price,
@@ -340,6 +344,28 @@ condition changes an old one, change the old one too.
   must not leave downloaded files or grow the app's storage: one file at
   most, in the app's cache, deleted once the new build is installed
   (`lib/data/app_update.dart`).
+- **Payment note** (owner, 29 December): wherever it is asked how something was
+  paid, a note box stands under Cash, UPI and Card. It is never needed. It is
+  kept with that payment and shown beside it, for the shop only.
+- **Raw material names its suppliers** (owner, 29 December): where a repair's
+  raw material cost is typed, one or more of the shop's suppliers can be
+  picked, with what was paid to each. It is a record only and is never added
+  to what the shop owes a supplier.
+- **The customer can see their repair's status** (owner, 29 December): a link
+  goes with the message after a new repair, and the page follows the status
+  set in the app. Its Call button rings the technician on the job; for
+  outside labour it rings the owner. The admin types those numbers in
+  Settings. Nothing private is on the page.
+- **Every button feels like a button** (owner, 29 December): a light buzz on
+  each tap, a firmer one when the next page, form or step opens, and it
+  presses in. A switch in Settings turns the buzz off. Anything that can be
+  tapped has a padded shape round it, never bare words (`BoxAction`,
+  `TapPill` in `page_buttons.dart`). This replaces "plain words, no border"
+  of 19 and 22 December.
+- **Few buttons on a form's last page** (owner, 29 December): Back, one big
+  Save, and "..." for the other ways to save (`FormSaveRow`).
+- **As few touches as possible** (owner, 29 December): what the app can fill
+  in or work out by itself, it does.
 - **The build should not waste time** (owner, 29 December). Every test still
   runs, because a fix on one page can break another, but in 4 parts at the same
   time, with the APK built beside them. Nothing is published unless all pass.

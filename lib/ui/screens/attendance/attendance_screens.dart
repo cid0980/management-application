@@ -3,6 +3,7 @@ import '../../../domain/shops/permissions.dart';
 import 'dart:async';
 
 import '../../widgets/rise_in.dart';
+import '../../widgets/page_buttons.dart';
 import '../../../domain/printing/print_look.dart';
 
 import 'package:flutter/material.dart';
@@ -1444,6 +1445,7 @@ class _TeamStrip extends StatelessWidget {
           if (onPrint != null)
             IconButton(
               key: const Key('payslips-all'),
+              style: softIconLook(context),
               tooltip: l10n.salPrintAllSlips,
               onPressed: onPrint,
               icon: Icon(SolarIconsOutline.printer, color: look.accentInk),
@@ -2186,6 +2188,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                 if (canAdd)
                   IconButton(
                     key: const Key('att-add-punch'),
+                    style: softIconLook(context),
                     tooltip: l10n.attAddPunch,
                     onPressed: () => _addByHand(repo, me, day: key),
                     icon: Icon(SolarIconsOutline.addCircle, color: look.brand),
@@ -2273,6 +2276,15 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
+                        // The owner taps a punch to cancel it: said here.
+                        if (isAdmin && !p.voided) ...[
+                          Icon(
+                            SolarIconsOutline.altArrowRight,
+                            size: 18,
+                            color: look.inkMuted,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
                       ],
                     ),
                   ),

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="shop-status-page" content="1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF">
+<title>Your repair</title>
+<style>
+  :root {
+    --green: #3CC418; --ink-green: #1F7A12; --soft: #E9F9E4; --page: #FFFFFF;
+    --text: #111111; --muted: #5F6461; --line: #E6E8E6; --grey: #F0F2F0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--text);
+    -webkit-text-size-adjust: 100%;
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+      "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif; }
+  body { max-width: 520px; min-height: 100vh; min-height: 100dvh; margin: 0 auto;
+    display: flex; flex-direction: column; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--ink-green); outline-offset: 2px; }
+  header { padding: 14px 20px 0; }
+  .langs { display: flex; gap: 4px; margin: 0 -8px 12px; }
+  .langs button { background: transparent; color: var(--muted); border: 0;
+    border-radius: 999px; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 600; }
+  .langs button[aria-pressed="true"] { background: var(--soft); color: var(--ink-green); }
+  .shop { font-size: 20px; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+  .job { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+  main { flex: 1; padding: 0 20px 24px; }
+  .phone { display: flex; gap: 14px; align-items: center; margin: 22px 0 26px; }
+  .phone svg { flex: none; width: 26px; height: 26px; }
+  .phone b { display: block; font-size: 17px; overflow-wrap: anywhere; }
+  .phone span { color: var(--muted); font-size: 15px; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { position: relative; display: flex; gap: 16px; min-height: 68px; }
+  li:last-child { min-height: 0; }
+  li .dot { flex: none; width: 34px; height: 34px; border-radius: 17px; display: grid;
+    place-items: center; background: var(--grey); color: #A3A8A4; z-index: 1; }
+  li .dot svg { width: 18px; height: 18px; }
+  li:not(:last-child)::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0;
+    width: 2px; background: var(--line); }
+  li.done:not(:last-child)::before { background: #BFE8B3; }
+  li.done .dot { background: var(--soft); color: var(--ink-green); }
+  li.now .dot { background: var(--green); color: #0B2404; }
+  li b { display: block; padding-top: 4px; font-weight: 600; }
+  li.now b { font-weight: 800; }
+  li.next b { color: #7B817D; }
+  li span.at { color: var(--muted); font-size: 14px; }
+  footer { position: sticky; bottom: 0; background: var(--page);
+    padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  footer a { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px;
+    border-radius: 27px; font-weight: 700; background: var(--green); color: #0B2404; text-decoration: none; }
+  footer a:active { transform: scale(.98); filter: brightness(.95); }
+  footer svg { width: 20px; height: 20px; }
+  .message { text-align: center; padding: 72px 8px; }
+  .message button { margin-top: 16px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 24px;
+    background: var(--soft); color: var(--ink-green); font-weight: 700; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="ta">தமிழ்</button>
+    <button type="button" data-lang="hi">हिंदी</button>
+  </div>
+  <p class="shop" id="shop"></p>
+  <p class="job" id="job"></p>
+</header>
+<main>
+  <div id="message" class="message" role="status">
+    <div id="words"></div>
+    <button type="button" id="again" hidden></button>
+  </div>
+  <div id="repair" hidden>
+    <div class="phone">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M11 18h2"/></svg>
+      <div><b id="device"></b><span id="promised"></span></div>
+    </div>
+    <ol id="steps"></ol>
+  </div>
+</main>
+<footer id="foot" hidden>
+  <a id="call" href="#">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.500l1.700 4.300-2.200 1.600a12 12 0 0 0 6.100 6.100l1.600-2.200L20 15.500V19a2 2 0 0 1-2.200 2A16 16 0 0 1 3 6.200 2 2 0 0 1 5 4"/></svg>
+    <span id="callWords"></span>
+  </a>
+</footer>
+<script src="/status-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    en: {
+      title: 'Your repair', job: 'Repair {number}', promised: 'Promised by {day}',
+      call: 'Call about this repair', loading: 'Loading…', again: 'Try again',
+      missing: 'This link is not valid. Check the link the shop sent you.',
+      error: 'Could not open your repair. Check your connection and try again.',
+      now: 'now',
+      steps: {
+        'Received': 'Received', 'In Progress': 'Being repaired',
+        'Parts Awaiting': 'Waiting for a part',
+        'Awaiting Customer Approval': 'Waiting for your answer',
+        'Ready': 'Ready to collect', 'Completed': 'Given back', 'Returned': 'Given back'
+      }
+    },
+    ta: {
+      title: 'உங்கள் பழுதுபார்ப்பு', job: 'பழுதுபார்ப்பு {number}', promised: '{day}-க்குள் தருவதாகச் சொன்னது',
+      call: 'இதைப் பற்றி அழைக்கவும்', loading: 'ஏற்றுகிறது…', again: 'மீண்டும் முயலவும்',
+      missing: 'இந்த இணைப்பு செல்லாது. கடை அனுப்பிய இணைப்பைச் சரிபார்க்கவும்.',
+      error: 'திறக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.',
+      now: 'இப்போது',
+      steps: {
+        'Received': 'பெறப்பட்டது', 'In Progress': 'பழுதுபார்க்கப்படுகிறது',
+        'Parts Awaiting': 'உதிரி பாகத்திற்காகக் காத்திருக்கிறோம்',
+        'Awaiting Customer Approval': 'உங்கள் பதிலுக்காகக் காத்திருக்கிறோம்',
+        'Ready': 'வாங்கிக்கொள்ளத் தயார்', 'Completed': 'திரும்பத் தரப்பட்டது', 'Returned': 'திரும்பத் தரப்பட்டது'
+      }
+    },
+    hi: {
+      title: 'आपकी रिपेयर', job: 'रिपेयर {number}', promised: '{day} तक देने का वादा',
+      call: 'इस रिपेयर के बारे में कॉल करें', loading: 'लोड हो रहा है…', again: 'फिर कोशिश करें',
+      missing: 'यह लिंक मान्य नहीं है। दुकान द्वारा भेजा गया लिंक जांचें।',
+      error: 'खोला नहीं जा सका। कनेक्शन जांचें और फिर कोशिश करें।',
+      now: 'अभी',
+      steps: {
+        'Received': 'मिल गया', 'In Progress': 'रिपेयर हो रहा है',
+        'Parts Awaiting': 'पार्ट का इंतज़ार',
+        'Awaiting Customer Approval': 'आपके जवाब का इंतज़ार',
+        'Ready': 'ले जाने के लिए तैयार', 'Completed': 'वापस दे दिया', 'Returned': 'वापस दे दिया'
+      }
+    }
+  };
+  var ICONS = {
+    tick: 'M5 12.500l4.500 4.500L19 7.500',
+    'In Progress': 'M14.500 6.500a4 4 0 0 0 5 5L11 20a2.100 2.100 0 0 1-3-3l8.500-8.500M14.500 6.500a4 4 0 0 1 4-3l-2 2.500 1.500 1.500 2.500-2a4 4 0 0 1-1 6',
+    'Parts Awaiting': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',
+    'Awaiting Customer Approval': 'M4 5h16v11H9l-5 4z',
+    'Completed': 'M4 10v9h16v-9M3 10l2-6h14l2 6zM10 19v-5h4v5',
+    'Returned': 'M4 10v9h16v-9M3 10l2-6h14l2 6zM10 19v-5h4v5'
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var S = window.RepairStatus;
+  var repair = null, said = 'loading', picked = false;
+  var lang = (function () {
+    var asked = navigator.languages || [navigator.language || 'en'];
+    for (var i = 0; i < asked.length; i++) {
+      var code = String(asked[i] || '').slice(0, 2).toLowerCase();
+      if (T[code]) return code;
+    }
+    return 'en';
+  })();
+
+  function t(key) { return T[lang][key]; }
+  function say(date, how) {
+    return date ? date.toLocaleString(lang + '-IN', how) : '';
+  }
+
+  function paint() {
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    document.querySelectorAll('.langs button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+    });
+    $('message').hidden = !!repair;
+    $('repair').hidden = !repair;
+    if (!repair) {
+      $('words').textContent = t(said);
+      $('again').textContent = t('again');
+      $('again').hidden = said !== 'error';
+      $('foot').hidden = true;
+      return;
+    }
+    $('shop').textContent = repair.shopName;
+    $('job').textContent = repair.orderNumber ? t('job').replace('{number}', repair.orderNumber) : '';
+    $('device').textContent = repair.device;
+    var steps = S.stepsOf(repair);
+    var over = steps[steps.length - 1].state === 'done';
+    // The promise is about a phone still in the shop.
+    var day = over ? '' : say(S.dateOf(repair.promisedAt),
+      { day: 'numeric', month: 'short', year: 'numeric' });
+    $('promised').textContent = day ? t('promised').replace('{day}', day) : '';
+    var list = $('steps');
+    list.innerHTML = '';
+    steps.forEach(function (s) {
+      var li = document.createElement('li');
+      li.className = s.state;
+      if (s.state === 'now') li.setAttribute('aria-current', 'step');
+      var icon = s.state === 'done' ? ICONS.tick : ICONS[s.status] || ICONS.tick;
+      li.innerHTML = '<span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+        icon + '"/></svg></span><div><b></b><span class="at"></span></div>';
+      li.querySelector('b').textContent = t('steps')[s.status];
+      li.querySelector('.at').textContent = say(S.dateOf(s.at),
+        { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      list.appendChild(li);
+    });
+    var link = S.callLink(repair.call);
+    $('foot').hidden = !link;
+    if (link) $('call').href = link;
+    $('callWords').textContent = t('call');
+  }
+
+  var token = S.tokenFrom(location.pathname);
+  function load() {
+    if (!token) { said = 'missing'; return paint(); }
+    S.fetchRepair(token).then(function (r) {
+      if (r.status === 'ok') {
+        repair = r.repair;
+        // The shop's language until the customer taps another.
+        if (!picked && T[repair.language]) { lang = repair.language; picked = true; }
+      } else if (!repair) {
+        said = r.status;
+      }
+      paint();
+    });
+  }
+
+  document.querySelectorAll('.langs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lang = b.getAttribute('data-lang');
+      picked = true;
+      paint();
+    });
+  });
+  $('again').addEventListener('click', function () { said = 'loading'; paint(); load(); });
+  // Opened again from the phone's list of pages: the status as it is now.
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) load();
+  });
+  paint();
+  load();
+})();
+</script>
+</body>
+</html>

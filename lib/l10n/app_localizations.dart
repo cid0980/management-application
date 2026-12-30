@@ -2533,7 +2533,7 @@ abstract class AppLocalizations {
   /// Snack bar after cancelling a completed bill
   ///
   /// In en, this message translates to:
-  /// **'Cancelled — the handsets are back on the shelf'**
+  /// **'Cancelled. The phones and products are back on the shelf'**
   String get cancelledHandsetsBack;
 
   /// Snack bar
@@ -2563,7 +2563,7 @@ abstract class AppLocalizations {
   /// In the cancel dialog for a completed bill
   ///
   /// In en, this message translates to:
-  /// **'Any handsets on this bill go back on the shelf. The bill itself is kept, marked cancelled.'**
+  /// **'The phones and products on this bill go back on the shelf. The bill itself is kept, marked cancelled.'**
   String get handsetsGoBack;
 
   /// In the cancel dialog for a draft
@@ -4267,7 +4267,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBench.
   ///
   /// In en, this message translates to:
-  /// **'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.'**
+  /// **'Turn this on if the phone needs repair before it is sold. You choose the fault, the technician and the day right away. Once the phone is saved it shows in Repairs, and it goes back on the shelf when the repair is done.'**
   String get helpBench;
 
   /// No description provided for @helpGrade.
@@ -6223,7 +6223,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Gives the bill number and takes the phone out of stock. Choose Keep as draft to finish later.'**
+  /// **'Gives the bill number and takes the phone out of stock. To finish later, tap the three dots, then Keep as draft.'**
   String get tourBill6B;
 
   /// App tour
@@ -7407,7 +7407,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No ratings yet. Ask for one from a finished service order.'**
+  /// **'No ratings yet. Ask for one from a finished repair.'**
   String get ratingsEmpty;
 
   /// No description provided for @ratingWaiting.
@@ -8613,7 +8613,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Did the customer bring more than one phone? Tap Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.'**
+  /// **'Did the customer bring more than one phone? Tap the three dots, then Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.'**
   String get tourRepairAnotherB;
 
   /// App tour
@@ -8625,7 +8625,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Buying several phones from one person? Tap Save & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.'**
+  /// **'Buying several phones from one person? Tap the three dots, then Save, print & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.'**
   String get tourBuyAnotherB;
 
   /// App tour
@@ -19077,12 +19077,6 @@ abstract class AppLocalizations {
   /// **'Card charge ({card} {pct}%)'**
   String cardChargeLine(String card, String pct);
 
-  /// Card charge (owner, 2026-12-22)
-  ///
-  /// In en, this message translates to:
-  /// **'To pay'**
-  String get toPayWithCard;
-
   /// What the card machine must take, charge included
   ///
   /// In en, this message translates to:
@@ -23017,6 +23011,227 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid with old phones'**
   String get exchangeReport;
+
+  /// No description provided for @payNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment note'**
+  String get payNote;
+
+  /// No description provided for @settingsBuzz.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate on every tap'**
+  String get settingsBuzz;
+
+  /// No description provided for @settingsBuzzHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A light buzz when a button is tapped and a firmer one when the next page opens. If nothing is felt, switch on touch vibration in this phone\'s own settings.'**
+  String get settingsBuzzHelp;
+
+  /// No description provided for @formMoreSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to save'**
+  String get formMoreSaves;
+
+  /// No description provided for @formSaveNoPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without printing'**
+  String get formSaveNoPrint;
+
+  /// No description provided for @rawBoughtFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from which supplier?'**
+  String get rawBoughtFrom;
+
+  /// No description provided for @rawAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another supplier'**
+  String get rawAddAnother;
+
+  /// No description provided for @rawDoneAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Done, add another'**
+  String get rawDoneAnother;
+
+  /// No description provided for @rawPickSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the supplier'**
+  String get rawPickSupplier;
+
+  /// No description provided for @rawFromHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This only remembers where the raw material came from and what it cost. It adds nothing to what the shop owes them.'**
+  String get rawFromHelp;
+
+  /// No description provided for @supplierRawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw material for repairs'**
+  String get supplierRawTitle;
+
+  /// No description provided for @supplierRawTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String supplierRawTotal(String amount);
+
+  /// No description provided for @supplierRawFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Older repairs could not be read. Only the ones on this phone are shown.'**
+  String get supplierRawFailed;
+
+  /// No description provided for @waStatusLink.
+  ///
+  /// In en, this message translates to:
+  /// **'See its status any time: {link}'**
+  String waStatusLink(String link);
+
+  /// No description provided for @afterSaveWhatsAppLink.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp with status link'**
+  String get afterSaveWhatsAppLink;
+
+  /// No description provided for @sendStatusLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send status link'**
+  String get sendStatusLink;
+
+  /// No description provided for @statusPageNotUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The status page is not set up yet, so nothing was sent.'**
+  String get statusPageNotUp;
+
+  /// No description provided for @statusPageOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet, so the link was not sent. Try again.'**
+  String get statusPageOffline;
+
+  /// No description provided for @statusNoWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No WhatsApp number on this repair, so the message was copied.'**
+  String get statusNoWhatsApp;
+
+  /// No description provided for @callNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Call numbers'**
+  String get callNumbers;
+
+  /// No description provided for @lineSetCallNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Who the customer calls from the status page'**
+  String get lineSetCallNumbers;
+
+  /// No description provided for @callNumbersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer\'s status page has a Call button. It rings the technician on the repair. For outside labour, when nobody is picked, or when the technician has no number here, it rings the owner.'**
+  String get callNumbersHelp;
+
+  /// No description provided for @callOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get callOwner;
+
+  /// No description provided for @callOwnerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No number: the shop\'s number is called'**
+  String get callOwnerNone;
+
+  /// No description provided for @callStaffNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No number: owner is called'**
+  String get callStaffNone;
+
+  /// No description provided for @callStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technicians'**
+  String get callStaffTitle;
+
+  /// No description provided for @callNumberOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Number for {name}'**
+  String callNumberOf(String name);
+
+  /// No description provided for @callNumberSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Number saved'**
+  String get callNumberSaved;
+
+  /// No description provided for @scanLookingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking it up…'**
+  String get scanLookingUp;
+
+  /// No description provided for @payMoreThanBill.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than the bill. Is the amount right?'**
+  String payMoreThanBill(String amount);
+
+  /// No description provided for @thankYouSaleOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for shopping at {shop}! Bill {invoice}: {amount}. Still to pay: {owed}. We are happy to help any time.'**
+  String thankYouSaleOwed(
+    String shop,
+    String invoice,
+    String amount,
+    String owed,
+  );
+
+  /// No description provided for @goToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home'**
+  String get goToHome;
+
+  /// No description provided for @partUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo. Take it off from More > Take a part off.'**
+  String get partUndoFailed;
+
+  /// No description provided for @repairOnKeptBill.
+  ///
+  /// In en, this message translates to:
+  /// **'On a kept bill, not finished'**
+  String get repairOnKeptBill;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// No description provided for @pickHowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick how the money went back'**
+  String get pickHowBack;
 }
 
 class _AppLocalizationsDelegate

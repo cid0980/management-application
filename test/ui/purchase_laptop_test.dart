@@ -12,7 +12,7 @@ import 'package:fm_shop/ui/widgets/signature_pad.dart';
 
 import '../checkup_server.dart';
 import 'purchase_form_test.dart'
-    show fill, payInFull, pickSeller, pumpForm, sign, step, tapKey, tapText;
+    show fill, payInFull, pickSeller, pumpForm, saveOnly, sign, step, tapKey;
 
 late CheckupServer server;
 
@@ -130,7 +130,7 @@ void main() {
     await sign(tester);
     // The stand-in's IMEI has a wrong check digit, which buying refuses.
     await fill(tester, 'imei', '490154203237518');
-    await tapText(tester, 'Save');
+    await saveOnly(tester);
     final d = store.devices.single;
     expect((d.cameIn, d.checkupId, d.serial), ('works', 's1', 'R5CX12ABCDE'));
   });
@@ -237,7 +237,7 @@ void main() {
     await fill(tester, 'askingPrice', '1500');
     await tapKey(tester, 'photo-front');
     await sign(tester);
-    await tapText(tester, 'Save');
+    await saveOnly(tester);
     final d = store.devices.single;
     expect((d.brand, d.model, d.imei, d.cameIn), ('Vivo', '', '', 'dead'));
     expect(d.notSure, unorderedEquals(['model', 'ram', 'rom']));
@@ -266,7 +266,7 @@ void main() {
     await fill(tester, 'askingPrice', '9000');
     await tapKey(tester, 'photo-front');
     await sign(tester);
-    await tapText(tester, 'Save');
+    await saveOnly(tester);
     expect(store.devices, isEmpty);
     expect(find.textContaining('purchase cannot be saved'), findsOneWidget);
     await tap(tester, 'still-type');

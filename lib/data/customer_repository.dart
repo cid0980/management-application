@@ -176,6 +176,7 @@ class InMemoryCustomerStore extends ChangeNotifier
       amount: move.amount,
       reason: move.reason,
       paidIn: move.paidIn,
+      note: move.note,
       reference: move.reference,
       at: at,
       // Who did it, on every line (report 2 #13): a bill moving points

@@ -15,6 +15,7 @@ class MoreAction {
     required this.label,
     required this.onTap,
     this.destructive = false,
+    this.current = false,
   });
 
   /// For tests and the tour.
@@ -25,6 +26,9 @@ class MoreAction {
 
   /// Drawn in the warning colour: a step that closes or undoes something.
   final bool destructive;
+
+  /// How it is now (the job's status): ticked, and tapping it only closes.
+  final bool current;
 }
 
 /// THE "MORE" SHEET
@@ -53,13 +57,17 @@ Future<void> showMoreSheet(
               ListTile(
                 key: Key(a.key),
                 contentPadding: EdgeInsets.zero,
+                selected: a.current,
                 leading: Icon(
-                  a.icon,
+                  a.current ? SolarIconsBold.checkCircle : a.icon,
                   color: a.destructive ? scheme.error : null,
                 ),
                 title: Text(
                   a.label,
-                  style: TextStyle(color: a.destructive ? scheme.error : null),
+                  style: TextStyle(
+                    color: a.destructive ? scheme.error : null,
+                    fontWeight: a.current ? FontWeight.w700 : null,
+                  ),
                 ),
                 onTap: () => Navigator.of(sheet).pop(a),
               ),
@@ -70,7 +78,7 @@ Future<void> showMoreSheet(
       );
     },
   );
-  if (chosen != null && context.mounted) chosen.onTap();
+  if (chosen != null && !chosen.current && context.mounted) chosen.onTap();
 }
 
 /// The standard "More" button beside a page's main button.

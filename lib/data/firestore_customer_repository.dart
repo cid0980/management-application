@@ -369,6 +369,7 @@ class FirestoreCustomerStore extends ChangeNotifier
     amount: move.amount,
     reason: move.reason,
     paidIn: move.paidIn,
+    note: move.note,
     reference: move.reference,
     at: move.at ?? DateTime.now(),
     // Who did it, on every line (report 2 #13): a bill moving points

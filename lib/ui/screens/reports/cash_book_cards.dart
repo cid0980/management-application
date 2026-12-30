@@ -20,6 +20,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import 'report_charts.dart';
 import 'report_parts.dart';
+import '../../widgets/page_buttons.dart';
 
 /// WHAT EACH KIND OF ENTRY IS CALLED
 String cashSourceLabel(AppLocalizations l10n, CashEntry e) =>
@@ -180,42 +181,27 @@ class _CashBookCardState extends State<CashBookCard> {
                     ],
                   ),
                 if (days.length > _daysShown && !_allDays)
-                  InkWell(
-                    key: const Key('cashbook-days-more'),
-                    onTap: () => setState(() => _allDays = true),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(
-                        l10n.cashBookAllDays(days.length),
-                        style: TextStyle(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      padding: const EdgeInsets.only(top: 8),
+                      child: TapPill(
+                        key: const Key('cashbook-days-more'),
+                        onTap: () => setState(() => _allDays = true),
+                        arrow: SolarIconsOutline.altArrowDown,
+                        label: l10n.cashBookAllDays(days.length),
                       ),
                     ),
                   ),
                 const SizedBox(height: 6),
-                InkWell(
-                  key: const Key('cashbook-entries-open'),
-                  onTap: () => showCashEntries(context, book),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.cashBookEveryEntry,
-                            style: TextStyle(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          SolarIconsOutline.altArrowRight,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ],
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: TapPill(
+                      key: const Key('cashbook-entries-open'),
+                      onTap: () => showCashEntries(context, book),
+                      label: l10n.cashBookEveryEntry,
                     ),
                   ),
                 ),

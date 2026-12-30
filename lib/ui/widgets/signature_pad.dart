@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../../data/signatures.dart';
 import 'shop_photo_image.dart';
 import '../theme/form_look.dart';
+import '../theme/green_white.dart';
 
 /// A SIGNATURE
 ///
@@ -345,12 +346,12 @@ class _SignPageState extends State<_SignPage> {
       Theme.of(context).textTheme.labelLarge!;
 
   ButtonStyle _word(BuildContext context) => TextButton.styleFrom(
-    backgroundColor: Colors.transparent,
-    disabledBackgroundColor: Colors.transparent,
+    backgroundColor: GreenWhite.soft,
+    disabledBackgroundColor: GreenWhite.surfaceMuted,
     foregroundColor: const Color(0xFF1F7A10),
     side: BorderSide.none,
     minimumSize: const Size(48, 48),
-    padding: const EdgeInsets.symmetric(horizontal: 10),
+    padding: const EdgeInsets.symmetric(horizontal: 18),
     textStyle: _letters(context)
         .copyWith(fontSize: 17, fontWeight: FontWeight.w500),
   );
@@ -401,8 +402,8 @@ class _SignPageState extends State<_SignPage> {
   Widget _bottom(BuildContext context) {
     final l10n = context.l10n;
     final round = IconButton.styleFrom(
-      backgroundColor: Colors.transparent,
-      disabledBackgroundColor: Colors.transparent,
+      backgroundColor: GreenWhite.surfaceMuted,
+      disabledBackgroundColor: GreenWhite.surfaceMuted,
       foregroundColor: AppTheme.text,
       side: BorderSide.none,
     );

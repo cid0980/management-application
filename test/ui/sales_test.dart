@@ -17,6 +17,10 @@ import '../more.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
+import 'package:fm_shop/data/label_repository.dart';
+import 'package:fm_shop/data/offline_write.dart' show ShopOnline;
+import 'package:fm_shop/domain/labels/label_entry.dart';
+import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
@@ -77,6 +81,7 @@ Future<Harness> pumpSales(
   bool isAdmin = false,
   InMemorySettingsStore? settings,
   List<ServiceOrder>? repairs,
+  LabelRepository? labels,
   bool openAll = true,
 }) async {
   tester.view.physicalSize = const Size(520, 3000);
@@ -129,6 +134,8 @@ Future<Harness> pumpSales(
         Provider<DraftStore>.value(value: InMemoryDraftStore()),
         if (settings != null)
           ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+        if (labels != null)
+          ChangeNotifierProvider<LabelRepository>.value(value: labels),
       ],
       child: MaterialApp(home: screen),
     ),
@@ -157,6 +164,20 @@ Sale _completed({
   status: SaleStatus.completed,
   completedAt: DateTime(2026, 3, 1),
 );
+
+/// A phone that keeps none of the stickers: only the server knows them.
+class _FarLabels extends InMemoryLabelStore {
+  _FarLabels({super.seed, this.offline = false}) : super(targets: const {});
+  final bool offline;
+
+  @override
+  LabelEntry? byNumber(int number) => null;
+
+  @override
+  Future<LabelEntry?> fetch(int number) async => offline
+      ? throw StateError('no internet')
+      : entries.where((e) => e.number == number).firstOrNull;
+}
 
 void main() {
   group('Exchange a phone (owner, 2026-12-29)', () {
@@ -319,6 +340,44 @@ void main() {
       expect(h.sales.byId('s-1')!.refund!.amount, 10500);
       expect(h.stock.byId('old')!.givenBack, isTrue);
     });
+  });
+
+  testWidgets('a cancelled bill with no known way of paying: how the money '
+      'went back is tapped (owner, 30 December)', (tester) async {
+    Future<void> tapIt(String key) async {
+      final it = find.byKey(Key(key));
+      await tester.ensureVisible(it);
+      await tester.pumpAndSettle();
+      await tester.tap(it);
+      await tester.pumpAndSettle();
+    }
+
+    final h = await pumpSales(
+      tester,
+      const SaleDetailScreen(id: 's-1'),
+      seed: [
+        Sale(
+          id: 's-1',
+          customerName: 'Ramesh K',
+          customerPhone: '9876543210',
+          items: const [SaleItem(description: 'Cable', unitPrice: 500)],
+          amountPaid: 500,
+          paymentMethod: 'Cheque',
+          status: SaleStatus.completed,
+          completedAt: DateTime(2026, 3, 1),
+        ),
+      ],
+      isAdmin: true,
+    );
+    await tapMoreRow(tester, 'bill-more', 'more-cancel-bill');
+    await tester.enterText(find.byKey(const Key('cancel-reason')), 'wrong');
+    await tapIt('cancel-refund-all');
+    await tapIt('cancel-confirm');
+    expect(find.text('Pick how the money went back'), findsOneWidget);
+    expect(h.sales.byId('s-1')!.cancelled, isFalse);
+    await tapIt('refund-UPI');
+    await tapIt('cancel-confirm');
+    expect(h.sales.byId('s-1')!.refund!.method, 'UPI');
   });
 
   testWidgets('a bill in the list says Paid, or what is still owed; a financed '
@@ -1024,6 +1083,27 @@ void main() {
       );
     });
 
+    testWidgets('a draft kept with no way tapped starts on the usual way, or '
+        'asks when there is none (R-151)', (tester) async {
+      final draft = Sale(
+        id: 'd',
+        status: SaleStatus.draft,
+        items: const [SaleItem(description: 'Cover', unitPrice: 300)],
+      );
+      await pumpSales(
+        tester,
+        SaleForm(existing: draft),
+        seed: [draft],
+        settings: await usual('UPI'),
+      );
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(paidBy(tester), 'UPI');
+      await tester.pumpWidget(const SizedBox());
+      await pumpSales(tester, SaleForm(existing: draft), seed: [draft]);
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(paidBy(tester), isNull);
+    });
+
     testWidgets('a bill completed without tapping a way is paid the usual '
         'way', (tester) async {
       final h = await pumpSales(
@@ -1183,7 +1263,9 @@ void main() {
       await reveal(tester, find.byKey(const Key('pick-sh-1')));
       await tester.tap(find.byKey(const Key('pick-sh-1')));
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Keep as draft'));
+      await reveal(tester, find.byKey(const Key('form-more')));
+      await tester.tap(find.byKey(const Key('form-more')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Keep as draft'));
       await tester.pumpAndSettle();
 
@@ -1753,6 +1835,64 @@ void main() {
       expect(sale.balanceDue, 0);
     });
 
+    testWidgets('a waiting bill paid from the wallet keeps that when it is '
+        'kept again (R-101)', (tester) async {
+      final waiting = Sale(
+        id: 'w',
+        customerId: 'c-1',
+        customerName: 'Ramesh K',
+        customerPhone: '9876543210',
+        items: const [SaleItem(description: 'Cover', unitPrice: 300)],
+        paymentMethod: 'Cash',
+        amountPaid: 300,
+        walletUsed: 300,
+        pendingCompletion: true,
+        pendingSince: DateTime(2026, 3, 4),
+      );
+      final h = await pumpSales(
+        tester,
+        SaleForm(existing: waiting),
+        seed: [waiting],
+      );
+      await reveal(tester, find.byKey(const Key('form-more')));
+      await tester.tap(find.byKey(const Key('form-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('sale-keep-draft')));
+      await tester.pumpAndSettle();
+      final kept = h.sales.byId('w')!;
+      expect(kept.pendingCompletion, isTrue);
+      expect(kept.amountPaid, 300);
+      expect(kept.balanceDue, 0);
+    });
+
+    testWidgets('more than the bill by UPI asks if the amount is right; by '
+        'cash it is change', (tester) async {
+      await pumpSales(
+        tester,
+        const SaleForm(
+          initialItems: [SaleItem(description: 'Cover', unitPrice: 200)],
+        ),
+        settings: InMemorySettingsStore(),
+      );
+      const asks = '₹1,800 more than the bill. Is the amount right?';
+      for (final (way, warned) in [('UPI', true), ('Cash', false)]) {
+        await reveal(tester, find.byKey(Key('sale-method-$way')));
+        await tester.tap(find.byKey(Key('sale-method-$way')));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('sale-paid')), '2000');
+        await tester.pumpAndSettle();
+        expect(find.text(asks), warned ? findsOneWidget : findsNothing);
+        expect(find.text('Change to give back'), findsOneWidget);
+      }
+    });
+
+    testWidgets('the thank-you says what is still owed', (tester) async {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      String text(Sale s) => thankYouSaleText(l10n, shop: 'Sri', sale: s);
+      expect(text(_completed(paid: 400)), contains('Still to pay: ₹600'));
+      expect(text(_completed(paid: 1000)), isNot(contains('Still to pay')));
+    });
+
     testWidgets('the amount the card machine shows is typed: no change to '
         'give back', (tester) async {
       final (h, _) = await cardBill(tester);
@@ -1799,6 +1939,22 @@ void main() {
       final sale = h.sales.sales.single;
       expect(sale.cardCharge, 0);
       expect(sale.cardKind, '');
+    });
+
+    testWidgets('the bottom bar names a way to pay only once it is picked '
+        '(R-152)', (tester) async {
+      final settings = InMemorySettingsStore();
+      addTearDown(settings.dispose);
+      await pumpSales(tester, const SaleForm(), settings: settings);
+      await reveal(tester, find.byKey(const Key('sale-next')));
+      await tester.tap(find.byKey(const Key('sale-next')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(' · Cash'), findsNothing);
+      final cash = find.byKey(const Key('sale-method-Cash'));
+      await reveal(tester, cash);
+      await tester.tap(cash);
+      await tester.pumpAndSettle();
+      expect(find.textContaining(' · Cash'), findsOneWidget);
     });
 
     testWidgets('no rate set: no card question and no charge', (tester) async {
@@ -1855,6 +2011,16 @@ void main() {
       await tester.tap(find.byKey(const Key('split-done')));
       await tester.pumpAndSettle();
       expect(find.text('On the card machine: ₹10,250'), findsOneWidget);
+      // The bill's own summary says the card's part too, not the whole bill
+      // (R-98).
+      await reveal(tester, find.byKey(const Key('sale-sum-card')));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('sale-sum-card')),
+          matching: find.text('₹10,250'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Change to give back'), findsNothing);
       await completeSale(tester);
       await tester.pumpAndSettle();
@@ -2154,6 +2320,46 @@ void main() {
       );
     });
 
+    testWidgets('a split that clears the bill with no internet keeps neither '
+        'half; one that leaves some owed is taken (R-144)', (tester) async {
+      ShopOnline.offline.value = true;
+      addTearDown(() => ShopOnline.offline.value = false);
+      final h = await pumpSales(
+        tester,
+        const Scaffold(body: SaleDetailScreen(id: 'a')),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        isAdmin: true,
+      );
+      Future<void> split(String cash, String upi) async {
+        final collect = find.textContaining('Collect').first;
+        await reveal(tester, collect);
+        await tester.tap(collect);
+        await tester.pumpAndSettle();
+        final way = find.byKey(const Key('collect-method-Split'));
+        await tester.ensureVisible(way);
+        await tester.tap(way);
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('collect-split-Cash')),
+          cash,
+        );
+        await tester.enterText(find.byKey(const Key('collect-split-UPI')), upi);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('collect-confirm')));
+        await tester.pumpAndSettle();
+      }
+
+      await split('400', '600');
+      expect(h.sales.byId('a')!.collections, isEmpty);
+      expect(h.sales.byId('a')!.balanceDue, 1000);
+      expect(find.textContaining('needs internet'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      await split('400', '200');
+      expect(h.sales.byId('a')!.balanceDue, 400);
+    });
+
     testWidgets('an edited bill loads its card back and keeps its rate', (
       tester,
     ) async {
@@ -2259,7 +2465,9 @@ void main() {
     );
 
     Future<Sale> keepDraft(WidgetTester tester, Harness h) async {
-      await reveal(tester, find.text('Keep as draft'));
+      await reveal(tester, find.byKey(const Key('form-more')));
+      await tester.tap(find.byKey(const Key('form-more')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Keep as draft'));
       await tester.pumpAndSettle();
       return h.sales.sales.single;
@@ -3058,21 +3266,16 @@ void main() {
       expect(a.balanceDue + b.balanceDue, 800);
     });
 
-    testWidgets('Collect is refused to staff with the bill page\'s words', (
+    testWidgets('staff who may not collect are not offered Collect (R-143)', (
       tester,
     ) async {
-      final h = await pumpSales(
+      await pumpSales(
         tester,
-        // A message at the foot needs a Scaffold, as in the app.
         const Scaffold(body: DuePaymentsScreen()),
         seed: [_completed(id: 'a', total: 1000, paid: 0)],
       );
-      await reveal(tester, find.byKey(const Key('due-collect-c-1')));
-      await tester.tap(find.byKey(const Key('due-collect-c-1')));
-      await tester.pumpAndSettle();
-      expect(find.text('Only an admin may collect a balance'), findsOneWidget);
-      expect(find.byKey(const Key('collect-all-amount')), findsNothing);
-      expect(h.sales.byId('a')!.balanceDue, 1000);
+      await reveal(tester, find.byKey(const Key('due-open-c-1')));
+      expect(find.byKey(const Key('due-collect-c-1')), findsNothing);
     });
 
     testWidgets('more than the person owes is refused in the sheet', (
@@ -3293,6 +3496,41 @@ void main() {
       await tapKey(tester, 'handover-confirm');
       expect(find.byType(HandOverPage), findsNothing);
       expect(find.textContaining('Repair SO-r1'), findsOneWidget);
+    });
+
+    testWidgets('the bill\'s own scan finds an old repair sticker this phone '
+        'no longer keeps (R-142)', (tester) async {
+      const old = LabelEntry(
+        number: 26001,
+        kind: LabelTargetKind.service,
+        recordId: 'r1',
+      );
+      debugScanManyCodes = ['26001'];
+      addTearDown(() => debugScanManyCodes = null);
+      final labels = _FarLabels(seed: [old]);
+      addTearDown(labels.dispose);
+      await pumpSales(
+        tester,
+        const SaleForm(),
+        repairs: [job('r1', 'Ready')],
+        labels: labels,
+      );
+      await tapKey(tester, 'sale-scan');
+      expect(find.byType(HandOverPage), findsOneWidget);
+
+      // Without internet nothing breaks, and nothing goes on.
+      await tester.pumpWidget(const SizedBox());
+      final offline = _FarLabels(seed: [old], offline: true);
+      addTearDown(offline.dispose);
+      await pumpSales(
+        tester,
+        const SaleForm(),
+        repairs: [job('r1', 'Ready')],
+        labels: offline,
+      );
+      await tapKey(tester, 'sale-scan');
+      expect(find.byType(HandOverPage), findsNothing);
+      expect(find.byType(SaleForm), findsOneWidget);
     });
 
     testWidgets('a closed repair scanned on the bill is said, not added', (

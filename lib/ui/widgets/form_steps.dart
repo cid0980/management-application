@@ -6,6 +6,8 @@ import '../theme/app_theme.dart';
 import 'input_sheet.dart';
 import '../theme/form_look.dart';
 import 'bar_safe_area.dart';
+import 'shop_sound.dart';
+import 'more_sheet.dart';
 
 /// THE TOP OF A FORM IN STEPS (Sheet 1 style, owner's pick 2026-12-08)
 ///
@@ -117,7 +119,7 @@ extension on SheetTitle {
 /// and black, the one on screen is thicker with its name bold, a later one is
 /// grey, one with a problem red. No tick on the line. The same in every form
 /// (owner, 2026-12-29). Each line is a button to its step.
-class FormStepBar extends StatelessWidget {
+class FormStepBar extends StatefulWidget {
   const FormStepBar({
     super.key,
     required this.step,
@@ -138,9 +140,22 @@ class FormStepBar extends StatelessWidget {
   final Set<int> problems;
 
   @override
+  State<FormStepBar> createState() => _FormStepBarState();
+}
+
+class _FormStepBarState extends State<FormStepBar> {
+  @override
+  void didUpdateWidget(FormStepBar old) {
+    super.didUpdateWidget(old);
+    // The next step is a new page to the hand, whatever button led there.
+    if (old.step != widget.step) ShopBuzz.move();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.shopColors;
     final look = context.look;
+    final FormStepBar(:step, :labels, :onTap, :done, :problems) = widget;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -234,6 +249,61 @@ class FormBackCircle extends StatelessWidget {
         semanticLabel: context.l10n.wizBack,
       ),
     ),
+  );
+}
+
+/// THE LAST PAGE'S BUTTONS (owner, 2026-12-29: "in forms final pages there
+/// is feel like lot of buttons")
+///
+/// Back, one big button that saves, and a round "..." that lists the other
+/// ways to save (print it too, keep it as a draft, add another). The same on
+/// every form in steps. Nothing is taken away: each is one row in the list.
+class FormSaveRow extends StatelessWidget {
+  const FormSaveRow({
+    super.key,
+    required this.onBack,
+    required this.main,
+    this.more = const [],
+  });
+
+  final VoidCallback onBack;
+
+  /// The green one, as wide as what is left.
+  final Widget main;
+  final List<MoreAction> more;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      FormBackCircle(size: 56, onPressed: onBack),
+      const SizedBox(width: 10),
+      Expanded(child: main),
+      if (more.isNotEmpty) ...[
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 56,
+          height: 56,
+          child: OutlinedButton(
+            key: const Key('form-more'),
+            style: OutlinedButton.styleFrom(
+              padding: EdgeInsets.zero,
+              shape: const CircleBorder(),
+              backgroundColor: AppTheme.surface,
+              side: BorderSide(color: context.look.stepOff),
+            ),
+            onPressed: () => showMoreSheet(
+              context,
+              title: context.l10n.formMoreSaves,
+              actions: more,
+            ),
+            child: Icon(
+              SolarIconsOutline.menuDots,
+              semanticLabel: context.l10n.formMoreSaves,
+            ),
+          ),
+        ),
+      ],
+    ],
   );
 }
 

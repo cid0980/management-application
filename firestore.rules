@@ -391,7 +391,8 @@ service cloud.firestore {
                             'language', 'printDetails', 'printLooks',
                             'logoData', 'cardDebitPct', 'cardCreditPct',
                             'cardChargeRefund', 'ratingChoices',
-                            'ratingRewards', 'usualPay'])))
+                            'ratingRewards', 'usualPay',
+                            'callPhones'])))
           // The logo is a small picture kept in its own document
           // (settings/printLogo): at most ~120 KB of text, so nobody — the
           // owner included — can fill the database through it.
@@ -584,6 +585,16 @@ service cloud.firestore {
         && request.resource.data.shopId == resource.data.shopId
         && managesPerson(resource.data.shopId, request.resource.data);
       allow list: if false;
+    }
+
+    // What a customer sees of their repair (owner, 2026-12-29), keyed by the
+    // unguessable code in the link the shop sent them. Anyone may read the
+    // one whose code they have; nobody may list them, and nobody may write
+    // one: the server does (functions/status.js), with only what a customer
+    // may see.
+    match /repairStatus/{token} {
+      allow get: if true;
+      allow list, write: if false;
     }
 
     // Customer ratings of a finished job (FLOW §10), keyed by an unguessable

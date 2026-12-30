@@ -100,6 +100,7 @@ class SecondHandDevice {
     this.askingPrice = 0,
     this.soldPrice,
     this.soldMethod = '',
+    this.soldNote = '',
     this.saleId = '',
     this.buyerName = '',
     this.buyerPhone = '',
@@ -207,6 +208,9 @@ class SecondHandDevice {
   /// it was sold. Empty for a phone sold on a bill (the bill counts the
   /// money) and for records from before this existed.
   final String soldMethod;
+
+  /// The payment note typed with [soldMethod].
+  final String soldNote;
 
   /// Sold without a bill, with how it was paid on record.
   bool get soldWithoutBill => isSold && soldMethod.isNotEmpty;
@@ -463,6 +467,7 @@ class SecondHandDevice {
     num? askingPrice,
     num? soldPrice,
     String? soldMethod,
+    String? soldNote,
     String? saleId,
     String? buyerName,
     String? buyerPhone,
@@ -522,6 +527,7 @@ class SecondHandDevice {
       askingPrice: askingPrice ?? this.askingPrice,
       soldPrice: soldPrice ?? this.soldPrice,
       soldMethod: soldMethod ?? this.soldMethod,
+      soldNote: soldNote ?? this.soldNote,
       saleId: saleId ?? this.saleId,
       buyerName: buyerName ?? this.buyerName,
       buyerPhone: buyerPhone ?? this.buyerPhone,
@@ -589,6 +595,7 @@ class SecondHandDevice {
       askingPrice: asAmount(map['askingPrice'] ?? map['sellingPrice']),
       soldPrice: map['soldPrice'] == null ? null : asAmount(map['soldPrice']),
       soldMethod: canonicalMethod(map['soldMethod'], empty: ''),
+      soldNote: _str(map['soldNote']),
       saleId: _str(map['saleId']),
       buyerName: _str(map['buyerName']),
       buyerPhone: normalizePhone(_str(map['buyerPhone'])),
@@ -667,6 +674,7 @@ class SecondHandDevice {
     'askingPrice': askingPrice,
     'soldPrice': soldPrice,
     if (soldMethod.isNotEmpty) 'soldMethod': soldMethod,
+    if (soldNote.isNotEmpty) 'soldNote': soldNote,
     'saleId': saleId,
     'buyerName': buyerName,
     'buyerPhone': buyerPhone,
@@ -722,6 +730,7 @@ class SellerPayment {
     required this.method,
     this.at,
     this.saleId = '',
+    this.note = '',
   });
 
   final num amount;
@@ -732,6 +741,9 @@ class SellerPayment {
   /// (exchange.dart). Empty on every other payment.
   final String saleId;
 
+  /// What to remember about this payment (owner, 2026-12-29).
+  final String note;
+
   /// Money that left the shop. An exchange came off the seller's own bill,
   /// and the wallet is credit: neither is in the cash book.
   bool get movesMoney => method != kExchangeWay && method != kWalletWay;
@@ -741,6 +753,7 @@ class SellerPayment {
     method: canonicalMethod(m['method']),
     at: normalizeDate(m['at']),
     saleId: _str(m['saleId']),
+    note: _str(m['note']),
   );
 
   Map<String, Object?> toMap() => {
@@ -750,6 +763,7 @@ class SellerPayment {
     // Only when there is one: a list written back holds its old entries
     // exactly as they were (offlineUpdates).
     if (saleId.isNotEmpty) 'saleId': saleId,
+    if (note.isNotEmpty) 'note': note,
   };
 }
 

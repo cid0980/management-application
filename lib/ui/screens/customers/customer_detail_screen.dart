@@ -460,7 +460,11 @@ class _Wallet extends StatelessWidget {
                         ? SolarIconsOutline.arrowDown
                         : SolarIconsOutline.arrowUp,
                   ),
-                  title: Text(ruleText(context, m.reason)),
+                  title: Text(
+                    m.note.isEmpty
+                        ? ruleText(context, m.reason)
+                        : '${ruleText(context, m.reason)}\n${m.note}',
+                  ),
                   // The bill's invoice number, not its internal id (FM #32),
                   // then when and by whom, as the stock history says it.
                   subtitle: Text(
@@ -615,6 +619,7 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
     _reason,
     _pay.cash,
     _pay.upi,
+    _pay.note,
   ].any((c) => c.text.trim().isNotEmpty);
 
   @override
@@ -762,6 +767,7 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
                   _credit && how != null && how != 'free' && how != kSplitWay
                   ? how
                   : '',
+              note: _credit && how != 'free' ? _pay.noteText : '',
             );
             // The same rules the store applies, asked before closing.
             final check = applyMove(widget.balance, move);
@@ -789,6 +795,7 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
                         amount: part,
                         reason: move.reason,
                         paidIn: way,
+                        note: _pay.noteText,
                       ),
                   ]
                 : [move];

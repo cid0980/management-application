@@ -163,9 +163,23 @@ and dates.
 **On the repair's page:**
 
 - A track shows where the repair is now, with one button for the next step.
+  Tapping the track opens every status it can go to, with the one it has now
+  ticked (30 December).
 - Use a part from stock on the repair. The stock goes down.
 - Write down work done outside the shop, who did it, and what was paid.
 - Message the customer on WhatsApp when it is ready.
+- **Repair status page** (30 December): the WhatsApp message after a new
+  repair carries a link. The customer opens it at any time, with no app and
+  no sign-in, and sees the phone, the repair number, where it is now
+  (received, being repaired, waiting for a part, ready, given back or
+  returned) with the time of each step, and the promised date. It follows the
+  status set in the app. It is in English, Tamil or Hindi. It never shows the
+  customer's name, their number, the lock code or any money.
+  More > **Send status link** sends it again. The link is added only while the
+  page answers; without it the message goes as before.
+- **Call button on that page:** it rings the technician on the repair. For
+  outside labour, when nobody is picked, or when that technician has no
+  number, it rings the owner, else the shop. Numbers: Settings > Call numbers.
 - The shop's repair warranty is printed on the bill.
 
 **Give the phone back (24 December: paid on the bill):**
@@ -176,6 +190,12 @@ and dates.
   outside labour, typed by whoever hands it back, staff too (never the
   profit). Both boxes are needed; "No cost" sets one to 0 on purpose, and
   tapped again it clears the box. Back goes back to the checks.
+- **Which supplier the raw material came from** (30 December): under the raw
+  material cost, in the repair form, at the hand-over and in Add or change
+  costs. Pick a supplier, type what it cost there, and **Done, add another**
+  for a second shop. The cost becomes their sum. The repair's Money card has
+  a line for each supplier. It is a record only: it adds nothing to what the
+  shop owes them.
 - The owner can change a job's costs from More > Add or change costs at any
   time, after the bill too.
 - A repair can also be added from a new sale (Sales > New sale > Repair):
@@ -206,6 +226,8 @@ and dates.
 - Repairs handed back before 24 December keep their money on the repair,
   and what they still owe is collected from the repair as before.
 - Give it back unrepaired: return the advance, or keep some as a fee.
+  An advance paid two ways (cash and UPI) goes back the same two ways unless
+  another way is picked.
 
 ### Sales
 
@@ -308,6 +330,8 @@ and dates.
   supplier is added: Buy phone, a product, Receive and New purchase. A supplier added this way shows on
   the list before anything is bought from them. New purchase is a button on
   the list and on each supplier's page (22 December).
+- **Raw material for repairs** on a supplier's page (30 December): the total,
+  and each repair it was bought for, which opens on a tap.
 - **Outside labour:** what each outside worker earned, got paid and is still
   owed. Pay one job or all. The + adds a person with the same form, and
   **Edit** on their card changes the number and note. The name stays as it
@@ -485,6 +509,18 @@ and dates.
 ---
 
 ## 4. Things that work on every page
+
+- **Every tap answers the finger** (30 December): a light buzz on a tap, a
+  firmer one when a page, a form or the next step opens. **Settings >
+  Notifications > Vibrate on every tap** switches it off for that phone. It
+  needs the phone's own touch vibration to be on. Clicks for a scan or a save
+  keep their own switch.
+- **Words that open something are soft pills** (30 December): a customer's
+  name on a bill or repair, See all, Every entry, the seller still owed.
+- **A form's last page** (30 December) has Back, one big Save and "...":
+  New sale (Keep as draft), Take in a repair (Save & print, Save & add
+  another phone), Buy phone (Save without printing, Save, print & buy
+  another).
 
 - **The app updates itself** (28 December): a few seconds after it opens,
   each time it comes back to the front (at most every 30 minutes) and when
@@ -823,8 +859,29 @@ These follow the boards the owner picked on 17 December.
 - **Not on it:** spending from a wallet (nothing back, cash back or UPI back:
   whether money goes back is the question, so nothing is picked) and Pay all
   on Outside labour (a list where the tap is the choice).
+- **With "Pick each time", nothing starts on Cash** (owner, 30 December):
+  Expenses, stock received with a cost, and how money goes back start empty
+  and the save asks, as every other pay box did.
 - **The last way this phone used** is no longer kept (flow review 41): it was
   not read since 24 December.
+
+### The payment note (29 December)
+
+- **Under Cash, UPI and Card, a "Payment note" box:** what to remember about
+  that payment, such as who paid and from whose phone. It can be left empty.
+- **Where it is typed:** New sale, Collect on a bill and Collect all, a new
+  repair's advance, Take advance, a repair's balance, Buy phone (and the extra
+  paid on an edit), Pay seller, Pay supplier, a new purchase's paid now, stock
+  received with a cost, Pay outside labour and Pay all (there it is over the
+  ways, as one tap pays), Wallet Add credit, Received from the finance company,
+  Sold elsewhere, salary advance, Mark paid and staff reward. Expenses already
+  had its own note.
+- **Where it shows:** beside that payment on the bill, repair, phone and
+  supplier pages, in the wallet's history, on the salary card and in a reward's
+  "Paid before". A salary's note is on its expense.
+- **Never shown to the customer:** not on a bill, job sheet or message.
+- **Editing:** a repair's form opens with the last advance's note, and it can be
+  changed or cleared. A bill's note opens with its draft.
 
 ### For testing only
 
@@ -883,53 +940,31 @@ Every change, with its date: `git log`.
 
 - A permanent signing key, so that updates always install over the old app.
 
-**To fix before the next release**
-
-- The last build check on GitHub failed: one Hindi form test on a narrow
-  screen. See R-2 in [RUNTIME_BUGS.md](RUNTIME_BUGS.md).
-
 ---
 
 ## 8. Bugs we know about
 
-Found on 18 December 2026 by using the app like a shop worker. Number 1 is
-fixed but not pushed. The others were open on that day and have **not been
-checked again since**. Steps for each one are in
+Found on 18 December 2026 by using the app like a shop worker, and read again
+against the code on 30 December. Steps for each one are in
 [BUGS_FOUND_2026-12-18.md](BUGS_FOUND_2026-12-18.md).
 
-**About money (fix these first)**
+**Fixed:** 1, 2, 6, 7, 8, 9, 10, 15, 17, 21, 22, 23, 26, 30, 32, 33, 34.
 
-- **6.** A repair advance bigger than the estimate is saved with no warning.
-- **10.** Paying too much by UPI or card says "Change to give back".
-- **21.** A cancelled bill still shows money due.
-- **23.** The thank-you WhatsApp does not say that money is still owed.
+**Small things not looked at again (words and looks)**
 
-**Can stop or confuse someone**
-
-- **2, 7.** ~~New sale and Take in a repair let you go to the next step with
-  nothing filled in.~~ Fixed 25 December: Next checks the step first.
-- **8, 30, 32.** The "bill done" message stays on screen and covers buttons.
-- **9, 18.** The Add button can be hidden, or two show at once.
-- **13.** The + menu stays open when you change page.
-- **26.** A task marked Done cannot be undone.
-- **27, 34.** Attendance and "Not found" can leave you with nowhere to go.
-- **33.** "Use a part from stock" takes the part with one tap, with no question.
-
-**Small things (words and looks)**
-
-- **3, 15, 29.** An error is in the wrong place, has the wrong words, or the
-  star for a needed box is missing.
+- **3, 29.** An error is in the wrong place, or the star for a needed box is
+  missing.
 - **4.** The + button covers a number on Home.
 - **5, 20, 28.** The same thing has different names.
 - **11, 12, 31.** Repair: the picked problem, the track and the present status
   are not clear.
+- **13, 18.** The + menu stays open when you change page, or two add buttons
+  show at once.
 - **14.** The practice phones have wrong IMEIs.
-- **16, 17.** Enquiries: late calls show twice, and "12:00 AM" shows when no
-  time was picked.
+- **16.** Enquiries: late calls show twice.
 - **19.** Pages under More light up "Repairs" in the bottom bar.
-- **22, 24, 25.** Cancel wording, two item counts, and a filter that is hard to
-  read.
-
+- **24, 25, 27.** Two item counts, a filter that is hard to read, and an
+  Attendance page with nowhere to go.
 
 ## 8b. Flow review fixes (25 to 28 December 2026)
 
@@ -1022,7 +1057,9 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
   in red). Add a repair and Add a cost are two big buttons, and each thing
   added has its own line with a bin. Purchase date and Supplier are two
   squares. Supplier opens a small form: find one, or type a new name and add
-  it with its number. "Send to repair" is a switch on its own card. The total
+  it with its number. "Send to repair" is a switch on its own card: turned
+  on, it asks at once what is wrong, who fixes it and by when (30 December),
+  shows that on one line, and Save makes the repair without asking. The total
   cost above Next opens what it is made of.
 - **Photos:** "2 of 6" beside the heading; the next box has the black line.
 - **Sign:** three points and "Read all"; each extra ID has its own small form.

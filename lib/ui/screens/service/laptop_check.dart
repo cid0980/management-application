@@ -10,6 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../theme/form_look.dart';
 import '../../theme/green_white.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/page_buttons.dart';
 
 /// CHECKING THE PHONE WITH THE LAPTOP (boards picked by the owner, 2026-12-17)
 ///
@@ -545,10 +546,7 @@ class WhoLine extends StatelessWidget {
         ),
         TextButton(
           key: const Key('intake-who-change'),
-          style: TextButton.styleFrom(
-            side: BorderSide.none,
-            backgroundColor: Colors.transparent,
-          ),
+          style: BoxAction.look(context),
           onPressed: onChange,
           child: Text(context.l10n.change),
         ),

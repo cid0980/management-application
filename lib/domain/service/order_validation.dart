@@ -164,10 +164,16 @@ OrderValidation validateOrder(
 ///
 /// The same errors as a save. Printing saves first, so there is nothing extra
 /// to ask for — unlike the seller's declaration, which needs a signature.
+///
+/// A job already handed back always prints its bill: nothing on it can be
+/// filled in any more, and a Rs 0 job or an old one without an estimate or a
+/// promised day was refused its own bill (R-107).
 OrderValidation validateJobCard(
   ServiceOrder order, {
   bool warrantyReturn = false,
-}) => validateOrder(order, warrantyReturn: warrantyReturn);
+}) => order.closed
+    ? const OrderValidation({}, {})
+    : validateOrder(order, warrantyReturn: warrantyReturn);
 
 /// Whether [order] came in as a warranty return: the same phone (by IMEI)
 /// was repaired here before, finished before this one came in, and was

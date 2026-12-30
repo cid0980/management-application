@@ -14,6 +14,10 @@
       {
         "source": "/rate/**",
         "destination": "/rate.html"
+      },
+      {
+        "source": "/status/**",
+        "destination": "/status.html"
       }
     ],
     "headers": [

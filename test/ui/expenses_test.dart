@@ -56,6 +56,14 @@ void main() {
     await tester.enterText(find.byKey(const Key('expense-amount')), '60');
     await tester.tap(find.byKey(const Key('expense-kind-Tea & food')));
     await tester.pump();
+    // No usual way set: nothing is picked, and Save asks (owner, 30 Dec).
+    await tester.tap(find.byKey(const Key('expense-save')));
+    await tester.pumpAndSettle();
+    expect(store.expenses, isEmpty);
+    expect(find.text('Pick how it was paid'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('expense-method-Cash')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick how it was paid'), findsNothing);
     await tester.tap(find.byKey(const Key('expense-save')));
     await tester.pumpAndSettle();
 
@@ -100,6 +108,7 @@ void main() {
       '235',
     );
     await tap('expense-kind-Tea & food');
+    await tap('expense-method-Cash');
     await tap('expense-save');
     expect(store.expenses.single.amount, 235);
   });
@@ -173,6 +182,9 @@ void main() {
     );
 
     // Saved: the next one starts empty.
+    await tester.ensureVisible(find.byKey(const Key('expense-method-Cash')));
+    await tester.tap(find.byKey(const Key('expense-method-Cash')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('expense-save')));
     await tester.pumpAndSettle();
     await open();
@@ -195,6 +207,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('new-value')), 'Internet');
     await tester.tap(find.byKey(const Key('new-value-save')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('expense-method-UPI')));
+    await tester.tap(find.byKey(const Key('expense-method-UPI')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('expense-save')));
     await tester.pumpAndSettle();

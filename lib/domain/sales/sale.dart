@@ -59,11 +59,13 @@ class Sale {
     this.collections = const [],
     this.status = SaleStatus.draft,
     this.notes = '',
+    this.paymentNote = '',
     this.soldBy = '',
     this.soldByUid = '',
     this.financeRef = '',
     this.financeReceivedAt,
     this.financeReceivedMethod = '',
+    this.financeReceivedNote = '',
     this.billDiscount = 0,
     this.billDiscountReason = '',
     this.billDiscountBy = '',
@@ -163,6 +165,11 @@ class Sale {
   final SaleStatus status;
   final String notes;
 
+  /// What to remember about how this bill was paid, and by whom ("his
+  /// brother's GPay"), typed under Cash, UPI and Card (owner, 2026-12-29).
+  /// For the shop: shown beside the payment, never printed.
+  final String paymentNote;
+
   /// The staff member who made the sale (name, and their uid when picked
   /// from the staff list).
   final String soldBy;
@@ -181,6 +188,9 @@ class Sale {
   /// when Received is pressed (flow review #3). Empty on older bills. Written
   /// only by the Received button, like [financeReceivedAt].
   final String financeReceivedMethod;
+
+  /// The payment note typed when it was received.
+  final String financeReceivedNote;
 
   /// What the finance company still owes the shop on this bill: the total
   /// less the down payment, on a finished, financed bill not yet received.
@@ -243,6 +253,10 @@ class Sale {
   final num cardCharge;
   final String cardKind;
   final num cardChargePct;
+
+  /// What is keyed into the card machine: the part paid by card and its
+  /// charge, never the cash, wallet or credit part of the bill (R-98).
+  num get onCardMachine => roundMoney((paidBy?['Card'] ?? 0) + cardCharge);
 
   /// The card charge on everything paid by card for this bill: at the
   /// counter ([cardCharge]) and on balances collected later.
@@ -389,6 +403,10 @@ class Sale {
       if (i.movesStock) i,
   ];
 
+  /// How many things are on the bill: a line of 2 covers is 2. The one count
+  /// every page shows as "items".
+  int get pieces => items.fold<int>(0, (t, i) => t + i.effectiveQuantity);
+
   String get title => invoiceNumber.isEmpty ? 'Draft bill' : invoiceNumber;
 
   /// What was sold, for the big line under the invoice number — so the
@@ -445,11 +463,13 @@ class Sale {
     List<Collection>? collections,
     SaleStatus? status,
     String? notes,
+    String? paymentNote,
     String? soldBy,
     String? soldByUid,
     String? financeRef,
     DateTime? financeReceivedAt,
     String? financeReceivedMethod,
+    String? financeReceivedNote,
     num? billDiscount,
     String? billDiscountReason,
     String? billDiscountBy,
@@ -485,11 +505,13 @@ class Sale {
     collections: collections ?? this.collections,
     status: status ?? this.status,
     notes: notes ?? this.notes,
+    paymentNote: paymentNote ?? this.paymentNote,
     soldBy: soldBy ?? this.soldBy,
     soldByUid: soldByUid ?? this.soldByUid,
     financeRef: financeRef ?? this.financeRef,
     financeReceivedAt: financeReceivedAt ?? this.financeReceivedAt,
     financeReceivedMethod: financeReceivedMethod ?? this.financeReceivedMethod,
+    financeReceivedNote: financeReceivedNote ?? this.financeReceivedNote,
     billDiscount: billDiscount ?? this.billDiscount,
     billDiscountReason: billDiscountReason ?? this.billDiscountReason,
     billDiscountBy: billDiscountBy ?? this.billDiscountBy,
@@ -554,11 +576,13 @@ class Sale {
       _ => SaleStatus.draft,
     },
     notes: (map['notes'] ?? '').toString().trim(),
+    paymentNote: (map['paymentNote'] ?? '').toString().trim(),
     soldBy: (map['soldBy'] ?? '').toString().trim(),
     soldByUid: (map['soldByUid'] ?? '').toString(),
     financeRef: (map['financeRef'] ?? '').toString().trim(),
     financeReceivedAt: normalizeDate(map['financeReceivedAt']),
     financeReceivedMethod: (map['financeReceivedMethod'] ?? '').toString(),
+    financeReceivedNote: (map['financeReceivedNote'] ?? '').toString(),
     billDiscount: map['billDiscount'] is num ? map['billDiscount'] as num : 0,
     billDiscountReason: (map['billDiscountReason'] ?? '').toString(),
     billDiscountBy: (map['billDiscountBy'] ?? '').toString(),
@@ -603,6 +627,7 @@ class Sale {
     'collections': [for (final c in collections) c.toMap()],
     'status': status.name,
     'notes': notes,
+    'paymentNote': paymentNote,
     // Always written, empty too: a merged save must be able to clear them.
     'soldBy': soldBy,
     'soldByUid': soldByUid,
@@ -733,7 +758,7 @@ SaleValidation validateSale(Sale sale) {
         'it will not appear in Due Payments';
   } else if (sale.balanceDue > 0) {
     warnings['amountPaid'] =
-        '₹${sale.balanceDue} left on this bill — only an admin may collect it';
+        '₹${formatIndianNumber(sale.balanceDue)} left on this bill — only an admin may collect it';
   }
 
   return SaleValidation(errors, warnings);
@@ -881,6 +906,7 @@ class Collection {
     this.charge = 0,
     this.cardKind = '',
     this.cardChargePct = 0,
+    this.note = '',
   });
 
   /// [amount] taken now by [method], with the card charge on top when it was
@@ -891,6 +917,7 @@ class Collection {
     DateTime? at,
     String cardKind = '',
     num cardChargePct = 0,
+    String note = '',
   }) {
     final charge = method == 'Card' ? cardChargeFor(amount, cardChargePct) : 0;
     return Collection(
@@ -900,8 +927,20 @@ class Collection {
       charge: charge,
       cardKind: charge > 0 ? cardKind : '',
       cardChargePct: charge > 0 ? cardChargePct : 0,
+      note: note,
     );
   }
+
+  /// The same payment with another note.
+  Collection withNote(String note) => Collection(
+    amount: amount,
+    method: method,
+    at: at,
+    charge: charge,
+    cardKind: cardKind,
+    cardChargePct: cardChargePct,
+    note: note,
+  );
 
   /// What it pays off. The card charge is never in it, so what is still owed
   /// is worked out from this alone.
@@ -916,6 +955,10 @@ class Collection {
   final String cardKind;
   final num cardChargePct;
 
+  /// What to remember about this payment: how it was paid and by whom
+  /// (owner, 2026-12-29). Empty when nothing was typed. Never printed.
+  final String note;
+
   /// The money that really moved: the amount and its card charge.
   num get withCharge => charge == 0 ? amount : roundMoney(amount + charge);
 
@@ -926,6 +969,7 @@ class Collection {
     charge: asAmount(m['charge']),
     cardKind: (m['cardKind'] ?? '').toString(),
     cardChargePct: asAmount(m['cardChargePct']),
+    note: (m['note'] ?? '').toString(),
   );
 
   Map<String, Object?> toMap() => {
@@ -939,6 +983,7 @@ class Collection {
       'cardKind': cardKind,
       'cardChargePct': cardChargePct,
     },
+    if (note.isNotEmpty) 'note': note,
   };
 }
 

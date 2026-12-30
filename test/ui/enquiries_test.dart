@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'help_tap.dart';
 import '../folds.dart';
 import '../customer_pick.dart';
 
@@ -478,10 +479,11 @@ void main() {
         const EnquiryDetailScreen(id: 'a'),
         seed: [_e('a')],
       );
-      expect(
-        find.textContaining('asks which sale or repair it became'),
-        findsOneWidget,
-      );
+      // Behind the mark, not on the page (owner, 2026-12-29).
+      final note = find.textContaining('asks which sale or repair it became');
+      expect(note, findsNothing);
+      await openHelp(tester, 'What came of it');
+      expect(note, findsOneWidget);
     });
   });
 

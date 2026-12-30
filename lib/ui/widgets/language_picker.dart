@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/settings/languages.dart';
-import '../../l10n/l10n.dart';
 
 /// THE LANGUAGE PICKER
 ///
@@ -20,16 +19,11 @@ class LanguagePicker extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.enabled = true,
-    this.showHint = true,
   });
 
   final ShopLanguage selected;
   final ValueChanged<ShopLanguage> onChanged;
   final bool enabled;
-
-  /// False where the surrounding section already carries the same sentence —
-  /// saying it twice on one screen reads as a mistake, because it is one.
-  final bool showHint;
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +55,6 @@ class LanguagePicker extends StatelessWidget {
                   ? null
                   : Text(kLanguageEnglishNames[language]!),
             ),
-          if (showHint) ...[
-            const SizedBox(height: 4),
-            Text(context.l10n.languageHint, style: theme.textTheme.bodySmall),
-          ],
         ],
       ),
     );

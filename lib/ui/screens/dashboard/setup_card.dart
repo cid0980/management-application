@@ -15,6 +15,7 @@ import '../../../domain/settings/shop_settings.dart' show kDefaultDiscountTypes;
 import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
 import '../../theme/green_white.dart';
+import '../../widgets/page_buttons.dart';
 import '../../widgets/chase_border.dart';
 
 /// Whether the owner hid the checklist, and the steps already seen done
@@ -382,28 +383,13 @@ class _SetupCardState extends State<SetupCard> {
                         ],
                       ),
                     ),
-                    // Plain text, as Home's "All" links: not a button shape.
-                    InkWell(
+                    TapPill(
                       key: const Key('home-setup-hide'),
                       onTap: _hide,
-                      borderRadius: BorderRadius.circular(8),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 44),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Center(
-                            widthFactor: 1,
-                            child: Text(
-                              l10n.setupHide,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: GreenWhite.inkMuted,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      label: l10n.setupHide,
+                      arrow: null,
+                      ink: GreenWhite.inkMuted,
+                      ground: GreenWhite.surfaceMuted,
                     ),
                   ],
                 ),
@@ -429,39 +415,21 @@ class _SetupCardState extends State<SetupCard> {
                   onTap: s.done ? null : () => _open(s.step),
                 ),
               if (more)
-                InkWell(
-                  key: const Key('home-setup-more'),
-                  onTap: () => setState(() => _expanded = !_expanded),
+                Padding(
                   // No line above it and in step with the words of the rows:
                   // the end of the list, not one more row (owner, 2026-12-19).
-                  child: Container(
-                    height: 44,
-                    padding: const EdgeInsets.fromLTRB(45, 0, 14, 4),
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            _expanded
-                                ? l10n.setupShowLess
-                                : l10n.setupSeeAll(list.total),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: GreenWhite.greenInk,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          _expanded
-                              ? SolarIconsOutline.altArrowUp
-                              : SolarIconsOutline.altArrowDown,
-                          size: 14,
-                          color: GreenWhite.greenInk,
-                        ),
-                      ],
+                  padding: const EdgeInsets.fromLTRB(45, 2, 14, 12),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TapPill(
+                      key: const Key('home-setup-more'),
+                      onTap: () => setState(() => _expanded = !_expanded),
+                      label: _expanded
+                          ? l10n.setupShowLess
+                          : l10n.setupSeeAll(list.total),
+                      arrow: _expanded
+                          ? SolarIconsOutline.altArrowUp
+                          : SolarIconsOutline.altArrowDown,
                     ),
                   ),
                 ),

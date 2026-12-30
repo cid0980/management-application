@@ -1471,7 +1471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelledHandsetsBack =>
-      'Cancelled — the handsets are back on the shelf';
+      'Cancelled. The phones and products are back on the shelf';
 
   @override
   String get draftCancelled => 'Draft cancelled';
@@ -1489,7 +1489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handsetsGoBack =>
-      'Any handsets on this bill go back on the shelf. The bill itself is kept, marked cancelled.';
+      'The phones and products on this bill go back on the shelf. The bill itself is kept, marked cancelled.';
 
   @override
   String get nothingToPutBack =>
@@ -2496,7 +2496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpBench =>
-      'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.';
+      'Turn this on if the phone needs repair before it is sold. You choose the fault, the technician and the day right away. Once the phone is saved it shows in Repairs, and it goes back on the shelf when the repair is done.';
 
   @override
   String get helpGrade =>
@@ -3593,7 +3593,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourBill6B =>
-      'Gives the bill number and takes the phone out of stock. Choose Keep as draft to finish later.';
+      'Gives the bill number and takes the phone out of stock. To finish later, tap the three dots, then Keep as draft.';
 
   @override
   String get tourBill7T => 'A bill\'s page';
@@ -4329,7 +4329,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingsEmpty =>
-      'No ratings yet. Ask for one from a finished service order.';
+      'No ratings yet. Ask for one from a finished repair.';
 
   @override
   String get ratingWaiting => 'Waiting for the customer';
@@ -5096,14 +5096,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourRepairAnotherB =>
-      'Did the customer bring more than one phone? Tap Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.';
+      'Did the customer bring more than one phone? Tap the three dots, then Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.';
 
   @override
   String get tourBuyAnotherT => 'More phones from the same seller';
 
   @override
   String get tourBuyAnotherB =>
-      'Buying several phones from one person? Tap Save & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.';
+      'Buying several phones from one person? Tap the three dots, then Save, print & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.';
 
   @override
   String get tourBillStockT => 'Pick a phone from stock';
@@ -11314,9 +11314,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get toPayWithCard => 'To pay';
-
-  @override
   String get onCardMachine => 'On the card machine';
 
   @override
@@ -13782,4 +13779,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exchangeReport => 'Paid with old phones';
+
+  @override
+  String get payNote => 'Payment note';
+
+  @override
+  String get settingsBuzz => 'Vibrate on every tap';
+
+  @override
+  String get settingsBuzzHelp =>
+      'A light buzz when a button is tapped and a firmer one when the next page opens. If nothing is felt, switch on touch vibration in this phone\'s own settings.';
+
+  @override
+  String get formMoreSaves => 'Other ways to save';
+
+  @override
+  String get formSaveNoPrint => 'Save without printing';
+
+  @override
+  String get rawBoughtFrom => 'Bought from which supplier?';
+
+  @override
+  String get rawAddAnother => 'Add another supplier';
+
+  @override
+  String get rawDoneAnother => 'Done, add another';
+
+  @override
+  String get rawPickSupplier => 'Pick the supplier';
+
+  @override
+  String get rawFromHelp =>
+      'This only remembers where the raw material came from and what it cost. It adds nothing to what the shop owes them.';
+
+  @override
+  String get supplierRawTitle => 'Raw material for repairs';
+
+  @override
+  String supplierRawTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String get supplierRawFailed =>
+      'Older repairs could not be read. Only the ones on this phone are shown.';
+
+  @override
+  String waStatusLink(String link) {
+    return 'See its status any time: $link';
+  }
+
+  @override
+  String get afterSaveWhatsAppLink => 'WhatsApp with status link';
+
+  @override
+  String get sendStatusLink => 'Send status link';
+
+  @override
+  String get statusPageNotUp =>
+      'The status page is not set up yet, so nothing was sent.';
+
+  @override
+  String get statusPageOffline =>
+      'No internet, so the link was not sent. Try again.';
+
+  @override
+  String get statusNoWhatsApp =>
+      'No WhatsApp number on this repair, so the message was copied.';
+
+  @override
+  String get callNumbers => 'Call numbers';
+
+  @override
+  String get lineSetCallNumbers =>
+      'Who the customer calls from the status page';
+
+  @override
+  String get callNumbersHelp =>
+      'The customer\'s status page has a Call button. It rings the technician on the repair. For outside labour, when nobody is picked, or when the technician has no number here, it rings the owner.';
+
+  @override
+  String get callOwner => 'Owner';
+
+  @override
+  String get callOwnerNone => 'No number: the shop\'s number is called';
+
+  @override
+  String get callStaffNone => 'No number: owner is called';
+
+  @override
+  String get callStaffTitle => 'Technicians';
+
+  @override
+  String callNumberOf(String name) {
+    return 'Number for $name';
+  }
+
+  @override
+  String get callNumberSaved => 'Number saved';
+
+  @override
+  String get scanLookingUp => 'Looking it up…';
+
+  @override
+  String payMoreThanBill(String amount) {
+    return '$amount more than the bill. Is the amount right?';
+  }
+
+  @override
+  String thankYouSaleOwed(
+    String shop,
+    String invoice,
+    String amount,
+    String owed,
+  ) {
+    return 'Thank you for shopping at $shop! Bill $invoice: $amount. Still to pay: $owed. We are happy to help any time.';
+  }
+
+  @override
+  String get goToHome => 'Go to Home';
+
+  @override
+  String get partUndoFailed =>
+      'Could not undo. Take it off from More > Take a part off.';
+
+  @override
+  String get repairOnKeptBill => 'On a kept bill, not finished';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get pickHowBack => 'Pick how the money went back';
 }

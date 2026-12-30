@@ -74,6 +74,22 @@ Set<String> repairsOnOpenBills(Iterable<Sale> sales, {String? except}) => {
       for (final l in s.repairLines) ?l.recordId,
 };
 
+/// The bill kept as a draft with the job [orderId] on it, the newest first:
+/// Make the bill opens that one, so no second bill is built whose Complete is
+/// refused (R-147). One waiting for the internet is not a kept one.
+Sale? keptBillWith(Iterable<Sale> sales, String orderId) {
+  Sale? found;
+  for (final s in sales) {
+    if (s.status != SaleStatus.draft || s.pendingCompletion) continue;
+    if (!s.repairLines.any((l) => l.recordId == orderId)) continue;
+    final at = s.updatedAt, was = found?.updatedAt;
+    if (found == null || (at != null && (was == null || at.isAfter(was)))) {
+      found = s;
+    }
+  }
+  return found;
+}
+
 /// The repair lines on [sale] whose job is still open: what is left to
 /// hand back once the bill has completed.
 List<SaleItem> repairsToHandBack(

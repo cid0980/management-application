@@ -16,6 +16,7 @@
 ///   screen; each area says how many more it has.
 library;
 
+import '../common/money.dart';
 import '../common/phone.dart';
 import '../customers/customer.dart';
 import '../enquiries/enquiry.dart';
@@ -34,6 +35,7 @@ class SearchHit {
     required this.title,
     required this.subtitle,
     required this.route,
+    this.status = '',
     this.exact = false,
   });
 
@@ -41,6 +43,10 @@ class SearchHit {
   final String id;
   final String title;
   final String subtitle;
+
+  /// Where the record stands, as it is stored ('Parts Awaiting'). The page
+  /// says it in the same words as everywhere else in the app.
+  final String status;
 
   /// Where tapping it goes: the record itself.
   final String route;
@@ -142,7 +148,8 @@ SearchHit repairHit(ServiceOrder o, [String query = '']) => SearchHit(
   kind: HitKind.repair,
   id: o.id,
   title: o.device.isEmpty ? o.orderNumber : o.device,
-  subtitle: _join([o.orderNumber, o.customerName, o.status]),
+  subtitle: _join([o.orderNumber, o.customerName]),
+  status: o.status,
   route: '/service/${o.id}',
   exact: _same(query, [o.orderNumber, o.imei, o.customerPhone]),
 );
@@ -154,8 +161,8 @@ SearchHit phoneHit(SecondHandDevice d, [String query = '']) => SearchHit(
   subtitle: _join([
     if (d.imei.isNotEmpty) 'IMEI ${d.imei}',
     if (d.labelNumber != null) '#${d.labelNumber}',
-    d.stockState,
   ]),
+  status: d.stockState,
   route: '/inventory/second-hand/${d.id}',
   exact: _same(query, [
     d.imei,
@@ -169,7 +176,7 @@ SearchHit billHit(Sale s, [String query = '']) => SearchHit(
   kind: HitKind.bill,
   id: s.id,
   title: s.title,
-  subtitle: _join([s.customerName, '₹${s.total}']),
+  subtitle: _join([s.customerName, '₹${formatIndianNumber(s.total)}']),
   route: '/sales/${s.id}',
   exact: _same(query, [s.invoiceNumber, s.customerPhone]),
 );
@@ -188,7 +195,10 @@ SearchHit productHit(Product p, [String query = '']) => SearchHit(
   id: p.id,
   title: p.title,
   // The models it fits, when it has them: found by "t12", it says why.
-  subtitle: _join(['₹${p.sellingPrice}', p.compatibleModels.join(', ')]),
+  subtitle: _join([
+    '₹${formatIndianNumber(p.sellingPrice)}',
+    p.compatibleModels.join(', '),
+  ]),
   route: '/products/${p.id}',
   exact: _same(query, [p.sku]),
 );
@@ -197,7 +207,8 @@ SearchHit enquiryHit(Enquiry e, [String query = '']) => SearchHit(
   kind: HitKind.enquiry,
   id: e.id,
   title: e.headline,
-  subtitle: _join([e.customerName, e.status]),
+  subtitle: e.customerName,
+  status: e.status,
   route: '/enquiries/${e.id}',
   exact: _same(query, [e.customerPhone]),
 );
