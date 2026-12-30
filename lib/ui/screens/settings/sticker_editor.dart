@@ -103,6 +103,15 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   List<double> _guidesX = const [];
   List<double> _guidesY = const [];
 
+  /// The parts lying over each other where the sticker was last tapped.
+  List<String> _stack = const [];
+
+  final _scroll = ScrollController();
+  final _canvasKey = GlobalKey();
+
+  /// The sticker has scrolled off the top: a small one shows there instead.
+  bool _away = false;
+
   bool get _dirty => _ready && _draft.encode() != _saved.encode();
 
   /// The shop's logo and phone, for the picture (loaded once).
@@ -119,6 +128,10 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   /// The id of the picked part, for tests.
   @visibleForTesting
   String? get pickedForTest => _selId;
+
+  /// The frame round [i] in millimetres, for tests.
+  @visibleForTesting
+  Rect seenForTest(StickerItem i) => _rectOf(i);
 
   @override
   void didChangeDependencies() {
@@ -191,6 +204,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   void dispose() {
     _store?.removeListener(_onStore);
     _logoImage?.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -448,8 +462,15 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         return true;
       }
     }
-    return _hit(mm)?.id == picked.id;
+    return _onPicked(picked, mm);
   }
+
+  /// The finger is on the picked part, also where another lies over it.
+  bool _onPicked(StickerItem picked, Offset mm) =>
+      _hit(mm)?.id == picked.id ||
+      (picked.visible &&
+          picked.kind != StickerKind.box &&
+          _rectOf(picked).contains(mm));
 
   /// The part under [mm] (top layer first), or null.
   ///
@@ -491,7 +512,52 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     return around;
   }
 
-  Rect _rectOf(StickerItem i) => Rect.fromLTWH(i.x, i.y, i.w, i.h);
+  /// The part as it is seen: writing on one line is only as wide as its
+  /// letters (owner, 2026-12-30: "₹1,299" had a frame across the whole
+  /// sticker, over everything beside it). The room it may use is kept on the
+  /// part, so a longer price still prints at its full size.
+  Rect _rectOf(StickerItem i) {
+    final room = Rect.fromLTWH(i.x, i.y, i.w, i.h);
+    if (!i.isText || stickerLinesOf(i) > 1) return room;
+    final painter = stickerText(i, _data.textOf(i));
+    final wide = painter.width / kDot;
+    painter.dispose();
+    if (wide <= 0 || wide >= i.w) return room;
+    final left = switch (i.align) {
+      StickerAlign.left => i.x,
+      StickerAlign.center => i.x + (i.w - wide) / 2,
+      StickerAlign.right => i.x + i.w - wide,
+    };
+    return Rect.fromLTWH(left, i.y, wide, i.h);
+  }
+
+  /// Every part under the finger, the one a tap means first. A border counts
+  /// only by its line.
+  List<StickerItem> _under(Offset mm) {
+    final first = _hit(mm, inside: true);
+    return [
+      ?first,
+      for (final i in _draft.items.reversed)
+        if (i.visible &&
+            i.id != first?.id &&
+            i.kind != StickerKind.box &&
+            _rectOf(i).contains(mm))
+          i,
+    ];
+  }
+
+  /// A tap picks the part under the finger. Where parts lie over each other,
+  /// the next tap on the same place picks the one below, and their names
+  /// show under the sticker to pick from (owner, 2026-12-30: the price under
+  /// the barcode could not be reached).
+  void _tap(Offset mm) {
+    final under = _under(mm);
+    final now = under.indexWhere((i) => i.id == _selId);
+    setState(() {
+      _stack = under.length > 1 ? [for (final i in under) i.id] : const [];
+      _selId = under.isEmpty ? null : under[(now + 1) % under.length].id;
+    });
+  }
 
   /// Corners a part can be resized from (a line only at its two ends).
   List<int> _cornersOf(StickerItem i) {
@@ -530,17 +596,15 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         }
       }
     }
-    final hit = _hit(mm);
     // Only the picked part moves (see [_grabs]).
-    if (hit == null || hit.id != _selId) {
+    if (picked == null || !_onPicked(picked, mm)) {
       _drag = _Drag.none;
       return;
     }
     _undo.add(_draft);
     _redo.clear();
-    setState(() => _selId = hit.id);
     _drag = _Drag.move;
-    _dragStart = hit;
+    _dragStart = picked;
     _dragTotal = Offset.zero;
   }
 
@@ -575,8 +639,9 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     final ys = <double>[0, _draft.heightMm / 2, _draft.heightMm];
     for (final o in _draft.drawn) {
       if (o.id == exceptId) continue;
-      xs.addAll([o.x, o.x + o.w / 2, o.x + o.w]);
-      ys.addAll([o.y, o.y + o.h / 2, o.y + o.h]);
+      final r = _rectOf(o);
+      xs.addAll([r.left, r.center.dx, r.right]);
+      ys.addAll([r.top, r.center.dy, r.bottom]);
     }
     return (xs, ys);
   }
@@ -601,10 +666,57 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     return best == null ? null : (best, line);
   }
 
+  /// [x] with at least 2 mm of what is seen of [i] left on the sticker.
+  double _keepX(StickerItem i, double x) {
+    final seen = _rectOf(i);
+    final from = seen.left - i.x;
+    return x.clamp(
+      math.min(2 - from - seen.width, _draft.widthMm - 2 - from),
+      _draft.widthMm - 2 - from,
+    );
+  }
+
+  /// A corner of one-line writing, whose frame is round the letters: dragged
+  /// out it grows, dragged in it gets smaller or narrower. Its free room
+  /// stays unless the frame is made narrower than the letters.
+  StickerItem _resizeWriting(StickerItem s, Rect seen) {
+    final d = _dragTotal;
+    final onLeft = _corner == 0 || _corner == 2;
+    final onTop = _corner == 0 || _corner == 1;
+    final w = seen.width + (onLeft ? -d.dx : d.dx);
+    final h = seen.height + (onTop ? -d.dy : d.dy);
+    final wide = w / seen.width;
+    var grow = math.max(kMinItemMm / s.h, h / s.h);
+    if (wide > 1) grow = math.max(grow, wide);
+    // Never past the biggest and smallest writing.
+    grow = grow.clamp(4 / s.fontPt, 96 / s.fontPt);
+    final seenW = math.max(kMinItemMm, seen.width * math.min(grow, wide));
+    final width = wide < 1 ? seenW : math.max(s.w, seen.width * grow * 1.01);
+    final height = s.h * grow;
+    // The corner across from the finger stays where it is.
+    final x = switch (s.align) {
+      _ when wide < 1 => onLeft ? seen.right - width : seen.left,
+      StickerAlign.left => onLeft ? seen.right - seen.width * grow : s.x,
+      StickerAlign.center => s.x + (s.w - width) / 2,
+      StickerAlign.right =>
+        (onLeft ? seen.right : seen.left + seen.width * grow) - width,
+    };
+    return s.copyWith(
+      x: x,
+      y: onTop ? seen.bottom - height : s.y,
+      w: width,
+      h: height,
+      fontPt: s.fontPt * grow,
+    );
+  }
+
   void _moveTo(StickerItem start, double x, double y) {
     final (xs, ys) = _targets(start.id);
     final gx = <double>[], gy = <double>[];
-    final sx = _snap(x, [0, start.w / 2, start.w], xs);
+    // Lined up by what is seen of it.
+    final seen = _rectOf(start);
+    final from = seen.left - start.x;
+    final sx = _snap(x, [from, from + seen.width / 2, from + seen.width], xs);
     if (sx != null) {
       x += sx.$1;
       gx.add(sx.$2);
@@ -615,7 +727,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       gy.add(sy.$2);
     }
     // At least a corner of it stays on the sticker.
-    x = x.clamp(-start.w + 2, _draft.widthMm - 2);
+    x = _keepX(start, x);
     y = y.clamp(-start.h + 2, _draft.heightMm - 2);
     _guidesX = gx;
     _guidesY = gy;
@@ -623,6 +735,11 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   }
 
   void _resize(StickerItem s) {
+    final seen = _rectOf(s);
+    if (seen.width < s.w) {
+      _update(_resizeWriting(s, seen), record: false);
+      return;
+    }
     final d = _dragTotal;
     var l = s.x, t = s.y, r = s.x + s.w, b = s.y + s.h;
     if (s.kind == StickerKind.line) {
@@ -671,7 +788,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   /// the same way (owner, 28 Dec 2026: a small part was hard to move
   /// exactly with a finger over it).
   void _nudge(StickerItem i, double dx, double dy) {
-    final x = (i.x + dx).clamp(-i.w + 2, _draft.widthMm - 2).toDouble();
+    final x = _keepX(i, i.x + dx);
     final y = (i.y + dy).clamp(-i.h + 2, _draft.heightMm - 2).toDouble();
     _update(i.copyWith(x: x, y: y));
   }
@@ -1075,53 +1192,130 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     ];
   }
 
-  /// Phone upright: the sticker stays on top and only the rest scrolls
-  /// under it, so every change shows while it is made (owner, 28 Dec 2026:
-  /// the sticker scrolled away while its settings were changed). A screen
-  /// too short for that scrolls as one page, as before.
+  /// One page that scrolls as a whole (owner, 2026-12-30: the sticker stayed
+  /// on top and the settings hid under it, two lines at a time). Once the
+  /// sticker is off the top a small one shows there, so a change can still be
+  /// seen while it is made (owner, 2026-12-28); a tap on it goes back up.
   Widget _tall(AppLocalizations l10n, BoxConstraints box) {
     final picked = _picked;
-    if (box.maxHeight < 600) {
-      return ListView(
-        key: const Key('stk-scroll'),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        physics: _scrollPhysics,
-        children: [
-          ..._designs(l10n),
-          _canvas(l10n, maxStickerH: (box.maxHeight * 0.36).clamp(140, 320)),
-          if (picked != null) _nudgeRow(l10n, picked),
-          ..._designNote(l10n),
-          _hint(),
-          ..._controls(l10n),
-        ],
-      );
-    }
-    return Column(
+    return Stack(
       children: [
-        Padding(
-          key: const Key('stk-pinned'),
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            // After the frame: a scroll is also told while the page is laid out.
+            if (n.depth == 0) {
+              WidgetsBinding.instance
+                ..addPostFrameCallback((_) => _seeAway())
+                ..ensureVisualUpdate();
+            }
+            return false;
+          },
+          child: ListView(
+            key: const Key('stk-scroll'),
+            controller: _scroll,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            physics: _scrollPhysics,
             children: [
               ..._designs(l10n),
-              _canvas(
-                l10n,
-                maxStickerH: (box.maxHeight * 0.28).clamp(110, 240),
+              KeyedSubtree(
+                key: _canvasKey,
+                child: _canvas(
+                  l10n,
+                  maxStickerH: (box.maxHeight * 0.36).clamp(140, 320),
+                ),
               ),
-              if (picked != null) _nudgeRow(l10n, picked),
+              if (picked != null) ...[_underRow(l10n), _nudgeRow(l10n, picked)],
+              ..._designNote(l10n),
+              _hint(),
+              ..._controls(l10n),
             ],
           ),
         ),
-        Expanded(
-          child: ListView(
-            key: const Key('stk-scroll'),
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            physics: _scrollPhysics,
-            children: [..._designNote(l10n), _hint(), ..._controls(l10n)],
+        if (_away) Positioned(top: 0, left: 0, right: 0, child: _small(l10n)),
+      ],
+    );
+  }
+
+  void _seeAway() {
+    if (!mounted || !_scroll.hasClients) return;
+    final canvas = _canvasKey.currentContext?.findRenderObject();
+    final page = _scroll.position.context.storageContext.findRenderObject();
+    // Far off, the list has let go of it.
+    var away = _scroll.position.pixels > 0;
+    if (canvas is RenderBox && canvas.attached && page is RenderBox) {
+      final foot = canvas.localToGlobal(
+        Offset(0, canvas.size.height),
+        ancestor: page,
+      );
+      away = foot.dy < 24;
+    }
+    if (away != _away) setState(() => _away = away);
+  }
+
+  /// The sticker, small, while the page is scrolled down.
+  Widget _small(AppLocalizations l10n) {
+    final scale = math.min(64 / _draft.heightMm, 200 / _draft.widthMm);
+    return Material(
+      key: const Key('stk-small'),
+      color: _stage,
+      elevation: 2,
+      child: InkWell(
+        onTap: () => _scroll.animateTo(
+          0,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Center(
+            child: Container(
+              width: _draft.widthMm * scale,
+              height: _draft.heightMm * scale,
+              color: Colors.white,
+              child: ClipRect(
+                child: CustomPaint(
+                  painter: _StickerPainter(
+                    layout: _draft,
+                    data: _data,
+                    logo: _logoImage,
+                    pxPerMm: scale,
+                    guidesX: const [],
+                    guidesY: const [],
+                    dots: false,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
-      ],
+      ),
+    );
+  }
+
+  /// The parts that lie over each other where the sticker was tapped, by
+  /// name, the picked one filled.
+  Widget _underRow(AppLocalizations l10n) {
+    final parts = [for (final id in _stack) ?_draft.byId(id)];
+    if (parts.length < 2 || !_stack.contains(_selId)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(
+        key: const Key('stk-under'),
+        alignment: WrapAlignment.center,
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final i in parts)
+            _Chip(
+              key: Key('stk-under-${i.id}'),
+              label: _name(l10n, i),
+              on: i.id == _selId,
+              onTap: () => setState(() => _selId = i.id),
+            ),
+        ],
+      ),
     );
   }
 
@@ -1298,11 +1492,12 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       ),
     ];
     if (picked != null && picked.visible) {
+      final seen = _rectOf(picked);
       final r = Rect.fromLTWH(
-        o.dx + picked.x * pxPerMm,
-        o.dy + picked.y * pxPerMm,
-        picked.w * pxPerMm,
-        picked.h * pxPerMm,
+        o.dx + seen.left * pxPerMm,
+        o.dy + seen.top * pxPerMm,
+        seen.width * pxPerMm,
+        seen.height * pxPerMm,
       );
       children.add(
         Positioned.fromRect(
@@ -1356,12 +1551,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
               TapGestureRecognizer:
                   GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
                     TapGestureRecognizer.new,
-                    (t) => t.onTapUp = (d) => setState(
-                      () => _selId = _hit(
-                        toMm(d.localPosition),
-                        inside: true,
-                      )?.id,
-                    ),
+                    (t) => t.onTapUp = (d) => _tap(toMm(d.localPosition)),
                   ),
               _PartDrag: GestureRecognizerFactoryWithHandlers<_PartDrag>(
                 _PartDrag.new,
@@ -1379,19 +1569,13 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
             },
           ),
         ),
-        if (picked != null && picked.visible && _drag == _Drag.none)
-          _floatingBar(l10n, picked, pxPerMm, o, stageW),
+        if (picked != null && picked.visible)
+          _floatingBar(l10n, picked, stageW),
       ],
     );
   }
 
-  Widget _floatingBar(
-    AppLocalizations l10n,
-    StickerItem i,
-    double pxPerMm,
-    Offset o,
-    double stageW,
-  ) {
+  Widget _floatingBar(AppLocalizations l10n, StickerItem i, double stageW) {
     final buttons = <Widget>[
       if (i.isText) ...[
         _barBtn(
@@ -1460,31 +1644,24 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         () => _delete(i),
       ),
     ];
-    final barW = buttons.length * 36.0 + 8;
-    // Just above the part, kept inside the drawing area. The band above
-    // the sticker always leaves room.
-    final y = math.max(0.0, o.dy + i.y * pxPerMm - _barRoom);
-    final fits = barW <= stageW;
-    final x = fits
-        ? (o.dx + (i.x + i.w / 2) * pxPerMm - barW / 2).clamp(
-            0.0,
-            stageW - barW,
-          )
-        : 0.0;
+    // In the band above the sticker, never over it (owner, 2026-12-30: it
+    // hid the line above the picked part).
     return Positioned(
-      left: x,
-      top: y,
-      width: fits ? null : stageW,
-      child: Material(
-        key: const Key('stk-bar'),
-        color: GreenWhite.green,
-        elevation: 4,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
+      left: 0,
+      right: 0,
+      top: 0,
+      child: Center(
+        child: Material(
+          key: const Key('stk-bar'),
+          color: GreenWhite.green,
+          elevation: 4,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
+            ),
           ),
         ),
       ),
@@ -2026,7 +2203,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                 foregroundColor: GreenWhite.onGreen,
               ),
               onPressed: _dirty && !_saving ? _save : null,
-              child: Text(l10n.stkSave),
+              child: Text(l10n.stkSave, textAlign: TextAlign.center),
             ),
           ),
         ],
@@ -2104,7 +2281,11 @@ class _StickerPainter extends CustomPainter {
     required this.guidesX,
     required this.guidesY,
     this.logo,
+    this.dots = true,
   });
+
+  /// The dots to place things by: not on the small picture.
+  final bool dots;
 
   final StickerLayout layout;
   final StickerData data;
@@ -2117,7 +2298,7 @@ class _StickerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Dots every 2 mm, to place things by.
     final dot = Paint()..color = const Color(0xFFD6DCD2);
-    for (var x = 2.0; x < layout.widthMm; x += 2) {
+    for (var x = 2.0; dots && x < layout.widthMm; x += 2) {
       for (var y = 2.0; y < layout.heightMm; y += 2) {
         canvas.drawCircle(Offset(x * pxPerMm, y * pxPerMm), 0.8, dot);
       }

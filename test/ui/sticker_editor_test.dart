@@ -227,8 +227,9 @@ void main() {
     await _tap(tester, const Key('stk-add'));
     await _tap(tester, const Key('stk-add-qr'));
     final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
-    StickerItem qr() => (state.draftForTest as StickerLayout).items
-        .lastWhere((i) => i.kind == StickerKind.qr);
+    StickerItem qr() => (state.draftForTest as StickerLayout).items.lastWhere(
+      (i) => i.kind == StickerKind.qr,
+    );
     final before = qr();
     await _tap(tester, const Key('stk-nudge-right'));
     await _tap(tester, const Key('stk-nudge-right'));
@@ -239,28 +240,137 @@ void main() {
     expect(qr().y, closeTo(before.y, 1e-9));
   });
 
-  testWidgets('the sticker stays on top while its settings scroll', (
-    tester,
-  ) async {
+  // Owner, 2026-12-30: the sticker stayed on top and the settings hid under
+  // it. The whole page scrolls; a small sticker shows once it is off the top
+  // (28 Dec: a change must be seen while it is made).
+  testWidgets('the page scrolls as one, with a small sticker once the big '
+      'one is off the top', (tester) async {
     await _pump(tester);
     await _tap(tester, const Key('stk-add'));
-    await _tap(tester, const Key('stk-add-qr'));
+    await _tap(tester, const Key('stk-add-price'));
     tester.view.physicalSize = const Size(420, 900);
     await tester.pumpAndSettle();
-    final sticker = tester.getRect(find.byKey(const Key('stk-canvas')));
-    await tester.drag(
-      find.byKey(const Key('stk-scroll')),
-      const Offset(0, -300),
-    );
+    expect(find.byKey(const Key('stk-small')), findsNothing);
+    final before = tester.getRect(find.byKey(const Key('stk-canvas')));
+    final page = tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byKey(const Key('stk-scroll')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+    page.jumpTo(100);
     await tester.pumpAndSettle();
-    expect(tester.getRect(find.byKey(const Key('stk-canvas'))), sticker);
-    final list = tester.state<ScrollableState>(
-      find.descendant(
-        of: find.byKey(const Key('stk-scroll')),
-        matching: find.byType(Scrollable),
-      ).first,
+    expect(
+      tester.getRect(find.byKey(const Key('stk-canvas'))).top,
+      closeTo(before.top - 100, 0.1),
     );
-    expect(list.position.pixels, greaterThan(0), reason: 'the settings scrolled');
+    page.jumpTo(page.maxScrollExtent);
+    await tester.pumpAndSettle();
+    final small = find.byKey(const Key('stk-small'));
+    expect(small, findsOneWidget);
+    expect(tester.getSize(small).height, lessThan(80));
+    await tester.tap(small);
+    await tester.pumpAndSettle();
+    expect(small, findsNothing);
+    expect(tester.getRect(find.byKey(const Key('stk-canvas'))), before);
+  });
+
+  group('parts over each other (owner, 2026-12-30)', () {
+    // The price with the barcode added over it.
+    Future<(dynamic, StickerItem, StickerItem, Offset Function(double, double))>
+    overlap(WidgetTester tester) async {
+      await _pump(tester);
+      await _tap(tester, const Key('stk-add'));
+      await _tap(tester, const Key('stk-add-price'));
+      await _tap(tester, const Key('stk-add'));
+      await _tap(tester, const Key('stk-add-barcode'));
+      final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
+      final layout = state.draftForTest as StickerLayout;
+      final canvas = tester.getRect(find.byKey(const Key('stk-canvas')));
+      final [price, code] = layout.items.sublist(layout.items.length - 2);
+      return (
+        state,
+        price,
+        code,
+        (double x, double y) =>
+            canvas.topLeft +
+            Offset(
+              x * canvas.width / layout.widthMm,
+              y * canvas.height / layout.heightMm,
+            ),
+      );
+    }
+
+    testWidgets('a second tap reaches the part below, and their names pick '
+        'one', (tester) async {
+      final (state, price, code, at) = await overlap(tester);
+      // The barcode is picked (just added). A tap on the price under it.
+      final on = at(price.x + 2, price.y + price.h / 2);
+      await tester.tapAt(on);
+      await tester.pumpAndSettle();
+      for (var n = 0; n < 4 && state.pickedForTest != price.id; n++) {
+        await tester.tapAt(on);
+        await tester.pumpAndSettle();
+      }
+      expect(state.pickedForTest, price.id);
+      await _tap(tester, Key('stk-under-${code.id}'));
+      expect(state.pickedForTest, code.id);
+      await _tap(tester, Key('stk-under-${price.id}'));
+      expect(state.pickedForTest, price.id);
+      // Picked, it is dragged from under the barcode.
+      final g = await tester.startGesture(on);
+      for (var n = 0; n < 6; n++) {
+        await g.moveBy(const Offset(0, -10));
+        await tester.pump();
+      }
+      await g.up();
+      await tester.pumpAndSettle();
+      final layout = state.draftForTest as StickerLayout;
+      expect(layout.byId(price.id)!.y, lessThan(price.y));
+      expect(layout.byId(code.id)!.y, code.y);
+    });
+
+    testWidgets('the bar is above the sticker, never over it', (tester) async {
+      await overlap(tester);
+      expect(
+        tester.getRect(find.byKey(const Key('stk-bar'))).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(const Key('stk-canvas'))).top,
+        ),
+      );
+    });
+  });
+
+  testWidgets('writing has a frame as wide as its letters, and keeps its room '
+      'when it is made bigger', (tester) async {
+    await _pump(tester);
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-price'));
+    final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
+    StickerItem price() => (state.draftForTest as StickerLayout).items.last;
+    final before = price();
+    final seen = state.seenForTest(before) as Rect;
+    expect(seen.width, lessThan(before.w * 0.8));
+    expect(seen.left, before.x);
+    // The bottom right corner of the frame, dragged out.
+    final layout = state.draftForTest as StickerLayout;
+    final canvas = tester.getRect(find.byKey(const Key('stk-canvas')));
+    final px = canvas.width / layout.widthMm;
+    final g = await tester.startGesture(canvas.topLeft + seen.bottomRight * px);
+    for (var n = 0; n < 6; n++) {
+      await g.moveBy(const Offset(8, 2));
+      await tester.pump();
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(price().fontPt, greaterThan(before.fontPt));
+    expect(price().w, greaterThanOrEqualTo(before.w));
+    expect(price().x, closeTo(before.x, 0.01));
+    expect((state.seenForTest(price()) as Rect).width, greaterThan(seen.width));
   });
 
   testWidgets('a part is dragged up and down too, not the page', (
@@ -468,9 +578,7 @@ void main() {
     expect(find.byKey(const Key('stk-make-primary')), findsNothing);
   });
 
-  testWidgets('opening another design with changes asks first', (
-    tester,
-  ) async {
+  testWidgets('opening another design with changes asks first', (tester) async {
     final store = await _pump(tester);
     await _tap(tester, const Key('stk-add'));
     await _tap(tester, const Key('stk-add-qr'));
@@ -518,14 +626,19 @@ void main() {
     }
     await g.up();
     await tester.pumpAndSettle();
-    // Nothing moved and nothing to save. The sticker stays on top (owner,
-    // 28 Dec 2026): only the settings under it scroll.
+    // Nothing moved and nothing to save; the page went up with the finger.
     expect((state.draftForTest as StickerLayout).encode(), before);
     expect(find.byKey(const Key('stk-unsaved')), findsNothing);
-    expect(tester.getRect(find.byKey(const Key('stk-canvas'))), sticker);
+    expect(
+      tester.getRect(find.byKey(const Key('stk-canvas'))).top,
+      lessThan(sticker.top),
+    );
     // Tapped where the sticker is now, the part under the finger is picked.
     await tester.tapAt(
-      tester.getRect(find.byKey(const Key('stk-canvas'))).center,
+      tester
+          .getRect(find.byKey(const Key('stk-canvas')))
+          .bottomCenter
+          .translate(0, -30),
     );
     await tester.pumpAndSettle();
     expect(state.pickedForTest, isNotNull);
