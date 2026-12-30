@@ -4273,7 +4273,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBench.
   ///
   /// In en, this message translates to:
-  /// **'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.'**
+  /// **'Turn this on if the phone needs repair before it is sold. You choose the fault, the technician and the day right away. Once the phone is saved it shows in Repairs, and it goes back on the shelf when the repair is done.'**
   String get helpBench;
 
   /// No description provided for @helpGrade.

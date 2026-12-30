@@ -103,6 +103,8 @@ condition changes an old one, change the old one too.
 - **Buy phone, Money** (owner, 29 December): the profit is a ring, with no minus
   signs; Add a repair and Add a cost are two big buttons under it. The date and
   the supplier are two squares, and "Send to repair" is a card of its own.
+  Turned on, it asks its questions right there, never after Save (owner, 30
+  December).
 - **The seller's address on the form is one line**, cut with dots (owner, 29
   December). An ID number is shown in full, because it is checked by eye.
 - **How it was paid is square tiles, not round buttons**, with nothing picked

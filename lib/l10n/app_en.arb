@@ -3088,7 +3088,7 @@
   "helpAsking": "The price you want to sell this phone for. The ring at the top shows your profit straight away; red means you lose money at this price. You can leave it empty: the phone then waits for a price and cannot be sold until it has one.",
   "helpProfit": "Selling price minus everything spent: what you paid, repairs and other costs. Green means profit, red means loss.",
   "helpRepairs": "Work done to make this phone ready to sell, and what it cost. Example: new battery ₹800. It is added to the cost, so the profit stays correct.",
-  "helpBench": "Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.",
+  "helpBench": "Turn this on if the phone needs repair before it is sold. You choose the fault, the technician and the day right away. Once the phone is saved it shows in Repairs, and it goes back on the shelf when the repair is done.",
   "helpGrade": "A letter for how good the phone is. A: everything works. B: 1 to 3 things do not work. C: 4 or more do not work, or the screen was changed or has white spots. D: damaged, bent or iCloud locked. The app picks it from the checks. Tap a letter to choose it yourself.",
   "helpChecklist": "Everything starts as Working. Tap Not working only for what is broken. For questions like \"Display replaced\", tap Yes only if it is true.",
   "helpPhotos": "Take photos of the phone. Only the front is needed. The rest help if the phone comes back: they prove what state it was in when you bought it.",

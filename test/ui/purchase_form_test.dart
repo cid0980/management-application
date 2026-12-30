@@ -548,12 +548,21 @@ void main() {
       final store = await pumpForm(tester);
       await fillValid(tester);
       await tapText(tester, 'Send to repair');
-      await saveOnly(tester);
-      // The same step as the phone page: what is wrong, who, by when.
+      // Asked as the switch is turned on, not after Save (owner, 30 Dec):
+      // what is wrong, who, by when.
       expect(find.byKey(const Key('stock-send')), findsOneWidget);
       await tester.tap(aFault());
       await tester.tap(find.byKey(const Key('stock-send')));
       await tester.pumpAndSettle();
+      expect(store.devices, isEmpty);
+      // One line says what was picked; it opens again to change it.
+      await tapKey(tester, 'purchase-bench-line');
+      expect(find.byKey(const Key('stock-send')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('stock-send')));
+      await tester.pumpAndSettle();
+      await saveOnly(tester);
+      // Not asked a second time.
+      expect(find.byKey(const Key('stock-send')), findsNothing);
 
       final phone = store.devices.single;
       expect(phone.isBeingRepaired, isTrue);
@@ -565,15 +574,16 @@ void main() {
       expect(job.complaints, isNotEmpty);
     });
 
-    testWidgets('cancelling the repair step leaves the phone saved, in stock, '
-        'with no job', (tester) async {
+    testWidgets('closing the repair step leaves the switch off: the phone is '
+        'saved in stock, with no job', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester);
       await tapText(tester, 'Send to repair');
-      await saveOnly(tester);
       expect(find.byKey(const Key('stock-send')), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('purchase-bench-line')), findsNothing);
+      await saveOnly(tester);
 
       expect(store.devices.single.isBeingRepaired, isFalse);
       expect(store.devices.single.isSellable, isTrue);
@@ -2803,7 +2813,6 @@ void main() {
       await fill(tester, 'lockValue', 'ravi2026');
       await tapKey(tester, 'lock-done');
       await tapText(tester, 'Send to repair');
-      await saveOnly(tester);
       await tester.tap(
         find
             .byWidgetPredicate(
@@ -2817,6 +2826,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('stock-send')));
       await tester.pumpAndSettle();
+      await saveOnly(tester);
       final job = lastService.orders.single;
       expect(job.lockType, 'Password');
       expect(job.lockValue, 'ravi2026');

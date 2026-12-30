@@ -25,21 +25,27 @@ import 'send_to_repair_sheet.dart';
 /// phone shows the job (`StockBenchCard`); when the repair is done the phone
 /// goes back on the shelf with its cost.
 ///
+/// [request]: what was already asked (Buy phone asks when its switch is turned
+/// on; owner, 2026-12-30), so nothing is asked again here.
+///
 /// Returns the job, or null when it was cancelled or did not save.
 Future<ServiceOrder?> sendStockToRepair(
   BuildContext context,
-  SecondHandDevice device,
-) async {
+  SecondHandDevice device, {
+  StockRepairRequest? request,
+}) async {
   final service = context.read<ServiceRepository>();
   final stock = context.read<SecondHandRepository>();
   final l10n = context.l10n;
   final me = context.read<AuthState>().user?.uid ?? '';
   final messenger = ScaffoldMessenger.of(context);
   final router = GoRouter.maybeOf(context);
-  final req = await showInputSheet<StockRepairRequest>(
-    context: context,
-    builder: (_) => SendToRepairSheet(device: device),
-  );
+  final req =
+      request ??
+      await showInputSheet<StockRepairRequest>(
+        context: context,
+        builder: (_) => SendToRepairSheet(device: device),
+      );
   if (req == null || !context.mounted) return null;
   final now = DateTime.now();
   final job = await guardSave(context, () async {

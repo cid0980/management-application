@@ -2499,7 +2499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpBench =>
-      'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.';
+      'Turn this on if the phone needs repair before it is sold. You choose the fault, the technician and the day right away. Once the phone is saved it shows in Repairs, and it goes back on the shelf when the repair is done.';
 
   @override
   String get helpGrade =>

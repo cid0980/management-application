@@ -102,6 +102,7 @@ import '../../widgets/print_errors.dart';
 import '../../widgets/imei_scan.dart';
 import '../../widgets/imei_scan_card.dart';
 import 'send_stock_to_repair.dart';
+import 'send_to_repair_sheet.dart';
 import 'print_declaration.dart';
 import 'locked_phone.dart';
 import '../service/intake_parts.dart';
@@ -802,6 +803,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// "Send to repair after saving": the phone is saved in stock, then the
   /// same Send-to-repair step as on its page makes a real job in Repairs.
   bool _sendToBench = false;
+
+  /// What is wrong, who fixes it and by when: asked when the switch is turned
+  /// on, not after Save (owner, 2026-12-30). Null with the switch on only on
+  /// a draft kept before that, or whose day has gone by: Save asks then.
+  StockRepairRequest? _benchRequest;
   String? _signature;
 
   /// Somebody looked at the seller's government photo ID.
@@ -1400,6 +1406,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         _ => widget.existing == null ? _answers.keys : const <String>[],
       });
       _sendToBench = draft.values['sendToBench'] == true;
+      _benchRequest = StockRepairRequest.from(draft.values['benchRequest']);
       final costs = draft.values['otherCosts'];
       _otherCosts
         ..clear()
@@ -1531,6 +1538,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     'checkupChecks': _fromCheckup.toList(),
     'handChecks': _byHand.toList(),
     'sendToBench': _sendToBench,
+    'benchRequest': _benchRequest?.toMap(),
     'otherCosts': [for (final c in _otherCosts) c.toMap()],
     'photos': _photos,
     'idCardPhotos': _idCards,
@@ -2242,12 +2250,11 @@ class _PurchaseFormState extends State<PurchaseForm>
       );
     }
     if (!mounted) return;
-    // To the bench: the same step as the phone page's Repair, over this form
-    // (asking what is wrong, who fixes it, by when), then a real job in
-    // Repairs. Cancelled, the phone stays saved in stock.
+    // To the bench: a real job in Repairs, from what was asked when the
+    // switch was turned on. Not saved, the phone stays in stock.
     ServiceOrder? job;
     if (_sendToBench && !stored.isSold && !stored.isBeingRepaired) {
-      job = await sendStockToRepair(context, stored);
+      job = await sendStockToRepair(context, stored, request: _benchRequest);
       if (!mounted) return;
       if (job == null) said = '$said · ${l10n.notSentToRepair}';
     }
@@ -2391,6 +2398,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _idVerified = false;
       _agreedAt = null;
       _sendToBench = false;
+      _benchRequest = null;
       _startedOver++;
       _suggestedAsking = null;
       _askingCleared = false;
@@ -4233,13 +4241,62 @@ class _PurchaseFormState extends State<PurchaseForm>
           title: context.l10n.stillOnTheBench,
           help: context.l10n.helpBench,
           onChanged: (v) {
-            setState(() => _sendToBench = v);
+            if (v) {
+              unawaited(_askBench());
+              return;
+            }
+            setState(() {
+              _sendToBench = false;
+              _benchRequest = null;
+            });
             _recompute();
           },
         ),
+        if (_sendToBench) ...[
+          const SizedBox(height: 8),
+          SmallFormLine(
+            key: const Key('purchase-bench-line'),
+            title: context.l10n.sendToRepairWhat,
+            value: switch (_benchRequest) {
+              final r? => [
+                r.complaints.map((c) => shopValue(context, c)).join(', '),
+                if (r.technician.isNotEmpty)
+                  r.technician
+                else if (r.outsideBy.isNotEmpty)
+                  context.l10n.technicianOutside(r.outsideBy),
+                formatDayTime(r.promisedAt),
+              ].join(' · '),
+              null => '',
+            },
+            lines: 3,
+            action: _benchRequest == null
+                ? context.l10n.add
+                : context.l10n.edit,
+            onTap: _askBench,
+          ),
+        ],
       ],
       if (_result.hasWarnings) PlainNotes(_result.warnings.values),
     ];
+  }
+
+  /// The Send to repair step, over this form: opened by the switch, and by its
+  /// line to change it. Closed without Done, nothing changes.
+  Future<void> _askBench() async {
+    final picked = await showInputSheet<StockRepairRequest>(
+      context: context,
+      builder: (_) => SendToRepairSheet(
+        device: _asDevice(),
+        start: _benchRequest,
+        sendsNow: false,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _sendToBench = true;
+      _benchRequest = picked;
+    });
+    _recompute();
   }
 
   Future<void> _pickPurchaseDate() async {

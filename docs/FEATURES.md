@@ -1057,7 +1057,9 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
   in red). Add a repair and Add a cost are two big buttons, and each thing
   added has its own line with a bin. Purchase date and Supplier are two
   squares. Supplier opens a small form: find one, or type a new name and add
-  it with its number. "Send to repair" is a switch on its own card. The total
+  it with its number. "Send to repair" is a switch on its own card: turned
+  on, it asks at once what is wrong, who fixes it and by when (30 December),
+  shows that on one line, and Save makes the repair without asking. The total
   cost above Next opens what it is made of.
 - **Photos:** "2 of 6" beside the heading; the next box has the black line.
 - **Sign:** three points and "Read all"; each extra ID has its own small form.
