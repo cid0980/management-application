@@ -1,8 +1,11 @@
 import '../../../domain/shops/permissions.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/busy_button.dart';
 import '../../widgets/discard_guard.dart';
+
+import '../../widgets/big_box.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -163,7 +166,10 @@ class _TaskFormSheetState extends State<TaskFormSheet>
 
   TaskActor _actor(BuildContext context) {
     final auth = context.read<AuthState>();
-    return TaskActor(uid: auth.user?.uid ?? '', isAdmin: auth.can(Perm.tasksGive));
+    return TaskActor(
+      uid: auth.user?.uid ?? '',
+      isAdmin: auth.can(Perm.tasksGive),
+    );
   }
 
   Future<void> _save() async {
@@ -297,39 +303,46 @@ class _TaskFormSheetState extends State<TaskFormSheet>
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('task-title'),
+          BigBox(
             controller: _title,
-            // The message goes as soon as there is something (#42).
-            onChanged: (v) {
-              if (_block == TaskBlock.noTitle && v.trim().isNotEmpty) {
-                setState(() => _block = null);
-              }
-            },
-            textCapitalization: TextCapitalization.sentences,
-            style: theme.textTheme.titleMedium,
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.taskTitleLabel, required: true),
-              errorText: _block == TaskBlock.noTitle
-                  ? l10n.taskBlockNoTitle
-                  : null,
-              suffixIcon: boxIcon(
-                HelpButton(
-                  title: l10n.taskTitleLabel,
-                  body: l10n.helpTaskTitle,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('task-title'),
+              controller: _title,
+              // The message goes as soon as there is something (#42).
+              onChanged: (v) {
+                if (_block == TaskBlock.noTitle && v.trim().isNotEmpty) {
+                  setState(() => _block = null);
+                }
+              },
+              textCapitalization: TextCapitalization.sentences,
+              style: theme.textTheme.titleMedium,
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.taskTitleLabel, required: true),
+                errorText: _block == TaskBlock.noTitle
+                    ? l10n.taskBlockNoTitle
+                    : null,
+                suffixIcon: boxIcon(
+                  HelpButton(
+                    title: l10n.taskTitleLabel,
+                    body: l10n.helpTaskTitle,
+                  ),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 16),
-          TextField(
-            key: const Key('task-description'),
+          BigBox(
             controller: _description,
-            textCapitalization: TextCapitalization.sentences,
-            minLines: 2,
-            maxLines: 4,
-            decoration: InputDecoration(labelText: l10n.taskDescriptionLabel),
+            lines: 4,
+            child: TextField(
+              key: const Key('task-description'),
+              controller: _description,
+              textCapitalization: TextCapitalization.sentences,
+              minLines: 2,
+              maxLines: 4,
+              decoration: InputDecoration(labelText: l10n.taskDescriptionLabel),
+            ),
           ),
           const SizedBox(height: 20),
           HelpTitle(

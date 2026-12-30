@@ -237,7 +237,6 @@ Future<SecondHandDevice?> openPurchaseSheet(
         heightFactor: 0.95,
         child: GreenWhiteForm(
           calm: true,
-          bigTyping: true,
           child: PurchaseForm(
             existing: existing,
             atPrice: atPrice && existing != null,
@@ -2779,7 +2778,8 @@ class _PurchaseFormState extends State<PurchaseForm>
         icon: SolarIconsOutline.user,
         title: context.l10n.wizSellerTitle,
       ),
-      const SizedBox(height: 12),
+      // The box under it brings the room for its own name.
+
       if (customers == null)
         // No customer book to search (offline, or a test pumping the form
         // bare): the seller is typed in by hand.
@@ -3411,7 +3411,9 @@ class _PurchaseFormState extends State<PurchaseForm>
         key: _laptopToFill ? const Key('purchase-laptop-fills') : null,
         help: _laptopToFill ? context.l10n.buyReadsNote : null,
       ),
-      const SizedBox(height: 12),
+      // The box under it brings the room for its own name.
+      if (_laptopToFill || _phoneCardFits(errors, apple))
+        const SizedBox(height: 10),
       if (_laptopToFill) ...[
         // Empty boxes it is about to fill are not shown; the (i) says so.
         _colourField(errors),
@@ -3873,7 +3875,6 @@ class _PurchaseFormState extends State<PurchaseForm>
           },
         ),
       ),
-      const SizedBox(height: 12),
       // Battery health is the number buyers ask about first, so it is asked
       // here, as a number, rather than as a pass/fail check.
       _Panel([
@@ -3890,7 +3891,6 @@ class _PurchaseFormState extends State<PurchaseForm>
           example: context.l10n.batteryHealthHint,
         ),
       ]),
-      const SizedBox(height: 12),
       // Staff open the phone to check it: the lock first (owner,
       // 2026-12-28). The repair form's pieces, with the four locks asked for.
       const _PartLine(),
@@ -5342,7 +5342,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           _recompute();
         },
       ),
-      const SizedBox(height: 8),
+      if (_lockType != kScreenLockNone) const SizedBox(height: 8),
       if (_lockType == 'Pattern')
         PatternLine(
           key: const Key('purchase-pattern-open'),
@@ -5386,7 +5386,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     IconData? icon,
     String? suffix,
     String? example,
-    double after = 12,
+    double after = 4,
   }) {
     // Its own node for screen readers: without it the box merged into the
     // seller card above it and was reported 105 px too high (report 2 #14).
@@ -6666,39 +6666,42 @@ class _DateField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: TextField(
-        textInputAction: TextInputAction.next,
-        key: Key('purchase-$fieldKey'),
+      child: BigBox(
         controller: controller,
-        readOnly: true,
-        decoration: InputDecoration(
-          label: FieldLabel(label),
-          prefixIcon: boxIcon(const Icon(SolarIconsOutline.calendar)),
-          suffixIcon: boxIcon(
-            controller.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: MaterialLocalizations.of(context)
-                        .deleteButtonTooltip,
-                    icon: const Icon(SolarIconsOutline.closeCircle),
-                    onPressed: controller.clear,
-                  ),
+        child: TextField(
+          textInputAction: TextInputAction.next,
+          key: Key('purchase-$fieldKey'),
+          controller: controller,
+          readOnly: true,
+          decoration: InputDecoration(
+            label: FieldLabel(label),
+            prefixIcon: boxIcon(const Icon(SolarIconsOutline.calendar)),
+            suffixIcon: boxIcon(
+              controller.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: MaterialLocalizations.of(context)
+                          .deleteButtonTooltip,
+                      icon: const Icon(SolarIconsOutline.closeCircle),
+                      onPressed: controller.clear,
+                    ),
+            ),
           ),
+          onTap: () async {
+            final now = DateTime.now();
+            final picked = await pickDateSheet(
+              context,
+              initial: DateTime.tryParse(controller.text) ?? now,
+              first: DateTime(now.year - 2),
+              last: DateTime(now.year + 3),
+              // A warranty is a length of time: 1, 3, 6 months, 1 year.
+              afterMonths: const [1, 3, 6, 12],
+            );
+            if (picked != null) {
+              controller.text = picked.toIso8601String().substring(0, 10);
+            }
+          },
         ),
-        onTap: () async {
-          final now = DateTime.now();
-          final picked = await pickDateSheet(
-            context,
-            initial: DateTime.tryParse(controller.text) ?? now,
-            first: DateTime(now.year - 2),
-            last: DateTime(now.year + 3),
-            // A warranty is a length of time: 1, 3, 6 months, 1 year.
-            afterMonths: const [1, 3, 6, 12],
-          );
-          if (picked != null) {
-            controller.text = picked.toIso8601String().substring(0, 10);
-          }
-        },
       ),
     );
   }
@@ -7528,7 +7531,7 @@ class _PartLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 18, bottom: 14),
+    padding: const EdgeInsets.only(top: 12, bottom: 10),
     child: Divider(height: 1, thickness: 1, color: context.look.line),
   );
 }

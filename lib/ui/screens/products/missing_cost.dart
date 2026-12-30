@@ -1,3 +1,5 @@
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -66,19 +68,22 @@ class _CostSheetState extends State<_CostSheet> {
     return InputSheet(
       title: Text(l10n.productCostQuestion(widget.product.title)),
       help: l10n.productCostWhy,
-      content: TextField(
-        key: const Key('product-cost-box'),
+      content: BigBox(
         controller: _cost,
-        autofocus: true,
-        keyboardType: moneyKeyboard,
-        inputFormatters: moneyInput(),
-        onChanged: (_) {
-          if (_error != null) setState(() => _error = null);
-        },
-        decoration: InputDecoration(
-          label: FieldLabel(l10n.productCostLabel),
-          prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-          errorText: _error,
+        child: TextField(
+          key: const Key('product-cost-box'),
+          controller: _cost,
+          autofocus: true,
+          keyboardType: moneyKeyboard,
+          inputFormatters: moneyInput(),
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
+          decoration: InputDecoration(
+            label: FieldLabel(l10n.productCostLabel),
+            prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+            errorText: _error,
+          ),
         ),
       ),
       actions: [

@@ -3,6 +3,9 @@ import '../../widgets/margins.dart';
 import '../../../domain/shops/permissions.dart';
 
 import 'package:solar_icons/solar_icons.dart';
+
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -677,17 +680,20 @@ class _CancelDialogState extends State<_CancelDialog> {
         HelpAbove(
           title: context.l10n.why,
           body: context.l10n.goesOnTheRecord,
-          child: TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('cancel-reason'),
+          child: BigBox(
             controller: _controller,
-            decoration: InputDecoration(
-              label: FieldLabel(context.l10n.why, required: true),
-              errorText: _error,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('cancel-reason'),
+              controller: _controller,
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.why, required: true),
+                errorText: _error,
+              ),
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
             ),
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
           ),
         ),
         // The usual reasons, one tap each.
@@ -741,23 +747,29 @@ class _CancelDialogState extends State<_CancelDialog> {
             controller: _amount,
             allKey: const Key('cancel-refund-all'),
             onFilled: () => setState(() => _amountError = null),
-            field: TextField(
-              key: const Key('cancel-refund-amount'),
+            field: BigBox(
               controller: _amount,
-              keyboardType: moneyKeyboard,
-              inputFormatters: moneyInput(),
-              onChanged: (_) => setState(() => _amountError = null),
-              decoration: InputDecoration(
-                label: FieldLabel(context.l10n.refundGivenBack, required: true),
-                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                errorText: _amountError,
-                // Said once something is typed: an empty box keeps nothing.
-                helperText:
-                    _amount.text.trim().isNotEmpty && _back < widget.toRefund
-                    ? context.l10n.refundShopKeeps(
-                        rupees(widget.toRefund - _back),
-                      )
-                    : null,
+              child: TextField(
+                key: const Key('cancel-refund-amount'),
+                controller: _amount,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                onChanged: (_) => setState(() => _amountError = null),
+                decoration: InputDecoration(
+                  label: FieldLabel(
+                    context.l10n.refundGivenBack,
+                    required: true,
+                  ),
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText: _amountError,
+                  // Said once something is typed: an empty box keeps nothing.
+                  helperText:
+                      _amount.text.trim().isNotEmpty && _back < widget.toRefund
+                      ? context.l10n.refundShopKeeps(
+                          rupees(widget.toRefund - _back),
+                        )
+                      : null,
+                ),
               ),
             ),
           ),

@@ -1,3 +1,5 @@
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/field_help.dart';
@@ -298,12 +300,15 @@ class _FillSheetState extends State<_FillSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_missing.contains(MissingDetail.model)) ...[
-            TextField(
-              key: const Key('fill-model'),
+            BigBox(
               controller: _model,
-              textInputAction: TextInputAction.next,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l10n.model),
+              child: TextField(
+                key: const Key('fill-model'),
+                controller: _model,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(labelText: l10n.model),
+              ),
             ),
             const SizedBox(height: 10),
           ],
@@ -313,19 +318,22 @@ class _FillSheetState extends State<_FillSheet> {
               most: maxDigitsFor('imei'),
               help: l10n.imeiOffPhoneHint,
               name: 'IMEI',
-              child: TextField(
-                key: const Key('fill-imei'),
+              child: BigBox(
                 controller: _imei,
-                keyboardType: TextInputType.number,
-                inputFormatters: inputRuleFor('imei'),
-                maxLength: maxDigitsFor('imei'),
-                buildCounter: noCounter,
-                decoration: InputDecoration(
-                  label: const FieldLabel('IMEI'),
-                  errorText: _errors['imei'],
-                  suffixIcon: ImeiScanButton(
-                    hint: l10n.imeiScanPointPhone,
-                    onScanned: (first, _) => _imei.text = first,
+                child: TextField(
+                  key: const Key('fill-imei'),
+                  controller: _imei,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: inputRuleFor('imei'),
+                  maxLength: maxDigitsFor('imei'),
+                  buildCounter: noCounter,
+                  decoration: InputDecoration(
+                    label: const FieldLabel('IMEI'),
+                    errorText: _errors['imei'],
+                    suffixIcon: ImeiScanButton(
+                      hint: l10n.imeiScanPointPhone,
+                      onScanned: (first, _) => _imei.text = first,
+                    ),
                   ),
                 ),
               ),
@@ -369,15 +377,18 @@ class _FillSheetState extends State<_FillSheet> {
                 },
               ),
             ] else if (_lock != 'None')
-              TextField(
-                key: const Key('fill-code'),
+              BigBox(
                 controller: _code,
-                focusNode: _codeFocus,
-                keyboardType: _lock == 'PIN' ? TextInputType.number : null,
-                decoration: InputDecoration(
-                  labelText: _lock == kLockUnchecked
-                      ? l10n.repCodeIfTold
-                      : l10n.code,
+                child: TextField(
+                  key: const Key('fill-code'),
+                  controller: _code,
+                  focusNode: _codeFocus,
+                  keyboardType: _lock == 'PIN' ? TextInputType.number : null,
+                  decoration: InputDecoration(
+                    labelText: _lock == kLockUnchecked
+                        ? l10n.repCodeIfTold
+                        : l10n.code,
+                  ),
                 ),
               ),
             if (_errors['lockValue'] case final e?)
@@ -550,15 +561,18 @@ class _FaultSheetState extends State<_FaultSheet> {
           HelpAbove(
             title: l10n.repNewPrice,
             body: l10n.repPriceWaits,
-            child: TextField(
-              key: const Key('fault-price'),
+            child: BigBox(
               controller: _price,
-              keyboardType: moneyKeyboard,
-              inputFormatters: moneyInput(),
-              decoration: InputDecoration(
-                label: FieldLabel(l10n.repNewPrice),
-                hintText: '${billCharge(widget.order)}',
-                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              child: TextField(
+                key: const Key('fault-price'),
+                controller: _price,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                decoration: InputDecoration(
+                  label: FieldLabel(l10n.repNewPrice),
+                  hintText: '${billCharge(widget.order)}',
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                ),
               ),
             ),
           ),

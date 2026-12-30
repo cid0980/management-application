@@ -16,6 +16,8 @@ import '../enquiries/enquiry_form_sheet.dart' show openEnquirySheet;
 import '../../../domain/labels/intake_prefill.dart';
 import '../../../l10n/value_labels.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/input_rules.dart';
@@ -644,30 +646,36 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
               controller: _amount,
               allKey: const Key('wallet-amount-all'),
               onFilled: () => setState(() => _amountError = null),
-              field: TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('wallet-amount'),
-                inputFormatters: moneyInput(),
+              field: BigBox(
                 controller: _amount,
-                keyboardType: moneyKeyboard,
-                decoration: InputDecoration(
-                  labelText: context.l10n.amount,
-                  errorText: _amountError,
+                child: TextField(
+                  textInputAction: TextInputAction.next,
+                  key: const Key('wallet-amount'),
+                  inputFormatters: moneyInput(),
+                  controller: _amount,
+                  keyboardType: moneyKeyboard,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.amount,
+                    errorText: _amountError,
+                  ),
+                  onChanged: (_) => setState(() => _amountError = null),
                 ),
-                onChanged: (_) => setState(() => _amountError = null),
               ),
             ),
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('wallet-reason'),
+          BigBox(
             controller: _reason,
-            decoration: InputDecoration(
-              label: FieldLabel(context.l10n.whatItIsFor, required: true),
-              // An unexplained line in a wallet history is how an argument at
-              // the counter becomes unwinnable.
-              errorText: _reasonError,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('wallet-reason'),
+              controller: _reason,
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.whatItIsFor, required: true),
+                // An unexplained line in a wallet history is how an argument at
+                // the counter becomes unwinnable.
+                errorText: _reasonError,
+              ),
+              onChanged: (_) => setState(() => _reasonError = null),
             ),
-            onChanged: (_) => setState(() => _reasonError = null),
           ),
           // The usual reasons, one tap each; anything else can be typed.
           PickRow(

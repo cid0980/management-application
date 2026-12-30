@@ -5,6 +5,8 @@ import '../widgets/google_mark.dart';
 import '../widgets/shop_picture.dart';
 import '../../domain/shops/membership.dart';
 
+import '../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../theme/green_white.dart';
@@ -215,61 +217,70 @@ class _LoginScreenState extends State<LoginScreen> {
 
   List<Widget> _accountFields(AuthState auth, ThemeData theme) => [
     if (_signingUp) ...[
-      TextField(
-        textInputAction: TextInputAction.next,
-        key: const Key('login-name'),
+      BigBox(
         controller: _name,
-        textCapitalization: TextCapitalization.words,
-        decoration: InputDecoration(labelText: context.l10n.yourName),
+        child: TextField(
+          textInputAction: TextInputAction.next,
+          key: const Key('login-name'),
+          controller: _name,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(labelText: context.l10n.yourName),
+        ),
       ),
       const SizedBox(height: 12),
     ],
-    TextField(
-      textInputAction: TextInputAction.next,
-      key: const Key('login-email'),
+    BigBox(
       controller: _email,
-      keyboardType: TextInputType.emailAddress,
-      autocorrect: false,
-      decoration: InputDecoration(
-        label: FieldLabel(context.l10n.email, required: true),
-        errorText: _missing['email'],
+      child: TextField(
+        textInputAction: TextInputAction.next,
+        key: const Key('login-email'),
+        controller: _email,
+        keyboardType: TextInputType.emailAddress,
+        autocorrect: false,
+        decoration: InputDecoration(
+          label: FieldLabel(context.l10n.email, required: true),
+          errorText: _missing['email'],
+        ),
+        onChanged: (_) {
+          auth.clearError();
+          if (_missing.isNotEmpty) setState(() => _missing = const {});
+        },
       ),
-      onChanged: (_) {
-        auth.clearError();
-        if (_missing.isNotEmpty) setState(() => _missing = const {});
-      },
     ),
     const SizedBox(height: 12),
-    TextField(
-      key: const Key('login-password'),
+    BigBox(
       controller: _password,
-      obscureText: !_showPassword,
-      enableSuggestions: false,
-      autocorrect: false,
-      decoration: InputDecoration(
-        label: FieldLabel(context.l10n.password, required: true),
-        suffixIcon: boxIcon(
-          IconButton(
-            key: const Key('login-password-show'),
-            tooltip: _showPassword
-                ? context.l10n.hidePassword
-                : context.l10n.showPassword,
-            icon: Icon(
-              _showPassword
-                  ? SolarIconsOutline.eyeClosed
-                  : SolarIconsOutline.eye,
+      child: TextField(
+        key: const Key('login-password'),
+        controller: _password,
+        obscureText: !_showPassword,
+        enableSuggestions: false,
+        autocorrect: false,
+        decoration: InputDecoration(
+          label: FieldLabel(context.l10n.password, required: true),
+          suffixIcon: boxIcon(
+            IconButton(
+              key: const Key('login-password-show'),
+              tooltip: _showPassword
+                  ? context.l10n.hidePassword
+                  : context.l10n.showPassword,
+              icon: Icon(
+                _showPassword
+                    ? SolarIconsOutline.eyeClosed
+                    : SolarIconsOutline.eye,
+              ),
+              onPressed: () => setState(() => _showPassword = !_showPassword),
             ),
-            onPressed: () => setState(() => _showPassword = !_showPassword),
           ),
+          helperText: _signingUp ? context.l10n.atLeastSixChars : null,
+          errorText: _missing['password'],
         ),
-        helperText: _signingUp ? context.l10n.atLeastSixChars : null,
-        errorText: _missing['password'],
+        onChanged: (_) {
+          auth.clearError();
+          if (_missing.isNotEmpty) setState(() => _missing = const {});
+        },
+        onSubmitted: (_) => _submit(auth),
       ),
-      onChanged: (_) {
-        auth.clearError();
-        if (_missing.isNotEmpty) setState(() => _missing = const {});
-      },
-      onSubmitted: (_) => _submit(auth),
     ),
     if (!_signingUp)
       Align(
@@ -362,12 +373,18 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     ),
     const SizedBox(height: 16),
-    TextField(
-      textInputAction: TextInputAction.next,
-      key: const Key('login-email'),
+    BigBox(
       controller: _email,
-      keyboardType: TextInputType.emailAddress,
-      decoration: InputDecoration(labelText: context.l10n.email, isDense: true),
+      child: TextField(
+        textInputAction: TextInputAction.next,
+        key: const Key('login-email'),
+        controller: _email,
+        keyboardType: TextInputType.emailAddress,
+        decoration: InputDecoration(
+          labelText: context.l10n.email,
+          isDense: true,
+        ),
+      ),
     ),
     const SizedBox(height: 16),
     SegmentedButton<Role>(

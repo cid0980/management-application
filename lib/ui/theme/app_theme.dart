@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
+import 'form_look.dart' show BigTyping;
+import 'one_line.dart';
 import 'green_wave.dart';
 
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
@@ -44,10 +46,10 @@ abstract final class AppTheme {
     Set<WidgetState> states,
     Widget? child,
   ) {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-      return child ?? const SizedBox.shrink();
-    }
-    return dipped(states.contains(WidgetState.pressed), child);
+    // One line of words, on every button (owner, 30 Dec 2026).
+    final inside = OneLine(child: child);
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return inside;
+    return dipped(states.contains(WidgetState.pressed), inside);
   }
 
   /// The dip itself, for [pressDip] and for what is tapped but is not a
@@ -239,7 +241,7 @@ abstract final class AppTheme {
         linearTrackColor: borderSubtle,
       ),
       textTheme: textTheme,
-      extensions: const [ShopColors.light],
+      extensions: const [ShopColors.light, BigTyping()],
       // The top bar is light, like Home's: the page's own colour, a heavy
       // dark title, dark clock and battery.
       appBarTheme: AppBarTheme(

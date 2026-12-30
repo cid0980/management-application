@@ -181,7 +181,6 @@ Future<Sale?> openSaleSheet(
         child: GreenWhiteForm(
           // Less green, as Buy phone and Repair (owner, 2026-12-29).
           calm: true,
-          bigTyping: true,
           child: SaleForm(
             existing: existing,
             initialItems: initialItems,

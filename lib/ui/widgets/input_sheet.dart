@@ -178,57 +178,129 @@ class InputSheet extends StatelessWidget {
                     ],
                   ),
           );
-    return Padding(
-      // Clear of the keyboard.
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: LayoutBuilder(
-        builder: (context, box) {
-          // ONE HAND (owner, 2026-12-24): one or two buttons stay at the
-          // bottom of the sheet, where the thumb is, and only the boxes
-          // above them scroll. A long sheet (New purchase, Invite) or one
-          // with the keyboard up used to scroll Save out of reach. Three
-          // or more stacked buttons are a list of choices: they scroll with
-          // the rest, so the boxes keep their room on a small phone.
-          final pinned =
-              buttons != null && actions.length <= 2 && box.hasBoundedHeight;
-          if (!pinned) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ...head,
-                  if (buttons != null) ...[const SizedBox(height: 24), buttons],
-                ],
-              ),
-            );
-          }
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: head,
+    return _TypeAtOnce(
+      child: Padding(
+        // Clear of the keyboard.
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // ONE HAND (owner, 2026-12-24): one or two buttons stay at the
+            // bottom of the sheet, where the thumb is, and only the boxes
+            // above them scroll. A long sheet (New purchase, Invite) or one
+            // with the keyboard up used to scroll Save out of reach. Three
+            // or more stacked buttons are a list of choices: they scroll with
+            // the rest, so the boxes keep their room on a small phone.
+            final pinned =
+                buttons != null && actions.length <= 2 && box.hasBoundedHeight;
+            if (!pinned) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...head,
+                    if (buttons != null) ...[
+                      const SizedBox(height: 24),
+                      buttons,
+                    ],
+                  ],
+                ),
+              );
+            }
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: head,
+                    ),
                   ),
                 ),
-              ),
-              Padding(
-                key: const Key('sheet-buttons'),
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                child: buttons,
-              ),
-            ],
-          );
-        },
+                Padding(
+                  key: const Key('sheet-buttons'),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                  child: buttons,
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
+}
+
+/// THE KEYBOARD COMES UP BY ITSELF
+///
+/// A small form whose first thing is a text box opens ready to type in: the
+/// box bigger, the keyboard up (owner, 30 Dec 2026: Add a cost did it, Add a
+/// repair did not). One that starts with something to tap (a way to pay, a
+/// tick) waits, so the keyboard does not cover it.
+class _TypeAtOnce extends StatefulWidget {
+  const _TypeAtOnce({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_TypeAtOnce> createState() => _TypeAtOnceState();
+}
+
+class _TypeAtOnceState extends State<_TypeAtOnce> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focus());
+  }
+
+  void _focus() {
+    if (!mounted) return;
+    // A box that asks for the keyboard itself (autofocus) has it already.
+    if (FocusScope.of(context).focusedChild != null) return;
+    final box = _first(context as Element);
+    if (box == null || box.widget.readOnly) return;
+    if (box.widget.focusNode.canRequestFocus) {
+      box.widget.focusNode.requestFocus();
+    }
+  }
+
+  /// The first text box, or null when something to tap comes before it. The
+  /// marks (?, i, x) do not count.
+  static EditableTextState? _first(Element from) {
+    EditableTextState? found;
+    var stop = false;
+    void look(Element e) {
+      if (stop) return;
+      final w = e.widget;
+      if (w is IconButton || w is Offstage && w.offstage) return;
+      if (w is EditableText) {
+        found = (e as StatefulElement).state as EditableTextState;
+        stop = true;
+        return;
+      }
+      if (w is ButtonStyleButton ||
+          w is InkResponse && w.onTap != null ||
+          w is Checkbox ||
+          w is Switch) {
+        stop = true;
+        return;
+      }
+      e.visitChildElements(look);
+    }
+
+    from.visitChildElements(look);
+    return found;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// A list to pick one from, as a sheet: a title and full-width rows.

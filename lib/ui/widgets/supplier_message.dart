@@ -1,3 +1,5 @@
+import 'big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import 'typed_count.dart';
@@ -131,20 +133,23 @@ class _NumberSheetState extends State<_NumberSheet> {
         most: kPhoneDigits,
         help: widget.help ?? l10n.supplierPhoneHelp,
         name: widget.label ?? l10n.supplierPhoneLabel,
-        child: TextField(
-          key: const Key('supplier-number'),
+        child: BigBox(
           controller: _c,
-          autofocus: true,
-          keyboardType: TextInputType.phone,
-          inputFormatters: phoneInput(),
-          maxLength: kPhoneDigits,
-          buildCounter: noCounter,
-          decoration: InputDecoration(
-            label: FieldLabel(widget.label ?? l10n.supplierPhoneLabel),
-            errorText: _error,
+          child: TextField(
+            key: const Key('supplier-number'),
+            controller: _c,
+            autofocus: true,
+            keyboardType: TextInputType.phone,
+            inputFormatters: phoneInput(),
+            maxLength: kPhoneDigits,
+            buildCounter: noCounter,
+            decoration: InputDecoration(
+              label: FieldLabel(widget.label ?? l10n.supplierPhoneLabel),
+              errorText: _error,
+            ),
+            onChanged: (_) => setState(() => _error = null),
+            onSubmitted: (_) => _done(),
           ),
-          onChanged: (_) => setState(() => _error = null),
-          onSubmitted: (_) => _done(),
         ),
       ),
       actions: [

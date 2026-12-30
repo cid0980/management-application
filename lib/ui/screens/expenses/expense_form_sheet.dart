@@ -9,6 +9,8 @@ import '../../../domain/common/dates.dart';
 import '../../../domain/common/form_draft.dart';
 import '../../widgets/discard_guard.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/new_option.dart';
@@ -351,30 +353,33 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
               ),
             ),
           if (editing == null) _Usual(onPicked: _fill),
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('expense-amount'),
+          BigBox(
             controller: _amount,
-            enabled: !locked,
-            autofocus: editing == null,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            style: theme.textTheme.headlineSmall,
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.amount, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              // Several items on one bill: added up, the total goes in.
-              suffixIcon: IconButton(
-                key: const Key('expense-calc'),
-                tooltip: l10n.calcOpen,
-                icon: const Icon(SolarIconsOutline.calculator),
-                onPressed: locked ? null : _addUp,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('expense-amount'),
+              controller: _amount,
+              enabled: !locked,
+              autofocus: editing == null,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              style: theme.textTheme.headlineSmall,
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.amount, required: true),
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                // Several items on one bill: added up, the total goes in.
+                suffixIcon: IconButton(
+                  key: const Key('expense-calc'),
+                  tooltip: l10n.calcOpen,
+                  icon: const Icon(SolarIconsOutline.calculator),
+                  onPressed: locked ? null : _addUp,
+                ),
+                errorText: switch (_block) {
+                  ExpenseBlock.noAmount => l10n.expenseNeedAmount,
+                  ExpenseBlock.tooMuch => l10n.expenseTooMuch,
+                  _ => null,
+                },
               ),
-              errorText: switch (_block) {
-                ExpenseBlock.noAmount => l10n.expenseNeedAmount,
-                ExpenseBlock.tooMuch => l10n.expenseTooMuch,
-                _ => null,
-              },
             ),
           ),
           const SizedBox(height: 20),
@@ -458,15 +463,18 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             },
           ),
           const SizedBox(height: 12),
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('expense-note'),
+          BigBox(
             controller: _note,
-            enabled: !locked,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l10n.expenseNote,
-              hintText: l10n.expenseNoteHint,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('expense-note'),
+              controller: _note,
+              enabled: !locked,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.expenseNote,
+                hintText: l10n.expenseNoteHint,
+              ),
             ),
           ),
           if (_block == ExpenseBlock.adminOnly)

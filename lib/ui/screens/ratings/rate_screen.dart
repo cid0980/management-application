@@ -2,6 +2,8 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/busy_button.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -280,12 +282,18 @@ class _RateScreenState extends State<RateScreen> {
                 ],
                 if (part == null) ...[
                   const SizedBox(height: 16),
-                  TextField(
-                    key: const Key('rate-comment'),
+                  BigBox(
                     controller: _comment,
-                    maxLines: 4,
-                    maxLength: kRatingCommentMax,
-                    decoration: InputDecoration(hintText: l10n.rateCommentHint),
+                    lines: 4,
+                    child: TextField(
+                      key: const Key('rate-comment'),
+                      controller: _comment,
+                      maxLines: 4,
+                      maxLength: kRatingCommentMax,
+                      decoration: InputDecoration(
+                        hintText: l10n.rateCommentHint,
+                      ),
+                    ),
                   ),
                 ],
               ],

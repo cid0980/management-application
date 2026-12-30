@@ -10,6 +10,8 @@ import '../../shell/more_screen.dart' show openDeleteAccountSheet;
 
 import 'dart:async';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -164,19 +166,22 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                     '${context.l10n.goesOnEveryBill}\n\n'
                     '${context.l10n.everythingBelongsToShop}\n\n'
                     '${context.l10n.changeLaterInSettings}',
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  key: const Key('shop-name'),
+                child: BigBox(
                   controller: _name,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    label: FieldLabel(context.l10n.shopName, required: true),
-                    errorText: _fieldErrors['name'],
+                  child: TextField(
+                    textInputAction: TextInputAction.next,
+                    key: const Key('shop-name'),
+                    controller: _name,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(
+                      label: FieldLabel(context.l10n.shopName, required: true),
+                      errorText: _fieldErrors['name'],
+                    ),
+                    onChanged: (_) => setState(() {
+                      _error = null;
+                      _fieldErrors = const {};
+                    }),
                   ),
-                  onChanged: (_) => setState(() {
-                    _error = null;
-                    _fieldErrors = const {};
-                  }),
                 ),
               ),
               const SizedBox(height: 12),
@@ -186,19 +191,22 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 child: NextWhenFull(
                   digits: kPhoneDigits,
                   controller: _phone,
-                  child: TextField(
-                    textInputAction: TextInputAction.next,
-                    key: const Key('shop-phone'),
+                  child: BigBox(
                     controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: phoneInput(),
-                    maxLength: kPhoneDigits,
-                    buildCounter: noCounter,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.shopPhone,
-                      errorText: _fieldErrors['phone'],
+                    child: TextField(
+                      textInputAction: TextInputAction.next,
+                      key: const Key('shop-phone'),
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: phoneInput(),
+                      maxLength: kPhoneDigits,
+                      buildCounter: noCounter,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.shopPhone,
+                        errorText: _fieldErrors['phone'],
+                      ),
+                      onChanged: (_) => setState(() {}),
                     ),
-                    onChanged: (_) => setState(() {}),
                   ),
                 ),
               ),
@@ -208,16 +216,19 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
               HelpAbove(
                 title: context.l10n.shopGstin,
                 body: context.l10n.gstinOptional,
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  key: const Key('shop-gstin'),
+                child: BigBox(
                   controller: _gstin,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    label: FieldLabel(context.l10n.shopGstin),
-                    errorText: _fieldErrors['gstin'],
+                  child: TextField(
+                    textInputAction: TextInputAction.next,
+                    key: const Key('shop-gstin'),
+                    controller: _gstin,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: InputDecoration(
+                      label: FieldLabel(context.l10n.shopGstin),
+                      errorText: _fieldErrors['gstin'],
+                    ),
+                    onChanged: (_) => setState(() {}),
                   ),
-                  onChanged: (_) => setState(() {}),
                 ),
               ),
 

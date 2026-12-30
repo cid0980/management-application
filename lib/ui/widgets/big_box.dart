@@ -8,9 +8,9 @@ import '../theme/label_above_border.dart';
 /// THE BOX BEING TYPED IN IS BIGGER THAN THE OTHERS
 ///
 /// So the eye finds it at once and reads what goes in it (owner,
-/// 2026-12-30). Put tightly round one text box; it does something only in a
-/// form drawn with `GreenWhiteForm(bigTyping: true)`: Buy phone, Repair and
-/// Sales. Everywhere else the box is as it was.
+/// 2026-12-30: first Buy phone, Repair and Sales, then "for all fields in
+/// forms"). Put tightly round one text box, on any page: the app's theme
+/// carries [BigTyping].
 ///
 /// Look only: the words, the rules and the cursor are the box's own. The box
 /// takes its new height in one go, not over a few frames, because

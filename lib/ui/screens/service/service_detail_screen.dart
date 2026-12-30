@@ -17,6 +17,9 @@ import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/foundation.dart' show listEquals;
+
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -1534,14 +1537,17 @@ class _ChargeDialogState extends State<_ChargeDialog> {
           HelpAbove(
             title: context.l10n.priceWhy,
             body: context.l10n.priceWhyHelp,
-            child: TextField(
-              key: const Key('charge-note'),
+            child: BigBox(
               controller: _note,
-              maxLength: 120,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                label: FieldLabel(context.l10n.priceWhy),
-                counterText: '',
+              child: TextField(
+                key: const Key('charge-note'),
+                controller: _note,
+                maxLength: 120,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  label: FieldLabel(context.l10n.priceWhy),
+                  counterText: '',
+                ),
               ),
             ),
           ),
@@ -1570,20 +1576,23 @@ class _ChargeDialogState extends State<_ChargeDialog> {
     child: HelpAbove(
       title: context.l10n.finalPrice,
       body: context.l10n.zeroIsAllowed,
-      child: TextField(
-        textInputAction: TextInputAction.next,
-        key: const Key('charge-amount'),
-        inputFormatters: moneyInput(),
+      child: BigBox(
         controller: _controller,
-        keyboardType: moneyKeyboard,
-        decoration: InputDecoration(
-          label: FieldLabel(context.l10n.finalPrice),
-          // Zero is allowed and has to be said: a completed order with no
-          // price is a phone handed back for free, which is sometimes true
-          // and never implicit.
-          errorText: _error,
+        child: TextField(
+          textInputAction: TextInputAction.next,
+          key: const Key('charge-amount'),
+          inputFormatters: moneyInput(),
+          controller: _controller,
+          keyboardType: moneyKeyboard,
+          decoration: InputDecoration(
+            label: FieldLabel(context.l10n.finalPrice),
+            // Zero is allowed and has to be said: a completed order with no
+            // price is a phone handed back for free, which is sometimes true
+            // and never implicit.
+            errorText: _error,
+          ),
+          onChanged: (_) => setState(() => _error = null),
         ),
-        onChanged: (_) => setState(() => _error = null),
       ),
     ),
   );
@@ -1672,19 +1681,22 @@ class _ReturnDialogState extends State<_ReturnDialog> {
         HelpAbove(
           title: context.l10n.why,
           body: context.l10n.goesOnTheRecord,
-          child: TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('return-reason'),
+          child: BigBox(
             controller: _controller,
-            decoration: InputDecoration(
-              label: FieldLabel(context.l10n.why, required: true),
-              // No checklist here: there is nothing to verify on a phone nobody
-              // worked on. The reason is what the record needs instead.
-              errorText: _error,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('return-reason'),
+              controller: _controller,
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.why, required: true),
+                // No checklist here: there is nothing to verify on a phone nobody
+                // worked on. The reason is what the record needs instead.
+                errorText: _error,
+              ),
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
             ),
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
           ),
         ),
         // The usual reasons, one tap each; anything else can be typed.
@@ -2459,19 +2471,22 @@ class _CostsSheetState extends State<_CostsSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            key: const Key('costs-raw'),
+          BigBox(
             controller: _raw,
-            autofocus: _rawFrom.isEmpty,
-            // Their sum once a supplier is picked.
-            readOnly: _rawFrom.isNotEmpty,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            textInputAction: TextInputAction.next,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l10n.rawMaterial,
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+            child: TextField(
+              key: const Key('costs-raw'),
+              controller: _raw,
+              autofocus: _rawFrom.isEmpty,
+              // Their sum once a supplier is picked.
+              readOnly: _rawFrom.isNotEmpty,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: l10n.rawMaterial,
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              ),
             ),
           ),
           NoCostChip(
@@ -2487,17 +2502,20 @@ class _CostsSheetState extends State<_CostsSheet> {
             cost: _raw,
             onChanged: (v) => setState(() => _rawFrom = v),
           ),
-          TextField(
-            key: const Key('costs-outside'),
+          BigBox(
             controller: _outside,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              labelText: l10n.outsideLabour,
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _outsideError,
+            child: TextField(
+              key: const Key('costs-outside'),
+              controller: _outside,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              decoration: InputDecoration(
+                labelText: l10n.outsideLabour,
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _outsideError,
+              ),
+              onChanged: (_) => setState(() => _outsideError = null),
             ),
-            onChanged: (_) => setState(() => _outsideError = null),
           ),
           NoCostChip(
             chipKey: const Key('costs-outside-none'),

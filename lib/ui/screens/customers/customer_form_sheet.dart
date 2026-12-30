@@ -9,6 +9,8 @@ import '../../widgets/id_proof_field.dart';
 import '../../widgets/id_card_address.dart';
 import '../../../domain/customers/id_proof.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -496,22 +498,26 @@ class _CustomerFormState extends State<CustomerForm>
         child: NextWhenFull(
           digits: maxDigitsFor(key),
           controller: _c[key]!,
-          child: TextField(
-            textInputAction: lines == 1
-                ? TextInputAction.next
-                : TextInputAction.newline,
-            key: Key('customer-$key'),
-            controller: _c[key],
-            keyboardType: keyboardFor(key) ?? keyboard,
-            textCapitalization: capitalizationFor(key),
-            maxLines: lines,
-            // The app-wide typing rule for this kind of box (input_rules.dart).
-            inputFormatters: inputRuleFor(key),
-            maxLength: maxDigitsFor(key),
-            buildCounter: noCounter,
-            decoration: InputDecoration(
-              label: FieldLabel(label, required: required, lift: true),
-              errorText: errors[key],
+          child: BigBox(
+            controller: _c[key]!,
+            lines: lines,
+            child: TextField(
+              textInputAction: lines == 1
+                  ? TextInputAction.next
+                  : TextInputAction.newline,
+              key: Key('customer-$key'),
+              controller: _c[key],
+              keyboardType: keyboardFor(key) ?? keyboard,
+              textCapitalization: capitalizationFor(key),
+              maxLines: lines,
+              // The app-wide typing rule for this kind of box (input_rules.dart).
+              inputFormatters: inputRuleFor(key),
+              maxLength: maxDigitsFor(key),
+              buildCounter: noCounter,
+              decoration: InputDecoration(
+                label: FieldLabel(label, required: required, lift: true),
+                errorText: errors[key],
+              ),
             ),
           ),
         ),

@@ -20,6 +20,8 @@ import '../../../data/firestore_errors.dart';
 
 import '../../widgets/field_help.dart' show HelpAbove, HelpTitle;
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -277,19 +279,22 @@ class StaffScreen extends StatelessWidget {
               HelpAbove(
                 title: context.l10n.email,
                 body: context.l10n.claimFirstSignIn,
-                child: TextField(
-                  textInputAction: TextInputAction.next,
+                child: BigBox(
                   controller: controller,
-                  autofocus: true,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    label: FieldLabel(context.l10n.email),
-                    errorText: emailError,
-                    errorMaxLines: 3,
+                  child: TextField(
+                    textInputAction: TextInputAction.next,
+                    controller: controller,
+                    autofocus: true,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      label: FieldLabel(context.l10n.email),
+                      errorText: emailError,
+                      errorMaxLines: 3,
+                    ),
+                    onChanged: (_) {
+                      if (emailError != null) setState(() => emailError = null);
+                    },
                   ),
-                  onChanged: (_) {
-                    if (emailError != null) setState(() => emailError = null);
-                  },
                 ),
               ),
               const SizedBox(height: 16),

@@ -33,7 +33,7 @@ class StepTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 4, bottom: 8),
+    padding: const EdgeInsets.only(top: 2, bottom: 0),
     child: Row(
       children: [
         Container(

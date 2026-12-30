@@ -11,6 +11,8 @@ import '../../../data/firestore_errors.dart';
 import '../../../data/offline_write.dart' show NeedsInternet;
 import '../../../l10n/rule_messages.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -1050,18 +1052,21 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('sold-price'),
-            inputFormatters: moneyInput(),
+          BigBox(
             controller: _controller,
-            keyboardType: moneyKeyboard,
-            onChanged: (_) {
-              if (_priceError != null) setState(() => _priceError = null);
-            },
-            decoration: InputDecoration(
-              labelText: context.l10n.soldPrice,
-              errorText: _priceError,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('sold-price'),
+              inputFormatters: moneyInput(),
+              controller: _controller,
+              keyboardType: moneyKeyboard,
+              onChanged: (_) {
+                if (_priceError != null) setState(() => _priceError = null);
+              },
+              decoration: InputDecoration(
+                labelText: context.l10n.soldPrice,
+                errorText: _priceError,
+              ),
             ),
           ),
           Text(
@@ -1573,20 +1578,23 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
                     },
                   )
                 : null,
-            child: TextField(
-              key: const Key('repair-done-cost'),
+            child: BigBox(
               controller: _cost,
-              keyboardType: keyboardFor('askingPrice'),
-              inputFormatters: inputRuleFor('askingPrice'),
-              textInputAction: TextInputAction.next,
-              onChanged: _costChanged,
-              decoration: InputDecoration(
-                labelText: widget.fromJob == null
-                    ? l10n.repairDoneCost
-                    : l10n.repairDoneOtherCost,
-                prefixIcon: boxIcon(const Icon(SolarIconsOutline.bill)),
-                prefixText: '₹ ',
-                errorText: _costError,
+              child: TextField(
+                key: const Key('repair-done-cost'),
+                controller: _cost,
+                keyboardType: keyboardFor('askingPrice'),
+                inputFormatters: inputRuleFor('askingPrice'),
+                textInputAction: TextInputAction.next,
+                onChanged: _costChanged,
+                decoration: InputDecoration(
+                  labelText: widget.fromJob == null
+                      ? l10n.repairDoneCost
+                      : l10n.repairDoneOtherCost,
+                  prefixIcon: boxIcon(const Icon(SolarIconsOutline.bill)),
+                  prefixText: '₹ ',
+                  errorText: _costError,
+                ),
               ),
             ),
           ),
@@ -1614,23 +1622,26 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
             ),
           if (widget.setsPrice) ...[
             const SizedBox(height: 14),
-            TextField(
-              key: const Key('repair-done-price'),
+            BigBox(
               controller: _price,
-              keyboardType: keyboardFor('askingPrice'),
-              inputFormatters: inputRuleFor('askingPrice'),
-              onChanged: (_) => setState(() => _priceTouched = true),
-              decoration: InputDecoration(
-                labelText: l10n.repairDonePrice,
-                prefixIcon: boxIcon(const Icon(SolarIconsOutline.tagPrice)),
-                prefixText: '₹ ',
-                helperText: _waitsForPrice
-                    ? l10n.askingPriceLater
-                    : _priceTouched
-                    ? null
-                    : l10n.repairDonePriceHint,
-                helperMaxLines: 2,
-                errorText: _priceError,
+              child: TextField(
+                key: const Key('repair-done-price'),
+                controller: _price,
+                keyboardType: keyboardFor('askingPrice'),
+                inputFormatters: inputRuleFor('askingPrice'),
+                onChanged: (_) => setState(() => _priceTouched = true),
+                decoration: InputDecoration(
+                  labelText: l10n.repairDonePrice,
+                  prefixIcon: boxIcon(const Icon(SolarIconsOutline.tagPrice)),
+                  prefixText: '₹ ',
+                  helperText: _waitsForPrice
+                      ? l10n.askingPriceLater
+                      : _priceTouched
+                      ? null
+                      : l10n.repairDonePriceHint,
+                  helperMaxLines: 2,
+                  errorText: _priceError,
+                ),
               ),
             ),
           ],

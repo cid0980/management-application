@@ -10,6 +10,8 @@ import '../../widgets/customer_picker.dart';
 
 import 'dart:async';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/new_option.dart';
@@ -716,22 +718,26 @@ class _EnquiryFormState extends State<EnquiryForm>
         child: NextWhenFull(
           digits: maxDigitsFor(key),
           controller: _c[key]!,
-          child: TextField(
-            textInputAction: lines == 1
-                ? TextInputAction.next
-                : TextInputAction.newline,
-            key: Key('enquiry-$key'),
-            controller: _c[key],
-            keyboardType: keyboardFor(key) ?? keyboard,
-            textCapitalization: capitalizationFor(key),
-            maxLines: lines,
-            // The app-wide typing rule for this kind of box (input_rules.dart).
-            inputFormatters: inputRuleFor(key),
-            maxLength: maxDigitsFor(key),
-            buildCounter: noCounter,
-            decoration: InputDecoration(
-              label: FieldLabel(label, required: required),
-              errorText: errors[key],
+          child: BigBox(
+            controller: _c[key]!,
+            lines: lines,
+            child: TextField(
+              textInputAction: lines == 1
+                  ? TextInputAction.next
+                  : TextInputAction.newline,
+              key: Key('enquiry-$key'),
+              controller: _c[key],
+              keyboardType: keyboardFor(key) ?? keyboard,
+              textCapitalization: capitalizationFor(key),
+              maxLines: lines,
+              // The app-wide typing rule for this kind of box (input_rules.dart).
+              inputFormatters: inputRuleFor(key),
+              maxLength: maxDigitsFor(key),
+              buildCounter: noCounter,
+              decoration: InputDecoration(
+                label: FieldLabel(label, required: required),
+                errorText: errors[key],
+              ),
             ),
           ),
         ),

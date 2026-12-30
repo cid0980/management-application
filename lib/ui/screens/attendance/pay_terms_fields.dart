@@ -1,3 +1,5 @@
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -255,23 +257,26 @@ class PayTermsFields extends StatelessWidget {
           style: small,
         ),
         const SizedBox(height: 12),
-        TextField(
-          key: const Key('salary-rate'),
+        BigBox(
           controller: draft.amount,
-          keyboardType: moneyKeyboard,
-          inputFormatters: moneyInput(),
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            label: FieldLabel(switch (draft.basis) {
-              PayBasis.monthly => l10n.payAmountMonthly,
-              PayBasis.daily => l10n.payAmountDaily,
-              PayBasis.hourly => l10n.payAmountHourly,
-            }, required: amountRequired),
-            prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-            errorText: error,
-            errorMaxLines: 3,
+          child: TextField(
+            key: const Key('salary-rate'),
+            controller: draft.amount,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              label: FieldLabel(switch (draft.basis) {
+                PayBasis.monthly => l10n.payAmountMonthly,
+                PayBasis.daily => l10n.payAmountDaily,
+                PayBasis.hourly => l10n.payAmountHourly,
+              }, required: amountRequired),
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              errorText: error,
+              errorMaxLines: 3,
+            ),
+            onChanged: (_) => onChanged(),
           ),
-          onChanged: (_) => onChanged(),
         ),
         const SizedBox(height: 16),
         HelpTitle(
@@ -312,16 +317,19 @@ class PayTermsFields extends StatelessWidget {
         HelpAbove(
           title: l10n.salOvertimeRate,
           body: l10n.salOvertimeHelp,
-          child: TextField(
-            key: const Key('salary-overtime'),
+          child: BigBox(
             controller: draft.overtime,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.salOvertimeRate),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+            child: TextField(
+              key: const Key('salary-overtime'),
+              controller: draft.overtime,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.salOvertimeRate),
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              ),
+              onChanged: (_) => onChanged(),
             ),
-            onChanged: (_) => onChanged(),
           ),
         ),
       ],

@@ -4,6 +4,8 @@ import '../../widgets/typed_count.dart';
 import '../../widgets/busy_button.dart';
 import '../../../data/firestore_errors.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -1138,43 +1140,49 @@ class _DiscountSheetState extends State<_DiscountSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            key: const Key('discount-name'),
+          BigBox(
             controller: _name,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.setDiscountName, required: true),
-              errorText: _nameError,
+            child: TextField(
+              key: const Key('discount-name'),
+              controller: _name,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.setDiscountName, required: true),
+                errorText: _nameError,
+              ),
+              onChanged: (_) {
+                if (_nameError != null) setState(() => _nameError = null);
+              },
             ),
-            onChanged: (_) {
-              if (_nameError != null) setState(() => _nameError = null);
-            },
           ),
           const SizedBox(height: 10),
-          TextField(
-            key: const Key('discount-percent'),
+          BigBox(
             controller: _percent,
-            keyboardType: TextInputType.number,
-            inputFormatters: wholeNumberInput(
-              maxDigits: 2,
-              onRefused: () =>
-                  setState(() => _percentError = l10n.wholeNumbersOnly),
+            child: TextField(
+              key: const Key('discount-percent'),
+              controller: _percent,
+              keyboardType: TextInputType.number,
+              inputFormatters: wholeNumberInput(
+                maxDigits: 2,
+                onRefused: () =>
+                    setState(() => _percentError = l10n.wholeNumbersOnly),
+              ),
+              maxLength: 2,
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.setDiscountPercent, required: true),
+                suffixText: '%',
+                errorText: _percentError,
+              ),
+              // "Whole numbers only" stays until the box is emptied, so 1.5
+              // cannot quietly become 15.
+              onChanged: (v) {
+                if (_percentError != null &&
+                    (_percentError != l10n.wholeNumbersOnly || v.isEmpty)) {
+                  setState(() => _percentError = null);
+                }
+              },
             ),
-            maxLength: 2,
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.setDiscountPercent, required: true),
-              suffixText: '%',
-              errorText: _percentError,
-            ),
-            // "Whole numbers only" stays until the box is emptied, so 1.5
-            // cannot quietly become 15.
-            onChanged: (v) {
-              if (_percentError != null &&
-                  (_percentError != l10n.wholeNumbersOnly || v.isEmpty)) {
-                setState(() => _percentError = null);
-              }
-            },
           ),
         ],
       ),
@@ -1255,13 +1263,16 @@ class _RewardsSectionState extends State<_RewardsSection> {
       String? prefix,
     }) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextField(
-        key: key,
+      child: BigBox(
         controller: c,
-        keyboardType: moneyKeyboard,
-        inputFormatters: moneyInput(),
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(labelText: label, prefixText: prefix),
+        child: TextField(
+          key: key,
+          controller: c,
+          keyboardType: moneyKeyboard,
+          inputFormatters: moneyInput(),
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(labelText: label, prefixText: prefix),
+        ),
       ),
     );
     return _Section(
@@ -1406,16 +1417,19 @@ class _RatingRewardsSectionState extends State<_RatingRewardsSection> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: TextField(
-                    key: Key('rating-reward-$stars'),
+                  child: BigBox(
                     controller: _boxes[stars - 1],
-                    keyboardType: moneyKeyboard,
-                    inputFormatters: moneyInput(),
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: ratingStarsLabel(l10n, stars),
-                      prefixText: '₹ ',
-                      hintText: '0',
+                    child: TextField(
+                      key: Key('rating-reward-$stars'),
+                      controller: _boxes[stars - 1],
+                      keyboardType: moneyKeyboard,
+                      inputFormatters: moneyInput(),
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: ratingStarsLabel(l10n, stars),
+                        prefixText: '₹ ',
+                        hintText: '0',
+                      ),
                     ),
                   ),
                 ),
@@ -1484,13 +1498,16 @@ class _CardChargeSectionState extends State<_CardChargeSection> {
     final debit = asAmount(_debit.text);
     final credit = asAmount(_credit.text);
     Widget box(Key key, TextEditingController c, String label) => Expanded(
-      child: TextField(
-        key: key,
+      child: BigBox(
         controller: c,
-        keyboardType: moneyKeyboard,
-        inputFormatters: moneyInput(),
-        onChanged: (_) => setState(() => _error = null),
-        decoration: InputDecoration(labelText: label, suffixText: '%'),
+        child: TextField(
+          key: key,
+          controller: c,
+          keyboardType: moneyKeyboard,
+          inputFormatters: moneyInput(),
+          onChanged: (_) => setState(() => _error = null),
+          decoration: InputDecoration(labelText: label, suffixText: '%'),
+        ),
       ),
     );
     return _Section(
@@ -1956,12 +1973,15 @@ class _RenameDialogState extends State<_RenameDialog> {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.setRename),
-      content: TextField(
-        key: const Key('rename-field'),
+      content: BigBox(
         controller: _controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.sentences,
-        onSubmitted: (v) => Navigator.of(context).pop(v),
+        child: TextField(
+          key: const Key('rename-field'),
+          controller: _controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          onSubmitted: (v) => Navigator.of(context).pop(v),
+        ),
       ),
       actions: [
         TextButton(
@@ -2037,20 +2057,23 @@ class _ListEditorState extends State<_ListEditor> {
         ),
         const SizedBox(height: 12),
         if (widget.values.length >= _searchFrom) ...[
-          TextField(
-            textInputAction: TextInputAction.search,
-            key: Key('search-${widget.kindKey}'),
+          BigBox(
             controller: _search,
-            decoration: InputDecoration(
-              hintText: l10n.setSearchList,
-              prefixIcon: boxIcon(
-                const Icon(SolarIconsOutline.magnifier, size: 20),
+            child: TextField(
+              textInputAction: TextInputAction.search,
+              key: Key('search-${widget.kindKey}'),
+              controller: _search,
+              decoration: InputDecoration(
+                hintText: l10n.setSearchList,
+                prefixIcon: boxIcon(
+                  const Icon(SolarIconsOutline.magnifier, size: 20),
+                ),
               ),
+              onChanged: (v) {
+                SearchMemory.write(_memory, v);
+                setState(() => _query = v);
+              },
             ),
-            onChanged: (v) {
-              SearchMemory.write(_memory, v);
-              setState(() => _query = v);
-            },
           ),
           const SizedBox(height: 12),
         ],
@@ -2321,21 +2344,25 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
         child: NextWhenFull(
           digits: maxDigitsFor(key),
           controller: c,
-          child: TextField(
-            textInputAction: lines == 1
-                ? TextInputAction.next
-                : TextInputAction.newline,
-            key: Key('shop-$key'),
+          child: BigBox(
             controller: c,
-            keyboardType: keyboardFor(key) ?? keyboard,
-            textCapitalization: capitalizationFor(key),
-            maxLines: lines,
-            inputFormatters: inputRuleFor(key),
-            maxLength: maxDigitsFor(key),
-            buildCounter: noCounter,
-            decoration: InputDecoration(
-              labelText: label,
-              errorText: _errors[key],
+            lines: lines,
+            child: TextField(
+              textInputAction: lines == 1
+                  ? TextInputAction.next
+                  : TextInputAction.newline,
+              key: Key('shop-$key'),
+              controller: c,
+              keyboardType: keyboardFor(key) ?? keyboard,
+              textCapitalization: capitalizationFor(key),
+              maxLines: lines,
+              inputFormatters: inputRuleFor(key),
+              maxLength: maxDigitsFor(key),
+              buildCounter: noCounter,
+              decoration: InputDecoration(
+                labelText: label,
+                errorText: _errors[key],
+              ),
             ),
           ),
         ),
@@ -2832,19 +2859,22 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
     final l10n = context.l10n;
     return _Section(
       children: [
-        TextField(
-          textInputAction: TextInputAction.next,
-          key: const Key('public-web-address'),
+        BigBox(
           controller: _controller,
-          keyboardType: TextInputType.url,
-          decoration: InputDecoration(
-            labelText: l10n.publicWebAddress,
-            hintText: 'https://your-shop.web.app',
-            errorText: _error,
+          child: TextField(
+            textInputAction: TextInputAction.next,
+            key: const Key('public-web-address'),
+            controller: _controller,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(
+              labelText: l10n.publicWebAddress,
+              hintText: 'https://your-shop.web.app',
+              errorText: _error,
+            ),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
           ),
-          onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
-          },
         ),
         const SizedBox(height: 8),
         WideButton(
@@ -2921,12 +2951,15 @@ class _AddFieldState extends State<SettingAddField> {
     return Row(
       children: [
         Expanded(
-          child: TextField(
-            key: Key(widget.fieldKey),
+          child: BigBox(
             controller: _controller,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: widget.hint, isDense: true),
-            onSubmitted: (_) => _submit(),
+            child: TextField(
+              key: Key(widget.fieldKey),
+              controller: _controller,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(hintText: widget.hint, isDense: true),
+              onSubmitted: (_) => _submit(),
+            ),
           ),
         ),
         const SizedBox(width: 8),

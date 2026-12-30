@@ -135,7 +135,7 @@ class FormLook extends ThemeExtension<FormLook> {
 }
 
 /// The box being typed in is bigger than the others (`BigBox`; owner,
-/// 2026-12-30). In the theme, so the small forms a form opens have it too.
+/// 2026-12-30). In the app's theme, so every form and small form has it.
 class BigTyping extends ThemeExtension<BigTyping> {
   const BigTyping();
 
@@ -187,16 +187,7 @@ class GreenWhitePage extends StatelessWidget {
 /// Flutter carries the theme into them. Colours only: nothing the form does
 /// is in here.
 class GreenWhiteForm extends StatelessWidget {
-  const GreenWhiteForm({
-    super.key,
-    this.calm = false,
-    this.bigTyping = false,
-    required this.child,
-  });
-
-  /// The box being typed in is drawn bigger ([BigTyping]). Buy phone,
-  /// Repair and Sales (owner, 2026-12-30). Goes with [calm].
-  final bool bigTyping;
+  const GreenWhiteForm({super.key, this.calm = false, required this.child});
 
   /// Black for what is picked ([FormLook.quiet]).
   final bool calm;
@@ -204,19 +195,10 @@ class GreenWhiteForm extends StatelessWidget {
 
   static final ThemeData theme = _build();
   static final ThemeData calmTheme = _build(quiet: true);
-  static final ThemeData bigTypingTheme = calmTheme.copyWith(
-    extensions: [...calmTheme.extensions.values, const BigTyping()],
-  );
 
   @override
-  Widget build(BuildContext context) => Theme(
-    data: bigTyping
-        ? bigTypingTheme
-        : calm
-        ? calmTheme
-        : theme,
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      Theme(data: calm ? calmTheme : theme, child: child);
 
   static const _edge = GreenWhite.edge;
 
@@ -260,7 +242,11 @@ class GreenWhiteForm extends StatelessWidget {
       ),
       scaffoldBackgroundColor: GreenWhite.page,
       textTheme: text,
-      extensions: [_meanings, quiet ? FormLook.quiet : FormLook.green],
+      extensions: [
+        _meanings,
+        quiet ? FormLook.quiet : FormLook.green,
+        const BigTyping(),
+      ],
       cardTheme: base.cardTheme.copyWith(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),

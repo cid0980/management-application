@@ -1,4 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
+
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:provider/provider.dart';
@@ -984,75 +987,91 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                 ),
               ),
             if (_product.isNotEmpty) ...[
-              TextField(
-                key: const Key('purchase-quantity'),
+              BigBox(
                 controller: _quantity,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
-                  label: FieldLabel(l10n.purchaseQuantity, required: true),
-                  errorText: _quantityError,
+                child: TextField(
+                  key: const Key('purchase-quantity'),
+                  controller: _quantity,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    label: FieldLabel(l10n.purchaseQuantity, required: true),
+                    errorText: _quantityError,
+                  ),
+                  onChanged: (_) {
+                    if (_quantityError != null) {
+                      setState(() => _quantityError = null);
+                    }
+                  },
                 ),
-                onChanged: (_) {
-                  if (_quantityError != null) {
-                    setState(() => _quantityError = null);
-                  }
-                },
               ),
               if (isNew) ...[
                 const SizedBox(height: 10),
-                TextField(
-                  key: const Key('purchase-selling'),
+                BigBox(
                   controller: _selling,
-                  keyboardType: moneyKeyboard,
-                  inputFormatters: moneyInput(),
-                  decoration: InputDecoration(
-                    label: FieldLabel(
-                      l10n.purchaseSellingPrice,
-                      required: true,
+                  child: TextField(
+                    key: const Key('purchase-selling'),
+                    controller: _selling,
+                    keyboardType: moneyKeyboard,
+                    inputFormatters: moneyInput(),
+                    decoration: InputDecoration(
+                      label: FieldLabel(
+                        l10n.purchaseSellingPrice,
+                        required: true,
+                      ),
+                      prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                      errorText: _sellingError,
                     ),
-                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                    errorText: _sellingError,
+                    onChanged: (_) {
+                      if (_sellingError != null) {
+                        setState(() => _sellingError = null);
+                      }
+                    },
                   ),
-                  onChanged: (_) {
-                    if (_sellingError != null) {
-                      setState(() => _sellingError = null);
-                    }
-                  },
                 ),
               ],
             ],
             const SizedBox(height: 12),
           ],
           if (_step == 0) ...[
-            TextField(
-              key: const Key('purchase-amount'),
+            BigBox(
               controller: _amount,
-              keyboardType: moneyKeyboard,
-              inputFormatters: moneyInput(),
-              decoration: InputDecoration(
-                label: FieldLabel(l10n.purchaseAmount, required: true),
-                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                errorText: _amountError,
+              child: TextField(
+                key: const Key('purchase-amount'),
+                controller: _amount,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                decoration: InputDecoration(
+                  label: FieldLabel(l10n.purchaseAmount, required: true),
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText: _amountError,
+                ),
+                onChanged: (_) {
+                  if (_amountError != null) setState(() => _amountError = null);
+                },
               ),
-              onChanged: (_) {
-                if (_amountError != null) setState(() => _amountError = null);
-              },
             ),
             const SizedBox(height: 10),
-            TextField(
-              key: const Key('purchase-invoice'),
+            BigBox(
               controller: _invoice,
-              decoration: InputDecoration(labelText: l10n.purchaseInvoice),
+              child: TextField(
+                key: const Key('purchase-invoice'),
+                controller: _invoice,
+                decoration: InputDecoration(labelText: l10n.purchaseInvoice),
+              ),
             ),
             const SizedBox(height: 10),
-            TextField(
-              key: const Key('purchase-note'),
+            BigBox(
               controller: _note,
-              textCapitalization: TextCapitalization.sentences,
-              maxLines: 2,
-              minLines: 1,
-              decoration: InputDecoration(labelText: l10n.notes),
+              lines: 2,
+              child: TextField(
+                key: const Key('purchase-note'),
+                controller: _note,
+                textCapitalization: TextCapitalization.sentences,
+                maxLines: 2,
+                minLines: 1,
+                decoration: InputDecoration(labelText: l10n.notes),
+              ),
             ),
           ] else ...[
             // Step 2: what was paid. The amount comes first, so the choices
@@ -1101,27 +1120,30 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                 amountBox: _paidChoice == 'part'
                     ? Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: TextField(
-                          key: const Key('purchase-paid'),
+                        child: BigBox(
                           controller: _paid,
-                          keyboardType: moneyKeyboard,
-                          inputFormatters: moneyInput(),
-                          decoration: InputDecoration(
-                            label: FieldLabel(
-                              l10n.paidNowPartLabel,
-                              required: true,
+                          child: TextField(
+                            key: const Key('purchase-paid'),
+                            controller: _paid,
+                            keyboardType: moneyKeyboard,
+                            inputFormatters: moneyInput(),
+                            decoration: InputDecoration(
+                              label: FieldLabel(
+                                l10n.paidNowPartLabel,
+                                required: true,
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.currency_rupee,
+                                size: 20,
+                              ),
+                              errorText: _paidError,
                             ),
-                            prefixIcon: const Icon(
-                              Icons.currency_rupee,
-                              size: 20,
-                            ),
-                            errorText: _paidError,
+                            onChanged: (_) {
+                              if (_paidError != null) {
+                                setState(() => _paidError = null);
+                              }
+                            },
                           ),
-                          onChanged: (_) {
-                            if (_paidError != null) {
-                              setState(() => _paidError = null);
-                            }
-                          },
                         ),
                       )
                     : null,

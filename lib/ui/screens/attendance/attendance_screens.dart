@@ -6,6 +6,8 @@ import '../../widgets/rise_in.dart';
 import '../../widgets/page_buttons.dart';
 import '../../../domain/printing/print_look.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/form_look.dart';
@@ -1146,10 +1148,13 @@ class _RequestSheetState extends State<_RequestSheet> {
             ),
           ],
           const SizedBox(height: 12),
-          TextField(
-            key: const Key('request-note'),
+          BigBox(
             controller: _note,
-            decoration: InputDecoration(labelText: l10n.notes),
+            child: TextField(
+              key: const Key('request-note'),
+              controller: _note,
+              decoration: InputDecoration(labelText: l10n.notes),
+            ),
           ),
         ],
       ),
@@ -2502,14 +2507,17 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(
-                  key: const Key('void-reason'),
+                BigBox(
                   controller: reason,
-                  decoration: InputDecoration(
-                    label: FieldLabel(sheet.l10n.why, required: true),
-                    errorText: error,
+                  child: TextField(
+                    key: const Key('void-reason'),
+                    controller: reason,
+                    decoration: InputDecoration(
+                      label: FieldLabel(sheet.l10n.why, required: true),
+                      errorText: error,
+                    ),
+                    onChanged: (_) => setSheet(() => error = null),
                   ),
-                  onChanged: (_) => setSheet(() => error = null),
                 ),
                 const SizedBox(height: 8),
                 PickRow(

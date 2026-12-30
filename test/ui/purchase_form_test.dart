@@ -906,11 +906,7 @@ void main() {
         'has no commas or gaps', (tester) async {
       final store = await pumpForm(
         tester,
-        home: const GreenWhiteForm(
-          calm: true,
-          bigTyping: true,
-          child: PurchaseForm(),
-        ),
+        home: const GreenWhiteForm(calm: true, child: PurchaseForm()),
       );
       await fillValid(tester, askingPrice: '125000');
       await step(tester, 1);
@@ -1852,16 +1848,12 @@ void main() {
 
     // With the bigger box too (owner, 2026-12-30): its new height is there
     // before the form measures it.
-    for (final big in [false, true]) {
+    {
       testWidgets('every text box on every step goes to the top when the '
-          'keyboard opens${big ? ', the bigger box' : ''}', (tester) async {
+          'keyboard opens', (tester) async {
         await pumpForm(
           tester,
-          home: GreenWhiteForm(
-            calm: true,
-            bigTyping: big,
-            child: const PurchaseForm(),
-          ),
+          home: GreenWhiteForm(calm: true, child: const PurchaseForm()),
         );
         tester.view.physicalSize = const Size(400, 860);
         tester.view.devicePixelRatio = 1.0;

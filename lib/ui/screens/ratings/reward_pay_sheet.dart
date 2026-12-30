@@ -1,5 +1,7 @@
 import '../../../domain/shops/permissions.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -88,17 +90,20 @@ Future<void> showRewardPaySheet(
                 controller: amount,
                 allKey: const Key('reward-fill'),
                 onFilled: () => set(() => err = null),
-                field: TextField(
-                  key: const Key('reward-amount'),
+                field: BigBox(
                   controller: amount,
-                  keyboardType: moneyKeyboard,
-                  inputFormatters: moneyInput(),
-                  decoration: InputDecoration(
-                    label: FieldLabel(sheet.l10n.amount, required: true),
-                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                    errorText: err,
+                  child: TextField(
+                    key: const Key('reward-amount'),
+                    controller: amount,
+                    keyboardType: moneyKeyboard,
+                    inputFormatters: moneyInput(),
+                    decoration: InputDecoration(
+                      label: FieldLabel(sheet.l10n.amount, required: true),
+                      prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                      errorText: err,
+                    ),
+                    onChanged: (_) => set(() => err = null),
                   ),
-                  onChanged: (_) => set(() => err = null),
                 ),
               ),
               ChoiceRow<String>(

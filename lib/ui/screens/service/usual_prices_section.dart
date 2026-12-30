@@ -1,3 +1,5 @@
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -213,19 +215,24 @@ class _PriceSheetState extends State<_PriceSheet> {
           HelpAbove(
             title: l10n.usualPriceProblem,
             body: l10n.usualPriceProblemHint,
-            child: TextField(
-              key: const Key('usual-price-problem'),
+            child: BigBox(
               controller: _problem,
-              autofocus: widget.problem == null,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                label: FieldLabel(l10n.usualPriceProblem),
-                errorText: _problemError,
+              child: TextField(
+                key: const Key('usual-price-problem'),
+                controller: _problem,
+                autofocus: widget.problem == null,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  label: FieldLabel(l10n.usualPriceProblem),
+                  errorText: _problemError,
+                ),
+                onChanged: (_) {
+                  if (_problemError != null) {
+                    setState(() => _problemError = null);
+                  }
+                },
               ),
-              onChanged: (_) {
-                if (_problemError != null) setState(() => _problemError = null);
-              },
             ),
           ),
           if (widget.suggestions.isNotEmpty) ...[
@@ -250,21 +257,24 @@ class _PriceSheetState extends State<_PriceSheet> {
             ),
           ],
           const SizedBox(height: 12),
-          TextField(
-            key: const Key('usual-price-amount'),
+          BigBox(
             controller: _price,
-            autofocus: widget.problem != null,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              labelText: l10n.usualPricePrice,
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _priceError,
+            child: TextField(
+              key: const Key('usual-price-amount'),
+              controller: _price,
+              autofocus: widget.problem != null,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              decoration: InputDecoration(
+                labelText: l10n.usualPricePrice,
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _priceError,
+              ),
+              onChanged: (_) {
+                if (_priceError != null) setState(() => _priceError = null);
+              },
+              onSubmitted: (_) => _save(),
             ),
-            onChanged: (_) {
-              if (_priceError != null) setState(() => _priceError = null);
-            },
-            onSubmitted: (_) => _save(),
           ),
         ],
       ),

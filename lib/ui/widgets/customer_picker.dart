@@ -350,12 +350,15 @@ class _CustomerPickerState extends State<CustomerPicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          key: Key('$k-customerName'),
+        BigBox(
           controller: widget.nameController,
-          textInputAction: TextInputAction.next,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(labelText: l10n.name),
+          child: TextField(
+            key: Key('$k-customerName'),
+            controller: widget.nameController,
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(labelText: l10n.name),
+          ),
         ),
         const SizedBox(height: 10),
         CountAbove(
@@ -364,16 +367,22 @@ class _CustomerPickerState extends State<CustomerPicker> {
           child: NextWhenFull(
             digits: kPhoneDigits,
             controller: widget.phoneController,
-            child: TextField(
-              key: Key('$k-customerPhone'),
+            child: BigBox(
               controller: widget.phoneController,
-              keyboardType: TextInputType.phone,
-              inputFormatters: phoneInput(),
-              maxLength: kPhoneDigits,
-              buildCounter: noCounter,
-              decoration: InputDecoration(
-                label: FieldLabel(l10n.phoneNumber, required: widget.required),
-                errorText: widget.errorText,
+              child: TextField(
+                key: Key('$k-customerPhone'),
+                controller: widget.phoneController,
+                keyboardType: TextInputType.phone,
+                inputFormatters: phoneInput(),
+                maxLength: kPhoneDigits,
+                buildCounter: noCounter,
+                decoration: InputDecoration(
+                  label: FieldLabel(
+                    l10n.phoneNumber,
+                    required: widget.required,
+                  ),
+                  errorText: widget.errorText,
+                ),
               ),
             ),
           ),

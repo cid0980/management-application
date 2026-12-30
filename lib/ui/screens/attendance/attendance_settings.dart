@@ -6,6 +6,8 @@ import '../../widgets/busy_button.dart';
 import '../../widgets/fact_icons.dart';
 import '../../widgets/field_help.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -949,19 +951,22 @@ class _MoneyBoxState extends State<_MoneyBox> {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 8),
-    child: TextField(
+    child: BigBox(
       controller: _c,
-      keyboardType: moneyKeyboard,
-      inputFormatters: moneyInput(),
-      decoration: InputDecoration(
-        labelText: widget.label,
-        prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+      child: TextField(
+        controller: _c,
+        keyboardType: moneyKeyboard,
+        inputFormatters: moneyInput(),
+        decoration: InputDecoration(
+          labelText: widget.label,
+          prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+        ),
+        // Saved as it is typed (after a short wait), when the box is left or
+        // Done is pressed, and when the page is left.
+        onChanged: _typed,
+        onSubmitted: (_) => _flush(),
+        onTapOutside: (_) => _flush(),
       ),
-      // Saved as it is typed (after a short wait), when the box is left or
-      // Done is pressed, and when the page is left.
-      onChanged: _typed,
-      onSubmitted: (_) => _flush(),
-      onTapOutside: (_) => _flush(),
     ),
   );
 }

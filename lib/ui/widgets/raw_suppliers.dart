@@ -1,3 +1,5 @@
+import 'big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -256,18 +258,21 @@ class _RawBuySheetState extends State<_RawBuySheet> {
               ),
             ),
           const SizedBox(height: 14),
-          TextField(
-            key: const Key('raw-supplier-amount'),
+          BigBox(
             controller: _amount,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            onChanged: (_) {
-              if (_amountError != null) setState(() => _amountError = null);
-            },
-            decoration: InputDecoration(
-              labelText: l10n.amount,
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _amountError,
+            child: TextField(
+              key: const Key('raw-supplier-amount'),
+              controller: _amount,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              onChanged: (_) {
+                if (_amountError != null) setState(() => _amountError = null);
+              },
+              decoration: InputDecoration(
+                labelText: l10n.amount,
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _amountError,
+              ),
             ),
           ),
         ],

@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart' show listEquals;
+
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -642,19 +645,22 @@ class _HandOverPageState extends State<HandOverPage>
                 size: 18,
               ),
             ),
-            TextField(
-              key: const Key('handover-raw'),
+            BigBox(
               controller: _raw,
-              // Their sum once a supplier is picked.
-              readOnly: _rawFrom.isNotEmpty,
-              keyboardType: moneyKeyboard,
-              inputFormatters: moneyInput(),
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => setState(() => _rawMissing = false),
-              decoration: InputDecoration(
-                labelText: l10n.rawMaterial,
-                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                errorText: _rawMissing ? l10n.handOverCostNeeded : null,
+              child: TextField(
+                key: const Key('handover-raw'),
+                controller: _raw,
+                // Their sum once a supplier is picked.
+                readOnly: _rawFrom.isNotEmpty,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() => _rawMissing = false),
+                decoration: InputDecoration(
+                  labelText: l10n.rawMaterial,
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText: _rawMissing ? l10n.handOverCostNeeded : null,
+                ),
               ),
             ),
             NoCostChip(
@@ -677,22 +683,25 @@ class _HandOverPageState extends State<HandOverPage>
               }),
             ),
             const SizedBox(height: 4),
-            TextField(
-              key: const Key('handover-outside'),
+            BigBox(
               controller: _outside,
-              keyboardType: moneyKeyboard,
-              inputFormatters: moneyInput(),
-              onChanged: (_) => setState(() {
-                _outsideError = null;
-                _outsideMissing = false;
-              }),
-              decoration: InputDecoration(
-                labelText: l10n.outsideLabour,
-                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                errorText:
-                    _outsideError ??
-                    (_outsideMissing ? l10n.handOverCostNeeded : null),
-                errorMaxLines: 2,
+              child: TextField(
+                key: const Key('handover-outside'),
+                controller: _outside,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                onChanged: (_) => setState(() {
+                  _outsideError = null;
+                  _outsideMissing = false;
+                }),
+                decoration: InputDecoration(
+                  labelText: l10n.outsideLabour,
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText:
+                      _outsideError ??
+                      (_outsideMissing ? l10n.handOverCostNeeded : null),
+                  errorMaxLines: 2,
+                ),
               ),
             ),
             NoCostChip(

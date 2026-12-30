@@ -6,6 +6,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../domain/printing/print_look.dart';
 import '../../../l10n/value_labels.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/rule_messages.dart';
@@ -628,17 +630,20 @@ class _SalaryCardState extends State<SalaryCard> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                key: const Key('advance-amount'),
+              BigBox(
                 controller: amount,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                decoration: InputDecoration(
-                  label: FieldLabel(sheet.l10n.amount, required: true),
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  errorText: err,
+                child: TextField(
+                  key: const Key('advance-amount'),
+                  controller: amount,
+                  keyboardType: moneyKeyboard,
+                  inputFormatters: moneyInput(),
+                  decoration: InputDecoration(
+                    label: FieldLabel(sheet.l10n.amount, required: true),
+                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                    errorText: err,
+                  ),
+                  onChanged: (_) => set(() => err = null),
                 ),
-                onChanged: (_) => set(() => err = null),
               ),
               const SizedBox(height: 12),
               ChoiceRow<String>(
@@ -724,26 +729,32 @@ class _SalaryCardState extends State<SalaryCard> {
                 onPicked: (p) => set(() => plus = p),
               ),
               const SizedBox(height: 12),
-              TextField(
-                key: const Key('line-label'),
+              BigBox(
                 controller: label,
-                decoration: InputDecoration(
-                  label: FieldLabel(sheet.l10n.salLineWhat, required: true),
+                child: TextField(
+                  key: const Key('line-label'),
+                  controller: label,
+                  decoration: InputDecoration(
+                    label: FieldLabel(sheet.l10n.salLineWhat, required: true),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
-                key: const Key('line-amount'),
+              BigBox(
                 controller: amount,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                decoration: InputDecoration(
-                  label: FieldLabel(sheet.l10n.amount, required: true),
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  errorText: err,
-                  errorMaxLines: 2,
+                child: TextField(
+                  key: const Key('line-amount'),
+                  controller: amount,
+                  keyboardType: moneyKeyboard,
+                  inputFormatters: moneyInput(),
+                  decoration: InputDecoration(
+                    label: FieldLabel(sheet.l10n.amount, required: true),
+                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                    errorText: err,
+                    errorMaxLines: 2,
+                  ),
+                  onChanged: (_) => set(() => err = null),
                 ),
-                onChanged: (_) => set(() => err = null),
               ),
             ],
           ),

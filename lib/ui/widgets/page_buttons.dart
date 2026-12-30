@@ -39,6 +39,7 @@ import '../theme/form_look.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import 'press_dip.dart';
+import '../theme/one_line.dart';
 import '../theme/green_white.dart';
 
 /// The space between buttons and boxes (rule 2 and 3).
@@ -47,7 +48,7 @@ abstract final class ButtonGap {
   static const double between = 8;
 
   /// After a group of buttons, before the next box or heading.
-  static const double section = 16;
+  static const double section = 12;
 
   /// Between a box and its own small action.
   static const double underBox = 6;
@@ -78,12 +79,7 @@ class WideButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final red = Theme.of(context).colorScheme.error;
-    final words = Text(
-      label,
-      maxLines: 2,
-      textAlign: TextAlign.center,
-      overflow: TextOverflow.ellipsis,
-    );
+    final words = Text(label, maxLines: 1, textAlign: TextAlign.center);
     final height = compact ? 44.0 : 50.0;
     if (filled) {
       return SizedBox(
@@ -185,7 +181,7 @@ class BoxAction extends StatelessWidget {
             ),
           )
         : look(context, danger: danger);
-    final words = Text(label, maxLines: 2, overflow: TextOverflow.ellipsis);
+    final words = Text(label, maxLines: 1);
     return icon == null
         ? TextButton(onPressed: onPressed, style: style, child: words)
         : TextButton.icon(
@@ -340,29 +336,31 @@ class TapPill extends StatelessWidget {
                   horizontal: 12,
                   vertical: 6,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) ...[
-                      Icon(icon, size: 17, color: color),
-                      const SizedBox(width: 6),
+                child: OneLine(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, size: 17, color: color),
+                        const SizedBox(width: 6),
+                      ],
+                      Flexible(
+                        child:
+                            child ??
+                            Text(
+                              label,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ).merge(style).copyWith(color: color),
+                            ),
+                      ),
+                      if (arrow != null) ...[
+                        const SizedBox(width: 4),
+                        Icon(arrow, size: 16, color: color),
+                      ],
                     ],
-                    Flexible(
-                      child:
-                          child ??
-                          Text(
-                            label,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                            ).merge(style).copyWith(color: color),
-                          ),
-                    ),
-                    if (arrow != null) ...[
-                      const SizedBox(width: 4),
-                      Icon(arrow, size: 16, color: color),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ),

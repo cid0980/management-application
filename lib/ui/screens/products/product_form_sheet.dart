@@ -13,6 +13,8 @@ import '../../widgets/discard_guard.dart';
 
 import '../../widgets/field_help.dart' show HelpAbove, HelpTitle;
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/margins.dart';
@@ -702,16 +704,19 @@ class _ProductFormState extends State<ProductForm>
       child: HelpAbove(
         title: context.l10n.compatibleModels,
         body: context.l10n.compatibleModelsHelp,
-        child: TextField(
-          key: const Key('product-compatibleModels'),
-          controller: _c['compatibleModels'],
-          textInputAction: TextInputAction.next,
-          autocorrect: false,
-          enableSuggestions: false,
-          inputFormatters: [modelListInput()],
-          decoration: InputDecoration(
-            prefixIcon: boxIcon(const Icon(SolarIconsOutline.smartphone)),
-            label: FieldLabel(context.l10n.compatibleModels),
+        child: BigBox(
+          controller: _c['compatibleModels']!,
+          child: TextField(
+            key: const Key('product-compatibleModels'),
+            controller: _c['compatibleModels'],
+            textInputAction: TextInputAction.next,
+            autocorrect: false,
+            enableSuggestions: false,
+            inputFormatters: [modelListInput()],
+            decoration: InputDecoration(
+              prefixIcon: boxIcon(const Icon(SolarIconsOutline.smartphone)),
+              label: FieldLabel(context.l10n.compatibleModels),
+            ),
           ),
         ),
       ),
@@ -739,31 +744,35 @@ class _ProductFormState extends State<ProductForm>
         child: NextWhenFull(
           digits: maxDigitsFor(key),
           controller: _c[key]!,
-          child: TextField(
-            textInputAction: lines == 1
-                ? TextInputAction.next
-                : TextInputAction.newline,
-            key: Key('product-$key'),
-            controller: _c[key],
-            keyboardType: keyboardFor(key) ?? keyboard,
-            textCapitalization: capitalizationFor(key),
-            maxLines: lines,
-            // The app-wide typing rule for this kind of box (input_rules.dart).
-            inputFormatters: inputRuleFor(key),
-            maxLength: maxDigitsFor(key),
-            buildCounter: noCounter,
-            decoration: InputDecoration(
-              // The same icon as on the record page.
-              // A product's name is a thing, not a person (report 2 #29).
-              prefixIcon: boxIcon(
-                key == 'name'
-                    ? const Icon(SolarIconsOutline.boxMinimalistic)
-                    : fieldIcon(key) == null
-                    ? null
-                    : Icon(fieldIcon(key)),
+          child: BigBox(
+            controller: _c[key]!,
+            lines: lines,
+            child: TextField(
+              textInputAction: lines == 1
+                  ? TextInputAction.next
+                  : TextInputAction.newline,
+              key: Key('product-$key'),
+              controller: _c[key],
+              keyboardType: keyboardFor(key) ?? keyboard,
+              textCapitalization: capitalizationFor(key),
+              maxLines: lines,
+              // The app-wide typing rule for this kind of box (input_rules.dart).
+              inputFormatters: inputRuleFor(key),
+              maxLength: maxDigitsFor(key),
+              buildCounter: noCounter,
+              decoration: InputDecoration(
+                // The same icon as on the record page.
+                // A product's name is a thing, not a person (report 2 #29).
+                prefixIcon: boxIcon(
+                  key == 'name'
+                      ? const Icon(SolarIconsOutline.boxMinimalistic)
+                      : fieldIcon(key) == null
+                      ? null
+                      : Icon(fieldIcon(key)),
+                ),
+                label: FieldLabel(label, required: required),
+                errorText: errors[key],
               ),
-              label: FieldLabel(label, required: required),
-              errorText: errors[key],
             ),
           ),
         ),

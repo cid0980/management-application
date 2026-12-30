@@ -171,7 +171,6 @@ Future<ServiceOrder?> openServiceSheet(
             heightFactor: 0.95,
             child: GreenWhiteForm(
               calm: true,
-              bigTyping: true,
               child: ServiceIntakeForm(
                 existing: existing,
                 prefill: visit == null && resume == null ? prefill : null,
@@ -1969,9 +1968,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 },
               ),
               if (errors['condition'] case final e?) _ErrorText(e),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Divider(height: 1, color: context.look.line),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               _stepTitle(0, titles[0]),
             ],
           ),
@@ -3106,7 +3105,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     bool readOnly = false,
     String? about,
     double before = 0,
-    double after = 10,
+    double after = 4,
   }) => Semantics(
     // Each box its own node, reported where it is drawn (report 2 #14).
     container: true,

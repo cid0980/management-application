@@ -24,6 +24,8 @@ import '../../../data/service_repository.dart';
 import '../../../data/sales_repository.dart';
 import '../../widgets/remove_record.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -817,29 +819,34 @@ class _MovementDialogState extends State<_MovementDialog> {
       // its label (#40).
       spacing: 14,
       children: [
-        TextField(
-          textInputAction: TextInputAction.next,
-          key: const Key('move-quantity'),
-          inputFormatters: wholeNumberInput(
-            maxDigits: 5,
-            onRefused: () =>
-                setState(() => _quantityError = context.l10n.wholeNumbersOnly),
-          ),
+        BigBox(
           controller: _quantity,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: context.l10n.howMany,
-            helperText: context.l10n.onShelfCount(widget.onShelf),
-            errorText: _quantityError,
-            errorMaxLines: 3,
+          child: TextField(
+            textInputAction: TextInputAction.next,
+            key: const Key('move-quantity'),
+            inputFormatters: wholeNumberInput(
+              maxDigits: 5,
+              onRefused: () => setState(
+                () => _quantityError = context.l10n.wholeNumbersOnly,
+              ),
+            ),
+            controller: _quantity,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: context.l10n.howMany,
+              helperText: context.l10n.onShelfCount(widget.onShelf),
+              errorText: _quantityError,
+              errorMaxLines: 3,
+            ),
+            // "Whole numbers only" stays up after the next digit, or 1.5
+            // would quietly become 15 (report 2 #10).
+            onChanged: (v) {
+              if (_quantityError != context.l10n.wholeNumbersOnly ||
+                  v.isEmpty) {
+                setState(() => _quantityError = null);
+              }
+            },
           ),
-          // "Whole numbers only" stays up after the next digit, or 1.5
-          // would quietly become 15 (report 2 #10).
-          onChanged: (v) {
-            if (_quantityError != context.l10n.wholeNumbersOnly || v.isEmpty) {
-              setState(() => _quantityError = null);
-            }
-          },
         ),
         // Stock coming in: from which supplier, one tap (their name goes into
         // the reason, so the history says who it came from).
@@ -872,31 +879,37 @@ class _MovementDialogState extends State<_MovementDialog> {
             HelpAbove(
               title: context.l10n.receiveCostTitle,
               body: context.l10n.receiveCostHelp,
-              child: TextField(
-                key: const Key('move-cost'),
+              child: BigBox(
                 controller: _cost,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                decoration: InputDecoration(
-                  label: FieldLabel(context.l10n.receiveCostTitle),
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  errorText: _costError,
+                child: TextField(
+                  key: const Key('move-cost'),
+                  controller: _cost,
+                  keyboardType: moneyKeyboard,
+                  inputFormatters: moneyInput(),
+                  decoration: InputDecoration(
+                    label: FieldLabel(context.l10n.receiveCostTitle),
+                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                    errorText: _costError,
+                  ),
+                  onChanged: (_) => setState(() => _costError = null),
                 ),
-                onChanged: (_) => setState(() => _costError = null),
               ),
             ),
             if (asAmount(_cost.text) > 0) ...[
               HelpAbove(
                 title: context.l10n.purchasePaidNow,
                 body: context.l10n.purchasePaidNowHelp,
-                child: TextField(
-                  key: const Key('move-paid'),
+                child: BigBox(
                   controller: _paid,
-                  keyboardType: moneyKeyboard,
-                  inputFormatters: moneyInput(),
-                  decoration: InputDecoration(
-                    label: FieldLabel(context.l10n.purchasePaidNow),
-                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  child: TextField(
+                    key: const Key('move-paid'),
+                    controller: _paid,
+                    keyboardType: moneyKeyboard,
+                    inputFormatters: moneyInput(),
+                    decoration: InputDecoration(
+                      label: FieldLabel(context.l10n.purchasePaidNow),
+                      prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                    ),
                   ),
                 ),
               ),
@@ -919,18 +932,21 @@ class _MovementDialogState extends State<_MovementDialog> {
         HelpAbove(
           title: context.l10n.why,
           body: context.l10n.requiredGoesInHistory,
-          child: TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('move-reason'),
+          child: BigBox(
             controller: _reason,
-            decoration: InputDecoration(
-              label: FieldLabel(context.l10n.why, required: true),
-              // "Why is the count three" has no answer if the lines in the
-              // history do not say.
-              errorText: _reasonError,
-              errorMaxLines: 3,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('move-reason'),
+              controller: _reason,
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.why, required: true),
+                // "Why is the count three" has no answer if the lines in the
+                // history do not say.
+                errorText: _reasonError,
+                errorMaxLines: 3,
+              ),
+              onChanged: (_) => setState(() => _reasonError = null),
             ),
-            onChanged: (_) => setState(() => _reasonError = null),
           ),
         ),
         // The usual reasons, one tap each; anything else can be typed.
@@ -1054,27 +1070,30 @@ class _StockTakeDialogState extends State<_StockTakeDialog> {
         HelpAbove(
           title: context.l10n.countedOnShelf,
           body: context.l10n.differenceGoesInHistory,
-          child: TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('stocktake-counted'),
-            inputFormatters: wholeNumberInput(
-              maxDigits: 5,
-              onRefused: () =>
-                  setState(() => _error = context.l10n.wholeNumbersOnly),
-            ),
+          child: BigBox(
             controller: _controller,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              label: FieldLabel(context.l10n.countedOnShelf),
-              // The difference is recorded rather than the count being
-              // overwritten, so the fact that it was ever wrong survives.
-              errorText: _error,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('stocktake-counted'),
+              inputFormatters: wholeNumberInput(
+                maxDigits: 5,
+                onRefused: () =>
+                    setState(() => _error = context.l10n.wholeNumbersOnly),
+              ),
+              controller: _controller,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.countedOnShelf),
+                // The difference is recorded rather than the count being
+                // overwritten, so the fact that it was ever wrong survives.
+                errorText: _error,
+              ),
+              onChanged: (v) {
+                if (_error != context.l10n.wholeNumbersOnly || v.isEmpty) {
+                  setState(() => _error = null);
+                }
+              },
             ),
-            onChanged: (v) {
-              if (_error != context.l10n.wholeNumbersOnly || v.isEmpty) {
-                setState(() => _error = null);
-              }
-            },
           ),
         ),
       ],

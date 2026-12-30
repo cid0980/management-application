@@ -1,3 +1,5 @@
+import 'big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/settings/shop_settings.dart';
@@ -192,26 +194,29 @@ class _MoneySheetState extends State<MoneySheet> {
   @override
   Widget build(BuildContext context) {
     final owed = widget.owed;
-    final field = TextField(
-      key: Key('${widget.name}-amount'),
+    final field = BigBox(
       controller: _amount,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.next,
-      keyboardType: moneyKeyboard,
-      inputFormatters: moneyInput(),
-      onChanged: (_) => setState(() => _error = null),
-      decoration: InputDecoration(
-        // A plain name where the page had one, a starred one where the
-        // page marked it needed: each sheet looks as it did.
-        labelText: widget.amountRequired ? null : widget.amountLabel,
-        label: widget.amountRequired
-            ? FieldLabel(widget.amountLabel, required: true)
-            : null,
-        prefixIcon: widget.amountIcon
-            ? const Icon(Icons.currency_rupee, size: 20)
-            : null,
-        errorText: _error,
-        helperText: widget.amountHelper,
+      child: TextField(
+        key: Key('${widget.name}-amount'),
+        controller: _amount,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.next,
+        keyboardType: moneyKeyboard,
+        inputFormatters: moneyInput(),
+        onChanged: (_) => setState(() => _error = null),
+        decoration: InputDecoration(
+          // A plain name where the page had one, a starred one where the
+          // page marked it needed: each sheet looks as it did.
+          labelText: widget.amountRequired ? null : widget.amountLabel,
+          label: widget.amountRequired
+              ? FieldLabel(widget.amountLabel, required: true)
+              : null,
+          prefixIcon: widget.amountIcon
+              ? const Icon(Icons.currency_rupee, size: 20)
+              : null,
+          errorText: _error,
+          helperText: widget.amountHelper,
+        ),
       ),
     );
     final chargeOf = widget.chargeOf;

@@ -4,6 +4,8 @@ import '../../../l10n/value_labels.dart';
 
 import '../../widgets/field_help.dart';
 
+import '../../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -631,18 +633,21 @@ class _OutcomeDialogState extends State<_OutcomeDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
-          textInputAction: TextInputAction.next,
-          key: const Key('outcome-ref'),
+        BigBox(
           controller: _controller,
-          decoration: InputDecoration(
-            labelText: context.l10n.saleRepairOrNote,
-            hintText: 'INV-20260304-007',
-            errorText: _error,
+          child: TextField(
+            textInputAction: TextInputAction.next,
+            key: const Key('outcome-ref'),
+            controller: _controller,
+            decoration: InputDecoration(
+              labelText: context.l10n.saleRepairOrNote,
+              hintText: 'INV-20260304-007',
+              errorText: _error,
+            ),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
           ),
-          onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
-          },
         ),
       ],
     ),

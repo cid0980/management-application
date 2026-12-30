@@ -84,7 +84,6 @@ void main() {
       MaterialApp(
         home: GreenWhiteForm(
           calm: true,
-          bigTyping: true,
           child: Scaffold(
             body: Center(
               child: SizedBox(

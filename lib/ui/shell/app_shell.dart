@@ -5,6 +5,8 @@ import 'dart:math' as math;
 
 import 'dart:async';
 
+import '../widgets/big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/dashboard/board.dart' show QuickAction;
@@ -826,18 +828,21 @@ class _NameSheetState extends State<_NameSheet> {
         children: [
           Text(l10n.askNameBody),
           const SizedBox(height: 12),
-          TextField(
-            key: const Key('ask-name'),
+          BigBox(
             controller: _name,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: l10n.yourName,
-              errorText: _error,
+            child: TextField(
+              key: const Key('ask-name'),
+              controller: _name,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: l10n.yourName,
+                errorText: _error,
+              ),
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
             ),
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
           ),
         ],
       ),
