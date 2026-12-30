@@ -223,10 +223,10 @@ class SplitForm extends StatefulWidget {
 class _SplitFormState extends State<SplitForm> {
   late final _cash = _box(widget.cash);
   late final _upi = _box(widget.upi);
-  late final _card = TextEditingController(text: widget.card ?? '');
+  late final _card = _box(widget.card ?? '');
   bool _tried = false;
 
-  /// With commas while typing, in a form that has them (Buy phone for now).
+  /// With commas while typing, in a form that has them.
   late final bool _commas = context.bigTyping;
 
   TextEditingController _box(String text) => _commas
@@ -268,7 +268,7 @@ class _SplitFormState extends State<SplitForm> {
     Widget box(String field, String way, TextEditingController c) => Expanded(
       child: BigBox(
         controller: c,
-        money: !three,
+        money: true,
         child: Builder(
           builder: (context) => TextField(
             key: Key('${widget.keyPrefix}-$field'),
@@ -281,12 +281,8 @@ class _SplitFormState extends State<SplitForm> {
             keyboardType: moneyKeyboard,
             inputFormatters: _commas ? commaMoneyInput() : inputRuleFor(field),
             onChanged: (_) => setState(() {}),
-            // Three boxes in one row have less room each.
-            style:
-                (three
-                        ? Theme.of(context).textTheme.titleMedium
-                        : Theme.of(context).textTheme.headlineSmall)
-                    ?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
             decoration: InputDecoration(
               label: FieldLabel(shopValue(context, way)),
               floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -313,12 +309,19 @@ class _SplitFormState extends State<SplitForm> {
             box('splitCash', 'Cash', _cash),
             const SizedBox(width: 10),
             box('splitUpi', 'UPI', _upi),
-            if (three) ...[
-              const SizedBox(width: 10),
-              box('splitCard', 'Card', _card),
-            ],
           ],
         ),
+        // On a row of its own: three in one row cut ₹1,00,000 to ",00,000".
+        if (three) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              box('splitCard', 'Card', _card),
+              const SizedBox(width: 10),
+              const Spacer(),
+            ],
+          ),
+        ],
         const SizedBox(height: 10),
         if (_wrong case final wrong?)
           _Wrong(ruleText(context, wrong))

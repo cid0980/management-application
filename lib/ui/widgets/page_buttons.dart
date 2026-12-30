@@ -33,6 +33,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
 
 /// The space between buttons and boxes (rule 2 and 3).
@@ -151,7 +152,11 @@ class BoxAction extends StatelessWidget {
       shape: const StadiumBorder(),
       minimumSize: const Size(0, 36),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+      textStyle: const TextStyle(
+        fontFamily: AppTheme.font,
+        fontSize: 13.5,
+        fontWeight: FontWeight.w700,
+      ),
     );
     final words = Text(label, maxLines: 2, overflow: TextOverflow.ellipsis);
     return icon == null

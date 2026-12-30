@@ -12,6 +12,10 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/big_box.dart';
+import '../../widgets/calc_button.dart';
+import '../../widgets/easy_numbers.dart';
+import '../../widgets/shake.dart';
 import '../../widgets/new_option.dart';
 
 import '../../../domain/common/money.dart';
@@ -163,6 +167,7 @@ Future<ServiceOrder?> openServiceSheet(
             heightFactor: 0.95,
             child: GreenWhiteForm(
               calm: true,
+              bigTyping: true,
               child: ServiceIntakeForm(
                 existing: existing,
                 prefill: visit == null && resume == null ? prefill : null,
@@ -729,6 +734,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     final jumped = await jumpToFirstError(context, here.map(_errorKey));
+    if (mounted) setState(() => _refused++);
     if (!jumped) messenger.showSnackBar(SnackBar(content: Text(firstError)));
   }
 
@@ -833,11 +839,28 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// until it is touched (usual_price.dart).
   bool? _keepUsual;
 
+  /// Money with its commas, an IMEI and a phone number in groups
+  /// (easy_numbers.dart; owner, 2026-12-30).
+  static TextEditingController _boxFor(String field) => switch (field) {
+    'estimatedPrice' ||
+    'advancePaid' ||
+    'rawMaterialCost' ||
+    'outsideLabourCost' ||
+    'splitCash' ||
+    'splitUpi' => MoneyBoxController(),
+    'imei' => GroupedDigitsController.imei(),
+    'customerPhone' => GroupedDigitsController.phone(),
+    _ => TextEditingController(),
+  };
+
+  /// How many times Next or Save was refused: a wrong amount shakes.
+  int _refused = 0;
+
   @override
   void initState() {
     super.initState();
     for (final f in _fields) {
-      _c[f] = TextEditingController()..addListener(_recompute);
+      _c[f] = _boxFor(f)..addListener(_recompute);
     }
     final e = widget.existing;
     // Only a kept draft has something to wait for. An edit may have one
@@ -1137,7 +1160,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   }
 
   Map<String, Object?> _draftValues() => {
-    for (final e in _c.entries) e.key: e.value.text,
+    for (final e in _c.entries) e.key: plainWords(e.value),
     'complaints': _complaints,
     'accessories': _accessories,
     'photos': _photos,
@@ -1592,6 +1615,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         if (!mounted) return;
       }
       final jumped = await jumpToFirstError(context, shown.map(_errorKey));
+      if (mounted) setState(() => _refused++);
       if (!jumped) {
         messenger.showSnackBar(SnackBar(content: Text(firstError)));
       }
@@ -1946,6 +1970,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               errors,
               required: true,
               search: context.l10n.pickSearchBrand,
+              before: 6,
+              after: 4,
             ),
             // Suggestions, not a dropdown: a brand the shop has never seen is
             // typed in and joins the list on save.
@@ -1977,6 +2003,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               search: _c['brand']!.text.trim().isEmpty
                   ? null
                   : context.l10n.pickSearchModels(_c['brand']!.text.trim()),
+              before: 6,
+              after: 4,
             ),
             PickRow(
               typed: _c['model']!.text,
@@ -2100,21 +2128,24 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           ]),
       ],
       [
-        _Section(null, [
+        _Section(null, gap: 0, [
           // The job card and the final bill are both built from these, which
           // is why they come off one shared list rather than being typed.
           // One row, the shop's most common first; typing finds the rest.
-          TextField(
-            textInputAction: TextInputAction.search,
-            key: const Key('service-complaintFind'),
+          BigBox(
             controller: _complaintFind,
-            onChanged: (_) => setState(() {}),
-            // A search over the chips under it, no name over it (the
-            // boards): the section's name is above.
-            decoration: InputDecoration(
-              hintText: context.l10n.findAnIssue,
-              prefixIcon: boxIcon(
-                const Icon(SolarIconsOutline.magnifier, size: 20),
+            child: TextField(
+              textInputAction: TextInputAction.search,
+              key: const Key('service-complaintFind'),
+              controller: _complaintFind,
+              onChanged: (_) => setState(() {}),
+              // A search over the chips under it, no name over it (the
+              // boards): the section's name is above.
+              decoration: InputDecoration(
+                hintText: context.l10n.findAnIssue,
+                prefixIcon: boxIcon(
+                  const Icon(SolarIconsOutline.magnifier, size: 20),
+                ),
               ),
             ),
           ),
@@ -2255,6 +2286,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             context.l10n.whatTheCustomerSaid,
             errors,
             lines: 3,
+            before: 8,
           ),
         ]),
         if (_oldPhotos.isNotEmpty) ...[
@@ -2605,6 +2637,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                     ),
                     if (errors.containsKey('costs'))
                       _ErrorText(errors['costs']!),
+                    // Several parts on one job, added up.
+                    CalcAction(
+                      _c['rawMaterialCost']!,
+                      key: const Key('service-parts-calc'),
+                      name: context.l10n.rawMaterial,
+                    ),
                     // Picked here, on a new job or an edit, and already
                     // picked when the phone is handed over.
                     const SizedBox(height: 10),
@@ -3021,11 +3059,13 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     FocusNode? focus,
     bool money = false,
     String? about,
+    double before = 0,
+    double after = 10,
   }) => Semantics(
     // Each box its own node, reported where it is drawn (report 2 #14).
     container: true,
     child: Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(top: before, bottom: after),
       child: _withLaptop(
         key,
         CountAbove(
@@ -3036,49 +3076,64 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           child: NextWhenFull(
             digits: maxDigitsFor(key),
             controller: _c[key]!,
-            child: TextField(
-              textInputAction: lines == 1
-                  ? TextInputAction.next
-                  : TextInputAction.newline,
-              key: Key('service-$key'),
-              controller: _c[key],
-              focusNode: focus,
-              keyboardType: keyboardFor(key) ?? keyboard,
-              textCapitalization: capitalizationFor(key),
-              maxLines: lines,
-              // The app-wide typing rule for this kind of box (input_rules.dart).
-              inputFormatters: inputRuleFor(key),
-              maxLength: maxDigitsFor(key),
-              buildCounter: noCounter,
-              // Money is written big, as in Buy phone (board A, owner
-              // 2026-12-22).
-              style: money
-                  ? Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800)
-                  : null,
-              decoration: InputDecoration(
-                label: FieldLabel(
-                  label,
-                  required: required,
-                  mark: _measured(key)
-                      ? MeasuredMark(narrow: key == 'ram' || key == 'storage')
-                      : null,
+            child: Shake(
+              tries: _refused,
+              wrong: money && errors[key] != null,
+              child: BigBox(
+                controller: _c[key]!,
+                lines: lines,
+                money: money,
+                child: Builder(
+                  builder: (context) => TextField(
+                    textInputAction: lines == 1
+                        ? TextInputAction.next
+                        : TextInputAction.newline,
+                    key: Key('service-$key'),
+                    controller: _c[key],
+                    focusNode: focus,
+                    keyboardType: keyboardFor(key) ?? keyboard,
+                    textCapitalization: capitalizationFor(key),
+                    maxLines: lines,
+                    // The app-wide typing rule for this kind of box (input_rules.dart).
+                    inputFormatters: money
+                        ? commaMoneyInput()
+                        : inputRuleFor(key),
+                    maxLength: maxDigitsFor(key),
+                    buildCounter: noCounter,
+                    // Money is written big, as in Buy phone (board A, owner
+                    // 2026-12-22).
+                    style: money
+                        ? Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800)
+                        : null,
+                    decoration: InputDecoration(
+                      label: FieldLabel(
+                        label,
+                        required: required,
+                        mark: _measured(key)
+                            ? MeasuredMark(
+                                narrow: key == 'ram' || key == 'storage',
+                              )
+                            : null,
+                      ),
+                      floatingLabelBehavior: money
+                          ? FloatingLabelBehavior.always
+                          : null,
+                      // The ₹ in front says "money" before the name is read.
+                      prefixText: money ? '₹ ' : null,
+                      // A search over the chips under it (the boards, 2026-12-08).
+                      hintText: search,
+                      prefixIcon: boxIcon(
+                        search == null
+                            ? null
+                            : const Icon(SolarIconsOutline.magnifier, size: 20),
+                      ),
+                      errorText: errors[key],
+                      helperText: help,
+                      suffixIcon: boxIcon(suffix),
+                    ),
+                  ),
                 ),
-                floatingLabelBehavior: money
-                    ? FloatingLabelBehavior.always
-                    : null,
-                // The ₹ in front says "money" before the name is read.
-                prefixText: money ? '₹ ' : null,
-                // A search over the chips under it (the boards, 2026-12-08).
-                hintText: search,
-                prefixIcon: boxIcon(
-                  search == null
-                      ? null
-                      : const Icon(SolarIconsOutline.magnifier, size: 20),
-                ),
-                errorText: errors[key],
-                helperText: help,
-                suffixIcon: boxIcon(suffix),
               ),
             ),
           ),
@@ -3278,7 +3333,11 @@ class _DateRow extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.children);
+  const _Section(this.title, this.children, {this.gap = 8});
+
+  /// Over a section with no name. None over a box with no name of its own:
+  /// it keeps an empty strip for one.
+  final double gap;
 
   /// No name: the fields carry their own (the boards have no heading
   /// over them).
@@ -3289,7 +3348,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      if (title case final t?) FormSection(t) else const SizedBox(height: 8),
+      if (title case final t?) FormSection(t) else SizedBox(height: gap),
       ...children,
     ],
   );

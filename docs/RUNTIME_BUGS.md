@@ -28,6 +28,16 @@ owner already asked for the fix.
 
 ---
 
+### R-150: a new bill says "Cash" before a way to pay is picked
+- **Found:** 30 December 2026, checking Sales on the phone
+- **Where:** Sales, step 2, the small line over "Complete sale",
+  `lib/ui/screens/sales/sale_form_sheet.dart`
+- **Steps:** add an item, tap Next: Payment, pick nothing
+- **Seen:** the line says "1 item · Cash", though no tile is picked
+- **Should be:** only "1 item" until a way is picked
+- **Cause:** it shows the form's starting value, not what was tapped
+- **Harm:** confusing (Complete still asks how it was paid)
+
 ### R-149: the unlock pattern's pad jumped away under the finger
 - **Found:** 29 December 2026, by the owner, drawing a pattern on the phone
 - **Where:** the pattern form of Buy phone, Repair and "Fill in the missing",

@@ -266,7 +266,7 @@ class EarlierRepairsLine extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       key: const Key('earlier-repairs'),
-      margin: const EdgeInsets.only(top: 8),
+      margin: const EdgeInsets.only(top: 8, bottom: 8),
       color: scheme.secondaryContainer,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),

@@ -2282,9 +2282,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get quantity => 'मात्रा';
 
   @override
-  String get discountRupees => 'छूट (₹)';
-
-  @override
   String get handThePhoneBack => 'फ़ोन वापस दें';
 
   @override
@@ -10319,6 +10316,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get calcTitle => 'कैलकुलेटर';
+
+  @override
+  String calcAddUp(String what) {
+    return 'जोड़ें: $what';
+  }
 
   @override
   String costRemoved(String what) {

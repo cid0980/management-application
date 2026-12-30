@@ -227,14 +227,21 @@ class RingLegendRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
         ],
-        Flexible(
-          child: Text(
-            name,
-            style: TextStyle(fontSize: 14, color: context.look.ink),
+        // Takes the whole rest, so every amount ends at the same edge.
+        Expanded(
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  name,
+                  style: TextStyle(fontSize: 14, color: context.look.ink),
+                ),
+              ),
+              if (help case final h?)
+                HelpButton(title: name, body: h, size: 18),
+            ],
           ),
         ),
-        if (help case final h?) HelpButton(title: name, body: h, size: 18),
-        const Spacer(),
         if (amount case final a?)
           Text(
             rupees(a),

@@ -1,3 +1,6 @@
+import 'big_box.dart';
+import 'easy_numbers.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/common/money.dart';
@@ -29,7 +32,9 @@ const String kSplitWay = 'Split';
 /// starts on that ([PayChoice.usual]). [initial] is a way already saved on
 /// the record, which always wins.
 class PayChoice {
-  PayChoice({String? initial}) : method = initial, start = initial;
+  PayChoice({String? initial, this.commas = false})
+    : method = initial,
+      start = initial;
 
   /// Starting on the shop's usual way to pay, when it is one of [ways] (the
   /// ways this place offers, before Split). By card, the kind of card
@@ -70,8 +75,14 @@ class PayChoice {
   String? cardKind;
 
   /// The two parts of a split.
-  final cash = TextEditingController();
-  final upi = TextEditingController();
+  late final cash = _part();
+  late final upi = _part();
+
+  /// The two parts with commas while typing (easy_numbers.dart).
+  final bool commas;
+
+  TextEditingController _part() =>
+      commas ? MoneyBoxController() : TextEditingController();
 
   bool get isSplit => method == kSplitWay;
 
@@ -255,17 +266,20 @@ class _PayRowState extends State<PayRow> {
     _changed();
   }
 
-  Widget _part(String way, TextEditingController box) => TextField(
-    key: Key('${widget.name}-split-$way'),
+  Widget _part(String way, TextEditingController box) => BigBox(
     controller: box,
-    keyboardType: moneyKeyboard,
-    inputFormatters: moneyInput(),
-    textInputAction: TextInputAction.next,
-    decoration: InputDecoration(
-      labelText: shopValue(context, way),
-      prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+    child: TextField(
+      key: Key('${widget.name}-split-$way'),
+      controller: box,
+      keyboardType: moneyKeyboard,
+      inputFormatters: moneyInputFor(box),
+      textInputAction: TextInputAction.next,
+      decoration: InputDecoration(
+        label: FieldLabel(shopValue(context, way)),
+        prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+      ),
+      onChanged: (_) => _changed(),
     ),
-    onChanged: (_) => _changed(),
   );
 
   @override

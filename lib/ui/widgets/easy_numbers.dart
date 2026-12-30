@@ -6,7 +6,7 @@ import 'input_rules.dart';
 /// NUMBERS THAT ARE EASY TO READ WHILE THEY ARE TYPED (owner, 2026-12-30)
 ///
 /// Money with its commas (1,25,000), an IMEI as 2-6-6-1 and a phone number
-/// as 5-5. Buy phone has them for now.
+/// as 5-5. Buy phone, Repair and Sales have them.
 
 /// "125000.5" as "1,25,000.5": the Indian way, on what is typed so far. Text
 /// that is not a plain amount is left alone.
@@ -89,6 +89,14 @@ class _CommaMoney extends TextInputFormatter {
     );
   }
 }
+
+/// What a draft keeps: money without its commas, anything else as it is.
+String plainWords(TextEditingController box) =>
+    box is MoneyBoxController ? box.plain : box.text;
+
+/// The typing rule for a money box: with commas when the box draws them.
+List<TextInputFormatter> moneyInputFor(TextEditingController box) =>
+    box is MoneyBoxController ? commaMoneyInput() : moneyInput();
 
 /// A number drawn in groups. The gaps are only drawn: the text is the bare
 /// digits, so the count, the checks, a scan, a draft and the save all have

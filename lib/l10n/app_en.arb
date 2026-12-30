@@ -3007,10 +3007,6 @@
   "@quantity": {
     "description": "Field label"
   },
-  "discountRupees": "Discount (₹)",
-  "@discountRupees": {
-    "description": "Field label"
-  },
   "handThePhoneBack": "Hand the phone back",
   "@handThePhoneBack": {
     "description": "Button that completes a repair"
@@ -11810,6 +11806,8 @@
   "@calcTitle": {
     "description": "UI text"
   },
+  "calcAddUp": "Add up: {what}",
+  "@calcAddUp": {"placeholders": {"what": {"type": "String"}}},
   "costRemoved": "{what} removed",
   "@costRemoved": {"placeholders": {"what": {"type": "String"}}},
   "calcOpen": "Add up with the calculator",

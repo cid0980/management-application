@@ -257,9 +257,9 @@ condition changes an old one, change the old one too.
 - Password boxes have a show / hide button.
 - Show time as 12-hour, like 5:30 PM.
 - **The box being typed in looks bigger than the others** (owner, 30
-  December: "so our eyes can get the things correctly"). Only on Buy phone
-  until the owner says to put it on the other forms. A new text box in Buy
-  phone goes inside `BigBox`; its money boxes use `MoneyBoxController` and
+  December: "so our eyes can get the things correctly"). On Buy phone, Repair
+  and Sales; the other forms wait for the owner's word. A new text box in
+  these three goes inside `BigBox`; its money boxes use `MoneyBoxController` and
   `commaMoneyInput()`.
 - **Nothing about money is picked or typed for them** (owner, 24 December):
   a pay or collect box starts empty with an "All ₹X" button, the way it was

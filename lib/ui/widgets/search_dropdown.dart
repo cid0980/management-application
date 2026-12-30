@@ -1,3 +1,5 @@
+import 'big_box.dart';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -101,26 +103,29 @@ class _SearchDropdownState extends State<SearchDropdown> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            key: widget.fieldKey,
+          BigBox(
             controller: _text,
-            focusNode: _focus,
-            textInputAction: TextInputAction.done,
-            autocorrect: false,
-            // Room for the list between the box and the keyboard.
-            scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 260),
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: widget.hint,
-              suffixIcon: IconButton(
-                key: widget.arrowKey,
-                tooltip: widget.hint,
-                icon: Icon(
-                  _open
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
+            child: TextField(
+              key: widget.fieldKey,
+              controller: _text,
+              focusNode: _focus,
+              textInputAction: TextInputAction.done,
+              autocorrect: false,
+              // Room for the list between the box and the keyboard.
+              scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 260),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: widget.hint,
+                suffixIcon: IconButton(
+                  key: widget.arrowKey,
+                  tooltip: widget.hint,
+                  icon: Icon(
+                    _open
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                  ),
+                  onPressed: _arrow,
                 ),
-                onPressed: _arrow,
               ),
             ),
           ),

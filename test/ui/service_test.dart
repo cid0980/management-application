@@ -2941,6 +2941,42 @@ void main() {
     expect(kept?.values['brand'], 'Samsung');
   });
 
+  testWidgets('money is drawn with commas, kept plain in the draft; the '
+      'calculator adds up the parts', (tester) async {
+    final drafts = InMemoryDraftStore();
+    await drafts.write(draftKey('service'), {
+      'brand': 'Samsung',
+      'estimatedPrice': '125000',
+      'rawMaterialCost': '1000',
+    });
+    await pumpService(
+      tester,
+      ServiceIntakeForm(draft: draftKey('service')),
+      drafts: drafts,
+    );
+    String text(String key) =>
+        tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+    final estimate = find.byKey(const Key('service-estimatedPrice'));
+    await reveal(tester, estimate);
+    expect(text('service-estimatedPrice'), '1,25,000');
+    final calc = find.byKey(const Key('service-parts-calc'));
+    await reveal(tester, calc);
+    await tester.ensureVisible(calc);
+    await tester.pumpAndSettle();
+    await tester.tap(calc);
+    await tester.pumpAndSettle();
+    expect(find.text('Total ₹1,000'), findsOneWidget);
+    for (final k in ['calc-key-plus', 'calc-key-5', 'calc-use']) {
+      await tester.tap(find.byKey(Key(k)));
+      await tester.pumpAndSettle();
+    }
+    expect(text('service-rawMaterialCost'), '1,005');
+    await tester.pump(const Duration(seconds: 2));
+    final kept = await drafts.read(draftKey('service'));
+    expect(kept?.values['estimatedPrice'], '125000');
+    expect(kept?.values['rawMaterialCost'], '1005');
+  });
+
   testWidgets('a draft keeps a split advance', (tester) async {
     final drafts = InMemoryDraftStore();
     await drafts.write(draftKey('service'), {

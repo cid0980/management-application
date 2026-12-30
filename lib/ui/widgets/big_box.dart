@@ -9,8 +9,8 @@ import '../theme/label_above_border.dart';
 ///
 /// So the eye finds it at once and reads what goes in it (owner,
 /// 2026-12-30). Put tightly round one text box; it does something only in a
-/// form drawn with `GreenWhiteForm(bigTyping: true)`, which is Buy phone for
-/// now. Everywhere else the box is as it was.
+/// form drawn with `GreenWhiteForm(bigTyping: true)`: Buy phone, Repair and
+/// Sales. Everywhere else the box is as it was.
 ///
 /// Look only: the words, the rules and the cursor are the box's own. The box
 /// takes its new height in one go, not over a few frames, because

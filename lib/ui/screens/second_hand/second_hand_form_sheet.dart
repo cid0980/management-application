@@ -3,7 +3,7 @@ import '../../widgets/photo_strip.dart' show PhotoCorner;
 import '../../widgets/big_box.dart';
 import '../../widgets/easy_numbers.dart';
 import '../../widgets/shake.dart';
-import '../../widgets/money_calculator.dart' show showMoneyCalculator;
+import '../../widgets/calc_button.dart';
 import '../../widgets/typed_count.dart';
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/contact_person_form.dart';
@@ -7955,34 +7955,6 @@ class _ErrorText extends StatelessWidget {
   }
 }
 
-/// Several items on one bill, added up: the calculator starts from what is in
-/// the box and its total goes in, as on the expense form.
-class _CalcButton extends StatelessWidget {
-  const _CalcButton(this.amount, {required this.onUsed});
-
-  final TextEditingController amount;
-
-  /// After its total is in the box, as when it is typed.
-  final VoidCallback onUsed;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    key: const Key('cost-calc'),
-    tooltip: context.l10n.calcOpen,
-    icon: const Icon(SolarIconsOutline.calculator),
-    onPressed: () async {
-      final total = await showMoneyCalculator(
-        context,
-        start: asAmount(amount.text),
-      );
-      // The box is gone if its form was closed meanwhile.
-      if (total == null || !context.mounted) return;
-      amount.text = '${roundMoney(total)}';
-      onUsed();
-    },
-  );
-}
-
 /// The dialog owns its own controllers.
 ///
 /// It has to: the dialog's widgets keep rebuilding while the route animates
@@ -8056,7 +8028,7 @@ class _RepairDialogState extends State<_RepairDialog> {
               decoration: InputDecoration(
                 label: FieldLabel(l10n.cost, required: true),
                 prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                suffixIcon: _CalcButton(
+                suffixIcon: CalcButton(
                   _amount,
                   onUsed: () => setState(() => _amountError = null),
                 ),
@@ -8197,7 +8169,7 @@ class _OtherCostDialogState extends State<_OtherCostDialog> {
               decoration: InputDecoration(
                 label: FieldLabel(l10n.cost, required: true),
                 prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                suffixIcon: _CalcButton(
+                suffixIcon: CalcButton(
                   _amount,
                   onUsed: () => setState(() => _amountError = null),
                 ),

@@ -750,21 +750,21 @@ These follow the boards the owner picked on 17 December.
   the form, with Cancel and Done. The line on the page says what was filled
   in, with Edit.
 
-### Buy phone: easier typing (30 December)
-
-Only in Buy phone for now, to try it there first.
+### Easier typing: Buy phone, Repair and Sales (30 December)
 
 - **The box being typed in is bigger** than the others, with bigger words and
   a bigger name. It goes back when the next box is tapped. In the small forms
-  Buy phone opens too. A long number is drawn a little smaller, so all of it
+  they open too. A long number is drawn a little smaller, so all of it
   shows.
 - **Money** gets its commas while it is typed (1,25,000). **An IMEI** is shown
   as 35 487910 452368 1 and **a phone number** as 98765 43210. The gaps are
   only shown: the plain number is saved.
 - **A wrong amount shakes** when Next or Save is refused because of it.
 - **Calculator** in the cost box of Add a repair and Add a cost, as in
-  Expenses.
-- **Undo** for a few seconds after a repair or a cost is taken off.
+  Expenses. In Repair it is the button "Add up: Raw material" under the costs.
+- **Undo** for a few seconds after a repair or a cost is taken off, and after
+  a line is taken off a bill. The bill's discount comes back with it.
+- **Split** on a bill has Card on a row of its own, so ₹1,00,000 shows whole.
 
 ### Sales, and one look for what the forms share (29 December)
 

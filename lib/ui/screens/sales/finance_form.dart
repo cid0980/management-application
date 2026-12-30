@@ -1,3 +1,6 @@
+import '../../widgets/big_box.dart';
+import '../../widgets/easy_numbers.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../domain/common/money.dart';
@@ -59,10 +62,10 @@ class FinanceForm extends StatefulWidget {
 
 class _FinanceFormState extends State<FinanceForm> {
   late String _company = widget.start.company;
-  late final _down = TextEditingController(text: widget.start.down);
+  late final _down = MoneyBoxController(text: widget.start.down);
   late final _ref = TextEditingController(text: widget.start.ref);
   late bool _noRef = widget.start.noRef;
-  late final _way = PayChoice(initial: widget.start.downWay)
+  late final _way = PayChoice(initial: widget.start.downWay, commas: true)
     ..cash.text = widget.start.downCash
     ..upi.text = widget.start.downUpi;
 
@@ -102,10 +105,9 @@ class _FinanceFormState extends State<FinanceForm> {
     );
   }
 
-  Widget _name(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-  );
+  /// Close over its box, which keeps an empty strip for a name of its own.
+  Widget _name(String text) =>
+      Text(text, style: Theme.of(context).textTheme.titleSmall);
 
   @override
   Widget build(BuildContext context) {
@@ -169,17 +171,20 @@ class _FinanceFormState extends State<FinanceForm> {
         // Split in cash and UPI: the two boxes under its way say it instead
         // (change A).
         if (!_way.isSplit)
-          TextField(
-            key: const Key('sale-down-amount'),
+          BigBox(
             controller: _down,
-            textInputAction: TextInputAction.next,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              prefixText: '₹ ',
-              hintText: '0',
-              errorText: tooMuch,
+            child: TextField(
+              key: const Key('sale-down-amount'),
+              controller: _down,
+              textInputAction: TextInputAction.next,
+              keyboardType: moneyKeyboard,
+              inputFormatters: commaMoneyInput(),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                prefixText: '₹ ',
+                hintText: '0',
+                errorText: tooMuch,
+              ),
             ),
           ),
         // What the company pays (B10), while typing. The whole bill typed as
@@ -206,6 +211,7 @@ class _FinanceFormState extends State<FinanceForm> {
         if (_paid > 0 || _way.isSplit) ...[
           const SizedBox(height: 14),
           _name(l10n.downPaymentPaidBy),
+          const SizedBox(height: 8),
           PayRow(
             name: 'sale-down',
             choice: _way,
@@ -231,15 +237,18 @@ class _FinanceFormState extends State<FinanceForm> {
         // Its loan / application number, for matching its payment.
         const SizedBox(height: 14),
         _name(l10n.financeRefLabel),
-        TextField(
-          key: const Key('sale-finance-ref'),
+        BigBox(
           controller: _ref,
-          textCapitalization: TextCapitalization.characters,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            errorText: widget.tried && _ref.text.trim().isEmpty && !_noRef
-                ? l10n.financeRefNeeded
-                : null,
+          child: TextField(
+            key: const Key('sale-finance-ref'),
+            controller: _ref,
+            textCapitalization: TextCapitalization.characters,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              errorText: widget.tried && _ref.text.trim().isEmpty && !_noRef
+                  ? l10n.financeRefNeeded
+                  : null,
+            ),
           ),
         ),
         CheckboxListTile(

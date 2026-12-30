@@ -1,3 +1,6 @@
+import '../../widgets/big_box.dart';
+import '../../widgets/easy_numbers.dart';
+import '../../widgets/shake.dart';
 import '../../widgets/field_help.dart';
 import '../../../domain/shops/permissions.dart';
 import '../../widgets/plain_notes.dart';
@@ -170,6 +173,7 @@ Future<Sale?> openSaleSheet(
         child: GreenWhiteForm(
           // Less green, as Buy phone and Repair (owner, 2026-12-29).
           calm: true,
+          bigTyping: true,
           child: SaleForm(
             existing: existing,
             initialItems: initialItems,
@@ -312,7 +316,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   @override
   String formState() => formFingerprint(_asSale().toMap());
 
-  final _phone = TextEditingController();
+  final _phone = GroupedDigitsController.phone();
   final _name = TextEditingController();
   final _address = TextEditingController();
 
@@ -322,13 +326,20 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// Starts empty: the counter types what came in, or taps "All ₹X" (owner,
   /// 2026-12-24; flow review 24). Empty reads as nothing paid, which
   /// Complete asks about.
-  final _paid = TextEditingController();
+  final _paid = MoneyBoxController();
 
   /// What "All ₹X" put in the box; null when it was not tapped or
   /// something else has been typed since. While it stands, the box follows
   /// the bill if a line or the wallet changes.
   String? _filled;
-  final _wallet = TextEditingController();
+
+  /// How many times Next or Complete was refused: a wrong amount shakes.
+  int _refused = 0;
+
+  /// How many times the form was started over: a line taken off before that
+  /// does not come back with Undo.
+  int _startedOver = 0;
+  final _wallet = MoneyBoxController();
 
   /// A discount on the whole bill (fix prompt 108, B8): amount, why, who.
   num _billDiscount = 0;
@@ -370,7 +381,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 
   /// Split: how much came in by each way.
   final _split = {
-    for (final m in const ['Cash', 'UPI', 'Card']) m: TextEditingController(),
+    for (final m in const ['Cash', 'UPI', 'Card']) m: MoneyBoxController(),
   };
 
   /// Financed: how the down payment was paid, through the one pay row
@@ -576,6 +587,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       for (final k in here)
         Key(k == 'customer' ? 'sale-customerSearch' : 'sale-$k'),
     ]);
+    if (mounted) setState(() => _refused++);
     if (!jumped) said.showSnackBar(SnackBar(content: Text(firstError)));
   }
 
@@ -1002,12 +1014,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     'notes': _notes.text,
     'customerQuery': _customerQuery.text,
     'customerId': _customer?.id ?? '',
-    'paid': _paid.text,
+    'paid': _paid.plain,
     'filled': _filled ?? '',
-    'wallet': _wallet.text,
+    'wallet': _wallet.plain,
     'financeRef': _financeRef.text,
     'noFinanceRef': _noFinanceRef,
-    'split': {for (final e in _split.entries) e.key: e.value.text},
+    'split': {for (final e in _split.entries) e.key: e.value.plain},
     'downMethod': _down.method ?? '',
     'cardKind': _cardKind ?? '',
     'method': _method,
@@ -1155,6 +1167,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     if (!mounted) return;
     _lastKept = '';
     _wroteDraft = false;
+    _startedOver++;
     setState(() {
       _applyDraftValues(_fresh);
       _resumed = false;
@@ -1656,16 +1669,16 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   }
 
   void _fillExact() {
-    _filled = _paid.text;
+    _filled = _paid.plain;
     _recompute();
   }
 
   void _recompute() {
-    if (_filled != null && _paid.text != _filled) _filled = null;
+    if (_filled != null && _paid.plain != _filled) _filled = null;
     if (_filled != null && _paidInOneBox) {
       final owed = _owedAtCounter;
       final exact = owed == owed.truncate() ? '${owed.truncate()}' : '$owed';
-      if (_paid.text != exact) {
+      if (_paid.plain != exact) {
         // Set first: changing the box runs this again.
         _filled = exact;
         _paid.text = exact;
@@ -1960,6 +1973,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           }),
         ),
       );
+      if (mounted) setState(() => _refused++);
       if (!jumped) said.showSnackBar(SnackBar(content: Text(firstError)));
       return;
     }
@@ -2381,15 +2395,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                             });
                             _linesChanged();
                           },
-                          onRemove: () {
-                            setState(() {
-                              _items.removeAt(i);
-                              if (i < _ownDiscount.length) {
-                                _ownDiscount.removeAt(i);
-                              }
-                            });
-                            _linesChanged();
-                          },
+                          onRemove: () => _removeLine(i),
                         ),
                       ],
                       // The discount closes the card: one line, everything
@@ -2543,7 +2549,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           // By card: which card, for its charge.
           ..._whichCard(),
           if (_paidInOneBox) ...[
-            _heading(context.l10n.paidAtTheCounter),
+            const SizedBox(height: 8),
             // Starts empty with "All ₹X" under it, as every pay box does
             // (owner, 24 December; flow review 24).
             AmountWithAll(
@@ -2551,37 +2557,51 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               controller: _paid,
               allKey: const Key('sale-fill-exact'),
               onFilled: _fillExact,
-              field: TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('sale-paid'),
-                // Typing over a 0, not after it.
-                onTap: () {
-                  if (_paid.text.trim().isNotEmpty &&
-                      asAmount(_paid.text) == 0) {
-                    _paid.selection = TextSelection(
-                      baseOffset: 0,
-                      extentOffset: _paid.text.length,
-                    );
-                  }
-                },
-                inputFormatters: moneyInput(),
-                controller: _paid,
-                keyboardType: moneyKeyboard,
-                decoration: InputDecoration(
-                  prefixText: '₹ ',
-                  errorText: errors['amountPaid'],
-                  hintText: '0',
-                  helperText:
-                      sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
-                      ? context.l10n.staysOwed(rupees(sale.balanceDue))
-                      : null,
-                  helperStyle:
-                      sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
-                      ? const TextStyle(
-                          color: Color(0xFFB45309),
-                          fontWeight: FontWeight.w600,
-                        )
-                      : null,
+              field: Shake(
+                tries: _refused,
+                wrong: errors['amountPaid'] != null,
+                child: BigBox(
+                  controller: _paid,
+                  money: true,
+                  child: Builder(
+                    builder: (context) => TextField(
+                      textInputAction: TextInputAction.next,
+                      key: const Key('sale-paid'),
+                      // Typing over a 0, not after it.
+                      onTap: () {
+                        if (_paid.text.trim().isNotEmpty &&
+                            asAmount(_paid.text) == 0) {
+                          _paid.selection = TextSelection(
+                            baseOffset: 0,
+                            extentOffset: _paid.text.length,
+                          );
+                        }
+                      },
+                      inputFormatters: commaMoneyInput(),
+                      controller: _paid,
+                      keyboardType: moneyKeyboard,
+                      // Money is written big, as in Buy phone and Repair.
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                      decoration: InputDecoration(
+                        label: FieldLabel(context.l10n.paidAtTheCounter),
+                        prefixText: '₹ ',
+                        errorText: errors['amountPaid'],
+                        hintText: '0',
+                        helperText:
+                            sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
+                            ? context.l10n.staysOwed(rupees(sale.balanceDue))
+                            : null,
+                        helperStyle:
+                            sale.balanceDue > 0 && _paid.text.trim().isNotEmpty
+                            ? const TextStyle(
+                                color: Color(0xFFB45309),
+                                fontWeight: FontWeight.w600,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -2599,22 +2619,28 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           ],
           const SizedBox(height: 10),
           if (walletBalance > 0) ...[
-            TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('sale-wallet'),
-              inputFormatters: moneyInput(),
+            BigBox(
               controller: _wallet,
-              keyboardType: moneyKeyboard,
-              decoration: InputDecoration(
-                labelText: context.l10n.ofWhichFromWallet,
-                errorText: errors['walletUsed'],
-                // A wallet with 300 against a 500 bill covers 300, and the
-                // rest is taken another way. All-or-nothing is how staff
-                // stopped using the wallet at all.
-                helperText: context.l10n.walletCovers(
-                  formatIndianNumber(walletBalance),
-                  formatIndianNumber(
-                    walletCoverage(walletBalance, totals.total - _exchangePays),
+              child: TextField(
+                textInputAction: TextInputAction.next,
+                key: const Key('sale-wallet'),
+                inputFormatters: commaMoneyInput(),
+                controller: _wallet,
+                keyboardType: moneyKeyboard,
+                decoration: InputDecoration(
+                  label: FieldLabel(context.l10n.ofWhichFromWallet),
+                  errorText: errors['walletUsed'],
+                  // A wallet with 300 against a 500 bill covers 300, and the
+                  // rest is taken another way. All-or-nothing is how staff
+                  // stopped using the wallet at all.
+                  helperText: context.l10n.walletCovers(
+                    formatIndianNumber(walletBalance),
+                    formatIndianNumber(
+                      walletCoverage(
+                        walletBalance,
+                        totals.total - _exchangePays,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -2860,15 +2886,21 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         // bill page.
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: TextField(
-            key: const Key('sale-notes'),
+          child: BigBox(
             controller: _notes,
-            minLines: 1,
-            maxLines: 3,
-            keyboardType: TextInputType.multiline,
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.newline,
-            decoration: InputDecoration(label: FieldLabel(context.l10n.notes)),
+            lines: 3,
+            child: TextField(
+              key: const Key('sale-notes'),
+              controller: _notes,
+              minLines: 1,
+              maxLines: 3,
+              keyboardType: TextInputType.multiline,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.notes),
+              ),
+            ),
           ),
         ),
       ],
@@ -3330,16 +3362,89 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   }
 
   /// A line was added, changed or taken off: the whole-bill discount
-  /// follows, then everything is worked out again.
-  void _linesChanged() {
+  /// follows, then everything is worked out again. Answers what the counter
+  /// is told about the discount; [tell] false leaves the telling to the
+  /// caller.
+  String? _linesChanged({bool tell = true}) {
     String? told;
     setState(() => told = _followBillDiscount());
     final words = told;
-    if (words != null) {
+    if (tell && words != null) {
       ScaffoldMessenger.maybeOf(context)
           ?.showSnackBar(SnackBar(content: Text(words)));
     }
     _recompute();
+    return words;
+  }
+
+  /// Taken off at once, with Undo for a few seconds: it goes back to its
+  /// place, and the whole-bill discount to what it was (owner, 2026-12-30).
+  void _removeLine(int i) {
+    ({num off, String why, String by, DiscountTyped kind, num typed})
+    discount() => (
+      off: _billDiscount,
+      why: _billDiscountReason,
+      by: _billDiscountBy,
+      kind: _billDiscountKind,
+      typed: _billDiscountTyped,
+    );
+    final item = _items[i];
+    final own = _ownAt(i);
+    final before = discount();
+    final form = _startedOver;
+    setState(() {
+      _items.removeAt(i);
+      if (i < _ownDiscount.length) _ownDiscount.removeAt(i);
+    });
+    // Said in the same bar: one of its own would wait behind the Undo.
+    final told = _linesChanged(tell: false);
+    final after = discount();
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          persist: false,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.l10n.costRemoved(item.description)),
+              if (told != null) Text(told),
+            ],
+          ),
+          action: SnackBarAction(
+            key: const Key('sale-line-undo'),
+            label: context.l10n.taskUndo,
+            onPressed: () {
+              if (!mounted || _startedOver != form) return;
+              // Put on again by hand meanwhile: one phone is never on twice.
+              final id = item.recordId ?? '';
+              if (id.isNotEmpty &&
+                  _items.any(
+                    (x) => x.source == item.source && x.recordId == id,
+                  )) {
+                return;
+              }
+              setState(() {
+                final at = i.clamp(0, _items.length);
+                while (_ownDiscount.length < at) {
+                  _ownDiscount.add(_ownAt(_ownDiscount.length));
+                }
+                _items.insert(at, _discounted(item, own: own));
+                _ownDiscount.insert(at, own);
+                if (discount() == after) {
+                  _billDiscount = before.off;
+                  _billDiscountReason = before.why;
+                  _billDiscountBy = before.by;
+                  _billDiscountKind = before.kind;
+                  _billDiscountTyped = before.typed;
+                }
+              });
+              _linesChanged();
+            },
+          ),
+        ),
+      );
   }
 
   /// The whole-bill discount against the lines as they are now (B-6): a
@@ -4148,20 +4253,23 @@ class _QuantityDialogState extends State<_QuantityDialog> {
   @override
   Widget build(BuildContext context) => InputSheet(
     title: Text(widget.product.title),
-    content: TextField(
-      textInputAction: TextInputAction.next,
-      key: const Key('sale-product-quantity'),
-      inputFormatters: wholeNumberInput(maxDigits: 4),
+    content: BigBox(
       controller: _controller,
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        labelText: context.l10n.howMany,
-        helperText: context.l10n.onShelfCount(widget.available),
-        errorText: _error,
+      child: TextField(
+        textInputAction: TextInputAction.next,
+        key: const Key('sale-product-quantity'),
+        inputFormatters: wholeNumberInput(maxDigits: 4),
+        controller: _controller,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(
+          label: FieldLabel(context.l10n.howMany),
+          helperText: context.l10n.onShelfCount(widget.available),
+          errorText: _error,
+        ),
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
       ),
-      onChanged: (_) {
-        if (_error != null) setState(() => _error = null);
-      },
     ),
     actions: [
       TextButton(
@@ -4462,10 +4570,10 @@ class _EditLineSheet extends StatefulWidget {
 }
 
 class _EditLineSheetState extends State<_EditLineSheet> {
-  late final _price = TextEditingController(
+  late final _price = MoneyBoxController(
     text: formatIndianNumber(widget.item.unitPrice),
   );
-  late final _discount = TextEditingController(
+  late final _discount = MoneyBoxController(
     text: widget.item.discount > 0
         ? formatIndianNumber(widget.item.discount)
         : '',
@@ -4515,58 +4623,72 @@ class _EditLineSheetState extends State<_EditLineSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          TextField(
-            key: const Key('line-edit-price'),
+          // With the spacing: the name of the line stands clear of the box.
+          const SizedBox.shrink(),
+          BigBox(
             controller: _price,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            textInputAction: TextInputAction.next,
-            onChanged: (_) => setState(() => _priceError = null),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.priceEach, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _priceError,
+            child: TextField(
+              key: const Key('line-edit-price'),
+              controller: _price,
+              keyboardType: moneyKeyboard,
+              inputFormatters: commaMoneyInput(),
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() => _priceError = null),
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.priceEach, required: true),
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _priceError,
+              ),
             ),
           ),
           if (_hasQuantity)
-            TextField(
-              key: const Key('line-edit-quantity'),
+            BigBox(
               controller: _quantity,
-              keyboardType: TextInputType.number,
-              inputFormatters: wholeNumberInput(maxDigits: 4),
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => setState(() => _qtyError = null),
-              decoration: InputDecoration(
-                labelText: l10n.quantity,
-                helperText: widget.maxQuantity == null
-                    ? null
-                    : l10n.onShelfCount(widget.maxQuantity!),
-                errorText: _qtyError,
+              child: TextField(
+                key: const Key('line-edit-quantity'),
+                controller: _quantity,
+                keyboardType: TextInputType.number,
+                inputFormatters: wholeNumberInput(maxDigits: 4),
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() => _qtyError = null),
+                decoration: InputDecoration(
+                  label: FieldLabel(l10n.quantity),
+                  helperText: widget.maxQuantity == null
+                      ? null
+                      : l10n.onShelfCount(widget.maxQuantity!),
+                  errorText: _qtyError,
+                ),
               ),
             ),
           if (canDo(context, Perm.billDiscount))
-            TextField(
-              key: const Key('line-edit-discount'),
+            BigBox(
               controller: _discount,
-              keyboardType: moneyKeyboard,
-              inputFormatters: moneyInput(),
-              onChanged: (_) => setState(() => _discountError = null),
-              decoration: InputDecoration(
-                labelText: l10n.discount,
-                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                errorText: _discountError,
+              child: TextField(
+                key: const Key('line-edit-discount'),
+                controller: _discount,
+                keyboardType: moneyKeyboard,
+                inputFormatters: commaMoneyInput(),
+                onChanged: (_) => setState(() => _discountError = null),
+                decoration: InputDecoration(
+                  label: FieldLabel(l10n.discount),
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText: _discountError,
+                ),
               ),
             ),
           if (_needsWhy(price, discount) || _why.text.trim().isNotEmpty) ...[
-            TextField(
-              key: const Key('line-edit-why'),
+            BigBox(
               controller: _why,
-              onChanged: (_) {
-                if (_whyError != null) setState(() => _whyError = null);
-              },
-              decoration: InputDecoration(
-                label: FieldLabel(l10n.billDiscountWhy, required: true),
-                errorText: _whyError,
+              child: TextField(
+                key: const Key('line-edit-why'),
+                controller: _why,
+                onChanged: (_) {
+                  if (_whyError != null) setState(() => _whyError = null);
+                },
+                decoration: InputDecoration(
+                  label: FieldLabel(l10n.billDiscountWhy, required: true),
+                  errorText: _whyError,
+                ),
               ),
             ),
             PickRow(
@@ -4642,12 +4764,12 @@ class _ManualLineDialog extends StatefulWidget {
 
 class _ManualLineDialogState extends State<_ManualLineDialog> {
   final _description = TextEditingController();
-  final _price = TextEditingController();
+  final _price = MoneyBoxController();
   final _quantity = TextEditingController(text: '1');
 
   /// A quantity of 0 is said, not quietly turned into 1.
   String? _qtyError;
-  final _discount = TextEditingController();
+  final _discount = MoneyBoxController();
   String? _discountError;
 
   /// What it is and its price are needed here, where they can be typed: a
@@ -4675,70 +4797,84 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
         spacing: 14,
         children: [
           const SizedBox(height: 4),
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('line-description'),
+          BigBox(
             controller: _description,
-            onChanged: (_) {
-              if (_descError != null) setState(() => _descError = null);
-            },
-            decoration: InputDecoration(
-              labelText: context.l10n.whatItIsLine,
-              errorText: _descError,
-            ),
-          ),
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('line-price'),
-            inputFormatters: moneyInput(),
-            controller: _price,
-            keyboardType: moneyKeyboard,
-            onChanged: (_) {
-              if (_priceError != null) setState(() => _priceError = null);
-            },
-            decoration: InputDecoration(
-              labelText: context.l10n.priceLabel,
-              errorText: _priceError,
-            ),
-          ),
-          TextField(
-            textInputAction: TextInputAction.next,
-            key: const Key('line-quantity'),
-            inputFormatters: wholeNumberInput(
-              maxDigits: 4,
-              onRefused: () =>
-                  setState(() => _qtyError = context.l10n.wholeNumbersOnly),
-            ),
-            controller: _quantity,
-            keyboardType: TextInputType.number,
-            // "Whole numbers only" stays until the box is emptied, so 1.5
-            // cannot quietly become 15; anything else goes on the next key.
-            onChanged: (v) {
-              if (_qtyError != null &&
-                  (_qtyError != context.l10n.wholeNumbersOnly || v.isEmpty)) {
-                setState(() => _qtyError = null);
-              }
-            },
-            decoration: InputDecoration(
-              labelText: context.l10n.quantity,
-              errorText: _qtyError,
-            ),
-          ),
-          if (canDo(context, Perm.billDiscount))
-            TextField(
+            child: TextField(
               textInputAction: TextInputAction.next,
-              key: const Key('line-discount'),
-              inputFormatters: moneyInput(),
-              controller: _discount,
+              key: const Key('line-description'),
+              controller: _description,
+              onChanged: (_) {
+                if (_descError != null) setState(() => _descError = null);
+              },
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.whatItIsLine, required: true),
+                errorText: _descError,
+              ),
+            ),
+          ),
+          BigBox(
+            controller: _price,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('line-price'),
+              inputFormatters: commaMoneyInput(),
+              controller: _price,
               keyboardType: moneyKeyboard,
               onChanged: (_) {
-                if (_discountError != null) {
-                  setState(() => _discountError = null);
+                if (_priceError != null) setState(() => _priceError = null);
+              },
+              decoration: InputDecoration(
+                label: FieldLabel(context.l10n.priceLabel, required: true),
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                errorText: _priceError,
+              ),
+            ),
+          ),
+          BigBox(
+            controller: _quantity,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('line-quantity'),
+              inputFormatters: wholeNumberInput(
+                maxDigits: 4,
+                onRefused: () =>
+                    setState(() => _qtyError = context.l10n.wholeNumbersOnly),
+              ),
+              controller: _quantity,
+              keyboardType: TextInputType.number,
+              // "Whole numbers only" stays until the box is emptied, so 1.5
+              // cannot quietly become 15; anything else goes on the next key.
+              onChanged: (v) {
+                if (_qtyError != null &&
+                    (_qtyError != context.l10n.wholeNumbersOnly || v.isEmpty)) {
+                  setState(() => _qtyError = null);
                 }
               },
               decoration: InputDecoration(
-                labelText: context.l10n.discountRupees,
-                errorText: _discountError,
+                label: FieldLabel(context.l10n.quantity),
+                errorText: _qtyError,
+              ),
+            ),
+          ),
+          if (canDo(context, Perm.billDiscount))
+            BigBox(
+              controller: _discount,
+              child: TextField(
+                textInputAction: TextInputAction.next,
+                key: const Key('line-discount'),
+                inputFormatters: commaMoneyInput(),
+                controller: _discount,
+                keyboardType: moneyKeyboard,
+                onChanged: (_) {
+                  if (_discountError != null) {
+                    setState(() => _discountError = null);
+                  }
+                },
+                decoration: InputDecoration(
+                  label: FieldLabel(context.l10n.discount),
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText: _discountError,
+                ),
               ),
             ),
         ],
