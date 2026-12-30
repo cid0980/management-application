@@ -37,3 +37,9 @@ Tests: `test/assistant/`, `test/ui/assistant_chat_test.dart`.
    download warning and its Settings page. Not tried on a real phone.
 3. Changing a saved phone: an edit keeps no draft, so `PurchaseForm` needs a
    way to take the changes.
+
+**Voices that speak** (checked 30 December 2026): the engine's own list has
+English and Hindi, about 67 MB each to download (`vits-piper-en_US-*`,
+`vits-piper-hi_IN-*` on sherpa-onnx's `tts-models` release). It has no Tamil:
+Tamil has to use the phone's own voice (`flutter_tts`), if the phone has one.
+Not tried on a phone.
