@@ -3879,9 +3879,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'At opening time this phone tells you what today holds: repairs due today, late and ready, and enquiries to call back. It uses what this phone last saw, so open the app every day to keep it right.';
 
   @override
-  String get remindersAt => 'When';
-
-  @override
   String get remindersOff => 'Off on this phone';
 
   @override
@@ -4210,9 +4207,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navImportContacts => 'Import contacts';
-
-  @override
-  String get importTitle => 'Import contacts';
 
   @override
   String get importHint =>
@@ -5120,12 +5114,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Paste a list of names and numbers (or read it from the clipboard). Numbers already in the book are skipped, so nobody is added twice.';
 
   @override
-  String get importFromPhone => 'From phone contacts';
-
-  @override
-  String get importFromFile => 'From a file (CSV or VCF)';
-
-  @override
   String get importContactsDenied =>
       'Allow Contacts for this app to import from the phone.';
 
@@ -5957,7 +5945,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setRewardPoints => 'Points earned';
 
   @override
-  String get setRewardValue => 'One point is worth (₹)';
+  String get setRewardValue => '1 point = ₹';
 
   @override
   String get saved => 'Saved';
@@ -11035,11 +11023,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some older bills had no cost price saved, so today\'s cost price was used for them.';
 
   @override
-  String staffOpenRepairs(String count) {
-    return 'Open repairs: $count';
-  }
-
-  @override
   String get billsWalkIn => 'Walk-in';
 
   @override
@@ -11632,22 +11615,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is a staff rating reward. Take it back on the Ratings page or the Staff page.';
 
   @override
-  String staffRewardDue(String amount) {
-    return '$amount in rating rewards is still to give.';
-  }
-
-  @override
   String get staffPayReward => 'Pay rating reward';
-
-  @override
-  String attInNowOf(int inNow, int total) {
-    return '$inNow of $total in now';
-  }
-
-  @override
-  String attPayDueMonth(String amount) {
-    return '$amount pay due this month';
-  }
 
   @override
   String get attRowDue => 'due';
@@ -11700,22 +11668,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pprShared => 'Shared on every paper';
 
   @override
-  String get pprSharedSub => 'Logo, business hours and watermark';
+  String get pprSharedSub => 'Logo, hours, watermark';
 
   @override
-  String get pprBillSub => 'Given to the customer when they buy';
+  String get pprBillSub => 'When they buy';
 
   @override
-  String get pprJobCardSub => 'Given when a phone comes in for repair';
+  String get pprJobCardSub => 'When a phone comes in';
 
   @override
-  String get pprFinalBillSub => 'Given when a repaired phone is handed back';
+  String get pprFinalBillSub => 'When it is handed back';
 
   @override
-  String get pprDeclarationSub => 'Signed by the seller when you buy a phone';
+  String get pprDeclarationSub => 'Signed by the seller';
 
   @override
-  String get pprPayslipSub => 'Given to staff with their pay';
+  String get pprPayslipSub => 'Given to staff';
 
   @override
   String get pprSharedOnly => 'Only the shared parts can be changed';
@@ -11754,39 +11722,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pprNothingPrinted => 'Nothing printed here (tap to add)';
 
   @override
-  String get pprSaysShared => 'Your logo is on every paper.';
+  String get pprSaysShared => 'Your logo is on every paper';
 
   @override
-  String get pprSaysNoLogo => 'No logo yet. Tap here to add one.';
+  String get pprSaysNoLogo => 'No logo yet';
 
   @override
-  String get pprSaysBillOwn => 'Each bill prints your own words.';
+  String get pprSaysBillOwn => 'Your own words';
 
   @override
-  String get pprSaysBillStd => 'Each bill prints the standard words.';
+  String get pprSaysBillStd => 'Standard words';
 
   @override
-  String get pprSaysJobOwn => 'Each job sheet prints your own terms.';
+  String get pprSaysJobOwn => 'Your own terms';
 
   @override
-  String get pprSaysJobStd => 'Each job sheet prints the standard terms.';
+  String get pprSaysJobStd => 'Standard terms';
 
   @override
-  String get pprSaysFinalOwn =>
-      'Each repair bill prints your own warranty words.';
+  String get pprSaysFinalOwn => 'Your own warranty words';
 
   @override
-  String get pprSaysFinalStd =>
-      'Each repair bill prints the standard warranty words.';
+  String get pprSaysFinalStd => 'Standard warranty words';
 
   @override
-  String get pprSaysDeclOwn => 'Sellers sign your own declaration.';
+  String get pprSaysDeclOwn => 'Your own declaration';
 
   @override
-  String get pprSaysDeclStd => 'Sellers sign the standard declaration.';
+  String get pprSaysDeclStd => 'Standard declaration';
 
   @override
-  String get pprSaysPayslip => 'Uses your logo, hours and watermark only.';
+  String get pprSaysPayslip => 'Logo, hours, watermark';
 
   @override
   String get pprSavedNote =>
@@ -12712,7 +12678,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ckTicks(String test) {
-    return 'Ticked by checkup: $test';
+    return 'Checkup: $test';
   }
 
   @override
@@ -14154,9 +14120,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voicePlay => 'Play it';
 
   @override
-  String get voiceWhat => 'What to say';
-
-  @override
   String get voiceNewJobs => 'New jobs';
 
   @override
@@ -14169,9 +14132,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String voiceMinutes(String n) {
     return '$n min';
   }
-
-  @override
-  String get voiceLangSpeed => 'Language and speed';
 
   @override
   String get voiceSpeed => 'Speed';
@@ -14469,4 +14429,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importOrPasteList => 'Or paste a list';
+
+  @override
+  String get setWarEvery => 'on every repair';
+
+  @override
+  String get setWebOpens => 'Your customers open';
+
+  @override
+  String get setRulesHead => 'Rules';
+
+  @override
+  String get setEveryMorning => 'Every morning';
+
+  @override
+  String get setTestHead => 'Test it';
+
+  @override
+  String setCallHave(String n, String all) {
+    return '$n of $all have a number';
+  }
+
+  @override
+  String setMemoryLine(String ram, String rom) {
+    return '$ram RAM · $rom storage';
+  }
 }

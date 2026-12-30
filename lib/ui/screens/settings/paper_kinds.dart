@@ -16,6 +16,10 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
+import '../../shell/plus_room.dart';
+import '../../widgets/page_top.dart';
+
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -33,7 +37,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/green_white.dart';
 import '../../widgets/empty_state.dart';
 import 'paper_editor.dart' show openPaperEditor;
-import 'print_designs.dart' show paperName, paperPagePicture;
+import 'print_designs.dart' show paperName, paperPagePicture, paperSizeOf;
 
 /// What a card on the list opens: the shared parts, or one paper.
 enum PaperKind { shared, bill, jobCard, finalBill, declaration, payslip }
@@ -49,9 +53,11 @@ extension PaperKindDoc on PaperKind {
     PaperKind.payslip => PrintDoc.payslip,
   };
 
-  /// A5 for the job sheet and the payslip, A4 for the rest.
-  String get size =>
-      this == PaperKind.jobCard || this == PaperKind.payslip ? 'A5' : 'A4';
+  /// A5 or A4.
+  String get size => switch (doc) {
+    final d? => paperSizeOf(d),
+    null => 'A4',
+  };
 }
 
 String paperKindName(AppLocalizations l10n, PaperKind kind) =>
@@ -190,22 +196,23 @@ class _PaperKindsPageState extends State<PaperKindsPage> {
     final l10n = context.l10n;
     final repo = context.watch<SettingsRepository>();
     if (repo.error != null) {
-      return ErrorState(
-        title: l10n.settingsCouldNotLoad,
-        detail: repo.error!,
-        onRetry: repo.load,
+      return UnderPageTop(
+        child: ErrorState(
+          title: l10n.settingsCouldNotLoad,
+          detail: repo.error!,
+          onRetry: repo.load,
+        ),
       );
     }
     final details = repo.settings.printDetails;
     final store = _store(context);
     return ListView(
       key: const Key('ppr-kinds'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: PlusRoom.under(context, const EdgeInsets.only(bottom: 24)),
       children: [
-        for (final kind in PaperKind.values) ...[
+        PageTop(line: l10n.setItemsCount(PaperKind.values.length)),
+        for (final kind in PaperKind.values)
           _card(context, l10n, kind, details, store),
-          const SizedBox(height: 10),
-        ],
       ],
     );
   }
@@ -222,23 +229,23 @@ class _PaperKindsPageState extends State<PaperKindsPage> {
     final sub = doc == null
         ? paperKindSub(l10n, kind)
         : '${paperKindSub(l10n, kind)} · ${kind.size}';
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
+    final missing = kind == PaperKind.shared && _logo == null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: InkWell(
         key: Key('ppr-kind-${kind.name}'),
-        borderRadius: BorderRadius.circular(16),
         onTap: () async {
           await openPaperEditor(context, kind);
           // The logo may have changed there.
           _loadHeader();
         },
-        child: Padding(
-          padding: const EdgeInsets.all(12),
+        child: Container(
+          decoration: kRowLine,
+          padding: const EdgeInsets.symmetric(vertical: 12),
           child: Row(
             children: [
               SizedBox(
-                width: 96,
+                width: 62,
                 child: doc == null
                     ? _SharedThumb(logo: _logo, details: details)
                     : _PageThumb(
@@ -254,28 +261,19 @@ class _PaperKindsPageState extends State<PaperKindsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      paperKindName(l10n, kind),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      sub,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
+                    Text(paperKindName(l10n, kind), style: kRowName),
+                    const SizedBox(height: 2),
+                    Text(sub, style: kRowSmall),
                     const SizedBox(height: 2),
                     Text(
                       status,
                       key: Key('ppr-status-${kind.name}'),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: missing
+                            ? GreenWhite.waitInk
+                            : GreenWhite.greenInk,
                       ),
                     ),
                   ],
@@ -283,8 +281,8 @@ class _PaperKindsPageState extends State<PaperKindsPage> {
               ),
               const Icon(
                 SolarIconsOutline.altArrowRight,
-                size: 18,
-                color: Color(0xFF6FA862),
+                size: 20,
+                color: GreenWhite.ink,
               ),
             ],
           ),

@@ -598,6 +598,12 @@ and dates.
   price with the profit beside it. The days in stock (amber when long), or a
   red Sold, stand in the top corner. Low battery, being repaired and no ID
   stand over the foot of the photo. Swipe still calls or writes.
+- **Settings option pages, new look** (30 Dec): every page has its big name and
+  its own picture: the bill's top (Your shop), a drawn page for each paper, what
+  a Rs 10,000 bill becomes by debit and credit card, tiles for the usual way to
+  pay, the punch circle round the shop (Attendance), a bar beside each RAM and
+  storage size. RAM and storage, Ready answers and After saving have tabs. How
+  to find a phone setting by hand is behind the "?".
 - **Settings pages** (30 Dec): the rows inside Money, Lists, Repairs,
   Printing, Reminders, Customers and App stand in small cards with room
   between them, as on the phone's own settings.

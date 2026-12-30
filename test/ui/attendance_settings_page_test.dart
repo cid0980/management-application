@@ -48,8 +48,14 @@ Future<InMemoryAttendanceStore> pumpPage(
   return store;
 }
 
-Future<void> scrollTo(WidgetTester tester, Finder f) => tester
-    .scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first);
+Future<void> scrollTo(WidgetTester tester, Finder f) async {
+  await tester.scrollUntilVisible(
+    f,
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('it explains how the whole thing works behind the (i)', (
@@ -161,6 +167,7 @@ void main() {
       ),
     );
     await scrollTo(tester, find.byKey(const Key('att-radius')));
+    await openHelp(tester, 'How far from the shop can staff punch?');
     expect(find.textContaining('A good choice for most shops'), findsOneWidget);
   });
 

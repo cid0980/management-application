@@ -221,22 +221,14 @@ class BillTop extends StatelessWidget {
     listenable: Listenable.merge([name, address, phone, gstin]),
     builder: (context, _) {
       final small = Theme.of(context).textTheme.bodySmall;
-      Widget line(double width) => Container(
-        width: width,
-        height: 6,
-        decoration: BoxDecoration(
-          color: GreenWhite.line,
-          borderRadius: BorderRadius.circular(3),
-        ),
-      );
       // A picture of the boxes below: said once, by the boxes.
       return ExcludeSemantics(
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
           decoration: BoxDecoration(
             color: Colors.white,
-            border: Border.all(color: GreenWhite.line),
-            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: GreenWhite.ink, width: 1.4),
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
             children: [
@@ -244,7 +236,7 @@ class BillTop extends StatelessWidget {
                 name.text.trim(),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: 21,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -259,15 +251,13 @@ class BillTop extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(t, textAlign: TextAlign.center, style: small),
                   ),
-              const Divider(height: 22, color: GreenWhite.line),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [line(120), line(44)],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [line(84), line(44)],
+              const SizedBox(height: 12),
+              Container(
+                height: 3,
+                decoration: BoxDecoration(
+                  color: GreenWhite.green,
+                  borderRadius: BorderRadius.circular(3),
+                ),
               ),
             ],
           ),

@@ -5,6 +5,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import 'settings_look.dart';
+import '../../widgets/page_top.dart';
+
 import '../../widgets/field_help.dart';
 import '../../theme/green_white.dart';
 
@@ -37,6 +40,10 @@ String paperName(AppLocalizations l10n, PrintDoc d) => switch (d) {
   PrintDoc.declaration => l10n.paperDeclaration,
   PrintDoc.payslip => l10n.paperPayslip,
 };
+
+/// A5 for the job sheet and the payslip, A4 for the rest.
+String paperSizeOf(PrintDoc d) =>
+    d == PrintDoc.jobCard || d == PrintDoc.payslip ? 'A5' : 'A4';
 
 String designName(AppLocalizations l10n, int i) => switch (i) {
   1 => l10n.designModern,
@@ -198,36 +205,54 @@ class _PapersSectionState extends State<PapersSection> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final store = _storeOf(context, _fallback);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return TwoInARow(
       children: [
-        const SizedBox(height: 12),
-
-        Card(
-          child: Column(
-            children: [
-              for (final d in PrintDoc.values)
-                ListTile(
-                  key: Key('paper-${d.name}'),
-                  title: Text(paperName(l10n, d)),
-                  subtitle: Text(
-                    designName(l10n, store.chosen(d)) +
-                        (store.isEdited(d, store.chosen(d))
-                            ? ' (${l10n.designChanged})'
-                            : ''),
-                  ),
-                  trailing: const Icon(SolarIconsOutline.altArrowRight),
-                  onTap: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    useRootNavigator: true,
-                    builder: (_) => _PaperDesigner(doc: d, store: store),
+        for (final d in PrintDoc.values)
+          Semantics(
+            button: true,
+            child: Material(
+              color: GreenWhite.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+                side: const BorderSide(color: GreenWhite.edge),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: Key('paper-${d.name}'),
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  useRootNavigator: true,
+                  builder: (_) => _PaperDesigner(doc: d, store: store),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+                  child: Column(
+                    children: [
+                      PaperSketch(paperSizeOf(d)),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 24,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(paperName(l10n, d), style: kRowName),
+                        ),
+                      ),
+                      Text(
+                        designName(l10n, store.chosen(d)) +
+                            (store.isEdited(d, store.chosen(d))
+                                ? ' (${l10n.designChanged})'
+                                : ''),
+                        textAlign: TextAlign.center,
+                        style: kRowSmall,
+                      ),
+                    ],
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
-        ),
       ],
     );
   }

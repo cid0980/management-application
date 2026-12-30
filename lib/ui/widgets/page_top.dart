@@ -570,7 +570,10 @@ class ColourBlock extends StatelessWidget {
 
 /// Five stars in the app's green; red when the customer gave one or two.
 class FiveStars extends StatelessWidget {
-  const FiveStars(this.stars, {super.key, this.size = 17});
+  const FiveStars(this.stars, {super.key, this.size = 17, this.color});
+
+  /// Another colour than the one the stars would say.
+  final Color? color;
 
   final num stars;
   final double size;
@@ -583,7 +586,7 @@ class FiveStars extends StatelessWidget {
         Icon(
           i < stars.round() ? SolarIconsBold.star : SolarIconsOutline.star,
           size: size,
-          color: stars < 2.5 ? GreenWhite.lossInk : GreenWhite.green,
+          color: color ?? (stars < 2.5 ? GreenWhite.lossInk : GreenWhite.green),
         ),
     ],
   );

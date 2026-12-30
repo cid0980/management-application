@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/l10n/app_localizations_en.dart';
 import 'package:fm_shop/ui/widgets/page_top.dart';
 import 'package:fm_shop/ui/shell/page_intro.dart';
-import 'package:fm_shop/ui/widgets/shop_ui.dart' show ChoiceRow, SearchMemory;
+import 'package:fm_shop/ui/widgets/shop_ui.dart' show SearchMemory;
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/printing/label_printer_prefs.dart';
 import 'package:fm_shop/domain/printing/sticker_commands.dart';
@@ -167,8 +167,8 @@ void main() {
       tester,
       screen: const SettingsPageScreen(page: SettingsPage.usualPay),
     );
-    ChoiceRow<String> row() =>
-        tester.widget<ChoiceRow<String>>(find.byKey(const Key('usual-pay')));
+    UsualPayTiles row() =>
+        tester.widget<UsualPayTiles>(find.byKey(const Key('usual-pay')));
     expect(row().selected, '');
     expect(find.text('Pick each time'), findsOneWidget);
     expect(find.text('Debit card'), findsOneWidget);
@@ -201,7 +201,7 @@ void main() {
     );
     expect(
       tester
-          .widget<ChoiceRow<String>>(find.byKey(const Key('usual-pay')))
+          .widget<UsualPayTiles>(find.byKey(const Key('usual-pay')))
           .selected,
       'Debit',
     );
@@ -466,17 +466,19 @@ void main() {
       });
     });
 
-    testWidgets('RAM and storage are one page, each list named', (
+    testWidgets('RAM and storage are one page, a tab each', (
       tester,
     ) async {
       await pumpSettings(
         tester,
         screen: const SettingsPageScreen(page: SettingsPage.memory),
       );
-      expect(find.text(kOptionKindLabels[OptionKind.ram]!), findsOneWidget);
-      expect(find.text(kOptionKindLabels[OptionKind.rom]!), findsOneWidget);
       expect(find.byKey(const Key('add-ram')), findsOneWidget);
+      expect(find.byKey(const Key('add-rom')), findsNothing);
+      await tester.tap(find.byKey(const Key('memory-tab-rom')));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('add-rom')), findsOneWidget);
+      expect(find.byKey(const Key('add-ram')), findsNothing);
     });
   });
 
@@ -910,6 +912,9 @@ void main() {
     );
     tester.view.physicalSize = const Size(400, 6000);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('rating-tab-time')));
+    await tester.tap(find.byKey(const Key('rating-tab-time')));
+    await tester.pumpAndSettle();
     Future<void> add(String words) async {
       await tester.enterText(
         find.byKey(const Key('add-rating-time-low')),
@@ -981,7 +986,7 @@ void main() {
 
   testWidgets('a checklist line: which checkup test ticks it', (tester) async {
     final store = await pumpSettings(tester, screen: checklistPage);
-    expect(find.text('Ticked by checkup: Charging'), findsOne);
+    expect(find.text('Checkup: Charging'), findsOne);
     expect(find.text('Check by hand'), findsOne);
     await tester.tap(find.byKey(const Key('checklist-test-Charging tested')));
     await tester.pumpAndSettle();

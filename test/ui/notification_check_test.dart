@@ -58,14 +58,15 @@ void main() {
       find.textContaining('Notifications > turn on "Allow notifications"'),
       findsOneWidget,
     );
-    expect(find.textContaining('Alarms & reminders'), findsWidgets);
-    expect(find.textContaining('Oppo'), findsWidgets);
     await openHelp(tester, 'Alarms and battery saving');
     expect(find.textContaining('Unrestricted'), findsWidgets);
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
     await openHelp(tester, 'Check notifications on this phone');
     expect(find.textContaining('asked when the app opens'), findsOneWidget);
+    // How to find it by hand, on the phones that hide the page.
+    expect(find.textContaining('Alarms & reminders'), findsWidgets);
+    expect(find.textContaining('Oppo'), findsWidgets);
   });
 
   testWidgets('without the phone app (web) it says so and offers nothing', (

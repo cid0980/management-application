@@ -6727,12 +6727,6 @@ abstract class AppLocalizations {
   /// Reminders
   ///
   /// In en, this message translates to:
-  /// **'When'**
-  String get remindersAt;
-
-  /// Reminders
-  ///
-  /// In en, this message translates to:
   /// **'Off on this phone'**
   String get remindersOff;
 
@@ -7229,12 +7223,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import contacts'**
   String get navImportContacts;
-
-  /// Import contacts
-  ///
-  /// In en, this message translates to:
-  /// **'Import contacts'**
-  String get importTitle;
 
   /// Import contacts
   ///
@@ -8655,18 +8643,6 @@ abstract class AppLocalizations {
   /// Import contacts
   ///
   /// In en, this message translates to:
-  /// **'From phone contacts'**
-  String get importFromPhone;
-
-  /// Import contacts
-  ///
-  /// In en, this message translates to:
-  /// **'From a file (CSV or VCF)'**
-  String get importFromFile;
-
-  /// Import contacts
-  ///
-  /// In en, this message translates to:
   /// **'Allow Contacts for this app to import from the phone.'**
   String get importContactsDenied;
 
@@ -10005,7 +9981,7 @@ abstract class AppLocalizations {
   /// Settings: discounts and wallet points
   ///
   /// In en, this message translates to:
-  /// **'One point is worth (₹)'**
+  /// **'1 point = ₹'**
   String get setRewardValue;
 
   /// Settings: discounts and wallet points
@@ -18615,12 +18591,6 @@ abstract class AppLocalizations {
   /// **'Some older bills had no cost price saved, so today\'s cost price was used for them.'**
   String get reportProfitEstimate;
 
-  /// UI text
-  ///
-  /// In en, this message translates to:
-  /// **'Open repairs: {count}'**
-  String staffOpenRepairs(String count);
-
   /// Bill form customer box: the choice for a quick sale with nobody named, and how such a bill's customer is shown on bill pages and lists
   ///
   /// In en, this message translates to:
@@ -19593,29 +19563,11 @@ abstract class AppLocalizations {
   /// **'This is a staff rating reward. Take it back on the Ratings page or the Staff page.'**
   String get expenseLinkedReward;
 
-  /// No description provided for @staffRewardDue.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} in rating rewards is still to give.'**
-  String staffRewardDue(String amount);
-
   /// No description provided for @staffPayReward.
   ///
   /// In en, this message translates to:
   /// **'Pay rating reward'**
   String get staffPayReward;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'{inNow} of {total} in now'**
-  String attInNowOf(int inNow, int total);
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} pay due this month'**
-  String attPayDueMonth(String amount);
 
   /// Attendance
   ///
@@ -19698,37 +19650,37 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Logo, business hours and watermark'**
+  /// **'Logo, hours, watermark'**
   String get pprSharedSub;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Given to the customer when they buy'**
+  /// **'When they buy'**
   String get pprBillSub;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Given when a phone comes in for repair'**
+  /// **'When a phone comes in'**
   String get pprJobCardSub;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Given when a repaired phone is handed back'**
+  /// **'When it is handed back'**
   String get pprFinalBillSub;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Signed by the seller when you buy a phone'**
+  /// **'Signed by the seller'**
   String get pprDeclarationSub;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Given to staff with their pay'**
+  /// **'Given to staff'**
   String get pprPayslipSub;
 
   /// UI text
@@ -19800,67 +19752,67 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Your logo is on every paper.'**
+  /// **'Your logo is on every paper'**
   String get pprSaysShared;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'No logo yet. Tap here to add one.'**
+  /// **'No logo yet'**
   String get pprSaysNoLogo;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Each bill prints your own words.'**
+  /// **'Your own words'**
   String get pprSaysBillOwn;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Each bill prints the standard words.'**
+  /// **'Standard words'**
   String get pprSaysBillStd;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Each job sheet prints your own terms.'**
+  /// **'Your own terms'**
   String get pprSaysJobOwn;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Each job sheet prints the standard terms.'**
+  /// **'Standard terms'**
   String get pprSaysJobStd;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Each repair bill prints your own warranty words.'**
+  /// **'Your own warranty words'**
   String get pprSaysFinalOwn;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Each repair bill prints the standard warranty words.'**
+  /// **'Standard warranty words'**
   String get pprSaysFinalStd;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Sellers sign your own declaration.'**
+  /// **'Your own declaration'**
   String get pprSaysDeclOwn;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Sellers sign the standard declaration.'**
+  /// **'Standard declaration'**
   String get pprSaysDeclStd;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Uses your logo, hours and watermark only.'**
+  /// **'Logo, hours, watermark'**
   String get pprSaysPayslip;
 
   /// UI text
@@ -21234,7 +21186,7 @@ abstract class AppLocalizations {
   /// No description provided for @ckTicks.
   ///
   /// In en, this message translates to:
-  /// **'Ticked by checkup: {test}'**
+  /// **'Checkup: {test}'**
   String ckTicks(String test);
 
   /// No description provided for @ckPickTitle.
@@ -23640,12 +23592,6 @@ abstract class AppLocalizations {
   /// **'Play it'**
   String get voicePlay;
 
-  /// No description provided for @voiceWhat.
-  ///
-  /// In en, this message translates to:
-  /// **'What to say'**
-  String get voiceWhat;
-
   /// No description provided for @voiceNewJobs.
   ///
   /// In en, this message translates to:
@@ -23669,12 +23615,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} min'**
   String voiceMinutes(String n);
-
-  /// No description provided for @voiceLangSpeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Language and speed'**
-  String get voiceLangSpeed;
 
   /// No description provided for @voiceSpeed.
   ///
@@ -24197,6 +24137,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Or paste a list'**
   String get importOrPasteList;
+
+  /// No description provided for @setWarEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'on every repair'**
+  String get setWarEvery;
+
+  /// No description provided for @setWebOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your customers open'**
+  String get setWebOpens;
+
+  /// No description provided for @setRulesHead.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get setRulesHead;
+
+  /// No description provided for @setEveryMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Every morning'**
+  String get setEveryMorning;
+
+  /// No description provided for @setTestHead.
+  ///
+  /// In en, this message translates to:
+  /// **'Test it'**
+  String get setTestHead;
+
+  /// No description provided for @setCallHave.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {all} have a number'**
+  String setCallHave(String n, String all);
+
+  /// No description provided for @setMemoryLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{ram} RAM · {rom} storage'**
+  String setMemoryLine(String ram, String rom);
 }
 
 class _AppLocalizationsDelegate

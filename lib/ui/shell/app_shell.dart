@@ -27,7 +27,7 @@ import '../../data/recent_records.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/search/global_search.dart' show isRecordPage;
 import '../screens/settings/settings_screen.dart'
-    show isListSettingPage, settingsTitleFor;
+    show isBigTopSetting, settingsTitleFor;
 import '../screens/shops/role_switches_screen.dart' show rolePageTitle;
 import '../theme/form_look.dart';
 import '../theme/green_white.dart';
@@ -137,7 +137,7 @@ class AppShell extends StatelessWidget {
       location == '/admin/import-contacts' ||
       location == '/my-wallet' ||
       location == kProfilePath ||
-      isListSettingPage(location);
+      isBigTopSetting(location);
 
   static bool _isActive(String location, String path) =>
       location == path || location.startsWith('$path/');

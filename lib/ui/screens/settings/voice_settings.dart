@@ -1,4 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import 'settings_look.dart';
+
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -10,7 +15,6 @@ import '../../shell/voice_announcer.dart';
 import '../../theme/green_white.dart';
 import '../../widgets/busy_button.dart';
 import '../../widgets/segment_bar.dart';
-import '../../widgets/total_box.dart';
 import '../reports/report_parts.dart' show ReportNight;
 
 /// Settings › Reminders › Voice announcements, for this phone only (look B,
@@ -85,17 +89,6 @@ class _VoiceSectionState extends State<VoiceSection> {
       device: 'Samsung A50',
       minutes: p.before,
     );
-    Widget heading(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          color: GreenWhite.ink,
-        ),
-      ),
-    );
     Widget bar<T>(
       String key,
       String title,
@@ -103,31 +96,26 @@ class _VoiceSectionState extends State<VoiceSection> {
       T selected,
       String Function(T) label,
       ValueChanged<T> onPicked,
-    ) => Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
-          SegmentBar<T>(
-            key: Key(key),
-            values: values,
-            selected: selected,
-            labelOf: label,
-            keyOf: (v) => Key('$key-$v'),
-            onPicked: (v) {
-              setState(() => _last = null);
-              onPicked(v);
-            },
-          ),
-        ],
-      ),
+    ) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PartName(title),
+        SegmentBar<T>(
+          key: Key(key),
+          values: values,
+          selected: selected,
+          labelOf: label,
+          keyOf: (v) => Key('$key-$v'),
+          onPicked: (v) {
+            setState(() => _last = null);
+            onPicked(v);
+          },
+        ),
+      ],
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
         ReportNight(
           title: l10n.voiceHear,
           child: Column(
@@ -143,6 +131,8 @@ class _VoiceSectionState extends State<VoiceSection> {
                   height: 1.35,
                 ),
               ),
+              const SizedBox(height: 14),
+              const _SoundWave(),
               const SizedBox(height: 14),
               BusyButton(
                 key: const Key('voice-play'),
@@ -179,62 +169,49 @@ class _VoiceSectionState extends State<VoiceSection> {
             label: Text(l10n.voiceGet),
           ),
         ],
-        heading(l10n.voiceWhat),
-        LinedCard(
-          children: [
-            SwitchListTile(
-              key: const Key('voice-new-jobs'),
-              contentPadding: const EdgeInsets.fromLTRB(14, 0, 10, 0),
-              title: Text(l10n.voiceNewJobs),
-              value: p.newJobs,
-              onChanged: p.setNewJobs,
-            ),
-            LinedCard.line,
-            SwitchListTile(
-              key: const Key('voice-due'),
-              contentPadding: const EdgeInsets.fromLTRB(14, 0, 10, 0),
-              title: Text(l10n.voiceDueReminders),
-              value: p.dueSoon,
-              onChanged: p.setDueSoon,
-            ),
-            if (p.dueSoon) ...[
-              LinedCard.line,
-              bar<int>(
-                'voice-before',
-                l10n.voiceBefore,
-                VoicePrefs.beforeChoices,
-                p.before,
-                (v) => l10n.voiceMinutes('$v'),
-                p.setBefore,
-              ),
-            ],
-          ],
+        const SizedBox(height: 10),
+        SwitchLine(
+          switchKey: const Key('voice-new-jobs'),
+          icon: SolarIconsOutline.sledgehammer,
+          title: l10n.voiceNewJobs,
+          value: p.newJobs,
+          onChanged: p.setNewJobs,
         ),
-        heading(l10n.voiceLangSpeed),
-        LinedCard(
-          children: [
-            bar<String>(
-              'voice-language',
-              l10n.language,
-              VoicePrefs.languages,
-              lang,
-              (v) => _name(v),
-              p.setLanguage,
-            ),
-            LinedCard.line,
-            bar<String>(
-              'voice-speed',
-              l10n.voiceSpeed,
-              VoicePrefs.speeds,
-              p.speed,
-              (v) => switch (v) {
-                'slow' => l10n.voiceSlow,
-                'fast' => l10n.voiceFast,
-                _ => l10n.voiceNormal,
-              },
-              p.setSpeed,
-            ),
-          ],
+        SwitchLine(
+          switchKey: const Key('voice-due'),
+          icon: SolarIconsOutline.clockCircle,
+          title: l10n.voiceDueReminders,
+          value: p.dueSoon,
+          onChanged: p.setDueSoon,
+        ),
+        if (p.dueSoon)
+          bar<int>(
+            'voice-before',
+            l10n.voiceBefore,
+            VoicePrefs.beforeChoices,
+            p.before,
+            (v) => l10n.voiceMinutes('$v'),
+            p.setBefore,
+          ),
+        bar<String>(
+          'voice-language',
+          l10n.language,
+          VoicePrefs.languages,
+          lang,
+          (v) => _name(v),
+          p.setLanguage,
+        ),
+        bar<String>(
+          'voice-speed',
+          l10n.voiceSpeed,
+          VoicePrefs.speeds,
+          p.speed,
+          (v) => switch (v) {
+            'slow' => l10n.voiceSlow,
+            'fast' => l10n.voiceFast,
+            _ => l10n.voiceNormal,
+          },
+          p.setSpeed,
         ),
       ],
     );
@@ -247,3 +224,29 @@ String _name(String code) => switch (code) {
   'hi' => kLanguageNames[ShopLanguage.hindi]!,
   _ => kLanguageNames[ShopLanguage.english]!,
 };
+
+/// A drawn voice, on the black card.
+class _SoundWave extends StatelessWidget {
+  const _SoundWave();
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: 38,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (var i = 0; i < 26; i++)
+            Container(
+              width: 6,
+              height: 8 + 30 * math.sin(i * 1.9 + 0.4).abs(),
+              decoration: BoxDecoration(
+                color: GreenWhite.green,
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}

@@ -107,12 +107,12 @@ void main() {
       expect(find.byKey(Key('ppr-kind-${kind.name}')), findsOneWidget);
     }
     final status = find.byKey(const Key('ppr-status-bill'));
-    expect(tester.widget<Text>(status).data, 'Each bill prints the standard words.');
+    expect(tester.widget<Text>(status).data, 'Standard words');
     await store.setPrintDetails(
       const PrintDetails(invoiceTerms: ['No exchange.']),
     );
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(status).data, 'Each bill prints your own words.');
+    expect(tester.widget<Text>(status).data, 'Your own words');
   });
 
   testWidgets('tapping a card opens that paper', (tester) async {

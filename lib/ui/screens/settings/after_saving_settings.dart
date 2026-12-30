@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import 'settings_look.dart';
+import '../../widgets/page_top.dart';
+
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -7,11 +11,8 @@ import '../../../domain/settings/after_saving.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
-import '../../theme/green_white.dart';
 import '../../theme/shop_icons.dart';
 import '../../widgets/segment_bar.dart';
-import '../../widgets/shop_ui.dart';
-import '../../widgets/total_box.dart';
 
 /// Settings › The app › After saving (look T2, owner, 30 Dec 2026): a tab
 /// for each thing saved, and each step off, asked or done by itself. Kept as
@@ -46,12 +47,11 @@ class _AfterSavingSectionState extends State<AfterSavingSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
-        ChipRow(
-          greenWhite: true,
-          children: [
+        const PageTop(),
+        LineTabs(
+          tabs: [
             for (final w in AfterWhen.values)
-              CountChip(
+              (
                 key: Key('after-tab-${w.name}'),
                 label: switch (w) {
                   AfterWhen.repair => l10n.afterTabRepair,
@@ -59,56 +59,40 @@ class _AfterSavingSectionState extends State<AfterSavingSection> {
                   AfterWhen.bought => l10n.afterTabBought,
                   AfterWhen.givenBack => l10n.afterTabBack,
                 },
-                greenWhite: true,
-                selected: w == _when,
-                onTap: () => setState(() => _when = w),
+                count: null,
+                on: w == _when,
+                tap: () => setState(() => _when = w),
               ),
           ],
         ),
-        const SizedBox(height: 14),
         for (final step in AfterStep.values)
           if (step.when == _when)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: LinedCard(
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: kRowLine,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            SoftIcon(_icon(step)),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                _name(l10n, step),
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: GreenWhite.ink,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        SegmentBar<AfterDo>(
-                          key: Key('after-${step.name}'),
-                          values: step.choices,
-                          selected: settings.afterDo(step),
-                          labelOf: (v) => switch (v) {
-                            AfterDo.off => l10n.gstOff,
-                            AfterDo.ask => l10n.afterAsk,
-                            AfterDo.auto =>
-                              step.part ? l10n.afterOn : l10n.afterAuto,
-                          },
-                          keyOf: (v) => Key('after-${step.name}-${v.name}'),
-                          onPicked: (v) => _set(step, v),
-                        ),
-                      ],
-                    ),
+                  Row(
+                    children: [
+                      LineIcon(_icon(step)),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(_name(l10n, step), style: kRowName)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SegmentBar<AfterDo>(
+                    key: Key('after-${step.name}'),
+                    values: step.choices,
+                    selected: settings.afterDo(step),
+                    labelOf: (v) => switch (v) {
+                      AfterDo.off => l10n.gstOff,
+                      AfterDo.ask => l10n.afterAsk,
+                      AfterDo.auto => step.part ? l10n.afterOn : l10n.afterAuto,
+                    },
+                    keyOf: (v) => Key('after-${step.name}-${v.name}'),
+                    onPicked: (v) => _set(step, v),
                   ),
                 ],
               ),

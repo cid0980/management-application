@@ -3842,9 +3842,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'கடை திறக்கும் நேரத்தில் இந்த போன் அன்றைய வேலைகளைச் சொல்லும்: இன்று தர வேண்டியவை, தாமதமானவை, தயாரானவை, திரும்ப அழைக்க வேண்டிய விசாரணைகள். இந்த போன் கடைசியாகப் பார்த்ததிலிருந்து கணக்கிடப்படும் — தினமும் ஆப்பைத் திறக்கவும்.';
 
   @override
-  String get remindersAt => 'எப்போது';
-
-  @override
   String get remindersOff => 'இந்த போனில் அணைக்கப்பட்டது';
 
   @override
@@ -4167,9 +4164,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get navImportContacts => 'தொடர்புகளை இறக்கு';
-
-  @override
-  String get importTitle => 'தொடர்புகளை இறக்கு';
 
   @override
   String get importHint =>
@@ -5059,12 +5053,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'பெயர்கள், எண்களின் பட்டியலை ஒட்டுங்கள் (அல்லது கிளிப்போர்டிலிருந்து படியுங்கள்). ஏற்கனவே உள்ள எண்கள் தவிர்க்கப்படும், யாரும் இருமுறை சேர்க்கப்பட மாட்டார்கள்.';
 
   @override
-  String get importFromPhone => 'போன் தொடர்புகளிலிருந்து';
-
-  @override
-  String get importFromFile => 'கோப்பிலிருந்து (CSV அல்லது VCF)';
-
-  @override
   String get importContactsDenied =>
       'போனிலிருந்து இறக்க இந்த ஆப்புக்கு Contacts அனுமதி கொடுங்கள்.';
 
@@ -5884,7 +5872,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get setRewardPoints => 'கிடைக்கும் புள்ளிகள்';
 
   @override
-  String get setRewardValue => 'ஒரு புள்ளியின் மதிப்பு (₹)';
+  String get setRewardValue => '1 புள்ளி = ₹';
 
   @override
   String get saved => 'சேமிக்கப்பட்டது';
@@ -10974,11 +10962,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'சில பழைய பில்களில் அடக்க விலை சேமிக்கப்படவில்லை, அதனால் இன்றைய அடக்க விலை பயன்படுத்தப்பட்டது.';
 
   @override
-  String staffOpenRepairs(String count) {
-    return 'திறந்த பழுதுகள்: $count';
-  }
-
-  @override
   String get billsWalkIn => 'பெயரில்லா வாடிக்கையாளர்';
 
   @override
@@ -11578,22 +11561,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'இது ஊழியர் மதிப்பீட்டு வெகுமதி. மதிப்பீடுகள் பக்கத்திலோ ஊழியர் பக்கத்திலோ திரும்பப் பெறவும்.';
 
   @override
-  String staffRewardDue(String amount) {
-    return 'மதிப்பீட்டு வெகுமதியாக இன்னும் $amount கொடுக்க வேண்டும்.';
-  }
-
-  @override
   String get staffPayReward => 'மதிப்பீட்டு வெகுமதி கொடு';
-
-  @override
-  String attInNowOf(int inNow, int total) {
-    return '$total பேரில் $inNow பேர் இப்போது உள்ளே';
-  }
-
-  @override
-  String attPayDueMonth(String amount) {
-    return 'இந்த மாதம் தர வேண்டிய சம்பளம் $amount';
-  }
 
   @override
   String get attRowDue => 'தர வேண்டியது';
@@ -11646,22 +11614,22 @@ class AppLocalizationsTa extends AppLocalizations {
   String get pprShared => 'எல்லா பேப்பரிலும் பொதுவானவை';
 
   @override
-  String get pprSharedSub => 'லோகோ, கடை நேரம், வாட்டர்மார்க்';
+  String get pprSharedSub => 'லோகோ, நேரம், வாட்டர்மார்க்';
 
   @override
-  String get pprBillSub => 'வாங்கும்போது வாடிக்கையாளருக்கு கொடுப்பது';
+  String get pprBillSub => 'வாங்கும்போது';
 
   @override
-  String get pprJobCardSub => 'பழுதுக்கு போன் வரும்போது கொடுப்பது';
+  String get pprJobCardSub => 'போன் வரும்போது';
 
   @override
-  String get pprFinalBillSub => 'பழுது பார்த்த போனை திருப்பிக் கொடுக்கும்போது';
+  String get pprFinalBillSub => 'திருப்பிக் கொடுக்கும்போது';
 
   @override
-  String get pprDeclarationSub => 'போன் வாங்கும்போது விற்பவர் கையெழுத்திடுவது';
+  String get pprDeclarationSub => 'விற்பவர் கையெழுத்து';
 
   @override
-  String get pprPayslipSub => 'ஊதியத்துடன் ஊழியருக்கு கொடுப்பது';
+  String get pprPayslipSub => 'ஊழியருக்கு';
 
   @override
   String get pprSharedOnly => 'பொதுவான பகுதிகளை மட்டும் மாற்றலாம்';
@@ -11700,45 +11668,37 @@ class AppLocalizationsTa extends AppLocalizations {
   String get pprNothingPrinted => 'இங்கு எதுவும் அச்சாகாது (சேர்க்க தொடவும்)';
 
   @override
-  String get pprSaysShared => 'உங்கள் லோகோ எல்லா பேப்பரிலும் உள்ளது.';
+  String get pprSaysShared => 'எல்லா பேப்பரிலும் லோகோ உள்ளது';
 
   @override
-  String get pprSaysNoLogo => 'இன்னும் லோகோ இல்லை. சேர்க்க இங்கே தொடவும்.';
+  String get pprSaysNoLogo => 'இன்னும் லோகோ இல்லை';
 
   @override
-  String get pprSaysBillOwn =>
-      'ஒவ்வொரு பில்லிலும் உங்கள் சொந்த வாசகம் அச்சாகிறது.';
+  String get pprSaysBillOwn => 'உங்கள் வாசகம்';
 
   @override
-  String get pprSaysBillStd => 'ஒவ்வொரு பில்லிலும் நிலையான வாசகம் அச்சாகிறது.';
+  String get pprSaysBillStd => 'நிலையான வாசகம்';
 
   @override
-  String get pprSaysJobOwn =>
-      'ஒவ்வொரு ஜாப் ஷீட்டிலும் உங்கள் சொந்த நிபந்தனைகள் அச்சாகின்றன.';
+  String get pprSaysJobOwn => 'உங்கள் நிபந்தனைகள்';
 
   @override
-  String get pprSaysJobStd =>
-      'ஒவ்வொரு ஜாப் ஷீட்டிலும் நிலையான நிபந்தனைகள் அச்சாகின்றன.';
+  String get pprSaysJobStd => 'நிலையான நிபந்தனைகள்';
 
   @override
-  String get pprSaysFinalOwn =>
-      'ஒவ்வொரு பழுது பில்லிலும் உங்கள் சொந்த வாரண்டி வாசகம் அச்சாகிறது.';
+  String get pprSaysFinalOwn => 'உங்கள் வாரண்டி வாசகம்';
 
   @override
-  String get pprSaysFinalStd =>
-      'ஒவ்வொரு பழுது பில்லிலும் நிலையான வாரண்டி வாசகம் அச்சாகிறது.';
+  String get pprSaysFinalStd => 'நிலையான வாரண்டி வாசகம்';
 
   @override
-  String get pprSaysDeclOwn =>
-      'விற்பவர்கள் உங்கள் சொந்த உறுதிமொழியில் கையெழுத்திடுவார்கள்.';
+  String get pprSaysDeclOwn => 'உங்கள் உறுதிமொழி';
 
   @override
-  String get pprSaysDeclStd =>
-      'விற்பவர்கள் நிலையான உறுதிமொழியில் கையெழுத்திடுவார்கள்.';
+  String get pprSaysDeclStd => 'நிலையான உறுதிமொழி';
 
   @override
-  String get pprSaysPayslip =>
-      'உங்கள் லோகோ, நேரம், வாட்டர்மார்க் மட்டும் பயன்படும்.';
+  String get pprSaysPayslip => 'லோகோ, நேரம், வாட்டர்மார்க்';
 
   @override
   String get pprSavedNote =>
@@ -12652,7 +12612,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String ckTicks(String test) {
-    return 'பரிசோதனை டிக் செய்யும்: $test';
+    return 'பரிசோதனை: $test';
   }
 
   @override
@@ -14120,9 +14080,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get voicePlay => 'கேட்டுப் பாருங்கள்';
 
   @override
-  String get voiceWhat => 'எதைச் சொல்ல வேண்டும்';
-
-  @override
   String get voiceNewJobs => 'புதிய வேலைகள்';
 
   @override
@@ -14135,9 +14092,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String voiceMinutes(String n) {
     return '$n நிமி';
   }
-
-  @override
-  String get voiceLangSpeed => 'மொழி, வேகம்';
 
   @override
   String get voiceSpeed => 'வேகம்';
@@ -14432,4 +14386,29 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get importOrPasteList => 'அல்லது பட்டியலை ஒட்டவும்';
+
+  @override
+  String get setWarEvery => 'ஒவ்வொரு பழுதுக்கும்';
+
+  @override
+  String get setWebOpens => 'உங்கள் வாடிக்கையாளர்கள் திறப்பது';
+
+  @override
+  String get setRulesHead => 'விதிகள்';
+
+  @override
+  String get setEveryMorning => 'தினமும் காலை';
+
+  @override
+  String get setTestHead => 'சோதித்துப் பாருங்கள்';
+
+  @override
+  String setCallHave(String n, String all) {
+    return '$all பேரில் $n பேருக்கு எண் உள்ளது';
+  }
+
+  @override
+  String setMemoryLine(String ram, String rom) {
+    return '$ram RAM · $rom சேமிப்பு';
+  }
 }

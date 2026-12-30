@@ -354,6 +354,7 @@ class HelpSwitchRow extends StatelessWidget {
     required this.onChanged,
     this.switchKey,
     this.leading,
+    this.titleStyle,
     this.padding = const EdgeInsets.fromLTRB(16, 8, 12, 8),
   });
 
@@ -363,6 +364,9 @@ class HelpSwitchRow extends StatelessWidget {
   final ValueChanged<bool> onChanged;
   final Key? switchKey;
   final Widget? leading;
+
+  /// The look of the name; the app's usual words when null.
+  final TextStyle? titleStyle;
   final EdgeInsets padding;
 
   @override
@@ -381,7 +385,7 @@ class HelpSwitchRow extends StatelessWidget {
                 Flexible(
                   child: Text(
                     title,
-                    style: Theme.of(context).textTheme.bodyLarge,
+                    style: titleStyle ?? Theme.of(context).textTheme.bodyLarge,
                   ),
                 ),
                 if (help.isNotEmpty)

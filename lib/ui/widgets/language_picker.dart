@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/green_white.dart';
 import '../../domain/settings/languages.dart';
 
 /// THE LANGUAGE PICKER
@@ -41,20 +42,64 @@ class LanguagePicker extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final language in ShopLanguage.values)
-            RadioListTile<ShopLanguage>(
-              key: Key('language-${codeOf(language)}'),
-              value: language,
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                kLanguageNames[language]!,
-                style: theme.textTheme.titleMedium,
+          for (final (i, language) in ShopLanguage.values.indexed) ...[
+            if (i > 0) const SizedBox(height: 12),
+            Material(
+              color: GreenWhite.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+                side: BorderSide(
+                  color: language == selected
+                      ? GreenWhite.green
+                      : GreenWhite.edge,
+                  width: language == selected ? 2 : 1,
+                ),
               ),
-              subtitle:
-                  kLanguageNames[language] == kLanguageEnglishNames[language]
-                  ? null
-                  : Text(kLanguageEnglishNames[language]!),
+              clipBehavior: Clip.antiAlias,
+              child: RadioListTile<ShopLanguage>(
+                key: Key('language-${codeOf(language)}'),
+                value: language,
+                controlAffinity: ListTileControlAffinity.trailing,
+                contentPadding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+                // Its own first letter, to find it by.
+                secondary: ExcludeSemantics(
+                  child: Container(
+                    width: 50,
+                    height: 50,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: language == selected
+                          ? GreenWhite.green
+                          : GreenWhite.night,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      switch (language) {
+                        ShopLanguage.english => 'A',
+                        ShopLanguage.tamil => 'அ',
+                        ShopLanguage.hindi => 'अ',
+                      },
+                      textScaler: TextScaler.noScaling,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: GreenWhite.onNight,
+                      ),
+                    ),
+                  ),
+                ),
+                title: Text(
+                  kLanguageNames[language]!,
+                  style: theme.textTheme.titleMedium,
+                ),
+                subtitle:
+                    kLanguageNames[language] == kLanguageEnglishNames[language]
+                    ? null
+                    : Text(kLanguageEnglishNames[language]!),
+              ),
             ),
+          ],
         ],
       ),
     );

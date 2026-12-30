@@ -3763,9 +3763,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'दुकान खुलते समय यह फ़ोन दिन का हाल बताएगा: आज देने वाले, देर वाले और तैयार रिपेयर, और वापस कॉल करने वाली पूछताछ। फ़ोन ने आख़िरी बार जो देखा उसी से — रोज़ ऐप खोलें।';
 
   @override
-  String get remindersAt => 'कब';
-
-  @override
   String get remindersOff => 'इस फ़ोन पर बंद';
 
   @override
@@ -4085,9 +4082,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get navImportContacts => 'संपर्क जोड़ें';
-
-  @override
-  String get importTitle => 'संपर्क जोड़ें';
 
   @override
   String get importHint =>
@@ -4953,12 +4947,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'नाम और नंबरों की सूची पेस्ट करें (या क्लिपबोर्ड से पढ़ें)। जो नंबर पहले से हैं वे छोड़ दिए जाते हैं, कोई दो बार नहीं जुड़ता।';
 
   @override
-  String get importFromPhone => 'फ़ोन संपर्कों से';
-
-  @override
-  String get importFromFile => 'फ़ाइल से (CSV या VCF)';
-
-  @override
   String get importContactsDenied =>
       'फ़ोन से लाने के लिए इस ऐप को Contacts की अनुमति दें।';
 
@@ -5772,7 +5760,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get setRewardPoints => 'मिलने वाले पॉइंट';
 
   @override
-  String get setRewardValue => 'एक पॉइंट की कीमत (₹)';
+  String get setRewardValue => '1 पॉइंट = ₹';
 
   @override
   String get saved => 'सेव हो गया';
@@ -10806,11 +10794,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'कुछ पुराने बिलों में लागत मूल्य नहीं था, इसलिए उनके लिए आज का लागत मूल्य लिया गया।';
 
   @override
-  String staffOpenRepairs(String count) {
-    return 'खुली रिपेयर: $count';
-  }
-
-  @override
   String get billsWalkIn => 'वॉक-इन ग्राहक';
 
   @override
@@ -11397,22 +11380,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह स्टाफ़ का रेटिंग इनाम है। इसे रेटिंग पेज या स्टाफ़ पेज पर वापस लें।';
 
   @override
-  String staffRewardDue(String amount) {
-    return 'रेटिंग इनाम के $amount अभी देने हैं।';
-  }
-
-  @override
   String get staffPayReward => 'रेटिंग इनाम दें';
-
-  @override
-  String attInNowOf(int inNow, int total) {
-    return '$total में से $inNow अभी अंदर';
-  }
-
-  @override
-  String attPayDueMonth(String amount) {
-    return 'इस महीने देय वेतन $amount';
-  }
 
   @override
   String get attRowDue => 'देय';
@@ -11465,22 +11433,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pprShared => 'हर पेपर पर एक जैसा';
 
   @override
-  String get pprSharedSub => 'लोगो, दुकान का समय और वॉटरमार्क';
+  String get pprSharedSub => 'लोगो, समय, वॉटरमार्क';
 
   @override
-  String get pprBillSub => 'खरीदने पर ग्राहक को दिया जाता है';
+  String get pprBillSub => 'खरीदने पर';
 
   @override
-  String get pprJobCardSub => 'रिपेयर के लिए फ़ोन आने पर दिया जाता है';
+  String get pprJobCardSub => 'फ़ोन आने पर';
 
   @override
-  String get pprFinalBillSub => 'रिपेयर हुआ फ़ोन लौटाते समय दिया जाता है';
+  String get pprFinalBillSub => 'फ़ोन लौटाते समय';
 
   @override
-  String get pprDeclarationSub => 'फ़ोन खरीदते समय बेचने वाला साइन करता है';
+  String get pprDeclarationSub => 'बेचने वाले का साइन';
 
   @override
-  String get pprPayslipSub => 'वेतन के साथ स्टाफ़ को दिया जाता है';
+  String get pprPayslipSub => 'स्टाफ़ को';
 
   @override
   String get pprSharedOnly => 'सिर्फ़ साझा हिस्से बदले जा सकते हैं';
@@ -11520,40 +11488,37 @@ class AppLocalizationsHi extends AppLocalizations {
       'यहाँ कुछ प्रिंट नहीं होगा (जोड़ने के लिए टैप करें)';
 
   @override
-  String get pprSaysShared => 'आपका लोगो हर पेपर पर है।';
+  String get pprSaysShared => 'हर पेपर पर आपका लोगो';
 
   @override
-  String get pprSaysNoLogo =>
-      'अभी कोई लोगो नहीं है। जोड़ने के लिए यहाँ टैप करें।';
+  String get pprSaysNoLogo => 'अभी लोगो नहीं है';
 
   @override
-  String get pprSaysBillOwn => 'हर बिल पर आपके अपने शब्द छपते हैं।';
+  String get pprSaysBillOwn => 'आपके अपने शब्द';
 
   @override
-  String get pprSaysBillStd => 'हर बिल पर मानक शब्द छपते हैं।';
+  String get pprSaysBillStd => 'मानक शब्द';
 
   @override
-  String get pprSaysJobOwn => 'हर जॉब शीट पर आपकी अपनी शर्तें छपती हैं।';
+  String get pprSaysJobOwn => 'आपकी अपनी शर्तें';
 
   @override
-  String get pprSaysJobStd => 'हर जॉब शीट पर मानक शर्तें छपती हैं।';
+  String get pprSaysJobStd => 'मानक शर्तें';
 
   @override
-  String get pprSaysFinalOwn =>
-      'हर रिपेयर बिल पर आपके अपने वारंटी शब्द छपते हैं।';
+  String get pprSaysFinalOwn => 'आपके वारंटी शब्द';
 
   @override
-  String get pprSaysFinalStd => 'हर रिपेयर बिल पर मानक वारंटी शब्द छपते हैं।';
+  String get pprSaysFinalStd => 'मानक वारंटी शब्द';
 
   @override
-  String get pprSaysDeclOwn => 'बेचने वाले आपकी अपनी घोषणा पर साइन करते हैं।';
+  String get pprSaysDeclOwn => 'आपकी अपनी घोषणा';
 
   @override
-  String get pprSaysDeclStd => 'बेचने वाले मानक घोषणा पर साइन करते हैं।';
+  String get pprSaysDeclStd => 'मानक घोषणा';
 
   @override
-  String get pprSaysPayslip =>
-      'सिर्फ़ आपका लोगो, समय और वॉटरमार्क इस्तेमाल होता है।';
+  String get pprSaysPayslip => 'लोगो, समय, वॉटरमार्क';
 
   @override
   String get pprSavedNote =>
@@ -12459,7 +12424,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String ckTicks(String test) {
-    return 'चेकअप टिक करेगा: $test';
+    return 'चेकअप: $test';
   }
 
   @override
@@ -13893,9 +13858,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get voicePlay => 'सुनें';
 
   @override
-  String get voiceWhat => 'क्या बोलना है';
-
-  @override
   String get voiceNewJobs => 'नए काम';
 
   @override
@@ -13908,9 +13870,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String voiceMinutes(String n) {
     return '$n मिनट';
   }
-
-  @override
-  String get voiceLangSpeed => 'भाषा और गति';
 
   @override
   String get voiceSpeed => 'गति';
@@ -14203,4 +14162,29 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get importOrPasteList => 'या सूची पेस्ट करें';
+
+  @override
+  String get setWarEvery => 'हर रिपेयर पर';
+
+  @override
+  String get setWebOpens => 'आपके ग्राहक यह खोलते हैं';
+
+  @override
+  String get setRulesHead => 'नियम';
+
+  @override
+  String get setEveryMorning => 'हर सुबह';
+
+  @override
+  String get setTestHead => 'जाँच कर देखें';
+
+  @override
+  String setCallHave(String n, String all) {
+    return '$all में से $n का नंबर है';
+  }
+
+  @override
+  String setMemoryLine(String ram, String rom) {
+    return '$ram RAM · $rom स्टोरेज';
+  }
 }

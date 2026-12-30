@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/busy_button.dart';
-import '../../widgets/fact_icons.dart';
 import '../../widgets/field_help.dart';
 
 import '../../widgets/big_box.dart';
 
 import 'package:flutter/material.dart';
+
+import '../../shell/plus_room.dart';
+import '../settings/settings_look.dart';
+import '../../widgets/page_top.dart';
 
 import '../../theme/green_white.dart';
 
@@ -27,7 +30,6 @@ import '../../widgets/date_sheet.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/segment_bar.dart';
-import '../reports/report_parts.dart' show ReportNight;
 import '../../widgets/shop_ui.dart';
 
 /// SETTINGS > ATTENDANCE
@@ -45,142 +47,150 @@ class AttendanceSettingsPage extends StatelessWidget {
     void save(AttendanceRules next) => repo.saveRules(next);
     String shown(String hhmm) => _shown(l10n, hhmm);
 
-    String metres(int m) => switch (m) {
-      50 => l10n.attRadiusSmall,
-      100 => l10n.attRadiusMedium,
-      200 => l10n.attRadiusLarge,
-      _ => l10n.attRadiusHuge,
-    };
-
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+      padding: PlusRoom.under(context, const EdgeInsets.only(bottom: 40)),
       children: [
-        // The shop's own switch: on by default (owner's choice, 1 Dec).
-        _Card(
-          icon: SolarIconsOutline.faceScanSquare,
-          title: l10n.attUseTitle,
-          help: r.off ? l10n.attUseHint : l10n.attUseOnHint,
-          trailing: Switch(
-            key: const Key('att-use'),
-            value: !r.off,
-            onChanged: (v) => save(r.copyWith(off: !v)),
-          ),
-          children: const [],
-        ),
-        if (!r.off) ...[
-          const SizedBox(height: 14),
-          ReportNight(
-            key: const Key('att-place'),
-            title: l10n.attPlaceTitle,
-            child: Text(
-              !r.checksPlace
-                  ? l10n.attPlaceNone
-                  : r.checksWifi && r.checksLocation
-                  ? l10n.attPlaceBoth('${r.radiusM}')
-                  : r.checksWifi
-                  ? l10n.attPlaceWifi
-                  : l10n.attPlaceSpot('${r.radiusM}'),
-              key: const Key('att-place-says'),
-              style: const TextStyle(
-                color: GreenWhite.onNight,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                height: 1.3,
+        const PageTop(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The shop's own switch: on by default (owner's choice, 1 Dec).
+              _Card(
+                icon: SolarIconsOutline.faceScanSquare,
+                title: l10n.attUseTitle,
+                help: r.off ? l10n.attUseHint : l10n.attUseOnHint,
+                trailing: Switch(
+                  key: const Key('att-use'),
+                  value: !r.off,
+                  onChanged: (v) => save(r.copyWith(off: !v)),
+                ),
+                children: const [],
               ),
-            ),
-          ),
-          _Card(
-            icon: SolarIconsOutline.homeWiFi,
-            title: l10n.attWifiTitle,
-            help: l10n.attWifiHelp,
-            trailing: Switch(
-              key: const Key('att-wifi-check'),
-              value: r.wifiCheck,
-              onChanged: (v) => save(r.copyWith(wifiCheck: v)),
-            ),
-            children: [
-              if (r.wifiCheck) ...[
-                if (r.shopWifi.isEmpty)
-                  _Saved(text: l10n.attWifiMissing, ok: false)
-                else
-                  for (final w in r.shopWifi)
-                    _Saved(
-                      key: Key('att-wifi-${w.id}'),
-                      text: w.name,
-                      ok: true,
-                      removeTip: l10n.attWifiRemove(w.name),
-                      onRemove: () => save(
-                        r.copyWith(
-                          shopWifi: [
-                            for (final o in r.shopWifi)
-                              if (o != w) o,
-                          ],
-                        ),
-                      ),
-                    ),
-                const SizedBox(height: 10),
-                _ReadButton(
-                  key: const Key('att-wifi-use'),
+              if (!r.off) ...[
+                const SizedBox(height: 18),
+                _PlacePicture(
+                  key: const Key('att-place'),
+                  wifiOnly: r.checksWifi && !r.checksLocation,
+                  metres: r.checksLocation ? r.radiusM : null,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.attPlaceTitle,
+                  textAlign: TextAlign.center,
+                  style: kRowSmall,
+                ),
+                Text(
+                  !r.checksPlace
+                      ? l10n.attPlaceNone
+                      : r.checksWifi && r.checksLocation
+                      ? l10n.attPlaceBoth('${r.radiusM}')
+                      : r.checksWifi
+                      ? l10n.attPlaceWifi
+                      : l10n.attPlaceSpot('${r.radiusM}'),
+                  key: const Key('att-place-says'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: r.checksPlace ? GreenWhite.ink : GreenWhite.lossInk,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _Card(
                   icon: SolarIconsOutline.homeWiFi,
-                  label: l10n.attWifiUse,
-                  read: () => _useWifi(context, repo),
+                  title: l10n.attWifiTitle,
+                  help: l10n.attWifiHelp,
+                  trailing: Switch(
+                    key: const Key('att-wifi-check'),
+                    value: r.wifiCheck,
+                    onChanged: (v) => save(r.copyWith(wifiCheck: v)),
+                  ),
+                  children: [
+                    if (r.wifiCheck) ...[
+                      if (r.shopWifi.isEmpty)
+                        _Saved(text: l10n.attWifiMissing, ok: false)
+                      else
+                        for (final w in r.shopWifi)
+                          _Saved(
+                            key: Key('att-wifi-${w.id}'),
+                            text: w.name,
+                            ok: true,
+                            removeTip: l10n.attWifiRemove(w.name),
+                            onRemove: () => save(
+                              r.copyWith(
+                                shopWifi: [
+                                  for (final o in r.shopWifi)
+                                    if (o != w) o,
+                                ],
+                              ),
+                            ),
+                          ),
+                      const SizedBox(height: 10),
+                      _ReadButton(
+                        key: const Key('att-wifi-use'),
+                        icon: SolarIconsOutline.homeWiFi,
+                        label: l10n.attWifiUse,
+                        read: () => _useWifi(context, repo),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-            ],
-          ),
-          _Card(
-            icon: SolarIconsOutline.mapPoint,
-            title: l10n.attLocationTitle,
-            help:
-                '${l10n.attCardWhereHelp}\n\n${l10n.attLocationHint}'
-                '\n\n${l10n.attSpotHow}',
-            trailing: Switch(
-              key: const Key('att-location-check'),
-              value: r.locationCheck,
-              onChanged: (v) => save(r.copyWith(locationCheck: v)),
-            ),
-            children: [
-              if (r.locationCheck) ...[
-                _Saved(
-                  text: r.hasShopSpot
-                      ? l10n.attSpotIsSet
-                      : l10n.attSpotIsMissing,
-                  ok: r.hasShopSpot,
+                _Card(
+                  icon: SolarIconsOutline.mapPoint,
+                  title: l10n.attLocationTitle,
+                  help:
+                      '${l10n.attCardWhereHelp}\n\n${l10n.attLocationHint}'
+                      '\n\n${l10n.attSpotHow}',
+                  trailing: Switch(
+                    key: const Key('att-location-check'),
+                    value: r.locationCheck,
+                    onChanged: (v) => save(r.copyWith(locationCheck: v)),
+                  ),
+                  children: [
+                    if (r.locationCheck) ...[
+                      _Saved(
+                        text: r.hasShopSpot
+                            ? l10n.attSpotIsSet
+                            : l10n.attSpotIsMissing,
+                        ok: r.hasShopSpot,
+                      ),
+                      const SizedBox(height: 14),
+                      HelpTitle(
+                        text: l10n.attRadius,
+                        help: [
+                          l10n.attRadiusSmall,
+                          l10n.attRadiusMedium,
+                          l10n.attRadiusLarge,
+                          l10n.attRadiusHuge,
+                        ].join('\n\n'),
+                        style: theme.textTheme.titleSmall,
+                        size: 20,
+                        beside: true,
+                      ),
+                      const SizedBox(height: 6),
+                      SegmentBar<int>(
+                        key: const Key('att-radius'),
+                        values: const [50, 100, 200, 500],
+                        selected: r.radiusM,
+                        keyOf: (m) => Key('att-radius-$m'),
+                        labelOf: (m) => '$m m',
+                        onPicked: (m) => save(r.copyWith(radiusM: m)),
+                      ),
+                      const SizedBox(height: 10),
+                      _ReadButton(
+                        key: const Key('att-set-spot'),
+                        icon: SolarIconsOutline.gps,
+                        label: l10n.attSpotHere,
+                        read: () => _useSpot(context, repo),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 14),
-                Text(l10n.attRadius, style: theme.textTheme.titleSmall),
-                const SizedBox(height: 6),
-                SegmentBar<int>(
-                  key: const Key('att-radius'),
-                  values: const [50, 100, 200, 500],
-                  selected: r.radiusM,
-                  keyOf: (m) => Key('att-radius-$m'),
-                  labelOf: (m) => '$m m',
-                  onPicked: (m) => save(r.copyWith(radiusM: m)),
-                ),
-                const SizedBox(height: 4),
-                Text(metres(r.radiusM), style: theme.textTheme.bodySmall),
-                const SizedBox(height: 10),
-                _ReadButton(
-                  key: const Key('att-set-spot'),
-                  icon: SolarIconsOutline.gps,
-                  label: l10n.attSpotHere,
-                  read: () => _useSpot(context, repo),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 14),
-          // The rest, a line each, its own small form on a tap.
-          Material(
-            color: theme.colorScheme.surface,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
-            ),
-            child: Column(
-              children: [
+                PartName(l10n.setRulesHead),
+                // A line each, its own small form on a tap.
                 _OpenRow(
                   key: const Key('att-open-hours'),
                   icon: SolarIconsOutline.clockCircle,
@@ -240,7 +250,6 @@ class AttendanceSettingsPage extends StatelessWidget {
                   icon: SolarIconsOutline.banknote,
                   title: l10n.attRowPay,
                   value: payDaysLabel(l10n, r.payDays),
-                  last: true,
                   onTap: () => _open(
                     context,
                     repo,
@@ -249,14 +258,14 @@ class AttendanceSettingsPage extends StatelessWidget {
                     _pay,
                   ),
                 ),
+                _HowItWorks(
+                  title: l10n.attHowTitle,
+                  steps: [l10n.attHow1, l10n.attHow2, l10n.attHow3],
+                ),
               ],
-            ),
+            ],
           ),
-          _HowItWorks(
-            title: l10n.attHowTitle,
-            steps: [l10n.attHow1, l10n.attHow2, l10n.attHow3],
-          ),
-        ],
+        ),
       ],
     );
   }
@@ -707,7 +716,6 @@ class _OpenRow extends StatelessWidget {
     required this.value,
     required this.onTap,
     this.missing = false,
-    this.last = false,
   });
 
   final IconData icon;
@@ -717,33 +725,22 @@ class _OpenRow extends StatelessWidget {
 
   /// Nobody can punch until it is set.
   final bool missing;
-  final bool last;
 
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-      decoration: last
-          ? null
-          : const BoxDecoration(
-              border: Border(bottom: BorderSide(color: GreenWhite.line)),
-            ),
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: kRowLine,
       child: Row(
         children: [
-          FactIcon(icon, meaning: title, size: 36),
-          const SizedBox(width: 12),
+          LineIcon(icon),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                Text(title, style: kRowName),
                 const SizedBox(height: 1),
                 Text(
                   value,
@@ -759,8 +756,8 @@ class _OpenRow extends StatelessWidget {
           const SizedBox(width: 8),
           const Icon(
             SolarIconsOutline.altArrowRight,
-            size: 18,
-            color: GreenWhite.inkMuted,
+            size: 20,
+            color: GreenWhite.ink,
           ),
         ],
       ),
@@ -777,35 +774,21 @@ class _HowItWorks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: GreenWhite.soft,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.fromBorderSide(BorderSide(color: GreenWhite.edge)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      decoration: kRowLine,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Icon(
-                SolarIconsOutline.lightbulb,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: HelpTitle(
-                  text: title,
-                  beside: true,
-                  help: [
-                    for (final (i, step) in steps.indexed) '${i + 1}. $step',
-                  ].join('\n\n'),
-                ),
-              ),
-            ],
+          const LineIcon(SolarIconsOutline.lightbulb),
+          const SizedBox(width: 14),
+          Expanded(
+            child: HelpTitle(
+              text: title,
+              beside: true,
+              style: kRowName,
+              help: [for (final (i, step) in steps.indexed) '${i + 1}. $step']
+                  .join('\n\n'),
+            ),
           ),
         ],
       ),
@@ -813,7 +796,7 @@ class _HowItWorks extends StatelessWidget {
   }
 }
 
-/// One decision on its own card: a plain title, its (i), a switch, and the
+/// One decision on its own lines: a plain title, its (i), a switch, and the
 /// choices.
 class _Card extends StatelessWidget {
   const _Card({
@@ -833,61 +816,42 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // A Material, not a coloured box: the switches inside draw their touch
-    // splash on it, and a box in between would hide it.
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Material(
-        color: theme.colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      decoration: kRowLine,
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: GreenWhite.soft,
-                      border: Border.all(color: GreenWhite.edge),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: theme.colorScheme.primary),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (help == null)
-                          Text(title, style: theme.textTheme.titleMedium)
-                        else
-                          HelpTitle(
-                            text: title,
-                            help: help!,
-                            beside: true,
-                            size: 20,
-                          ),
-                      ],
-                    ),
-                  ),
-                  ?trailing,
-                ],
+              LineIcon(icon),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (help == null)
+                      Text(title, style: theme.textTheme.titleMedium)
+                    else
+                      HelpTitle(
+                        text: title,
+                        help: help!,
+                        beside: true,
+                        size: 20,
+                      ),
+                  ],
+                ),
               ),
-
-              if (children.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                ...children,
-              ],
+              ?trailing,
             ],
           ),
-        ),
+
+          if (children.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            ...children,
+            const SizedBox(height: 6),
+          ],
+        ],
       ),
     );
   }
@@ -966,6 +930,77 @@ class _MoneyBoxState extends State<_MoneyBox> {
         onChanged: _typed,
         onSubmitted: (_) => _flush(),
         onTapOutside: (_) => _flush(),
+      ),
+    ),
+  );
+}
+
+/// Where the staff can punch, drawn: the shop inside the circle it allows,
+/// or the shop's Wi-Fi.
+class _PlacePicture extends StatelessWidget {
+  const _PlacePicture({super.key, required this.wifiOnly, this.metres});
+
+  final bool wifiOnly;
+
+  /// How far from the shop; null when the location is not looked at.
+  final int? metres;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Center(
+      child: SizedBox(
+        width: 230,
+        height: 128,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 128,
+              height: 128,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: GreenWhite.green, width: 2),
+              ),
+            ),
+            Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: GreenWhite.edge),
+              ),
+            ),
+            Icon(
+              wifiOnly ? SolarIconsOutline.homeWiFi : SolarIconsOutline.shop,
+              size: 34,
+              color: GreenWhite.ink,
+            ),
+            if (metres != null)
+              Positioned(
+                top: 6,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: GreenWhite.green,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '$metres m',
+                    textScaler: TextScaler.noScaling,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: GreenWhite.onGreen,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     ),
   );

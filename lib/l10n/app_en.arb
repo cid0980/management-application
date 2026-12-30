@@ -4341,10 +4341,6 @@
   "@remindersHelp": {
     "description": "Reminders"
   },
-  "remindersAt": "When",
-  "@remindersAt": {
-    "description": "Reminders"
-  },
   "remindersOff": "Off on this phone",
   "@remindersOff": {
     "description": "Reminders"
@@ -4843,10 +4839,6 @@
   },
   "navImportContacts": "Import contacts",
   "@navImportContacts": {
-    "description": "Import contacts"
-  },
-  "importTitle": "Import contacts",
-  "@importTitle": {
     "description": "Import contacts"
   },
   "importHint": "Paste a phone book or a list. Every line with a mobile number becomes a customer.",
@@ -5462,14 +5454,6 @@
   "tourImportB": "Paste a list of names and numbers (or read it from the clipboard). Numbers already in the book are skipped, so nobody is added twice.",
   "@tourImportB": {
     "description": "App tour"
-  },
-  "importFromPhone": "From phone contacts",
-  "@importFromPhone": {
-    "description": "Import contacts"
-  },
-  "importFromFile": "From a file (CSV or VCF)",
-  "@importFromFile": {
-    "description": "Import contacts"
   },
   "importContactsDenied": "Allow Contacts for this app to import from the phone.",
   "@importContactsDenied": {
@@ -6714,7 +6698,7 @@
   "@setRewardPoints": {
     "description": "Settings: discounts and wallet points"
   },
-  "setRewardValue": "One point is worth (₹)",
+  "setRewardValue": "1 point = ₹",
   "@setRewardValue": {
     "description": "Settings: discounts and wallet points"
   },
@@ -12234,15 +12218,6 @@
   "@reportProfitEstimate": {
     "description": "UI text"
   },
-  "staffOpenRepairs": "Open repairs: {count}",
-  "@staffOpenRepairs": {
-    "description": "UI text",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "billsWalkIn": "Walk-in",
   "@billsWalkIn": {
     "description": "Bill form customer box: the choice for a quick sale with nobody named, and how such a bill's customer is shown on bill pages and lists"
@@ -12925,36 +12900,7 @@
   },
   "expenseKindStaffReward": "Staff reward",
   "expenseLinkedReward": "This is a staff rating reward. Take it back on the Ratings page or the Staff page.",
-  "staffRewardDue": "{amount} in rating rewards is still to give.",
-  "@staffRewardDue": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "staffPayReward": "Pay rating reward",
-  "attInNowOf": "{inNow} of {total} in now",
-  "@attInNowOf": {
-    "description": "Attendance",
-    "placeholders": {
-      "inNow": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "attPayDueMonth": "{amount} pay due this month",
-  "@attPayDueMonth": {
-    "description": "Attendance",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "attRowDue": "due",
   "@attRowDue": {
     "description": "Attendance"
@@ -13050,27 +12996,27 @@
   "@pprShared": {
     "description": "UI text"
   },
-  "pprSharedSub": "Logo, business hours and watermark",
+  "pprSharedSub": "Logo, hours, watermark",
   "@pprSharedSub": {
     "description": "UI text"
   },
-  "pprBillSub": "Given to the customer when they buy",
+  "pprBillSub": "When they buy",
   "@pprBillSub": {
     "description": "UI text"
   },
-  "pprJobCardSub": "Given when a phone comes in for repair",
+  "pprJobCardSub": "When a phone comes in",
   "@pprJobCardSub": {
     "description": "UI text"
   },
-  "pprFinalBillSub": "Given when a repaired phone is handed back",
+  "pprFinalBillSub": "When it is handed back",
   "@pprFinalBillSub": {
     "description": "UI text"
   },
-  "pprDeclarationSub": "Signed by the seller when you buy a phone",
+  "pprDeclarationSub": "Signed by the seller",
   "@pprDeclarationSub": {
     "description": "UI text"
   },
-  "pprPayslipSub": "Given to staff with their pay",
+  "pprPayslipSub": "Given to staff",
   "@pprPayslipSub": {
     "description": "UI text"
   },
@@ -13118,47 +13064,47 @@
   "@pprNothingPrinted": {
     "description": "UI text"
   },
-  "pprSaysShared": "Your logo is on every paper.",
+  "pprSaysShared": "Your logo is on every paper",
   "@pprSaysShared": {
     "description": "UI text"
   },
-  "pprSaysNoLogo": "No logo yet. Tap here to add one.",
+  "pprSaysNoLogo": "No logo yet",
   "@pprSaysNoLogo": {
     "description": "UI text"
   },
-  "pprSaysBillOwn": "Each bill prints your own words.",
+  "pprSaysBillOwn": "Your own words",
   "@pprSaysBillOwn": {
     "description": "UI text"
   },
-  "pprSaysBillStd": "Each bill prints the standard words.",
+  "pprSaysBillStd": "Standard words",
   "@pprSaysBillStd": {
     "description": "UI text"
   },
-  "pprSaysJobOwn": "Each job sheet prints your own terms.",
+  "pprSaysJobOwn": "Your own terms",
   "@pprSaysJobOwn": {
     "description": "UI text"
   },
-  "pprSaysJobStd": "Each job sheet prints the standard terms.",
+  "pprSaysJobStd": "Standard terms",
   "@pprSaysJobStd": {
     "description": "UI text"
   },
-  "pprSaysFinalOwn": "Each repair bill prints your own warranty words.",
+  "pprSaysFinalOwn": "Your own warranty words",
   "@pprSaysFinalOwn": {
     "description": "UI text"
   },
-  "pprSaysFinalStd": "Each repair bill prints the standard warranty words.",
+  "pprSaysFinalStd": "Standard warranty words",
   "@pprSaysFinalStd": {
     "description": "UI text"
   },
-  "pprSaysDeclOwn": "Sellers sign your own declaration.",
+  "pprSaysDeclOwn": "Your own declaration",
   "@pprSaysDeclOwn": {
     "description": "UI text"
   },
-  "pprSaysDeclStd": "Sellers sign the standard declaration.",
+  "pprSaysDeclStd": "Standard declaration",
   "@pprSaysDeclStd": {
     "description": "UI text"
   },
-  "pprSaysPayslip": "Uses your logo, hours and watermark only.",
+  "pprSaysPayslip": "Logo, hours, watermark",
   "@pprSaysPayslip": {
     "description": "UI text"
   },
@@ -14510,7 +14456,7 @@
       }
     }
   },
-  "ckTicks": "Ticked by checkup: {test}",
+  "ckTicks": "Checkup: {test}",
   "@ckTicks": {
     "placeholders": {
       "test": {
@@ -15119,13 +15065,11 @@
   "voiceTitle": "Voice announcements",
   "voiceHear": "You will hear",
   "voicePlay": "Play it",
-  "voiceWhat": "What to say",
   "voiceNewJobs": "New jobs",
   "voiceDueReminders": "Delivery reminders",
   "voiceBefore": "Remind me before",
   "voiceMinutes": "{n} min",
   "@voiceMinutes": {"placeholders": {"n": {"type": "String"}}},
-  "voiceLangSpeed": "Language and speed",
   "voiceSpeed": "Speed",
   "voiceSlow": "Slow",
   "voiceNormal": "Normal",
@@ -15226,5 +15170,14 @@
   "importPhoneTileLine": "Pick from this phone",
   "importFileTile": "From a file",
   "importFileTileLine": "CSV or VCF",
-  "importOrPasteList": "Or paste a list"
+  "importOrPasteList": "Or paste a list",
+  "setWarEvery": "on every repair",
+  "setWebOpens": "Your customers open",
+  "setRulesHead": "Rules",
+  "setEveryMorning": "Every morning",
+  "setTestHead": "Test it",
+  "setCallHave": "{n} of {all} have a number",
+  "@setCallHave": {"placeholders": {"n": {"type": "String"}, "all": {"type": "String"}}},
+  "setMemoryLine": "{ram} RAM · {rom} storage",
+  "@setMemoryLine": {"placeholders": {"ram": {"type": "String"}, "rom": {"type": "String"}}}
 }
