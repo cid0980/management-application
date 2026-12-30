@@ -298,8 +298,16 @@ void main() {
     addTearDown(repo.dispose);
     await pumpList(tester, repo);
     expect(tester.takeException(), isNull);
-    double high(String id) =>
-        tester.getSize(find.byKey(ValueKey('swipe-$id'))).height;
+    double high(String id) => tester
+        .getSize(
+          find
+              .ancestor(
+                of: find.byKey(Key('stock-corner-$id')),
+                matching: find.byType(InkWell),
+              )
+              .first,
+        )
+        .height;
     expect(high('a'), closeTo(high('b'), 1));
     final price = tester.getRect(find.text('₹5,00,00,000'));
     final profit = tester.getRect(find.text('+₹4,50,00,000'));
