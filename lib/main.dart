@@ -76,6 +76,7 @@ import 'domain/devices/tac_registry.dart';
 import 'domain/labels/label_target.dart';
 import 'ui/shell/keyboard_release.dart';
 import 'ui/shell/app_update_watch.dart';
+import 'ui/shell/whats_new.dart';
 import 'ui/shell/phone_read_notice.dart';
 import 'ui/shell/system_bars.dart';
 import 'ui/theme/app_theme.dart';
@@ -364,7 +365,20 @@ class _LocalizedApp extends StatelessWidget {
             // itself, for owner and staff (app_update_watch.dart).
             child: AppUpdateWatch(
               page: () => router.routerDelegate.navigatorKey.currentContext,
-              child: child ?? const SizedBox.shrink(),
+              // What the update brought, once after it.
+              child: WhatsNewWatch(
+                signedIn: () => context.read<AuthState>().shopId != null,
+                page: () {
+                  final at =
+                      router.routerDelegate.currentConfiguration.uri.path;
+                  // Not over a ringing alarm, a customer's page or signing in.
+                  const shut = ['/alarm', '/login', '/rate', '/scan', '/shop'];
+                  return shut.any(at.startsWith)
+                      ? null
+                      : router.routerDelegate.navigatorKey.currentContext;
+                },
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         ),

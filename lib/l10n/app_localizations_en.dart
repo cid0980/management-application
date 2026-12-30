@@ -14454,4 +14454,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String setMemoryLine(String ram, String rom) {
     return '$ram RAM · $rom storage';
   }
+
+  @override
+  String get newsTitle => 'What\'s new';
+
+  @override
+  String newsUpdated(String day) {
+    return 'Updated · $day';
+  }
+
+  @override
+  String get newsRow => 'See what the last update brought';
+
+  @override
+  String get newsSizeT => 'One text size';
+
+  @override
+  String get newsSizeS => 'The same on every page';
+
+  @override
+  String get newsPayT => 'Icons on Cash, UPI and Card';
+
+  @override
+  String get newsPayS => 'And on the note below';
+
+  @override
+  String get newsPhotoT => 'Google photos';
+
+  @override
+  String get newsPhotoS => 'Your team, not letters';
+
+  @override
+  String get newsSetT => 'New Settings pages';
+
+  @override
+  String get newsSetS => 'Easier to read';
 }

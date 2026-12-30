@@ -86,6 +86,7 @@ import 'settings_look.dart';
 import 'settings_rows.dart';
 import '../../shell/plus_room.dart';
 import '../../shell/app_update_watch.dart';
+import '../../shell/whats_new.dart';
 import '../../../data/app_update.dart';
 import '../../widgets/page_buttons.dart';
 
@@ -522,6 +523,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: updateRowLine(l10n, _updater),
             mark: q,
             onTap: () => showAppUpdateSheet(context, updater: _updater),
+          ),
+          SettingsRow(
+            key: const Key('settings-whats-new'),
+            icon: SolarIconsOutline.stars,
+            title: l10n.newsTitle,
+            subtitle: l10n.newsRow,
+            mark: q,
+            onTap: () => showWhatsNew(context),
           ),
         ],
       ),

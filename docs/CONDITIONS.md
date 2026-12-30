@@ -506,3 +506,8 @@ condition changes an old one, change the old one too.
 - **Every way to pay has its picture** (Cash, UPI, Card, debit, credit, wallet),
   and so does the note box under it, on every form and sheet: `PayTiles`, and
   `ChoiceRow` draws it by itself (`choiceIconOf`). (Owner, 2026-12-30.)
+- **After an update a card says what is new** (look W2), once on each phone, and
+  again from Settings > The app. Each update with something to tell sets
+  `kNewsDay` and its lines in `lib/ui/shell/whats_new.dart`. (Owner, 2026-12-30.)
+- **The assistant uses no online AI service** ("No real service").
+  (Owner, 2026-12-30.)

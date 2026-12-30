@@ -1201,3 +1201,5 @@ cost prices kept on bills), 30, 31, 49, 50 (printing, being changed elsewhere), 
   how it is worked out and the list).
 - **Colours list in Settings:** each name beside its real colour; the box to
   add one is at the foot of the page (30 December).
+- **What's new** (30 December): a card once after an update, with a few lines on
+  what changed; a new install does not see it. Settings > The app opens it again.

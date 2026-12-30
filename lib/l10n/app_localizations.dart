@@ -24179,6 +24179,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{ram} RAM · {rom} storage'**
   String setMemoryLine(String ram, String rom);
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get newsTitle;
+
+  /// No description provided for @newsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated · {day}'**
+  String newsUpdated(String day);
+
+  /// No description provided for @newsRow.
+  ///
+  /// In en, this message translates to:
+  /// **'See what the last update brought'**
+  String get newsRow;
+
+  /// No description provided for @newsSizeT.
+  ///
+  /// In en, this message translates to:
+  /// **'One text size'**
+  String get newsSizeT;
+
+  /// No description provided for @newsSizeS.
+  ///
+  /// In en, this message translates to:
+  /// **'The same on every page'**
+  String get newsSizeS;
+
+  /// No description provided for @newsPayT.
+  ///
+  /// In en, this message translates to:
+  /// **'Icons on Cash, UPI and Card'**
+  String get newsPayT;
+
+  /// No description provided for @newsPayS.
+  ///
+  /// In en, this message translates to:
+  /// **'And on the note below'**
+  String get newsPayS;
+
+  /// No description provided for @newsPhotoT.
+  ///
+  /// In en, this message translates to:
+  /// **'Google photos'**
+  String get newsPhotoT;
+
+  /// No description provided for @newsPhotoS.
+  ///
+  /// In en, this message translates to:
+  /// **'Your team, not letters'**
+  String get newsPhotoS;
+
+  /// No description provided for @newsSetT.
+  ///
+  /// In en, this message translates to:
+  /// **'New Settings pages'**
+  String get newsSetT;
+
+  /// No description provided for @newsSetS.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier to read'**
+  String get newsSetS;
 }
 
 class _AppLocalizationsDelegate

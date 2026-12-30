@@ -4001,5 +4001,16 @@
   "setEveryMorning": "தினமும் காலை",
   "setTestHead": "சோதித்துப் பாருங்கள்",
   "setCallHave": "{all} பேரில் {n} பேருக்கு எண் உள்ளது",
-  "setMemoryLine": "{ram} RAM · {rom} சேமிப்பு"
+  "setMemoryLine": "{ram} RAM · {rom} சேமிப்பு",
+  "newsTitle": "புதியவை",
+  "newsUpdated": "புதுப்பித்தது · {day}",
+  "newsRow": "கடைசி அப்டேட்டில் வந்தவை",
+  "newsSizeT": "ஒரே எழுத்து அளவு",
+  "newsSizeS": "எல்லா பக்கங்களிலும் ஒன்று போல",
+  "newsPayT": "பணம், UPI, கார்டில் ஐகான்",
+  "newsPayS": "கீழே உள்ள குறிப்பிலும்",
+  "newsPhotoT": "Google படங்கள்",
+  "newsPhotoS": "எழுத்துக்குப் பதில் உங்கள் குழு",
+  "newsSetT": "புதிய அமைப்பு பக்கங்கள்",
+  "newsSetS": "படிக்க எளிது"
 }

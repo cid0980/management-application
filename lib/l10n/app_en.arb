@@ -15179,5 +15179,17 @@
   "setCallHave": "{n} of {all} have a number",
   "@setCallHave": {"placeholders": {"n": {"type": "String"}, "all": {"type": "String"}}},
   "setMemoryLine": "{ram} RAM · {rom} storage",
-  "@setMemoryLine": {"placeholders": {"ram": {"type": "String"}, "rom": {"type": "String"}}}
+  "@setMemoryLine": {"placeholders": {"ram": {"type": "String"}, "rom": {"type": "String"}}},
+  "newsTitle": "What's new",
+  "newsUpdated": "Updated · {day}",
+  "@newsUpdated": {"placeholders": {"day": {"type": "String"}}},
+  "newsRow": "See what the last update brought",
+  "newsSizeT": "One text size",
+  "newsSizeS": "The same on every page",
+  "newsPayT": "Icons on Cash, UPI and Card",
+  "newsPayS": "And on the note below",
+  "newsPhotoT": "Google photos",
+  "newsPhotoS": "Your team, not letters",
+  "newsSetT": "New Settings pages",
+  "newsSetS": "Easier to read"
 }

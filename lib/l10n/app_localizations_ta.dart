@@ -14411,4 +14411,39 @@ class AppLocalizationsTa extends AppLocalizations {
   String setMemoryLine(String ram, String rom) {
     return '$ram RAM · $rom சேமிப்பு';
   }
+
+  @override
+  String get newsTitle => 'புதியவை';
+
+  @override
+  String newsUpdated(String day) {
+    return 'புதுப்பித்தது · $day';
+  }
+
+  @override
+  String get newsRow => 'கடைசி அப்டேட்டில் வந்தவை';
+
+  @override
+  String get newsSizeT => 'ஒரே எழுத்து அளவு';
+
+  @override
+  String get newsSizeS => 'எல்லா பக்கங்களிலும் ஒன்று போல';
+
+  @override
+  String get newsPayT => 'பணம், UPI, கார்டில் ஐகான்';
+
+  @override
+  String get newsPayS => 'கீழே உள்ள குறிப்பிலும்';
+
+  @override
+  String get newsPhotoT => 'Google படங்கள்';
+
+  @override
+  String get newsPhotoS => 'எழுத்துக்குப் பதில் உங்கள் குழு';
+
+  @override
+  String get newsSetT => 'புதிய அமைப்பு பக்கங்கள்';
+
+  @override
+  String get newsSetS => 'படிக்க எளிது';
 }

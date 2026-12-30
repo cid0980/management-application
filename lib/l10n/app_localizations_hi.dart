@@ -14187,4 +14187,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String setMemoryLine(String ram, String rom) {
     return '$ram RAM · $rom स्टोरेज';
   }
+
+  @override
+  String get newsTitle => 'नया क्या है';
+
+  @override
+  String newsUpdated(String day) {
+    return 'अपडेट · $day';
+  }
+
+  @override
+  String get newsRow => 'पिछले अपडेट में क्या आया';
+
+  @override
+  String get newsSizeT => 'एक ही अक्षर आकार';
+
+  @override
+  String get newsSizeS => 'हर पेज पर एक जैसा';
+
+  @override
+  String get newsPayT => 'कैश, UPI, कार्ड पर आइकन';
+
+  @override
+  String get newsPayS => 'और नीचे के नोट पर भी';
+
+  @override
+  String get newsPhotoT => 'Google फ़ोटो';
+
+  @override
+  String get newsPhotoS => 'अक्षर की जगह आपकी टीम';
+
+  @override
+  String get newsSetT => 'नए सेटिंग्स पेज';
+
+  @override
+  String get newsSetS => 'पढ़ने में आसान';
 }

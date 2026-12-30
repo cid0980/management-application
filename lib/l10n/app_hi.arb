@@ -4001,5 +4001,16 @@
   "setEveryMorning": "हर सुबह",
   "setTestHead": "जाँच कर देखें",
   "setCallHave": "{all} में से {n} का नंबर है",
-  "setMemoryLine": "{ram} RAM · {rom} स्टोरेज"
+  "setMemoryLine": "{ram} RAM · {rom} स्टोरेज",
+  "newsTitle": "नया क्या है",
+  "newsUpdated": "अपडेट · {day}",
+  "newsRow": "पिछले अपडेट में क्या आया",
+  "newsSizeT": "एक ही अक्षर आकार",
+  "newsSizeS": "हर पेज पर एक जैसा",
+  "newsPayT": "कैश, UPI, कार्ड पर आइकन",
+  "newsPayS": "और नीचे के नोट पर भी",
+  "newsPhotoT": "Google फ़ोटो",
+  "newsPhotoS": "अक्षर की जगह आपकी टीम",
+  "newsSetT": "नए सेटिंग्स पेज",
+  "newsSetS": "पढ़ने में आसान"
 }
