@@ -95,6 +95,42 @@ String joinIdProof(String type, String number) =>
   return (type: '', number: t);
 }
 
+/// The kind and number in words typed freely: "aadhaar 1234 5678 9012",
+/// "licence TN01 2020", or a number alone whose shape says which card it is.
+/// The kind alone comes back with no number; '' when nothing is told.
+String readIdProof(String text) {
+  final t = text.trim();
+  final word = _kindWord.firstMatch(t);
+  final number = t
+      .substring(word?.end ?? 0)
+      .replaceAll(RegExp(r'[\s:\-]'), '')
+      .toUpperCase();
+  final kind = switch (word?.group(1)?.toLowerCase()) {
+    null =>
+      idNumberProblem(kAadhaar, number) == null
+          ? kAadhaar
+          : _pan.hasMatch(number)
+          ? kPan
+          : '',
+    final w when w.startsWith('pan') => kPan,
+    final w when w.startsWith('vot') || w.startsWith('elec') => 'Voter ID',
+    final w when w.startsWith('a') => kAadhaar,
+    _ => 'Driving License',
+  };
+  if (number.isEmpty) return word == null ? '' : kind;
+  // A number, not a sentence.
+  if (!RegExp(r'^[0-9A-Z/]*[0-9][0-9A-Z/]*$').hasMatch(number)) return '';
+  return joinIdProof(kind, number);
+}
+
+final _kindWord = RegExp(
+  r'^(?:my |the |his |her |their )?'
+  r'(a+dh?aa?r|adhar|aadjer|pan|vot(?:er|ing)|election|driving|dl|'
+  r'li[cs]en[cs]e|lincence|lisense)\b'
+  r'(?:\s*(?:card|id|li[cs]en[cs]e|number|no|is)\b)*',
+  caseSensitive: false,
+);
+
 /// The card's words kept on a customer ("Name: Ravi", one per line) as
 /// facts to show: each "Name: value" line under its name, and lines typed
 /// with no name together under [otherLabel], so nothing typed is hidden.

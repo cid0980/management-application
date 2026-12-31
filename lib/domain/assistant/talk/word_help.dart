@@ -61,8 +61,43 @@ class WordHelp {
         p.substring(brand.length + 1),
   }.toList();
 
-  List<WordOffer> offers(String text, {int most = 4}) {
-    if (text.trim().isEmpty) return const [];
+  /// Questions answered in the person's own words or in figures: nothing of
+  /// the shop's lists belongs in them.
+  static const _own = {
+    'imei', 'imei2', 'serial', 'batteryHealth', 'purchasePrice', 'paidNow', //
+    'askingPrice', 'sellerPhone', 'sellerAltPhone', 'sellerName',
+    'sellerAddress', 'sellerIdProof', 'notes', 'customerPhone',
+    'customerName', 'customerAddress', 'estimatedPrice', 'advancePaid',
+    'lockValue', 'amount', 'note', 'warranty',
+  };
+
+  /// Whether [words] name one of [models] already, by the part with a number.
+  static bool _modelIn(List<String> words, List<String> models) =>
+      models.any((m) {
+        final parts = [
+          for (final p in m.toLowerCase().split(' '))
+            if (RegExp(r'\d').hasMatch(p)) p,
+        ];
+        return parts.isNotEmpty && parts.every(words.contains);
+      });
+
+  /// [asking]: the box the chat is asking for, and [brand] and [model] as
+  /// told already. What was told is not offered again (owner, 31 Dec 2026).
+  List<WordOffer> offers(
+    String text, {
+    int most = 4,
+    String asking = '',
+    String brand = '',
+    String model = '',
+  }) {
+    if (text.trim().isEmpty || _own.contains(asking)) return const [];
+    // "Change the model", "find vivo": names are wanted after all.
+    final anew = RegExp(
+      r'^(change|find|search|edit|correct)\b',
+      caseSensitive: false,
+    ).hasMatch(text.trimLeft());
+    final brandTold = brand.isNotEmpty && asking != 'brand' && !anew;
+    final modelTold = model.isNotEmpty && asking != 'model' && !anew;
     final all = text.split(' ');
     final last = all.last.toLowerCase();
     if (last.isEmpty) return const [];
@@ -77,9 +112,12 @@ class WordHelp {
     }
 
     // "samsung galaxy a1": the models that begin so, two words back first.
-    final brand = _brandIn(before.map((w) => w.toLowerCase()));
-    if (brand.isNotEmpty) {
-      final models = _modelsOf(brand);
+    final said = [for (final w in before) w.toLowerCase()];
+    final typed = _brandIn(said);
+    final of = typed.isEmpty ? _brandIn(brand.toLowerCase().split(' ')) : typed;
+    final models = of.isEmpty ? const <String>[] : _modelsOf(of);
+    final named = modelTold || _modelIn(said, models);
+    if (of.isNotEmpty && !named) {
       if (before.length > 1) {
         final two = '${before.last.toLowerCase()} $last';
         for (final m in models) {
@@ -97,15 +135,16 @@ class WordHelp {
 
     // "sam", "rlm": the lists' own short names.
     final full = kMakeNames[last];
-    if (full != null && full != 'Black') offer(full);
+    final brands = brandTold || typed.isNotEmpty ? const <String>[] : _brands;
+    if (full != null && full != 'Black' && brands.contains(full)) offer(full);
     if (last.length >= 2) {
-      for (final w in [..._brands, ..._others]) {
+      for (final w in [...brands, ..._others]) {
         if (w.toLowerCase().startsWith(last)) offer(w);
       }
     }
 
     // No brand said yet: a model's own name brings its brand along.
-    if (brand.isEmpty && last.length >= 2 && RegExp(r'\d').hasMatch(last)) {
+    if (of.isEmpty && last.length >= 2 && RegExp(r'\d').hasMatch(last)) {
       for (final b in _brands) {
         for (final m in _modelsOf(b)) {
           final low = m.toLowerCase();
@@ -116,7 +155,7 @@ class WordHelp {
 
     // Nearly right: "samsug", "serch". Never for a number.
     if (out.isEmpty && last.length >= 4 && !RegExp(r'\d').hasMatch(last)) {
-      final known = [..._brands, ..._others];
+      final known = [...brands, ..._others];
       if (!known.any((w) => w.toLowerCase() == last)) {
         final far = last.length >= 7 ? 2 : 1;
         for (final apart in [for (var i = 1; i <= far; i++) i]) {

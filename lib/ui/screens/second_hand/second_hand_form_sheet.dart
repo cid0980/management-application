@@ -132,6 +132,7 @@ import '../../widgets/busy.dart';
 import '../../widgets/label_print_sheet.dart';
 import '../../../domain/printing/sticker_layout.dart';
 import '../../widgets/save_guard.dart';
+import '../../widgets/unseen_form.dart';
 import '../../widgets/date_sheet.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../theme/form_look.dart';
@@ -179,6 +180,10 @@ Future<SecondHandDevice?> openPurchaseSheet(
   String? draft,
   bool atPrice = false,
   ExchangeSeller? exchange,
+
+  /// Given: [draft] is checked and saved without the form being shown, and
+  /// this hears what is missing (unseen_form.dart).
+  FormNeeds? saveUnseen,
 }) async {
   // Buying phones is a role switch (permissions.dart).
   if (!mayOrSay(context, Perm.phoneBuy)) return null;
@@ -205,19 +210,9 @@ Future<SecondHandDevice?> openPurchaseSheet(
     String? resume,
     ServiceOrder? job,
     bool sameVisit = false,
-  }) => showModalBottomSheet<Object>(
-    context: context,
-    isScrollControlled: true,
-    // No swipe-down close: a slip of the thumb lost a half-filled form
-    // (owner, 2026-12-17). Back, a tap outside and the X close it, and
-    // they ask first once something was typed (DiscardGuard.guardClose).
-    showDragHandle: false,
-    enableDrag: false,
-    useSafeArea: true,
-    // Over the whole app, not inside the tab: the title bar and the bottom
-    // bar would otherwise take a third of a small phone away from the form.
-    useRootNavigator: true,
-    builder: (_) => MultiProvider(
+  }) => (saveUnseen != null ? runUnseenForm<Object> : showFormOverPage)(
+    context,
+    (_) => MultiProvider(
       providers: [
         Provider<DraftStore>.value(value: drafts),
         // ChangeNotifierProvider, not Provider: the sheet sits over the list
@@ -248,6 +243,7 @@ Future<SecondHandDevice?> openPurchaseSheet(
             repairNote: repairNote,
             draft: resume,
             exchange: exchange,
+            saveUnseen: saveUnseen,
             newDraft: slot = exchange != null && exchange.phone.isNotEmpty
                 // One for each customer, so a form closed half way is
                 // carried on with from the bill, or from the drafts.
@@ -282,7 +278,9 @@ Future<SecondHandDevice?> openPurchaseSheet(
     visit.add(result);
   }
   if (existing == null) {
-    if (result == null && await drafts.read(slot) != null) {
+    if (saveUnseen == null &&
+        result == null &&
+        await drafts.read(slot) != null) {
       messenger?.showSnackBar(SnackBar(content: Text(kept)));
     }
     purchaseDraftsTick.value++;
@@ -430,7 +428,12 @@ class PurchaseForm extends StatefulWidget {
     this.newDraft,
     this.atPrice = false,
     this.exchange,
+    this.saveUnseen,
   });
+
+  /// The form is not shown: it saves its draft and closes, or says here what
+  /// is missing.
+  final FormNeeds? saveUnseen;
 
   /// Given in exchange on this customer's bill: nothing is paid here.
   final ExchangeSeller? exchange;
@@ -1399,6 +1402,10 @@ class _PurchaseFormState extends State<PurchaseForm>
     if (!mounted) return;
     // What came back is where this sitting starts.
     rememberStart();
+    if (widget.saveUnseen case final needs?) {
+      unawaited(_saveUnseen(needs));
+      return;
+    }
     _saveDraft();
     _pickUpLaptop();
   }
@@ -2050,6 +2057,20 @@ class _PurchaseFormState extends State<PurchaseForm>
     ...base.errors,
     'sellerIdVerified': 'Add both sides of the ID card',
   }, base.warnings);
+
+  /// Checked and saved at once, for the assistant's chat ([PurchaseForm.saveUnseen]).
+  Future<void> _saveUnseen(FormNeeds needs) async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    final result = _check(_asDevice());
+    if (result.isValid) {
+      await _save(printLabel: !_labelOff);
+      if (!mounted || _finished) return;
+    }
+    needs(result.errors);
+    navigator.pop();
+  }
 
   Future<void> _save({required bool printLabel, bool another = false}) async {
     var device = _asDevice();
@@ -4448,39 +4469,15 @@ class _PurchaseFormState extends State<PurchaseForm>
   }
 
   /// The shop's own purchase declaration, when it wrote one in Settings.
-  List<String>? _customPurchaseTerms() {
-    try {
-      return context
-          .read<SettingsRepository>()
-          .settings
-          .printDetails
-          .purchaseTerms;
-    } on ProviderNotFoundException {
-      return null;
-    }
-  }
-
   /// The declaration read to the seller, the ID check and the signature —
   /// its own step, last, once the price is agreed.
   List<Widget> _signStep(Map<String, String> errors) => [
     // Last, as on the counter: the price is agreed, so the declaration's
     // "the amount stated above" means something when it is read out.
-    _Declaration(
+    PurchaseDeclaration(
       // What the shop set in Settings (read out as it will print), else the
       // standard declaration in the app's language.
-      terms:
-          _customPurchaseTerms() ??
-          [
-            context.l10n.purchaseTerm1,
-            context.l10n.purchaseTerm2,
-            context.l10n.purchaseTerm3,
-            context.l10n.purchaseTerm4,
-            context.l10n.purchaseTerm5,
-            context.l10n.purchaseTerm6,
-            context.l10n.purchaseTerm7,
-            context.l10n.purchaseTerm8,
-            context.l10n.purchaseTerm9,
-          ],
+      terms: purchaseTermsOf(context),
       agreed: _agreedAt != null,
       idVerified: _idVerified,
       signature: _signature,
@@ -7704,8 +7701,39 @@ class _SwitchCard extends StatelessWidget {
 /// The seller's declaration, ported from the French Mobiles Flutter port:
 /// the lines read out to the seller, a tick that they agreed, a tick that
 /// their ID was looked at, and their signature.
-class _Declaration extends StatelessWidget {
-  const _Declaration({
+/// What the seller agrees to: the shop's own words from Settings, else the
+/// standard declaration in the app's language.
+List<String> purchaseTermsOf(BuildContext context) {
+  List<String>? own;
+  try {
+    own = context
+        .read<SettingsRepository>()
+        .settings
+        .printDetails
+        .purchaseTerms;
+  } on ProviderNotFoundException {
+    own = null;
+  }
+  final l10n = context.l10n;
+  return own ??
+      [
+        l10n.purchaseTerm1,
+        l10n.purchaseTerm2,
+        l10n.purchaseTerm3,
+        l10n.purchaseTerm4,
+        l10n.purchaseTerm5,
+        l10n.purchaseTerm6,
+        l10n.purchaseTerm7,
+        l10n.purchaseTerm8,
+        l10n.purchaseTerm9,
+      ];
+}
+
+/// The seller's word: the points, the two ticks and the signature. The last
+/// step of the form, and of the assistant's chat.
+class PurchaseDeclaration extends StatelessWidget {
+  const PurchaseDeclaration({
+    super.key,
     required this.terms,
     required this.agreed,
     required this.idVerified,

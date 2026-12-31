@@ -9,6 +9,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'data/chat_prefs.dart';
 import 'data/attendance/attendance_repository.dart';
 import 'domain/attendance/attendance_rules.dart';
 import 'data/attendance/salary_repository.dart';
@@ -471,6 +472,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   /// (data/reminders/). On unless turned off in Settings.
   final ReminderPrefs _reminderPrefs = ReminderPrefs()..load();
   final VoicePrefs _voicePrefs = VoicePrefs()..load();
+  final ChatPrefs _chatPrefs = ChatPrefs()..load();
   final PhoneReminders _phoneReminders = PhoneReminders();
   final PushMessaging _push = PushMessaging();
 
@@ -834,6 +836,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           ChangeNotifierProvider<TourSandbox>.value(value: _sandbox),
           ChangeNotifierProvider<ReminderPrefs>.value(value: _reminderPrefs),
           ChangeNotifierProvider<VoicePrefs>.value(value: _voicePrefs),
+          ChangeNotifierProvider<ChatPrefs>.value(value: _chatPrefs),
           Provider<PhoneVoice>.value(value: const PhoneVoice()),
           Provider<PhoneReminders>.value(value: _phoneReminders),
           ChangeNotifierProvider<PushMessaging>.value(value: _push),

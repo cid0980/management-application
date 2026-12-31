@@ -211,6 +211,7 @@ Cost and payments live on each repair. Page: `outside_labour_screen.dart`.
 | Name | settings list | Outside labour page, repair forms | OK |
 | Phone number | settings `labourPhones` (by name) | Outside labour page (Call, WhatsApp, add or change, swipe to call), Add / Edit form, and wherever a new outside person is added while picking one (29 Dec) | OK (R3 fixed; form 22 Dec) |
 | Call numbers (owner, 29 Dec) | `settings/options.callPhones`: `owner`, or a staff member's uid | Settings > Call numbers; the Call button on the repair status page | OK; empty takes it off |
+| Short words (owner, 31 Dec) | `settings/options.chatWords`: short word to full | Settings > Assistant; read by the chat before it understands a sentence | OK; removing writes the list without it |
 | Note | settings `labourNotes` (by name) | Outside labour card under the name, Add / Edit form | OK (22 Dec) |
 | Usual price per problem | settings `labourPrices` (by name, then by problem key: `{problem, price}`) | Outside labour card (Usual prices), repair form Costs, job Costs sheet, hand-over ("Usual price", Use, Save as usual price tick) | OK (22 Dec); the job's own `outsideLabourCost` is still what is saved on the repair |
 | Agreed, paid, owed | worked out from repairs | Outside labour page | OK (R2 fixed: jobs with a person but no amount show as "No amount yet") |

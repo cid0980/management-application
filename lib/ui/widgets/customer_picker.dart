@@ -465,14 +465,11 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
   }
 
   Future<void> _editId() async {
-    final got = await showInputSheet<_IdTyped>(
-      context: context,
-      askBeforeClose: true,
-      builder: (_) => _CustomerIdForm(
-        keyPrefix: widget.keyPrefix,
-        proof: _idProof,
-        details: _idDetails,
-      ),
+    final got = await askIdCard(
+      context,
+      keyPrefix: widget.keyPrefix,
+      proof: _idProof,
+      details: _idDetails,
     );
     if (got == null || !mounted) return;
     setState(() {
@@ -666,7 +663,21 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
 
 /// The ID as typed, the scanned card's words, and the card itself when it was
 /// scanned just now.
-typedef _IdTyped = ({String proof, String details, AadhaarDetails? card});
+typedef IdTyped = ({String proof, String details, AadhaarDetails? card});
+
+/// The ID card's small form, for every place that asks for one. A [proof] of
+/// a kind alone ("PAN") opens on that kind.
+Future<IdTyped?> askIdCard(
+  BuildContext context, {
+  required String keyPrefix,
+  String proof = '',
+  String details = '',
+}) => showInputSheet<IdTyped>(
+  context: context,
+  askBeforeClose: true,
+  builder: (_) =>
+      _CustomerIdForm(keyPrefix: keyPrefix, proof: proof, details: details),
+);
 
 /// THE ID CARD of somebody new: which one, its number (or a scan of it), and
 /// what the scan read, to correct.

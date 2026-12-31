@@ -144,6 +144,27 @@ class ShopMemory {
     return (prices.fold<num>(0, (a, b) => a + b) / prices.length).round();
   }
 
+  /// What a repair like this one was charged here before, the middle price:
+  /// this model with [issues] first, then this brand.
+  num? usualRepair(String brand, String model, List<String> issues) {
+    if (issues.isEmpty || brand.isEmpty) return null;
+    final want = {for (final i in issues) _k(i)};
+    for (final own in [true, false]) {
+      if (own && model.isEmpty) continue;
+      final prices = [
+        for (final r in repairs)
+          if (r.estimatedPrice > 0 &&
+              _k(r.brand) == _k(brand) &&
+              (!own || _k(r.model) == _k(model)) &&
+              {for (final c in r.complaints) _k(c)}.containsAll(want) &&
+              r.complaints.length == want.length)
+            r.estimatedPrice,
+      ]..sort();
+      if (prices.isNotEmpty) return prices[prices.length ~/ 2];
+    }
+    return null;
+  }
+
   List<num> _same(
     String brand,
     String model,

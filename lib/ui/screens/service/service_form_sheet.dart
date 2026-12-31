@@ -32,6 +32,7 @@ import '../../../data/bill_points.dart';
 import '../../../data/customer_repository.dart';
 import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
+import '../../widgets/unseen_form.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/pay_row.dart' show kSplitWay, usualPayHere;
@@ -119,6 +120,10 @@ Future<ServiceOrder?> openServiceSheet(
   ServiceOrder? sameVisitAs,
   String? draft,
   String enquiryId = '',
+
+  /// Given: [draft] is checked and saved without the form being shown, and
+  /// this hears what is missing (unseen_form.dart).
+  FormNeeds? saveUnseen,
 }) async {
   // Taking repairs is a role switch (permissions.dart).
   if (!mayOrSay(context, Perm.repairTake)) return null;
@@ -146,19 +151,9 @@ Future<ServiceOrder?> openServiceSheet(
   final kept = context.l10n.repDraftKept;
   var slot = '';
   Future<Object?> open(ServiceOrder? visit, {String? resume}) =>
-      showModalBottomSheet<Object>(
-        context: context,
-        isScrollControlled: true,
-        // No swipe-down close: a slip of the thumb lost a half-filled form
-        // (owner, 2026-12-17). Back, a tap outside and the X close it, and
-        // they ask first once something was typed (DiscardGuard.guardClose).
-        showDragHandle: false,
-        enableDrag: false,
-        useSafeArea: true,
-        // Over the whole app, not inside the tab, so the bottom bar does not
-        // sit under the form's own buttons.
-        useRootNavigator: true,
-        builder: (_) => MultiProvider(
+      (saveUnseen != null ? runUnseenForm<Object> : showFormOverPage)(
+        context,
+        (_) => MultiProvider(
           providers: [
             ChangeNotifierProvider<ServiceRepository>.value(value: service),
             ChangeNotifierProvider<CustomerRepository>.value(value: customers),
@@ -180,6 +175,7 @@ Future<ServiceOrder?> openServiceSheet(
                 newDraft: slot = resume ?? newRepairDraftKey(DateTime.now()),
                 // The enquiry is answered by the first phone only.
                 enquiryId: visit == null ? enquiryId : '',
+                saveUnseen: saveUnseen,
               ),
             ),
           ),
@@ -201,7 +197,9 @@ Future<ServiceOrder?> openServiceSheet(
     result = await open(result.saved);
   }
   if (existing == null) {
-    if (result == null && await drafts.read(slot) != null) {
+    if (saveUnseen == null &&
+        result == null &&
+        await drafts.read(slot) != null) {
       messenger?.showSnackBar(SnackBar(content: Text(kept)));
     }
     repairDraftsTick.value++;
@@ -275,7 +273,12 @@ class ServiceIntakeForm extends StatefulWidget {
     this.draft,
     this.newDraft,
     this.enquiryId = '',
+    this.saveUnseen,
   });
+
+  /// The form is not shown: it saves its draft and closes, or says here what
+  /// is missing.
+  final FormNeeds? saveUnseen;
 
   final ServiceOrder? existing;
 
@@ -1055,6 +1058,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     if (!mounted) return;
     // What came back is where this sitting starts.
     rememberStart();
+    if (widget.saveUnseen case final needs?) {
+      unawaited(_saveUnseen(needs));
+      return;
+    }
     _saveDraft();
     _pickUpLaptop();
   }
@@ -1615,6 +1622,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     } on ProviderNotFoundException {
       return false;
     }
+  }
+
+  /// Checked and saved at once, for the assistant's chat ([ServiceIntakeForm.saveUnseen]).
+  Future<void> _saveUnseen(FormNeeds needs) async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    final result = _check(_asOrder());
+    if (result.isValid) {
+      await _save(print: false);
+      if (!mounted || _finished) return;
+    }
+    needs(result.errors);
+    navigator.pop();
   }
 
   /// Both save paths come through here, so neither can have its own idea of

@@ -9,6 +9,7 @@ library;
 import '../../common/money.dart';
 import '../../common/phone.dart';
 import '../../customers/customer.dart';
+import '../../customers/id_proof.dart';
 import '../../inventory/condition_grade.dart';
 import '../../inventory/imei.dart';
 import '../../inventory/phone_sizes.dart';
@@ -20,6 +21,7 @@ import '../../settings/shop_settings.dart';
 import 'form_talk.dart';
 import 'heard.dart';
 import 'phone_reader.dart';
+import 'said.dart';
 import 'shop_memory.dart';
 
 class BuyPhoneTalk extends TalkForm {
@@ -154,13 +156,12 @@ class BuyPhoneTalk extends TalkForm {
         ask: have.containsKey(kWarrantySaid),
         canSkip: true,
       ),
-      // Skipped here, the form still asks for the front before it saves.
+      // The front is a must, as on the form (owner, 31 Dec 2026).
       TalkField(
         kPhonePhotos,
         words: const ['photo', 'photos', 'picture', 'pictures', 'pic', 'pics'],
         photo: true,
         ask: editing == null,
-        canSkip: true,
       ),
       const TalkField(
         'purchasePrice',
@@ -196,21 +197,22 @@ class BuyPhoneTalk extends TalkForm {
         'sellerName',
         words: ['name', 'customer name', 'seller name', 'customer', 'seller'],
       ),
+      // Its number, its two sides, or said that there is none: as the form.
       const TalkField(
         'sellerIdProof',
         words: ['id', 'id proof', 'id number', 'aadhaar'],
-        canSkip: true,
-      ),
-      TalkField(
-        kSellerPhoto,
-        words: const ['seller photo', 'seller picture', 'seller pic'],
-        photo: true,
-        ask: editing == null,
-        canSkip: true,
+        choices: [kIdByPhoto, kNoId],
       ),
       TalkField(
         kIdPhotos,
         words: const ['id photo', 'id photos', 'id card', 'id picture'],
+        photo: true,
+        ask: editing == null && have['sellerIdProof'] != kNoId,
+        canSkip: have['sellerIdProof'] != kIdByPhoto,
+      ),
+      TalkField(
+        kSellerPhoto,
+        words: const ['seller photo', 'seller picture', 'seller pic'],
         photo: true,
         ask: editing == null,
         canSkip: true,
@@ -233,6 +235,13 @@ class BuyPhoneTalk extends TalkForm {
       ),
       const TalkField('accessories', words: ['accessories'], ask: false),
       const TalkField('notes', words: ['note', 'notes'], ask: false),
+      // Last, as on the form: the seller's word for all of it.
+      TalkField(
+        kSignature,
+        words: const ['signature', 'sign'],
+        sign: true,
+        ask: editing == null,
+      ),
     ];
   }
 
@@ -241,8 +250,23 @@ class BuyPhoneTalk extends TalkForm {
       _reader.read(text, have: have);
 
   @override
-  Heard? answer(String field, String text, Map<String, String> have) =>
-      _reader.answer(field, text, have: have);
+  Heard? answer(String field, String text, Map<String, String> have) {
+    if (field == 'sellerIdProof') {
+      if (text == kIdByPhoto || text == kNoId) return Heard(field, text);
+      final said = plainWords(text).join(' ');
+      if (_noIdSaid.hasMatch(said)) return Heard(field, kNoId);
+      if (_byPhotoSaid.hasMatch(said)) return Heard(field, kIdByPhoto);
+      final id = readIdProof(text);
+      if (splitIdProof(id, kIdTypes).number.isEmpty) return null;
+      return Heard(field, id);
+    }
+    return _reader.answer(field, text, have: have);
+  }
+
+  static final _noIdSaid = RegExp(
+    r'^no$|\b(no id|dont have|not have|no card|without|no proof|nothing)\b',
+  );
+  static final _byPhotoSaid = RegExp(r'\b(photos?|pic|pics|picture|camera)\b');
 
   @override
   String problem(String field, String value, Map<String, String> have) {
@@ -260,6 +284,16 @@ class BuyPhoneTalk extends TalkForm {
       'imei' ||
       'imei2' when value.length == 15 && !passesLuhn(value) => kBadImei,
       'imei' || 'imei2' when _stillHere(value) => kStillInShop,
+      kPhonePhotos when splitPhotos(value).firstOrNull?.isEmpty ?? true =>
+        kNeedFront,
+      kIdPhotos
+          when have['sellerIdProof'] == kIdByPhoto &&
+              splitPhotos(value).where((p) => p.isNotEmpty).length < 2 =>
+        kNeedBoth,
+      'sellerIdProof' when value != kIdByPhoto && value != kNoId =>
+        switch (splitIdProof(value, kIdTypes)) {
+          (:final type, :final number) => idNumberProblem(type, number) ?? '',
+        },
       'imei2' when value == have['imei'] => kSameNumber,
       'sellerAltPhone' when value == have['sellerPhone'] => kSameNumber,
       _ => '',
@@ -354,6 +388,7 @@ class BuyPhoneTalk extends TalkForm {
 
   @override
   Map<String, String> fromPerson(KnownPerson person) => {
+    'sellerPhone': person.phone,
     kCustomerId: person.id,
     'sellerName': person.name,
     if (person.address.isNotEmpty) 'sellerAddress': person.address,
@@ -370,11 +405,19 @@ class BuyPhoneTalk extends TalkForm {
       kCustomerId,
       'sellerAddress',
       'sellerIdProof',
+      kIdText,
       kIdPhotos,
       kSellerPhoto,
+      // Another person signs for themselves.
+      kSignature,
+      kAgreed,
+      kIdSeen,
     },
     _ => const {},
   };
+
+  /// Boxes a dead phone leaves open: said so, as the form's "Not sure".
+  static const _unsure = ['model', 'ram', 'rom'];
 
   bool _onlySignLeft(Map<String, String> have) =>
       splitPhotos(have[kPhonePhotos]).firstOrNull?.isNotEmpty == true &&
@@ -390,7 +433,7 @@ class BuyPhoneTalk extends TalkForm {
       for (final f in const [
         'brand', 'model', 'ram', 'rom', 'colour', 'imei', 'imei2', 'serial', //
         'batteryHealth', 'purchasePrice', 'askingPrice', 'sellerName',
-        'sellerPhone', 'sellerAltPhone', 'sellerAddress', 'sellerIdProof',
+        'sellerPhone', 'sellerAltPhone', 'sellerAddress',
         'splitCash', 'splitUpi', 'payNote', 'notes', 'accessories', 'cameIn',
         'payMethod', 'supplier',
       ])
@@ -409,6 +452,20 @@ class BuyPhoneTalk extends TalkForm {
             e.key.substring(kCheckField.length): e.value == 'true',
       },
       if (have[kSendToRepair] == 'yes') 'sendToBench': true,
+      if (isUntestable(have['cameIn'] ?? ''))
+        'notSure': [
+          for (final f in _unsure)
+            if ((have[f] ?? '').isEmpty) f,
+        ],
+      ...switch (have['sellerIdProof']) {
+        kNoId => const {'sellerHadNoId': true},
+        kIdByPhoto || null => const <String, Object?>{},
+        final number => {'sellerIdProof': number},
+      },
+      kIdText: ?have[kIdText],
+      kSignature: ?have[kSignature],
+      if (have[kAgreed] == 'yes') 'agreementAcceptedAt': now.toIso8601String(),
+      if (have[kIdSeen] == 'yes') 'sellerIdVerified': true,
       'otherCosts': [
         for (final e in have.entries)
           if (e.key.startsWith(kCostField))
@@ -439,6 +496,25 @@ class BuyPhoneTalk extends TalkForm {
 const String kPhonePhotos = 'photos';
 const String kSellerPhoto = 'sellerPhoto';
 const String kIdPhotos = 'idCardPhotos';
+
+/// The seller's signature, a picture.
+const String kSignature = 'sellerSignature';
+
+/// The two ticks over it, `yes`.
+const String kAgreed = 'agreed';
+const String kIdSeen = 'idSeen';
+
+/// Answers for the ID: photographed instead of typed, or there is none.
+const String kIdByPhoto = 'idByPhoto';
+const String kNoId = 'noId';
+
+/// The words a scan read off the ID card.
+const String kIdText = 'scannedIdText';
+
+/// Photos were taken and the one that is a must was not.
+const String kNeedFront = 'needFront';
+const String kNeedBoth = 'needBoth';
+const String kNeedPhoto = 'needPhoto';
 
 /// The customer record that was confirmed.
 const String kCustomerId = 'sellerCustomerId';

@@ -4,40 +4,66 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../../app/auth_state.dart';
 import '../../../app/nav.dart';
+import '../../../data/chat_prefs.dart';
 import '../../../data/customer_repository.dart';
 import '../../../data/enquiry_repository.dart';
+import '../../../data/expense_repository.dart';
 import '../../../data/firestore_errors.dart' show plainError;
 import '../../../data/photo_uploader.dart';
 import '../../../data/product_repository.dart';
+import '../../../data/reminders/voice.dart';
 import '../../../data/sales_repository.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../data/settings_repository.dart';
+import '../../../data/supplier_repository.dart';
+import '../../../domain/assistant/shop_messages.dart' show peopleOwing;
 import '../../../domain/assistant/talk/buy_phone_talk.dart';
+import '../../../domain/assistant/talk/chat_sense.dart';
+import '../../../domain/assistant/talk/expense_talk.dart';
 import '../../../domain/assistant/talk/form_talk.dart';
 import '../../../domain/assistant/talk/heard.dart';
+import '../../../domain/assistant/talk/native_words.dart';
 import '../../../domain/assistant/talk/phone_reader.dart';
+import '../../../domain/assistant/talk/repair_talk.dart';
+import '../../../domain/assistant/talk/said.dart' show plainWords;
 import '../../../domain/assistant/talk/shop_answers.dart';
 import '../../../domain/assistant/talk/word_help.dart';
+import '../../../domain/common/dates.dart';
 import '../../../domain/common/form_draft.dart';
 import '../../../domain/common/money.dart';
+import '../../../domain/customers/customer.dart';
+import '../../../domain/customers/id_card_address.dart';
+import '../../../domain/customers/id_proof.dart';
+import '../../../domain/expenses/expense.dart';
 import '../../../domain/inventory/condition_grade.dart' show isApple;
 import '../../../domain/inventory/purchase_draft.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/products/compatible_models.dart' show phonesIn;
+import '../../../domain/reports/cash_book.dart';
+import '../../../domain/reports/profit.dart';
+import '../../../domain/reports/shop_report.dart';
+import '../../../domain/sales/sale.dart';
 import '../../../domain/search/global_search.dart';
+import '../../../domain/service/order_state.dart';
+import '../../../domain/service/repair_draft.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../domain/service/intake_condition.dart'
-    show kIntakeDead, kIntakeWorks;
+    show kIntakeNoDisplay, kIntakeDead, kIntakeWorks;
 import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/shops/permissions.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../l10n/value_labels.dart';
 import '../../theme/green_white.dart';
 import '../../theme/shop_icons.dart';
+import '../../widgets/input_sheet.dart';
+import '../../widgets/save_guard.dart';
+import '../../widgets/customer_picker.dart' show NewCustomerForm, askIdCard;
 import '../../widgets/assistant/assistant_sheet.dart' show AssistantMark;
 import '../../widgets/imei_scan.dart';
 import '../../widgets/margins.dart';
@@ -47,21 +73,36 @@ import '../../widgets/pay_tiles.dart' show kPayIcons;
 import '../../widgets/photo_strip.dart';
 import '../../widgets/shop_ui.dart' show SearchMemory;
 import '../../widgets/shots_camera.dart';
+import '../customers/customer_form_sheet.dart';
+import '../enquiries/enquiry_form_sheet.dart';
+import '../expenses/expense_form_sheet.dart';
+import '../products/product_form_sheet.dart';
+import '../sales/sale_form_sheet.dart';
+import '../search/page_finder.dart';
 import '../search/search_screen.dart' show SearchHitTile, SearchResults;
 import '../second_hand/second_hand_form_sheet.dart'
-    show openPurchaseSheet, purchaseDraftsTick;
+    show
+        PurchaseDeclaration,
+        openPurchaseSheet,
+        purchaseDraftsTick,
+        purchaseTermsOf;
+import '../service/service_form_sheet.dart'
+    show openServiceSheet, repairDraftsTick;
+import '../tasks/task_form_sheet.dart';
+import 'chat_parts.dart';
 import 'chat_words.dart';
 
 /// THE ASSISTANT'S CHAT (look V2, owner, 30 December 2026)
 ///
-/// Typed for now; speaking comes next. It fills the Buy phone form one
+/// It fills the Buy phone, repair and expense forms one
 /// question at a time (`form_talk.dart`), takes the photos, answers "how
 /// many mobiles today" and searches the shop. Nothing is sent to any
 /// service: every answer comes from rules and the shop's own records.
 ///
-/// The form itself does the saving: when nothing is left to ask, it opens
-/// filled in for the signature, so every check it makes is still made. Left
-/// half way, what was said is kept as a Buy phone draft on Mobiles.
+/// The seller signs here, and Save saves here (owner, 31 Dec 2026): the form
+/// itself does it without being shown (`unseen_form.dart`), so every check it
+/// makes is still made. Left half way, what was said is kept as that form's
+/// draft.
 class AssistantChat extends StatefulWidget {
   const AssistantChat({super.key});
 
@@ -94,6 +135,9 @@ class _Line {
   final WidgetBuilder? body;
 }
 
+/// Lines that have risen into place already.
+final _arrived = Expando<bool>();
+
 class _AssistantChatState extends State<AssistantChat> {
   final _box = TextEditingController();
   final _focus = FocusNode();
@@ -101,6 +145,9 @@ class _AssistantChatState extends State<AssistantChat> {
   final _lines = <_Line>[];
 
   FormTalk? _talk;
+
+  /// Which form [_talk] fills.
+  ChatForm _kind = ChatForm.buy;
   TalkTurn? _turn;
 
   /// "Find" was said, and not what.
@@ -108,6 +155,15 @@ class _AssistantChatState extends State<AssistantChat> {
 
   /// What was searched for last, to buy one.
   String _foundPhone = '';
+
+  /// Said, and being thought about: the dots are up.
+  VoidCallback? _pending;
+  Timer? _thinking;
+
+  /// The seller's ticks and signature, before Done.
+  bool _agreed = false;
+  bool _idSeen = false;
+  String? _sign;
 
   /// The photos of the question being asked, a place each.
   List<String> _shots = [];
@@ -124,7 +180,14 @@ class _AssistantChatState extends State<AssistantChat> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _shopId = _maybe<AuthState>()?.shopId;
+  }
+
+  @override
   void dispose() {
+    _thinking?.cancel();
     unawaited(_keep());
     _box.dispose();
     _focus.dispose();
@@ -143,14 +206,28 @@ class _AssistantChatState extends State<AssistantChat> {
   ShopSettings get _settings =>
       _maybe<SettingsRepository>()?.settings ?? ShopSettings.initial();
 
-  /// A purchase left half way stays, as the form's own do.
+  /// Kept: a form left half way is filed as the page goes.
+  String? _shopId;
+
+  String _newKey() => switch (_kind) {
+    ChatForm.repair => newRepairDraftKey(DateTime.now()),
+    ChatForm.expense => draftKey('expense'),
+    _ => newPurchaseDraftKey(DateTime.now()),
+  };
+
+  Map<String, Object?> _draftOf(FormTalk talk) => {
+    ...talk.draft,
+    if (_kind != ChatForm.expense) 'shopId': _shopId ?? '',
+  };
+
+  /// A form left half way stays, as the form's own do.
   Future<void> _keep() async {
     final talk = _talk;
     final drafts = _drafts;
     if (talk == null || drafts == null || talk.have.isEmpty) return;
     _talk = null;
-    await drafts.write(newPurchaseDraftKey(DateTime.now()), talk.draft);
-    purchaseDraftsTick.value++;
+    await drafts.write(_newKey(), _draftOf(talk));
+    (_kind == ChatForm.repair ? repairDraftsTick : purchaseDraftsTick).value++;
   }
 
   // What was said ------------------------------------------------------------
@@ -159,19 +236,91 @@ class _AssistantChatState extends State<AssistantChat> {
     final text = (words ?? _box.text).trim();
     if (text.isEmpty) return;
     if (words == null) _box.clear();
+    _say(shown ?? text, () => _hear(text));
+  }
+
+  /// The person's line at once, then the dots, then the answer (owner, 31
+  /// Dec 2026: "Chat feels sudden").
+  void _say(String mine, VoidCallback answer) {
+    _finishThinking();
     setState(() {
-      _lines.add(_Line.me(shown ?? text));
-      _hear(text);
+      _lines.add(_Line.me(mine));
+      _pending = answer;
+    });
+    _thinking = Timer(const Duration(milliseconds: 550), () {
+      if (mounted) _finishThinking();
     });
     _down();
   }
 
-  void _hear(String text) {
+  void _finishThinking() {
+    _thinking?.cancel();
+    final answer = _pending;
+    if (answer == null) return;
+    final from = _lines.length;
+    setState(() {
+      _pending = null;
+      answer();
+    });
+    _aloud(_lines.skip(from));
+    _down();
+  }
+
+  /// Said by the phone's own voice, when Settings has it on.
+  void _aloud(Iterable<_Line> lines) {
+    if (_maybe<ChatPrefs>()?.speak != true) return;
+    final words = [
+      for (final l in lines)
+        if (!l.mine && l.text.isNotEmpty) l.text,
+    ].join(' ');
+    if (words.isEmpty) return;
+    final prefs = _maybe<VoicePrefs>();
+    unawaited(
+      _maybe<PhoneVoice>()?.say(
+        words,
+        language: Localizations.localeOf(context).languageCode,
+        rate: prefs?.rate ?? 1,
+        now: true,
+      ),
+    );
+  }
+
+  static final _native = RegExp('[\u0900-\u097F\u0B80-\u0BFF]');
+
+  void _hear(String said) {
+    final l = context.l10n;
     final talk = _talk;
+    final asked = _turn?.field ?? '';
+    // A name or an address stays as it was written.
+    final own =
+        talk != null &&
+        const {
+          'sellerName', 'customerName', 'sellerAddress', 'customerAddress', //
+          'notes', 'note',
+        }.contains(asked);
+    final taught = withShortWords(said, _settings.chatWords);
+    final text = !own && _native.hasMatch(taught) ? fromNative(taught) : taught;
+    final order = readOrder(text);
     if (talk != null) {
-      final asked = readQuestion(text, strict: true);
-      if (asked != null) {
-        _answer(asked);
+      switch (order) {
+        case ChatOrder.stop:
+          final kept = talk.have.isNotEmpty;
+          unawaited(_keep());
+          _talk = _turn = null;
+          _lines.add(
+            _Line.it(kept ? l.chatStopped : l.chatHello, body: _canDo),
+          );
+          return;
+        case ChatOrder.undo:
+          return _show(talk.undo());
+        case ChatOrder.details:
+          _lines.add(_Line.it(l.chatSoFar, body: (_) => _soFar(talk)));
+          return _askAgain();
+        case _:
+      }
+      final question = readQuestion(text, strict: true);
+      if (question != null) {
+        _answer(question);
         return _askAgain();
       }
       final find = readSearch(text, strict: true);
@@ -179,33 +328,282 @@ class _AssistantChatState extends State<AssistantChat> {
         _search(find);
         return _askAgain();
       }
-      return _show(talk.hear(text));
+      if (_phoneAsked && _byName(talk, text)) return;
+      if (asked == 'sellerIdProof') {
+        // "Aadhaar" alone: its form, for the number or a scan.
+        final id = readIdProof(text);
+        if (kIdTypes.contains(id)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) unawaited(_askId(id));
+          });
+          return _askAgain();
+        }
+      }
+      final must = _turn?.canSkip == false && plainWords(text).contains('skip');
+      return _show(talk.hear(own ? said : text), must: must);
     }
     if (_finding) {
       _finding = false;
       return _search(searchWords(text));
     }
+    if (readTeaching(said) case (final short, final full)?) {
+      return _learn(short, full);
+    }
+    switch (order) {
+      case ChatOrder.thanks:
+        _lines.add(_Line.it(l.chatThanks, body: _canDo));
+        return;
+      case ChatOrder.help || ChatOrder.stop:
+        _lines.add(_Line.it(l.chatHello, body: _canDo));
+        return;
+      case _:
+    }
+    if (readForm(text) case final form?) return _start(form, text);
+    if (readPage(text) case final page?) {
+      final pages = pagesFor(context, page);
+      if (pages.isNotEmpty) {
+        final best =
+            pages
+                .where((p) => p.$1.toLowerCase() == page.toLowerCase())
+                .firstOrNull ??
+            pages.first;
+        _lines.add(_Line.it(l.chatOpening(best.$1), body: _canDo));
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) openPage(context, best.$3);
+        });
+        return;
+      }
+    }
     if (readQuestion(text) case final asked?) return _answer(asked);
     if (readSearch(text) case final find?) return _search(find);
 
+    final money = ExpenseTalk(settings: _settings);
+    final spent = money.read(text, const {});
     final reader = _buyForm();
     final facts = reader.read(text, const {});
+    final phone = facts.any((h) => h.field == 'brand' || h.field == 'model');
+    if (!phone &&
+        readSpent(
+          text,
+          kind: spent.any((h) => h.field == 'kind'),
+          amount: spent.any((h) => h.field == 'amount'),
+        )) {
+      return _start(ChatForm.expense, text);
+    }
     const says = {'ram', 'rom', 'cameIn', 'purchasePrice', 'paidNow', 'imei'};
-    if (readBuy(text) || facts.any((h) => says.contains(h.field))) {
-      return _startBuying(text);
+    final faults = _repairForm().issuesIn(plainWords(text)).isNotEmpty;
+    switch (broughtFor(
+      text,
+      faults: faults,
+      sizes: facts.any(
+        (h) => const {'ram', 'rom', 'paidNow'}.contains(h.field),
+      ),
+    )) {
+      case BroughtFor.buy:
+        return _start(ChatForm.buy, text);
+      case BroughtFor.repair:
+        return _start(ChatForm.repair, text);
+      case BroughtFor.askWhich:
+        _lines.add(
+          _Line.it(
+            l.chatWhich,
+            body: (_) => _Pills([
+              (
+                'as-buy',
+                SolarIconsOutline.handMoney,
+                l.chatBuy,
+                () => _say(l.chatBuy, () => _start(ChatForm.buy, text)),
+              ),
+              (
+                'as-repair',
+                SolarIconsOutline.sledgehammer,
+                l.chatRepair,
+                () => _say(l.chatRepair, () => _start(ChatForm.repair, text)),
+              ),
+            ]),
+          ),
+        );
+        return;
+      case null:
+    }
+    if (facts.any((h) => says.contains(h.field))) {
+      return _start(ChatForm.buy, text);
     }
     // Only a name: looked for, and offered to buy.
     final words = searchWords(text);
-    final phone = facts.any((h) => h.field == 'brand' || h.field == 'model');
     if (words.isNotEmpty && (phone || _find(words).isNotEmpty)) {
       return _search(words, buy: phone ? text : '');
     }
-    _lines.add(_Line.it(context.l10n.chatNotKnown, body: _canDo));
+    _lines.add(_Line.it(l.chatNotKnown, body: _canDo));
+  }
+
+  /// "Sam means Samsung", for the whole shop.
+  void _learn(String short, String full) {
+    final l = context.l10n;
+    if (!canDo(context, Perm.settings, listen: false)) {
+      _lines.add(_Line.it(l.chatRememberWord));
+      return;
+    }
+    unawaited(_maybe<SettingsRepository>()?.setChatWord(short, full));
+    _lines.add(_Line.it(l.chatLearned(short, full), body: _canDo));
+  }
+
+  /// The number is asked for: who it is can be said by name too.
+  bool get _phoneAsked => const {
+    'sellerPhone',
+    'customerPhone',
+  }.contains(_turn?.say == Say.sameCustomer ? '' : _turn?.field);
+
+  KnownPerson _person(Customer c) => KnownPerson(
+    id: c.id,
+    name: c.name,
+    phone: c.phone,
+    address: c.address,
+    idNumber: c.idNumber.isEmpty ? '' : joinIdProof(c.idType, c.idNumber),
+    idPhotos: [
+      for (final p in c.idPhotos)
+        if (p.trim().isNotEmpty) p,
+    ],
+  );
+
+  bool _byName(FormTalk talk, String text) {
+    if (RegExp(r'\d').hasMatch(text) || text.trim().length < 2) return false;
+    final found = _people(text);
+    if (found.isEmpty) return false;
+    if (found.length == 1) {
+      _show(talk.propose(_person(found.single)));
+    } else {
+      _lines.add(
+        _Line.it(context.l10n.chatWhichOne, body: (_) => _peopleRows(found)),
+      );
+    }
+    return true;
+  }
+
+  /// The same people the form offers for these letters or figures.
+  List<Customer> _people(String typed) => suggestCustomers(
+    _maybe<CustomerRepository>()?.customers ?? const [],
+    typed.trim(),
+    limit: 3,
+  );
+
+  Widget _peopleRows(List<Customer> people) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final c in people)
+        InkWell(
+          key: Key('chat-person-${c.id}'),
+          onTap: () => _pickPerson(c),
+          child: DecoratedBox(
+            decoration: kRowLine,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              child: Row(
+                children: [
+                  const Icon(
+                    SolarIconsOutline.user,
+                    size: 20,
+                    color: GreenWhite.greenInk,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      c.name.isEmpty ? c.phone : c.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: kRowName,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(c.phone, style: kRowPrice),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  /// Somebody not in the book yet, as the customer box has it.
+  Widget _newPersonRow() => InkWell(
+    key: const Key('chat-person-new'),
+    onTap: () => unawaited(_addPerson(_box.text.trim())),
+    child: DecoratedBox(
+      decoration: kRowLine,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: Row(
+          children: [
+            const Icon(
+              SolarIconsOutline.userPlus,
+              size: 20,
+              color: GreenWhite.greenInk,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                context.l10n.addNewCustomer,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: kRowName,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  /// The shop's one form for a new customer, with its own rules; whoever it
+  /// saves, or finds by the number, is picked.
+  Future<void> _addPerson(String typed) async {
+    final book = _maybe<CustomerRepository>();
+    if (book == null) return;
+    final number = !RegExp(r'[^\d\s+\-]').hasMatch(typed);
+    final done = await showInputSheet<({Customer who, bool known})>(
+      context: context,
+      askBeforeClose: true,
+      builder: (_) => NewCustomerForm(
+        keyPrefix: 'chat',
+        // A seller's name is a must, as on Buy phone.
+        nameNeeded: _kind == ChatForm.buy,
+        name: number ? '' : typed,
+        phone: number ? typed : '',
+        // Hidden customers too: the number is still theirs.
+        known: () => book.withHidden,
+        onSave: (c) => guardSave(context, () => book.save(c)),
+      ),
+    );
+    if (done == null || !mounted) return;
+    var who = done.who;
+    if (who.hidden) {
+      final back = await guardSave(
+        context,
+        () => book.save(who.copyWith(hidden: false)),
+      );
+      if (back == null || !mounted) return;
+      who = back;
+    }
+    _pickPerson(who);
+  }
+
+  /// Tapped: it is them, nothing more to confirm.
+  void _pickPerson(Customer c) {
+    final talk = _talk;
+    if (talk == null) return;
+    _box.clear();
+    _say(
+      [c.name, c.phone].where((w) => w.isNotEmpty).join('\n'),
+      () => _show(talk.put(talk.form.fromPerson(_person(c)))),
+    );
   }
 
   void _askAgain() {
     final turn = _turn;
-    if (turn != null) _lines.add(_Line.it(chatSays(context, turn)));
+    if (turn == null) return;
+    _lines.add(
+      _Line.it(chatSays(context, turn, repair: _kind == ChatForm.repair)),
+    );
   }
 
   // Buying a phone -------------------------------------------------------------
@@ -217,21 +615,92 @@ class _AssistantChatState extends State<AssistantChat> {
     customers: _maybe<CustomerRepository>()?.customers ?? const [],
   );
 
-  void _startBuying(String text) {
-    if (!canDo(context, Perm.phoneBuy, listen: false)) {
-      _lines.add(_Line.it(context.l10n.permNotForYou));
+  RepairTalk _repairForm() => RepairTalk(
+    settings: _settings,
+    stock: _maybe<SecondHandRepository>()?.devices ?? const [],
+    repairs: _maybe<ServiceRepository>()?.orders ?? const [],
+    customers: _maybe<CustomerRepository>()?.customers ?? const [],
+  );
+
+  /// Starts [form] with what [text] says of it. A form the chat cannot fill
+  /// yet is opened, with the name and number put in.
+  void _start(ChatForm form, String text) {
+    final l = context.l10n;
+    final perm = switch (form) {
+      ChatForm.buy => Perm.phoneBuy,
+      ChatForm.repair => Perm.repairTake,
+      ChatForm.expense => Perm.expenseAdd,
+      _ => null,
+    };
+    if (perm == null) {
+      _lines.add(_Line.it(l.chatOpening(_formName(form)), body: _canDo));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_openOther(form, whoIn(text)));
+      });
       return;
     }
-    final form = _buyForm();
-    final talk = _talk = FormTalk(form);
+    if (!canDo(context, perm, listen: false)) {
+      _lines.add(_Line.it(l.permNotForYou));
+      return;
+    }
+    _kind = form;
+    _agreed = _idSeen = false;
+    _sign = null;
+    final fill = switch (form) {
+      ChatForm.repair => _repairForm(),
+      ChatForm.expense => ExpenseTalk(settings: _settings),
+      _ => _buyForm(),
+    };
+    final talk = _talk = FormTalk(fill);
     final first = talk.start();
-    _show(form.read(text, const {}).isEmpty ? first : talk.hear(text));
+    _show(fill.read(text, const {}).isEmpty ? first : talk.hear(text));
   }
 
-  void _show(TalkTurn turn) {
+  String _formName(ChatForm form) {
+    final l = context.l10n;
+    return switch (form) {
+      ChatForm.bill => l.shortcutNewBill,
+      ChatForm.enquiry => l.navNewEnquiry,
+      ChatForm.customer => l.navNewCustomer,
+      ChatForm.product => l.navNewProduct,
+      ChatForm.task => l.taskNew,
+      _ => l.supplier,
+    };
+  }
+
+  Future<void> _openOther(
+    ChatForm form,
+    ({String name, String phone}) who,
+  ) async {
+    switch (form) {
+      case ChatForm.bill:
+        await openSaleSheet(
+          context,
+          initialName: who.name,
+          initialPhone: who.phone,
+        );
+      case ChatForm.enquiry:
+        await openEnquirySheet(
+          context,
+          initialName: who.name,
+          initialPhone: who.phone,
+        );
+      case ChatForm.customer:
+        await openCustomerSheet(context, phone: who.phone);
+      case ChatForm.product:
+        await openProductSheet(context);
+      case ChatForm.task:
+        await openTaskSheet(context);
+      case _:
+        openPage(context, '/suppliers');
+    }
+  }
+
+  void _show(TalkTurn turn, {bool must = false}) {
     _turn = turn;
     final wanted = switch (turn.field) {
       _ when !_photo(turn) => 0,
+      kPhonePhotos when _kind == ChatForm.repair => 4,
       kPhonePhotos => kPhotoSlots.length,
       kIdPhotos => 2,
       _ => 1,
@@ -253,24 +722,29 @@ class _AssistantChatState extends State<AssistantChat> {
         if (chatShows(h.field)) h,
     ]..sort((a, b) => place(a).compareTo(place(b)));
     _lines.add(
-      _Line.it(chatSays(context, turn), took: took, changed: turn.changed),
+      _Line.it(
+        chatSays(context, turn, repair: _kind == ChatForm.repair, must: must),
+        took: took,
+        changed: turn.changed,
+      ),
     );
   }
 
   /// Whether this turn asks for photos.
   bool _photo(TalkTurn turn) =>
-      (turn.say == Say.ask || turn.say == Say.notClear) &&
+      (turn.say == Say.ask ||
+          turn.say == Say.notClear ||
+          turn.say == Say.problem) &&
       const {kPhonePhotos, kSellerPhoto, kIdPhotos}.contains(turn.field);
 
   void _photosDone() {
     final talk = _talk;
     final field = _turn?.field;
     if (talk == null || field == null) return;
-    setState(() {
-      _lines.add(_Line.me(context.l10n.chatPhotosDone));
-      _show(talk.photos(field, _shots));
-    });
-    _down();
+    final shots = [..._shots];
+    // "2 photos saved" would stand over the typing box.
+    ScaffoldMessenger.of(context).clearSnackBars();
+    _say(context.l10n.chatPhotosDone, () => _show(talk.photos(field, shots)));
   }
 
   Future<void> _scan(String field) async {
@@ -323,27 +797,128 @@ class _AssistantChatState extends State<AssistantChat> {
     if (mounted && _shots.first.isNotEmpty) _photosDone();
   }
 
-  /// Opens the form, filled in, for the signature and Save.
+  /// The seller's ID on the form's own small sheet: typed, or scanned.
+  Future<void> _askId(String kind) async {
+    final talk = _talk;
+    final got = await askIdCard(context, keyPrefix: 'chat', proof: kind);
+    if (got == null || got.proof.isEmpty || !mounted || talk != _talk) return;
+    final card = got.card;
+    final home = card == null
+        ? ''
+        : addressFromIdCard(card.address, pincode: card.pincode);
+    _say(
+      got.proof,
+      () => _show(
+        talk!.put({
+          'sellerIdProof': got.proof,
+          if (got.details.isNotEmpty) kIdText: got.details,
+          // The card fills what is still empty, as in the form.
+          if (card != null &&
+              card.name.trim().isNotEmpty &&
+              (talk.have['sellerName'] ?? '').isEmpty)
+            'sellerName': card.name.trim(),
+          if (card != null &&
+              home.isNotEmpty &&
+              (talk.have['sellerAddress'] ?? '').isEmpty)
+            'sellerAddress': home,
+        }),
+      ),
+    );
+  }
+
+  /// Saves here, through the form itself, unseen. What it will not take is
+  /// asked for again.
+  Future<void> _save() async {
+    final talk = _talk;
+    final drafts = _drafts;
+    if (talk == null || drafts == null) return;
+    final l = context.l10n;
+    final key = _newKey();
+    await drafts.write(key, _draftOf(talk));
+    if (!mounted) return;
+    Map<String, String>? needs;
+    void hear(Map<String, String> errors) => needs = errors;
+    String? saved;
+    switch (_kind) {
+      case ChatForm.repair:
+        saved = (await openServiceSheet(
+          context,
+          draft: key,
+          saveUnseen: hear,
+        ))?.orderNumber;
+      case ChatForm.expense:
+        await openExpenseSheet(context, saveUnseen: hear);
+        if (needs == null) saved = '';
+      case _:
+        saved = (await openPurchaseSheet(
+          context,
+          draft: key,
+          saveUnseen: hear,
+        ))?.title;
+    }
+    if (saved == null) await drafts.clear(key);
+    if (!mounted) return;
+    final missing = needs;
+    if (saved == null && (missing == null || missing.isEmpty)) return;
+    setState(() {
+      if (saved != null) {
+        _talk = _turn = null;
+        _lines.add(
+          _Line.it(
+            saved.isEmpty ? l.chatSpentSaved : l.chatSaved(saved),
+            body: _canDo,
+          ),
+        );
+        return;
+      }
+      const chatNames = {
+        'customer': 'customerPhone',
+        'expectedCompletionAt': kReadyBy,
+        'sellerIdVerified': kIdPhotos,
+      };
+      final wants = {
+        for (final e in missing!.entries) chatNames[e.key] ?? e.key: e.value,
+      };
+      final fields = [
+        for (final f in talk.form.fields(talk.have))
+          if (wants.containsKey(f.key)) f.key,
+      ];
+      final why = wants[fields.firstOrNull ?? wants.keys.first] ?? '';
+      if (why.isNotEmpty) _lines.add(_Line.it(ruleText(context, why)));
+      if (fields.isNotEmpty) _show(talk.askFor(fields.first));
+    });
+    _aloud(_lines.skip(_lines.length - 1));
+    _down();
+  }
+
+  /// Opens the form, filled in, for whatever the chat does not ask.
   Future<void> _openForm() async {
     final talk = _talk;
     final drafts = _drafts;
     if (talk == null || drafts == null) return;
-    final key = newPurchaseDraftKey(DateTime.now());
+    final key = _newKey();
     // From here the form keeps it: closed half way it is a draft.
     _talk = null;
-    await drafts.write(key, talk.draft);
+    await drafts.write(key, _draftOf(talk));
     if (!mounted) return;
-    final saved = await openPurchaseSheet(context, draft: key);
+    final l = context.l10n;
+    var kept = l.buyDraftKept;
+    String? saved;
+    switch (_kind) {
+      case ChatForm.repair:
+        kept = l.repDraftKept;
+        saved = (await openServiceSheet(context, draft: key))?.orderNumber;
+      case ChatForm.expense:
+        await openExpenseSheet(context);
+        kept = l.chatThanks;
+      case _:
+        saved = (await openPurchaseSheet(context, draft: key))?.title;
+    }
     if (!mounted) return;
     setState(() {
       _turn = null;
       _lines.add(
-        _Line.it(
-          saved == null
-              ? context.l10n.buyDraftKept
-              : context.l10n.chatSaved(saved.title),
-          body: _canDo,
-        ),
+        _Line.it(saved == null ? kept : l.chatSaved(saved), body: _canDo),
       );
     });
     _down();
@@ -354,38 +929,211 @@ class _AssistantChatState extends State<AssistantChat> {
   void _answer(ShopQuestion asked) {
     final l = context.l10n;
     final now = DateTime.now();
-    final day = asked.day(now);
-    if (asked.about == AskAbout.repairs) {
-      final d = RepairDay(_maybe<ServiceRepository>()?.orders ?? const [], day);
-      _lines.add(
-        _Line.it(
-          asked.yesterday ? l.chatRepairsY : l.chatRepairsToday,
-          body: (_) => _RepairsAnswer(d, today: !asked.yesterday),
-        ),
-      );
-      return;
+    final range = asked.range(now);
+    final when = switch (asked.days) {
+      AskDays.today => l.chatWhenToday,
+      AskDays.yesterday => l.chatWhenYesterday,
+      AskDays.week => l.chatWhenWeek,
+      AskDays.month => l.chatWhenMonth,
+    };
+    final today = asked.days == AskDays.today;
+    final orders =
+        _maybe<ServiceRepository>()?.orders ?? const <ServiceOrder>[];
+    final stock =
+        _maybe<SecondHandRepository>()?.devices ?? const <SecondHandDevice>[];
+    final sales = _maybe<SalesRepository>()?.sales ?? const <Sale>[];
+    bool may(Perm p) => canDo(context, p, listen: false);
+    void refuse() => _lines.add(_Line.it(l.permNotForYou));
+
+    switch (asked.about) {
+      case AskAbout.repairs:
+        final d = RepairDay(orders, range);
+        _lines.add(
+          _Line.it(switch (asked.days) {
+            AskDays.today => l.chatRepairsToday,
+            AskDays.yesterday => l.chatRepairsY,
+            _ => l.chatRepairsR(when),
+          }, body: (_) => _RepairsAnswer(d, today: today)),
+        );
+      case AskAbout.readyRepairs || AskAbout.openRepairs:
+        final ready = asked.about == AskAbout.readyRepairs;
+        final rows = [
+          for (final o in orders)
+            if (ready
+                ? isReady(o.status)
+                : !isClosed(o.status) && !isReady(o.status))
+              o,
+        ];
+        _lines.add(
+          _Line.it(
+            ready
+                ? l.chatReadyN('${rows.length}')
+                : l.chatWorkN('${rows.length}'),
+            body: (_) => _RepairRows(rows),
+          ),
+        );
+      case AskAbout.owing:
+        if (!may(Perm.homeMoney) && !may(Perm.collectDue)) return refuse();
+        final people = [
+          for (final p in peopleOwing(sales, orders))
+            if (asked.who.isEmpty || sameName(asked.who, p.name)) p,
+        ];
+        final sum = people.fold<num>(0, (t, p) => t + p.outstanding);
+        _lines.add(
+          _Line.it(
+            people.isEmpty
+                ? asked.who.isEmpty
+                      ? l.chatOwesNone
+                      : l.chatOwesNot(asked.who)
+                : people.length == 1
+                ? l.chatOwesThey(
+                    people.single.name.isEmpty
+                        ? people.single.phone
+                        : people.single.name,
+                    rupees(sum),
+                  )
+                : l.chatOwing('${people.length}', rupees(sum)),
+            body: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final p in people.take(_kAnswerRows))
+                  _AnswerRow(
+                    icon: SolarIconsOutline.user,
+                    title: p.name.isEmpty ? p.phone : p.name,
+                    line: p.name.isEmpty ? '' : p.phone,
+                    end: rupees(p.outstanding),
+                    route: '/due-payments',
+                  ),
+                const SizedBox(height: 10),
+                WideButton(
+                  key: const Key('chat-open-dues'),
+                  icon: SolarIconsOutline.walletMoney,
+                  label: l.chatOpenDues,
+                  onPressed: () => openPage(context, '/due-payments'),
+                ),
+              ],
+            ),
+          ),
+        );
+      case AskAbout.money || AskAbout.profit:
+        final profit = asked.about == AskAbout.profit;
+        if (!may(Perm.reports) ||
+            profit && !canSeeMargins(context, listen: false)) {
+          return refuse();
+        }
+        final expenses =
+            _maybe<ExpenseRepository>()?.expenses ?? const <Expense>[];
+        // The Reports page's own reckoning, never a second one.
+        final book = buildCashBook(
+          range: range,
+          sales: sales,
+          orders: orders,
+          stock: stock,
+          expenses: expenses,
+          suppliers: _maybe<SupplierRepository>()?.purchases ?? const [],
+          customers: _maybe<CustomerRepository>()?.withHidden ?? const [],
+        );
+        final num sum;
+        if (profit) {
+          final costs = {
+            for (final p in _maybe<ProductRepository>()?.products ?? const [])
+              p.id: p.costPrice,
+          };
+          sum = buildProfit(
+            range: range,
+            sales: sales,
+            orders: orders,
+            stock: stock,
+            expenses: expenses,
+            fallbackCost: (line) => costs[line.recordId] ?? 0,
+          ).total;
+        } else {
+          sum = buildReport(
+            range: range,
+            sales: sales,
+            orders: orders,
+            stock: stock,
+            customers: const [],
+          ).takings;
+        }
+        _lines.add(
+          _Line.it(
+            profit
+                ? l.chatProfitR(when, rupees(sum))
+                : l.chatSalesR(when, rupees(sum)),
+            body: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ChatFigures([
+                  (
+                    SolarIconsOutline.walletMoney,
+                    l.chatMoneyCame,
+                    rupees(book.moneyIn),
+                  ),
+                  for (final m in book.byMethod)
+                    if (m.moneyIn > 0)
+                      (
+                        kPayIcons[m.method] ?? SolarIconsOutline.walletMoney,
+                        shopValue(context, m.method),
+                        rupees(m.moneyIn),
+                      ),
+                  (
+                    SolarIconsOutline.handMoney,
+                    l.chatMoneyWent,
+                    rupees(book.moneyOut),
+                  ),
+                ]),
+                const SizedBox(height: 10),
+                WideButton(
+                  key: const Key('chat-open-reports'),
+                  icon: SolarIconsOutline.chartSquare,
+                  label: l.chatOpenReports,
+                  onPressed: () => openPage(
+                    context,
+                    today ? '/reports?period=today' : '/reports',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      case AskAbout.stock:
+        final rows = phonesInOn([
+          for (final d in stock)
+            if (!d.isSold) d,
+        ], DateRange(DateTime(2000), now));
+        _lines.add(
+          _Line.it(
+            l.chatStockN('${rows.length}'),
+            body: (_) => _PhonesAnswer(rows, sold: false, costs: false),
+          ),
+        );
+      case AskAbout.phonesIn || AskAbout.phonesSold:
+        final sold = asked.about == AskAbout.phonesSold;
+        final rows = sold
+            ? phonesSoldOn(stock, range)
+            : phonesInOn(stock, range);
+        final n = '${rows.length}';
+        // What was paid is for those who may see it.
+        final costs = !sold && may(Perm.seeCosts);
+        final sum = rows.fold<num>(0, (t, d) => t + d.purchasePrice);
+        _lines.add(
+          _Line.it(
+            [
+              switch ((sold, asked.days)) {
+                (false, AskDays.today) => l.chatPhonesIn(n),
+                (false, AskDays.yesterday) => l.chatPhonesInY(n),
+                (false, _) => l.chatPhonesInR(when, n),
+                (true, AskDays.today) => l.chatPhonesSold(n),
+                (true, AskDays.yesterday) => l.chatPhonesSoldY(n),
+                (true, _) => l.chatPhonesSoldR(when, n),
+              },
+              if (costs && rows.isNotEmpty) l.chatPaidSum(rupees(sum)),
+            ].join(' '),
+            body: (_) => _PhonesAnswer(rows, sold: sold, costs: costs),
+          ),
+        );
     }
-    final stock = _maybe<SecondHandRepository>()?.devices ?? const [];
-    final sold = asked.about == AskAbout.phonesSold;
-    final rows = sold ? phonesSoldOn(stock, day) : phonesInOn(stock, day);
-    final n = '${rows.length}';
-    // What was paid is for those who may see it.
-    final costs = !sold && canDo(context, Perm.seeCosts, listen: false);
-    final sum = rows.fold<num>(0, (t, d) => t + d.purchasePrice);
-    _lines.add(
-      _Line.it(
-        [
-          switch ((sold, asked.yesterday)) {
-            (false, false) => l.chatPhonesIn(n),
-            (false, true) => l.chatPhonesInY(n),
-            (true, false) => l.chatPhonesSold(n),
-            (true, true) => l.chatPhonesSoldY(n),
-          },
-          if (costs && rows.isNotEmpty) l.chatPaidSum(rupees(sum)),
-        ].join(' '),
-        body: (_) => _PhonesAnswer(rows, sold: sold, costs: costs),
-      ),
-    );
   }
 
   // Finding something ----------------------------------------------------------
@@ -464,36 +1212,141 @@ class _AssistantChatState extends State<AssistantChat> {
     );
   });
 
-  /// What it can do, each a button.
+  /// What it can do, each a button: the ones this phone picked in Settings.
   Widget _canDo(BuildContext context) {
     final l = context.l10n;
+    final prefs = _maybe<ChatPrefs>();
     return _Pills([
-      if (canDo(context, Perm.phoneBuy))
-        (
-          'buy',
-          SolarIconsOutline.handMoney,
-          l.chatBuy,
-          () => _send('buy a phone', l.chatBuy),
-        ),
-      (
-        'phones',
-        SolarIconsOutline.smartphone,
-        l.chatPhonesToday,
-        () => _send('how many mobiles came in today', l.chatPhonesToday),
-      ),
-      (
-        'repairs',
-        SolarIconsOutline.sledgehammer,
-        l.chatRepairsToday,
-        () => _send('how many repairs today', l.chatRepairsToday),
-      ),
-      (
-        'find',
-        SolarIconsOutline.magnifier,
-        l.chatFind,
-        () => _send('find', l.chatFind),
-      ),
+      for (final b in prefs?.buttons ?? kChatButtonsFirst)
+        if (chatButtonFor(context, b) case final look?)
+          (
+            b,
+            look.icon,
+            look.label,
+            () => switch (b) {
+              'buy' => _say(l.chatBuy, () => _start(ChatForm.buy, '')),
+              'repair' => _say(l.chatRepair, () => _start(ChatForm.repair, '')),
+              'expense' => _say(
+                l.chatExpense,
+                () => _start(ChatForm.expense, ''),
+              ),
+              'find' => _send('find', look.label),
+              _ => _say(look.label, () {
+                _answer(
+                  ShopQuestion(switch (b) {
+                    'money' => AskAbout.money,
+                    'owes' => AskAbout.owing,
+                    'phones' => AskAbout.phonesIn,
+                    'repairs' => AskAbout.repairs,
+                    'ready' => AskAbout.readyRepairs,
+                    'left' => AskAbout.openRepairs,
+                    _ => AskAbout.stock,
+                  }),
+                );
+              }),
+            },
+          ),
     ]);
+  }
+
+  /// Which form is being filled, and the way out of it (owner, 31 Dec
+  /// 2026: "Once the form start I can't cancel").
+  Widget _formBar(BuildContext context) {
+    final l = context.l10n;
+    final look = chatButtonFor(context, _kind.name);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: DecoratedBox(
+        decoration: kRowLine,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              if (look != null) ...[
+                Icon(look.icon, size: 20, color: GreenWhite.greenInk),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Text(
+                  look?.label ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: kRowName,
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                key: const Key('chat-cancel'),
+                onPressed: () => _send('cancel', l.cancel),
+                icon: const Icon(SolarIconsOutline.closeCircle, size: 18),
+                label: Text(l.cancel, maxLines: 1),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Everything put in so far.
+  Widget _soFar(FormTalk talk) => _Facts([
+    for (final f in talk.form.fields(talk.have))
+      if (talk.have[f.key] case final v? when v.isNotEmpty) Heard(f.key, v),
+    for (final e in talk.have.entries)
+      if (e.key.startsWith(kCheckField) || e.key.startsWith(kCostField))
+        Heard(e.key, e.value),
+  ], onChange: _change);
+
+  /// The seller's word, as the form's last step has it.
+  List<Widget> _signButtons(BuildContext context) {
+    final l = context.l10n;
+    final cards = splitPhotos(_talk?.have[kIdPhotos])
+        .where((p) => p.isNotEmpty)
+        .length;
+    return [
+      PurchaseDeclaration(
+        terms: purchaseTermsOf(context),
+        agreed: _agreed,
+        idVerified: _idSeen,
+        signature: _sign,
+        signatureError: null,
+        onAgreed: (v) => setState(() => _agreed = v),
+        onIdVerified: (v) {
+          // No tick for an ID nobody can show: its photos first.
+          if (v && cards < 2) {
+            final talk = _talk;
+            if (talk == null) return;
+            return _say(l.idCheckedTitle, () => _show(talk.askFor(kIdPhotos)));
+          }
+          setState(() => _idSeen = v);
+        },
+        onSigned: (s) => setState(() => _sign = s),
+      ),
+      if ((_sign ?? '').isNotEmpty) ...[
+        const SizedBox(height: 10),
+        WideButton(
+          key: const Key('chat-signed'),
+          filled: true,
+          icon: SolarIconsOutline.checkCircle,
+          label: l.chatPhotosDone,
+          onPressed: () {
+            final talk = _talk;
+            final sign = _sign;
+            if (talk == null || sign == null) return;
+            _say(
+              l.signed,
+              () => _show(
+                talk.put({
+                  if (_agreed) kAgreed: 'yes',
+                  if (_idSeen) kIdSeen: 'yes',
+                  kSignature: sign,
+                }),
+              ),
+            );
+          },
+        ),
+      ],
+    ];
   }
 
   /// The buttons under the last thing asked.
@@ -510,11 +1363,7 @@ class _AssistantChatState extends State<AssistantChat> {
             onPressed: () {
               final phone = _foundPhone;
               _foundPhone = '';
-              setState(() {
-                _lines.add(_Line.me(l.chatBuyThis(phone)));
-                _startBuying(phone);
-              });
-              _down();
+              _say(l.chatBuyThis(phone), () => _start(ChatForm.buy, phone));
             },
           ),
       ];
@@ -522,8 +1371,8 @@ class _AssistantChatState extends State<AssistantChat> {
     final skip = (
       'skip',
       SolarIconsOutline.altArrowRight,
-      l.tourSkip,
-      () => _send('skip', l.tourSkip),
+      _skipWord(l, turn.field),
+      () => _send('skip', _skipWord(l, turn.field)),
     );
     final yesNo = _Pills([
       (
@@ -560,20 +1409,20 @@ class _AssistantChatState extends State<AssistantChat> {
         ];
       case Say.ready:
         return [
-          _Facts([
-            for (final f in _talk!.form.fields(_talk!.have))
-              if (_talk!.have[f.key] case final v? when v.isNotEmpty)
-                Heard(f.key, v),
-            for (final e in _talk!.have.entries)
-              if (e.key.startsWith(kCheckField) || e.key.startsWith(kCostField))
-                Heard(e.key, e.value),
-          ], onChange: _change),
+          _soFar(_talk!),
           const SizedBox(height: 10),
           WideButton(
-            key: const Key('chat-open-form'),
+            key: const Key('chat-save'),
             filled: true,
-            icon: SolarIconsOutline.pen2,
-            label: l.chatOpenForm,
+            icon: SolarIconsOutline.checkCircle,
+            label: l.chatSaveNow,
+            onPressed: _save,
+          ),
+          const SizedBox(height: 8),
+          WideButton(
+            key: const Key('chat-open-form'),
+            icon: SolarIconsOutline.documentText,
+            label: l.chatSeeForm,
             onPressed: _openForm,
           ),
         ];
@@ -582,6 +1431,11 @@ class _AssistantChatState extends State<AssistantChat> {
     }
     if (_photo(turn)) return _photoButtons(context, turn);
     final field = turn.field;
+    if (field == kSignature) return _signButtons(context);
+    if (_phoneAsked && _box.text.trim().isNotEmpty) {
+      // Who is being typed: found over the box.
+      return const [];
+    }
     if (field == kSendToRepair) return [yesNo];
     final offer = turn.suggestion;
     return [
@@ -604,17 +1458,33 @@ class _AssistantChatState extends State<AssistantChat> {
             () => _send('$offer', rupees(offer)),
           ),
         // As many as fit a glance; any other size can be typed.
-        for (final c in turn.choices.take(6))
+        // Which card it is: each opens its number box and scanner.
+        if (field == 'sellerIdProof')
+          for (final kind in kIdTypes)
+            (
+              'id-$kind',
+              SolarIconsOutline.userId,
+              shopValue(context, kind),
+              () => _askId(kind),
+            ),
+        for (final c in turn.choices.take(field == kIssues ? 10 : 6))
           (
             'pick-$c',
             kPayIcons[c] ??
                 switch (c) {
                   kIntakeWorks || kFull => SolarIconsOutline.checkCircle,
-                  kIntakeDead => SolarIconsOutline.closeCircle,
+                  kIntakeDead ||
+                  kNoId ||
+                  kUnread => SolarIconsOutline.closeCircle,
+                  kIdByPhoto => SolarIconsOutline.camera,
                   _ => chatIcon(field),
                 },
             chatValue(context, field, c),
-            () => _send(c, chatValue(context, field, c)),
+            () => _send(
+              // As a person says it: "noDisplay" is only the saved word.
+              c == kIntakeNoDisplay ? 'no display' : c,
+              chatValue(context, field, c),
+            ),
           ),
         if (field == 'paidNow')
           (
@@ -623,10 +1493,39 @@ class _AssistantChatState extends State<AssistantChat> {
             l.chatPaidNone,
             () => _send('0', l.chatPaidNone),
           ),
+        if (field == kReadyBy)
+          for (final (i, day) in const [
+            'today',
+            'tomorrow',
+            'in 2 days',
+          ].indexed)
+            (
+              'day-$i',
+              SolarIconsOutline.calendar,
+              chatValue(
+                context,
+                field,
+                '${DateTime.now().add(Duration(days: i))}',
+              ),
+              () => _send(
+                day,
+                chatValue(
+                  context,
+                  field,
+                  '${DateTime.now().add(Duration(days: i))}',
+                ),
+              ),
+            ),
         if (turn.canSkip) skip,
       ]),
     ];
   }
+
+  static String _skipWord(AppLocalizations l, String field) => switch (field) {
+    'lockValue' => l.chatNoLock,
+    'advancePaid' => l.chatNoAdvance,
+    _ => l.tourSkip,
+  };
 
   List<Widget> _photoButtons(BuildContext context, TalkTurn turn) {
     final l = context.l10n;
@@ -650,15 +1549,26 @@ class _AssistantChatState extends State<AssistantChat> {
       ];
     }
     final card = turn.field == kIdPhotos;
+    // As many as the form will not do without.
+    final enough = card
+        ? turn.canSkip || _shots.every((s) => s.isNotEmpty)
+        : _kind == ChatForm.repair
+        ? _shots.any((s) => s.isNotEmpty)
+        : _shots.first.isNotEmpty;
     final names = card
         ? [('front', l.photoIdFront), ('back', l.photoIdBack)]
         : [
             ('front', l.photoSlotFront),
             ('back', l.photoSlotBack),
-            ('left', l.photoSlotLeft),
-            ('right', l.photoSlotRight),
-            ('topBottom', l.photoSlotTopBottom),
-            ('extra', l.photoSlotExtra),
+            if (_kind == ChatForm.repair) ...[
+              ('extra', l.photoSlotExtra),
+              ('more', l.photoNumbered('4')),
+            ] else ...[
+              ('left', l.photoSlotLeft),
+              ('right', l.photoSlotRight),
+              ('topBottom', l.photoSlotTopBottom),
+              ('extra', l.photoSlotExtra),
+            ],
           ];
     Future<void> put(int i, String url) async {
       if (mounted) setState(() => _shots[i] = url);
@@ -669,6 +1579,7 @@ class _AssistantChatState extends State<AssistantChat> {
         keyPrefix: card ? 'chat-id' : 'chat-photo',
         title: chatLabel(context, turn.field),
         slots: _shots.length,
+        required: !turn.canSkip,
         photos: _shots,
         named: [
           for (final (i, (name, label)) in names.indexed)
@@ -685,7 +1596,7 @@ class _AssistantChatState extends State<AssistantChat> {
         },
         onRemove: (url) => setState(() => _shots[_shots.indexOf(url)] = ''),
       ),
-      if (_shots.any((s) => s.isNotEmpty))
+      if (enough && _shots.any((s) => s.isNotEmpty))
         WideButton(
           key: const Key('chat-photos-done'),
           filled: true,
@@ -693,7 +1604,7 @@ class _AssistantChatState extends State<AssistantChat> {
           label: l.chatPhotosDone,
           onPressed: _photosDone,
         )
-      else
+      else if (turn.canSkip)
         skip,
     ];
   }
@@ -723,34 +1634,53 @@ class _AssistantChatState extends State<AssistantChat> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final last = _lines.length - 1;
+    final thinking = _pending != null;
+    Widget arrive(_Line line, Widget child) => _arrived[line] ?? false
+        ? child
+        : ChatArrive(
+            key: ObjectKey(line),
+            onArrived: () => _arrived[line] = true,
+            child: child,
+          );
+    final talk = _talk;
+    final asking = talk == null ? '' : _turn?.field ?? '';
+    final people =
+        _phoneAsked && talk != null && _box.text.trim().isNotEmpty && !thinking
+        ? _people(_box.text)
+        : const <Customer>[];
     final rows = <Widget>[
       if (_lines.isEmpty)
         _Bubble(child: _Said(l.chatHello, under: [_canDo(context)])),
       for (final (i, line) in _lines.indexed)
         if (line.mine)
-          _Mine(line.text)
+          arrive(line, _Mine(line.text))
         else
-          _Bubble(
-            child: _Said(
-              line.text,
-              above: line.took.isEmpty
-                  ? null
-                  : _Facts(
-                      line.took,
-                      title: l.chatGotIt,
-                      was: line.changed,
-                      canChange: i == last ? _canChange : null,
-                      onChange: i == last ? _change : null,
-                    ),
-              under: [
-                if (line.body case final body?) body(context),
-                if (i == last) ..._buttons(context),
-              ],
+          arrive(
+            line,
+            _Bubble(
+              child: _Said(
+                line.text,
+                above: line.took.isEmpty
+                    ? null
+                    : _Facts(
+                        line.took,
+                        title: l.chatGotIt,
+                        was: line.changed,
+                        canChange: i == last ? _canChange : null,
+                        onChange: i == last ? _change : null,
+                      ),
+                under: [
+                  if (line.body case final body?) body(context),
+                  if (i == last && !thinking) ..._buttons(context),
+                ],
+              ),
             ),
           ),
+      if (thinking) const _Bubble(child: ChatTyping()),
     ];
     return Column(
       children: [
+        if (talk != null) _formBar(context),
         Expanded(
           // From the top while it is short, from the newest once it is not.
           child: Align(
@@ -765,6 +1695,18 @@ class _AssistantChatState extends State<AssistantChat> {
             ),
           ),
         ),
+        if (_phoneAsked &&
+            talk != null &&
+            _box.text.trim().isNotEmpty &&
+            !thinking)
+          Padding(
+            key: const Key('chat-people'),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [_peopleRows(people), _newPersonRow()],
+            ),
+          ),
         _Offers(
           (_help ??= WordHelp(
             _buyForm().memory.lists,
@@ -772,7 +1714,12 @@ class _AssistantChatState extends State<AssistantChat> {
               for (final p in _maybe<ProductRepository>()?.products ?? const [])
                 ...phonesIn(p.compatibleModels),
             ],
-          )).offers(_box.text),
+          )).offers(
+            _box.text,
+            asking: asking,
+            brand: talk?.have['brand'] ?? '',
+            model: talk?.have['model'] ?? '',
+          ),
           onPick: (o) {
             _box.value = TextEditingValue(
               text: o.text,
@@ -1218,6 +2165,38 @@ class _PhonesAnswer extends StatelessWidget {
   }
 }
 
+/// Repairs, a line each, and the way to all of them.
+class _RepairRows extends StatelessWidget {
+  const _RepairRows(this.rows);
+
+  final List<ServiceOrder> rows;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final o in rows.take(_kAnswerRows))
+        _AnswerRow(
+          icon: SolarIconsOutline.sledgehammer,
+          title: o.device.isEmpty ? o.title : o.device,
+          line: [
+            ...o.complaints.take(1).map((c) => shopValue(context, c)),
+            if (o.customerName.isNotEmpty) o.customerName,
+          ].join(' · '),
+          end: serviceStatusLabel(context, o.status),
+          route: '/service/${o.id}',
+        ),
+      const SizedBox(height: 10),
+      WideButton(
+        key: const Key('chat-open-repairs'),
+        icon: SolarIconsOutline.sledgehammer,
+        label: context.l10n.chatOpenRepairs,
+        onPressed: () => openPage(context, '/service'),
+      ),
+    ],
+  );
+}
+
 class _RepairsAnswer extends StatelessWidget {
   const _RepairsAnswer(this.day, {required this.today});
 
@@ -1261,24 +2240,7 @@ class _RepairsAnswer extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        for (final o in rows.take(_kAnswerRows))
-          _AnswerRow(
-            icon: SolarIconsOutline.sledgehammer,
-            title: o.device.isEmpty ? o.title : o.device,
-            line: [
-              ...o.complaints.take(1).map((c) => shopValue(context, c)),
-              if (o.customerName.isNotEmpty) o.customerName,
-            ].join(' · '),
-            end: serviceStatusLabel(context, o.status),
-            route: '/service/${o.id}',
-          ),
-        const SizedBox(height: 10),
-        WideButton(
-          key: const Key('chat-open-repairs'),
-          icon: SolarIconsOutline.sledgehammer,
-          label: l.chatOpenRepairs,
-          onPressed: () => openPage(context, '/service'),
-        ),
+        _RepairRows(rows),
       ],
     );
   }

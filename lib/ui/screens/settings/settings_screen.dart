@@ -78,6 +78,7 @@ import 'rating_answers_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
 import '../../../data/reminders/voice.dart';
+import 'chat_settings.dart';
 import 'voice_settings.dart';
 import '../../../data/push/push_messaging.dart';
 import '../../widgets/field_help.dart';
@@ -442,6 +443,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     if (voice.dueSoon) l10n.voiceMinutes('${voice.before}'),
                   ].join(', '),
           ),
+          item(
+            SettingsPage.chat,
+            SolarIconsOutline.chatRoundLine,
+            l10n.chatSetTitle,
+          ),
         ],
       ),
       _Group(
@@ -692,6 +698,7 @@ enum SettingsPage {
   printer,
   reminders,
   voice,
+  chat,
   expenses,
   outsideLabour,
   attendance,
@@ -739,7 +746,7 @@ enum SettingsPage {
     problems || checklist || warranty => SettingsGroup.repairs,
     printing || papers || labelDesign || printer => SettingsGroup.printing,
     attendance => SettingsGroup.attendance,
-    reminders || voice => SettingsGroup.reminders,
+    reminders || voice || chat => SettingsGroup.reminders,
     web || callNumbers || ratingAnswers => SettingsGroup.customers,
     language || afterSaving => SettingsGroup.app,
   };
@@ -810,6 +817,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.labelDesign => l10n.setLabelDesign,
     SettingsPage.reminders => l10n.settingsReminders,
     SettingsPage.voice => l10n.voiceTitle,
+    SettingsPage.chat => l10n.chatSetTitle,
     SettingsPage.web => l10n.publicWebAddressTitle,
     SettingsPage.callNumbers => l10n.callNumbers,
     SettingsPage.ratingAnswers => l10n.setRatingAnswers,
@@ -1004,6 +1012,7 @@ class SettingsPageScreen extends StatelessWidget {
       SettingsPage.attendance => const <Widget>[],
       SettingsPage.reminders => [const _RemindersSection()],
       SettingsPage.voice => [const VoiceSection()],
+      SettingsPage.chat => [const ChatSection()],
       SettingsPage.afterSaving => [const AfterSavingSection()],
       SettingsPage.web => [
         _PublicWebAddressSection(url: settings.publicWebAddress),

@@ -14486,7 +14486,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get chatHelp =>
-      'ஒருவரிடம் சொல்வது போல் சொல்லுங்கள்: \"Samsung A12 is coming in, 4GB 64GB, black\". அதை வாங்கும் படிவத்தில் நிரப்பி, இல்லாததைக் கேட்பேன். மாற்ற \"change the IMEI\" என்று சொல்லுங்கள்.\n\n\"how many mobiles came in today?\" அல்லது \"how many repairs today?\" என்று கேளுங்கள். தேட \"find iPhone 13\" என்று சொல்லுங்கள்.\n\nவெளி சேவை எதற்கும் எதுவும் அனுப்பப்படாது.';
+      'ஒருவரிடம் சொல்வது போல் சொல்லுங்க: \"Samsung A12 வருது, 4GB 64GB, black\", \"Redmi Note 12 display broken, 1500\", \"tea 60 cash\". இல்லாததை நான் கேட்பேன், படிவத்தின் அதே விதிகளோடு இங்கேயே சேமிப்பேன். மாற்ற \"change the IMEI\" என்று சொல்லுங்க. கடைசி பதிலை எடுக்க \"undo\", நிறுத்த \"cancel\".\n\n\"how much did we sell today?\", \"who owes money?\", \"how many mobiles in stock?\" என்று கேளுங்க. தேட \"find iPhone 13\", பக்கம் திறக்க \"open customers\".\n\nஎதுவும் வெளி சேவைக்கு அனுப்பப்படாது.';
 
   @override
   String get chatNotClear => 'அது புரியவில்லை.';
@@ -14739,11 +14739,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get chatWarranty => 'வாரண்டி';
 
   @override
-  String get newsChatT => 'உதவியாளருடன் பேசுங்கள்';
+  String get newsChatT => 'சாட்டில் வாங்குதல், ரிப்பேர், செலவு';
 
   @override
   String get newsChatS =>
-      '\"Samsung A12 is coming in\" அல்லது \"find iPhone 13\" என்று தட்டச்சு செய்யுங்கள். வட்ட பச்சை பட்டனில் இருந்து திறக்கவும்.';
+      'ஃபார்முக்கு வேண்டியதை அசிஸ்டன்ட் கேட்டு, அதுவே சேமிக்கும். வட்டமான பச்சை பட்டனில் திறங்க.';
 
   @override
   String get tourChatT => 'உதவியாளருடன் பேசுங்கள்';
@@ -14751,4 +14751,265 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get tourChatB =>
       'என்ன வந்தது என்று சொன்னால் படிவத்தை நிரப்பும்; தேடவும் கேட்கலாம்.';
+
+  @override
+  String get chatRepair => 'ரிப்பேர் எடுக்க';
+
+  @override
+  String get chatExpense => 'செலவு எழுத';
+
+  @override
+  String get chatMoneyToday => 'இன்றைய விற்பனை';
+
+  @override
+  String get chatWhoOwes => 'யார் பாக்கி';
+
+  @override
+  String get chatStockNow => 'ஸ்டாக்கில் மொபைல்கள்';
+
+  @override
+  String get chatReadyList => 'கொடுக்க ரெடி';
+
+  @override
+  String get chatWorkLeft => 'முடியாத ரிப்பேர்கள்';
+
+  @override
+  String get chatQIssues => 'இதில் என்ன பிரச்சனை?';
+
+  @override
+  String get chatQLock => 'PIN அல்லது பாஸ்வேர்ட் உண்டா? டைப் பண்ணுங்க.';
+
+  @override
+  String get chatQOnePhoto => 'இப்போ மொபைல் போட்டோ. ஒன்று கட்டாயம்.';
+
+  @override
+  String get chatQEstimate => 'கஸ்டமருக்கு என்ன விலை சொன்னீங்க?';
+
+  @override
+  String chatUsual(String amount) {
+    return 'போன முறை $amount.';
+  }
+
+  @override
+  String get chatQAdvance => 'முன்பணம் கொடுத்தாங்களா? எவ்வளவு?';
+
+  @override
+  String get chatQAdvanceHow => 'எப்படி கொடுத்தாங்க?';
+
+  @override
+  String get chatQCard => 'டெபிட் கார்டா, கிரெடிட் கார்டா?';
+
+  @override
+  String get chatQReady => 'எப்போ ரெடி ஆகும்?';
+
+  @override
+  String get chatQCustomer => 'கஸ்டமர் மொபைல் நம்பர் என்ன?';
+
+  @override
+  String get chatQCustomerName => 'கஸ்டமர் பேர் என்ன?';
+
+  @override
+  String get chatQAmount => 'எவ்வளவு ஆச்சு?';
+
+  @override
+  String get chatQWhatFor => 'எதுக்காக?';
+
+  @override
+  String get chatQNote => 'ஏதாவது குறிப்பு எழுதணுமா?';
+
+  @override
+  String get chatQIdNow =>
+      'இப்போ விற்பவர் ID: நம்பர் டைப் பண்ணுங்க, இல்ல இரண்டு பக்கமும் போட்டோ எடுங்க.';
+
+  @override
+  String get chatIdPhotosPick => 'ID போட்டோ';
+
+  @override
+  String get chatNoId => 'விற்பவரிடம் ID இல்லை';
+
+  @override
+  String get chatUnread => 'படிக்க முடியல';
+
+  @override
+  String get chatNoLock => 'லாக் இல்லை';
+
+  @override
+  String get chatNoAdvance => 'முன்பணம் இல்லை';
+
+  @override
+  String get chatQSign =>
+      'கடைசியா, இதை விற்பவருக்கு படிச்சு கையெழுத்து வாங்குங்க.';
+
+  @override
+  String get chatNeedFront =>
+      'முன்பக்க போட்டோ கட்டாயம். எடுத்தா தான் அடுத்தது.';
+
+  @override
+  String get chatNeedBoth => 'ID இரண்டு பக்கமும் வேணும்.';
+
+  @override
+  String get chatNeedPhoto => 'ஒரு போட்டோ கட்டாயம். எடுத்தா தான் அடுத்தது.';
+
+  @override
+  String get chatMust => 'இது கட்டாயம் வேணும்.';
+
+  @override
+  String get chatCheckSave => 'எல்லாம் வந்தாச்சு. பார்த்துட்டு சேமியுங்க.';
+
+  @override
+  String get chatSoFar => 'இதுவரை என்னிடம் உள்ளது இது.';
+
+  @override
+  String get chatSeeForm => 'படிவத்தைத் திற';
+
+  @override
+  String get chatStopped => 'நிறுத்திட்டேன். டிராஃப்டில் இருக்கு.';
+
+  @override
+  String get chatThanks => 'சந்தோஷம். அடுத்து என்ன?';
+
+  @override
+  String get chatWhich => 'இதை வாங்குறீங்களா, இல்ல ரிப்பேருக்கா?';
+
+  @override
+  String chatOpening(String page) {
+    return '$page திறக்கிறேன்.';
+  }
+
+  @override
+  String chatLearned(String short, String full) {
+    return 'கத்துக்கிட்டேன்: $short என்றால் $full.';
+  }
+
+  @override
+  String chatPhonesInR(String when, String n) {
+    return 'வந்த மொபைல்கள், $when: $n.';
+  }
+
+  @override
+  String chatPhonesSoldR(String when, String n) {
+    return 'விற்ற மொபைல்கள், $when: $n.';
+  }
+
+  @override
+  String chatRepairsR(String when) {
+    return 'ரிப்பேர்கள், $when';
+  }
+
+  @override
+  String get chatWhenToday => 'இன்று';
+
+  @override
+  String get chatWhenYesterday => 'நேற்று';
+
+  @override
+  String get chatWhenWeek => 'கடந்த 7 நாட்கள்';
+
+  @override
+  String get chatWhenMonth => 'இந்த மாதம்';
+
+  @override
+  String chatSalesR(String when, String amount) {
+    return 'விற்பனை, $when: $amount.';
+  }
+
+  @override
+  String chatProfitR(String when, String amount) {
+    return 'லாபம், $when: $amount.';
+  }
+
+  @override
+  String get chatMoneyCame => 'வந்த பணம்';
+
+  @override
+  String get chatMoneyWent => 'போன பணம்';
+
+  @override
+  String get chatOpenReports => 'ரிப்போர்ட் திற';
+
+  @override
+  String get chatOpenDues => 'பாக்கி பக்கம் திற';
+
+  @override
+  String chatOwing(String n, String amount) {
+    return '$n பேர் மொத்தம் $amount பாக்கி.';
+  }
+
+  @override
+  String get chatOwesNone => 'யாரும் பாக்கி இல்லை.';
+
+  @override
+  String chatOwesThey(String name, String amount) {
+    return '$name பாக்கி $amount.';
+  }
+
+  @override
+  String chatOwesNot(String name) {
+    return '\"$name\" பாக்கி எதுவும் இல்லை.';
+  }
+
+  @override
+  String chatStockN(String n) {
+    return 'ஸ்டாக்கில் மொபைல்கள்: $n.';
+  }
+
+  @override
+  String chatReadyN(String n) {
+    return 'கொடுக்க ரெடி: $n.';
+  }
+
+  @override
+  String chatWorkN(String n) {
+    return 'முடியாத ரிப்பேர்கள்: $n.';
+  }
+
+  @override
+  String get chatSetTitle => 'உதவியாளர்';
+
+  @override
+  String get chatSetLine =>
+      'அதன் பட்டன்கள், உங்க சுருக்க வார்த்தைகள், அதன் குரல்.';
+
+  @override
+  String get chatSetHelp =>
+      'பட்டன்களும் குரலும் இந்த போனுக்கு மட்டும். சுருக்க வார்த்தைகள் முழு கடைக்கும்: Samsung-க்கு \"sam\" என்று எழுதினால் உதவியாளர் அப்படியே புரிந்துகொள்ளும். சாட்டிலும் கற்றுக்கொடுக்கலாம்: \"sam means Samsung\" என்று சொல்லுங்க. போனின் சொந்த குரலில் பேசும்.';
+
+  @override
+  String get chatSetButtons => 'விரைவு பட்டன்கள்';
+
+  @override
+  String get chatSetWords => 'உங்க சுருக்க வார்த்தைகள்';
+
+  @override
+  String get chatSetAddWord => 'சுருக்க வார்த்தை சேர்';
+
+  @override
+  String get chatSetShort => 'சுருக்க வார்த்தை';
+
+  @override
+  String get chatSetFull => 'அதன் பொருள்';
+
+  @override
+  String get chatSetSpeak => 'பதிலை சத்தமாக சொல்';
+
+  @override
+  String get chatSpentSaved => 'செலவு சேமிக்கப்பட்டது.';
+
+  @override
+  String get chatReadyBy => 'ரெடி ஆகும் நாள்';
+
+  @override
+  String get chatCustomerPhone => 'கஸ்டமர் நம்பர்';
+
+  @override
+  String get chatCustomerName => 'கஸ்டமர் பேர்';
+
+  @override
+  String get chatWhichOne => 'இவர்களில் ஒருவரா? இல்ல நம்பர் டைப் பண்ணுங்க.';
+
+  @override
+  String get chatSaveNow => 'சேமி';
+
+  @override
+  String get chatRememberWord => 'மேனேஜர் மட்டும் வார்த்தை கத்துக்கொடுக்கலாம்.';
 }

@@ -284,18 +284,40 @@ class _PhotoStripState extends State<PhotoStrip> {
     );
   }
 
-  /// [into]: the place this photo is for. One photo, so the gallery gives
-  /// one too.
+  /// The empty named places from [from] on (from the first without it), in
+  /// the order they are filled.
+  List<NamedPhoto> _emptyFrom(NamedPhoto? from) {
+    final named = widget.named;
+    final start = from == null
+        ? 0
+        : named.indexWhere((n) => n.name == from.name).clamp(0, named.length);
+    return [
+      for (var k = start; k < named.length; k++)
+        if (!isShopPhoto(named[k].url)) named[k],
+    ];
+  }
+
+  /// Photos with no named place: none where every place has a name.
+  int _freeAfter(int places) =>
+      widget.onAdd == null ||
+          widget.named.isNotEmpty && widget.slots <= widget.named.length
+      ? 0
+      : (kMaxPhotosAtOnce - places).clamp(0, kMaxPhotosAtOnce);
+
+  /// [into]: the place tapped. The gallery gives several at once (owner, 31
+  /// Dec 2026): the first goes there, the rest into the empty places after
+  /// it, then beside them.
   Future<void> _add(PhotoUploader uploader, {NamedPhoto? into}) async {
     final messenger = ScaffoldMessenger.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final l10n = context.l10n;
-    final camera = await pickPhotoSource(
-      context,
-      many: into == null ? kMaxPhotosAtOnce : 1,
-    );
+    final places = into == null ? const <NamedPhoto>[] : _emptyFrom(into);
+    final room = into == null
+        ? kMaxPhotosAtOnce
+        : places.length + _freeAfter(places.length);
+    final camera = await pickPhotoSource(context, many: room);
     if (camera == null || !mounted) return;
-    if (!camera && into == null) return _addMany(uploader);
+    if (!camera && room > 1) return _addMany(uploader, places, room);
     // The app's own camera, kept open: this place and the empty ones after
     // it, one shot after another. Falls back to one photo when it cannot
     // open.
@@ -353,19 +375,11 @@ class _PhotoStripState extends State<PhotoStrip> {
     final lang = Localizations.localeOf(context).languageCode;
     final l10n = context.l10n;
     final named = widget.named;
-    final start = from == null
-        ? 0
-        : named.indexWhere((n) => n.name == from.name).clamp(0, named.length);
-    final places = [
-      for (var k = start; k < named.length; k++)
-        if (!isShopPhoto(named[k].url)) named[k],
-    ];
+    final places = _emptyFrom(from);
     final shown = widget.photos
         .where((p) => isShopPhoto(p) && !named.any((n) => n.url == p))
         .length;
-    final free = widget.onAdd == null
-        ? 0
-        : (kMaxPhotosAtOnce - places.length).clamp(0, kMaxPhotosAtOnce);
+    final free = _freeAfter(places.length);
     final labels = [
       for (final p in places) p.label,
       for (var k = 0; k < free; k++) l10n.photoNumbered('${shown + k + 1}'),
@@ -443,7 +457,11 @@ class _PhotoStripState extends State<PhotoStrip> {
 
   /// Several photos from the gallery, sent one after another. Each is put
   /// on the record as soon as it is up.
-  Future<void> _addMany(PhotoUploader uploader) async {
+  Future<void> _addMany(
+    PhotoUploader uploader,
+    List<NamedPhoto> places,
+    int limit,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final l10n = context.l10n;
@@ -460,15 +478,22 @@ class _PhotoStripState extends State<PhotoStrip> {
 
     try {
       count = await uploader.pickManyAndUpload(
-        limit: kMaxPhotosAtOnce,
+        limit: limit,
         onCount: (number, total) {
           count = total;
-          if (mounted) setState(() => _batch = (number, total));
+          if (mounted) {
+            setState(() {
+              _batch = (number, total);
+              _into = number <= places.length ? places[number - 1].name : null;
+            });
+          }
         },
         onProgress: show,
         onEach: (url) async {
           show(PhotoStage.saving, null);
-          await widget.onAdd!(url);
+          await (saved < places.length ? places[saved].onAdd : widget.onAdd!)(
+            url,
+          );
           saved++;
         },
       );
@@ -491,6 +516,7 @@ class _PhotoStripState extends State<PhotoStrip> {
         ),
       );
     } finally {
+      _into = null;
       if (mounted) {
         setState(() {
           _stage = null;

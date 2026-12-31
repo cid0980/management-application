@@ -159,6 +159,10 @@ abstract class SettingsRepository extends ChangeNotifier {
   /// Save [phone] as outside labour person [name]'s number (empty clears it).
   Future<OptionWriteResult> setLabourPhone(String name, String phone);
 
+  /// The assistant's short word [short] stands for [full] (empty takes it
+  /// away), for the whole shop.
+  Future<OptionWriteResult> setChatWord(String short, String full);
+
   /// The number a customer's Call button rings for [who]: `owner`
   /// (kOwnerCallKey) or a staff member's uid. Empty takes it off.
   Future<OptionWriteResult> setCallPhone(String who, String phone);
@@ -545,6 +549,21 @@ class InMemorySettingsStore extends ChangeNotifier
       callPhones: phones,
       updatedAt: DateTime.now(),
     );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setChatWord(String short, String full) async {
+    final key = short.trim().toLowerCase();
+    if (key.isEmpty) return const OptionWriteResult.written(0);
+    final words = {..._settings.chatWords};
+    if (full.trim().isEmpty) {
+      words.remove(key);
+    } else {
+      words[key] = full.trim();
+    }
+    _settings = _settings.copyWith(chatWords: words, updatedAt: DateTime.now());
     notifyListeners();
     return const OptionWriteResult.written(1);
   }

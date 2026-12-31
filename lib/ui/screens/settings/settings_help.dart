@@ -79,6 +79,7 @@ import 'settings_screen.dart' show SettingsPage;
     ),
     SettingsPage.afterSaving => (line: l10n.afterLine, more: l10n.afterHelp),
     SettingsPage.voice => (line: l10n.voiceLine, more: l10n.voiceHelp),
+    SettingsPage.chat => (line: l10n.chatSetLine, more: l10n.chatSetHelp),
     SettingsPage.printer => (line: l10n.lineSetPrinter, more: l10n.lpHint),
     SettingsPage.papers => (
       line: l10n.setPapersSub,

@@ -12,16 +12,23 @@ import '../../../domain/assistant/talk/buy_phone_talk.dart';
 import '../../../domain/assistant/talk/form_talk.dart';
 import '../../../domain/assistant/talk/heard.dart';
 import '../../../domain/assistant/talk/phone_reader.dart';
+import '../../../domain/assistant/talk/repair_talk.dart';
+import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/condition_grade.dart';
+import '../../../domain/shops/permissions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/rule_messages.dart';
 import '../../../l10n/value_labels.dart';
+import '../../widgets/date_text.dart';
+import '../../widgets/margins.dart';
+import '../expenses/expense_labels.dart';
 import '../service/intake_parts.dart' show conditionLabel;
 
 /// Kept for the form, never shown in the chat.
-const _unsaid = {kCustomerId, kWarrantySaid};
+const _unsaid = {kCustomerId, kIdText, kWarrantySaid, kAgreed, kIdSeen};
 
 bool chatShows(String field) => !_unsaid.contains(field);
 
@@ -64,6 +71,20 @@ String chatLabel(BuildContext context, String field) {
     kIdPhotos => l.chatIdCard,
     kSendToRepair => l.sendToRepairTitle,
     'accessories' => l.stkAccessories,
+    kSignature => l.signatureLabel,
+    'condition' => l.condition,
+    kIssues => l.complaints,
+    'lockValue' => l.lock,
+    'estimatedPrice' => l.priceLabel,
+    'advancePaid' => l.advancePaid,
+    'advanceMethod' || 'method' => l.expensePaidHow,
+    'cardKind' => shopValue(context, 'Card'),
+    kReadyBy => l.chatReadyBy,
+    'customerPhone' => l.chatCustomerPhone,
+    'customerName' => l.chatCustomerName,
+    'customerAddress' => l.address,
+    'amount' => l.amount,
+    'kind' => l.expenseWhatFor,
     _ => l.notes,
   };
 }
@@ -73,7 +94,7 @@ IconData chatIcon(String field) {
   if (field.startsWith(kCostField)) return SolarIconsOutline.sledgehammer;
   return switch (field) {
     'brand' || 'askingPrice' => SolarIconsOutline.tagPrice,
-    'model' || 'cameIn' => SolarIconsOutline.smartphone,
+    'model' || 'cameIn' || 'condition' => SolarIconsOutline.smartphone,
     'ram' => SolarIconsOutline.cpu,
     'rom' => SolarIconsOutline.sdCard,
     'colour' => SolarIconsOutline.palette,
@@ -82,16 +103,27 @@ IconData chatIcon(String field) {
     'batteryHealth' => SolarIconsOutline.batteryFull,
     kWarranty => SolarIconsOutline.shieldCheck,
     kPhonePhotos || kSellerPhoto => SolarIconsOutline.camera,
-    'purchasePrice' => SolarIconsOutline.handMoney,
+    'purchasePrice' ||
+    'estimatedPrice' ||
+    'amount' => SolarIconsOutline.handMoney,
     'paidNow' ||
     'payMethod' ||
+    'advancePaid' ||
+    'advanceMethod' ||
+    'method' ||
     'splitCash' ||
     'splitUpi' => SolarIconsOutline.walletMoney,
     'supplier' => SolarIconsOutline.shop,
-    'sellerPhone' => SolarIconsOutline.phone,
+    'sellerPhone' || 'customerPhone' => SolarIconsOutline.phone,
     'sellerAltPhone' => SolarIconsOutline.outgoingCall,
-    'sellerName' => SolarIconsOutline.user,
-    'sellerAddress' => SolarIconsOutline.mapPoint,
+    'sellerName' || 'customerName' => SolarIconsOutline.user,
+    'sellerAddress' || 'customerAddress' => SolarIconsOutline.mapPoint,
+    kSignature => SolarIconsOutline.pen,
+    kIssues => SolarIconsOutline.dangerTriangle,
+    'lockValue' => SolarIconsOutline.lock,
+    'cardKind' => SolarIconsOutline.card,
+    kReadyBy => SolarIconsOutline.calendar,
+    'kind' => SolarIconsOutline.tag,
     'sellerIdProof' || kIdPhotos => SolarIconsOutline.userId,
     kSendToRepair => SolarIconsOutline.sledgehammer,
     'accessories' => SolarIconsOutline.headphonesRound,
@@ -115,7 +147,21 @@ String chatValue(BuildContext context, String field, String value) {
   }
   if (field.startsWith(kCostField)) return _money(value);
   return switch (field) {
-    'cameIn' => conditionLabel(context, value),
+    'cameIn' || 'condition' => conditionLabel(context, value),
+    kSignature => l.signed,
+    'imei' when value == kUnread => l.chatUnread,
+    'sellerIdProof' when value == kNoId => l.chatNoId,
+    'sellerIdProof' when value == kIdByPhoto => l.chatIdPhotosPick,
+    kIssues => [
+      for (final c in splitPhotos(value)) shopValue(context, c),
+    ].join(', '),
+    kReadyBy => switch (DateTime.tryParse(value)) {
+      final day? => _day(context, day),
+      null => value,
+    },
+    'kind' => expenseKindLabel(l, value),
+    'advancePaid' when value == '0' => l.chatNoAdvance,
+    'estimatedPrice' || 'advancePaid' || 'amount' => _money(value),
     'purchasePrice' ||
     'askingPrice' ||
     'splitCash' ||
@@ -139,9 +185,23 @@ String chatValue(BuildContext context, String field, String value) {
     'sellerName' ||
     'sellerAddress' ||
     'sellerIdProof' ||
+    'customerPhone' ||
+    'customerName' ||
+    'customerAddress' ||
+    'lockValue' ||
+    'note' ||
     'notes' => value,
     _ => shopValue(context, value),
   };
+}
+
+String _day(BuildContext context, DateTime day) {
+  final now = DateTime.now();
+  if (isSameDay(day, now)) return context.l10n.today;
+  if (isSameDay(day, DateTime(now.year, now.month, now.day + 1))) {
+    return context.l10n.dateTomorrow;
+  }
+  return monthDay(context, day);
 }
 
 String _money(String value) => rupees(num.tryParse(value) ?? 0);
@@ -167,7 +227,22 @@ String chatQuestion(BuildContext context, String field) {
     'askingPrice' => l.chatQSell,
     'sellerPhone' => l.chatQSellerPhone,
     'sellerName' => l.chatQSellerName,
-    'sellerIdProof' => l.chatQId,
+    'sellerIdProof' => l.chatQIdNow,
+    kSignature => l.chatQSign,
+    'condition' => l.chatQWorks,
+    kIssues => l.chatQIssues,
+    'lockValue' => l.chatQLock,
+    'estimatedPrice' => l.chatQEstimate,
+    'advancePaid' => l.chatQAdvance,
+    'advanceMethod' => l.chatQAdvanceHow,
+    'cardKind' => l.chatQCard,
+    kReadyBy => l.chatQReady,
+    'customerPhone' => l.chatQCustomer,
+    'customerName' => l.chatQCustomerName,
+    'amount' => l.chatQAmount,
+    'kind' => l.chatQWhatFor,
+    'method' => l.chatQMethod,
+    'note' => l.chatQNote,
     kSellerPhoto => l.chatQSellerPhoto,
     kIdPhotos => l.chatQIdPhotos,
     kSendToRepair => l.chatQBench,
@@ -175,30 +250,48 @@ String chatQuestion(BuildContext context, String field) {
   };
 }
 
-String _problem(AppLocalizations l, String problem) => switch (problem) {
-  kNoSuchSize => l.chatBadSize,
-  kNoPrice => l.chatBadPrice,
-  kPaidOver => l.chatPaidOver,
-  kBadImei => l.chatBadImei,
-  kStillInShop => l.chatStillHere,
-  kSameNumber => l.chatSameNumber,
-  _ => l.chatNotClear,
-};
+String _problem(BuildContext context, AppLocalizations l, String problem) =>
+    switch (problem) {
+      kNoSuchSize => l.chatBadSize,
+      kNoPrice => l.chatBadPrice,
+      kPaidOver => l.chatPaidOver,
+      kBadImei => l.chatBadImei,
+      kStillInShop => l.chatStillHere,
+      kSameNumber => l.chatSameNumber,
+      kNeedFront => l.chatNeedFront,
+      kNeedBoth => l.chatNeedBoth,
+      kNeedPhoto => l.chatNeedPhoto,
+      // A rule of the form's own, in its own words.
+      _ when problem.contains(' ') => ruleText(context, problem),
+      _ => l.chatNotClear,
+    };
 
 /// Everything said for [turn], but for the facts just taken in.
-String chatSays(BuildContext context, TalkTurn turn) {
+///
+/// [repair]: the photo question says one is a must, not the front. [must]: a
+/// skip was asked for that cannot be.
+String chatSays(
+  BuildContext context,
+  TalkTurn turn, {
+  bool repair = false,
+  bool must = false,
+}) {
   final l = context.l10n;
+  final question = repair && turn.field == kPhonePhotos
+      ? l.chatQOnePhoto
+      : chatQuestion(context, turn.field);
   switch (turn.say) {
     case Say.ask:
       final offer = turn.suggestion;
       return [
-        chatQuestion(context, turn.field),
-        if (offer != null) l.chatSoldFor(rupees(offer)),
+        question,
+        if (offer != null)
+          repair ? l.chatUsual(rupees(offer)) : l.chatSoldFor(rupees(offer)),
       ].join(' ');
     case Say.notClear:
-      return '${l.chatNotClear} ${chatQuestion(context, turn.field)}';
+      return '${must ? l.chatMust : l.chatNotClear} $question';
     case Say.problem:
-      return _problem(l, turn.problem);
+      return _problem(context, l, turn.problem);
     case Say.didYouMean:
       final d = turn.doubt!;
       final value = chatValue(context, d.field, d.value);
@@ -215,6 +308,48 @@ String chatSays(BuildContext context, TalkTurn turn) {
     case Say.samePhone:
       return l.chatSamePhone;
     case Say.ready:
-      return l.chatReady;
+      return l.chatCheckSave;
   }
+}
+
+/// A quick button's words and icon (`kChatButtons`), or null when this
+/// person may not use it.
+({IconData icon, String label})? chatButtonFor(
+  BuildContext context,
+  String button,
+) {
+  final l = context.l10n;
+  bool may(Perm p) => canDo(context, p, listen: false);
+  return switch (button) {
+    'buy' when may(Perm.phoneBuy) => (
+      icon: SolarIconsOutline.handMoney,
+      label: l.chatBuy,
+    ),
+    'repair' when may(Perm.repairTake) => (
+      icon: SolarIconsOutline.sledgehammer,
+      label: l.chatRepair,
+    ),
+    'expense' when may(Perm.expenseAdd) => (
+      icon: SolarIconsOutline.billList,
+      label: l.chatExpense,
+    ),
+    'find' => (icon: SolarIconsOutline.magnifier, label: l.chatFind),
+    'money' when may(Perm.reports) => (
+      icon: SolarIconsOutline.chartSquare,
+      label: l.chatMoneyToday,
+    ),
+    'owes' when may(Perm.homeMoney) || may(Perm.collectDue) => (
+      icon: SolarIconsOutline.walletMoney,
+      label: l.chatWhoOwes,
+    ),
+    'phones' => (icon: SolarIconsOutline.smartphone, label: l.chatPhonesToday),
+    'repairs' => (
+      icon: SolarIconsOutline.clipboardList,
+      label: l.chatRepairsToday,
+    ),
+    'ready' => (icon: SolarIconsOutline.checkCircle, label: l.chatReadyList),
+    'left' => (icon: SolarIconsOutline.clockCircle, label: l.chatWorkLeft),
+    'stock' => (icon: SolarIconsOutline.box, label: l.chatStockNow),
+    _ => null,
+  };
 }

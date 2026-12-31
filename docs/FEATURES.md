@@ -667,14 +667,33 @@ and dates.
   thing at a time, with the scan button for the IMEI and serial number, places
   for the photos, the selling price others went for, and a known seller's
   details to confirm. A wrong spelling is asked first; "change the colour"
-  changes a thing, and so does its pen. At the end the form opens filled in for
-  the signature and Save. Left half way, it waits as a draft on Mobiles.
-  "How many mobiles came in today?" and "how many repairs today?" are answered
-  from the shop's records (what was paid only for those who may see costs), and
-  "find iPhone 13", "samsung a15 available?" or "do we have a Y21?" searches
-  mobiles, products that fit, repairs, bills, customers and enquiries. The
-  words offered while typing are the shop's brands and models. Typing only;
-  speaking is not built yet. Nothing leaves the phone.
+  changes a thing, and so does its pen.
+  - **It saves here.** The seller signs in the chat and Save saves, through
+    the form itself, unseen, so the form's checks and the steps after saving
+    are the same. What the form will not do without (the front photo, the ID,
+    one photo of a repair) cannot be skipped. "Open the form" is still there.
+  - **Forms it fills:** Buy phone, repair, expense. "New bill", "new customer
+    Ramesh 98765 43210", enquiry, product and task open their form.
+  - **Cancel** is at the top while a form is being filled ("stop" does the
+    same); what was said waits as that form's draft. "Undo" takes back one
+    thing, "details" shows what is in so far.
+  - **People while typing:** a name or part of a number shows the customers,
+    and "Add new customer" opens the shop's one form for it.
+  - **The ID:** Aadhaar, PAN, Driving License, Voter ID or Other, each opening
+    the ID's small form (number or scan); or photos of the card, or no ID.
+  - **It answers:** money taken and profit (today, yesterday, this week, this
+    month), who owes, phones in and sold, repairs in, ready and open, stock;
+    each only for those who may see it. "Open customers" opens a page. "Find
+    iPhone 13" or "do we have a Y21?" searches.
+  - **Settings > Assistant:** the quick buttons (this phone), saying answers
+    aloud with the phone's own voice (this phone), and the shop's short words
+    ("sam means Samsung", which can be told to the chat too).
+  - Answers come after three dots and rise in. Words offered while typing stop
+    offering a brand or model already told.
+  - Listening is not built yet. Nothing leaves the phone. (Owner, 2026-12-31.)
+- **Several photos at once into named places** (31 December): "Choose photos
+  from gallery" on Front, Back and the other named places takes several; the
+  first goes where it was tapped, the rest into the empty places after it.
 - **The assistant** (22 December): a round green button with a number,
   floating over every page that has the bottom bar. It starts bottom left,
   in line with the +; drag it anywhere and it goes to the nearer side, and

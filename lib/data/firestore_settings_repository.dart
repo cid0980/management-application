@@ -568,6 +568,28 @@ class FirestoreSettingsStore extends ChangeNotifier
   }
 
   @override
+  Future<OptionWriteResult> setChatWord(String short, String full) async {
+    final key = short.trim().toLowerCase();
+    if (key.isEmpty) return const OptionWriteResult.written(0);
+    try {
+      // The one key, merged, as for a supplier's number.
+      await localWrite(
+        _ref.set({
+          'chatWords': {
+            key: full.trim().isEmpty ? FieldValue.delete() : full.trim(),
+          },
+          'updatedAt': DateTime.now().toIso8601String(),
+        }, SetOptions(merge: true)),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed(
+        'Could not save the word. ${plainError(e)}',
+      );
+    }
+  }
+
+  @override
   Future<OptionWriteResult> setLabourPhone(String name, String phone) async {
     final key = normalizeOption(name);
     if (key.isEmpty) return const OptionWriteResult.written(0);

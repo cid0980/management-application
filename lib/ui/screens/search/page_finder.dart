@@ -74,6 +74,7 @@ const _settingsWords = {
   SettingsPage.afterSaving:
       'print whatsapp automatic auto job sheet bill label',
   SettingsPage.web: 'rating review link website',
+  SettingsPage.chat: 'assistant chat ai words buttons speak voice',
   SettingsPage.callNumbers: 'phone technician owner status link customer',
   SettingsPage.ratingAnswers: 'rating review stars feedback customer',
   SettingsPage.warranty: 'guarantee days',

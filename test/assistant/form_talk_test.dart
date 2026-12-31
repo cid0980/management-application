@@ -172,7 +172,10 @@ void main() {
         kSellerPhoto,
         kIdPhotos,
       }.contains(turn.field)) {
-        turn = t.hear('skip');
+        // The front is a must; the others may wait.
+        turn = turn.field == kPhonePhotos
+            ? t.photos(kPhonePhotos, ['f.jpg'])
+            : t.hear('skip');
       }
       return turn;
     }
@@ -229,8 +232,9 @@ void main() {
       expect((who.say, who.person!.name), (Say.sameCustomer, 'Ramesh K'));
       expect(t.hear('yes').field, 'sellerIdProof');
       // A fault was said: does it go to Repairs?
-      expect(noPhotos(t, t.hear('skip')).field, kSendToRepair);
-      expect(t.hear('no').say, Say.ready);
+      expect(noPhotos(t, t.hear('no id')).field, kSendToRepair);
+      expect(t.hear('no').field, kSignature);
+      expect(t.put({kSignature: 'data:x', kAgreed: 'yes'}).say, Say.ready);
 
       expect(t.hear('I want to change imie').field, 'imei');
       expect(t.hear('490154203237518').say, Say.ready);
@@ -240,6 +244,10 @@ void main() {
       expect(t.hear('change customer name').field, 'sellerName');
       final named = t.hear('Priya');
       expect(named.changed, {'sellerName': 'Ramesh K'});
+      // Another person: their own ID and their own signature.
+      expect(named.field, 'sellerIdProof');
+      expect(noPhotos(t, t.hear('no id')).field, kSignature);
+      t.put({kSignature: 'data:y', kAgreed: 'yes'});
 
       final draft = t.draft;
       expect(draft, containsPair('brand', 'Samsung'));
@@ -257,11 +265,9 @@ void main() {
       expect(draft, containsPair('sellerName', 'Priya'));
       // Another name is not the customer that was confirmed.
       expect(draft, containsPair('sellerCustomerId', ''));
-      // What is left for the form itself.
-      expect(PurchaseDraft(FormDraft(key: 'x', values: draft)).left, [
-        PurchaseStep.photos,
-        PurchaseStep.sign,
-      ]);
+      expect(draft, containsPair('sellerHadNoId', true));
+      // Nothing is left for the form itself to ask.
+      expect(PurchaseDraft(FormDraft(key: 'x', values: draft)).left, isEmpty);
     });
 
     test('"works fine" is an answer', () {
@@ -285,9 +291,12 @@ void main() {
         ..hear('skip')
         ..hear('9123456780')
         ..hear('Kumar');
-      expect(t.hear('skip').field, kSellerPhoto);
-      expect(t.photos(kSellerPhoto, ['s.jpg']).field, kIdPhotos);
-      expect(t.photos(kIdPhotos, ['a.jpg', 'b.jpg']).say, Say.ready);
+      expect(t.hear(kIdByPhoto).field, kIdPhotos);
+      // Chosen in place of the number: both sides are wanted.
+      expect(t.photos(kIdPhotos, ['a.jpg', '']).problem, kNeedBoth);
+      expect(t.hear('skip').field, kIdPhotos);
+      expect(t.photos(kIdPhotos, ['a.jpg', 'b.jpg']).field, kSellerPhoto);
+      expect(t.photos(kSellerPhoto, ['s.jpg']).field, kSignature);
       final draft = t.draft;
       expect(draft['photos'], ['f.jpg', '', 'l.jpg', '', '', '']);
       expect(draft['sellerPhoto'], 's.jpg');
@@ -460,12 +469,12 @@ void main() {
         ..hear('vivo y21 4gb 64gb green camera not working')
         ..hear('356938035643809')
         ..hear('price 5000 paid 5000 cash')
-        ..hear('skip')
+        ..photos(kPhonePhotos, ['f.jpg'])
         ..hear('skip')
         ..hear('9123456780')
         ..hear('Kumar');
-      expect(noPhotos(t, t.hear('skip')).field, kSendToRepair);
-      expect(t.hear('yes').say, Say.ready);
+      expect(noPhotos(t, t.hear('no id')).field, kSendToRepair);
+      expect(t.hear('yes').field, kSignature);
       expect(t.have[kSendToRepair], 'yes');
     });
 
@@ -535,7 +544,7 @@ void main() {
         ..hear('oppo a17 4gb 64gb dead')
         ..hear('skip')
         ..hear('skip')
-        ..hear('skip')
+        ..photos(kPhonePhotos, ['f.jpg'])
         ..hear('2000')
         ..hear('nothing')
         ..hear('skip')

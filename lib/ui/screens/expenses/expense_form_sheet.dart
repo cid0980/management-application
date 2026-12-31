@@ -2,6 +2,8 @@ import '../../widgets/card_charge_picker.dart' show howPaidError;
 import '../../widgets/margins.dart';
 import '../../../domain/shops/permissions.dart';
 
+import 'dart:async';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/busy_button.dart';
@@ -35,12 +37,19 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/money_calculator.dart';
 import '../../widgets/pay_row.dart';
 import '../../widgets/save_guard.dart';
+import '../../widgets/unseen_form.dart';
 import '../../widgets/shop_ui.dart';
 import 'expense_labels.dart';
 import '../../widgets/bar_safe_area.dart';
 
 /// Open the add / edit expense form over the whole screen.
-Future<void> openExpenseSheet(BuildContext context, {Expense? editing}) async {
+/// [saveUnseen]: the kept draft is saved without the form being shown, and
+/// this hears it when it was not (unseen_form.dart).
+Future<void> openExpenseSheet(
+  BuildContext context, {
+  Expense? editing,
+  FormNeeds? saveUnseen,
+}) async {
   // A new expense is a role switch; a saved one opens to be read.
   if (editing == null && !mayOrSay(context, Perm.expenseAdd)) return;
   final repo = context.read<ExpenseRepository>();
@@ -57,17 +66,9 @@ Future<void> openExpenseSheet(BuildContext context, {Expense? editing}) async {
   } on ProviderNotFoundException {
     drafts = null;
   }
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    // No swipe-down close: a slip of the thumb lost a half-filled form
-    // (owner, 2026-12-17). Back, a tap outside and the X close it, and
-    // they ask first once something was typed (DiscardGuard.guardClose).
-    showDragHandle: false,
-    enableDrag: false,
-    useSafeArea: true,
-    useRootNavigator: true,
-    builder: (_) => MultiProvider(
+  await (saveUnseen != null ? runUnseenForm<Object> : showFormOverPage)(
+    context,
+    (_) => MultiProvider(
       providers: [
         ChangeNotifierProvider<ExpenseRepository>.value(value: repo),
         ChangeNotifierProvider<AuthState>.value(value: auth),
@@ -77,7 +78,7 @@ Future<void> openExpenseSheet(BuildContext context, {Expense? editing}) async {
       ],
       child: FractionallySizedBox(
         heightFactor: 0.95,
-        child: ExpenseFormSheet(editing: editing),
+        child: ExpenseFormSheet(editing: editing, saveUnseen: saveUnseen),
       ),
     ),
   );
@@ -89,7 +90,10 @@ Future<void> openExpenseSheet(BuildContext context, {Expense? editing}) async {
 /// a row — then how it was paid and which day; both have the usual answer
 /// picked already (Cash, today), so tea is three taps and the amount.
 class ExpenseFormSheet extends StatefulWidget {
-  const ExpenseFormSheet({super.key, this.editing});
+  const ExpenseFormSheet({super.key, this.editing, this.saveUnseen});
+
+  /// The form is not shown: it saves its draft and closes.
+  final FormNeeds? saveUnseen;
 
   final Expense? editing;
 
@@ -121,6 +125,22 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     if (v['method'] case final String m when m.isNotEmpty) _method = m;
     _note.text = '${v['note'] ?? ''}';
     _day = DateTime.tryParse('${v['day'] ?? ''}') ?? _day;
+    if (widget.saveUnseen case final needs?) unawaited(_saveUnseen(needs));
+  }
+
+  /// Saved at once, for the assistant's chat.
+  Future<void> _saveUnseen(FormNeeds needs) async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    if (await _save()) return;
+    needs({
+      if (_payError != null) 'method': '',
+      if (_block == ExpenseBlock.noKind) 'kind': '',
+      if (_block == ExpenseBlock.noAmount || _block == ExpenseBlock.tooMuch)
+        'amount': '',
+    });
+    navigator.pop();
   }
 
   @override
@@ -202,7 +222,8 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     );
   }
 
-  Future<void> _save() async {
+  /// Whether it was saved.
+  Future<bool> _save() async {
     final repo = context.read<ExpenseRepository>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -218,7 +239,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
         _payError = howPaidError(context, method: way);
       });
       await jumpToFirstError(context, const [Key('expense-pay')]);
-      return;
+      return false;
     }
     final expense = Expense(
       id: widget.editing?.id ?? repo.newId(),
@@ -246,7 +267,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
       context,
       () async => (await repo.save(expense, _actor()),),
     );
-    if (!mounted) return;
+    if (!mounted) return false;
     final block = answer?.$1;
     final ok = answer != null && block == null;
     setState(() {
@@ -265,6 +286,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     } else if (block == ExpenseBlock.futureDay) {
       await jumpToFirstError(context, const [Key('expense-day')]);
     }
+    return ok;
   }
 
   /// The calculator, starting from what is in the box; its total goes in.

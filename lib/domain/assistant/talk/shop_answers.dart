@@ -8,17 +8,46 @@ import '../../common/dates.dart';
 import '../../inventory/second_hand_device.dart';
 import '../../service/order_state.dart';
 import '../../service/service_order.dart';
+import 'said.dart' show asDigits;
 
-enum AskAbout { phonesIn, phonesSold, repairs }
+enum AskAbout {
+  phonesIn,
+  phonesSold,
+  repairs,
+
+  /// "How much did we sell today", "money today": bills, repairs, cash, UPI.
+  money,
+  profit,
+
+  /// "Who owes money", "how much does Ramesh owe".
+  owing,
+
+  /// "How many mobiles in stock".
+  stock,
+  readyRepairs,
+  openRepairs,
+}
+
+enum AskDays { today, yesterday, week, month }
 
 class ShopQuestion {
-  const ShopQuestion(this.about, {this.yesterday = false});
+  const ShopQuestion(this.about, {this.days = AskDays.today, this.who = ''});
 
   final AskAbout about;
-  final bool yesterday;
+  final AskDays days;
 
-  DateTime day(DateTime now) =>
-      yesterday ? DateTime(now.year, now.month, now.day - 1) : now;
+  /// "How much does Ramesh owe": the name.
+  final String who;
+
+  /// The week is the last seven days, today with them, as in Reports.
+  DateRange range(DateTime now) => switch (days) {
+    AskDays.today => DateRange.day(now),
+    AskDays.yesterday => DateRange.day(
+      DateTime(now.year, now.month, now.day - 1),
+    ),
+    AskDays.week => DateRange.lastDays(7, ending: now),
+    AskDays.month => DateRange(DateTime(now.year, now.month), now),
+  };
 }
 
 final _asks = RegExp(
@@ -41,55 +70,153 @@ final _today = RegExp(
   r'\b(today|todays|now|innaiku|inniki|aaj)\b|இன்று|இன்னைக்கு|आज',
 );
 
+final _week = RegExp(
+  r'\b(week|weekly|7 days|seven days)\b|வாரம்|வார|हफ्ते|हफ़्ते',
+);
+final _month = RegExp(r'\b(this month|month|monthly|maasam)\b|மாதம்|மாத|महीने');
+final _owe = RegExp(
+  r'\b(owe|owes|owed|owing|due|dues|unpaid|balance|pending (?:money|payments?|amount)|'
+  r'not paid|udhaar|udhar|baaki|baki|kadan)\b|பாக்கி|கடன்|उधार|बाकी',
+);
+final _profit = RegExp(
+  r'\b(profit|profits|laabam|labam|munafa|earn\w*)\b|லாபம்|मुनाफा',
+);
+final _money = RegExp(
+  r'\b(money|cash|upi|collection|collected|income|revenue|business|turnover|'
+  r'sales?|sold|sell|vyabaram|viyabaram|panam|paisa)\b|வியாபாரம்|பணம்|விற்பனை|पैसा|बिक्री',
+);
+final _inStock = RegExp(
+  r'\b(in (?:the )?(?:stock|shop)|stock|available|left|unsold|have)\b|ஸ்டாக்|स्टॉक',
+);
+final _ready = RegExp(r'\bready\b|ரெடி|तैयार');
+final _open = RegExp(
+  r'\b(pending|open|not (?:done|finished|ready)|unfinished|in progress|waiting|left|remaining)\b|'
+  r'பெண்டிங்|पेंडिंग',
+);
+final _bareMoney = RegExp(
+  r'^(?:sales?|business|collection|cash|money|income|profit|dues?|stock)$',
+);
+
 /// The question [text] asks, or null when it asks none. "Samsung phone came
 /// in today" is a phone to buy, not a question. [strict]: only "how many", for
 /// a sentence said in the middle of a form.
 ShopQuestion? readQuestion(String text, {bool strict = false}) {
-  final said = text.toLowerCase().replaceAll("'", '').trim();
+  final said = text
+      .toLowerCase()
+      .replaceAll("'", '')
+      .replaceAll(RegExp(r'[.!,]+'), ' ')
+      .trim();
   final short = said.split(RegExp(r'\s+')).length <= 3;
-  // "repairs today", "today mobiles".
   if (strict && !_howMany.hasMatch(said)) return null;
-  final bare = short && (_today.hasMatch(said) || _yesterday.hasMatch(said));
-  if (!_asks.hasMatch(said) && !bare) return null;
-  final yesterday = _yesterday.hasMatch(said);
-  if (_repair.hasMatch(said)) {
-    return ShopQuestion(AskAbout.repairs, yesterday: yesterday);
+  final days = _yesterday.hasMatch(said)
+      ? AskDays.yesterday
+      : _week.hasMatch(said)
+      ? AskDays.week
+      : _month.hasMatch(said)
+      ? AskDays.month
+      : AskDays.today;
+  // "Repairs today", "today mobiles", "sales this week".
+  final bare =
+      short && (_today.hasMatch(said) || days != AskDays.today) ||
+      _bareMoney.hasMatch(said);
+  final asks = _asks.hasMatch(said) || bare;
+  final repair = _repair.hasMatch(said);
+  final phone = _phone.hasMatch(said);
+
+  if (_owe.hasMatch(said) && !(repair && _open.hasMatch(said))) {
+    final who = _owerIn(said);
+    if (asks || who.isNotEmpty || RegExp(r'\bwho\b').hasMatch(said) || short) {
+      return ShopQuestion(AskAbout.owing, who: who);
+    }
   }
-  if (!_phone.hasMatch(said)) return null;
-  return ShopQuestion(
-    _sold.hasMatch(said) ? AskAbout.phonesSold : AskAbout.phonesIn,
-    yesterday: yesterday,
-  );
+  if (repair && (asks || short)) {
+    if (_ready.hasMatch(said)) return const ShopQuestion(AskAbout.readyRepairs);
+    if (_open.hasMatch(said)) return const ShopQuestion(AskAbout.openRepairs);
+  }
+  if (!asks) return null;
+  if (_profit.hasMatch(said)) return ShopQuestion(AskAbout.profit, days: days);
+  if (repair) return ShopQuestion(AskAbout.repairs, days: days);
+  if (phone) {
+    if (_sold.hasMatch(said)) {
+      return ShopQuestion(AskAbout.phonesSold, days: days);
+    }
+    final dated = _today.hasMatch(said) || days != AskDays.today;
+    // "Which phones do we have" is a search when it names one.
+    if (!dated && _inStock.hasMatch(said) && _namesNone(said)) {
+      return const ShopQuestion(AskAbout.stock);
+    }
+    if (!_namesNone(said)) return null;
+    return ShopQuestion(AskAbout.phonesIn, days: days);
+  }
+  if (_bareMoney.hasMatch(said) && said == 'stock') {
+    return const ShopQuestion(AskAbout.stock);
+  }
+  if (_money.hasMatch(said) && _namesNone(said)) {
+    return ShopQuestion(AskAbout.money, days: days);
+  }
+  return null;
 }
 
-/// The phones bought on [day], the newest first.
+/// Words a question is made of; anything else in it is a name.
+final _plainAsk = RegExp(
+  r'\b(how|many|much|show|list|count|total|which|what|whats|tell|me|we|i|did|do|does|'
+  r'have|has|had|is|are|was|were|the|a|an|in|on|of|for|our|my|came|come|coming|'
+  r'got|get|there|all|from|by|and|today|todays|yesterday|yesterdays|this|last|'
+  r'week|month|day|days|weekly|monthly|7|seven|now|so|far|made|make|taken|take|'
+  r'shop|stock|available|left|unsold|please|can|you|us|be|been|it|to|'
+  r'mobiles?|phones?|handsets?|cell|purchases?|bought|second|hand|used|'
+  r'money|cash|upi|card|collection|collected|income|revenue|business|turnover|'
+  r'sales?|sold|sell|profits?|earn\w*|amount|bills?|evlo|ethana|ethanai|kitne|'
+  r'kitna|kitni|innaiku|inniki|nethu|aaj|kal|hai|vandhuchu|vanthathu|panam|paisa|'
+  r'irukku|iruku|irukku|aaye|aaya|maasam|vitha|vithathu|vyabaram|viyabaram)\b',
+);
+bool _namesNone(String said) =>
+    !RegExp(r'[a-z0-9]')
+        .hasMatch(said.replaceAll('?', ' ').replaceAll(_plainAsk, ' '));
+
+/// The name in "how much does ramesh owe", "ramesh balance".
+String _owerIn(String said) => said
+    .replaceAll('?', ' ')
+    .replaceAll(_owe, ' ')
+    .replaceAll(_plainAsk, ' ')
+    .replaceAll(
+      RegExp(
+        r'\b(who|whom|give|gives|pay|payments?|still|customers?|people|persons?|'
+        r'money|not|paid|pending|open|page|need|needs|should|any|anyone|everyone)\b',
+      ),
+      ' ',
+    )
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
+/// The phones bought in [days], the newest first.
 List<SecondHandDevice> phonesInOn(
   Iterable<SecondHandDevice> stock,
-  DateTime day,
+  DateRange days,
 ) => _newest([
   for (final d in stock)
-    if (isSameDay(d.purchasedAt ?? d.createdAt, day)) d,
+    if (days.contains(d.purchasedAt ?? d.createdAt)) d,
 ], (d) => d.purchasedAt ?? d.createdAt);
 
 List<SecondHandDevice> phonesSoldOn(
   Iterable<SecondHandDevice> stock,
-  DateTime day,
+  DateRange days,
 ) => _newest([
   for (final d in stock)
-    if (d.isSold && isSameDay(d.soldAt, day)) d,
+    if (d.isSold && days.contains(d.soldAt)) d,
 ], (d) => d.soldAt);
 
 /// A day's repairs: what came in, what was handed over, and what stands ready
 /// now.
 class RepairDay {
-  RepairDay(Iterable<ServiceOrder> orders, DateTime day)
+  RepairDay(Iterable<ServiceOrder> orders, DateRange days)
     : cameIn = _newest([
         for (final o in orders)
-          if (isSameDay(o.receivedAt ?? o.createdAt, day)) o,
+          if (days.contains(o.receivedAt ?? o.createdAt)) o,
       ], (o) => o.receivedAt ?? o.createdAt),
       handedOver = [
         for (final o in orders)
-          if (isClosed(o.status) && isSameDay(o.completedAt, day)) o,
+          if (isClosed(o.status) && days.contains(o.completedAt)) o,
       ],
       ready = [
         for (final o in orders)
@@ -141,12 +268,12 @@ String? readSearch(String text, {bool strict = false}) {
 }
 
 /// [said] without the small words round a name ("the samsung a12 mobile").
-String searchWords(String said) => said
-    .toLowerCase()
-    .replaceAll(RegExp(r'[?!,]'), ' ')
-    .replaceAll(_around, ' ')
-    .replaceAll(RegExp(r'\s+'), ' ')
-    .trim();
+String searchWords(String said) =>
+    // "A twelve" is A12 before "a" is taken for a small word.
+    asDigits(said.toLowerCase().replaceAll(RegExp(r'[?!,]'), ' '))
+        .replaceAll(_around, ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
 
 final _buys = RegExp(
   r'\b(buy|buying|purchase|coming|came|comes|bring|brought|selling|sells|'

@@ -1,6 +1,7 @@
 // Questions, searches and the words offered while typing (owner, 30 and 31
 // December 2026). Names are made up.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/common/dates.dart';
 import 'package:fm_shop/domain/assistant/talk/shop_answers.dart';
 import 'package:fm_shop/domain/assistant/talk/word_help.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
@@ -12,17 +13,20 @@ import 'package:fm_shop/domain/settings/shop_settings.dart';
 void main() {
   test('questions about the day', () {
     const asks = {
-      'how many mobiles came in today?': (AskAbout.phonesIn, false),
-      'today mobiles': (AskAbout.phonesIn, false),
-      'how many phones sold yesterday': (AskAbout.phonesSold, true),
-      'how many repairs today?': (AskAbout.repairs, false),
-      'show services today': (AskAbout.repairs, false),
-      'இன்று எத்தனை மொபைல் வந்தது': (AskAbout.phonesIn, false),
-      'aaj kitne repair': (AskAbout.repairs, false),
+      'how many mobiles came in today?': (AskAbout.phonesIn, AskDays.today),
+      'today mobiles': (AskAbout.phonesIn, AskDays.today),
+      'how many phones sold yesterday': (
+        AskAbout.phonesSold,
+        AskDays.yesterday,
+      ),
+      'how many repairs today?': (AskAbout.repairs, AskDays.today),
+      'show services today': (AskAbout.repairs, AskDays.today),
+      'இன்று எத்தனை மொபைல் வந்தது': (AskAbout.phonesIn, AskDays.today),
+      'aaj kitne repair': (AskAbout.repairs, AskDays.today),
     };
     for (final e in asks.entries) {
       final q = readQuestion(e.key);
-      expect((q?.about, q?.yesterday), e.value, reason: e.key);
+      expect((q?.about, q?.days), e.value, reason: e.key);
     }
     for (final no in [
       'samsung phone came in today for 5000',
@@ -81,8 +85,11 @@ void main() {
       phone('noon', DateTime(2026, 12, 31, 12)),
       phone('old', DateTime(2026, 12, 2), sold: DateTime(2026, 12, 31, 10)),
     ];
-    expect(phonesInOn(stock, day).map((d) => d.id), ['noon', 'morning']);
-    expect(phonesSoldOn(stock, day).map((d) => d.id), ['old']);
+    expect(phonesInOn(stock, DateRange.day(day)).map((d) => d.id), [
+      'noon',
+      'morning',
+    ]);
+    expect(phonesSoldOn(stock, DateRange.day(day)).map((d) => d.id), ['old']);
 
     final repairs = RepairDay([
       ServiceOrder(id: 'new', status: 'Received', receivedAt: day),
@@ -97,7 +104,7 @@ void main() {
         receivedAt: DateTime(2026, 12, 28),
         completedAt: day,
       ),
-    ], day);
+    ], DateRange.day(day));
     expect(repairs.cameIn.map((o) => o.id), ['new']);
     expect(repairs.handedOver.map((o) => o.id), ['gone']);
     expect(repairs.ready.map((o) => o.id), ['ready']);

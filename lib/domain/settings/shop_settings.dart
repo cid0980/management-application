@@ -118,6 +118,7 @@ class ShopSettings {
     this.ratingChoices = kUsualRatingChoices,
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
+    Map<String, String>? chatWords,
     Map<String, String>? callPhones,
     Map<String, String>? supplierNotes,
     Map<String, String>? labourNotes,
@@ -127,6 +128,7 @@ class ShopSettings {
     this.updatedAt,
   }) : supplierPhones = {...?supplierPhones},
        labourPhones = {...?labourPhones},
+       chatWords = {...?chatWords},
        callPhones = {...?callPhones},
        supplierNotes = {...?supplierNotes},
        labourNotes = {...?labourNotes},
@@ -280,6 +282,10 @@ class ShopSettings {
   /// spells it (case and spacing ignored), like [supplierPhones].
   final Map<String, String> labourPhones;
 
+  /// The shop's own short words for the assistant, in small letters, and what
+  /// each stands for: `sam` = Samsung (owner, 31 Dec 2026).
+  final Map<String, String> chatWords;
+
   /// Who the Call button on a customer's repair status page rings
   /// (owner, 2026-12-29): the owner's number under `owner`
   /// (`kOwnerCallKey`), and each staff member's under their uid. Read by the
@@ -385,6 +391,7 @@ class ShopSettings {
     List<String>? ratingChoices,
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
+    Map<String, String>? chatWords,
     Map<String, String>? callPhones,
     Map<String, String>? supplierNotes,
     Map<String, String>? labourNotes,
@@ -414,6 +421,7 @@ class ShopSettings {
     ratingChoices: ratingChoices ?? this.ratingChoices,
     supplierPhones: supplierPhones ?? this.supplierPhones,
     labourPhones: labourPhones ?? this.labourPhones,
+    chatWords: chatWords ?? this.chatWords,
     callPhones: callPhones ?? this.callPhones,
     supplierNotes: supplierNotes ?? this.supplierNotes,
     labourNotes: labourNotes ?? this.labourNotes,
@@ -518,6 +526,12 @@ class ShopSettings {
             if (e.value != null && e.value.toString().trim().isNotEmpty)
               normalizeOption(e.key?.toString()): e.value.toString().trim(),
       },
+      chatWords: {
+        if (map['chatWords'] case final Map<Object?, Object?> words)
+          for (final e in words.entries)
+            if ('${e.value ?? ''}'.trim().isNotEmpty)
+              '${e.key}'.trim().toLowerCase(): '${e.value}'.trim(),
+      },
       labourPhones: {
         if (map['labourPhones'] is Map)
           for (final e in (map['labourPhones'] as Map).entries)
@@ -571,6 +585,7 @@ class ShopSettings {
     'ratingChoices': ratingChoices,
     'supplierPhones': supplierPhones,
     'labourPhones': labourPhones,
+    'chatWords': chatWords,
     'callPhones': callPhones,
     'supplierNotes': supplierNotes,
     'labourNotes': labourNotes,

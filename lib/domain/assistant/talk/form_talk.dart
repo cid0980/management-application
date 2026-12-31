@@ -21,6 +21,7 @@ class TalkField {
     this.ask = true,
     this.choices = const [],
     this.photo = false,
+    this.sign = false,
   });
 
   /// The form's own field name.
@@ -41,6 +42,9 @@ class TalkField {
   /// Filled with the camera, not with words: the page shows its camera
   /// button and hands the addresses to [FormTalk.photos].
   final bool photo;
+
+  /// Filled by signing: the page shows what is signed and the box for it.
+  final bool sign;
 }
 
 /// Several photos in one answer, a place each (empty where none was taken).
@@ -188,6 +192,9 @@ class FormTalk {
   final Map<String, String> _have;
   final Set<String> _skipped = {};
 
+  /// What was known before each answer, the newest last, for [undo].
+  final List<Map<String, String>> _before = [];
+
   /// Heard but not sure: asked about one by one, before anything else.
   final List<Heard> _doubts = [];
   KnownPerson? _person;
@@ -203,6 +210,21 @@ class FormTalk {
 
   /// The first question.
   TalkTurn start() => _next();
+
+  /// Takes the last answer back and asks again.
+  TalkTurn undo() {
+    if (_before.isNotEmpty) {
+      _have
+        ..clear()
+        ..addAll(_before.removeLast());
+    }
+    _doubts.clear();
+    _person = null;
+    _phone = null;
+    _changing = null;
+    _skipped.removeWhere((f) => (_have[f] ?? '').isEmpty);
+    return _next();
+  }
 
   /// What somebody typed, said, or tapped.
   TalkTurn hear(String text) {
@@ -266,7 +288,9 @@ class FormTalk {
     final asked = _askedNow;
     if (asked.isNotEmpty && _isSkip(words)) {
       final f = _field(asked);
-      if (f != null && !f.canSkip && _changing == null) {
+      if (f != null &&
+          !f.canSkip &&
+          (_changing == null || (_have[f.key] ?? '').isEmpty)) {
         return _keep(_question(f, say: Say.notClear));
       }
       _changing = null;
@@ -279,6 +303,25 @@ class FormTalk {
   /// Photos taken for [field]: the next question.
   TalkTurn photos(String field, List<String> taken) =>
       _put([Heard(field, joinPhotos(taken))], checked: true);
+
+  /// [field] once more, though nobody said so: the form would not save
+  /// without it.
+  TalkTurn askFor(String field) {
+    _skipped.remove(field);
+    _changing = field;
+    return _next(only: field);
+  }
+
+  /// "Is this Ramesh?", for somebody found by name.
+  TalkTurn propose(KnownPerson person) {
+    _person = person;
+    return _next();
+  }
+
+  /// Facts put in by a tap: a signature, a tick.
+  TalkTurn put(Map<String, String> facts) => _put([
+    for (final e in facts.entries) Heard(e.key, e.value),
+  ], checked: true);
 
   String get _askedNow => switch (_last?.say) {
     Say.ask || Say.notClear || Say.problem => _last!.field,
@@ -422,6 +465,7 @@ class FormTalk {
   TalkTurn _put(List<Heard> facts, {bool checked = false}) {
     final took = <Heard>[];
     final changed = <String, String>{};
+    final before = {..._have};
     (String, String)? wrong;
     for (final h in facts) {
       if (h.doubt != null && !checked) {
@@ -436,8 +480,8 @@ class FormTalk {
         wrong ??= (h.field, why);
         continue;
       }
-      final before = _have[h.field] ?? '';
-      if (before == h.value) {
+      final was = _have[h.field] ?? '';
+      if (was == h.value) {
         if (_changing == h.field) _changing = null;
         continue;
       }
@@ -448,8 +492,8 @@ class FormTalk {
           ..add(Heard(h.field, h.value, doubt: unsure, said: h.value));
         continue;
       }
-      if (before.isNotEmpty) {
-        changed[h.field] = before;
+      if (was.isNotEmpty) {
+        changed[h.field] = was;
         for (final k in form.goesWith(h.field)) {
           if (!facts.any((x) => x.field == k)) _have.remove(k);
         }
@@ -463,6 +507,7 @@ class FormTalk {
       final who = form.person(h.field, h.value);
       if (who != null && !_notThem.contains(who.id) && !checked) _person = who;
     }
+    if (took.isNotEmpty) _before.add(before);
     if (wrong case (final field, final why)) {
       return _keep(
         TalkTurn(
@@ -553,7 +598,8 @@ class FormTalk {
     changed: changed,
     suggestion: form.suggestion(f.key, have),
     choices: f.choices,
-    canSkip: f.canSkip || _changing == f.key,
+    // A must-have not filled yet cannot be left, asked for by name or not.
+    canSkip: f.canSkip || _changing == f.key && (_have[f.key] ?? '').isNotEmpty,
   );
 
   TalkTurn _keep(TalkTurn turn) => _last = turn;

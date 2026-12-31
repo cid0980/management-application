@@ -14529,7 +14529,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatHelp =>
-      'Say it as you would to a person: \"Samsung A12 is coming in, 4GB 64GB, black\". I put it in the Buy phone form and ask for what is missing. To change something, say \"change the IMEI\".\n\nAsk \"how many mobiles came in today?\" or \"how many repairs today?\". To search, say \"find iPhone 13\".\n\nNothing is sent to any outside service.';
+      'Say it as you would to a person: \"Samsung A12 is coming in, 4GB 64GB, black\", \"Redmi Note 12 display broken, 1500\", \"tea 60 cash\". I ask for what is missing, by the same rules as the form, and save it here. To change something, say \"change the IMEI\". Say \"undo\" to take the last answer back, \"cancel\" to stop.\n\nAsk \"how much did we sell today?\", \"who owes money?\", \"how many mobiles in stock?\". Say \"find iPhone 13\" to search, \"open customers\" to go to a page.\n\nNothing is sent to any outside service.';
 
   @override
   String get chatNotClear => 'I did not get that.';
@@ -14782,11 +14782,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatWarranty => 'Warranty';
 
   @override
-  String get newsChatT => 'Talk to the assistant';
+  String get newsChatT => 'Buy, repair and expenses by chat';
 
   @override
   String get newsChatS =>
-      'Type \"Samsung A12 is coming in\" or \"find iPhone 13\". Open it from the round green button.';
+      'The assistant asks what the form needs, and saves it for you. Open it from the round green button.';
 
   @override
   String get tourChatT => 'Talk to the assistant';
@@ -14794,4 +14794,263 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourChatB =>
       'Tell it what came in and it fills the form, or ask it to find something.';
+
+  @override
+  String get chatRepair => 'Take in a repair';
+
+  @override
+  String get chatExpense => 'Write an expense';
+
+  @override
+  String get chatMoneyToday => 'Today\'s sales';
+
+  @override
+  String get chatWhoOwes => 'Who owes money';
+
+  @override
+  String get chatStockNow => 'Mobiles in stock';
+
+  @override
+  String get chatReadyList => 'Ready to give back';
+
+  @override
+  String get chatWorkLeft => 'Repairs not finished';
+
+  @override
+  String get chatQIssues => 'What is wrong with it?';
+
+  @override
+  String get chatQLock => 'Is there a PIN or a password? Type it.';
+
+  @override
+  String get chatQOnePhoto => 'Now a photo of the mobile. One is a must.';
+
+  @override
+  String get chatQEstimate => 'What price did you tell the customer?';
+
+  @override
+  String chatUsual(String amount) {
+    return 'Last time it was $amount.';
+  }
+
+  @override
+  String get chatQAdvance => 'Did they pay an advance? How much?';
+
+  @override
+  String get chatQAdvanceHow => 'How did they pay it?';
+
+  @override
+  String get chatQCard => 'Debit card or credit card?';
+
+  @override
+  String get chatQReady => 'When will it be ready?';
+
+  @override
+  String get chatQCustomer => 'What is the customer\'s mobile number?';
+
+  @override
+  String get chatQCustomerName => 'What is the customer\'s name?';
+
+  @override
+  String get chatQAmount => 'How much was it?';
+
+  @override
+  String get chatQWhatFor => 'What was it for?';
+
+  @override
+  String get chatQNote => 'Any note to keep with it?';
+
+  @override
+  String get chatQIdNow =>
+      'Now the seller\'s ID: type the number, or take photos of both sides.';
+
+  @override
+  String get chatIdPhotosPick => 'Photos of the ID';
+
+  @override
+  String get chatNoId => 'Seller has no ID';
+
+  @override
+  String get chatUnread => 'It can\'t be read';
+
+  @override
+  String get chatNoLock => 'No lock';
+
+  @override
+  String get chatNoAdvance => 'No advance';
+
+  @override
+  String get chatQSign => 'Last, read this to the seller and let them sign.';
+
+  @override
+  String get chatNeedFront => 'The front photo is a must. Take it to go on.';
+
+  @override
+  String get chatNeedBoth => 'Both sides of the ID are needed.';
+
+  @override
+  String get chatNeedPhoto => 'One photo is a must. Take it to go on.';
+
+  @override
+  String get chatMust => 'This one is a must.';
+
+  @override
+  String get chatCheckSave => 'That is everything. Check it and save.';
+
+  @override
+  String get chatSoFar => 'This is what I have so far.';
+
+  @override
+  String get chatSeeForm => 'Open the form';
+
+  @override
+  String get chatStopped => 'Stopped. It is kept in your drafts.';
+
+  @override
+  String get chatThanks => 'Happy to help. What next?';
+
+  @override
+  String get chatWhich => 'Are you buying it, or is it for repair?';
+
+  @override
+  String chatOpening(String page) {
+    return 'Opening $page.';
+  }
+
+  @override
+  String chatLearned(String short, String full) {
+    return 'Learned: $short means $full.';
+  }
+
+  @override
+  String chatPhonesInR(String when, String n) {
+    return 'Mobiles in, $when: $n.';
+  }
+
+  @override
+  String chatPhonesSoldR(String when, String n) {
+    return 'Mobiles sold, $when: $n.';
+  }
+
+  @override
+  String chatRepairsR(String when) {
+    return 'Repairs, $when';
+  }
+
+  @override
+  String get chatWhenToday => 'today';
+
+  @override
+  String get chatWhenYesterday => 'yesterday';
+
+  @override
+  String get chatWhenWeek => 'last 7 days';
+
+  @override
+  String get chatWhenMonth => 'this month';
+
+  @override
+  String chatSalesR(String when, String amount) {
+    return 'Sales, $when: $amount.';
+  }
+
+  @override
+  String chatProfitR(String when, String amount) {
+    return 'Profit, $when: $amount.';
+  }
+
+  @override
+  String get chatMoneyCame => 'Money that came in';
+
+  @override
+  String get chatMoneyWent => 'Money that went out';
+
+  @override
+  String get chatOpenReports => 'Open Reports';
+
+  @override
+  String get chatOpenDues => 'Open Due payments';
+
+  @override
+  String chatOwing(String n, String amount) {
+    return '$n people owe $amount in all.';
+  }
+
+  @override
+  String get chatOwesNone => 'Nobody owes the shop money.';
+
+  @override
+  String chatOwesThey(String name, String amount) {
+    return '$name owes $amount.';
+  }
+
+  @override
+  String chatOwesNot(String name) {
+    return 'Nothing is owed by \"$name\".';
+  }
+
+  @override
+  String chatStockN(String n) {
+    return 'Mobiles in stock: $n.';
+  }
+
+  @override
+  String chatReadyN(String n) {
+    return 'Ready to give back: $n.';
+  }
+
+  @override
+  String chatWorkN(String n) {
+    return 'Repairs not finished: $n.';
+  }
+
+  @override
+  String get chatSetTitle => 'Assistant';
+
+  @override
+  String get chatSetLine =>
+      'Its quick buttons, your own short words and its voice.';
+
+  @override
+  String get chatSetHelp =>
+      'The quick buttons and the voice are for this phone only. The short words are for the whole shop: write \"sam\" for Samsung and the assistant reads it so everywhere. You can also teach it in the chat: say \"sam means Samsung\". It speaks with the phone\'s own voice.';
+
+  @override
+  String get chatSetButtons => 'Quick buttons';
+
+  @override
+  String get chatSetWords => 'Your short words';
+
+  @override
+  String get chatSetAddWord => 'Add a short word';
+
+  @override
+  String get chatSetShort => 'Short word';
+
+  @override
+  String get chatSetFull => 'What it means';
+
+  @override
+  String get chatSetSpeak => 'Say its answers aloud';
+
+  @override
+  String get chatSpentSaved => 'The expense is saved.';
+
+  @override
+  String get chatReadyBy => 'Ready by';
+
+  @override
+  String get chatCustomerPhone => 'Customer\'s number';
+
+  @override
+  String get chatCustomerName => 'Customer\'s name';
+
+  @override
+  String get chatWhichOne => 'Is it one of these? Or type the number.';
+
+  @override
+  String get chatSaveNow => 'Save';
+
+  @override
+  String get chatRememberWord => 'A manager can teach me words. You cannot.';
 }

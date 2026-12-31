@@ -14260,7 +14260,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatHelp =>
-      'जैसे किसी से कहते हैं वैसे कहें: \"Samsung A12 is coming in, 4GB 64GB, black\". मैं इसे ख़रीद फ़ॉर्म में भरकर बाक़ी पूछूँगा. बदलने के लिए \"change the IMEI\" कहें.\n\n\"how many mobiles came in today?\" या \"how many repairs today?\" पूछें. ढूँढने के लिए \"find iPhone 13\" कहें.\n\nकुछ भी किसी बाहरी सेवा को नहीं भेजा जाता.';
+      'जैसे किसी से कहते हैं वैसे कहें: \"Samsung A12 आ रहा है, 4GB 64GB, black\", \"Redmi Note 12 display broken, 1500\", \"tea 60 cash\"। जो कमी है मैं पूछूँगा, फॉर्म के ही नियमों से, और यहीं सेव करूँगा। बदलने के लिए \"change the IMEI\" कहें। आखिरी जवाब हटाने को \"undo\", रोकने को \"cancel\"।\n\n\"how much did we sell today?\", \"who owes money?\", \"how many mobiles in stock?\" पूछें। खोजने को \"find iPhone 13\", पेज खोलने को \"open customers\"।\n\nकुछ भी बाहर की सेवा को नहीं भेजा जाता।';
 
   @override
   String get chatNotClear => 'यह समझ नहीं आया.';
@@ -14509,11 +14509,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatWarranty => 'वारंटी';
 
   @override
-  String get newsChatT => 'सहायक से बात करें';
+  String get newsChatT => 'चैट से खरीद, रिपेयर और खर्च';
 
   @override
   String get newsChatS =>
-      '\"Samsung A12 is coming in\" या \"find iPhone 13\" लिखें। गोल हरे बटन से खोलें।';
+      'फॉर्म में जो चाहिए वह असिस्टेंट पूछता है और खुद सेव करता है। गोल हरे बटन से खोलें।';
 
   @override
   String get tourChatT => 'सहायक से बात करें';
@@ -14521,4 +14521,262 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get tourChatB =>
       'क्या आया बताइए, यह फ़ॉर्म भर देगा; कुछ खोजने को भी कह सकते हैं।';
+
+  @override
+  String get chatRepair => 'रिपेयर लें';
+
+  @override
+  String get chatExpense => 'खर्च लिखें';
+
+  @override
+  String get chatMoneyToday => 'आज की बिक्री';
+
+  @override
+  String get chatWhoOwes => 'किसका बाकी है';
+
+  @override
+  String get chatStockNow => 'स्टॉक में मोबाइल';
+
+  @override
+  String get chatReadyList => 'देने को तैयार';
+
+  @override
+  String get chatWorkLeft => 'अधूरे रिपेयर';
+
+  @override
+  String get chatQIssues => 'इसमें क्या खराबी है?';
+
+  @override
+  String get chatQLock => 'क्या PIN या पासवर्ड है? टाइप करें।';
+
+  @override
+  String get chatQOnePhoto => 'अब मोबाइल की फोटो। एक ज़रूरी है।';
+
+  @override
+  String get chatQEstimate => 'ग्राहक को क्या कीमत बताई?';
+
+  @override
+  String chatUsual(String amount) {
+    return 'पिछली बार $amount था।';
+  }
+
+  @override
+  String get chatQAdvance => 'क्या एडवांस दिया? कितना?';
+
+  @override
+  String get chatQAdvanceHow => 'कैसे दिया?';
+
+  @override
+  String get chatQCard => 'डेबिट कार्ड या क्रेडिट कार्ड?';
+
+  @override
+  String get chatQReady => 'कब तैयार होगा?';
+
+  @override
+  String get chatQCustomer => 'ग्राहक का मोबाइल नंबर क्या है?';
+
+  @override
+  String get chatQCustomerName => 'ग्राहक का नाम क्या है?';
+
+  @override
+  String get chatQAmount => 'कितना खर्च हुआ?';
+
+  @override
+  String get chatQWhatFor => 'किस लिए?';
+
+  @override
+  String get chatQNote => 'कोई नोट लिखना है?';
+
+  @override
+  String get chatQIdNow =>
+      'अब बेचने वाले की ID: नंबर टाइप करें, या दोनों तरफ की फोटो लें।';
+
+  @override
+  String get chatIdPhotosPick => 'ID की फोटो';
+
+  @override
+  String get chatNoId => 'बेचने वाले के पास ID नहीं';
+
+  @override
+  String get chatUnread => 'पढ़ा नहीं जा सकता';
+
+  @override
+  String get chatNoLock => 'लॉक नहीं है';
+
+  @override
+  String get chatNoAdvance => 'एडवांस नहीं';
+
+  @override
+  String get chatQSign => 'आखिर में, यह बेचने वाले को पढ़कर साइन लें।';
+
+  @override
+  String get chatNeedFront => 'सामने की फोटो ज़रूरी है। लेकर आगे बढ़ें।';
+
+  @override
+  String get chatNeedBoth => 'ID की दोनों तरफ चाहिए।';
+
+  @override
+  String get chatNeedPhoto => 'एक फोटो ज़रूरी है। लेकर आगे बढ़ें।';
+
+  @override
+  String get chatMust => 'यह ज़रूरी है।';
+
+  @override
+  String get chatCheckSave => 'सब आ गया। देखकर सेव करें।';
+
+  @override
+  String get chatSoFar => 'अब तक मेरे पास यह है।';
+
+  @override
+  String get chatSeeForm => 'फॉर्म खोलें';
+
+  @override
+  String get chatStopped => 'रोक दिया। ड्राफ्ट में रखा है।';
+
+  @override
+  String get chatThanks => 'खुशी हुई। आगे क्या?';
+
+  @override
+  String get chatWhich => 'इसे खरीद रहे हैं या रिपेयर के लिए है?';
+
+  @override
+  String chatOpening(String page) {
+    return '$page खोल रहा हूँ।';
+  }
+
+  @override
+  String chatLearned(String short, String full) {
+    return 'सीख लिया: $short मतलब $full।';
+  }
+
+  @override
+  String chatPhonesInR(String when, String n) {
+    return 'आए मोबाइल, $when: $n।';
+  }
+
+  @override
+  String chatPhonesSoldR(String when, String n) {
+    return 'बिके मोबाइल, $when: $n।';
+  }
+
+  @override
+  String chatRepairsR(String when) {
+    return 'रिपेयर, $when';
+  }
+
+  @override
+  String get chatWhenToday => 'आज';
+
+  @override
+  String get chatWhenYesterday => 'कल';
+
+  @override
+  String get chatWhenWeek => 'पिछले 7 दिन';
+
+  @override
+  String get chatWhenMonth => 'इस महीने';
+
+  @override
+  String chatSalesR(String when, String amount) {
+    return 'बिक्री, $when: $amount।';
+  }
+
+  @override
+  String chatProfitR(String when, String amount) {
+    return 'मुनाफा, $when: $amount।';
+  }
+
+  @override
+  String get chatMoneyCame => 'आया हुआ पैसा';
+
+  @override
+  String get chatMoneyWent => 'गया हुआ पैसा';
+
+  @override
+  String get chatOpenReports => 'रिपोर्ट खोलें';
+
+  @override
+  String get chatOpenDues => 'बाकी भुगतान खोलें';
+
+  @override
+  String chatOwing(String n, String amount) {
+    return '$n लोगों पर कुल $amount बाकी है।';
+  }
+
+  @override
+  String get chatOwesNone => 'किसी पर बाकी नहीं है।';
+
+  @override
+  String chatOwesThey(String name, String amount) {
+    return '$name पर $amount बाकी है।';
+  }
+
+  @override
+  String chatOwesNot(String name) {
+    return '\"$name\" पर कुछ बाकी नहीं है।';
+  }
+
+  @override
+  String chatStockN(String n) {
+    return 'स्टॉक में मोबाइल: $n।';
+  }
+
+  @override
+  String chatReadyN(String n) {
+    return 'देने को तैयार: $n।';
+  }
+
+  @override
+  String chatWorkN(String n) {
+    return 'अधूरे रिपेयर: $n।';
+  }
+
+  @override
+  String get chatSetTitle => 'सहायक';
+
+  @override
+  String get chatSetLine => 'इसके बटन, आपके छोटे शब्द और इसकी आवाज़।';
+
+  @override
+  String get chatSetHelp =>
+      'बटन और आवाज़ सिर्फ इस फोन के लिए हैं। छोटे शब्द पूरी दुकान के लिए: Samsung के लिए \"sam\" लिखें और सहायक वैसे ही समझेगा। चैट में भी सिखा सकते हैं: \"sam means Samsung\" कहें। यह फोन की अपनी आवाज़ में बोलता है।';
+
+  @override
+  String get chatSetButtons => 'क्विक बटन';
+
+  @override
+  String get chatSetWords => 'आपके छोटे शब्द';
+
+  @override
+  String get chatSetAddWord => 'छोटा शब्द जोड़ें';
+
+  @override
+  String get chatSetShort => 'छोटा शब्द';
+
+  @override
+  String get chatSetFull => 'इसका मतलब';
+
+  @override
+  String get chatSetSpeak => 'जवाब बोलकर बताए';
+
+  @override
+  String get chatSpentSaved => 'खर्च सेव हो गया।';
+
+  @override
+  String get chatReadyBy => 'तैयार होने का दिन';
+
+  @override
+  String get chatCustomerPhone => 'ग्राहक का नंबर';
+
+  @override
+  String get chatCustomerName => 'ग्राहक का नाम';
+
+  @override
+  String get chatWhichOne => 'क्या इनमें से कोई है? या नंबर टाइप करें।';
+
+  @override
+  String get chatSaveNow => 'सेव करें';
+
+  @override
+  String get chatRememberWord => 'सिर्फ मैनेजर शब्द सिखा सकते हैं।';
 }

@@ -9,6 +9,15 @@ library;
 
 /// Spoken in two words, or in Tamil or Hindi, and what it stands for.
 const Map<String, String> _oneWord = {
+  // Storage as it is read out, not digit by digit.
+  'one twenty eight': '128',
+  'one two eight': '128',
+  'two fifty six': '256',
+  'two five six': '256',
+  'five twelve': '512',
+  'five one two': '512',
+  'sixty four': '64',
+  'thirty two': '32',
   'one plus': 'oneplus',
   '1 plus': 'oneplus',
   'real me': 'realme',
@@ -32,6 +41,8 @@ const Map<String, String> _oneWord = {
   'i found': 'iphone',
   'eye phone': 'iphone',
   'red me': 'redmi',
+  'reed me': 'redmi',
+  'read me': 'redmi',
 };
 
 const Map<String, String> _alias = {
@@ -146,7 +157,40 @@ List<String> plainWords(String text) {
     for (final w in s.split(' '))
       if (w.isNotEmpty) _alias[w] ?? w,
   ];
-  return _numbers(words);
+  return _onTheBox(_numbers(words));
+}
+
+/// [said] with its numbers as digits and nothing else changed: "a twelve" is
+/// "a12", "red me note twelve" is "redmi note 12".
+String asDigits(String said) {
+  var s = said.replaceAll(RegExp(r'\s+'), ' ').trim();
+  for (final e in _oneWord.entries) {
+    s = s.replaceAll(
+      RegExp('(?<![^ ])${RegExp.escape(e.key)}(?![^ ])'),
+      e.value,
+    );
+  }
+  return _onTheBox(_numbers(s.isEmpty ? [] : s.split(' '))).join(' ');
+}
+
+/// "a", "12" is A12, as it stands on the box: said in words ("a twelve"), the
+/// number is known only now. "a 4 gb phone" is no A4.
+List<String> _onTheBox(List<String> words) {
+  final out = <String>[];
+  for (var i = 0; i < words.length; i++) {
+    final w = words[i];
+    final next = i + 1 < words.length ? words[i + 1] : '';
+    final after = i + 2 < words.length ? words[i + 2] : '';
+    if (RegExp(r'^[acfkmstvxy]$').hasMatch(w) &&
+        RegExp(r'^\d{2,3}$').hasMatch(next) &&
+        after != 'gb') {
+      out.add('$w$next');
+      i++;
+    } else {
+      out.add(w);
+    }
+  }
+  return out;
 }
 
 /// Number words and "6.5 k" as digits.
@@ -193,8 +237,14 @@ List<String> _numbers(List<String> words) {
       final unit = _units[w];
       final times = _times[w];
       if (unit != null) {
-        // Twenty five, and six thousand five; not "five six".
-        if (part != 0 && !(part >= 20 && part % 10 == 0 && unit < 10)) break;
+        // Twenty five, one hundred twenty eight; not "five six".
+        final goesOn =
+            part == 0 ||
+            part >= 100 && part % 100 == 0 ||
+            part % 10 == 0 && part % 100 >= 20 && unit < 10;
+        if (!goesOn) break;
+        // "Six thousand five hundred, four thousand": two amounts.
+        if (whole != null && _startsBigger(said, j, last)) break;
         part += unit;
       } else if (times != null && (part > 0 || (j == i && w != 'k'))) {
         final value = (part == 0 ? 1 : part) * times;
@@ -228,6 +278,15 @@ List<String> _numbers(List<String> words) {
     i = j;
   }
   return out;
+}
+
+/// Whether the number words from [at] end in a "thousand" of their own.
+bool _startsBigger(List<String> said, int at, num last) {
+  while (at < said.length && _units.containsKey(said[at])) {
+    at++;
+  }
+  final times = at < said.length ? _times[said[at]] : null;
+  return times != null && times >= last;
 }
 
 String? _digit(String w) {

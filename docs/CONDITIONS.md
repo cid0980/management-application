@@ -523,6 +523,20 @@ condition changes an old one, change the old one too.
 - While typing, words are offered over the box ("sam" offers Samsung), and a
   misspelt one gets the right spelling (owner, 31 Dec 2026).
 - The photos are taken inside the chat too: the phone, the seller, the ID card.
+- The chat follows the form's own rules: what is a must there cannot be
+  skipped here (owner, 31 Dec 2026).
+- The chat saves by itself; it does not open the form. The signature is taken
+  in the chat (owner, 31 Dec 2026).
+- A form that was started can be cancelled at any time (owner, 31 Dec 2026).
+- Answers must not pop up suddenly (owner, 31 Dec 2026).
+- What was told already (brand, model) is not suggested again
+  (owner, 31 Dec 2026).
+- A name or number being typed shows the matching customers, with "Add new
+  customer", as the customer box of a form does (owner, 31 Dec 2026).
+- The ID question offers Aadhaar, PAN, licence and voter ID
+  (owner, 31 Dec 2026).
+- The gallery gives several photos at once, wherever more than one fits
+  (owner, 31 Dec 2026).
 - A spelling mistake ("samsug") is never put in silently: it asks "Did you
   mean Samsung?" and adds it only after a yes.
 - Anything can be changed by saying so: "change IMEI", "change colour",
@@ -538,7 +552,7 @@ condition changes an old one, change the old one too.
 - It says its questions aloud (can be switched off). Listening uses an engine
   inside the app, not the phone's own.
 - Listening needs a file downloaded once for each language (English about
-  375 MB, Tamil about 660 MB). The app warns and says the size before it
+  132 MB, Tamil 138 MB, Hindi 197 MB). The app warns and says the size before it
   downloads, never by itself. A Settings page downloads and removes each
   language. Typing needs no download.
 - Its look is V2, the chat, with the app's own icons (the same icon for a
