@@ -15012,4 +15012,88 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get chatRememberWord => 'மேனேஜர் மட்டும் வார்த்தை கத்துக்கொடுக்கலாம்.';
+
+  @override
+  String get earSpeak => 'பேசுங்க';
+
+  @override
+  String get earListening => 'கேட்கிறேன்…';
+
+  @override
+  String get earThinking => 'எழுதுகிறேன்…';
+
+  @override
+  String get earFinish => 'பேசி முடிச்சாச்சு';
+
+  @override
+  String get earNothing =>
+      'எதுவும் கேட்கல. மைக்கைத் தட்டி, ஃபோனுக்குப் பக்கத்துல பேசுங்க.';
+
+  @override
+  String get earNoMic =>
+      'இந்த ஆப்புக்கு மைக் அனுமதி இல்ல. ஃபோன் செட்டிங்ஸ்ல அனுமதிங்க.';
+
+  @override
+  String get earFailed =>
+      'கேட்க முடியல. மறுபடி முயற்சி பண்ணுங்க, இல்ல டைப் பண்ணுங்க.';
+
+  @override
+  String get earLanguages => 'நான் கேட்கும் மொழிகள்';
+
+  @override
+  String get earHelp =>
+      'ஒவ்வொரு மொழியும் ஒரு தடவை டவுன்லோட் ஆகும், அப்புறம் இன்டர்நெட் வேண்டாம். நீங்க பேசுறது இந்த ஃபோனை விட்டு வெளியே போகாது.';
+
+  @override
+  String earSize(String mb) {
+    return '$mb எம்பி';
+  }
+
+  @override
+  String earUsed(String mb) {
+    return '$mb எம்பி, இதுல கேட்கிறேன்';
+  }
+
+  @override
+  String earHave(String mb) {
+    return '$mb எம்பி, இதுல கேட்க தட்டுங்க';
+  }
+
+  @override
+  String earAsk(String language) {
+    return '$language டவுன்லோட் பண்ணவா?';
+  }
+
+  @override
+  String earAskBody(String mb) {
+    return 'இது பெரிய ஃபைல்: $mb எம்பி. முடிஞ்சா Wi-Fi யூஸ் பண்ணுங்க. முதல் தடவை பேசும்போது தொடங்க சில நொடி ஆகும்.';
+  }
+
+  @override
+  String get earDownload => 'டவுன்லோட்';
+
+  @override
+  String earGoing(String percent, String mb) {
+    return '$mb எம்பியில் $percent%';
+  }
+
+  @override
+  String earRemove(String language) {
+    return '$language இந்த ஃபோன்ல இருந்து எடுக்கவா?';
+  }
+
+  @override
+  String earRemoveBody(String mb) {
+    return '$mb எம்பி இடம் கிடைக்கும். மறுபடி டவுன்லோட் பண்ணலாம்.';
+  }
+
+  @override
+  String get earNoNet =>
+      'டவுன்லோட் நின்னுடுச்சு. இன்டர்நெட்டைப் பாத்து டவுன்லோட் தட்டுங்க, விட்ட இடத்துல இருந்து தொடரும்.';
+
+  @override
+  String get earNoSpace => 'இந்த ஃபோன்ல இடம் போதல.';
+
+  @override
+  String get earBroken => 'ஃபைல் முழுசா வரல. மறுபடி டவுன்லோட் தட்டுங்க.';
 }

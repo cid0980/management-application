@@ -12,6 +12,8 @@ import '../../../data/enquiry_repository.dart';
 import '../../../data/expense_repository.dart';
 import '../../../data/firestore_errors.dart' show plainError;
 import '../../../data/photo_uploader.dart';
+import '../../../data/listening/ear.dart';
+import '../../../data/listening/listen_store.dart';
 import '../../../data/product_repository.dart';
 import '../../../data/reminders/voice.dart';
 import '../../../data/sales_repository.dart';
@@ -91,6 +93,7 @@ import '../service/service_form_sheet.dart'
 import '../tasks/task_form_sheet.dart';
 import 'chat_parts.dart';
 import 'chat_words.dart';
+import 'listen_languages.dart';
 
 /// THE ASSISTANT'S CHAT (look V2, owner, 30 December 2026)
 ///
@@ -183,11 +186,14 @@ class _AssistantChatState extends State<AssistantChat> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _shopId = _maybe<AuthState>()?.shopId;
+    _ear = _maybe<Ear>();
   }
 
   @override
   void dispose() {
     _thinking?.cancel();
+    _ear?.cancel();
+    if (_spoken) unawaited(const PhoneVoice().stop());
     unawaited(_keep());
     _box.dispose();
     _focus.dispose();
@@ -208,6 +214,7 @@ class _AssistantChatState extends State<AssistantChat> {
 
   /// Kept: a form left half way is filed as the page goes.
   String? _shopId;
+  Ear? _ear;
 
   String _newKey() => switch (_kind) {
     ChatForm.repair => newRepairDraftKey(DateTime.now()),
@@ -235,7 +242,10 @@ class _AssistantChatState extends State<AssistantChat> {
   void _send([String? words, String? shown]) {
     final text = (words ?? _box.text).trim();
     if (text.isEmpty) return;
-    if (words == null) _box.clear();
+    if (words == null) {
+      _box.clear();
+      _spoken = false;
+    }
     _say(shown ?? text, () => _hear(text));
   }
 
@@ -266,23 +276,94 @@ class _AssistantChatState extends State<AssistantChat> {
     _down();
   }
 
-  /// Said by the phone's own voice, when Settings has it on.
+  /// The last thing said to it was spoken, not typed.
+  bool _spoken = false;
+
+  /// The microphone: listens once, and what it heard is answered as if it
+  /// were typed.
+  ///
+  /// [again]: opened by itself after a question said aloud. Quiet then only
+  /// means nobody answered.
+  Future<void> _listen({bool again = false}) async {
+    final ear = _maybe<Ear>();
+    final store = _maybe<ListenStore>();
+    if (ear == null || store == null) return;
+    final l = context.l10n;
+    final app = Localizations.localeOf(context).languageCode;
+    if (store.languageFor(app).isEmpty) {
+      await showListenLanguages(context);
+      return;
+    }
+    _finishThinking();
+    _focus.unfocus();
+    unawaited(_maybe<PhoneVoice>()?.stop());
+    final (how, text) = await ear.listen(store.languageFor(app));
+    if (!mounted) return;
+    switch (how) {
+      case Hearing.said:
+        _spoken = true;
+        _send(text);
+        _spoken = true;
+      case Hearing.stopped:
+        _spoken = false;
+      case Hearing.nothing when again:
+        _spoken = false;
+      case Hearing.nothing || Hearing.noMicrophone || Hearing.failed:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              how == Hearing.nothing
+                  ? l.earNothing
+                  : how == Hearing.noMicrophone
+                  ? l.earNoMic
+                  : l.earFailed,
+            ),
+          ),
+        );
+    }
+  }
+
+  /// Said by the phone's own voice, to whoever spoke, when Settings has it
+  /// on.
   void _aloud(Iterable<_Line> lines) {
-    if (_maybe<ChatPrefs>()?.speak != true) return;
+    if (!_spoken || _maybe<ChatPrefs>()?.speak != true) return;
     final words = [
       for (final l in lines)
         if (!l.mine && l.text.isNotEmpty) l.text,
     ].join(' ');
     if (words.isEmpty) return;
-    final prefs = _maybe<VoicePrefs>();
-    unawaited(
-      _maybe<PhoneVoice>()?.say(
-        words,
-        language: Localizations.localeOf(context).languageCode,
-        rate: prefs?.rate ?? 1,
-        now: true,
-      ),
+    unawaited(_sayThenListen(words));
+  }
+
+  /// Says [words]; while a form is being filled the microphone then opens by
+  /// itself for the answer, so the hands stay free.
+  Future<void> _sayThenListen(String words) async {
+    final voice = _maybe<PhoneVoice>();
+    if (voice == null) return;
+    final turn = _turn;
+    final said = await voice.say(
+      words,
+      language: Localizations.localeOf(context).languageCode,
+      rate: _maybe<VoicePrefs>()?.rate ?? 1,
+      now: true,
+      heard: true,
     );
+    if (said != VoiceResult.ok) return;
+    await voice.finished();
+    if (!mounted ||
+        !_spoken ||
+        _ear?.state != EarState.idle ||
+        _pending != null ||
+        turn == null ||
+        !identical(turn, _turn) ||
+        turn.say == Say.ready ||
+        _photo(turn) ||
+        turn.field == kSignature ||
+        _box.text.isNotEmpty ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    await _listen(again: true);
   }
 
   static final _native = RegExp('[\u0900-\u097F\u0B80-\u0BFF]');
@@ -1249,6 +1330,17 @@ class _AssistantChatState extends State<AssistantChat> {
     ]);
   }
 
+  /// The typing row, or how it is listening.
+  Widget _withEar(Widget typing) {
+    final ear = _maybe<Ear>();
+    if (ear == null) return typing;
+    return ListenableBuilder(
+      listenable: ear,
+      builder: (context, _) =>
+          ear.state == EarState.idle ? typing : ListeningRow(ear),
+    );
+  }
+
   /// Which form is being filled, and the way out of it (owner, 31 Dec
   /// 2026: "Once the form start I can't cancel").
   Widget _formBar(BuildContext context) {
@@ -1642,6 +1734,7 @@ class _AssistantChatState extends State<AssistantChat> {
             onArrived: () => _arrived[line] = true,
             child: child,
           );
+    final speaks = _box.text.trim().isEmpty && _maybe<Ear>() != null;
     final talk = _talk;
     final asking = talk == null ? '' : _turn?.field ?? '';
     final people =
@@ -1732,34 +1825,42 @@ class _AssistantChatState extends State<AssistantChat> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _TypingBox(
-                    controller: _box,
-                    focusNode: _focus,
-                    hint: l.chatOpen,
-                    onSend: _send,
+            child: _withEar(
+              Row(
+                children: [
+                  Expanded(
+                    child: _TypingBox(
+                      controller: _box,
+                      focusNode: _focus,
+                      hint: l.chatOpen,
+                      onSend: _send,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox.square(
-                  dimension: 50,
-                  child: IconButton.filled(
-                    key: const Key('chat-send'),
-                    tooltip: l.send,
-                    style: IconButton.styleFrom(
-                      backgroundColor: GreenWhite.green,
-                      foregroundColor: GreenWhite.onGreen,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                  const SizedBox(width: 8),
+                  SizedBox.square(
+                    dimension: 50,
+                    child: IconButton.filled(
+                      key: Key(speaks ? 'chat-mic' : 'chat-send'),
+                      tooltip: speaks ? l.earSpeak : l.send,
+                      style: IconButton.styleFrom(
+                        backgroundColor: GreenWhite.green,
+                        foregroundColor: GreenWhite.onGreen,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      // Nothing typed: the microphone stands here.
+                      onPressed: speaks ? () => unawaited(_listen()) : _send,
+                      icon: Icon(
+                        speaks
+                            ? SolarIconsOutline.microphone
+                            : SolarIconsOutline.plain,
+                        size: 22,
                       ),
                     ),
-                    onPressed: _send,
-                    icon: const Icon(SolarIconsOutline.plain, size: 22),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

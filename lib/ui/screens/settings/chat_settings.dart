@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../data/chat_prefs.dart';
+import '../../../data/listening/listen_store.dart';
 import '../../../data/settings_repository.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/green_white.dart';
@@ -10,6 +11,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/page_buttons.dart';
 import '../../widgets/page_top.dart';
 import '../assistant/chat_words.dart' show chatButtonFor;
+import '../assistant/listen_languages.dart';
 import 'settings_look.dart';
 
 /// Settings › Assistant: its voice and quick buttons on this phone, and the
@@ -40,6 +42,12 @@ class ChatSection extends StatelessWidget {
     } on ProviderNotFoundException {
       return const SizedBox.shrink();
     }
+    var listens = true;
+    try {
+      context.read<ListenStore>();
+    } on ProviderNotFoundException {
+      listens = false;
+    }
     final words = context.watch<SettingsRepository>().settings.chatWords;
     final shorts = words.keys.toList()..sort();
     return Column(
@@ -52,6 +60,10 @@ class ChatSection extends StatelessWidget {
           value: prefs.speak,
           onChanged: prefs.setSpeak,
         ),
+        if (listens) ...[
+          PartName(l.earLanguages, help: l.earHelp),
+          const ListenLanguages(),
+        ],
         PartName(l.chatSetButtons),
         for (final b in kChatButtons)
           if (chatButtonFor(context, b) case final look?)

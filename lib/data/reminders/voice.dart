@@ -150,6 +150,13 @@ class PhoneVoice {
     } catch (_) {}
   }
 
+  /// Quiet at once: somebody else is speaking.
+  Future<void> stop() async {
+    try {
+      await _channel.invokeMethod<void>('stop');
+    } catch (_) {}
+  }
+
   /// Starts the voice before it is needed, so the first Play is quicker.
   Future<void> warm(String language) async {
     try {

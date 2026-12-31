@@ -1,11 +1,14 @@
 // The assistant's chat (owner, 30 December 2026). Names are made up.
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/expense_repository.dart';
+import 'package:fm_shop/data/listening/ear.dart';
+import 'package:fm_shop/data/listening/listen_store.dart';
 import 'package:fm_shop/data/photo_uploader.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
@@ -30,6 +33,7 @@ Future<InMemoryDraftStore> _pump(
   Locale locale = const Locale('en'),
   double text = 1,
   bool auth = false,
+  ListenStore? languages,
 }) async {
   tester.view.physicalSize = const Size(360, 780);
   tester.view.devicePixelRatio = 1;
@@ -78,6 +82,12 @@ Future<InMemoryDraftStore> _pump(
           value: InMemoryExpenseStore(),
         ),
         Provider<PhotoUploader>.value(value: _Photos()),
+        if (languages != null) ...[
+          ChangeNotifierProvider<ListenStore>.value(value: languages),
+          ChangeNotifierProvider<Ear>(
+            create: (_) => Ear(_Heard(), microphone: _Mic()),
+          ),
+        ],
         if (auth) ChangeNotifierProvider<AuthState>(create: (_) => AuthState()),
         Provider<DraftStore>.value(value: drafts),
       ],
@@ -102,6 +112,35 @@ Future<void> _say(WidgetTester tester, String words) async {
   await tester.pump();
   await tester.tap(find.byKey(const Key('chat-send')));
   await tester.pumpAndSettle();
+}
+
+/// Somebody says one thing to the microphone.
+class _Mic implements Microphone {
+  @override
+  Future<bool> allowed() async => true;
+  @override
+  Future<Stream<Uint8List>> open(int rate) async =>
+      Stream.value(Uint8List(rate));
+  @override
+  Future<void> close() async {}
+}
+
+class _Heard implements Transcriber {
+  @override
+  Future<void> warm(String language) async {}
+  @override
+  Future<String> words(String language, Float32List samples) async =>
+      'Samsung Galaxy A12 is coming in.';
+  @override
+  void rest() {}
+}
+
+/// A language that is on this phone already.
+class _Downloaded extends ListenStore {
+  _Downloaded(this.there);
+  final bool there;
+  @override
+  String languageFor(String app) => there ? 'en' : '';
 }
 
 /// A gallery that always has the photos asked for.
@@ -339,6 +378,31 @@ void main() {
         .firstWhere((e) => e.amount == 60);
     expect(e.amount, 60);
     expect(find.byKey(const Key('chat-cancel')), findsNothing);
+  });
+
+  testWidgets('what is spoken is answered like what is typed', (tester) async {
+    await _pump(tester, languages: _Downloaded(true));
+    await _tap(tester, 'chat-mic');
+    expect(find.text('Samsung Galaxy A12 is coming in.'), findsOneWidget);
+    expect(find.text('Galaxy A12'), findsOneWidget);
+    // Typing brings the send button in the microphone's place.
+    await tester.enterText(find.byKey(const Key('chat-box')), 'a');
+    await tester.pump();
+    expect(find.byKey(const Key('chat-mic')), findsNothing);
+    expect(find.byKey(const Key('chat-send')), findsOneWidget);
+  });
+
+  testWidgets('no language yet: the list, and the size before a download', (
+    tester,
+  ) async {
+    await _pump(tester, languages: _Downloaded(false));
+    await _tap(tester, 'chat-mic');
+    expect(find.text('தமிழ்'), findsOneWidget);
+    expect(find.text('138 MB'), findsOneWidget);
+    await _tap(tester, 'ear-download-ta');
+    expect(find.textContaining('138 MB. Use Wi-Fi'), findsOneWidget);
+    expect(find.byKey(const Key('ear-download-yes')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('answers rise in after the dots', (tester) async {

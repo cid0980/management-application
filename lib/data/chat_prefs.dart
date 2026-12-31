@@ -21,7 +21,10 @@ class ChatPrefs extends ChangeNotifier {
   static const _speakKey = 'chat.speak';
 
   List<String> _buttons = kChatButtonsFirst;
-  bool speak = false;
+
+  /// Answers said aloud, to whoever spoke: a typed question is answered in
+  /// writing only.
+  bool speak = true;
 
   List<String> get buttons => [
     for (final b in kChatButtons)

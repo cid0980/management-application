@@ -81,6 +81,12 @@ class VoiceLink(private val activity: Activity, messenger: BinaryMessenger) {
                         s.onOver = result
                     }
                 }
+                // Somebody is about to speak to the microphone.
+                "stop" -> {
+                    try { tts?.stop() } catch (_: Exception) {}
+                    end(sound, "ok")
+                    result.success(null)
+                }
                 // The page is open: start the voice now, so Play is quicker.
                 "warm" -> whenReady { on ->
                     try {

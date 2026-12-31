@@ -25205,6 +25205,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A manager can teach me words. You cannot.'**
   String get chatRememberWord;
+
+  /// No description provided for @earSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get earSpeak;
+
+  /// No description provided for @earListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get earListening;
+
+  /// No description provided for @earThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing it down…'**
+  String get earThinking;
+
+  /// No description provided for @earFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'I have finished speaking'**
+  String get earFinish;
+
+  /// No description provided for @earNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'I did not hear anything. Tap the microphone and speak close to the phone.'**
+  String get earNothing;
+
+  /// No description provided for @earNoMic.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is not allowed for this app. Allow it in the phone settings.'**
+  String get earNoMic;
+
+  /// No description provided for @earFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening did not work. Try again, or type it.'**
+  String get earFailed;
+
+  /// No description provided for @earLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages I can listen in'**
+  String get earLanguages;
+
+  /// No description provided for @earHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Each language is downloaded once and works without internet after that. What you say never leaves this phone.'**
+  String get earHelp;
+
+  /// No description provided for @earSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{mb} MB'**
+  String earSize(String mb);
+
+  /// No description provided for @earUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{mb} MB, listening in this'**
+  String earUsed(String mb);
+
+  /// No description provided for @earHave.
+  ///
+  /// In en, this message translates to:
+  /// **'{mb} MB, tap to listen in this'**
+  String earHave(String mb);
+
+  /// No description provided for @earAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {language}?'**
+  String earAsk(String language);
+
+  /// No description provided for @earAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is a big file: {mb} MB. Use Wi-Fi if you can. The first time you speak, it takes a few seconds to start.'**
+  String earAskBody(String mb);
+
+  /// No description provided for @earDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get earDownload;
+
+  /// No description provided for @earGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of {mb} MB'**
+  String earGoing(String percent, String mb);
+
+  /// No description provided for @earRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {language} off this phone?'**
+  String earRemove(String language);
+
+  /// No description provided for @earRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It frees {mb} MB. You can download it again.'**
+  String earRemoveBody(String mb);
+
+  /// No description provided for @earNoNet.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Check the internet and tap Download: it goes on from there.'**
+  String get earNoNet;
+
+  /// No description provided for @earNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough space on this phone.'**
+  String get earNoSpace;
+
+  /// No description provided for @earBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'The file did not arrive whole. Tap Download to get it again.'**
+  String get earBroken;
 }
 
 class _AppLocalizationsDelegate

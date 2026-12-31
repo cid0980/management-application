@@ -685,12 +685,21 @@ and dates.
     month), who owes, phones in and sold, repairs in, ready and open, stock;
     each only for those who may see it. "Open customers" opens a page. "Find
     iPhone 13" or "do we have a Y21?" searches.
-  - **Settings > Assistant:** the quick buttons (this phone), saying answers
-    aloud with the phone's own voice (this phone), and the shop's short words
+  - **Settings > Assistant:** the quick buttons (this phone), saying the
+    answers aloud to whoever speaks (this phone), and the shop's short words
     ("sam means Samsung", which can be told to the chat too).
   - Answers come after three dots and rise in. Words offered while typing stop
     offering a brand or model already told.
-  - Listening is not built yet. Nothing leaves the phone. (Owner, 2026-12-31.)
+  - **Speaking to it:** the microphone stands where Send is while nothing is
+    typed. It stops by itself after a good second of quiet, writes down what
+    was said and answers it as if it were typed. Whoever speaks is answered
+    aloud with the phone's own voice, and while a form is being filled the
+    microphone opens again for the next answer.
+  - **Languages:** English (132 MB), Tamil (138 MB) and Hindi (197 MB), each
+    downloaded once after a warning with its size; a download cut off goes on
+    from where it stopped. Settings > Assistant downloads, picks and removes
+    them. After that it needs no internet. The sound is never kept.
+    Nothing leaves the phone. (Owner, 2026-12-31.)
 - **Several photos at once into named places** (31 December): "Choose photos
   from gallery" on Front, Back and the other named places takes several; the
   first goes where it was tapped, the rest into the empty places after it.

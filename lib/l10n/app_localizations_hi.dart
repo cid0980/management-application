@@ -14779,4 +14779,86 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatRememberWord => 'सिर्फ मैनेजर शब्द सिखा सकते हैं।';
+
+  @override
+  String get earSpeak => 'बोलें';
+
+  @override
+  String get earListening => 'सुन रहा हूँ…';
+
+  @override
+  String get earThinking => 'लिख रहा हूँ…';
+
+  @override
+  String get earFinish => 'मैंने बोल लिया';
+
+  @override
+  String get earNothing => 'कुछ सुनाई नहीं दिया। माइक दबाकर फोन के पास बोलें।';
+
+  @override
+  String get earNoMic =>
+      'इस ऐप को माइक की अनुमति नहीं है। फोन की सेटिंग में अनुमति दें।';
+
+  @override
+  String get earFailed => 'सुनना नहीं हो पाया। फिर कोशिश करें, या टाइप करें।';
+
+  @override
+  String get earLanguages => 'जिन भाषाओं में मैं सुन सकता हूँ';
+
+  @override
+  String get earHelp =>
+      'हर भाषा एक बार डाउनलोड होती है, फिर इंटरनेट नहीं चाहिए। आपकी बात इस फोन से बाहर नहीं जाती।';
+
+  @override
+  String earSize(String mb) {
+    return '$mb एमबी';
+  }
+
+  @override
+  String earUsed(String mb) {
+    return '$mb एमबी, इसी में सुन रहा हूँ';
+  }
+
+  @override
+  String earHave(String mb) {
+    return '$mb एमबी, इसमें सुनने के लिए दबाएँ';
+  }
+
+  @override
+  String earAsk(String language) {
+    return '$language डाउनलोड करें?';
+  }
+
+  @override
+  String earAskBody(String mb) {
+    return 'यह बड़ी फाइल है: $mb एमबी। हो सके तो Wi-Fi इस्तेमाल करें। पहली बार बोलने पर शुरू होने में कुछ सेकंड लगते हैं।';
+  }
+
+  @override
+  String get earDownload => 'डाउनलोड';
+
+  @override
+  String earGoing(String percent, String mb) {
+    return '$mb एमबी का $percent%';
+  }
+
+  @override
+  String earRemove(String language) {
+    return '$language इस फोन से हटाएँ?';
+  }
+
+  @override
+  String earRemoveBody(String mb) {
+    return '$mb एमबी जगह खाली होगी। फिर से डाउनलोड कर सकते हैं।';
+  }
+
+  @override
+  String get earNoNet =>
+      'डाउनलोड रुक गया। इंटरनेट देखें और डाउनलोड दबाएँ: वहीं से आगे चलेगा।';
+
+  @override
+  String get earNoSpace => 'इस फोन में जगह कम है।';
+
+  @override
+  String get earBroken => 'फाइल पूरी नहीं आई। फिर से डाउनलोड दबाएँ।';
 }

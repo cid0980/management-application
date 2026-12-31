@@ -39,8 +39,11 @@ Tests: `test/assistant/`, `test/ui/assistant_chat_test.dart`.
 
 **Left, in this order**
 
-1. Voice: listening. Models chosen and tried on recorded speech, not on a
-   phone: English Parakeet CTC 110M (132 MB), Tamil IndicConformer (138 MB),
+1. Voice: listening is built in `lib/data/listening/` (`listen_models.dart`
+   the files, `listen_store.dart` the download, `ear.dart` the microphone and
+   the engine in its own isolate, `speech_end.dart` when somebody has
+   finished), its row and list in `listen_languages.dart`. NOT tried on a
+   phone. Models: English Parakeet CTC 110M (132 MB), Tamil IndicConformer (138 MB),
    Hindi IndicConformer (197 MB), all int8 for `sherpa_onnx`
    `OfflineRecognizer` NeMo CTC. Direct files on Hugging Face:
    `VocaHQ/sherpa-onnx-nemo-parakeet-tdt-ctc-110m-en-int8`,
@@ -50,4 +53,5 @@ Tests: `test/assistant/`, `test/ui/assistant_chat_test.dart`.
 2. The other forms as a `TalkForm`: hand-over, bill, enquiry, customer,
    product, supplier purchase, task (their sheets open today).
 3. Changing a saved record.
-4. Speaking uses the phone's own voice (`PhoneVoice`); not tried on a phone.
+4. Speaking uses the phone's own voice (`PhoneVoice`), only to whoever spoke;
+   not tried on a phone.

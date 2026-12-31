@@ -15053,4 +15053,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatRememberWord => 'A manager can teach me words. You cannot.';
+
+  @override
+  String get earSpeak => 'Speak';
+
+  @override
+  String get earListening => 'Listening…';
+
+  @override
+  String get earThinking => 'Writing it down…';
+
+  @override
+  String get earFinish => 'I have finished speaking';
+
+  @override
+  String get earNothing =>
+      'I did not hear anything. Tap the microphone and speak close to the phone.';
+
+  @override
+  String get earNoMic =>
+      'The microphone is not allowed for this app. Allow it in the phone settings.';
+
+  @override
+  String get earFailed => 'Listening did not work. Try again, or type it.';
+
+  @override
+  String get earLanguages => 'Languages I can listen in';
+
+  @override
+  String get earHelp =>
+      'Each language is downloaded once and works without internet after that. What you say never leaves this phone.';
+
+  @override
+  String earSize(String mb) {
+    return '$mb MB';
+  }
+
+  @override
+  String earUsed(String mb) {
+    return '$mb MB, listening in this';
+  }
+
+  @override
+  String earHave(String mb) {
+    return '$mb MB, tap to listen in this';
+  }
+
+  @override
+  String earAsk(String language) {
+    return 'Download $language?';
+  }
+
+  @override
+  String earAskBody(String mb) {
+    return 'It is a big file: $mb MB. Use Wi-Fi if you can. The first time you speak, it takes a few seconds to start.';
+  }
+
+  @override
+  String get earDownload => 'Download';
+
+  @override
+  String earGoing(String percent, String mb) {
+    return '$percent% of $mb MB';
+  }
+
+  @override
+  String earRemove(String language) {
+    return 'Take $language off this phone?';
+  }
+
+  @override
+  String earRemoveBody(String mb) {
+    return 'It frees $mb MB. You can download it again.';
+  }
+
+  @override
+  String get earNoNet =>
+      'The download stopped. Check the internet and tap Download: it goes on from there.';
+
+  @override
+  String get earNoSpace => 'There is not enough space on this phone.';
+
+  @override
+  String get earBroken =>
+      'The file did not arrive whole. Tap Download to get it again.';
 }

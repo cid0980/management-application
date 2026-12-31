@@ -10,6 +10,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'data/chat_prefs.dart';
+import 'data/listening/ear.dart';
+import 'data/listening/listen_store.dart';
 import 'data/attendance/attendance_repository.dart';
 import 'domain/attendance/attendance_rules.dart';
 import 'data/attendance/salary_repository.dart';
@@ -473,6 +475,8 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   final ReminderPrefs _reminderPrefs = ReminderPrefs()..load();
   final VoicePrefs _voicePrefs = VoicePrefs()..load();
   final ChatPrefs _chatPrefs = ChatPrefs()..load();
+  final ListenStore _listenStore = ListenStore()..load();
+  late final Ear _ear = Ear(PhoneTranscriber(_listenStore));
   final PhoneReminders _phoneReminders = PhoneReminders();
   final PushMessaging _push = PushMessaging();
 
@@ -837,6 +841,11 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           ChangeNotifierProvider<ReminderPrefs>.value(value: _reminderPrefs),
           ChangeNotifierProvider<VoicePrefs>.value(value: _voicePrefs),
           ChangeNotifierProvider<ChatPrefs>.value(value: _chatPrefs),
+          // The microphone: on the phone only.
+          if (!kIsWeb) ...[
+            ChangeNotifierProvider<ListenStore>.value(value: _listenStore),
+            ChangeNotifierProvider<Ear>.value(value: _ear),
+          ],
           Provider<PhoneVoice>.value(value: const PhoneVoice()),
           Provider<PhoneReminders>.value(value: _phoneReminders),
           ChangeNotifierProvider<PushMessaging>.value(value: _push),
